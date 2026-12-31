@@ -67,7 +67,7 @@
     "micromark-extension-gfm": "3.0.0",
     "micromark-extension-mdxjs": "catalog:",
     "minimatch": "10.2.5",
-    "parse5": "8.1.1",
+    "parse5": "catalog:",
     "prettier": "3.10.3",
     "robots-parser": "catalog:",
     "semver": "^7.8.6",

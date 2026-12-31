@@ -32,6 +32,10 @@ address check are also `resolveFetchableAddresses`, and the environment-proxy
 check is `isEnvProxyInEffect`, for a caller that opens its own connection to a
 checked address — the thumbnail browser's network gate in `@matchwire/jobs`.
 
+`readBodyCapped` ([source](src/capped-body.ts)) reads the body of such an
+answer up to a byte cap and cancels the rest, whatever `Content-Length` says.
+The worker's URL imports and the web app's favicon proxy read through it.
+
 This package does not persist credentials or determine whether an issuer is
 accepted by an organization. The database layer's `verifyExternalCredential`
 operation checks the organization registry before invoking network verification

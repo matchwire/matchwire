@@ -10,6 +10,7 @@
  * touches the network.
  */
 
+export { type CappableResponse, readBodyCapped } from "./capped-body";
 export type { FetchLike } from "./fetch";
 export {
   createGuardedFetch,

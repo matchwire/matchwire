@@ -43,14 +43,14 @@ export async function processQueuedImportSources(personId: string): Promise<numb
         {
           attempt: PROCESS_IMPORT_SOURCE_MAX_ATTEMPTS,
           maxAttempts: PROCESS_IMPORT_SOURCE_MAX_ATTEMPTS,
-          fetchImpl: async (url) => ({
-            status: url.includes("fails") ? 404 : 200,
-            headers: {
-              get: (name: string) => (name.toLowerCase() === "content-type" ? "text/html" : null),
-            },
-            text: async () =>
+          fetchImpl: async (url) =>
+            new Response(
               "<html><body><h1>Career</h1><p>Three years of professional Go experience</p></body></html>",
-          }),
+              {
+                status: url.includes("fails") ? 404 : 200,
+                headers: { "content-type": "text/html" },
+              },
+            ),
           extractFragment: async () => ({ skills: [{ name: "Go", provenance: "provided" }] }),
           // Deterministic no-draft arm: e2e never dials the live LLM.
           draftSummary: async () => null,
@@ -130,14 +130,11 @@ export async function processQueuedOrgImportSources(
         {
           attempt: PROCESS_ORG_IMPORT_SOURCE_MAX_ATTEMPTS,
           maxAttempts: PROCESS_ORG_IMPORT_SOURCE_MAX_ATTEMPTS,
-          fetchImpl: async (url) => ({
-            status: fetchStatus(url),
-            headers: {
-              get: (name: string) => (name.toLowerCase() === "content-type" ? "text/html" : null),
-            },
-            text: async () =>
+          fetchImpl: async (url) =>
+            new Response(
               "<html><body><h1>About</h1><p>We build instrumentation software.</p></body></html>",
-          }),
+              { status: fetchStatus(url), headers: { "content-type": "text/html" } },
+            ),
           extractCompanyFragment: async () => ({
             intro: "### About us\nWe build instrumentation software.",
             facts: [{ label: "Office", value: "Tokyo" }],

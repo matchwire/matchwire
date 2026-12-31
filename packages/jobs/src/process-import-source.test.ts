@@ -28,6 +28,50 @@ describe("pure helpers", () => {
     ).toBe("A & B <C>");
   });
 
+  it.each([
+    {
+      page: "an ordinary page",
+      html: '<!DOCTYPE html>\r\n<html><head><title>山田 太郎</title><style media="print">a > b {}</style></head>\r\n<body><!-- header --><h1>Engineer</h1><p>Acme<br/>2019&ndash;2024</p></body></html>',
+      text: "山田 太郎 Engineer Acme 2019&ndash;2024",
+    },
+    {
+      page: "an end tag with a space before its bracket",
+      html: "<p>a</p><script>let x;</script ><style>b{}</STYLE\n><p>c</p>",
+      text: "a c",
+    },
+    {
+      page: "a reference to the ampersand of another reference",
+      html: "<p>&amp;lt;b&amp;gt; &amp;amp; &AMP;</p>",
+      text: "&lt;b&gt; &amp; &",
+    },
+    {
+      page: "a bracket inside a quoted attribute",
+      html: '<p class="[&>a]:underline" title="1 > 0">a</p>',
+      text: "a",
+    },
+    { page: "a page cut off inside a tag", html: "<p>a</p>b <a href='/c", text: "a b" },
+    { page: "a bracket that opens no tag", html: "<p>1 < 2, 3 > 2</p>", text: "1 < 2, 3 > 2" },
+    {
+      page: "characters outside the BMP",
+      html: "<b>😀</b>\r\n<i>𠮷野</i>&amp;",
+      text: "😀 𠮷野 &",
+    },
+  ])("extractTextFromHtml reads $page", ({ html, text }) => {
+    expect(extractTextFromHtml(html)).toBe(text);
+  });
+
+  // Every page here is read in about 10 ms, so the budget only fails on a
+  // reading whose time grows faster than the page.
+  it.each(["<", "<!--", "<script", "<script>", "<style", "<style>", "<a ", "<div>", "&amp;"])(
+    "extractTextFromHtml reads a large page of repeated %s in time that follows its size",
+    (unit) => {
+      const html = unit.repeat(Math.ceil((256 * 1024) / unit.length));
+      const startedAt = performance.now();
+      extractTextFromHtml(html);
+      expect(performance.now() - startedAt).toBeLessThan(2_000);
+    },
+  );
+
   it("extractJsonObject tolerates fences and surrounding prose", () => {
     expect(extractJsonObject('```json\n{"work": []}\n```')).toBe('{"work": []}');
     expect(extractJsonObject('Here you go: {"skills": [{"name": "Go"}]} hope it helps')).toBe(

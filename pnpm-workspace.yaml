@@ -75,6 +75,8 @@ catalog:
   "@react-router/node": 8.5.4
   compression: 1.8.2
   "@types/compression": 1.8.1
+  # HTML parser (ADR-0190): the repository's checks and the worker's URL imports.
+  parse5: 8.1.1
   # The multipart reader of the web app's import routes: it hands each file
   # part over as a stream, so a batch is spooled to the server's temp area
   # as it arrives instead of being held in memory
