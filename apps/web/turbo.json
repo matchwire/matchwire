@@ -1,0 +1,95 @@
+{
+  // @matchwire/web's build OUTPUT depends on env, so its `env` declaration
+  // lives here (the docs build declares its own in apps/docs/turbo.json) — a
+  // root declaration would shake every package's cache on unrelated env changes.
+  // Declared vars enter the task hash (stale-cache safety, ADR-0033) and are
+  // passed through to the task under strict env mode. Guarded by
+  // scripts/turbo-env-decl.test.mjs.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // The root's three negations, written out here and not inherited:
+      // Tailwind walks this package for class names, and what keeps a test
+      // file, a README or a Dockerfile out of the stylesheet this build
+      // writes is `app/app.css`, not the tool. Each negation is the pair of
+      // one `@source not` line there; never add one without the other, or
+      // turbo replays a stylesheet the walk would have written differently.
+      // A fourth negation at the root does not reach this build for that
+      // reason (ADR-0062; scripts/turbo-root-inputs.test.mjs (ix)).
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!**/*.test.*", "!Dockerfile"],
+      // The root declares `build/**`; this build also writes the declarations
+      // the EE module's type check reads through `exports[entry].types`
+      // (`build:types` → dist-types/), so the package re-declares its outputs
+      // with that directory, or a cache replay would restore the app without
+      // its declarations.
+      "outputs": ["build/**", "dist-types/**"],
+      "env": [
+        // Inlined into the client bundle by Vite (import.meta.env.VITE_*) —
+        // e.g. VITE_SENTRY_DSN / VITE_SENTRY_ENVIRONMENT in entry.client.tsx.
+        // Turbo's Vite framework inference already adds VITE_* for this
+        // package (vite is a direct devDependency), but we do not depend on
+        // that implicit detection: declare explicitly (harmless duplication).
+        "VITE_*",
+        // Adds the Sentry build plugin in vite.config.ts (SENTRY_RELEASE
+        // injection, hidden source maps left in build/ for the image's
+        // `sentry-upload` stage). No Sentry token is declared here: the
+        // build does not read one.
+        "MW_SENTRY_SOURCEMAPS",
+        // vite.config.ts `define`-overrides the inlined VITE_SENTRY_ENVIRONMENT
+        // on Railway PR environments.
+        "RAILWAY_ENVIRONMENT_NAME",
+        // react-router.config.ts derives the action-origin allowlist from
+        // the deployment's origin pins (action-origin-hosts.ts).
+        "BETTER_AUTH_URL",
+        "MW_PUBLIC_WEB_URL",
+        "RAILWAY_PUBLIC_DOMAIN",
+        // app/routes.ts joins the routes of the module this names to the route
+        // table (edition-web-routes.ts), the build writes the module's
+        // catalog namespaces into the server's code (edition-web-catalogs.ts),
+        // and it puts the module's fragments at the points the app's pages
+        // declare (edition-web-fragments.ts). Undeclared, turbo would not pass
+        // it to the build, and a build meant to carry those routes, that copy
+        // and those fragments would silently come out as the community one.
+        "MW_EE_WEB_MODULE"
+      ]
+    },
+    // The brand gates compare shipped assets and the generated geometry module
+    // against the masters under `docs/brand/`, which no package owns — so the
+    // masters are real inputs to this task. See docs/decisions/0062. The LLM
+    // seam guard (rewrite-seam-guard.test.ts) also walks `packages/mcp/src`,
+    // which this package does not depend on — for the set of production
+    // modules importing the LLM packages and for the ledger's day-total
+    // readers — so a change to any file the walk opens must re-run this task.
+    // The walk opens no test file of that tree, and the negation below is the
+    // pair of that: never widen one without the other, or turbo replays a
+    // result over a file the walk read (the guard's own test pins the walk,
+    // scripts/turbo-root-inputs.test.mjs (xi) pins the hashed set).
+    // The robots route's test imports the crawler-policy verifier from the
+    // repository's `scripts/` and runs it over the route's own output.
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/brand/**",
+        "$TURBO_ROOT$/packages/mcp/src/**",
+        "!$TURBO_ROOT$/packages/mcp/src/**/*.test.*",
+        "$TURBO_ROOT$/scripts/verify-crawler-policy.ts"
+      ]
+    },
+    // The production-server suites boot this package's own build, so the lane
+    // waits for it and takes its hash, the origin pin baked into it included.
+    "test:int": {
+      "dependsOn": ["^build", "build"]
+    },
+    // The type check reads the same verifier through the same import
+    // (`app/routes/robots.test.ts`); no package owns the repository's
+    // `scripts/` (docs/decisions/0062).
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/verify-crawler-policy.ts"
+      ]
+    }
+  }
+}

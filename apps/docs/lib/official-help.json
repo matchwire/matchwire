@@ -1,0 +1,68 @@
+[
+  {
+    "role": "Candidates and hiring teams",
+    "tasks": [
+      {
+        "task": "Browse help by role",
+        "path": "/help"
+      },
+      {
+        "task": "Register or accept an invitation",
+        "path": "/help/getting-started"
+      },
+      {
+        "task": "Sign in",
+        "path": "/help/sign-in"
+      },
+      {
+        "task": "Recover access",
+        "path": "/help/recovery"
+      },
+      {
+        "task": "Close an account",
+        "path": "/help/close-account"
+      },
+      {
+        "task": "Connect an AI or revoke access",
+        "path": "/help/ai"
+      },
+      {
+        "task": "Check or stop sharing documents",
+        "path": "/help/sharing"
+      },
+      {
+        "task": "Find or publish a job",
+        "path": "/help/jobs"
+      },
+      {
+        "task": "Apply, respond to proposals or start a chat",
+        "path": "/help/proposals"
+      },
+      {
+        "task": "Schedule an interview or decide afterwards",
+        "path": "/help/interviews"
+      }
+    ]
+  },
+  {
+    "role": "Hiring staff only",
+    "tasks": [
+      {
+        "task": "Manage members and roles",
+        "path": "/help/members"
+      },
+      {
+        "task": "Set up two-factor authentication, SSO or staff sync",
+        "path": "/help/authentication"
+      },
+      {
+        "task": "Connect job webhooks to an ATS",
+        "path": "/help/integrations"
+      },
+      {
+        "task": "Check credits, billing and invoices",
+        "path": "/help/billing"
+      }
+    ]
+  }
+]

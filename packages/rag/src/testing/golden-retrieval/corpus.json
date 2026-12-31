@@ -1,0 +1,786 @@
+{
+  "persons": [
+    {
+      "ref": "p-frontend-react",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Emma Clarke",
+          "label": "Frontend Engineer (React / TypeScript / Next.js)",
+          "summary": "Frontend engineer with 7 years of experience building accessible web applications in React, TypeScript and Next.js. Cares about design systems, CSS architecture and Core Web Vitals."
+        },
+        "work": [
+          {
+            "name": "Brightly",
+            "position": "Senior Frontend Engineer",
+            "summary": "Led the React design system team; migrated the SPA to TypeScript and Next.js, improving accessibility and page performance."
+          }
+        ],
+        "skills": [
+          {
+            "name": "React"
+          },
+          {
+            "name": "TypeScript"
+          },
+          {
+            "name": "Next.js"
+          },
+          {
+            "name": "CSS"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-backend-go",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "佐藤 健",
+          "label": "バックエンドエンジニア（Go / gRPC）",
+          "summary": "Go と gRPC を用いたマイクロサービス開発の経験が8年。PostgreSQL と Kafka を使った決済基盤の設計・運用が得意です。"
+        },
+        "work": [
+          {
+            "name": "フィンペイ株式会社",
+            "position": "バックエンドエンジニア",
+            "summary": "Go のマイクロサービス群と PostgreSQL による決済 API を開発・運用。gRPC と Kafka でイベント駆動の処理基盤を構築。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "Go"
+          },
+          {
+            "name": "gRPC"
+          },
+          {
+            "name": "PostgreSQL"
+          },
+          {
+            "name": "Kafka"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-data-python",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Priya Raman",
+          "label": "Data Engineer (Python / Spark)",
+          "summary": "Data engineer focused on batch and streaming pipelines in Python and Spark, orchestrated with Airflow. Models warehouse tables in BigQuery with dbt."
+        },
+        "work": [
+          {
+            "name": "Cartwheel Analytics",
+            "position": "Data Engineer",
+            "summary": "Built Python ETL pipelines on Spark and Airflow; migrated reporting to BigQuery and dbt with tested data models."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Python"
+          },
+          {
+            "name": "Spark"
+          },
+          {
+            "name": "Airflow"
+          },
+          {
+            "name": "BigQuery"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-mobile-ios",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "中村 楓",
+          "label": "iOSエンジニア（Swift / SwiftUI）",
+          "summary": "Swift と SwiftUI によるiOSアプリ開発6年。App Store 運用と Xcode Cloud での CI 構築、UIKit からの移行経験があります。"
+        },
+        "work": [
+          {
+            "name": "ポケットマップ",
+            "position": "iOSエンジニア",
+            "summary": "地図アプリを Swift と SwiftUI で開発。Xcode の build 最適化と App Store 申請フローを担当。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "Swift"
+          },
+          {
+            "name": "SwiftUI"
+          },
+          {
+            "name": "Xcode"
+          },
+          {
+            "name": "iOS"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-sre-k8s",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Diego Alvarez",
+          "label": "Site Reliability Engineer (Kubernetes / AWS)",
+          "summary": "SRE running Kubernetes clusters on AWS with Terraform. Builds observability with Prometheus and Grafana, and leads incident response."
+        },
+        "work": [
+          {
+            "name": "Cloudmesa",
+            "position": "Site Reliability Engineer",
+            "summary": "Operated multi-region Kubernetes on AWS; codified infrastructure in Terraform and cut alert noise with Prometheus SLOs."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Kubernetes"
+          },
+          {
+            "name": "Terraform"
+          },
+          {
+            "name": "AWS"
+          },
+          {
+            "name": "Prometheus"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-ml-nlp",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "山本 玲",
+          "label": "機械学習エンジニア（PyTorch / Python）",
+          "summary": "自然言語処理が専門。PyTorch と Python でモデルの学習と評価パイプラインを構築し、Transformers を使った LLM 応用の開発経験があります。"
+        },
+        "work": [
+          {
+            "name": "コトバテック",
+            "position": "機械学習エンジニア",
+            "summary": "検索クエリ理解の NLP モデルを Python と PyTorch で開発。学習データパイプラインには Spark を利用し、評価基盤を整備。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "PyTorch"
+          },
+          {
+            "name": "Transformers"
+          },
+          {
+            "name": "Python"
+          },
+          {
+            "name": "NLP"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-qa-automation",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Hannah Osei",
+          "label": "QA Automation Engineer (Playwright / TypeScript)",
+          "summary": "QA engineer specializing in end-to-end test automation with Playwright and TypeScript. Integrates suites into CI and hunts flaky tests."
+        },
+        "work": [
+          {
+            "name": "Steadfast QA",
+            "position": "QA Automation Engineer",
+            "summary": "Replaced manual regression with Playwright suites in TypeScript; wired them into CI and halved flaky test rates."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Playwright"
+          },
+          {
+            "name": "TypeScript"
+          },
+          {
+            "name": "CI"
+          },
+          {
+            "name": "Test Automation"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-security",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "小林 蒼",
+          "label": "セキュリティエンジニア（AppSec / OWASP / Burp Suite）",
+          "summary": "Web アプリの penetration testing と vulnerability assessment が専門。OWASP Top 10 に基づく secure code review、XSS・SQL injection の診断、Burp Suite を使った AppSec 支援の経験7年。"
+        },
+        "work": [
+          {
+            "name": "シールドワークス",
+            "position": "セキュリティエンジニア（AppSec）",
+            "summary": "金融系 Web サービスの penetration testing と vulnerability assessment を担当。OWASP ベースの secure code review と Burp Suite での診断、AppSec tooling の開発。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "AppSec"
+          },
+          {
+            "name": "OWASP"
+          },
+          {
+            "name": "Burp Suite"
+          },
+          {
+            "name": "Penetration Testing"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-ja-ml",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "青木 誠",
+          "label": "機械学習エンジニア（推薦システム / MLOps）",
+          "summary": "推薦システムの機械学習エンジニア。深層学習モデルの開発と MLOps 環境の構築を8年担当。機械学習パイプラインの自動化が得意です。"
+        },
+        "work": [
+          {
+            "name": "ミドリ計算機",
+            "position": "機械学習エンジニア",
+            "summary": "推薦システム向けの深層学習モデルを開発。MLOps による学習パイプラインの自動化と機械学習モデルの改善を主導。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "機械学習"
+          },
+          {
+            "name": "深層学習"
+          },
+          {
+            "name": "MLOps"
+          },
+          {
+            "name": "推薦システム"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-ja-infra",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "石田 健",
+          "label": "インフラエンジニア（基本情報技術者 / Linux）",
+          "summary": "基本情報技術者と応用情報技術者の資格を保有するインフラエンジニア。Linux サーバーの構築と Zabbix でのサーバー運用を担当してきました。"
+        },
+        "work": [
+          {
+            "name": "コスモス電算",
+            "position": "インフラエンジニア",
+            "summary": "Linux サーバーの構築と保守を担当。Zabbix によるサーバー運用と、基本情報技術者の資格の勉強会を主催。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "Linux"
+          },
+          {
+            "name": "Zabbix"
+          },
+          {
+            "name": "サーバー運用"
+          },
+          {
+            "name": "基本情報技術者"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-ja-embedded",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "村上 隆",
+          "label": "組み込みソフトウェアエンジニア（RTOS / ファームウェア）",
+          "summary": "鶴亀電機製作所で車載機器の組み込みソフトウェアを開発してきたエンジニア。RTOS 上のファームウェア設計と C言語 での開発が専門です。"
+        },
+        "work": [
+          {
+            "name": "鶴亀電機製作所",
+            "position": "組み込みソフトウェアエンジニア",
+            "summary": "鶴亀電機製作所で車載機器向けファームウェアを RTOS 上で設計・開発。C言語 による組み込みソフトウェアの検証も担当。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "組み込み"
+          },
+          {
+            "name": "RTOS"
+          },
+          {
+            "name": "ファームウェア"
+          },
+          {
+            "name": "C言語"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-ja-ml-min",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "田中 実",
+          "label": "機械学習エンジニア",
+          "summary": "機械学習と深層学習が専門です。"
+        },
+        "work": [
+          {
+            "name": "推薦システム研究所",
+            "position": "機械学習エンジニア",
+            "summary": "深層学習モデルの開発と機械学習モデルの改善。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "機械学習"
+          },
+          {
+            "name": "深層学習"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-ja-shikaku-min",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "小林 修",
+          "label": "基本情報技術者（資格保有）",
+          "summary": "基本情報技術者の資格を保有しています。"
+        },
+        "work": [
+          {
+            "name": "サーバー運用センター",
+            "position": "インフラエンジニア",
+            "summary": "Linux サーバーの構築と保守。基本情報技術者。"
+          }
+        ],
+        "skills": [
+          {
+            "name": "基本情報技術者"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-recip-star",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Sora Takeda",
+          "label": "Developer Advocate (orchestration platform)",
+          "summary": "Developer advocate for an orchestration platform: conference keynotes, live demos, SDK samples and developer community programs, on stage and online."
+        },
+        "work": [
+          {
+            "name": "Stagecraft",
+            "position": "Developer Advocate",
+            "summary": "Delivered conference keynotes and live demos; ran developer community programs and produced SDK samples for the orchestration platform."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Conference AV production"
+          },
+          {
+            "name": "Booth logistics"
+          },
+          {
+            "name": "Workshop facilitation"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-recip-star2",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Mio Katagiri",
+          "label": "Platform Evangelist (developer community)",
+          "summary": "Platform evangelist running developer community programs: conference keynotes, live demos and SDK samples for an orchestration platform."
+        },
+        "work": [
+          {
+            "name": "Demozone",
+            "position": "Platform Evangelist",
+            "summary": "Hosted workshop facilitation and booth logistics; produced SDK samples and live demos for developer community programs."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Workshop facilitation"
+          },
+          {
+            "name": "Booth logistics"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-recip-chaser",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Kei Nasu",
+          "label": "Developer Advocate (API platform evangelism)",
+          "summary": "Own developer advocacy for our orchestration platform: conference keynotes, live demos, SDK samples and developer community programs. You will represent the platform on stage and online."
+        },
+        "work": [
+          {
+            "name": "Nacellework",
+            "position": "Rope Access Technician",
+            "summary": "Wind turbine blade inspection and nacelle gearbox torque maintenance by rope access across onshore turbine fleets."
+          },
+          {
+            "name": "Bladecrew",
+            "position": "Turbine Maintenance Tech",
+            "summary": "Scheduled wind turbine gearbox and blade inspection campaigns; logged nacelle torque readings by rope access."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Rope access"
+          },
+          {
+            "name": "Blade inspection"
+          },
+          {
+            "name": "Gearbox torque"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    },
+    {
+      "ref": "p-recip-seeker",
+      "profile": {
+        "schemaVersion": "4.0.0",
+        "basics": {
+          "name": "Rin Aoyama",
+          "label": "Aspiring Developer Advocate",
+          "summary": "Field engineer aspiring to developer advocacy: dreams of conference keynotes, live demos, SDK samples and developer community programs around an orchestration platform."
+        },
+        "work": [
+          {
+            "name": "Portside",
+            "position": "Field Operations Engineer",
+            "summary": "Built harbor logistics tooling: berth scheduling, container yard telemetry and crane dispatch dashboards for terminal operations."
+          },
+          {
+            "name": "Coldline",
+            "position": "Monitoring Engineer",
+            "summary": "Ran reefer cold chain monitoring across the container terminal; alerted on temperature excursions in the yard."
+          },
+          {
+            "name": "Meetupify",
+            "position": "Community Volunteer",
+            "summary": "Volunteered at developer community programs: live demos and SDK samples at conference booths."
+          }
+        ],
+        "skills": [
+          {
+            "name": "Berth scheduling"
+          },
+          {
+            "name": "Container yard telemetry"
+          },
+          {
+            "name": "Crane dispatch"
+          },
+          {
+            "name": "Cold chain monitoring"
+          }
+        ],
+        "desiredLocations": ["JP"],
+        "mobility": "open_to_move",
+        "openToWork": true
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "ref": "j-frontend-react",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "フロントエンドエンジニア（React / TypeScript / Next.js）",
+        "description": "自社SaaSのフロントエンド開発を担当します。React と TypeScript を中心に、Next.js でのアプリケーション構築、デザインシステムの整備、アクセシビリティと表示パフォーマンスの改善に取り組みます。CSS 設計の知見を歓迎します。",
+        "hiringOrganization": {
+          "name": "ハミングバード技研"
+        },
+        "skills": ["React", "TypeScript", "Next.js", "CSS"]
+      }
+    },
+    {
+      "ref": "j-backend-go",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "Backend Engineer (Go / gRPC)",
+        "description": "Design and operate Go microservices for our payments platform. You will build gRPC APIs backed by PostgreSQL and event-driven pipelines on Kafka, with a focus on reliability and throughput.",
+        "hiringOrganization": {
+          "name": "Ledgerline"
+        },
+        "skills": ["Go", "gRPC", "PostgreSQL", "Kafka"]
+      }
+    },
+    {
+      "ref": "j-data-python",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "データエンジニア（Python / Spark）",
+        "description": "Python と Spark によるデータパイプラインの開発を担当します。Airflow でのワークフロー運用、BigQuery と dbt を使ったデータ基盤の整備も行います。",
+        "hiringOrganization": {
+          "name": "北斗データラボ"
+        },
+        "skills": ["Python", "Spark", "Airflow", "BigQuery"]
+      }
+    },
+    {
+      "ref": "j-mobile-ios",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "iOS Engineer (Swift / SwiftUI)",
+        "description": "Build our consumer travel app for iOS in Swift and SwiftUI. You will own features end to end, from Xcode project health to App Store releases.",
+        "hiringOrganization": {
+          "name": "Fernweh Travel"
+        },
+        "skills": ["Swift", "SwiftUI", "Xcode", "iOS"]
+      }
+    },
+    {
+      "ref": "j-sre-k8s",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "SRE（Kubernetes / AWS）",
+        "description": "Kubernetes と AWS 上のサービス基盤の信頼性向上を担うSREを募集します。Terraform による Infrastructure as Code、Prometheus を中心としたオブザーバビリティ整備、インシデント対応の改善に取り組みます。",
+        "hiringOrganization": {
+          "name": "雲海システムズ"
+        },
+        "skills": ["Kubernetes", "Terraform", "AWS", "Prometheus"]
+      }
+    },
+    {
+      "ref": "j-ml-nlp",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "Machine Learning Engineer (NLP / Python)",
+        "description": "Train and evaluate NLP models in Python with PyTorch and Transformers. Build evaluation pipelines for LLM-powered features and ship models to production.",
+        "hiringOrganization": {
+          "name": "Verbatim AI"
+        },
+        "skills": ["Python", "PyTorch", "Transformers", "NLP"]
+      }
+    },
+    {
+      "ref": "j-qa-automation",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "QAオートメーションエンジニア（Playwright / TypeScript）",
+        "description": "Playwright と TypeScript による E2E テスト自動化を推進します。CI パイプラインへのテスト組み込み、フレーキーテストの削減、テスト戦略の整備が主な業務です。",
+        "hiringOrganization": {
+          "name": "品質工房"
+        },
+        "skills": ["Playwright", "TypeScript", "CI", "E2E"]
+      }
+    },
+    {
+      "ref": "j-security",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "Application Security Engineer (AppSec / OWASP / Burp Suite)",
+        "description": "Run penetration testing and vulnerability assessment across our web products. Apply OWASP Top 10 standards to secure code review, hunt XSS and SQL injection, and build AppSec tooling around Burp Suite.",
+        "hiringOrganization": {
+          "name": "Bastion Labs"
+        },
+        "skills": ["AppSec", "OWASP", "Burp Suite", "Penetration Testing"]
+      }
+    },
+    {
+      "ref": "j-ja-ml",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "機械学習エンジニア（推薦システム）",
+        "description": "推薦システムの機械学習エンジニアを募集。深層学習モデルの開発、MLOps による学習パイプラインの自動化、機械学習モデルの継続的な改善を担当します。",
+        "hiringOrganization": {
+          "name": "ハクバ計算機"
+        },
+        "skills": ["機械学習", "深層学習", "MLOps", "推薦システム"]
+      }
+    },
+    {
+      "ref": "j-ja-shuji",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "習字教室の講師（中学生クラス）",
+        "description": "中学習字教室の講師を募集。中学生の習字と書道を指導します。機会があれば器械体操クラブの練習の指導もあります。深夜の勤務はなく、階層別の研修があります。",
+        "hiringOrganization": {
+          "name": "スミレ書道会"
+        },
+        "skills": ["書道", "習字指導"]
+      }
+    },
+    {
+      "ref": "j-ja-infra",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "インフラエンジニア（基本情報技術者歓迎）",
+        "description": "Linux サーバーの構築と保守、Zabbix によるサーバー運用を担当するインフラエンジニアを募集。基本情報技術者または応用情報技術者の資格の保有を歓迎します。",
+        "hiringOrganization": {
+          "name": "アカツキ電算"
+        },
+        "skills": ["Linux", "Zabbix", "サーバー運用", "基本情報技術者"]
+      }
+    },
+    {
+      "ref": "j-ja-kouhou",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "広報担当（本社勤務）",
+        "description": "本社勤務の広報担当を募集。記者発表の運営、報告書と資料の作成、美術館での展示の企画と価格の調査が主な業務です。演技の経験と情熱を歓迎し、基礎から研修します。採用の面接は本社で対応します。",
+        "hiringOrganization": {
+          "name": "ツバキ企画"
+        },
+        "skills": ["広報", "記者発表"]
+      }
+    },
+    {
+      "ref": "j-ja-embedded",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "組み込みソフトウェアエンジニア（RTOS）",
+        "description": "鶴亀電機製作所の車載機器向けファームウェア開発。RTOS 上の組み込みソフトウェアの設計と検証、C言語 での開発を担当します。",
+        "hiringOrganization": {
+          "name": "鶴亀電機製作所"
+        },
+        "skills": ["組み込み", "RTOS", "ファームウェア", "C言語"]
+      }
+    },
+    {
+      "ref": "j-ja-densen",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "法人営業（電線ケーブル）",
+        "description": "鶴岡亀田電線の法人営業を募集。電線と機器用ケーブルの販売、製品の提案、見積書の作成を担当し、亀田営業所と鶴岡営業所での勤務です。",
+        "hiringOrganization": {
+          "name": "鶴岡亀田電線"
+        },
+        "skills": ["法人営業", "電線ケーブル"]
+      }
+    },
+    {
+      "ref": "j-recip-hot",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "Developer Advocate (API platform evangelism)",
+        "description": "Own developer advocacy for our orchestration platform: conference keynotes, live demos, SDK samples and developer community programs. You will represent the platform on stage and online.",
+        "hiringOrganization": {
+          "name": "Kitefall"
+        },
+        "skills": ["Conference AV production", "Booth logistics", "Workshop facilitation"]
+      }
+    },
+    {
+      "ref": "j-recip-fit",
+      "posting": {
+        "schemaVersion": "3.0.0",
+        "title": "Field Operations Engineer (harbor logistics)",
+        "description": "Build harbor logistics tooling for terminal operations: berth scheduling, container yard telemetry, crane dispatch dashboards and reefer cold chain monitoring across the container yard.",
+        "hiringOrganization": {
+          "name": "Quaywork"
+        },
+        "skills": [
+          "Berth scheduling",
+          "Container yard telemetry",
+          "Crane dispatch",
+          "Cold chain monitoring"
+        ]
+      }
+    }
+  ]
+}

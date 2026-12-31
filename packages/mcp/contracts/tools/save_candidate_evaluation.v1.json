@@ -1,0 +1,87 @@
+{
+  "name": "save_candidate_evaluation",
+  "title": "Save a candidate evaluation",
+  "description": "Save the company's private quick grade and note for a candidate matched to or interested in a visible job. Use save_evaluation_request_item for a request instead. Omitted fields stay unchanged. Null clears the grade. A changed note allows 300 characters. No edit history is kept. A first save counts even with empty fields. Identical saves change nothing. Other candidates look missing. No interest, candidate-visible change or notification results.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Candidate ID from list_pipeline_candidacies candidacies[].personId or list_talent_pool_members members[].personId."
+      },
+      "grade": {
+        "description": "S | A | B, null clears the grade; omitted = unchanged.",
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "S",
+              "A",
+              "B"
+            ],
+            "description": "Candidate evaluation grade: S | A | B (S = most want to meet). No C grade — declined owns rejection."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "note": {
+        "description": "Omit to keep the note or send it unchanged, up to 2,000 characters. New or changed notes over 300 characters give note_too_long.",
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "personId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "grade": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "S",
+              "A",
+              "B"
+            ],
+            "description": "Candidate evaluation grade: S | A | B (S = most want to meet). No C grade — declined owns rejection."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The grade (S | A | B), or null when ungraded."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "The company's private note, separate from any evaluation request. The company can erase it. New or changed notes can have up to 300 characters. An unchanged note can have up to 2,000."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When the evaluation last changed (ISO 8601, UTC)."
+      }
+    },
+    "required": [
+      "grade",
+      "note",
+      "updatedAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

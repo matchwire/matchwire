@@ -1,0 +1,90 @@
+{
+  "$id": "https://matchwire.dev/schema/talent-pool-entry/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "talent_pools.id — pass to the member tools."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "target",
+        "pool",
+        "watchlist"
+      ],
+      "description": "Talent-pool face: target (job-anchored) | pool | watchlist."
+    },
+    "name": {
+      "type": "string",
+      "description": "The pool's display name (unique per organization)."
+    },
+    "jobId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The anchor job for target lists; null for plain pools and the watchlist."
+    },
+    "hasRule": {
+      "type": "boolean",
+      "description": "True when the pool still stores a pre-retirement auto-add rule (dormant, zero writers — ADR-0141; the body is not exposed)."
+    },
+    "aggregates": {
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Exact member count."
+        },
+        "uncontacted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Members with no job-subject thread participation."
+        },
+        "evaluated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Members whose evaluation has a grade."
+        },
+        "unevaluated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "members - evaluated."
+        }
+      },
+      "required": [
+        "members",
+        "uncontacted",
+        "evaluated",
+        "unevaluated"
+      ],
+      "additionalProperties": false,
+      "description": "Per-pool triage counts — members / uncontacted / evaluated / unevaluated."
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "name",
+    "jobId",
+    "hasRule",
+    "aggregates"
+  ],
+  "additionalProperties": false,
+  "description": "One talent pool with its triage aggregates."
+}

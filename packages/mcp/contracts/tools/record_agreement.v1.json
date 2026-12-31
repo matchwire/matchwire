@@ -1,0 +1,57 @@
+{
+  "name": "record_agreement",
+  "title": "Record that terms were agreed independently of a job posting",
+  "description": "Record, on one of your open chats, that the company and the candidate agreed on terms independent of any job posting. No terms or message are saved. The candidate chooses whether to proceed or decline in Decisions. The staff member you act for must be an owner or interviewer of the chat's routing job, or an admin who can see that job (the agreement's recorder or an admin on a chat that never had a job topic): whoever may reply_to_candidate may record. Refuses thread_not_found / thread_closed / not_employer_participant (the actor is the candidate in the chat) / not_thread_staff / candidate_not_found / already_recorded (a record already awaits the answer) / already_agreed (the chat's topic is already the agreed terms); every refusal writes nothing.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "actorPersonId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "With a company key, ask the company for the acting member ID. No tool lists all members. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "threadId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Chat ID from list_employer_threads threads[].threadId."
+      }
+    },
+    "required": [
+      "threadId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "agreementId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the agreement recorded in this chat."
+      },
+      "recordedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When it was recorded (ISO 8601, UTC)."
+      },
+      "notificationsPublished": {
+        "type": "boolean",
+        "description": "False if notification failed. The agreement was recorded."
+      }
+    },
+    "required": [
+      "agreementId",
+      "recordedAt",
+      "notificationsPublished"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

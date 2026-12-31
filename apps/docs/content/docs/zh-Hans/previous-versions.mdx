@@ -1,0 +1,38 @@
+---
+title: 查看旧版说明
+description: 了解收藏的链接为什么变了，并找到适合本市场的说明。
+---
+
+请向运营方确认所用版本，以及正在运行的网页服务和后端各自的标签或源码版本。下列标签表示代码库中的变更。页面摘要无法确定安装版本。请先[确认市场和身份](/docs/getting-started)。
+
+## ATS集成
+
+从v30.123.0（a55d69a41）起，招聘管理系统集成指南移至企业版（EE）。获取凭据、调用MCP、订阅事件、读取状态或写回结果前，请向运营方索取对应版本的EE指南和事件目录。[社区版的功能范围](/docs)。
+
+## 职位Webhook
+
+从v30.123.0起，指南（a55d69a41）和六个工具（5fa7811b0）移至EE。请咨询运营方如何取得模式、管理端点、更换密钥、选择事件、验证签名、检查投递和获取详情。[个人Webhook](/docs/person-webhooks)只能接收候选人本人的通知，无法接收职位事件。
+
+`create_webhook_endpoint`, `list_webhook_endpoints`, `update_webhook_endpoint`, `rotate_webhook_endpoint_secret`, `delete_webhook_endpoint`, `list_webhook_deliveries`
+
+## 市场透明度
+
+从v30.122.0（f4a0155d0）起，社区版不再发布`get_market_transparency`及其模式。请向运营方确认对应版本能否通过EE获取市场统计数据。[当前MCP工具](/docs/mcp)。
+
+## 使用情况统计
+
+v30.282.0（7fb9d9bcd）取消了候选人和招聘方的统计设置以及读写该设置的工具和模式。请从客户端删除这些调用。[当前MCP工具](/docs/mcp)。
+
+`get_usage_measurement`, `set_usage_measurement`
+
+## SSO组映射
+
+v1.617.0移除了身份提供商组映射的自定义角色。请联系组织管理员直接核对员工角色。登录步骤见[员工SSO](/docs/sso)。
+
+## 接触候选人
+
+从v1.349.0到v1.455.0，系统陆续移除了主动联系及模板、候选人搜索、保存搜索、名单查询与人才库自动规则工具。公司通过职位匹配或候选人表达兴趣来接触候选人。[了解原理](/docs/faq)。
+
+## 应聘与条件
+
+从v5.0.0起，候选人通过表达兴趣应聘，双方感兴趣后才能进入选拔。从v7.0.0起，双方在公司聊天中讨论条件，不再单独提交、查看、拒绝或修改还价。[查看双方步骤](/docs/getting-started)。

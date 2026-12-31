@@ -1,0 +1,26 @@
+{
+  "$id": "https://matchwire.dev/schema/match-degradation/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "type": "string",
+      "enum": [
+        "index_pending",
+        "precompute_pending"
+      ],
+      "description": "Retry later. index_pending means the matching index is still being prepared. precompute_pending means the index is ready but the match ranking is not."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable, human-readable degradation notice — a fixed constant per tool, never backend or organization detail."
+    }
+  },
+  "required": [
+    "reason",
+    "message"
+  ],
+  "additionalProperties": false,
+  "description": "Degradation notice attached to an empty match/recommendation result: the emptiness is temporary (e.g. the matching index is not ready), not a no-match."
+}

@@ -1,0 +1,77 @@
+{
+  "name": "answer_proposal",
+  "title": "Answer a company's proposal of terms independent of any job posting",
+  "description": "Answer a company's proposal of terms independent of a job. Use proposal.terms.agreementId from get_proposal. For jobs use express_interest or pass_match_card on a match in get_patrol_digest. Choosing interested makes interest mutual, opens or retargets the chat to agreed terms and notifies the company. History records only independence from a posting. The name opens by default subject to disclosure settings and prior choices. A pass adds no history or notification. The company can propose again. Only open proposals qualify and interested requires the company to accept new relationships. No reason is sent.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "organizationId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Company ID from get_patrol_digest ref for a proposal."
+      },
+      "agreementId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Agreement ID from get_proposal proposal.terms.agreementId."
+      },
+      "answer": {
+        "type": "string",
+        "enum": [
+          "interested",
+          "pass"
+        ],
+        "description": "\"interested\" or \"pass\"."
+      }
+    },
+    "required": [
+      "organizationId",
+      "agreementId",
+      "answer"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "mutual": {
+        "type": "boolean",
+        "description": "true iff the answer made the pair mutual — mutual interest that holds no job."
+      },
+      "threadId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "ID of the new or existing chat after an Interested response. The proposed terms become the topic."
+      },
+      "notificationsPublished": {
+        "type": "boolean",
+        "description": "False if notification failed. The proposal was saved."
+      }
+    },
+    "required": [
+      "mutual",
+      "threadId",
+      "notificationsPublished"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

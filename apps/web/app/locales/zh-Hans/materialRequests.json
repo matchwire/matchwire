@@ -1,0 +1,67 @@
+{
+  "chip": {
+    "declined": "已拒绝",
+    "requested": "请求中",
+    "scheduled": "按其设置将于{stage}开放",
+    "shared": "共享中"
+  },
+  "declaration": {
+    "autoOpenNote": "根据候选人的设置，预计将于{stage}自动开放",
+    "scheduledChip": "将于{stage}发送共享请求"
+  },
+  "hand": {
+    "autoAnswered": "根据候选人的设置，已共享",
+    "detailLabel": "“其他”的内容",
+    "detailRequired": "请输入内容。",
+    "error": {
+      "already_open": "同类型的共享请求已在等待确认",
+      "invalid": "请检查输入内容后重试。"
+    },
+    "heading": "共享请求",
+    "kindLabel": "类型",
+    "noteLabel": "留言（可选）",
+    "pendingChip": "等待候选人确认",
+    "sent": "共享请求已发送。",
+    "submit": "发送请求",
+    "toggle": "发送共享请求"
+  },
+  "materialKind": {
+    "email": "邮箱地址",
+    "identity": "姓名",
+    "other": "其他",
+    "phone": "电话号码",
+    "portfolio": "作品集",
+    "resume": "简历",
+    "work_history": "职务经历书"
+  },
+  "room": {
+    "heading": "与该公司的共享",
+    "materialState": {
+      "granted": "共享中",
+      "none": "未共享",
+      "withdrawn": "已停止"
+    },
+    "note": "此处显示你与该公司共享的内容，以及该公司发来的共享请求。",
+    "requestsHeading": "这家公司的共享请求",
+    "shared": "已共享资料。",
+    "shareNow": "立即共享",
+    "shareNowQuestion": "与这家公司共享吗？"
+  },
+  "stage": {
+    "interview_passed": "面试通过后",
+    "match": "双方均感兴趣后",
+    "scheduling": "开始安排日程后"
+  },
+  "state": {
+    "companyStageOrigin": "在组织设定的阶段发出的共享请求",
+    "declaredStage": "{stage}的声明",
+    "declined": "已拒绝",
+    "declinedNote": "候选人留言：{note}",
+    "fulfilled": "已共享",
+    "interviewOrigin": "随面试确定发出的共享请求",
+    "offerOrigin": "随录用通知发出的共享请求",
+    "open": "待确认",
+    "resolvedMaterial": "已共享的资料：{label}",
+    "resolvedMaterialDeleted": "已共享的资料：已删除"
+  }
+}

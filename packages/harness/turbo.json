@@ -1,0 +1,17 @@
+{
+  // `src/merge-hold.test.mjs` pins the merge-hold jobs every reader sets aside
+  // (`approval-convention.mjs`) to the workflow's own job keys, so that
+  // workflow is a real input to `test`. Declaring our own inputs replaces the
+  // root task's, so the root's are named again here (docs/decisions/0062).
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.base.ts",
+        "$TURBO_ROOT$/.github/workflows/merge-hold.yml"
+      ]
+    }
+  }
+}

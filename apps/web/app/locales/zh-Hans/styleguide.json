@@ -1,0 +1,320 @@
+{
+  "action": {
+    "cancel": "取消",
+    "close": "关闭",
+    "confirm": "确认",
+    "decide": "做决定",
+    "delete": "删除",
+    "notify": "显示通知",
+    "save": "保存"
+  },
+  "banner": {
+    "failed": "无法保存。请稍后重试。",
+    "role": "请选择职业。",
+    "sent": "消息已发送。",
+    "title": "请输入标题。",
+    "variant": "行内操作结果（§4）。error表示有类型的拒绝或表单错误，success确认完成。整页错误使用RouteErrorContent。"
+  },
+  "busy": {
+    "button": "Button busy设置aria-busy=true并显示Spinner，与disabled无关。",
+    "heading": "行内进度（Button busy / Spinner）",
+    "idle": "空闲（无busy）",
+    "import": "正在导入…",
+    "inline": "在按钮外显示行内进度时，将Spinner与容器上的aria-busy配合使用。",
+    "rewrite": "正在改写",
+    "save": "正在保存"
+  },
+  "button": {
+    "intent": "intent=human-decision。只有决策卡片上用于做决定的主按钮使用琥珀色（§9-②）。",
+    "variant": "variant默认为outline"
+  },
+  "card": {
+    "candidate": "候选人概览卡片",
+    "large": "padding=lg（24px）。浏览列表时使用这一级更宽的内边距。",
+    "medium": "padding=md（20px）。卡片使用surface和radius-card，不加阴影。",
+    "updated": "3天前更新"
+  },
+  "chip": {
+    "applied": "已生效",
+    "confirmed": "confirmed用成功色边框和文字确认已生效的更改，无填充色。",
+    "intent": "求职意愿：高",
+    "management": "管理经验",
+    "missing": "未填写",
+    "primary": "一级标签展示机会属性，饱和度以浅色wire为上限。",
+    "quiet": "quiet用浅色边框和透明背景显示次要事实或待定项。",
+    "remote": "完全远程",
+    "salary": "期望年薪800万日元",
+    "secondary": "二级标签用中性色展示一般属性。",
+    "verified": "已验证"
+  },
+  "choice": {
+    "admin": "仅管理员可更改",
+    "chat": "接收聊天通知",
+    "organization": "整个组织",
+    "team": "仅招聘团队",
+    "visibility": "可见范围",
+    "weekly": "接收每周摘要"
+  },
+  "color": {
+    "amber": "两个琥珀色令牌仅供人做决定时使用（§9）。源码检查禁止在此直接引用，只能通过下方Button的intent=\"human-decision\"等组件属性显示。",
+    "background": "页面背景",
+    "border": "标准边框",
+    "errorText": "错误文字（§4）",
+    "errorTint": "错误背景（§4）",
+    "faint": "小字、数量和图例",
+    "foreground": "正文",
+    "heading": "颜色令牌",
+    "ink": "二级标签和中性背景",
+    "link": "小号文字和链接",
+    "muted": "辅助文字",
+    "onSolid": "实心按钮文字",
+    "past": "日历中调暗过去日期的遮罩",
+    "second": "第二层背景",
+    "soft": "浅色边框和分隔线",
+    "solid": "实心按钮背景",
+    "star": "收藏星形图标（D-153）",
+    "strong": "突出显示的选中项和悬停背景",
+    "successText": "成功提示文字（§4）",
+    "successTint": "成功提示背景（§4）",
+    "surface": "卡片背景",
+    "tint": "一级标签和选中项的背景",
+    "wire": "图形、边框和大号文字"
+  },
+  "confirm": {
+    "armed": "armed时，variant=danger使用破坏性操作的确认边框（§4），焦点移至取消。",
+    "delete": "确认删除",
+    "erase": "删除账号",
+    "idle": "idle状态下首次点击仅切换到armed，不会确认。触发器始终使用type=button。",
+    "question": "要撤回这次接洽吗？",
+    "submit": "确认撤回",
+    "warning": "要永久删除账号吗？此操作无法撤销。",
+    "withdraw": "撤回"
+  },
+  "confirmPopover": {
+    "body": "第二步放置原因输入框和确认按钮。",
+    "confirm": "确认不继续",
+    "note": "关闭时只显示触发器。打开后通过portal叠加显示，不改变宿主布局。",
+    "pass": "不继续"
+  },
+  "dialog": {
+    "body": "正文区域。焦点在对话框内循环。",
+    "content": "正文在sm以下全屏显示，从sm起位于宽896px、高度固定的居中卡片内。",
+    "danger": "用danger Button分两步确认破坏性操作。",
+    "delete": "删除职位",
+    "example": "在当前页面查看职位要点的对话框示例。",
+    "layout": "宽版对话框的尺寸固定，面板可滚动。",
+    "open": "打开详情",
+    "openSettings": "打开设置",
+    "question": "要删除此职位吗？",
+    "settings": "设置",
+    "settingsToast": "已在设置上方显示通知",
+    "standard": "焦点保持在对话框内。按Esc、点击遮罩或×可关闭。",
+    "toast": "已在对话框上方显示通知",
+    "warning": "此操作无法撤销。请先处理仍在选拔中的候选人。",
+    "wide": "宽版设置对话框在sm以下全屏显示，从sm起宽896px，高度固定为44rem和100svh减去5rem中较小的值。容器无内边距，调用方负责页眉、导航和内部滚动。"
+  },
+  "disclosure": {
+    "body": "Radix Collapsible负责展开和折叠这段行内正文。",
+    "closed": "已折叠。触发器自动设置aria-expanded和aria-controls。",
+    "controlled": "像job-room的EndedLens一样，用受控的open跟随URL中的状态。",
+    "ended": "已结束项目（展开）",
+    "open": "默认展开（defaultOpen）",
+    "summary": "展开判断摘要"
+  },
+  "empty": {
+    "create": "创建搜索条件",
+    "data": "暂无可显示的数据",
+    "description": "装饰图形只使用现有令牌，含义由正文表达。",
+    "first": "创建第一条数据",
+    "framelessCard": "共享中的企业",
+    "framelessDescription": "卡片的边缘已起到边框的作用，因此不画虚线边框。",
+    "framelessTitle": "还没有共享中的企业",
+    "hint": "保存常用搜索条件，及时发现新候选人。",
+    "search": "尚未保存搜索条件",
+    "visual": "visual插槽中的装饰图形使用aria-hidden，含义由文字表达。"
+  },
+  "field": {
+    "error": "请输入数字。",
+    "hint": "对外公开的名称",
+    "invalid": "八百万日元",
+    "salary": "期望年薪",
+    "title": "职位名称"
+  },
+  "filter": {
+    "active": "已应用的筛选条件。点击×可移除。",
+    "employment": "雇佣形式：正式员工",
+    "empty": "无筛选条件",
+    "fixed": "省略onRemove时无法移除条件。",
+    "keyword": "关键词：支付平台",
+    "location": "工作地点：东京",
+    "reset": "重置",
+    "role": "职业：后端"
+  },
+  "funnel": {
+    "note": "五个阶段相连。只有录用决定阶段使用琥珀色圆点（§9-①）。数字采用中性色，字号为26px。"
+  },
+  "header": {
+    "body": "…页面正文…",
+    "edit": "编辑",
+    "full": "面包屑导航、说明和最右侧的一个主要操作",
+    "jobs": "职位",
+    "minimal": "顶层页面省略面包屑导航。",
+    "search": "搜索候选人",
+    "summary": "在同一页面查看职位详情和招聘流程。"
+  },
+  "input": {
+    "disabled": "不可编辑的值",
+    "draft": "职位J-102的工作内容草稿。",
+    "search": "按关键词搜索",
+    "standard": "标准输入框和占位文字"
+  },
+  "job": {
+    "reference": "高级后端工程师（J-102）",
+    "title": "高级后端工程师"
+  },
+  "live": {
+    "note": "实时数量悬浮在屏幕底部（§6-2）。",
+    "toggle": "显示悬浮计数",
+    "unit": "名候选人符合条件"
+  },
+  "mask": {
+    "identity": "候选人选择不公开姓名和现职。",
+    "name": "kind=name遵循§7规范。隐藏姓名并用一句话说明原因。",
+    "salary": "候选人选择不公开当前年薪。"
+  },
+  "menu": {
+    "company": "示例有限公司",
+    "context": "组织标签或用户菜单的上下文菜单",
+    "signOut": "退出登录",
+    "switch": "切换到候选人账号"
+  },
+  "meter": {
+    "clamp": "限制范围后的进度",
+    "progress": "进度{value}",
+    "range": "将value=120限制在0至100之间。"
+  },
+  "occupation": {
+    "options": "已选职业显示为一级标签。建议加载完成后，可按原文添加未列出的词，生成带编号的标签。建议按语义相似度排序，仅显示名称。",
+    "selected": "网站可靠性工程师"
+  },
+  "office": {
+    "range": "从六档到岗频率中选择范围。点击端点会选中中间的所有档位，不能跳选。"
+  },
+  "page": {
+    "contents": "目录",
+    "heading": "样式指南",
+    "intro": "这里展示基础界面组件的所有变体。所有数据均为虚构。",
+    "metaTitle": "样式指南 — matchwire"
+  },
+  "pagination": {
+    "buttons": "按钮版（onPageChange，当前为第{page}页）",
+    "candidate": "候选人页面在Pagination上方显示PaginationRange。",
+    "links": "链接版（hrefFor）"
+  },
+  "panel": {
+    "body": "正文区域。滚动时标题栏固定在顶部。",
+    "confirm": "打开嵌套的ConfirmPopover",
+    "description": "在右侧查看详情，同时保留列表。",
+    "dismiss": "第一次按Esc只关闭此弹出层，面板保持打开。",
+    "dismissConfirm": "第一次按Esc只关闭此确认层，面板保持打开。",
+    "note": "右侧宽面板展示业务内容，顶部固定。每按一次Esc关闭一层。",
+    "open": "打开详情面板",
+    "popover": "打开嵌套的Popover",
+    "title": "候选人详情",
+    "toast": "已在面板上方显示通知"
+  },
+  "popover": {
+    "apply": "应用",
+    "choose": "选择原因",
+    "note": "带小表单的非模态弹出层固定在触发器旁。按Esc或点击外部可关闭。",
+    "reason": "原因",
+    "skills": "要求不符",
+    "timing": "时间不合适"
+  },
+  "salary": {
+    "rows": "工作地点决定期望年薪的币种。确认下限后生成一行。",
+    "single": "单个国家只对应一种货币时，隐藏货币代码和适用说明。"
+  },
+  "select": {
+    "currency": "货币（compact）",
+    "dollar": "USD 美元",
+    "error": "请选择一项。",
+    "none": "未选择",
+    "order": "排序方式",
+    "recent": "最新优先",
+    "stage": "招聘阶段",
+    "yen": "JPY 日元"
+  },
+  "sheet": {
+    "description": "根据用户体验评审结论，在这里展示带分区标题的完整导航树。",
+    "navigation": "示例导航",
+    "note": "移动端导航侧栏。按Esc或点击遮罩可关闭。",
+    "open": "打开侧栏",
+    "pool": "人才库",
+    "title": "菜单",
+    "toast": "已在侧栏上方显示通知"
+  },
+  "stat": {
+    "change": "比上月多3次",
+    "funnel": "漏斗 12→8→5→2→1",
+    "unread": "未读聊天",
+    "views": "近30天的浏览记录"
+  },
+  "state": {
+    "active": "有效",
+    "candidacy": "应聘状态见§5表格。以candidacy-labels中的名称为准。",
+    "closed": "已结束",
+    "generic": "实现前先将其他状态机映射到四种通用类型。",
+    "progress": "审核中",
+    "record": "已确认"
+  },
+  "table": {
+    "add": "加入人才库",
+    "backend": "后端",
+    "candidate": "候选人",
+    "data": "数据平台",
+    "hidden": "候选人选择不公开。",
+    "minato": "相泽凑",
+    "propose": "推荐职位",
+    "riku": "御堂陆",
+    "role": "职业",
+    "state": "状态",
+    "tsumugi": "早濑纺"
+  },
+  "tabs": {
+    "list": "{stage}的候选人列表（{total}人）"
+  },
+  "term": {
+    "search": "搜索职业名称（示例）",
+    "single": "单值搜索组合框以输入内容为值，选择建议只会确认文字。"
+  },
+  "theme": {
+    "auto": "自动",
+    "dark": "深色",
+    "light": "浅色",
+    "switch": "切换主题"
+  },
+  "toast": {
+    "draft": "草稿已保存",
+    "failed": "无法保存",
+    "replies": "回复会发送到收件箱。",
+    "retry": "请稍后重试。",
+    "sent": "消息已发送",
+    "variant": "success仅用于确认完成（§4）。通知不使用琥珀色。"
+  },
+  "type": {
+    "body": "正文，行高1.7",
+    "heading": "字号层级",
+    "legend": "图例和单位",
+    "meta": "元数据、标签和表格辅助文字",
+    "page": "粗体页面标题",
+    "section": "双方设置对话框中的分区标题、入口卡片标题以及企业端的部分标题和数字。候选人页面的分区标题不使用此字号。",
+    "specimen": "比较各字号下日文汉字和假名的字形。",
+    "stat": "大号数字",
+    "sub": "注释和补充说明",
+    "title": "小标题、卡片标题和候选人页面的粗体分区标题"
+  },
+  "verification": {
+    "status": "带有验证方法和日期的已验证徽章是按钮。点击可查看说明。"
+  }
+}

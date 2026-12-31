@@ -1,0 +1,43 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": [
+    "packages/observability/src/scrub.ts",
+    "packages/observability/src/scrub-hooks.ts",
+    "packages/observability/src/fetch-breadcrumb-scope.ts",
+    "packages/observability/src/sentry-sample-rate.ts",
+    "packages/observability/src/server-drain.ts",
+    "packages/observability/src/lane-latency.ts",
+    "packages/observability/src/provider-failure.ts",
+    "packages/observability/src/own-tracer.ts",
+    "packages/observability/src/redaction.ts",
+    "packages/observability/src/export-notice.ts"
+  ],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "thresholds": {
+    "high": 95,
+    "low": 85,
+    "break": 80
+  },
+  "concurrency": 4,
+  "vitest": {
+    "configFile": "packages/observability/vitest.config.ts",
+    "dir": "packages/observability"
+  },
+  "ignorePatterns": [
+    "**",
+    "!vitest.base.ts",
+    "!tsconfig.base.json",
+    "!packages/observability/package.json",
+    "!packages/observability/*.config.*",
+    "!packages/observability/tsconfig.json",
+    "!packages/observability/src/**",
+    "**/.env*"
+  ],
+  "htmlReporter": {
+    "fileName": "packages/observability/reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "packages/observability/reports/mutation/mutation.json"
+  }
+}

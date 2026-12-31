@@ -1,0 +1,108 @@
+{
+  "derived": {
+    "actively_looking": {
+      "body": "Jobs that fit your terms and you become visible to each other. Companies see “Actively looking” on your profile as your own declaration.",
+      "title": "In matching, shown as “Actively looking”"
+    },
+    "not_looking": {
+      "body": "You are excluded from matching, and nothing is shared with companies.",
+      "title": "Outside matching"
+    },
+    "open_to_move": {
+      "body": "Jobs that fit your terms and you become visible to each other. Companies see “Open to good offers” on your profile as your own declaration.",
+      "title": "In matching, shown as “Open to good offers”"
+    },
+    "side_job_only": {
+      "body": "Only postings that accept side work and you become visible to each other; job-change postings stay outside. Companies see your side-job interest on your profile as your own declaration.",
+      "title": "In matching for side-job postings only"
+    },
+    "unset": {
+      "body": "Until you choose, you are outside matching and nothing is shown to companies.",
+      "title": "Mobility is not set yet"
+    }
+  },
+  "employment": {
+    "heading": "Desired employment types",
+    "minRequired": "Keep at least one employment type selected. The last one cannot be removed.",
+    "unusedNote": "While your mobility is “Not looking”, this setting is not used."
+  },
+  "intent": {
+    "disclosure": "In active considerations, your mobility and work-style terms are shown to the company's agent.",
+    "heading": "Intent",
+    "mobilityHeading": "Mobility",
+    "sideJobDisclosure": "In consideration contexts, your side-job desire and working-condition preferences are shown to the counterpart company's agent.",
+    "sideJobLabel": "Side work"
+  },
+  "locations": {
+    "heading": "Work location",
+    "minRequired": "Keep at least one work location. The last one cannot be removed.",
+    "note": "Choose a country, or a country and region."
+  },
+  "locationSalary": {
+    "heading": "Work location and desired salary"
+  },
+  "meta": {
+    "title": "Terms — matchwire"
+  },
+  "occupations": {
+    "ceilingNote": "No more can be added. To add another, remove one first.",
+    "heading": "Desired occupations"
+  },
+  "page": {
+    "title": "Terms"
+  },
+  "private": {
+    "add": "Add",
+    "description": "Never shared with the companies involved.",
+    "error": {
+      "classificationFailed": "Could not be added. Please try again in a moment.",
+      "rowsLimit": "No more conditions can be added.",
+      "textTooLong": "One condition is too long. Split it into shorter sentences."
+    },
+    "excludedTag": "Not automated",
+    "heading": "Private conditions",
+    "inputLabel": "Add a condition",
+    "note": {
+      "ambiguous": "Not usable for automation yet, because no concrete value could be pinned. Writing specific numbers or items, such as \"9M or above is fine\", may make it automatable.",
+      "protected": "This concerns personal attributes, so it cannot be treated as a condition.",
+      "subjective": "This is a matter of taste, so it cannot be automated.",
+      "unsupported": "Not usable for automation yet, because it needs items we do not support."
+    },
+    "placeholder": "Daily office attendance is fine if it is within Tokyo",
+    "switchLabel": "Use automation"
+  },
+  "rail": {
+    "disclosureLabel": "Sharing",
+    "disclosureOff": "Nothing is shared with companies",
+    "disclosureOn": "In active considerations, your mobility and work-style terms are shown to the company's agent",
+    "employmentLabel": "Employment type",
+    "join": " · ",
+    "locationsLabel": "Location",
+    "locationsNone": "No preference",
+    "occupationsLabel": "Occupations",
+    "occupationsNone": "Not limited",
+    "openInSearch": "Open Search with these terms",
+    "salaryLabel": "Salary",
+    "salaryNone": "Not set",
+    "salaryUnsetRow": "{currency} not set (no condition)",
+    "sideJobLabel": "Side work",
+    "workstyleLabel": "Work style",
+    "workstyleValue": "Office frequency: {label}"
+  },
+  "salary": {
+    "currentAmountLabel": "Amount (gross, annual)",
+    "currentCurrencyLabel": "Currency",
+    "currentCurrencyPlaceholder": "Select currency",
+    "currentCurrencyRequired": "Not saved until you select a currency.",
+    "currentLabel": "Current salary",
+    "heading": "Desired salary",
+    "note": "Gross, annual."
+  },
+  "save": {
+    "toastTitle": "Saved."
+  },
+  "workstyle": {
+    "capNote": "Job postings have no standard field for “a workplace that can support remote work,” so confirm it with the company in chat, yourself or through your representative AI.",
+    "heading": "Work style"
+  }
+}

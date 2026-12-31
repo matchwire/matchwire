@@ -1,0 +1,84 @@
+{
+  "counterpartErased": "退会したユーザー",
+  "refusal": {
+    "conversation_not_found": "このチャットは見つかりません。",
+    "job_not_published": "掲載終了した求人には承諾・辞退できません。",
+    "thread_closed": "このチャットは閉じているため、返信できません。"
+  },
+  "thread": {
+    "agreementNote": "先方が合意を記録しました。決めることで答えられます。",
+    "agreementOpen": "決めることを開く",
+    "closedNote": "このチャットは閉じました。記録として残ります。",
+    "decidedLog": "履歴を見る",
+    "decidedNote": "決めたこと: {verb}",
+    "draftEmpty": "下書きを作れませんでした。",
+    "draftMade": "下書きを作りました。",
+    "draftRefused": "返信する先方のメッセージがないため、下書きを作れませんでした。",
+    "makeDraft": "下書きを作る",
+    "makeDraftAria": "matchwireに返信の下書きを作ってもらう",
+    "messageMeta": "（{dateTime}）",
+    "messagesHeading": "チャット",
+    "metaTitle": "チャット — matchwire",
+    "mutual": "両想い",
+    "notFound": "チャットが見つかりません。",
+    "passedNote": "{date}に見送りました。このチャットは記録として残ります。",
+    "rail": {
+      "agreedTermsHeading": "話題 — 合意した条件",
+      "agreementLine": "{date}合意。この合意はどの求人の条件にもよらない。",
+      "endTermsQuestion": "{date}に合意した条件での{companyName}との進行を終了します。この操作は取り消せません。",
+      "jobHeading": "話題の求人の要点",
+      "noPosting": "このチャットに求人票の記録はありません。",
+      "otherJobHeading": "別の求人",
+      "requested": "提案を求めています・{date}",
+      "requestProposal": "別の求人を提案してほしい",
+      "ringHeading": "このチャットの関連項目",
+      "viewPosting": "求人票を見る"
+    },
+    "replyLabel": "返信",
+    "replyNote": "返信はそのまま先方に届き、このチャットに残ります。",
+    "replyPlaceholder": "先方への返信を入力",
+    "replyRequired": "メッセージを入力してください。",
+    "replySending": "返信を送っています。",
+    "replySentNote": "返信を送りました。",
+    "replySubmit": "返信する",
+    "replyTooLong": "メッセージは{max}文字以内で入力してください。",
+    "replyUnavailable": "返信を送信できませんでした。本文は残っています。接続を確認して再試行してください。",
+    "requestRefused": {
+      "already_requested": "別の求人の提案はすでに求めています。先方から次の提案が届くと、依頼は終了します。",
+      "no_open_thread": "別の求人の提案を求められるのは、チャットが開いている間だけです。"
+    },
+    "requestToast": "{company}に、別の求人の提案を求めました。",
+    "ring": {
+      "continue": "続けるか辞退するかの判断が届いています",
+      "engagement": "進行中の1件を開く",
+      "engagementEnded": "終了したやり取りの記録を開く",
+      "log": "履歴を見る",
+      "slot": "日程を選ぶ判断が届いています"
+    },
+    "shareEnds": "氏名・資料の共有とチャットは、{date}までで終わります。",
+    "sys": {
+      "agreedTermsOpened": "あなたが求人によらない条件の提案に興味ありと答え、両想いになった。このチャットは最初から「合意した条件」が話題。この合意はどの求人の条件にもよらない。",
+      "agreementReached": "あなたが合意で進めると答えた。話題が「合意した条件」になった。この合意はどの求人の条件にもよらない。",
+      "arrival": "チャットが始まりました",
+      "considered": "検討に入れました",
+      "frameMatched": "登録した条件と照合しました",
+      "mutualOpened": "両想いになり、チャットが開きました",
+      "proposalRequested": "あなたが別の求人の提案を求めた。先方に届いた。",
+      "proposed": "先方が{titles}を提案。決めることに届きました。",
+      "proposedRing": "決めることを開く",
+      "proposedTerms": "求人によらない条件",
+      "topicChanged": "{title}に興味ありを伝え、両想いになった。話題が{title}に変わった。"
+    },
+    "topic": {
+      "current": "話題: {title}",
+      "earlier": "これまで: {titles}",
+      "joiner": "・"
+    },
+    "topicAgreedTerms": "合意した条件"
+  },
+  "triage": {
+    "accepted": "興味あり",
+    "none": "未対応",
+    "passed": "辞退・興味なし"
+  }
+}

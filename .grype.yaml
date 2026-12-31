@@ -1,0 +1,19 @@
+# Grype suppression ledger (ADR-0040).
+#
+# The supply-chain workflow fails on High+ findings that have a published fix
+# (fail-build: true, only-fixed: true, severity-cutoff: high). An entry here is
+# the ONLY way to pass with such a finding, and is allowed ONLY when the fix is
+# not semver-compatible for the dependent (major bump, or a parent pins a
+# lower range) and the upgrade is tracked as its own issue.
+# The same holds when a parent's range admits the fix but the dependent's own
+# source depends on an API the fix removed, so the bump fails typecheck or
+# test: the follow-up is then the migration issue, and the entry leaves when
+# it lands.
+#
+# Rules:
+# - Every entry carries: reason, follow-up MW issue, and date added.
+# - Match narrowly: `vulnerability` id + `package.name` — never a bare package
+#   or a blanket severity.
+# - Shrink-only: delete the entry as soon as the finding is fixed; never keep
+#   a matching that no longer fires.
+ignore: []

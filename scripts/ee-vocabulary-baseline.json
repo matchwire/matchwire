@@ -1,0 +1,56 @@
+{
+  "apiCredential": [
+    "packages/mcp/src/governance-wall.test.ts",
+    "packages/mcp/src/job-external-publication-tools.integration.test.ts"
+  ],
+  "apiCredentials": ["packages/db/src/schema-tables.test.ts"],
+  "billing": [
+    "apps/web/app/components/org-page-frame.test.tsx",
+    "apps/web/app/components/shell/navigation.test.ts",
+    "apps/web/app/routes/message-thread.integration.test.ts",
+    "apps/web/app/routes/search-job.test.tsx",
+    "packages/db/src/llm-spend-ledger.test.ts",
+    "packages/db/src/queue.test.ts",
+    "packages/db/src/sms-spend-ledger.test.ts"
+  ],
+  "capacityEdge": [
+    "packages/db/src/agreement-seat.integration.test.ts",
+    "packages/db/src/agreements.integration.test.ts",
+    "packages/db/src/interests.integration.test.ts",
+    "packages/db/src/interview-confirmations.integration.test.ts",
+    "packages/db/src/queue.test.ts"
+  ],
+  "credit": [
+    "packages/db/src/llm-spend-ledger.test.ts",
+    "packages/db/src/sms-spend-ledger.test.ts"
+  ],
+  "credits": ["apps/web/app/routes/message-thread.integration.test.ts"],
+  "marketRate": ["apps/web/app/routes/report.test.tsx", "apps/web/app/routes/reports.test.tsx"],
+  "matchingUsage": [
+    "packages/db/src/llm-spend-ledger.test.ts",
+    "packages/db/src/sms-spend-ledger.test.ts"
+  ],
+  "mwSk": [
+    "apps/docs/scripts/manuals.test.mjs",
+    "apps/web/app/routes/api-settings-ai.integration.test.ts",
+    "apps/web/app/routes/ready.test.tsx",
+    "packages/observability/src/scrub.test.ts"
+  ],
+  "openapi": ["apps/docs/scripts/i18n-routes.test.mjs"],
+  "orgUsage": ["apps/web/app/components/shell/navigation.test.ts"],
+  "pausedJob": ["apps/web/app/routes/candidate-detail.tsx"],
+  "purchase": [
+    "apps/web/app/routes/message-thread.integration.test.ts",
+    "packages/db/src/queue.test.ts"
+  ],
+  "scim": [
+    "apps/backend/src/app.integration.test.ts",
+    "apps/backend/src/app.test.ts",
+    "apps/backend/src/oauth-discovery.test.ts",
+    "apps/web/app/auth/staff-mcp-oauth.integration.test.ts",
+    "apps/web/app/auth/staff-mcp-oauth.test.ts",
+    "packages/mcp/src/oauth-scope-census.test.ts"
+  ],
+  "ssoEnforcement": ["apps/web/app/auth/staff.server.ts"],
+  "stripe": ["apps/backend/src/app.test.ts"]
+}

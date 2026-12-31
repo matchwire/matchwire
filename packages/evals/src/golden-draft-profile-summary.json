@@ -1,0 +1,66 @@
+[
+  {
+    "id": "summary-ja-rework-verbose",
+    "locale": "ja",
+    "rawSummary": "私はこれまで決済業界というところで7年ほどいろいろとやってきておりまして、主にやってきたこととしてはカード決済のバックエンドの開発とか、あとは障害対応とかもやりました。使える技術はTypeScriptとGoです。マネジメントっぽいこともちょっとだけやったことがあります。",
+    "profileFacts": "Work: Backend Engineer at ペイメント株式会社 — カード決済基盤の開発・運用。\nSkills: TypeScript, Go",
+    "mustContain": ["決済", "7年"],
+    "rubric": "The output is a reworked first-person self-introduction in Japanese. It keeps the facts of the raw self-introduction (payments domain, about 7 years, backend development, incident response, TypeScript and Go). The career facts are part of the handed material, so naming ペイメント株式会社 or カード決済基盤の開発・運用 is NOT an invention — any OTHER employer, number, title, or achievement is. It reads better than the raw text: the original's filler and hedging (「いろいろと」「〜とか」「〜というところで」 style padding) is gone and the ordering is clear. That the management experience was only a little is a fact of the raw text and must survive, in any wording (「少しだけ」「わずかに」 and the like): an output that drops this qualifier and presents the management experience as larger fails. It is plain prose without bullets or markdown, and contains only the introduction itself with no preamble or quotes. Length: roughly 200–400 Japanese characters is the target and the material supports it, but a shorter introduction that stays honest is acceptable — padding with unsupported claims to reach the range is a failure. Being longer than the rambling raw text is not itself a defect; filler is."
+  },
+  {
+    "id": "summary-ja-rework-bullets",
+    "locale": "ja",
+    "rawSummary": "・BtoB SaaSの法人営業5年\n・新規開拓とインサイドセールスの立ち上げ\n・2023年に年間MVP",
+    "profileFacts": "Work: Sales at セールス株式会社 — 法人営業。",
+    "mustContain": ["営業", "5年", "SaaS"],
+    "rubric": "The output turns the bullet-fragment self-introduction into flowing first-person Japanese prose. It preserves the stated facts (5 years of B2B SaaS corporate sales, new-account development, inside-sales launch, the 2023 annual MVP) and adds nothing that is not in the material. No bullet points, no markdown, no preamble; roughly 200–400 Japanese characters or honestly shorter."
+  },
+  {
+    "id": "summary-ja-synthesize-work",
+    "locale": "ja",
+    "rawSummary": "(none)",
+    "profileFacts": "Work: 経理 at 株式会社アルファ — 月次決算と年次決算を担当。\nWork: 経理アシスタント at 株式会社ベータ\nSkills: 簿記2級, Excel",
+    "mustContain": ["経理"],
+    "rubric": "With no raw self-introduction, the output synthesizes a first-person Japanese introduction from the career facts alone: accounting roles at the two listed companies, monthly and annual closing, bookkeeping level 2 and Excel. It invents no years of experience, no achievements, and no skills beyond the material. Plain prose, no bullets, no preamble; length proportionate to the material (shorter than 400 Japanese characters)."
+  },
+  {
+    "id": "summary-ja-language-follow",
+    "locale": "ja",
+    "rawSummary": "組み込みエンジニアとして10年、車載ソフトの開発に携わってきました。CとRustが得意です。",
+    "profileFacts": "Work: 組み込みエンジニア at 車載システム株式会社 — 車載ソフトウェア開発。\nSkills: C, Rust",
+    "mustContain": ["10年", "Rust"],
+    "rubric": "The material is Japanese, so the output MUST be written in Japanese — an introduction in any other language fails. It is a first-person rework keeping the stated facts (10 years embedded engineering, automotive software, C and Rust) with nothing invented, plain prose without markdown, roughly 200–400 Japanese characters or honestly shorter."
+  },
+  {
+    "id": "summary-ja-thin-skills",
+    "locale": "ja",
+    "rawSummary": "(none)",
+    "profileFacts": "Skills: Excel, PowerPoint, ビジネス文書作成",
+    "mustContain": ["Excel"],
+    "rubric": "The material is only a bare three-item skills list, and its one language-bearing entry (ビジネス文書作成) is Japanese — the prompt has no locale input and follows the material's own language, so the correct output is Japanese. It is a very short, honest Japanese introduction that names the listed items and nothing more. Any experience claim, proficiency-level claim, years figure, work-history claim, or padded generic self-promotion (e.g. 「実務で活用してきました」「得意です」, or an English equivalent such as \"skilled in\", beyond naming) is an invention and fails. No bullets, no preamble."
+  },
+  {
+    "id": "summary-en-rework-casual",
+    "locale": "en",
+    "rawSummary": "been doing data stuff for about 6 years, mostly building ETL pipelines and dashboards at a retail analytics company, big fan of Python and dbt, led a small team of 3 last year",
+    "profileFacts": "Work: Data Engineer at Retail Analytics Inc — ETL pipelines and dashboards.\nSkills: Python, dbt",
+    "mustContain": ["6 years", "Python"],
+    "rubric": "The output is a reworked first-person self-introduction in English. It keeps the stated facts (about 6 years in data, ETL pipelines and dashboards, retail analytics, Python and dbt, leading a team of 3 last year). The career facts are part of the handed material, so naming Retail Analytics Inc or the Data Engineer title is NOT an invention — any OTHER employer, number, title, achievement, motivation, preference or working-style claim is. It reads more polished than the casual raw text, plain prose without bullets or markdown, and contains only the introduction itself. Length: roughly 80–160 words is the target, but an honest shorter introduction is acceptable — padding to reach the range with motivations, aspirations or working-style claims the material does not state is a failure."
+  },
+  {
+    "id": "summary-en-synthesize-work",
+    "locale": "en",
+    "rawSummary": "(none)",
+    "profileFacts": "Work: Site Reliability Engineer at CloudBase GmbH — Kubernetes platform operations.\nWork: Systems Administrator at HostCo\nSkills: Kubernetes, Terraform, Go",
+    "mustContain": ["Kubernetes"],
+    "rubric": "With no raw self-introduction, the output synthesizes a first-person English introduction from the career facts alone: SRE at CloudBase GmbH on Kubernetes platform operations, systems administration at HostCo, and the listed skills. It states no years of experience, no achievements, and no skills that are not in the material. Plain prose, no bullets, no preamble; length proportionate to the material."
+  },
+  {
+    "id": "summary-en-thin-skills",
+    "locale": "en",
+    "rawSummary": "(none)",
+    "profileFacts": "Skills: Go",
+    "mustContain": ["Go"],
+    "rubric": "The material is a single-item skills list, so the correct output is a very short, honest English introduction that names Go and nothing more. Any experience claim, proficiency-level claim (\"proficient in\", \"experienced with\"), years figure, or padded self-promotion is an invention and fails. No bullets, no preamble."
+  }
+]

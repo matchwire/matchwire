@@ -1,0 +1,110 @@
+{
+  "calendar": {
+    "connectAnother": "＋ 連接其他Google帳號",
+    "connected": "已連接Google日曆。",
+    "connectFirst": "連接Google日曆",
+    "disconnect": "中斷連接",
+    "disconnected": "已中斷連接。",
+    "errors": {
+      "denied": "連接已取消。",
+      "exchange": "無法連接。請稍後再試。",
+      "policy": "連接此Google帳號需要公司管理員的許可。"
+    },
+    "heading": "日曆",
+    "invalidNote": "連接已失效。重新連接後即可恢復顯示。",
+    "reconnect": "重新連接",
+    "rowNote": "僅讀取行程的空閒狀態。",
+    "rowTitle": "Google日曆 — {email}",
+    "unavailableDescription": "此環境尚未設定日曆整合。可用後可在此連接。",
+    "unavailableTitle": "日曆整合無法使用"
+  },
+  "connect": {
+    "authFlow": "首次連線時，瀏覽器會開啟授權頁面。",
+    "copied": "已複製",
+    "copy": "複製",
+    "firstWord": "幫我做好使用matchwire的準備。告訴我目前的狀況和還缺什麼，並設定定期檢查",
+    "firstWordHeading": "您的第一句話直接貼上即可",
+    "firstWordHint": "這句話請AI讀取目前的狀況，指出還缺什麼，並設定定期檢查。",
+    "firstWordNote": "即使不連線，所有決定與報告仍會送到這裡。",
+    "heading": "從您平常使用的AI操作",
+    "manualMore": "查看連線和撤銷授權的步驟",
+    "productsHeading": "各用戶端操作步驟",
+    "steps": {
+      "claude": {
+        "four": "使用「第一句話」確認連線。其中請求的定期檢查需要付費的Claude方案。",
+        "one": "在claude.ai的連接器頁面新增自訂連接器。使用Team或Enterprise方案時，需由組織的擁有者先新增，之後您再連線該連接器。",
+        "three": "請在瀏覽器中核對帳號和權限後再授權。招募方還需核對組織。",
+        "two": "輸入上方的連線URL並新增。"
+      },
+      "codex": {
+        "four": "使用「第一句話」確認連線。尚未確認ChatGPT或Codex的排程任務能否使用此伺服器，因此定期檢查可能無法執行。",
+        "one": "在ChatGPT桌面版（不是網頁版ChatGPT）的設定中開啟MCP伺服器，選擇新增伺服器。選擇Streamable HTTP並輸入上方的連線URL。儲存後重新啟動ChatGPT，選擇Authenticate。",
+        "three": "請在瀏覽器中核對帳號和權限後再授權。招募方還需核對組織。",
+        "two": "如果使用Codex CLI或IDE擴充功能，請將以下設定加入~/.codex/config.toml。重新載入Codex，如需授權，請執行codex mcp login matchwire。"
+      }
+    },
+    "tab": {
+      "claude": "Claude",
+      "codex": "ChatGPT / Codex"
+    },
+    "urlHeading": "連線URL",
+    "urlIntro": "在您的AI用戶端中設定此連線URL。",
+    "urlPending": "請向服務營運方詢問連線URL。"
+  },
+  "endpoints": {
+    "delete": "刪除",
+    "deleteConfirm": "刪除",
+    "deleteQuestion": "要刪除傳送位址「{url}」嗎？系統將停止向它傳送，其傳送紀錄也會一併刪除。",
+    "deleteSuccess": "傳送位址已刪除。",
+    "heading": "傳送位址",
+    "note": "傳送位址是matchwire之外接收您通知事件的位址。在您刪除它或撤銷註冊它的應用程式之前，它會持續接收。",
+    "registeredBy": "由{app}於{date}註冊",
+    "registeredUnrecorded": "{date}註冊。系統沒有紀錄是哪個應用程式註冊的，因此撤銷應用程式不會刪除它。",
+    "state": {
+      "paused": "已暫停",
+      "receiving": "接收中",
+      "stopped": "多次失敗後已停止"
+    }
+  },
+  "invalidSubmission": "無法處理此要求。",
+  "ledger": {
+    "clientsHeading": "已連線的AI",
+    "clientsNote": "只有您本人能同意服務條款或刪除帳戶。撤銷後，系統會清除您對此應用程式的授權紀錄。該應用程式無法再透過此帳戶的任何工作階段讀取資訊、執行操作或續期。過去的操作和已分享的資訊無法收回。",
+    "clientsNoteWithEndpoints": "只有您本人能同意服務條款或刪除帳戶。撤銷後，系統會清除您對此應用程式的授權紀錄。該應用程式無法再透過此帳戶的任何工作階段讀取資訊、執行操作或續期。過去的操作和已分享的資訊無法收回。撤銷後，該應用程式註冊的傳送位址也會一併刪除。",
+    "connectedOn": "{date}連線",
+    "dormantNote": "求職意願休止期間，此設定處於休眠。",
+    "granted": "已授予的權限",
+    "heading": "交給AI協調員處理的事",
+    "savedToast": "已儲存。",
+    "unavailable": "此連線目前無法使用，仍可撤銷。",
+    "usable": "目前可用於指派給您的評估的權限"
+  },
+  "oauthClientFallback": "已連線的應用程式",
+  "revoke": "撤銷",
+  "revokeConfirm": "撤銷",
+  "revokeConfirmQuestion": "要在此帳戶的所有工作階段中撤銷與「{name}」的連線嗎？過去的操作和已分享的資訊無法收回。",
+  "revokeConfirmQuestionWithEndpoints": "要在此帳戶的所有工作階段中撤銷與「{name}」的連線嗎？過去的操作和已分享的資訊無法收回。該應用程式註冊的{endpoints}個傳送位址也會一併刪除。",
+  "revokeSuccess": "連線已撤銷。",
+  "revokeSuccessWithEndpoints": "連線已撤銷。已刪除{endpoints}個傳送位址。",
+  "sources": {
+    "connect": "連接",
+    "connectedBanner": "已連接到{provider}。",
+    "disconnect": "中斷連接",
+    "disconnectConfirm": "中斷連接",
+    "disconnectConfirmQuestion": "要中斷與{provider}的連接嗎？匯入將無法再使用它。",
+    "disconnectedBanner": "已中斷連接。",
+    "errors": {
+      "denied": "提供方未允許此連接。",
+      "exchange": "無法完成連接。請稍後再試。"
+    },
+    "heading": "外部來源",
+    "invalidNote": "連接已失效。重新連接即可恢復。",
+    "notConnected": "未連接。",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnect": "重新連接",
+    "sharedNote": "此連接將在組織內共享。"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "account": {
+    "emailLabel": "Email address",
+    "nameLabel": "Name",
+    "nameRequired": "Enter your name.",
+    "nameSave": "Save",
+    "nameSaved": "Name saved.",
+    "profileHeading": "Profile",
+    "signedInAs": "Signed in as",
+    "timeZoneDeviceOption": "Detect from device ({deviceTimeZone})",
+    "timeZoneHeading": "Time zone",
+    "timeZoneLabel": "Time zone",
+    "timeZoneSave": "Save",
+    "timeZoneSaved": "Time zone saved."
+  },
+  "avatar": {
+    "apply": "Save",
+    "cancel": "Cancel",
+    "change": "Change",
+    "cropDescription": "Drag to position and zoom with the slider. With the frame focused, the arrow keys also move it.",
+    "cropTitle": "Adjust your avatar",
+    "cropViewportLabel": "Crop position, moved with the arrow keys",
+    "delete": "Remove",
+    "deleteConfirm": "Remove your avatar? The image is deleted and the initial shows again.",
+    "deleteConfirmAction": "Remove",
+    "deleteError": {
+      "object_delete_failed": "Couldn't delete the avatar image. Please try again.",
+      "storage_unconfigured": "The file store is not configured, so the avatar image can't be deleted."
+    },
+    "error": {
+      "file_too_large": "The image is too large. The limit is 5 MB.",
+      "image_dimensions": "The image dimensions are too large. The limit is 2048 × 2048 px.",
+      "rate_limited": "Too many uploads. Please wait a few minutes and try again.",
+      "storage_unconfigured": "The file store is not configured, so avatars can't be uploaded.",
+      "unsupported_format": "Use a JPEG, PNG, or WebP image.",
+      "upload_failed": "Couldn't save the avatar. Please try again."
+    },
+    "previewNote": "Shown at actual size.",
+    "toast": {
+      "deleted": "Removed",
+      "saved": "Saved"
+    },
+    "zoom": "Zoom"
+  },
+  "drafting": {
+    "invalidSubmission": "The instruction could not be saved. Use 1 to 1000 characters.",
+    "match": {
+      "field": "Instruction for answering a match",
+      "heading": "When answering a match"
+    },
+    "outreach": {
+      "field": "Instruction for reaching out",
+      "heading": "When reaching out"
+    },
+    "reset": "Restore default",
+    "save": "Save",
+    "savedToast": "Saved.",
+    "title": "How drafts are written"
+  },
+  "modal": {
+    "invalidRecovery": "This settings link could not be opened. Reopen settings from Account.",
+    "metaTitle": "Settings — {tab} — matchwire",
+    "openDefault": "Open settings",
+    "title": "Settings"
+  },
+  "phone": {
+    "cancel": "Cancel",
+    "changeSubmit": "Change number",
+    "changeVerb": "Change",
+    "codeBoxLabel": "Verification code digit {n}",
+    "codeLabel": "Verification code",
+    "codeSentTo": "We sent a 6-digit code to {phone}.",
+    "contactUseSwitch": "Also use as a contact number",
+    "countryCodeLabel": "Country code",
+    "deleteConfirm": "Delete your phone number? Companies will see no number here, but those with permission can see the next contact number you verify. They may keep copies.",
+    "deleteConfirmAction": "Delete",
+    "deleteConfirmTwoFactor": "Delete your phone number? This also turns off two-factor authentication. Companies will see no number here, but those with permission can see the next contact number you verify. They may keep copies.",
+    "deleteVerb": "Delete",
+    "error": {
+      "attempts_exhausted": "Too many attempts. Resend the code or start over.",
+      "country_not_allowed": "Codes cannot be sent to this country code.",
+      "daily_limit_exceeded": "You have reached today's sending limit. Please try again tomorrow.",
+      "expired": "The code has expired. Resend it or start over.",
+      "invalid_code": "The code does not match.",
+      "invalid_phone": "The phone number format is invalid.",
+      "no_active_request": "There is no phone number being verified. Please start over.",
+      "no_phone": "No phone number is registered.",
+      "resend_exhausted": "Resend limit reached. Please start over from entering your phone number.",
+      "send_permanent": "The code could not be sent to this number. Please check the number.",
+      "send_transient": "The code could not be sent. Please try again in a moment.",
+      "sms_unconfigured": "Phone registration is unavailable because SMS sending is not configured."
+    },
+    "numberPlaceholder": "9012345678",
+    "promoteSharing": "Companies you’ve already allowed to see your phone number can see this one as soon as you register it for contact, even after chat closes. Registration grants no new access.",
+    "registerContact": "Register as contact",
+    "registerSharing": "Once verified, this contact number is visible to companies you’ve already allowed to see your number, even after chat closes. Registration grants no new access.",
+    "registerSubmit": "Register",
+    "remaining": "{time} left",
+    "replaceSharing": "Companies with permission to see your number can see the old one until verification succeeds, then the new one, even after chat closes. If verification fails or you cancel, the old number stays.",
+    "resend": "Resend",
+    "rowLabel": "Phone number",
+    "sendCode": "Send verification code",
+    "sms": {
+      "verificationBody": "matchwire verification code: {code} (valid for 10 minutes)"
+    },
+    "smsSharing": "If you also use this number for contact, companies with phone permission can see it after verification, even after chat closes. A number used only for authentication stays private."
+  },
+  "privacy": {
+    "accountClosureHeading": "Close your account",
+    "consentSaved": "Saved.",
+    "contactTiming": "Email and phone permissions are separate. Once you share either, that company can see updates across jobs, even after chat closes. Changing these settings won’t revoke access. Only verified contact numbers are visible.",
+    "emailLabel": "Email address",
+    "emailPermission": "Email access",
+    "exportArchiveRow": {
+      "action": "Download",
+      "description": "Receive everything as one zip, including your uploaded materials.",
+      "label": "Export with materials"
+    },
+    "exportHeading": "Export",
+    "exportRow": {
+      "action": "Export",
+      "description": "Receive your profile and preferences as a JSON Resume file, right away.",
+      "label": "Export your data"
+    },
+    "historyMetaTitle": "Record — matchwire",
+    "historyTitle": "Record",
+    "materialsHeading": "When to share automatically",
+    "metaTitle": "Privacy — matchwire",
+    "nameLabel": "Name",
+    "nameTiming": "Applying alone keeps your name private. If the company has already proposed the job, applying makes interest mutual. By default, that's when you share your name.",
+    "passwordChanged": "Password changed. Sessions on your other devices have been signed out.",
+    "passwordNoCredential": "This account signs in without a password, so none is set.",
+    "phoneLabel": "Phone number",
+    "phonePermission": "Phone access",
+    "policyLadderLabel": "Automatic sharing for {subject}",
+    "rail": {
+      "autoHeading": "Shared automatically",
+      "join": " · ",
+      "namePrivate": "Not shared automatically",
+      "recordEmpty": "Nothing here yet.",
+      "recordEmptyPromise": "Sharing events are recorded here in order.",
+      "recordHeading": "Record",
+      "recordSeeAll": "See all ({total})",
+      "stage": {
+        "on_interview_passed": "After a passed interview",
+        "on_match": "After mutual interest",
+        "on_scheduling": "Once scheduling starts",
+        "private": "No automatic sharing"
+      }
+    },
+    "refusalsHeading": "Companies you don't match with",
+    "refusalsSaved": "Refusal settings saved.",
+    "sharedColumns": {
+      "candidacies": "Current selections",
+      "company": "Company",
+      "info": "Shared items and permissions"
+    },
+    "sharedCount": "{total, plural, one {# company} other {# companies}}",
+    "sharedHeading": "Companies you share with",
+    "shareEndsIn": "{days, plural, one {Name and document sharing ends in # day} other {Name and document sharing ends in # days}}",
+    "shareEndsLink": "View the ended engagement",
+    "title": "Privacy"
+  },
+  "refusals": {
+    "addHeading": "Add a company",
+    "addLabel": "Company to refuse",
+    "addPlaceholder": "Search by company name",
+    "addSubmit": "Add",
+    "createOption": "Add “{name}” as typed",
+    "empty": "No refused companies.",
+    "emptyDescription": "Add a company to stop matching with just that company.",
+    "lead": "The company is never notified and sees nothing.",
+    "nameTooLong": "That company name is too long.",
+    "officialNote": "Registered as {officialName}",
+    "refusal": {
+      "fallback": "Could not save. Reason: {reason}",
+      "person_not_found": "Your profile could not be found. Sign in again.",
+      "refused_org_not_found": "That company could not be found."
+    },
+    "revoke": "Remove",
+    "revokeConfirm": "Confirm the removal",
+    "revokeQuestion": "Remove the refusal of {organizationName}? Matching with this company resumes.",
+    "suggestKnownAs": "known as {matchedName}",
+    "suggestNo": "No",
+    "suggestQuestion": "Did you mean this company?",
+    "suggestYes": "Yes"
+  },
+  "staffData": {
+    "consequence": {
+      "membership": "Organization membership (role and assignments)",
+      "seatSettings": "Settings that belong to your individual seat, such as notification preferences",
+      "sessions": "Active sessions",
+      "signIn": "Sign-in credentials (password, two-factor authentication, passkeys)"
+    },
+    "erase": {
+      "candidateRealmNotice": "Deleting your personal data entirely becomes available here once you delete your candidate account first. Delete it from the data tab in your candidate account's settings. From this screen you can currently only leave your organization seat.",
+      "confirmButton": "Delete permanently",
+      "confirmQuestion": "This permanently deletes {name}'s seats in every organization and their personal data. Are you sure?",
+      "consequence": {
+        "connection": "{organization}'s connection to {provider} ({account})",
+        "personalData": "Personal data such as your name, email address, profile, and notification preferences",
+        "seats": "Your seat in every organization you belong to (membership, role, assignments)",
+        "signIn": "Sign-in credentials and sessions in every organization"
+      },
+      "heading": "Permanently delete personal data",
+      "remainsBody": "The organizations' business records, such as jobs, selection processes and interviews, remain their assets as records that can no longer be linked to you. The mapping to you is destroyed at deletion and cannot be restored.",
+      "remainsConnection": "{organization}'s connection to {provider} remains. If {account} is yours, disconnect it in the Connections tab of your settings before you delete your personal data.",
+      "rowLabel": "Permanently delete personal data",
+      "soleAdminBefore": "You are the only admin of {orgs}, so your personal data cannot be deleted. First hand the admin role to another member in",
+      "startButton": "Delete personal data"
+    },
+    "leave": {
+      "confirmButton": "Leave seat",
+      "confirmQuestion": "{name} will leave this organization's seat and the data above will be deleted. Are you sure?",
+      "heading": "Leave your organization seat",
+      "immediate": "This takes effect immediately and cannot be undone.",
+      "rowLabel": "Leave your organization seat",
+      "startButton": "Leave seat"
+    },
+    "remainsBody": "The organization's business records, such as jobs, selection processes and interviews, remain the organization's assets, but their link to your sign-in is severed."
+  },
+  "tabs": {
+    "account": "Account",
+    "ai": "AI agents",
+    "connections": "Connections",
+    "coordinator": "AI coordinator",
+    "data": "Data",
+    "notifications": "Notifications",
+    "security": "Security"
+  }
+}

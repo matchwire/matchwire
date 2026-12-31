@@ -1,0 +1,73 @@
+---
+title: matchwireでのデータ保護
+description: 企業ごとに見える情報、資料の共有をやめる手順、候補者アカウントの削除前にダウンロードしておくものを説明します。
+---
+
+[市場とリリースを確かめ、立場に合う手順を選ぶ](/docs/getting-started#利用する市場とリリースを確かめる) · [候補者](/docs/getting-started#候補者の道筋) · [採用チーム](/docs/getting-started#採用チームの道筋)
+
+興味ありを伝えるときに添えた一言は、**氏名が分かる前から**企業が読めます。送る前に内容を確かめてください。署名や個人のリンク、特定のプロジェクトの説明から、あなたが誰か分かることがあります。
+
+## それぞれの企業に何が見えるか
+
+あなたがカイだとします。Cedarの求人で**興味ありを伝える**を選び、「大阪から勤務できますか？」と添えました。Elmの求人にもマッチしていますが、Elmには連絡していません。どちらの企業も候補者を検索できません。
+
+両社の採用チームには、スキルや職歴を含む匿名のプロフィールが見えます。勤務地が一致するかなど、自社の求人とあなたの希望条件を照合できます。非公開の条件は見えません。その条件で提案の対象から外れると、採用チームには理由を添えずに**提案できません**とだけ表示されます。
+
+**プライバシー**では、氏名は**両想い後**、メールアドレスと電話番号は**日程調整開始後**という既定の設定のままにします。電話番号は認証済みで、連絡用に設定してあります。履歴書のPDFは**両想い後**に設定し、ポートフォリオは**自動で共有しない**のままです。個別の例外は許可していません。
+
+| できごと | Cedarに見えるもの | Elmに見えるもの |
+| --- | --- | --- |
+| 一言を送る。どちらの企業もまだ求人を提案していない | 匿名のプロフィール、照合、一言 | 匿名のプロフィールと照合 |
+| Cedarが同じ求人を提案し、両想いになる | 氏名を含むプロフィール全体、履歴書、一言から始まるチャット。ポートフォリオと連絡先は見えません。 | 匿名のプロフィールと照合 |
+| Cedarが面談枠を提案する | 上記に加えて、ログイン用のメールアドレスと認証済みの連絡用電話番号 | 匿名のプロフィールと照合 |
+| Cedarへの履歴書の共有について**共有をやめる**を選ぶ | プロフィール全体、チャット、連絡先。どちらの資料も見えません。 | 匿名のプロフィールと照合 |
+
+一言が届くのはCedarだけです。認証だけに使う電話番号は非公開のままです。共有状況はチャットの**この会社への共有**と、プライバシーページの**記録**で確認できます。
+
+## ファイルの共有をやめるには
+
+**プロフィール**で資料を探し、**共有をやめる**を選んで対象の企業を確認します。これでCedarはmatchwireから履歴書を閲覧したりダウンロードしたりできなくなります。その後に選考が進んでも、面接を通過しても、共有は再開しません。Cedarに再び許可を与える必要があります。
+
+企業が資料を開くには、プロフィール全体の閲覧許可と、その資料の閲覧許可の**両方**が必要です。氏名が非公開のうちにファイルの閲覧を許可しても、企業はまだ開けません。上の例では、Cedarは氏名を見られますが、非公開のポートフォリオは開けません。
+
+[開示の設定](/docs/getting-started#開示の設定)の変更は、今後到達する段階に適用されます。企業がすでに通過した段階での処理をやり直したり、共有中のものを取り消したりはしません。例外として許可するには、その企業からのリクエストで**共有する**を選びます。
+
+Cedarとの選考が**すべて**終わった日から14日間を数えます。その間に新しい選考が始まらなければ、Cedarは氏名と、引き続き共有していた資料を見られなくなります。チャットは閲覧専用になります。自分で共有をやめた場合と違い、自動的に終了した場合は新しい選考をきっかけに共有が再開することがあります。
+
+一度渡した連絡先は取り消せません。共有したメールアドレスや電話番号が引き続き連絡用に使える場合、選考が終わっても企業には現在の連絡先が見えます。相手が書き留めた番号や保存したファイルをmatchwireから回収することはできません。
+
+## どのデータをダウンロードしておくか
+
+アカウントを削除する前に、**設定 → データ**を開きます。必要な形式でエクスポートし、まだログインできる間にダウンロードしたものを確認します。
+
+- **データをエクスポート → エクスポート**で、プロフィールをJSON Resume形式でダウンロードできます。`basics.email`には現在のセッションのメールアドレスが入ります。資料の原本、チャット、同意の履歴は含まれません。
+- **資料つきでエクスポート → ダウンロード**でZIPを取得できます。中の`resume.json`は、上のJSON Resumeと1バイトも違いません。`manifest.json`を開いて取り込んだ資料の一覧を確認し、`materials/`で原本を探してください。一覧には共有の有無にかかわらず、取り込んだものが載っています。
+
+| 一覧にある資料 | オブジェクトストレージあり | オブジェクトストレージなし |
+| --- | --- | --- |
+| アップロードしてファイルを保存した履歴書 | 元のファイル | 一覧への記載のみ |
+| 貼り付けて本文を保存したテキスト | テキストファイル | テキストファイル |
+| コピーを保存していないリンク | 一覧への記載のみ | 一覧への記載のみ |
+
+ストレージを設定していても、保存済みのファイルを取得できないとZIPのダウンロードは失敗します。必要なファイルを取り戻すまでアカウントを削除しないでください。
+
+## 候補者アカウントを削除すると何が残るか
+
+**設定 → データ**で、確定前に**削除されるもの**と**残るもの**を確認してください。削除は取り消せません。以下のどちらの場合も、候補者としてのログインはできなくなり、セッションも終了します。matchwireは候補者のプロフィールと変更履歴、保存した取り込みデータ、候補者の設定、応募、候補者として送ったメッセージを削除します。他の人が送ったメッセージは残ることがあります。合意の記録は、候補者としてのあなたへの参照を外して残ります。
+
+- **スタッフとしてのログインも組織への所属もない場合**。**アカウントを削除する**を選びます。本人を特定する情報も消えます。同意、開示、選考の記録は仮名の識別子で残ります。その識別子とアカウントとの対応付けは失われます。
+- **スタッフとしてのログインか組織への所属がある場合**。**候補者アカウントを削除する**を選びます。どちらか一方があれば該当し、スタッフとしてログインできなくても組織に所属していれば対象です。氏名、メールアドレス、プロフィール画像のほか、スタッフとしてのログイン、組織への所属、スタッフとして送ったメッセージは残ります。同意、開示、選考の履歴もあなたに紐付いたままです。後日、本人を特定する情報を削除するには、スタッフとしてログインする必要があります。組織のアカウント設定で**データ**を開き、**個人データを削除する**を選びます。組織で唯一の管理者なら、先にほかの人に管理者の役割を引き継ぎます。
+
+バックアップとログの保存期間はご利用環境の運用者に、受け取った人が保管しているコピーについてはその人に確認してください。アカウントの削除でどちらの保存期間も変更できません。
+
+## 実装を確認する
+
+次の資料は英語です。
+
+| 対象 | 設計上の決定 | 実装 | 統合テスト |
+| --- | --- | --- | --- |
+| プロフィールと一言 | 開示（`docs/product-canon.md#6-disclosure`）、プロフィールの閲覧（`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`） | 興味あり（`packages/db/src/interests.ts`）、設定（`packages/db/src/disclosure-policy.ts`） | チャットの一言（`packages/db/src/interests.integration.test.ts`）、氏名（`packages/db/src/disclosure-policy.integration.test.ts`） |
+| 資料 | 資料の閲覧（`docs/decisions/0159-per-material-staged-disclosure-layers-an-append-only-consent-stream-monotone-milestones-and-a-full-only-narrowing-gate-onto-the-disclosure-boundary.md`） | 権限（`packages/schema/src/material-disclosure.ts`）、ファイルの閲覧（`packages/db/src/material-disclosure.ts`） | 許可と撤回（`packages/db/src/material-disclosure.integration.test.ts`） |
+| 連絡先と共有の終了 | 連絡先の種類（`docs/decisions/0214-contact-channels-are-account-attributes-by-deliberate-pii-minimization-exception-and-contact-sharing-is-a-grant-only-value-free-ledger-beside-the-disclosure-policy-stream.md`）、共有期間（`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`） | 連絡先（`packages/db/src/contact-share.ts`）、共有の終了（`packages/db/src/sharing-end.ts`） | 連絡先（`packages/db/src/contact-share.integration.test.ts`）、自動終了（`packages/db/src/sharing-end.integration.test.ts`） |
+| エクスポート | 個人データのエクスポート（`docs/decisions/0092-person-erasure-is-a-classified-registry-gated-organization-scoped-choke-point-with-json-resume-self-export.md`） | JSON Resume（`apps/web/app/routes/profile-export.tsx`）、ZIPの中身（`apps/web/app/export-archive.server.ts`） | プロフィール（`apps/web/app/routes/profile-export.integration.test.ts`）、アーカイブ（`apps/web/app/routes/profile-export-archive.integration.test.ts`） |
+| アカウントの削除 | アカウントと本人情報（`docs/decisions/0219-an-account-is-realm-scoped-closing-the-candidate-account-sweeps-the-candidate-side-by-the-classification-s-account-axis-and-leaves-a-seat-holder-standing-so-the-person-is-erased-by-whichever-account-closes-last.md`） | 候補者アカウント（`packages/db/src/candidate-account.ts`） | アカウントと個人データの削除（`packages/db/src/erase-person.integration.test.ts`） |

@@ -1,0 +1,48 @@
+{
+  "$id": "https://matchwire.dev/schema/post-message-input/2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^2\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 2 (pattern \"2.<minor>.<patch>\", e.g. \"2.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "threadId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The thread to append to (threads.id)."
+    },
+    "senderPersonId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The authoring person (persons.id) — must be a participant of the thread, seated on the side the caller declares."
+    },
+    "origin": {
+      "default": "human",
+      "description": "Which hand wrote the message. Defaults to \"human\" — only agent write paths (MCP reply tools) pass \"agent\" explicitly.",
+      "type": "string",
+      "enum": [
+        "human",
+        "agent"
+      ]
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000,
+      "description": "Plain-text message body — user-authored, PII-bearing, erasable content (dies with its author; deliberately NOT capture, ADR-0069). Ceiling ADR-0153: the seam enforces it for every caller, including agent-drafted replies."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "threadId",
+    "senderPersonId",
+    "origin",
+    "body"
+  ],
+  "additionalProperties": false,
+  "description": "Input contract of postMessage (the single message write path): strict, versioned; the seam validates participanthood AND the side the caller declares, then notifies the counterpart through publishNotification. The declared side is NOT part of this payload — a caller must never get to pick its own fence (see postMessage's senderSide argument)."
+}

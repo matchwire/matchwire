@@ -1,0 +1,178 @@
+{
+  "name": "withdraw_from_selection",
+  "title": "Withdraw from a selection",
+  "description": "Withdraw the person from their OWN selection record: the one candidate-reachable edge (active → withdrawn), fixed server-side; employer pipeline moves are not reachable from this surface. Read the person's selection records with list_selections first to pick the candidacyId. Agreed terms the person answered proceed to are a selection from that answer on, also before the company proposed any interview, when list_selections has no record of them yet: pass agreementId instead of candidacyId to withdraw from those terms. A withdrawal is final and the company is not notified of it. After a withdrawal from agreed terms the company can propose no interview on them. The transition's actor is recorded as the person, never the credential.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "candidacyId": {
+        "description": "Selection ID from list_selections selections[].candidacyId. Supply either this or agreementId.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "agreementId": {
+        "description": "Agreement ID from list_selections selections[].agreementId or a chat topic in list_conversations. Use only after proceeding. Supply either this or candidacyId.",
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "selection": {
+        "type": "object",
+        "properties": {
+          "candidacyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Selection ID for viewing or updating this selection."
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Job ID for this selection, null for agreed terms."
+          },
+          "agreementId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agreement ID for selection on agreed terms. Exactly one of agreementId and jobId is set."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "profileVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Profile version when selection began, null if there was no version yet."
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the selection record opened (applied), ISO 8601 datetime (UTC)."
+          },
+          "stateChangedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the current state was entered, ISO 8601 datetime (UTC)."
+          }
+        },
+        "required": [
+          "candidacyId",
+          "jobId",
+          "agreementId",
+          "state",
+          "profileVersion",
+          "appliedAt",
+          "stateChangedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Selection after withdrawal, including the stage and the job or agreed terms."
+      },
+      "transition": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the transition happened, ISO 8601 datetime (UTC)."
+          },
+          "actorToken": {
+            "description": "Opaque reference to the person who made this change, if known.",
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "occurredAt"
+        ],
+        "additionalProperties": false,
+        "description": "Change from the previous stage to withdrawn, made by the candidate."
+      }
+    },
+    "required": [
+      "selection",
+      "transition"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

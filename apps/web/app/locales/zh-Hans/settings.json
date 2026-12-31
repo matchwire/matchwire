@@ -1,0 +1,231 @@
+{
+  "account": {
+    "emailLabel": "电子邮箱",
+    "nameLabel": "姓名",
+    "nameRequired": "请输入姓名。",
+    "nameSave": "保存",
+    "nameSaved": "姓名已保存。",
+    "profileHeading": "个人资料",
+    "signedInAs": "当前登录",
+    "timeZoneDeviceOption": "从设备推测（{deviceTimeZone}）",
+    "timeZoneHeading": "时区",
+    "timeZoneLabel": "时区",
+    "timeZoneSave": "保存",
+    "timeZoneSaved": "时区已保存。"
+  },
+  "avatar": {
+    "apply": "保存",
+    "cancel": "取消",
+    "change": "更换",
+    "cropDescription": "拖动调整位置，使用滑块缩放。聚焦裁剪框后，也可以用方向键移动。",
+    "cropTitle": "调整头像",
+    "cropViewportLabel": "使用方向键移动裁剪位置",
+    "delete": "删除",
+    "deleteConfirm": "要删除头像吗？图片将被删除，并恢复为首字母显示。",
+    "deleteConfirmAction": "删除",
+    "deleteError": {
+      "object_delete_failed": "无法删除头像图片，请重试。",
+      "storage_unconfigured": "尚未配置文件存储，无法删除头像图片。"
+    },
+    "error": {
+      "file_too_large": "图片过大。上限为5MB。",
+      "image_dimensions": "图片尺寸过大。上限为2048×2048px。",
+      "rate_limited": "上传次数过多，请过几分钟再试。",
+      "storage_unconfigured": "尚未配置文件存储，无法上传头像。",
+      "unsupported_format": "请选择JPEG、PNG或WebP格式的图片。",
+      "upload_failed": "头像保存失败，请重试。"
+    },
+    "previewNote": "按实际显示尺寸预览。",
+    "toast": {
+      "deleted": "已删除",
+      "saved": "已保存"
+    },
+    "zoom": "缩放"
+  },
+  "drafting": {
+    "invalidSubmission": "无法保存指示。请输入1到1000个字符。",
+    "match": {
+      "field": "回应匹配时的指示",
+      "heading": "回应匹配时"
+    },
+    "outreach": {
+      "field": "主动联系时的指示",
+      "heading": "主动联系时"
+    },
+    "reset": "恢复默认",
+    "save": "保存",
+    "savedToast": "已保存。",
+    "title": "草稿的写法"
+  },
+  "modal": {
+    "invalidRecovery": "无法打开此设置链接。您可以从账户设置重新打开。",
+    "metaTitle": "设置 — {tab} — matchwire",
+    "openDefault": "打开设置",
+    "title": "设置"
+  },
+  "phone": {
+    "cancel": "取消",
+    "changeSubmit": "更改号码",
+    "changeVerb": "更改",
+    "codeBoxLabel": "验证码第{n}位",
+    "codeLabel": "验证码",
+    "codeSentTo": "已向{phone}发送6位验证码。",
+    "contactUseSwitch": "同时用作联系方式",
+    "countryCodeLabel": "国家代码",
+    "deleteConfirm": "删除电话号码吗？公司将看不到号码，但已有权限的公司可查看您下次验证的联系号码。公司可能保留已保存的号码。",
+    "deleteConfirmAction": "删除",
+    "deleteConfirmTwoFactor": "删除电话号码吗？双重身份验证也将被停用。公司将看不到号码，但已有权限的公司可查看您下次验证的联系号码。公司可能保留已保存的号码。",
+    "deleteVerb": "删除",
+    "error": {
+      "attempts_exhausted": "尝试次数过多，请重发验证码或重新开始。",
+      "country_not_allowed": "无法向该国家/地区代码发送验证码。",
+      "daily_limit_exceeded": "已达到今日发送次数上限，请明天再试。",
+      "expired": "验证码已过期，请重发或重新开始。",
+      "invalid_code": "验证码不匹配。",
+      "invalid_phone": "电话号码格式不正确。",
+      "no_active_request": "没有正在验证的电话号码，请重新开始。",
+      "no_phone": "尚未注册电话号码。",
+      "resend_exhausted": "已达到重发上限，请从输入电话号码重新开始。",
+      "send_permanent": "无法向该号码发送验证码，请确认号码。",
+      "send_transient": "验证码发送失败，请稍后重试。",
+      "sms_unconfigured": "由于未配置短信发送，无法注册电话号码。"
+    },
+    "numberPlaceholder": "9012345678",
+    "promoteSharing": "登记为联系号码后，已有电话查看权限的公司即可看到此号码，即使聊天已结束。登记不会授予新权限。",
+    "registerContact": "注册为联系方式",
+    "registerSharing": "验证后，已有电话查看权限的公司即可看到此联系号码，即使聊天已结束。登记不会授予新权限。",
+    "registerSubmit": "注册",
+    "remaining": "剩余{time}",
+    "replaceSharing": "已有电话查看权限的公司在验证成功前看到旧号码，之后看到新号码，聊天结束后也一样。验证失败或取消更改时保留旧号码。",
+    "resend": "重新发送",
+    "rowLabel": "电话号码",
+    "sendCode": "发送验证码",
+    "sms": {
+      "verificationBody": "matchwire 验证码：{code}（10分钟内有效）"
+    },
+    "smsSharing": "若同时用作联系方式，已有电话查看权限的公司在验证后即可看到此号码，即使聊天已结束。仅用于身份验证的号码不会共享。"
+  },
+  "privacy": {
+    "accountClosureHeading": "注销账户",
+    "consentSaved": "已保存。",
+    "contactTiming": "邮箱和电话分别授权。获得授权的公司在其他职位的选拔中或聊天结束后仍可查看更新后的内容。更改设置无法撤销授权。只有已验证的联系号码可见。",
+    "emailLabel": "邮箱地址",
+    "emailPermission": "邮箱查看权限",
+    "exportArchiveRow": {
+      "action": "下载",
+      "description": "以zip打包获取包含已上传材料在内的全部数据。",
+      "label": "连同材料一起导出"
+    },
+    "exportHeading": "导出",
+    "exportRow": {
+      "action": "导出",
+      "description": "以JSON Resume格式即时获取你的个人资料和期望条件。",
+      "label": "导出你的数据"
+    },
+    "historyMetaTitle": "记录 — matchwire",
+    "historyTitle": "记录",
+    "materialsHeading": "自动共享设置",
+    "metaTitle": "隐私 — matchwire",
+    "nameLabel": "姓名",
+    "nameTiming": "仅应聘不会共享姓名。如果企业已向您推荐该职位，应聘时即为双方均感兴趣。默认在双方均感兴趣时共享姓名。",
+    "passwordChanged": "密码已更改，其他设备上的登录会话已退出。",
+    "passwordNoCredential": "此账户无需密码即可登录，因此未设置密码。",
+    "phoneLabel": "电话号码",
+    "phonePermission": "电话查看权限",
+    "policyLadderLabel": "{subject}的自动共享设置",
+    "rail": {
+      "autoHeading": "自动共享的内容",
+      "join": " · ",
+      "namePrivate": "不会自动共享",
+      "recordEmpty": "还没有。",
+      "recordEmptyPromise": "共享的事件会按时间记录在这里。",
+      "recordHeading": "记录",
+      "recordSeeAll": "查看全部（{total}）",
+      "stage": {
+        "on_interview_passed": "面试通过后",
+        "on_match": "双方均感兴趣后",
+        "on_scheduling": "开始安排日程后",
+        "private": "不自动共享"
+      }
+    },
+    "refusalsHeading": "不进行匹配的企业",
+    "refusalsSaved": "已保存谢绝设置。",
+    "sharedColumns": {
+      "candidacies": "当前的选拔",
+      "company": "企业",
+      "info": "共享项目和权限"
+    },
+    "sharedCount": "{total}家",
+    "sharedHeading": "共享中的企业",
+    "shareEndsIn": "姓名和资料的共享还剩{days}天",
+    "shareEndsLink": "查看已结束的选拔",
+    "title": "隐私"
+  },
+  "refusals": {
+    "addHeading": "添加公司",
+    "addLabel": "要谢绝的公司",
+    "addPlaceholder": "按公司名称搜索",
+    "addSubmit": "添加",
+    "createOption": "按原文添加“{name}”",
+    "empty": "没有谢绝中的公司。",
+    "emptyDescription": "添加公司后，仅与该公司的匹配会停止。",
+    "lead": "对方不会收到任何通知，也看不到任何信息。",
+    "nameTooLong": "公司名称过长。",
+    "officialNote": "正式名称：{officialName}",
+    "refusal": {
+      "fallback": "无法保存。原因：{reason}",
+      "person_not_found": "找不到个人资料。请重新登录。",
+      "refused_org_not_found": "找不到该公司。"
+    },
+    "revoke": "解除",
+    "revokeConfirm": "确认解除",
+    "revokeQuestion": "要解除对{organizationName}的谢绝吗？解除后，该公司将重新纳入匹配。",
+    "suggestKnownAs": "又称{matchedName}",
+    "suggestNo": "否",
+    "suggestQuestion": "是指这家公司吗？",
+    "suggestYes": "是"
+  },
+  "staffData": {
+    "consequence": {
+      "membership": "组织的成员资格（角色与分配）",
+      "seatSettings": "通知设置等各类设置中属于个人席位的部分",
+      "sessions": "进行中的登录会话",
+      "signIn": "登录信息（密码、两步验证、通行密钥）"
+    },
+    "erase": {
+      "candidateRealmNotice": "先删除候选人账号后，即可在此界面彻底删除个人数据。删除候选人账号请通过候选人账号设置的“数据”标签页进行。在此界面目前只能离开组织席位。",
+      "confirmButton": "永久删除",
+      "confirmQuestion": "将永久删除 {name} 在所有组织的席位及个人数据。确定吗？",
+      "consequence": {
+        "connection": "{organization} 与 {provider} 的连接（{account}）",
+        "personalData": "姓名、邮箱地址、个人资料、通知设置等个人数据",
+        "seats": "所属所有组织的席位（成员资格、角色与分配）",
+        "signIn": "所有组织的登录信息与登录会话"
+      },
+      "heading": "永久删除个人数据",
+      "remainsBody": "职位、选拔、面试记录等组织的业务记录将作为无法与本人关联的组织资产保留。删除的同时与本人的对应关系即被销毁，无法恢复。",
+      "remainsConnection": "{organization} 与 {provider} 的连接会保留。如果 {account} 属于你本人，请在删除个人数据之前，到设置的“连接”标签页断开连接。",
+      "rowLabel": "永久删除个人数据",
+      "soleAdminBefore": "你是 {orgs} 唯一的管理员，因此无法删除个人数据。请先在",
+      "startButton": "删除个人数据"
+    },
+    "leave": {
+      "confirmButton": "离开席位",
+      "confirmQuestion": "{name} 将离开此组织的席位，上述数据将被删除。确定吗？",
+      "heading": "离开组织席位",
+      "immediate": "执行立即生效且无法撤销。",
+      "rowLabel": "离开组织席位",
+      "startButton": "离开席位"
+    },
+    "remainsBody": "职位、选拔、面试记录等组织的业务记录将作为组织资产保留，但与您登录的关联将解除。"
+  },
+  "tabs": {
+    "account": "账户",
+    "ai": "AI代理",
+    "connections": "连接",
+    "coordinator": "AI协调员",
+    "data": "数据",
+    "notifications": "通知",
+    "security": "安全"
+  }
+}

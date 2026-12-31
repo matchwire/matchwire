@@ -1,0 +1,24 @@
+{
+  "blocks": {
+    "interview": "面试 — {jobTitle}（{candidateName}）"
+  },
+  "metaTitle": "日历 — matchwire",
+  "note": {
+    "mine": "matchwire 会将候选人同意的时间段与这里的空闲时间进行匹配，并提出面试候选时间。内容不会展示给候选人。添加空闲时间时可以设定期限并每周重复。",
+    "team": "只显示已确定的面试。不会显示成员空闲时间的内容。"
+  },
+  "sub": {
+    "mine": "登记空闲时间后，将用于提出面试候选时间。",
+    "team": "团队已确定的面试。空闲时间只有本人可见。"
+  },
+  "team": {
+    "entry": "{time} {jobTitle}（{candidateName}）",
+    "memberHeader": "成员"
+  },
+  "title": "日历",
+  "view": {
+    "label": "切换视图",
+    "mine": "我",
+    "team": "团队"
+  }
+}

@@ -1,0 +1,381 @@
+---
+title: 自行托管
+description: 了解如何获取社区版、在本地试用、开放市场，以及在升级前演练恢复流程。
+---
+
+[本地试用](#本地试用)和[开放市场](#开放市场)都需要社区版源代码。请先检查获取条件。
+
+如果市场已在运行，请先阅读[升级](#升级)，再执行任何命令。
+
+**开放内部招聘或仅限会员参加的市场前**，请限制对网页应用和后端的访问，并从外部验证限制是否生效。检查候选人注册页`/signin`和无需登录即可查看的职位列表`/public/jobs`。员工单点登录和邀请只适用于员工账号。内部职位只需在市场内发布，请勿将其公开到互联网上。
+
+## 快速开始
+
+下面的命令获取最新版本，本页说明的就是这个版本。
+
+**源代码和Compose文件**。用Git 2.18或更高版本向GitHub查询最新的发布标签，并把它存入一个Shell变量，供后面的命令使用。
+
+```bash
+release_tag="$(git ls-remote --tags --refs --sort=-v:refname \
+  https://github.com/matchwire/matchwire.git 'v[0-9]*' \
+  | head -n 1 | cut -d / -f 3)"
+echo "$release_tag"
+```
+
+最后一行会显示这个标签。如果显示空行，说明Git没有读到发布标签。如果Git报错或没有显示标签，请停在这里，并在GitHub上查看`matchwire/matchwire`的发布列表。如果想在安装前了解产品，可以阅读[虚构的求职示例](/docs/why-matchwire)。如果运营方指定了其他版本，请把`release_tag`设为该版本的标签，并按照该版本的指南操作。指南在该版本源代码的`apps/docs/content/docs/`目录下。
+
+**应用镜像**。Matchwire不发布容器镜像。网页应用和后端都要用获取的源代码构建，请先确认[构建所需的条件](#开放市场)。本地试用无需这两个镜像。
+
+**程序库**。社区版从工作区获取软件包。matchwire的npm软件包位于非公开的软件包仓库中，请从源代码运行。
+
+授权失败时请核对读取权限。安装程序库无法搭建市场。
+
+### 本地试用
+
+在不对外开放的设备上开启没有应用环境变量的新终端，并在这个终端中[检查源代码](#快速开始)。安装带Compose的Docker和just，启用mise。检查`mise.toml`后再决定是否信任。留出5432和5173端口。不要设置模型密钥。选择未使用的项目名。遇到错误请停止。
+
+```bash
+git clone --branch "$release_tag" --single-branch \
+  https://github.com/matchwire/matchwire.git trial
+cd trial
+mise install
+just install
+export COMPOSE_PROJECT_NAME=mw_trial
+just up --wait db
+docker compose exec -T db createdb -U matchwire mw_readme_demo
+```
+
+如果`createdb`提示数据库已存在，请先停下，换个新名称，在创建命令和下面的网址中同时修改。从同一仓库根目录执行后续命令，直到启动都保留这个网址。
+
+```bash
+export DATABASE_URL=postgresql://matchwire:matchwire@127.0.0.1:5432/mw_readme_demo
+pnpm turbo run build --filter=@matchwire/web^...
+pnpm db:migrate
+pnpm --filter @matchwire/db import-occupations
+pnpm --filter @matchwire/db seed-acceptance
+pnpm --filter @matchwire/web dev --host 127.0.0.1
+```
+
+打开网页服务器输出的本地地址。用导入数据时显示的密码，在`/signin`登录`miura@example.com`查看个人资料。在`/org/signin`登录`hoshino@aoba-keiso.example.jp`，从职位列表打开一个职位。这些账号仅供试用。
+
+按Ctrl+C停止，在试用仓库根目录执行以下命令，再关闭终端。数据卷会保留，请勿用于真实市场。
+
+```bash
+docker compose --profile infra down
+unset DATABASE_URL COMPOSE_PROJECT_NAME
+```
+
+### 开放市场
+
+在新终端[检查源代码](#快速开始)，另行克隆。准备带Compose的Docker、OpenSSL和jq。停止占用3000和8080端口的开发服务，只允许TLS代理连接网页和后端端口。两套Compose都默认使用`matchwire`项目，可能共用数据库卷。请选择新项目名，在`docker/`中始终使用该名称。若已存在同名卷，请停止。不要导入试用数据。
+
+```bash
+unset DATABASE_URL MW_IMAGE_TAG POSTGRES_PASSWORD
+git clone --branch "$release_tag" --single-branch \
+  https://github.com/matchwire/matchwire.git market
+cd market/docker
+export COMPOSE_PROJECT_NAME=mw_market
+docker volume ls --filter name="${COMPOSE_PROJECT_NAME}_db-data"
+umask 077
+cp .env.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+在`docker/.env`中把三个不同的结果依次填入`POSTGRES_PASSWORD`、`MW_AUTH_SECRET_CANDIDATE`和`MW_AUTH_SECRET_STAFF`。缺少任一身份验证密钥，Compose都会拒绝启动。终端和文件中都不要设置`DATABASE_URL`。将以下示例替换为实际对外提供的HTTPS源地址。
+
+```dotenv
+BETTER_AUTH_URL=https://jobs.example.org
+MW_PUBLIC_WEB_URL=https://jobs.example.org
+MW_PUBLIC_BACKEND_URL=https://api.example.org
+```
+
+检查解析后的镜像和四个服务的数据库连接，避免输出密钥。使用内置数据库时必须返回`true`。网页和后端标签必须与源代码一致。保留默认值或将`MW_IMAGE_TAG`设置为同一标签。
+
+```bash
+docker compose config --images
+docker compose config --format json | jq -e '
+  .services | [.web, .backend, .worker, .migrate]
+  | all(.environment.DATABASE_URL
+    | test("^postgresql://matchwire:[0-9a-f]{64}@db:5432/matchwire$"))'
+```
+
+用这份源代码构建两个镜像。后端、工作进程和迁移共用后端镜像。同时替换下面的源地址。表单在构建时确定允许的主机，因此使用TLS代理时，仅在运行时设置将导致登录表单被拒绝。更改源地址后需要重新构建。
+
+```bash
+docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org
+```
+
+2026年12月25日，在搭载Apple芯片的Mac（Docker Desktop，linux/arm64，10个CPU，同时在运行其他任务）上不使用缓存同时构建两个镜像，用时17分钟，内存用量最高4.7GB。两个镜像占用磁盘5.6GB，构建缓存占用12.6GB。实际数值因机器、网络和版本而异。
+
+退出码137通常表示构建时内存不足。请为Docker分配更多内存，或逐个构建。单独构建时，网页应用的内存用量最高3.7GB，后端最高4.2GB。
+
+```bash
+docker compose build migrate
+docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org web
+```
+
+如果内存仍然不够，请在处理器架构相同、内存更大的机器上用同一份源代码构建。再用`docker save`和`docker load`复制`docker compose config --images`列出的两个应用镜像。
+
+先启动内置数据库，再让应用只使用本地镜像。
+
+```bash
+docker compose up -d --wait db
+docker compose up -d --no-build --pull never
+docker compose ps -a migrate
+```
+
+确认`migrate`显示`Exited (0)`后再[初始化](#初始化)。若失败，请查看`docker compose logs migrate`并先排除故障。
+
+| 服务 | 端口 | 镜像 |
+| --- | --- | --- |
+| `web` | 3000 | 网页应用镜像 |
+| `backend` | 8080 | 后端镜像（`/mcp`） |
+| `worker` | — | 后端镜像（`dist/worker.js`） |
+| `migrate` | — | 后端镜像（运行一次，退出码为0） |
+| `db` | — | `paradedb/paradedb`（Postgres、pgvector和`pg_search`） |
+
+## 数据库迁移
+
+已有市场请先按[升级](#升级)的步骤准备，再迁移数据库。首次启动时，Compose会先运行一次性服务`migrate`，再启动应用。
+
+可选的BM25索引需要ParadeDB的`pg_search`。以下示例只适用于内置数据库。使用外部数据库时，请让其管理员在该库中创建索引。
+
+```bash
+docker compose exec -T db psql -U matchwire -d matchwire \
+  < ../packages/db/paradedb/0001_bm25_index.sql
+```
+
+## 初始化
+
+迁移完成后，请等工作进程初始化队列再创建第一家企业。在`docker/`中确认以下命令执行成功。队列可以为空。如果失败，请查看`docker compose logs worker`并重新检查。
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+替换邮箱和企业名称，创建第一家企业和员工管理员。保存仅显示一次的初始密码。另行导入职业数据。
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/db bootstrap-admin -- \
+  --email you@example.com --org-name "Acme Inc"
+docker compose exec backend pnpm --filter @matchwire/db import-occupations
+```
+
+在对外提供的网页地址下通过`/org/signin`登录，更改初始密码并注册TOTP完成双重身份验证。候选人另行在`/signin`注册。
+
+没有模型密钥时，按完整显示名称精确匹配职业。如需付费生成嵌入向量，请在`.env`中设置`OPENAI_API_KEY`，运行`docker compose up -d --no-build --pull never`重新创建应用，再执行下列命令。搜索和匹配需要工作进程为个人资料和职位建立索引。Claude辅助导入和起草需要`ANTHROPIC_API_KEY`。
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/rag embed-occupations
+```
+
+邀请用户前，替换以下源地址并检查网页应用的数据库连接和后端响应。另查工作进程的状态、日志和队列，确认任务在推进。
+
+未设置`OPENAI_API_KEY`时，即使工作进程能处理其他任务，索引任务也会因`key_missing`而重试。
+
+```bash
+curl -fsS https://jobs.example.org/api/health
+curl -fsS https://api.example.org/health
+docker compose ps worker
+docker compose logs --tail=50 worker
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+先[演练恢复流程](#升级)，再向参与者提供[对应版本的用户指南](/docs/getting-started)。
+
+以下是可选的后续步骤。
+
+**API密钥**。社区版不签发API密钥。AI代理人通过OAuth流程连接MCP（见[连接指南](/docs/connect)）。如果需要Bearer密钥，企业版可以在员工设置中签发。企业版指加载了EE模块的部署，参见`.env.example`中的“Edition”部分（`MW_EE_MODULE`，英文）。密钥只显示一次，系统只保存其SHA-256哈希值。
+
+向`http://localhost:8080/mcp`（MCP）发送请求时，请使用`Authorization: Bearer <secret>`传递密钥。也可以将其导出为环境变量`MW_API_KEY`，供标准输入输出（stdio）MCP入口使用。
+
+`MW_API_KEY`也可以设置为候选人账号或员工账号的OAuth访问令牌。matchwire没有任何界面或命令会显示OAuth访问令牌。只有OAuth客户端会在OAuth授权码流程结束时收到它。令牌的有效期为3,600秒，可以用`MW_MCP_OAUTH_ACCESS_TOKEN_TTL_S`设置其他时长。通过stdio连接时，MCP服务器会在启动时和处理每个请求前检查密钥或令牌，不会自动刷新令牌。密钥或令牌过期或被撤销后，服务器会拒绝下一个请求并关闭连接。如果检查失败，或调用者或权限发生变化，服务器也会拒绝请求并关闭连接。请将`MW_API_KEY`设置为有效的密钥或令牌，然后重新启动服务器。使用已过期或已撤销的密钥或令牌无法启动服务器。授权服务器公布端点的两个地址，以及启动失败时的消息，见仓库中`packages/mcp/README.md`的“Edition-issued keys and stdio”一节（英文）。
+
+## 身份验证
+
+用户登录由两个互不相通的better-auth身份体系处理（ADR-0098）。候选人端在`/signin`开放注册。默认情况下，员工需要收到邀请才能加入已有的公司。员工在`/org/signin`登录，登录会话最长12小时。企业端页面需要员工登录会话。已登录的候选人访问`/candidates`时会被重定向到员工登录页面。候选人登录会话不提供任何员工权限。
+
+**SMTP是可选的。** 不设置SMTP也可以用邮箱和密码登录。设置`MW_SMTP_URL`和`MW_SMTP_FROM`后，会启用依赖邮件的流程。
+
+| 功能 | 未设置SMTP | 已设置SMTP |
+| --- | --- | --- |
+| 候选人用邮箱和密码注册或登录 | ✓ | ✓（注册时须验证邮箱） |
+| 候选人用邮件中的免密链接登录 | 端点已关闭 | ✓ |
+| 重置密码（`/reset-password`） | 端点已关闭 | ✓ |
+| 自动关联同一邮箱的OAuth账号（Google／LinkedIn） | 不可用。密码用户的邮箱始终未经验证，因此同一邮箱的OAuth登录总会被拒绝，返回`account_not_linked`。 | ✓（验证邮箱后） |
+| 邀请员工 | ✓管理员界面中的一次性网址 | ✓网址和邀请邮件 |
+| 员工TOTP双重身份验证和通行密钥 | ✓ | ✓ |
+
+如果前面有终止TLS连接的代理，还要将`BETTER_AUTH_URL`设为公开站点的源地址，确保邮件链接、OAuth重定向和通行密钥的来源正确。
+
+**代理后面的访问者地址**。API和组织自助注册的速率限制按访问者的地址计数，`MW_TRUST_PROXY`指定应用从哪里读取这个地址。前面只有一个代理，并且它把访问者的地址追加到`X-Forwarded-For`末尾时，保持未设置即可。代理不止一个时，设为代理的数量。访问者能直接访问已发布的端口时，设为`0`，因为没有代理时访问者可以自己写入这个请求头。登录的速率限制也读取同一项设置。代理把地址写入`X-Real-IP`时，可以使用`x-real-ip`这个值。设置了应用无法读取的值时，网页应用和后端会在启动时停止。
+
+**组织的自助注册**。要让人不经邀请就能注册新公司，请设置`MW_ORG_SELF_SIGNUP=true`和两个SMTP变量。`/org/signup`页面会询问公司名称、姓名和邮箱，应用向这个邮箱发送验证链接。`/org/signin`会显示指向这个页面的链接。值不是`true`或者未设置SMTP时，`/org/signup`返回404，`/org/signin`也不显示这个链接。
+
+**使用Google、LinkedIn或Facebook登录**。为某个提供方准备好自己的OAuth客户端后，候选人就能用它登录。请在提供方的控制台中注册回调地址`<BETTER_AUTH_URL>/api/auth/callback/<provider>`，其中`<provider>`是`google`、`linkedin`或`facebook`。然后成对设置这个提供方的变量。
+
+```dotenv
+MW_OAUTH_GOOGLE_CLIENT_ID=
+MW_OAUTH_GOOGLE_CLIENT_SECRET=
+MW_OAUTH_LINKEDIN_CLIENT_ID=
+MW_OAUTH_LINKEDIN_CLIENT_SECRET=
+MW_OAUTH_FACEBOOK_CLIENT_ID=
+MW_OAUTH_FACEBOOK_CLIENT_SECRET=
+```
+
+只有成对的两个变量都已设置时，这个提供方的按钮才会出现在`/signin`。员工登录的`/org/signin`没有这类按钮。
+
+**强制启用双重身份验证**。组织管理员可以在**组织设置 → 身份验证 → 要求启用双重身份验证**中要求所有员工使用TOTP。尚未注册TOTP的员工必须留在专用设置界面直到完成注册，包括开启此设置的管理员。停留在此界面的管理员也可以直接解除要求，因此即使在自己注册TOTP之前就开启了要求，也能恢复访问。
+
+**未配置SMTP时忘记密码**。此时无法自行重置密码。运营人员可删除凭据记录，让本人重新完成注册流程。个人资料与个人记录绑定，因此会保留。
+
+```bash
+# 候选人：删除身份验证账号，本人再使用同一邮箱注册。
+docker compose exec db psql -U matchwire -d matchwire \
+  -c "delete from candidate_auth_users where email = 'person@example.com'"
+
+# 员工：删除员工账号后，从/org/members重新发送邀请。
+# 成员资格和角色不变。
+docker compose exec db psql -U matchwire -d matchwire \
+  -c "delete from staff_auth_users where email = 'person@example.com'"
+```
+
+## 服务条款和隐私政策
+
+可以要求每个人同意运营方的服务条款和隐私政策。每份文件由一对变量设置：文件的地址，以及由运营方决定的版本。
+
+```dotenv
+MW_LEGAL_TERMS_URL=https://example.org/terms
+MW_LEGAL_TERMS_VERSION=2026-09-01
+MW_LEGAL_PRIVACY_URL=https://example.org/privacy
+MW_LEGAL_PRIVACY_VERSION=2026-09-01
+```
+
+只有一对变量都已设置，并且地址是`http`或`https`网址时，这份文件才存在。此时，应用会在每位候选人和每位员工使用应用之前，请对方同意这份文件，并记录这次同意。一对变量都没有设置时，应用不向任何人征求同意，也不记录任何内容。
+
+版本可以是任意文本。应用只检查它与本人同意过的版本是否相同。**只更改版本，不会重新征求同意**。同意过旧版本的人在登录后会看到修订通知并加以确认，应用会记录这次确认。从未同意过这份文件的人，一定会被要求同意。
+
+修订后显示的页面可以用下面五个可选变量调整。
+
+| 变量 | 作用 |
+| --- | --- |
+| `MW_LEGAL_TERMS_RECONSENT`、`MW_LEGAL_PRIVACY_RECONSENT` | 只有值恰好是`true`时，才会向同意过这份文件旧版本的人重新征求同意，而不是显示通知。页面同时显示两份文件，并且其中一份要求同意时，本人要同意这两份文件。 |
+| `MW_LEGAL_TERMS_EFFECTIVE_DATE`、`MW_LEGAL_PRIVACY_EFFECTIVE_DATE` | 按原样显示在这份文件旁边的文本。应用不会把它与时钟比较。 |
+| `MW_LEGAL_REVISION_SUMMARY` | 运营方写的修订摘要，按原样显示。应用不会翻译它，请用用户使用的语言来写。 |
+
+首次同意时，日期和摘要都不显示。修改`.env`后，运行`docker compose up -d --no-build --pull never`重新创建服务。
+
+## 通知
+
+候选人可以在应用外接收通知，包括双方均感兴趣、面试日程变动、选拔阶段变化、面试结果和每15分钟一次的消息摘要。可以在设置对话框的通知标签页中按类型开关。两种渠道都**可选**。未配置时会自动停用，不会留下无效记录。未配置邮件时，邮件列显示为已停用。未配置推送时，通知标签页不会显示推送列。
+
+**邮件**与身份验证邮件共用SMTP设置，请设置`MW_SMTP_URL`和`MW_SMTP_FROM`。还可以设置`MW_PUBLIC_WEB_URL`（公开网页的源地址），在通知邮件中附上跳转链接。未设置时，邮件中没有链接这一行。
+
+**网页推送**需要一对VAPID密钥。请生成密钥，并将以下三个变量同时设置到web和worker服务中。
+
+```bash
+pnpm dlx web-push generate-vapid-keys
+# MW_VAPID_PUBLIC_KEY=...
+# MW_VAPID_PRIVATE_KEY=...
+# MW_VAPID_SUBJECT=mailto:ops@example.com
+```
+
+未设置这三个变量时，设置面板完全不显示推送列，通知表格只有邮件列。
+
+需要在每个浏览器中通过设置面板主动订阅。应用不会自动弹出通知授权提示。推送服务返回410或404时，过期的订阅会自动停用。本人在同一浏览器中重新订阅即可恢复。
+
+**iOS限制**。iOS上的网页推送要求iOS 16.4或以上版本，并且必须将应用安装到主屏幕（独立运行的PWA）。Safari标签页收不到推送。设置面板会说明这一点，目前没有其他办法。
+
+## 后台工作进程
+
+worker服务运行后台任务，包括重建搜索索引、导入、通知分发和定时扫描。默认并发数明确设为**5**。可通过`MW_WORKER_CONCURRENCY`调整（可选，1至10的整数）。小型数据库可调低，任务积压时可以向上调到10。默认连接池大小（每个10个连接）限制了取值范围。值无效时工作进程会启动失败，不会悄悄采用默认值。
+
+## 升级
+
+**仍在使用`pgvector/pgvector`时，请在这里停下。** 迁移到ParadeDB需要单独制定方案。保留原数据卷，联系数据库管理员。
+
+`docker compose down`会保留`db-data`数据卷。**升级或恢复时切勿添加`-v`。** 此选项会删除该数据卷和其中的所有数据库文件。
+
+### 核对版本和存储位置
+
+记录当前版本和镜像ID。确认能获取目标版本的确切源代码。检查迁移要求和PostgreSQL兼容性，包括`vector`、`pg_trgm`和所有已安装的扩展。只有可选的BM25索引需要`pg_search`。兼容性不明时停止操作。
+
+沿用现有Compose项目和配置，包括两个身份验证密钥。如果`.env`或终端中仍有指向旧版本的`MW_IMAGE_TAG`，请删除。在目标版本的`docker/`目录下，确认`docker compose config --images`为应用镜像显示目标版本。暂停市场服务前，用公开源地址[构建两个镜像](#开放市场)。正在运行的版本的镜像会保留。构建期间市场服务仍会占用内存。跳过首次启动命令。
+
+每次操作前，在私密终端核对当前和下次启动时的实际配置。注意Shell变量可能覆盖`.env`。
+
+- 核对`web`、`backend`、`worker`和`migrate`的服务器、端口、数据库和角色。`DATABASE_URL`未设置或为空时，四者都使用`db:5432`上的`matchwire`（数据卷`db-data`）。若有值，即使内置的`db`也在运行，四者仍使用该URL指定的数据库。备份实际使用的库。
+- 如果保存了文件，还要核对前三个服务的私有存储桶和端点。目标不明或不一致时停止操作。不要把配置、密钥或签名URL写入日志。
+
+### 用虚构数据演练恢复流程
+
+按当前版本搭建两个临时环境。启动前仅允许环境内部的演练流量，阻止访问宿主机和外部服务并检查路由。为两边分别准备独立的项目、干净的Shell环境、新数据卷、新凭据和空的私有存储桶。明确将各自的`S3_ENDPOINT`指向本地。省略外部服务密钥和发送设置。全程关闭工作进程。无法确认隔离时停止操作。
+
+1. 在源环境执行迁移。创建两名虚构候选人，给其中一人添加一个小型私有文件。记录所有者、资料ID、对象键、字节数和SHA-256。执行下方的访问检查。
+2. 按下一节的步骤一起备份数据库和文件。让目标环境的应用保持关闭，准备好角色和扩展支持，再将快照恢复到空数据库。若用`pg_dump -Fc`备份，请从`template0`创建数据库并用`pg_restore --exit-on-error`恢复。按原键恢复对象。核对所有者、权限、扩展和存储桶策略。
+3. 用**相同版本**执行下一节的迁移命令。确认退出码为0，没有待执行的迁移，历史记录完全一致。从恢复的资料记录核对所有者和键，再次检查访问权限。遇到错误或无法解释的差异就停止。
+
+**检查访问权限。** 在隔离的网页应用中分别登录两个账号。将资料ID填入`/profile/materials/<document-id>/file`并打开。所有者应能跟随重定向下载文件。核对字节数和SHA-256。另一人应收到404且拿不到URL。未签名的对象请求也必须失败。再用一份缺少该对象的独立副本测试。签名可能成功，但下载必须失败。只清理为演练创建的资源。
+
+### 一起备份数据库和文件再迁移
+
+正式升级时，关闭对外访问，阻止写入和上传。停止网页应用、后端和其他创建任务的进程。等运行中的任务完成，再正常停止工作进程。检查是否仍有写入、上传或未释放的锁。记录排队、延迟和失败的任务以及已发送的内容。不能确认写入已停止时请中断操作。
+
+保持暂停写入，获取一致的数据库快照，复制所有被引用的对象及其键、版本和元数据。一并记录时间、版本、镜像摘要、角色、权限、存储桶策略、扩展版本和迁移历史。分开保护备份和解密密钥。用以下查询检查核心迁移历史。
+
+```sql
+SELECT created_at, hash FROM drizzle.__drizzle_migrations ORDER BY created_at;
+```
+
+核对备份和目标后，确认数据库已就绪，在目标版本的`docker/`目录下执行迁移。
+
+```bash
+docker compose run --rm --no-deps --pull never migrate
+```
+
+只有在退出码为0且历史记录符合预期时，才单独启动网页应用和后端。继续关闭对外访问。
+
+```bash
+docker compose up -d --no-deps --no-build --pull never web backend
+```
+
+### 判断能否重新开放
+
+通过网页应用的`/api/health`检查数据库查询，通过后端的`/health`检查进程响应。用获准的测试账号检查文件内容以及允许和拒绝访问的情况。在检查通过前保持工作进程关闭。
+
+**检查失败或无法判断时**，保留失败现场。改回`MW_IMAGE_TAG`无法撤销迁移。只有验证数据兼容后，才能使用旧版本。必要时把升级前的整套备份恢复到新位置并重新检查。切回前，核对并处理备份后的写入、删除、权限撤销、任务和对外发送结果。如有疑问，保持对外访问和工作进程关闭，联系数据负责人。
+
+**验证通过后**，只恢复一套写入进程。启动其工作进程，隔一段时间对比日志和队列进度。即使后端正常响应，工作进程也可能已停止。若任务停滞，请先查明原因再开放访问。
+
+```bash
+docker compose up -d --no-deps --no-build --pull never worker
+docker compose logs --tail=50 worker
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+## 托管的Postgres
+
+在`.env`中设置`DATABASE_URL`，让所有服务（包括`migrate`）都指向你自己的数据库。请注意，标准Postgres加上pgvector就能工作。只有混合搜索中可选的BM25部分需要ParadeDB的`pg_search`。
+
+## 限制
+
+- **明文HTTP**。这套服务直接接收HTTP请求。非本地环境请在前面部署TLS反向代理，将`BETTER_AUTH_URL`设为公开站点的源地址。应用使用完整的身份验证机制（两个独立身份体系的better-auth，ADR-0098），支持通过OIDC和SAML使用组织IdP进行SSO登录。
+- **社区版**。计费、强制使用SSO、SCIM配置、市场数据、签发API密钥和个人令牌（Bearer密钥）、REST API及其OpenAPI文档（`/v1/search`、`/v1/matches`、`/openapi.json`），以及职位出站Webhook（ATS集成）都是企业版功能，社区版不包含这些功能，也没有SaaS控制平面。
+- **自备模型密钥**。匹配和搜索的嵌入向量需要`OPENAI_API_KEY`。使用Claude的功能（整理导入内容的结构、改写文本、辅助撰写职位概要、解读自然语言搜索、分类私密条件，以及生成仅供本人查看的摘要和草稿）需要`ANTHROPIC_API_KEY`。没有密钥时服务仍可运行，但这些功能不会启用。
+- 可观测性（Langfuse）、对象存储（S3）和Upstash Redis均可通过环境变量指定外部服务来启用，不随系统提供。没有Redis时，API、登录和组织自助注册的速率限制仍然计数，计数保存在每个进程自己的内存中。网页应用自身功能（导入、改写文本等）的速率限制则不计数。设置Redis后，各进程共享计数，这些功能的速率限制也会生效。没有对象存储时，服务仍可运行，也能通过网址、粘贴文本或JSON Resume文件导入。但无法在导入栏中使用文档文件（PDF、Word或文本），也无法使用个人照片或用文件回应共享请求。
+- 导入来源连接器（Google Drive／Notion）也可通过环境变量启用。请注册自己的OAuth客户端，设置对应的`MW_CONNECTOR_*`变量对（重定向URI为`https://<host>/org/connections/<provider>/callback`）。未设置时，选择器入口保持隐藏。连接在整个组织中共享。只要有编辑职位权限，组织成员就能搜索已连接账号可读取的全部内容。因此请选择招聘专用账号或共享云端硬盘，避免使用个人账号。
+- 日历叠加显示（Google日历，仅查看忙闲状态）需要单独启用。请另行注册一个OAuth客户端，只请求`calendar.freebusy`权限，并设置`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_ID`和`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_SECRET`。连接按个人区分，双方使用同一个客户端，因此必须在这个客户端上注册两个重定向URI，即候选人使用的`https://<host>/settings/connections/google-calendar/callback`和公司员工使用的`https://<host>/org/settings/connections/google-calendar/callback`。未设置时，双方的日历入口都保持隐藏。如果所在的Google Workspace限制第三方应用，IT管理员必须先允许此次部署的客户端，成员才能连接。
+
+## 本地开发
+
+贡献者在本机直接运行应用，支持模块热替换（HMR，ADR-0055）。
+
+```bash
+just install # 安装依赖，并根据.env.example生成.env（开发服务器自动加载）
+just up      # 常驻服务：ParadeDB Postgres、Langfuse（含ClickHouse）、Redis（Valkey）和对象存储
+just dev     # 自动执行数据库迁移，然后在本机以HMR运行应用（也可用pnpm dev）
+```
+
+完整说明请参阅GitHub仓库中的`README`和`docs/decisions/`下的架构决策记录（均为英文）。

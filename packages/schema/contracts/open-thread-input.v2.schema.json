@@ -1,0 +1,86 @@
+{
+  "$id": "https://matchwire.dev/schema/open-thread-input/2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^2\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 2 (pattern \"2.<minor>.<patch>\", e.g. \"2.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The organization the thread lives in (organizations.id). Stage1 threads are single-organization (internal marketplace); cross-organization scouts are Stage2 and ride the disclosure gate seam."
+    },
+    "subject": {
+      "description": "What the thread is about; omit for a free-standing conversation.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "job",
+            "organization",
+            "candidacy",
+            "thread",
+            "webhook_endpoint",
+            "agreement"
+          ],
+          "description": "What the notice concerns. person refers to a candidate, job to a posting, organization to a company, \"candidacy\" to a selection, thread to a chat, webhook_endpoint to a webhook and agreement to terms agreed independently of a job."
+        },
+        "ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "What the thread is about: a job id in Stage1; a candidacy id is the designed extension (ref, never FK)."
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "participants": {
+      "minItems": 2,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The participating person (persons.id FK — a participant row dies with its person, erasure posture)."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "employer"
+            ],
+            "description": "Thread participant role: \"candidate\" (the person the thread is about hiring) or \"employer\" (the company-side human — a persons row too). Additional roles are additive values."
+          }
+        },
+        "required": [
+          "personId",
+          "role"
+        ],
+        "additionalProperties": false,
+        "description": "A thread participant: a person and their side of the conversation."
+      },
+      "description": "Exactly one candidate + one employer in Stage1 (additively relaxable)."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "organizationId",
+    "participants"
+  ],
+  "additionalProperties": false,
+  "description": "Input contract of openThread (the thread-opening seam): strict, versioned; one candidate + one employer."
+}

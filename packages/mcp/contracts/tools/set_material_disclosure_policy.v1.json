@@ -1,0 +1,74 @@
+{
+  "name": "set_material_disclosure_policy",
+  "title": "Set the stage at which one of the person's materials opens",
+  "description": "Set when a future event may grant document access without a request. Check list_material_disclosures first. Only eligible documents qualify. Exclude URLs, uploads without originals and rejected pastes. At or beyond the chosen stage a company needs the full profile and no explicit stop. No past event is replayed. Even private, the default, keeps existing grants. Stop them with withdraw_material_share. Use share_material to answer a request even under private. Existing access can resolve a request. Each call records policy_set and the latest applies.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "materialId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Material ID from list_materials materials[].id."
+      },
+      "policy": {
+        "type": "string",
+        "enum": [
+          "private",
+          "on_match",
+          "on_scheduling",
+          "on_interview_passed"
+        ],
+        "description": "Choose private to prevent automatic grants or a stage for future automatic sharing."
+      }
+    },
+    "required": [
+      "materialId",
+      "policy"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "materialId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Material ID for sharing this item or changing who can see it."
+      },
+      "policy": {
+        "type": "string",
+        "enum": [
+          "private",
+          "on_match",
+          "on_scheduling",
+          "on_interview_passed"
+        ],
+        "description": "The value now in force for this material."
+      },
+      "setAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When the policy was recorded (ISO 8601, UTC)."
+      }
+    },
+    "required": [
+      "materialId",
+      "policy",
+      "setAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "action": {
+    "cancel": "取消",
+    "create": "创建",
+    "delete": "删除",
+    "retry": "重试",
+    "save": "保存",
+    "undo": "撤销"
+  },
+  "error": {
+    "backHome": "返回首页",
+    "invalidSubmission": "提交的内容有误。",
+    "loadFailed": "无法加载页面。请检查网络连接后重试。",
+    "message": "发生意外错误。",
+    "metaTitle": "错误 — matchwire",
+    "readFailed": "无法加载。请检查网络连接后重试。",
+    "reload": "重新加载",
+    "sendFailed": "发送失败。请检查网络连接后重试。",
+    "sendTooLarge": "发送的内容过大，无法受理。请减少内容后重试。",
+    "title": "错误"
+  },
+  "forbidden": {
+    "askAdmin": "如需打开，请联系组织的管理员。",
+    "metaTitle": "没有权限 — matchwire",
+    "title": "没有权限"
+  },
+  "form": {
+    "errorSummaryHeading": "有{total}项需要修改"
+  },
+  "ics": {
+    "dayOfContact": "对方当天的联系方式：{contact}",
+    "description": "已确定的日程可在matchwire中查看。",
+    "summaryInterviewAgreedTerms": "面试：与{organizationName}约定的条件",
+    "summaryInterviewCandidate": "面试：{name}",
+    "summaryInterviewJob": "面试：{organizationName}的{jobTitle}"
+  },
+  "locale": {
+    "name": {
+      "en": "English",
+      "ja": "日本語",
+      "zhHans": "简体中文",
+      "zhHant": "繁體中文"
+    },
+    "switcher": {
+      "label": "切换语言"
+    }
+  },
+  "mdEditor": {
+    "addSection": "+ {name}",
+    "duplicateHeading": "正文中已存在“{name}”标题。",
+    "hint": "标题用“### ”，项目符号列表用“- ”，粗体用“**”。",
+    "preview": "预览",
+    "tablistLabel": "在编辑和预览之间切换",
+    "write": "编辑"
+  },
+  "navigationProgress": {
+    "label": "正在加载…"
+  },
+  "notFound": {
+    "message": "未找到你请求的页面。",
+    "metaTitle": "未找到 — matchwire",
+    "title": "找不到页面"
+  },
+  "og": {
+    "description": "支持自托管的AI原生人才市场。候选人与招聘团队各自通过自己的AI代理人，从匹配推进到面试确认。",
+    "title": "matchwire — 你的职业，由AI代理人代表。"
+  },
+  "orgSearch": {
+    "knownAs": "又称 {name}"
+  },
+  "pager": {
+    "range": "共{total}项，第{from}–{to}项"
+  },
+  "panel": {
+    "expand": "展开",
+    "invalidRecovery": "无法打开此详情链接。请从列表中重新选择项目。",
+    "noticeDetails": "详情",
+    "noticeMore": "(+{n})",
+    "position": "{index}/{total}"
+  },
+  "refChip": {
+    "job": "打开{title}的详细信息",
+    "person": "打开{name}的详细信息"
+  },
+  "separator": {
+    "enumeration": "、",
+    "list": "、"
+  },
+  "ui": {
+    "breadcrumbs": "面包屑导航",
+    "clearSelection": "清除选择",
+    "close": "关闭",
+    "maskedName": "匿名候选人",
+    "maskedValue": "不公开",
+    "next": "下一页",
+    "notifications": "通知",
+    "pagination": "分页导航",
+    "previous": "上一页",
+    "remove": "移除",
+    "removeFilter": "移除此筛选条件",
+    "required": "必填",
+    "selectAll": "全选",
+    "selectionCount": "已选择{selectedCount}项",
+    "selectRow": "选择",
+    "timeZoneNote": "时区：{zone}"
+  }
+}

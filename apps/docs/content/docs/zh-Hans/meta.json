@@ -1,0 +1,22 @@
+{
+  "title": "文档",
+  "pages": [
+    "index",
+    "---评估和运营市场---",
+    "why-matchwire",
+    "faq",
+    "self-hosting",
+    "sso",
+    "---开发和集成---",
+    "architecture",
+    "mcp-by-example",
+    "mcp",
+    "person-webhooks",
+    "previous-versions",
+    "---使用现有市场---",
+    "getting-started",
+    "connect",
+    "data-protection",
+    "matching"
+  ]
+}

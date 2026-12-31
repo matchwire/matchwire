@@ -1,0 +1,15 @@
+# Pinned toolchain — the single source of truth for the versions of the tools below,
+# shared by local dev, AI coding agents, and CI (via jdx/mise-action). Run
+# `mise install`. See docs/decisions/0044.
+[tools]
+node = "22"
+pnpm = "11.25.0"
+# The secret scanner of the pre-commit hook and of `update-apply.mjs`
+# (ADR-0038). `.github/workflows/secret-scan.yml` installs the same version
+# from its own pin; Renovate moves the two in one pull request.
+betterleaks = "1.10.1"
+# `just db-docs` renders docs/db from the migration chain (ADR-0166). Pinned to
+# an exact patch, not a range: the generated Markdown is committed and gated on
+# byte equality, so a version bump that changes tbls's own formatting must land
+# as a deliberate regeneration rather than drift a stranger's PR.
+tbls = "1.97.0"

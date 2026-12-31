@@ -1,0 +1,286 @@
+{
+  "candidateDetail": {
+    "anonymousName": "匿名の候補者{handle}",
+    "anonymousNote": "氏名・肩書・自己紹介は非公開です。選考の進行に応じて、本人の設定した段階で開示されます。",
+    "backToPools": "手元へ戻る",
+    "commentHint": "依頼した人が判定の理由を読みます。",
+    "commentLabel": "ひとことコメント",
+    "commentTooLong": "ひとことコメントは300文字以内にしてください。",
+    "dispute": "異議",
+    "evaluationHeading": "チームの評価",
+    "evaluationVisibilityNote": "候補者には見えません。",
+    "evaluatorGone": "退会したメンバー",
+    "gradeA": "A（会いたい）",
+    "gradeB": "B（条件次第）",
+    "gradeLegend": "評価",
+    "gradeNone": "なし",
+    "gradeS": "S（ぜひ会いたい）",
+    "materials": {
+      "download": "ダウンロード",
+      "heading": "本人の資料",
+      "importedAt": "取り込み: {date}",
+      "kind": {
+        "file_document": "書類",
+        "file_json_resume": "JSON Resume",
+        "pasted_text": "貼り付けテキスト"
+      },
+      "note": "候補者が開放した資料です。閲覧・ダウンロードは本人の履歴に記録されます。",
+      "open": "開く"
+    },
+    "metaTitle": "{name} — matchwire",
+    "noClaims": "検証できる項目はありません。",
+    "noSkills": "スキルは登録されていません。",
+    "noSummary": "要約は登録されていません。",
+    "notFound": "候補者が見つかりません。",
+    "notFoundBody": "リンクが古いか、候補者が手元から外れています。",
+    "notFoundTitle": "候補者が見つかりません",
+    "noWork": "職歴は登録されていません。",
+    "profileHeading": "プロフィール",
+    "quickEvaluationKicker": "クイック評価",
+    "requestEvaluationsEmpty": "依頼で保存された評価はまだありません。",
+    "requestEvaluationsKicker": "依頼で保存された評価",
+    "skillKeywords": "（{keywords}）",
+    "skillsHeading": "スキル",
+    "verificationHeading": "検証（社内HR突合）",
+    "verify": "検証",
+    "workEntry": "{position} @ {company}",
+    "workHeading": "職歴"
+  },
+  "card": {
+    "desiredLocationsPart": " ・ 希望勤務地: {locations}",
+    "desiredSalaryPart": " ・ 希望年収: {salary}",
+    "evaluationGrade": "評価: {grade}",
+    "intent": "転職意欲: {mobility}",
+    "intentSideJobPart": " / {sideJob}",
+    "staffBadge": "スタッフ"
+  },
+  "criteria": {
+    "basis": "判断に使った版: ブリーフv{briefVersion}・プロフィール{profileVersion}・{generatedAt}",
+    "noBrief": "伝えることが未記入のため、判定の基準がありません。",
+    "noBriefDoor": "伝えることを書く",
+    "pending": "判定を準備しています。次の更新時に結果が表示されます。",
+    "profileVersionN": "v{version}",
+    "profileVersionNone": "版なし",
+    "verdict": {
+      "against": "懸念",
+      "supports": "合う",
+      "unknown": "確認"
+    }
+  },
+  "discover": {
+    "addedToPoolToast": "{name}さんを「{pool}」に追加しました",
+    "addToPool": "プールに追加",
+    "selectPoolRequired": "追加先のプールを選択してください。"
+  },
+  "evaluationRefusal": {
+    "fallback": "評価を保存できませんでした。",
+    "person_not_found": "この候補者は見つかりません。"
+  },
+  "matchBand": {
+    "conditionsCounts": "確認が必要{total}件",
+    "conditionsLabel": "候補者側条件との整合",
+    "fitCounts": "合う根拠{supports}・確認{unknown}",
+    "fitLabel": "求人との適合",
+    "inferredMarker": "推定: ",
+    "reading": {
+      "even": "五分",
+      "positive": "前向き",
+      "weak": "弱め"
+    },
+    "scope": "本人が宣言した条件だけとの照合です。未確認の項目もあり得ます。"
+  },
+  "matchScoreBand": {
+    "high": "マッチ度: 高",
+    "low": "マッチ度: 低",
+    "mid": "マッチ度: 中"
+  },
+  "poolDetail": {
+    "addedAt": "{date}追加",
+    "bulkCardHeading": "一括で評価を頼む — 選択中{selected}人",
+    "bulkClearSelection": "選択を外す",
+    "bulkHint": "行を選ぶと、まとめて評価を頼めます。",
+    "bulkMax": "一度に頼めるのは{max}人までです。",
+    "bulkNoJob": "評価を頼める求人がまだありません。",
+    "bulkRequest": "一括で評価を頼む",
+    "bulkSelected": "選択中{selected}人",
+    "factsHeading": "プールの概要",
+    "gradeAs": "評価{grade}",
+    "gradeClear": "評価クリア",
+    "memberCount": "{members}人",
+    "membersEmpty": "まだ誰もいません。",
+    "membersHeading": "メンバー",
+    "metaTitle": "{poolName} — matchwire",
+    "notFound": "プールが見つかりません。",
+    "privacyNote": "入れたことは相手に伝わりません。自社の記録にだけ残ります。",
+    "removedToast": "{name}さんを外しました",
+    "removeMember": "外す",
+    "selectMember": "{name}さんを選ぶ"
+  },
+  "poolKind": {
+    "talentPool": "タレントプール",
+    "target": "ターゲットリスト",
+    "targetWithJob": "ターゲットリスト〔{jobTitle}〕",
+    "watchlist": "気になる"
+  },
+  "poolRefusal": {
+    "duplicate_pool_name": "同じ名前のプールが既にあります。別の名前を付けてください。",
+    "fallback": "操作を完了できませんでした。",
+    "job_not_found": "この求人は見つかりません。",
+    "person_not_found": "この候補者は見つかりません。",
+    "pool_not_found": "このプールは見つかりません。",
+    "watchlist_immutable": "気になるリストは変更・削除できません。"
+  },
+  "pools": {
+    "aggregates": "全員{members}人・未評価{unevaluated}人・評価済み{evaluated}人",
+    "createdToast": "「{name}」を作成しました",
+    "createHeading": "プールを作成",
+    "deletedToast": "「{name}」を削除しました",
+    "deleteQuestion": "『{name}』を削除します。所属する{members}人はこのプールから外れますが、評価の記録は残ります。元に戻せません。",
+    "deleteQuestionEmpty": "『{name}』を削除します。元に戻せません。",
+    "empty": "プールはまだありません。下のフォームから作成できます。",
+    "jobAnchorLabel": "ターゲットリストとして紐づける求人（任意）",
+    "jobAnchorNone": "紐づけない（タレントプール）",
+    "metaTitle": "手元 — matchwire",
+    "nameLabel": "プール名",
+    "nameRequired": "プール名を入力してください。",
+    "sub": "手元に置いた人と、求人ごとのターゲットリストを確認できます。候補者はマッチとプールから探せます。",
+    "title": "手元",
+    "watchlistEmpty": "まだいません。候補者詳細ページの「手元に置く」で、ここに残せます。",
+    "watchlistRow": "手元に置いた人"
+  },
+  "room": {
+    "concurrentNote": "{title}で選考進行中",
+    "conditionsHeading": "登録した条件",
+    "conditionState": {
+      "applies": "該当",
+      "doesNotApply": "該当せず",
+      "notAutomated": "自動処理の対象外",
+      "paused": "停止中",
+      "unknown": "不明"
+    },
+    "declineElsewhereNote": "{title}で見送り歴あり",
+    "declineRegistered": "登録: {name}・{date}",
+    "declineRegistrantUnknown": "記録なし",
+    "declineRelease": "解除する",
+    "declineReleaseCancel": "キャンセル",
+    "declineReleaseConfirm": "解除を確定する",
+    "declineReleaseNotFound": "この見送りは既に解除されています。",
+    "declineReleaseQuestion": "この見送りを解除しますか?次回の照合からマッチ候補に再登場します。",
+    "declineResumeAt": "{date}から再提案可",
+    "declinesHeading": "見送りの登録",
+    "desiredEmployment": "希望する雇用形態",
+    "fullRemoteSuffix": "（フルリモート）",
+    "handsHeading": "手元",
+    "jobAnywhere": "場所不問（フルリモート）",
+    "jobPrompt": "どの求人として見ますか",
+    "jobPromptEmpty": "選べる求人はまだありません。この人とマッチした求人や、この人が興味ありを伝えた求人がここに並びます。",
+    "jobPromptLabel": "求人を選ぶ",
+    "jobPromptNote": "この人とマッチした求人と、この人が興味ありを伝えた求人だけが並びます。求人を選ぶと、できる操作を確認できます。希望条件が公開されていれば、照合結果も表示されます。",
+    "jobPromptPlaceholder": "求人を選ぶ…",
+    "jobUnclassified": "未分類",
+    "jobUndisclosed": "非公開",
+    "matchClosed": "転職意欲を公開している候補者にだけ、意欲と働き方の条件が表示されます。",
+    "matchHeader": {
+      "job": "求人の条件",
+      "mine": "この人の希望"
+    },
+    "matchHeading": "求人の条件との照合 — {title}",
+    "matchItem": {
+      "employment": "雇用形態",
+      "location": "勤務地",
+      "occupation": "職種",
+      "salary": "年収",
+      "workstyle": "出社の頻度"
+    },
+    "noPreference": "希望なし",
+    "officeAccept": "受け入れ: {range}",
+    "officeActual": "実態: {range}",
+    "preferencesHeading": "意欲と希望条件",
+    "prefLocations": "希望勤務地",
+    "prefMobility": "転職意欲",
+    "prefOccupations": "希望職種",
+    "prefOffice": "出社の頻度",
+    "prefSalary": "希望年収",
+    "propose": {
+      "cannot": "提案できません",
+      "close": "閉じる",
+      "consequence": "一言は添えられません。届くのは提案だけで、相手は決めることで行ごとに興味あり／見送るを答えます。",
+      "fitAxisSeparator": "・",
+      "fitInside": "照合: 希望に一致",
+      "fitOutside": "照合: {axes}は不一致、ほかは一致",
+      "heading": "提案",
+      "headlineInterested": "検索から{title}に興味あり・{date}",
+      "headlineMatched": "{title}にマッチング・{date}",
+      "matchedJobChip": "マッチした求人",
+      "mutual": "両想い{date}",
+      "none": "提案できるのは、マッチングした候補者か、検索から興味ありを伝えてきた候補者だけです。いま提案できる求人はありません。",
+      "noteFromCandidate": "候補者から: {note}",
+      "openChat": "チャットを開く",
+      "originInterested": "検索から興味あり・{date}",
+      "originMatched": "マッチング・{date}",
+      "passed": "見送り{date}。もう一度提案できます。",
+      "submit": "選んだ{n}件を提案する",
+      "submitEmpty": "求人を選んで提案する",
+      "termsBrief": "求人票によらず、条件をチャットで話したいと伝えます。相手が興味ありなら、チャットは最初から「合意した条件」が話題になります。",
+      "termsTitle": "求人によらない条件で",
+      "toast": "{titles}を提案しました。{name}さんの決めることに届きます。",
+      "toastMutual": "{titles}を提案しました。両想いになりました。",
+      "waiting": "提案済み{date} — 答え待ち"
+    },
+    "railLabel": "照合結果と操作",
+    "verdict": {
+      "inside": "一致",
+      "match": "一致",
+      "noCondition": "条件なし",
+      "noOverlap": "重なりません",
+      "noRowForCurrency": "通貨が違うため照合なし",
+      "notDeclared": "未宣言",
+      "outside": "不一致",
+      "overlap": "重なります"
+    }
+  },
+  "trust": {
+    "disputed": "要確認",
+    "expired": "期限切れ",
+    "self_reported": "自己申告",
+    "verified": "検証済み",
+    "verifiedTitle": "{method} / {date}"
+  },
+  "verificationClaim": {
+    "awards": "受賞歴: {title}",
+    "certificates": "資格: {name}",
+    "currentSalary": "現年収",
+    "education": "学歴: {institution}",
+    "languages": "語学: {language}",
+    "skills": "スキル: {name}",
+    "work": "職歴: {position} @ {employer}"
+  },
+  "verificationMethod": {
+    "document_review": "書類確認",
+    "issuer_authoritative": "社内HR突合",
+    "vc_reference": "VC参照"
+  },
+  "verificationRefusal": {
+    "claim_not_found": "対象の項目が見つかりません。プロフィールが変更された可能性があります。",
+    "not_org_member": "検証を記録できるのは組織のメンバーのみです。",
+    "person_not_found": "候補者が見つかりません。",
+    "self_verification": "本人による検証は記録できません。"
+  },
+  "watchlist": {
+    "add": "手元に置く",
+    "addedToast": "{name}さんを手元に置きました",
+    "consequence": "自社の記録にだけ残ります。相手には伝わりません。",
+    "remove": "手元から外す",
+    "removedToast": "{name}さんを手元から外しました"
+  },
+  "workState": {
+    "considering": "検討中",
+    "decision_pending": "判断待ち",
+    "evaluated": "評価済み",
+    "in_contact": "接触中",
+    "unevaluated": "未評価"
+  },
+  "workStateFilter": {
+    "all": "すべて"
+  }
+}

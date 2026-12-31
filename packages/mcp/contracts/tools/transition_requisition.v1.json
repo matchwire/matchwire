@@ -1,0 +1,72 @@
+{
+  "name": "transition_requisition",
+  "title": "Open, hold, fill or close a job's recruitment",
+  "description": "Move one job's requisition through its lifecycle: open ⇄ on_hold; open/on_hold → filled or closed; filled/closed → open (reopen). Passes while the job is published; an unpublished job refuses (job_not_published). Pausing or closing makes a new selection record refuse to open immediately (not_accepting); existing selections can still advance. An invalid transition returns from and to.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "to": {
+        "type": "string",
+        "enum": [
+          "open",
+          "on_hold",
+          "filled",
+          "closed"
+        ],
+        "description": "New hiring status."
+      }
+    },
+    "required": [
+      "jobId",
+      "to"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "requisition": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the job whose hiring status changed."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "on_hold",
+              "filled",
+              "closed"
+            ],
+            "description": "Hiring status. open accepts candidates, on_hold pauses hiring, filled means all openings have been filled and closed means hiring was cancelled."
+          }
+        },
+        "required": [
+          "jobId",
+          "state"
+        ],
+        "additionalProperties": false,
+        "description": "Hiring status of the job after the change."
+      }
+    },
+    "required": [
+      "requisition"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

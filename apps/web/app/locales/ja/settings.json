@@ -1,0 +1,231 @@
+{
+  "account": {
+    "emailLabel": "メールアドレス",
+    "nameLabel": "氏名",
+    "nameRequired": "氏名を入力してください。",
+    "nameSave": "保存する",
+    "nameSaved": "氏名を保存しました。",
+    "profileHeading": "プロフィール",
+    "signedInAs": "サインイン中",
+    "timeZoneDeviceOption": "端末から推定（{deviceTimeZone}）",
+    "timeZoneHeading": "タイムゾーン",
+    "timeZoneLabel": "タイムゾーン",
+    "timeZoneSave": "保存する",
+    "timeZoneSaved": "タイムゾーンを保存しました。"
+  },
+  "avatar": {
+    "apply": "保存",
+    "cancel": "キャンセル",
+    "change": "変更",
+    "cropDescription": "ドラッグで位置を調整し、スライダーで拡大できます。枠にフォーカスすると矢印キーでも動かせます。",
+    "cropTitle": "アバターを調整",
+    "cropViewportLabel": "切り抜き位置を矢印キーで移動",
+    "delete": "削除",
+    "deleteConfirm": "アバターを削除しますか?画像は削除され、頭文字の表示に戻ります。",
+    "deleteConfirmAction": "削除する",
+    "deleteError": {
+      "object_delete_failed": "アバター画像を削除できませんでした。もう一度お試しください。",
+      "storage_unconfigured": "ファイルの保存先が設定されていないため、アバター画像を削除できません。"
+    },
+    "error": {
+      "file_too_large": "画像が大きすぎます。上限は5MBです。",
+      "image_dimensions": "画像の縦横サイズが大きすぎます。上限は2048×2048pxです。",
+      "rate_limited": "アップロードが多すぎます。数分おいてからお試しください。",
+      "storage_unconfigured": "ファイルの保存先が設定されていないため、アバターをアップロードできません。",
+      "unsupported_format": "JPEG・PNG・WebP形式の画像を選んでください。",
+      "upload_failed": "アバターを保存できませんでした。もう一度お試しください。"
+    },
+    "previewNote": "実際の表示サイズです。",
+    "toast": {
+      "deleted": "削除しました",
+      "saved": "保存しました"
+    },
+    "zoom": "ズーム"
+  },
+  "drafting": {
+    "invalidSubmission": "指示を保存できませんでした。1〜1000文字で入力してください。",
+    "match": {
+      "field": "マッチに答えるときの指示",
+      "heading": "マッチに答えるとき"
+    },
+    "outreach": {
+      "field": "自分から伝えるときの指示",
+      "heading": "自分から伝えるとき"
+    },
+    "reset": "既定に戻す",
+    "save": "保存する",
+    "savedToast": "保存しました。",
+    "title": "下書きの書き方"
+  },
+  "modal": {
+    "invalidRecovery": "この設定リンクは開けませんでした。アカウント設定から開き直せます。",
+    "metaTitle": "設定 — {tab} — matchwire",
+    "openDefault": "設定を開く",
+    "title": "設定"
+  },
+  "phone": {
+    "cancel": "キャンセル",
+    "changeSubmit": "変更する",
+    "changeVerb": "変更",
+    "codeBoxLabel": "確認コード{n}桁目",
+    "codeLabel": "認証コード",
+    "codeSentTo": "{phone}へ6桁のコードを送りました。",
+    "contactUseSwitch": "連絡先にも使用する",
+    "countryCodeLabel": "国番号",
+    "deleteConfirm": "電話番号を削除しますか？企業には番号が表示されなくなります。共有の許可は残り、次に認証した連絡先番号は同じ企業に表示されます。保存済みの番号は企業に残る場合があります。",
+    "deleteConfirmAction": "削除する",
+    "deleteConfirmTwoFactor": "電話番号を削除しますか？2要素認証も無効になります。企業には番号が表示されなくなります。共有の許可は残り、次に認証した連絡先番号は同じ企業に表示されます。保存済みの番号は企業に残る場合があります。",
+    "deleteVerb": "削除",
+    "error": {
+      "attempts_exhausted": "試行回数の上限に達しました。再送するか、最初からやり直してください。",
+      "country_not_allowed": "この国番号にはコードを送信できません。",
+      "daily_limit_exceeded": "本日の送信回数の上限に達しました。明日あらためてお試しください。",
+      "expired": "コードの期限が切れました。再送するか、最初からやり直してください。",
+      "invalid_code": "コードが一致しません。",
+      "invalid_phone": "電話番号の形式が正しくありません。",
+      "no_active_request": "確認中の電話番号がありません。最初からやり直してください。",
+      "no_phone": "登録された電話番号がありません。",
+      "resend_exhausted": "再送の上限に達しました。電話番号の入力からやり直してください。",
+      "send_permanent": "この番号にはコードを送信できませんでした。番号をお確かめください。",
+      "send_transient": "コードを送信できませんでした。時間をおいて再度お試しください。",
+      "sms_unconfigured": "SMSの送信が設定されていないため、電話番号を登録できません。"
+    },
+    "numberPlaceholder": "9012345678",
+    "promoteSharing": "連絡先として登録すると、電話番号の共有を許可した企業はチャット終了後でもこの番号を確認できます。登録だけで新たに共有することはありません。",
+    "registerContact": "連絡先として登録",
+    "registerSharing": "認証が済むと、電話番号の共有を許可した企業はチャット終了後でもこの連絡先番号を確認できます。登録だけで新たに共有することはありません。",
+    "registerSubmit": "登録する",
+    "remaining": "残り{time}",
+    "replaceSharing": "電話番号の共有を許可した企業には、認証が済むまで今の番号が、その後は新しい番号が表示されます。チャット終了後も同じです。認証に失敗したり変更をやめたりすると、今の番号が残ります。",
+    "resend": "再送する",
+    "rowLabel": "電話番号",
+    "sendCode": "確認コードを送る",
+    "sms": {
+      "verificationBody": "matchwire認証コード: {code}(10分間有効)"
+    },
+    "smsSharing": "連絡先にも使うと、電話番号の共有を許可した企業は認証後にこの番号を確認できます。チャット終了後も同じです。認証専用の番号は共有されません。"
+  },
+  "privacy": {
+    "accountClosureHeading": "退会",
+    "consentSaved": "保存しました。",
+    "contactTiming": "メールアドレスと電話番号は別々に許可します。共有した企業は、別の求人でもチャット終了後でも、変更後の内容を確認できます。設定を変えても許可は取り消せません。電話番号は認証済みの連絡先だけが対象です。",
+    "emailLabel": "メールアドレス",
+    "emailPermission": "メールアドレスの閲覧権限",
+    "exportArchiveRow": {
+      "action": "ダウンロード",
+      "description": "アップロードした資料も含めた一式をzipで受け取れます。",
+      "label": "資料つきでエクスポート"
+    },
+    "exportHeading": "エクスポート",
+    "exportRow": {
+      "action": "エクスポート",
+      "description": "プロフィールと希望条件をJSON Resume形式でその場で受け取れます。",
+      "label": "データをエクスポート"
+    },
+    "historyMetaTitle": "記録 — matchwire",
+    "historyTitle": "記録",
+    "materialsHeading": "自動共有の設定",
+    "metaTitle": "プライバシー — matchwire",
+    "nameLabel": "氏名",
+    "nameTiming": "応募だけでは氏名は伝わりません。企業からすでにその求人の提案があれば、応募で両想いになります。初期設定では両想いになると氏名を共有します。",
+    "passwordChanged": "パスワードを変更しました。他の端末のセッションはサインアウトされました。",
+    "passwordNoCredential": "このアカウントはパスワードなしでログインするため、パスワードは設定されていません。",
+    "phoneLabel": "電話番号",
+    "phonePermission": "電話番号の閲覧権限",
+    "policyLadderLabel": "{subject}の自動共有の設定",
+    "rail": {
+      "autoHeading": "自動で共有されるもの",
+      "join": "・",
+      "namePrivate": "自動では共有されません",
+      "recordEmpty": "まだありません。",
+      "recordEmptyPromise": "共有のできごとが、ここに時系列で残ります。",
+      "recordHeading": "記録",
+      "recordSeeAll": "すべて見る({total}件)",
+      "stage": {
+        "on_interview_passed": "面接通過後",
+        "on_match": "両想い後",
+        "on_scheduling": "日程調整開始後",
+        "private": "自動で共有しない"
+      }
+    },
+    "refusalsHeading": "マッチングしない企業",
+    "refusalsSaved": "お断りの設定を保存しました。",
+    "sharedColumns": {
+      "candidacies": "現在の選考",
+      "company": "企業",
+      "info": "共有項目と閲覧権限"
+    },
+    "sharedCount": "{total}社",
+    "sharedHeading": "共有中の企業",
+    "shareEndsIn": "氏名・資料の共有はあと{days}日",
+    "shareEndsLink": "終了した選考を見る",
+    "title": "プライバシー"
+  },
+  "refusals": {
+    "addHeading": "会社を追加",
+    "addLabel": "お断りする会社",
+    "addPlaceholder": "会社名で検索",
+    "addSubmit": "追加",
+    "createOption": "「{name}」をそのまま追加",
+    "empty": "お断り中の会社はありません。",
+    "emptyDescription": "会社を追加すると、その会社とのマッチングだけを止められます。",
+    "lead": "相手に通知や表示は一切ありません。",
+    "nameTooLong": "会社名が長すぎます。",
+    "officialNote": "正式名称: {officialName}",
+    "refusal": {
+      "fallback": "設定できませんでした。理由: {reason}",
+      "person_not_found": "プロフィールが見つかりません。サインインし直してください。",
+      "refused_org_not_found": "その会社は見つかりません。"
+    },
+    "revoke": "解除する",
+    "revokeConfirm": "解除を確定する",
+    "revokeQuestion": "{organizationName}のお断りを解除しますか?解除すると、この会社は再びマッチングの対象になります。",
+    "suggestKnownAs": "{matchedName}として",
+    "suggestNo": "いいえ",
+    "suggestQuestion": "この会社のことですか?",
+    "suggestYes": "はい"
+  },
+  "staffData": {
+    "consequence": {
+      "membership": "組織のメンバーシップ（ロールや割当）",
+      "seatSettings": "通知設定などの各種設定のうち、個人の席に属するもの",
+      "sessions": "進行中のセッション",
+      "signIn": "サインイン情報（パスワード・2要素認証・パスキー）"
+    },
+    "erase": {
+      "candidateRealmNotice": "個人データの完全削除は、先に候補者アカウントを削除すると、この画面から行えるようになります。候補者アカウントの削除は、候補者アカウントの設定の「データ」タブから行えます。この画面から今行えるのは、組織の席を離れることまでです。",
+      "confirmButton": "完全に削除する",
+      "confirmQuestion": "{name}さんの全組織の席と個人データを完全に削除します。よろしいですか？",
+      "consequence": {
+        "connection": "{organization}の{provider}との接続（{account}）",
+        "personalData": "氏名・メールアドレス・プロフィール・通知設定などの個人データ",
+        "seats": "所属する全組織の席（メンバーシップ・ロール・割当）",
+        "signIn": "全組織のサインイン情報とセッション"
+      },
+      "heading": "個人データの完全削除",
+      "remainsBody": "求人・選考・面接の記録など組織の業務記録は、本人と結び付けられない組織の資産として残ります。本人への対応付けは削除と同時に破棄され、復元できません。",
+      "remainsConnection": "{organization}の{provider}との接続は残ります。{account}が自分のものであれば、個人データを削除する前に、設定の「接続」タブで接続を切ってください。",
+      "rowLabel": "個人データの完全削除",
+      "soleAdminBefore": "{orgs}で唯一の管理者のため、削除できません。先に",
+      "startButton": "個人データを削除する"
+    },
+    "leave": {
+      "confirmButton": "席を離れる",
+      "confirmQuestion": "{name}さんはこの組織の席を離れ、上記のデータが削除されます。よろしいですか？",
+      "heading": "組織の席を離れる",
+      "immediate": "実行は即時で、取り消せません。",
+      "rowLabel": "組織の席を離れる",
+      "startButton": "席を離れる"
+    },
+    "remainsBody": "求人・選考・面接の記録など組織の業務記録は、組織の資産として残りますが、サインインとの結びつきは失われます。"
+  },
+  "tabs": {
+    "account": "アカウント",
+    "ai": "AIエージェント",
+    "connections": "接続",
+    "coordinator": "AIコーディネーター",
+    "data": "データ",
+    "notifications": "通知",
+    "security": "セキュリティ"
+  }
+}

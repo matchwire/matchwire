@@ -1,0 +1,74 @@
+{
+  "name": "get_job_conditions",
+  "title": "Get a job's conditions",
+  "description": "Read a job's private conditions in display order with text, classification and rule status. They affect matching only. Only auto rules can be enabled and compared mechanically to registered preferences. Unsupported, subjective or ambiguous conditions stay as text. No compiled rules are returned. Protected attributes and proxies are refused. Describe aptitude, experience and working conditions instead. Candidates never see these conditions.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "conditionId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Condition ID for deleting the condition or switching an automatic rule."
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "The condition exactly as the hiring team wrote it."
+            },
+            "classification": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "protected",
+                "unsupported",
+                "subjective",
+                "ambiguous"
+              ],
+              "description": "Classification when the condition was saved. A protected condition is rejected."
+            },
+            "enabled": {
+              "type": "boolean",
+              "description": "Whether an automatic rule runs. False pauses it without deleting it."
+            }
+          },
+          "required": [
+            "conditionId",
+            "text",
+            "classification",
+            "enabled"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Conditions in display order."
+      }
+    },
+    "required": [
+      "conditions"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

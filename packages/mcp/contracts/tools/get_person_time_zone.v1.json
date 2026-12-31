@@ -1,0 +1,48 @@
+{
+  "name": "get_person_time_zone",
+  "title": "Get the person's time zone",
+  "description": "Read the person's saved IANA time zone or null for device inference. Start with this before writing availability or discussing times. This display setting is independent of the profile version.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "timeZone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "An IANA time-zone name, e.g. \"Asia/Tokyo\"."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The saved IANA time zone, or null when unset (device-inferred)."
+      }
+    },
+    "required": [
+      "personId",
+      "timeZone"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

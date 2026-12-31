@@ -1,0 +1,24 @@
+{
+  "blocks": {
+    "interview": "面試 — {jobTitle}（{candidateName}）"
+  },
+  "metaTitle": "日曆 — matchwire",
+  "note": {
+    "mine": "matchwire 會將候選人同意的時段與這裡的可配合時段比對，並提出面試候選時段。內容不會顯示給候選人。新增時段時可設定期限並每週重複。",
+    "team": "只會顯示已確定的面試。不會顯示成員可配合時段的內容。"
+  },
+  "sub": {
+    "mine": "登記可配合時段後，會用於提出面試候選時段。",
+    "team": "團隊已確定的面試。可配合時段只有本人看得到。"
+  },
+  "team": {
+    "entry": "{time} {jobTitle}（{candidateName}）",
+    "memberHeader": "成員"
+  },
+  "title": "日曆",
+  "view": {
+    "label": "切換檢視",
+    "mine": "我",
+    "team": "團隊"
+  }
+}

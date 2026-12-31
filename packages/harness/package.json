@@ -1,0 +1,149 @@
+{
+  "name": "@matchwire/harness",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "packages/harness"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com",
+    "exports": {
+      "./agent-views": "./dist/agent-views.mjs",
+      "./git-fixture-env": "./dist/git-fixture-env.mjs",
+      "./github-issue-identity": {
+        "types": "./dist/github-issue-identity.d.ts",
+        "import": "./dist/github-issue-identity.js"
+      },
+      "./harness-config": "./dist/harness-config.mjs",
+      "./neighbor-scan": "./dist/neighbor-scan.mjs",
+      "./renovate-liveness": "./dist/renovate-liveness.mjs",
+      "./review-prepare": {
+        "types": "./dist/review-prepare.d.ts",
+        "import": "./dist/review-prepare.js"
+      },
+      "./harness-learning-core": {
+        "types": "./dist/harness-learning-core.d.ts",
+        "import": "./dist/harness-learning-core.js"
+      },
+      "./harness-learning": {
+        "types": "./dist/harness-learning.d.ts",
+        "import": "./dist/harness-learning.js"
+      }
+    },
+    "bin": {
+      "mw-automerge-enable": "./dist/automerge-enable.mjs",
+      "mw-automerge-loop": "./dist/automerge-loop.mjs",
+      "mw-automerge-stack": "./dist/automerge-stack.mjs",
+      "mw-check-specs-archive": "./dist/check-specs-archive.mjs",
+      "mw-compact-progress": "./dist/compact-progress.mjs",
+      "mw-error-apply": "./dist/error-apply.mjs",
+      "mw-harness-learning": "./dist/harness-learning.js",
+      "mw-harness-pin-age": "./dist/harness-pin-age.js",
+      "mw-main-reds": "./dist/main-reds.mjs",
+      "mw-merge-hold": "./dist/merge-hold.mjs",
+      "mw-merged-gates": "./dist/merged-gates.mjs",
+      "mw-neighbor-scan": "./dist/neighbor-scan.mjs",
+      "mw-new-adr": "./dist/new-adr.mjs",
+      "mw-open-stack": "./dist/open-stack.mjs",
+      "mw-progress-append": "./dist/progress-append.mjs",
+      "mw-progress-tail": "./dist/progress-tail.mjs",
+      "mw-renovate-liveness": "./dist/renovate-liveness.mjs",
+      "mw-review-prepare": "./dist/review-prepare.js",
+      "mw-review-reuse": "./dist/review-reuse.mjs",
+      "mw-sast": "./dist/sast.mjs",
+      "mw-scheduled-runs": "./dist/scheduled-runs.mjs",
+      "mw-sync-agents": "./dist/sync-agents.mjs",
+      "mw-sync-main-checkout": "./dist/sync-main-checkout.mjs",
+      "mw-unit-activity": "./dist/unit-activity.mjs",
+      "mw-unit-claim": "./dist/unit-claim.mjs",
+      "mw-update-apply": "./dist/update-apply.mjs",
+      "mw-verify-stack-sync": "./dist/verify-stack-sync.mjs",
+      "mw-watch-pr": "./dist/watch-pr.mjs",
+      "mw-worktree-clean": "./dist/worktree-clean.mjs",
+      "mw-worktree-create": "./dist/worktree-create.mjs",
+      "mw-worktree-sweep": "./dist/worktree-sweep.mjs"
+    }
+  },
+  "type": "module",
+  "exports": {
+    "./agent-views": "./src/agent-views.mjs",
+    "./git-fixture-env": "./src/git-fixture-env.mjs",
+    "./github-issue-identity": {
+      "types": "./src/github-issue-identity.ts",
+      "import": "./src/github-issue-identity.ts"
+    },
+    "./harness-config": "./src/harness-config.mjs",
+    "./neighbor-scan": "./src/neighbor-scan.mjs",
+    "./renovate-liveness": "./src/renovate-liveness.mjs",
+    "./review-prepare": {
+      "types": "./src/review-prepare.ts",
+      "import": "./src/review-prepare.ts"
+    },
+    "./harness-learning-core": {
+      "types": "./src/harness-learning-core.ts",
+      "import": "./src/harness-learning-core.ts"
+    },
+    "./harness-learning": {
+      "types": "./src/harness-learning.ts",
+      "import": "./src/harness-learning.ts"
+    }
+  },
+  "bin": {
+    "mw-automerge-enable": "./src/automerge-enable.mjs",
+    "mw-automerge-loop": "./src/automerge-loop.mjs",
+    "mw-automerge-stack": "./src/automerge-stack.mjs",
+    "mw-check-specs-archive": "./src/check-specs-archive.mjs",
+    "mw-compact-progress": "./src/compact-progress.mjs",
+    "mw-error-apply": "./src/error-apply.mjs",
+    "mw-harness-learning": "./src/harness-learning.ts",
+    "mw-harness-pin-age": "./src/harness-pin-age.ts",
+    "mw-main-reds": "./src/main-reds.mjs",
+    "mw-merge-hold": "./src/merge-hold.mjs",
+    "mw-merged-gates": "./src/merged-gates.mjs",
+    "mw-neighbor-scan": "./src/neighbor-scan.mjs",
+    "mw-new-adr": "./src/new-adr.mjs",
+    "mw-open-stack": "./src/open-stack.mjs",
+    "mw-progress-append": "./src/progress-append.mjs",
+    "mw-progress-tail": "./src/progress-tail.mjs",
+    "mw-renovate-liveness": "./src/renovate-liveness.mjs",
+    "mw-review-prepare": "./src/review-prepare.ts",
+    "mw-review-reuse": "./src/review-reuse.mjs",
+    "mw-sast": "./src/sast.mjs",
+    "mw-scheduled-runs": "./src/scheduled-runs.mjs",
+    "mw-sync-agents": "./src/sync-agents.mjs",
+    "mw-sync-main-checkout": "./src/sync-main-checkout.mjs",
+    "mw-unit-activity": "./src/unit-activity.mjs",
+    "mw-unit-claim": "./src/unit-claim.mjs",
+    "mw-update-apply": "./src/update-apply.mjs",
+    "mw-verify-stack-sync": "./src/verify-stack-sync.mjs",
+    "mw-watch-pr": "./src/watch-pr.mjs",
+    "mw-worktree-clean": "./src/worktree-clean.mjs",
+    "mw-worktree-create": "./src/worktree-create.mjs",
+    "mw-worktree-sweep": "./src/worktree-sweep.mjs"
+  },
+  "files": [
+    "dist",
+    "sast-rules",
+    "update-reader"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "http-parser-js": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-frontmatter": "catalog:",
+    "micromark-extension-frontmatter": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

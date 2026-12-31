@@ -1,0 +1,307 @@
+{
+  "completeness": {
+    "section": {
+      "basics": "Introduction",
+      "certificates": "Certifications",
+      "desiredLocations": "Desired locations",
+      "desiredSalary": "Desired salary",
+      "education": "Education",
+      "languages": "Language levels",
+      "mobility": "Mobility",
+      "proficiency": "Skill proficiency",
+      "skills": "Skills",
+      "work": "Work history"
+    }
+  },
+  "delete": {
+    "close": {
+      "confirmButton": "Delete candidate account",
+      "confirmQuestion": "This deletes {name}'s candidate account and the data listed above. Your organization account stays. Are you sure?",
+      "consequence": {
+        "messages": "Messages you sent as a candidate",
+        "settings": "Candidate settings such as your conditions, agent delegations, and saved searches",
+        "signIn": "Your candidate sign-in and sessions (including linked social logins and connected AI agents)"
+      },
+      "remainsBody": "Your organization account remains, with its seat, sign-in and chats on the company side. So does your identity, such as your name, email address and profile picture. Records kept for legal compliance, such as consent, disclosure and selection history, also remain, still tied to you. To delete your personal data entirely, delete the candidate account first, then use the data tab in your organization account's settings.",
+      "startButton": "Delete candidate account"
+    },
+    "confirmButton": "Delete permanently",
+    "confirmQuestion": "This permanently deletes {name}'s account and the data listed above. Are you sure?",
+    "consequence": {
+      "accountLinks": "Links between your accounts",
+      "applications": "Selection processes and interview schedules",
+      "memberships": "Organization memberships",
+      "messages": "Messages you sent",
+      "profile": "Your profile and its entire update history",
+      "restricted": "Sensitive personal data",
+      "searchChunks": "Search chunks and embeddings. You will no longer appear in search results.",
+      "settings": "Settings such as notification preferences"
+    },
+    "consequencesHeading": "What gets deleted",
+    "immediate": "Deletion happens immediately and cannot be undone.",
+    "lastAdminAfter": ", then try again.",
+    "lastAdminBefore": "You are this organization's last admin, so the account cannot be deleted. First hand the admin role to another member in ",
+    "lastAdminMembersLink": "Member management",
+    "remainsBody": "Records kept for legal compliance, such as consent, disclosure and selection history, remain as anonymous records that can no longer be tied to you personally. The link to you is destroyed at deletion and cannot be restored.",
+    "remainsHeading": "What remains",
+    "rowLabel": "Delete account",
+    "startButton": "Delete your account"
+  },
+  "editor": {
+    "add": {
+      "awards": "Add award",
+      "certificates": "Add certification",
+      "education": "Add education",
+      "first": "Write by hand",
+      "languages": "Add language",
+      "skills": "Add skills",
+      "work": "Add work history"
+    },
+    "certificates": {
+      "createOption": "Register “{name}” as new"
+    },
+    "contacts": {
+      "emailLabel": "Email address",
+      "phoneLabel": "Phone number",
+      "verified": "Verified"
+    },
+    "entry": {
+      "add": "Add",
+      "addOpen": "+ Add",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "save": "Save"
+    },
+    "error": {
+      "duplicateCertificate": "This certification is already listed.",
+      "duplicateSkill": "This skill is already listed.",
+      "invalid": "This value can't be saved. Check the input.",
+      "length": "Keep this field within {max} characters.",
+      "nameRequired": "Enter your name first.",
+      "periodIncomplete": "Enter an end date, or check the currently employed / enrolled box.",
+      "required": "Please fill in this field.",
+      "summaryHeading": "Some fields need your attention",
+      "summaryLength": "Keep the self-introduction within {max} characters."
+    },
+    "extras": {
+      "addButton": "+ {label}",
+      "note": "Awards and links can be added when you need them."
+    },
+    "field": {
+      "achievements": "Achievements",
+      "achievementsPlaceholder": "One line is fine",
+      "area": "Field of study",
+      "areaPlaceholder": "e.g. Computer Science",
+      "awardDate": "Award date",
+      "awarder": "Awarded by",
+      "awardTitle": "Title",
+      "certificateName": "Certification name",
+      "certificateYear": "Year obtained",
+      "companyName": "Company name",
+      "department": "Department",
+      "departmentPlaceholder": "e.g. Payments team, Engineering",
+      "employmentType": "Employment type",
+      "extraPlaceholder": {
+        "projects": {
+          "title": "e.g. Restaurant reservation app"
+        },
+        "publications": {
+          "title": "e.g. Practical Web Application Design"
+        },
+        "volunteer": {
+          "title": "e.g. Kids' coding workshop"
+        }
+      },
+      "extraTitle": "Title",
+      "institution": "School name",
+      "issuer": "Issuing organization",
+      "label": "Headline",
+      "labelPlaceholder": "e.g. Full-stack Engineer",
+      "language": "Language",
+      "level": "Level",
+      "link": "Link",
+      "name": "Full name",
+      "position": "Title (position)",
+      "proficiency": "Proficiency",
+      "skillName": "Skill name",
+      "studyType": "Degree or program",
+      "summary": "Introduction"
+    },
+    "language": {
+      "fluencyHint": {
+        "basic": "handles simple exchanges",
+        "business": "works comfortably in this language",
+        "daily": "manages everyday conversation",
+        "fluent": "handles almost anything in any setting",
+        "native": "speaks it as a first language"
+      }
+    },
+    "links": {
+      "add": "Add link",
+      "duplicate": "This link is already listed.",
+      "empty": "Add a blog, portfolio, or another URL.",
+      "inputAria": "URL of the link to add",
+      "invalid": "Enter the URL in the form https://…",
+      "placeholder": "https://portfolio.example.com/ or your blog URL"
+    },
+    "metaSeparator": " · ",
+    "period": {
+      "awardMonthAria": "Award month",
+      "awardYearAria": "Award year",
+      "currentEducation": "Currently enrolled",
+      "currentWork": "Currently employed",
+      "durationMonths": "{months} mo",
+      "durationUnderMonth": "Under a month",
+      "durationYears": "{years} yr",
+      "durationYearsMonths": "{years} yr {months} mo",
+      "end": "End",
+      "endMonthAria": "End month",
+      "endYearAria": "End year",
+      "monthPlaceholder": "Month",
+      "present": "Present",
+      "range": "{start}–{end}",
+      "rangeSeparator": "–",
+      "start": "Start",
+      "startMonthAria": "Start month",
+      "startYearAria": "Start year",
+      "yearMonth": "{month}/{year}",
+      "yearOnly": "{year}",
+      "yearPlaceholder": "Year"
+    },
+    "provenanceTitle": "Where this item came from (not editable)",
+    "save": "Save",
+    "saveState": {
+      "leaveConfirm": "You have unsaved changes. Leave this page?"
+    },
+    "section": {
+      "awards": "Awards",
+      "basics": "Basics and introduction",
+      "certificates": "Certifications",
+      "education": "Education",
+      "languages": "Languages",
+      "links": "Links",
+      "projects": "Projects",
+      "publications": "Publications and talks",
+      "skills": "Skills",
+      "volunteer": "Volunteering",
+      "work": "Work history"
+    },
+    "skills": {
+      "bulkLabel": "Search and add skills",
+      "bulkPlaceholder": "Search skills; paste a comma-separated list to add in bulk",
+      "createOption": "Register “{name}” as new",
+      "editAria": "Edit {name}",
+      "removeAria": "Remove {name}"
+    },
+    "status": {
+      "confirmed": "Reflected",
+      "draft": "Draft pending",
+      "editing": "Editing",
+      "empty": "Still empty"
+    },
+    "studyType": {
+      "bachelor": "Bachelor",
+      "doctorate": "Doctorate",
+      "highSchool": "High school",
+      "kosen": "College of technology (KOSEN)",
+      "master": "Master",
+      "vocational": "Vocational school"
+    },
+    "summaryOver": "{over} characters over",
+    "summaryRemaining": "{remaining} characters left",
+    "toast": {
+      "deleted": "Deleted: {label}",
+      "deleteFailed": "Could not delete. Reload the page.",
+      "saved": "Saved",
+      "undoFailed": "Could not undo. Reload the page.",
+      "undone": "Undone"
+    },
+    "unset": "Not set",
+    "work": {
+      "addRole": "Add another position at this company",
+      "tenure": "{from}–{to} ({duration})"
+    }
+  },
+  "employmentType": {
+    "contractor": "Contractor",
+    "fullTime": "Full-time employee",
+    "intern": "Intern",
+    "partTime": "Part-time",
+    "temporary": "Contract employee"
+  },
+  "import": {
+    "dropzoneHint": "JSON Resume as resume.json, or a résumé/CV document (PDF / Word / text)",
+    "dropzoneHintJsonOnly": "JSON Resume (resume.json)",
+    "formError": {
+      "blank_paste": "The pasted text is empty",
+      "empty": "Add a file, a URL, or pasted text first",
+      "rate_limited": "Too many registrations. Please wait a moment and try again",
+      "too_many": "At most 10 sources per batch"
+    },
+    "pastePlaceholder": "Paste the text of a résumé, self-introduction, or any material you have",
+    "progress": "Loading… You can leave this page. When it finishes, drafts will appear on your profile.",
+    "review": {
+      "banner": "Loading finished. {drafts, plural, one {# draft} other {# drafts}}.{conflictsPart}",
+      "bannerConflicts": " Check the {conflicts, plural, one {# clash} other {# clashes}} with your current content.",
+      "conflictHead": "The imported content differs from what you have now. Which one do you want? You can change it later.",
+      "fieldFallback": "{field}",
+      "rewriteApplied": "A rewritten draft. The original text stays until you apply it"
+    },
+    "urlPlaceholder": "A public profile or portfolio URL"
+  },
+  "materials": {
+    "confirm": {
+      "deleteAction": "Delete",
+      "deleteQuestion": "Delete this material? The original and any unapplied draft will also be deleted. Content already applied to your profile will remain.",
+      "downloadNote": "The company keeps any copies it took. Your answer stays on record. Automatic sharing stays blocked until you give permission again.",
+      "downloadWarning": "Downloaded files cannot be recalled.",
+      "piiWarning": "Per-item sharing settings do not reach the file's contents, such as an address, a photo or a current employer. The original is shown as is.",
+      "withdrawQuestion": "Stop sharing with “{organizationName}”?"
+    },
+    "deleteError": {
+      "object_delete_failed": "Couldn't delete the material. Please try again.",
+      "storage_unconfigured": "The file store is not configured, so the original can't be deleted with the row."
+    },
+    "disclosureError": {
+      "grantee_not_found": "The company could not be found.",
+      "material_not_found": "The material could not be found.",
+      "not_self": "Only the person themself can change this.",
+      "person_not_found": "The account could not be verified."
+    },
+    "download": "Download",
+    "importedAt": "Imported {date}",
+    "jsonResumeKind": "JSON Resume",
+    "policy": {
+      "on_interview_passed": "Share automatically after a passed interview",
+      "on_match": "Share automatically at mutual interest",
+      "on_scheduling": "Share automatically when scheduling starts"
+    },
+    "policyApply": "Change",
+    "policyAutomatic": "At the chosen stage or later, a company can get a document without asking if it can see your profile with your name and you haven’t stopped sharing with it. Contact details are separate.",
+    "policyChanges": "Automatic document sharing is off by default. Changes only affect future steps and keep existing permissions. Stop sharing with individual companies on your profile.",
+    "policyLabel": "Automatic sharing",
+    "policyOption": {
+      "private": "No automatic sharing"
+    },
+    "policyRequests": "Even when off, you or your authorized AI can answer a request with an eligible document for that company alone. Your setting stays the same. Reading requires the full profile. Existing access can satisfy a request automatically.",
+    "privateChip": "Auto-sharing off",
+    "sectionBadge": "{label} {entryCount}",
+    "sectionBadgeMore": "+{restCount}",
+    "sharedChip": "{shared, plural, one {Permission for # company} other {Permission for # companies}}",
+    "shareState": {
+      "granted": "Permission granted",
+      "withdrawn": "Stopped"
+    },
+    "shareWithdraw": "Stop sharing",
+    "snapshotNote": "The thumbnail is a snapshot from import time; the link opens the current content.",
+    "title": "Materials",
+    "trustNote": "Documents don't affect matching. Auto-sharing is off by default. Privacy shows who can read them."
+  },
+  "overview": {
+    "metaTitle": "Profile — matchwire",
+    "title": "Profile"
+  },
+  "save": {
+    "conflict": "This profile changed elsewhere, so we've refreshed it to the latest version. Please try again."
+  }
+}

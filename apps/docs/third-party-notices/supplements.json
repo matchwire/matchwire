@@ -1,0 +1,14 @@
+[
+  {
+    "package": "fumadocs-ui",
+    "license": "MIT",
+    "file": "fumadocs-ui-MIT.txt",
+    "source": "https://github.com/fuma-nama/fumadocs/blob/e361630998dec17c037b01213bc9a84d87b62c47/LICENSE"
+  },
+  {
+    "package": "react-remove-scroll-bar",
+    "license": "MIT",
+    "file": "react-remove-scroll-bar-MIT.txt",
+    "source": "https://github.com/theKashey/react-remove-scroll-bar/blob/7301c160fda44cb8cf2b9fdfde61efad35736196/LICENSE"
+  }
+]

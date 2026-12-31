@@ -1,0 +1,208 @@
+name: Renovate liveness
+
+# Daily liveness probe for dependency updates (ADR-0193).
+#
+# Renovate rewrites the Dependency Dashboard issue's body on every run, so the
+# age of the LAST BODY EDIT MADE BY RENOVATE is the one signal here that
+# separates "the job ran" from "a pull request came out of it". Pull requests
+# and `renovate/*` branches are not an input: with a morning-window `schedule`
+# in renovate.json a correctly running Renovate produces zero of both outside
+# its windows, and reading that zero as a stoppage once closed an issue on a
+# false premise and let an 8-week outage go unnoticed (ADR-0193). The issue's
+# `updatedAt` is not an input either: it advances on a comment, a label, a
+# close and on a human ticking a dashboard checkbox, which is how a five-day
+# job outage (2026-08-31 to 09-05) read green here every day. The GraphQL query
+# below reads the issue's edit history with its editors instead, and
+# packages/harness/src/renovate-liveness.mjs — which also owns the query — takes the newest
+# edit whose editor is Renovate. `userContentEdits(first: 100)` answered
+# `hasNextPage: false` with 100 rows — the creation row plus the newest 99 —
+# so it is the whole answer rather than a page, and a healthy Renovate refills
+# the newest 99 in about a day; a window with no Renovate edit in it is red.
+# The 100 OLDEST open issues are read (created-ascending) because
+# the dashboard is one of this repository's oldest: it drops off the end only
+# behind 100 older open issues, and that is a count of 0, which is red.
+#
+# A fresh edit says the job ran, not that it could read what it went to read,
+# so the query selects the body too and the script reads the dashboard's for
+# one thing: Renovate's own sentence for a package it could not look up, when
+# the package is in the scope of the repository's owner (derived from
+# `${{ github.repository }}`, spelled nowhere). That is red, naming the
+# packages and the Mend Developer Platform as the first place to look — the
+# credential Renovate reads that registry with is registered there, and a
+# token replaced on the GitHub side does not reach it. Failures outside the
+# owner's scope are not judged, and a stale dashboard keeps its own red with
+# the body unread. This repository's Renovate looks up none of its own
+# packages in a registry, so this red fires in a calling repository; a caller
+# takes it with the release that its call of this file pins.
+#
+# Detection latency is at most 5 days: a 4-day staleness limit (1-day cadence —
+# one morning window to the next — plus 3 days of slack) plus this cron's
+# one-day period. The outage this replaces was found by accident after eight
+# weeks.
+#
+# The repository is `${{ github.repository }}` rather than a literal, so the
+# probe reads whatever repository it is running in. The query is deliberately
+# unfiltered and reads `repository(owner, name)`, which follows a rename
+# redirect (measured, ADR-0193); the `search` connection is the GraphQL face of
+# the search API, which does not follow one and answers an empty list at exit
+# status 0 rather than erroring, and is not used. A 0 is red regardless, which
+# is the part that holds without having to get that right.
+#
+# Reusable: another repository runs this probe against ITS
+# Dependency Dashboard by calling this file (a `uses:` of the public
+# repository's `.github/workflows/renovate-liveness.yml` at a SHA pin). A
+# caller's tree has no `packages/harness/src`, so a called run — the
+# `caller-tree` input, defaulted to true so a caller writes nothing — takes
+# Node and pnpm from the caller's `mise.toml` and the harness's sources from
+# this repository at the commit of this file, which the action
+# `$/.github/actions/harness-source` links into the caller's tree at the same
+# path. Every judgement below then runs from that path in both forms. A called
+# run installs no lockfile and runs no installed bin: the code that a lockfile
+# brings is code that nobody has read, and every step of a job can reach a
+# secret that any step of it is handed (docs/decisions/0209). So a caller
+# whose lockfile cannot be read still gets its judgements. This repository's
+# own `schedule` and `workflow_dispatch` runs leave the input unset and run
+# the checked-out sources; the runner downloads the action's archive there
+# too, because it fetches the actions of a skipped step. The caller's job
+# grants at least `contents: read` and `issues: read`: a called workflow's
+# permissions cannot exceed the caller's.
+#
+# A called run then judges one more thing, in a step of its own (ADR-0250):
+# how long a release newer than the caller's harness pin has existed. A
+# consumer pins one release in three places and Renovate moves two of them, so
+# a bump waits for a hand, and a hand that has not come reddens nothing else
+# a person or a loop reads. `harness-pin-age.ts` reads the pin from the
+# caller's package.json and asks the registry for the publish instants through
+# the caller's pnpm. That step is the one step that is handed the optional
+# `registry-token` secret: it writes the variable's NAME into the user-level
+# .npmrc and holds the value as NODE_AUTH_TOKEN. The step is red once the
+# first release after the pin is more than seven days old, and it refuses
+# when the registry cannot be read, as it is for a caller that passes no
+# token. It runs whatever the dashboard judgement returned, because the two
+# answer different questions. This repository pins no release of its own
+# package, so its own runs skip the step.
+#
+# Every run, this repository's own included, judges a third thing in a step of
+# its own (ADR-0271): whether the runs the repository expects on a schedule are
+# still starting. Such a run is registered on a maintainer's machine, and a
+# machine that has stopped reports nothing; the skill the schedule starts
+# writes the instant of each start into the repository variable
+# MW_SCHEDULED_RUNS, and `scheduled-runs.mjs judge` is red once an entry of the
+# config's `schedules` has no start recorded, or one older than its limit. The
+# step is handed the variable's value and asks GitHub nothing, so the job's
+# permissions are what they were. It runs whatever the earlier judgements
+# returned. A called run reads `vars` of the repository that called it.
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # daily 15:00 JST, clear of Renovate's 01:00-09:00 JST daily windows (16:00-24:00Z)
+  workflow_dispatch: {}
+  workflow_call:
+    inputs:
+      caller-tree:
+        description: >-
+          Run in the calling repository's tree: mise-action with the caller's
+          mise.toml, and the harness's sources from this file's own commit,
+          instead of this repository's checked-out sources. True is what every
+          caller wants; this repository's own runs leave it unset.
+        type: boolean
+        default: true
+    secrets:
+      registry-token:
+        description: >-
+          A read:packages token for GitHub Packages, where the harness package
+          is published. Only the step that judges the harness pin's age is
+          handed it: its NAME is written into the user-level .npmrc and its
+          value reaches pnpm as NODE_AUTH_TOKEN. When it is empty no registry
+          line is written, and that step cannot read a private registry.
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: renovate-liveness
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: read # actions/checkout, and the script reads renovate.json from it
+      issues: read # the Dependency Dashboard's body and its edit history are the whole measurement
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        if: ${{ !inputs.caller-tree }}
+        with:
+          node-version: 22
+      # The called form: Node and pnpm from the caller's mise.toml, and the
+      # harness's sources from this file's own commit.
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+        if: ${{ inputs.caller-tree }}
+      # Every later step of a called run runs code from `packages/harness`, so
+      # each of them waits on this step's outcome: the action refuses a path
+      # that already exists, and a path that it did not link is never run. The
+      # first judgement waits through the default condition, and the two that
+      # run after a red judgement name the outcome.
+      - uses: $/.github/actions/harness-source
+        id: source
+        if: ${{ inputs.caller-tree }}
+      - name: Judge the Dependency Dashboard's freshness
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        # FETCH, then compose — never `producer | head`. `node` drains stdin, so
+        # the pipe below has no SIGPIPE exposure. `head` exits once it has its
+        # bytes and SIGPIPEs a streaming producer: `gh pr diff | head -c 3000`
+        # returned 141 on two real pull requests in five runs of five, and the
+        # runner's `bash -e` then killed the whole step.
+        # `gh api graphql` exits 1 on an HTTP failure and on a whole-query
+        # GraphQL error, and the runner's `bash -e` takes the step down on the
+        # assignment. It exits 0 on a PARTIAL error — a repository that does
+        # not resolve answers `{"data":{"repository":null},"errors":[…]}` at
+        # exit status 0 (measured 2026-09-06) — so the script's refusal of any
+        # `errors` array and of a null repository is what closes that path,
+        # and an empty response composes into invalid JSON the script refuses
+        # (exit 2). Fail-closed in every direction that was measured.
+        # `-f` (raw string) rather than `-F` for owner and name: `-F` coerces a
+        # numeric-looking value, and both variables are `String!`.
+        # The probe is bound ONCE, as an array, and both calls go through it,
+        # so the query and the judgement cannot name different programs. It is
+        # the source path in both forms: this repository's own run has it in
+        # the checkout, and a called run has it through the link that the
+        # step above made. Nothing is installed in either, so there is no
+        # node_modules and no bin shim here. The probe imports only node:
+        # built-ins and a sibling.
+        run: |
+          set -uo pipefail
+          probe=(node packages/harness/src/renovate-liveness.mjs)
+          query=$("${probe[@]}" --query)
+          response=$(gh api graphql -f owner="${REPO%%/*}" -f name="${REPO#*/}" -f query="$query")
+          printf '{"repo":"%s","response":%s}' "$REPO" "$response" | "${probe[@]}"
+      # The member asks the registry for the package's publish times through
+      # pnpm, so this step is what uses the token, and no other step is handed
+      # it. What runs beside the token is the toolchain, the caller's own files
+      # and this repository's sources: nothing that a lockfile brings. The
+      # step runs whatever the dashboard judgement returned, and only when the
+      # link was made.
+      - name: Judge the harness pin's age
+        if: ${{ !cancelled() && inputs.caller-tree && steps.source.outcome == 'success' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.registry-token }}
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            # The variable's NAME: pnpm expands it when it reads the file; the shell must not.
+            # shellcheck disable=SC2016
+            printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
+          fi
+          node packages/harness/src/harness-pin-age.ts
+      # Whatever the earlier judgements returned. A called run waits on the
+      # link as well; this repository's own run has the sources in its checkout.
+      - name: Judge the scheduled runs' records
+        if: ${{ !cancelled() && (!inputs.caller-tree || steps.source.outcome == 'success') }}
+        env:
+          MW_SCHEDULED_RUNS: ${{ vars.MW_SCHEDULED_RUNS }}
+        run: node packages/harness/src/scheduled-runs.mjs judge

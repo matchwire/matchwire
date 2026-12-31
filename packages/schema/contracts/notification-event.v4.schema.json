@@ -1,0 +1,156 @@
+{
+  "$id": "https://matchwire.dev/schema/notification-event/4",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^4\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 4 (pattern \"4.<minor>.<patch>\", e.g. \"4.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "new_candidate",
+        "profile_view",
+        "recommendation",
+        "approval_pending",
+        "message_received",
+        "proposal_received",
+        "mutual_interest",
+        "interview_schedule_updated",
+        "candidacy_stage_changed",
+        "approval_decided",
+        "job_published",
+        "webhook_endpoint_disabled",
+        "evaluation_requested",
+        "evaluation_reminder",
+        "candidacy_advance_pending",
+        "interview_slot_responded",
+        "counter_request_received",
+        "counter_request_resolved",
+        "interview_completed",
+        "interview_result_recorded",
+        "interview_reminder",
+        "interview_debrief_reminder",
+        "interview_slot_response_nudge",
+        "interview_slot_confirmation_nudge",
+        "material_disclosure_opened",
+        "material_request_received",
+        "material_request_answered",
+        "material_request_resolved",
+        "agreement_recorded",
+        "agreement_answered",
+        "proposal_requested",
+        "interview_cancelled"
+      ],
+      "description": "Notification kind: \"new_candidate\" (DORMANT: its fire point retired with the application door — the record opens on the employer's own proposal, so no \"application arrived\" event exists; capture vocabulary is additive-only, so the member stays and already-delivered rows keep reading), \"profile_view\" (DORMANT: nothing publishes a profile-view footprint today), \"recommendation\" (DORMANT: capture vocabulary is additive-only, so the member stays; its fire point is owned by the recommendation MCP), \"approval_pending\" (an approval request is waiting — DORMANT: its fire points retired with the independent staff approval spine (ADR-0080 revision); capture vocabulary is additive-only, so the member stays and already-delivered rows keep reading), \"message_received\" (a new message, additive extension), \"proposal_received\" (a company proposed one or several of its published jobs — one delivery per proposal, subject the organization, answered per job in Decisions — the successor of the deleted per-job interest_received under the same one-time pre-launch licence), \"mutual_interest\" (with the previous, additive extensions), \"interview_schedule_updated\" (an interview schedule update, additive extension), the lifecycle events: \"candidacy_stage_changed\" (a candidacy stage transition), \"approval_decided\" (an approval decision — DORMANT: its fire points retired with the approval notifications (ADR-0080 revision); the member stays for already-delivered rows), \"job_published\" (a job publication), the ops alert \"webhook_endpoint_disabled\" (an endpoint was auto-disabled), \"evaluation_requested\" (an evaluation request arrived, additive extension), \"evaluation_reminder\" (the agent's collection reminder for a still-unsubmitted evaluation request — a periodic scan re-pins the evaluator with bounded retries, additive extension), the staff-facing decision events (additive extensions): \"candidacy_advance_pending\" (a candidacy awaits a selection decision — the candidate entered the decision supply set) and \"interview_slot_responded\" (the candidate responded to an interview slot), the terms-consultation pair \"counter_request_received\" and \"counter_request_resolved\" (DORMANT: their fire points retired with the terms-consultation screens and tools (ADR-0135 revision); capture vocabulary is additive-only, so the members stay and already-delivered rows keep reading), the interview-result pair (additive extensions): \"interview_completed\" (an interview took place — the arrival of both sides' result-entry decisions) and \"interview_result_recorded\" (the counterpart recorded a positive result — continue/passed only; negatives ride the existing transition notifications, ADR-0084), \"interview_reminder\" (an advance reminder for a confirmed interview slot — a periodic scan fires once per time point to both sides' attendees, additive extension), \"interview_debrief_reminder\" (the debrief re-ask for a still-unanswered continue decision — a periodic scan re-pins the candidate with bounded retries; candidate-only, additive extension), the slot-nudge pair (additive extensions): \"interview_slot_response_nudge\" (an unanswered proposed slot nears its deadline — re-pins the candidate's response decision) and \"interview_slot_confirmation_nudge\" (an accepted-but-unconfirmed proposed slot nears its deadline — re-pins the owner's confirm decision), \"material_disclosure_opened\" (materials opened — milestone auto-opening fires once per pair event to the candidate, additive extension, ADR-0159), or the material-request trio (additive extensions, ADR-0163): \"material_request_received\" (a material request awaits the candidate's answer — candidate side), \"material_request_answered\" (a filed request was already answered by the candidate's standing policy — candidate-side receipt, no decision), and \"material_request_resolved\" (the candidate shared or declined — employer side), or the agreement pair (additive extensions, ADR-0229): \"agreement_recorded\" (a company recorded that terms were agreed independently of any job posting — the candidate's decision item, subject the agreement record) and \"agreement_answered\" (the candidate answered \"proceed with this agreement\" — the chat's topic became the agreed terms; employer side, subject the thread), or \"proposal_requested\" (a candidate asked the company, from the pair's open chat, to propose another job — employer side, subject the thread; the request closes with the company's next proposal, jobs or terms, ADR-0231), or \"interview_cancelled\" (a CONFIRMED interview was cancelled — recorded with who and when, never a reason; the candidate receives it when the company cancels, the job's owners when the candidate does; additive extension)."
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The organization the notification belongs to (organizations.id) — the employer side of the event, persisted on the delivery row and read by the disclosure gate as the viewer. Not the recipient's own membership: a candidate recipient belongs to no organization."
+    },
+    "recipientToken": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The recipient's opaque subject_token (never a person FK — erasure posture)."
+    },
+    "addressedTo": {
+      "type": "string",
+      "enum": [
+        "candidate",
+        "staff"
+      ],
+      "description": "The side the publisher addressed the notification to: \"candidate\" is the person whom the record is about, addressed as that person; \"staff\" is a member of the organization the notification belongs to, addressed as staff. Stated by the publisher and kept on the delivery row; never worked out from the recipient token, a membership or the kind."
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "job",
+            "organization",
+            "candidacy",
+            "thread",
+            "webhook_endpoint",
+            "agreement"
+          ],
+          "description": "Notification subject kind: \"person\", \"job\", \"organization\", \"candidacy\", \"thread\", \"webhook_endpoint\", or \"agreement\" (a company's record that terms were agreed independently of any job posting — carries no terms, never person data) — what the notification is about."
+        },
+        "ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "What the notification is about: a person's opaque subject_token, a job id, an organization id, a candidacy id, a thread id, or an agreement id (mirrors impressions.item_ref)."
+        },
+        "ownerOrganizationId": {
+          "description": "The organization that owns the subject person record — required iff kind is person (the disclosure gate needs it); forbidden otherwise.",
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "jobId": {
+          "description": "The job the event is about (jobs.id), handed over by the fire point — the event's job axis (ADR-0187). On a PERSON subject, the job of a job-scoped person kind. On a THREAD subject, the job the chat was on when the line the event is about was written; absent when that period was on no job, and the event then belongs to no job. Allowed only when kind is person or thread (a job or candidacy subject resolves its job from the ref).",
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "seat": {
+          "description": "The one seat an ORGANIZATION-subject or WEBHOOK_ENDPOINT-subject event is about — a job, or a record of agreed terms — handed over by the fire point and kept on the delivery row, where a staff read of the delivery log judges the row by it (ADR-0149). Not the job axis (ADR-0187): it never routes a webhook. Allowed only when kind is organization or webhook_endpoint; required for the kinds whose spec says so (proposal_received, material_disclosure_opened). An endpoint's event names the job the endpoint belongs to, and none when the endpoint is a person's own.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "job",
+                "agreement"
+              ],
+              "description": "The seat's axis: \"job\" (jobs.id) or \"agreement\" (agreements.id)."
+            },
+            "ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The job's id, or the agreement record's id."
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "description": "The subject of a notification: what it is about, by opaque reference only."
+    },
+    "dedupeKey": {
+      "description": "Idempotency key: a delivery with the same (recipient, kind, channel, dedupeKey) is published at most once, service-globally — safe for job retries.",
+      "type": "string",
+      "minLength": 1
+    },
+    "occurredAt": {
+      "description": "When the triggering event happened."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "organizationId",
+    "recipientToken",
+    "addressedTo",
+    "subject",
+    "occurredAt"
+  ],
+  "additionalProperties": false,
+  "description": "A notification event (the seam's input contract): strict, versioned, PII-free — refs and tokens only; content is resolved at read time through the disclosure gate."
+}

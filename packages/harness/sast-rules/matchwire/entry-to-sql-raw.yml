@@ -1,0 +1,60 @@
+# This tree's own rule (AGPL-3.0-or-later, the licence of @matchwire/harness),
+# not a copy: ADR-0039 says what an in-tree rule holds and how it is read.
+#
+# A React Router loader or action, an MCP tool handler or an Express route
+# that hands its input to drizzle's sql.raw() in the same function. Only the
+# flow inside one function is followed, and nothing is a sanitizer: no entry
+# point in this tree calls sql.raw() today, so a finding means one now does.
+rules:
+  - id: matchwire-entry-to-sql-raw
+    mode: taint
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A React Router loader or action, an MCP tool handler or an Express route passes its input
+      to sql.raw() in the same function. Bind it as a parameter with the sql template instead
+      (ADR-0039).
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  export async function $ENTRY(...) {...}
+              - pattern-inside: |
+                  export function $ENTRY(...) {...}
+          - metavariable-regex:
+              metavariable: $ENTRY
+              regex: ^(loader|action|clientLoader|clientAction)$
+          - pattern-either:
+              - pattern: request
+              - pattern: params
+              - pattern: $ARGS.request
+              - pattern: $ARGS.params
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  defineTool({..., handler($INPUT, ...) {...}, ...})
+              - pattern-inside: |
+                  defineTool({..., async handler($INPUT, ...) {...}, ...})
+              - pattern-inside: |
+                  defineTool({..., handler: ($INPUT, ...) => {...}, ...})
+              - pattern-inside: |
+                  defineTool({..., handler: async ($INPUT, ...) => {...}, ...})
+          - focus-metavariable: $INPUT
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $APP.$METHOD(..., ($REQ, $RES, ...) => {...})
+              - pattern-inside: |
+                  $APP.$METHOD(..., async ($REQ, $RES, ...) => {...})
+              - pattern-inside: |
+                  $APP.$METHOD(..., function ($REQ, $RES, ...) {...})
+              - pattern-inside: |
+                  $APP.$METHOD(..., async function ($REQ, $RES, ...) {...})
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(get|post|put|patch|delete|all|use)$
+          - focus-metavariable: $REQ
+    pattern-sinks:
+      - patterns:
+          - pattern: sql.raw($TEXT)
+          - focus-metavariable: $TEXT

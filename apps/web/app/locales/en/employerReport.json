@@ -1,0 +1,126 @@
+{
+  "empty": {
+    "day1Company": "Tell us about your company",
+    "day1FirstJob": "Create your first job posting",
+    "noPublished": "There is no report yet, because there are no published job postings.",
+    "quiet": "Nothing has happened in this period yet. Matches, proposals, replies and applications appear here as soon as they happen."
+  },
+  "events": {
+    "applied": "{candidate} applied",
+    "empty": "No events in this period.",
+    "erasedPerson": "a former candidate",
+    "heading": "Events in this period",
+    "interested": "Told {candidate} you're interested",
+    "interviewConfirmed": "Interview with {candidate} confirmed",
+    "more": "{moreCount} more. Each story continues on its job's page.",
+    "person": "{name}",
+    "published": "Job posting published",
+    "replied": "{candidate} replied",
+    "transition": "{candidate} moved to \"{state}\"",
+    "transitionBy": "{decider} moved {candidate} to \"{state}\""
+  },
+  "filter": {
+    "all": "All",
+    "label": "Filter by job",
+    "prefix": "Jobs:"
+  },
+  "granularity": {
+    "fortnight": "fortnightly",
+    "month": "monthly",
+    "week": "weekly"
+  },
+  "highlight": {
+    "entry": "{candidate} — {stage}",
+    "heading": "One case from this period — {jobTitle}"
+  },
+  "market": {
+    "bands": "Desired salary: {below} under offer / {within} within / {above} above",
+    "bandsAbsent": "No salary disclosed",
+    "fit": "matching candidates",
+    "heading": "The market — today",
+    "new7d": "new in the last 7 days",
+    "noteSingle": "A snapshot as of today. Counts are filtered by this posting's conditions (occupation, location, salary, work style, required skills, employment type).",
+    "noteUnion": "A snapshot as of today. Counts are filtered by each posting's conditions (occupation, location, salary, work style, required skills, employment type); the total counts a candidate once even when they match several postings.",
+    "unionLabel": "Total across the {jobCount} selected jobs",
+    "unknownJob": "(job)"
+  },
+  "metaTitle": "Report — matchwire",
+  "move": {
+    "byJobHint": "Each percentage shows the share that moved from one stage to the next for that job.",
+    "byJobKicker": "Flow per job",
+    "consideredNote": "\"Considered\" is the number of candidates that matchwire matched with a job for the first time in this period, counted once per job. The stages below it count another group, so no percentage links them.",
+    "directApplyNote": "\"Applied / mutual\" includes direct applications with no interested verb before them. Stages whose rate cannot be told show a dash.",
+    "fromPrevious": "{pct}% from previous",
+    "funnelKicker": "Flow of the {pairCount} engagements that started in this period, through today",
+    "heading": "Movement",
+    "jobFunnelAria": "Flow for {jobTitle}",
+    "rateDash": "—",
+    "totalFunnelAria": "Combined flow across the selected jobs",
+    "trendHeading": "Consideration trend ({granularity})",
+    "trendNote": "Candidates matched with the selected jobs for the first time, as of when you opened this page.",
+    "trendQuiet": "No candidate has been matched with the selected jobs yet.",
+    "trendUntilToday": "{start} until today"
+  },
+  "next": {
+    "agentDraft": {
+      "body": "Review it and decide whether to send it as is or edit it.",
+      "title": "matchwire has a draft ready"
+    },
+    "declinePatternTell": {
+      "body": "In the interview evaluations of {n} declined candidates, “{aspect}” was “{answer}” in all {n}. One line in the decline criteria lets the screening catch this before the interview.",
+      "title": "A draft line for your decline criteria"
+    },
+    "empty": "No asks right now.",
+    "event": {
+      "applied": "an application",
+      "interested": "an interested verb",
+      "interview_confirmed": "a confirmed interview",
+      "published": "posting published",
+      "replied": "a reply",
+      "transition": "a stage change"
+    },
+    "have": "Yes",
+    "heading": "Next moves",
+    "interviewCriteriaGap": {
+      "body": "A candidacy reached the interview stage. One written line on whom to meet makes the next decisions faster.",
+      "title": "One line on whom you decide to meet"
+    },
+    "interviewRateSlots": {
+      "body": "The share of applications reaching interviews is on the low side. You can check the slots on the pipeline.",
+      "title": "Room for more interview slots"
+    },
+    "later": "Later",
+    "laterNote": "Recorded as “later.”",
+    "none": "No",
+    "noneNote": "Recorded as “no.”",
+    "replyRateTalkingPoints": {
+      "body": "Replies from candidates you told you were interested are on the low side. A written fact gives each one a one-line reason.",
+      "title": "One line on what to emphasise about this job"
+    },
+    "sourceEvent": "Source: {event} on {date}",
+    "sourceFlow": "Source: stage rate {pct}% from {from} to {to}",
+    "sourceRecords": "Source: {n} decline records from {from} to {to}",
+    "tellUnwritten": {
+      "body": "The brief for this job is still empty. Even one line lifts the assessment out of boilerplate.",
+      "title": "Whom to meet and what to emphasise are still unwritten"
+    },
+    "viewDraft": "View the draft",
+    "write": "Write one line"
+  },
+  "stage": {
+    "applied": "Applied / mutual",
+    "considered": "Considered",
+    "interested": "Interested",
+    "interviewing": "Interviewing",
+    "offered": "Offered",
+    "replied": "Replied"
+  },
+  "title": "Report",
+  "window": {
+    "label": "Movement period",
+    "m1": "Last month",
+    "m3": "Last 3 months",
+    "m6": "Last 6 months",
+    "range": "{start}–{end} (through today)"
+  }
+}

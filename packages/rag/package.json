@@ -1,0 +1,65 @@
+{
+  "name": "@matchwire/rag",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "packages/rag"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/precompute-all.d.ts",
+      "import": "./dist/testing/precompute-all.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "mutate": "node ../../scripts/check-int-preconditions.mjs --mutate && cd ../.. && node packages/rag/node_modules/@stryker-mutator/core/bin/stryker.js run packages/rag/stryker.config.json",
+    "test:int": "node ../../scripts/check-int-preconditions.mjs && vitest run --config vitest.integration.config.ts",
+    "golden:update": "vitest run --config vitest.golden-update.config.ts",
+    "golden:scores": "vitest run --config vitest.golden-scores.config.ts",
+    "golden:tokenizers": "vitest run --config vitest.tokenizer-compare.config.ts",
+    "golden:live": "vitest run --config vitest.golden-live.config.ts",
+    "golden:live:report": "tsx src/testing/golden-retrieval/report-live-scores.entry.ts",
+    "match:train": "tsx --env-file-if-exists=../../.env src/learned-train.entry.ts",
+    "match:fairness-audit": "tsx --env-file-if-exists=../../.env src/fairness-audit.entry.ts",
+    "embed-occupations": "tsx --env-file-if-exists=../../.env src/scripts/embed-occupations.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^3.0.150",
+    "@matchwire/db": "workspace:*",
+    "@matchwire/schema": "workspace:*",
+    "ai": "catalog:",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@matchwire/edition": "workspace:*",
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
+    "fast-check": "catalog:",
+    "tsup": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

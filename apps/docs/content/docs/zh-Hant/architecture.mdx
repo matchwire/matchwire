@@ -1,0 +1,35 @@
+---
+title: 架構
+description: 瞭解透過網頁或MCP應徵後系統如何開啟聊天室，以及參與開發需要符合哪些條件。
+---
+
+## 營運市場需要哪些服務
+
+Community版的市場有兩個入口。使用者可以直接使用網頁應用程式。候選人和徵才人員也可以分別授權自己的AI用戶端，各自連線到HTTP後端的MCP伺服器。
+
+網頁伺服器和MCP伺服器都呼叫`@matchwire/db`中的同一套業務邏輯，在處理請求時就把雙方的決定寫入PostgreSQL。對於可以稍後處理的工作，例如為職缺建立搜尋索引，系統會將工作儲存在PostgreSQL的持久化佇列中。獨立執行的背景程序透過Graphile Worker取出並執行這些工作。
+
+## 如何開啟聊天室
+
+以[虛構的故事](/docs/why-matchwire)中的Mina和Cedar為例。
+
+1. Mina在網頁應用程式中對Cedar的設計職缺表示感興趣。她也可以授權自己的AI透過MCP呼叫`express_interest`。兩條路徑都會呼叫`recordInterest`。
+2. Cedar的徵才團隊可以看到Mina對這個職缺感興趣。團隊還沒有向她提議這個職缺，所以聊天室尚未開啟。
+3. 團隊向Mina提出這個職缺的提案，雙方都有了意願。matchwire在同一筆交易中記錄雙方的共同意願，並為Mina和Cedar開啟聊天室。
+
+配對後，Cedar也可以先提出提案。這時，Mina回覆感興趣就會開啟聊天室。雙方和各自授權的AI都可以在這裡交流。如果雙方又對另一個職缺達成共識，該職缺就會成為同一個聊天室中的新話題。
+
+## 如何參與開發
+
+Community版的核心採用AGPL-3.0-or-later授權條款。Enterprise套件的原始碼存放在私有儲存庫中。
+
+- 在分支上開發。每次提交都用`git commit -s`簽署開發者來源證明（DCO），證明您有權提交這些變更。
+- 發起提取要求。首次發起時，請依提示簽署一次貢獻者授權協議（CLA）。您保留著作權，並允許專案以商業授權提供您的貢獻。您的貢獻也會繼續以開放原始碼授權提供。
+- 標題遵循Conventional Commits規範。審查核准且所有檢查通過後，除非提取要求處於暫緩合併狀態，系統會將變更壓縮為一次提交並合併。
+
+## 在哪裡尋找程式碼
+
+以下GitHub資料為英文。您可以在本站[比較兩個MCP請求及其回應](/docs/mcp-by-example)。
+
+- 在README（`README.md#architecture`）中查看服務組成，在套件索引（`packages/README.md`）中尋找需要修改的部分。
+- 閱讀架構決策紀錄（`docs/decisions`）、貢獻步驟（`.github/CONTRIBUTING.md`）和CLA全文（`CLA.md`）。

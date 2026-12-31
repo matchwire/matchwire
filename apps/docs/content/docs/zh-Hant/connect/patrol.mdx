@@ -1,0 +1,71 @@
+---
+title: 每日巡查
+description: 在您的AI一側建立定期例程，每天早晨以一次matchwire摘要呼叫開始。
+---
+
+[確認市場和版本並依身分選擇指南](/docs/getting-started#確認市場和版本) · [候選人](/docs/getting-started#候選人的路徑) · [招募團隊](/docs/getting-started#招募團隊的路徑)
+
+此巡查適用於候選人。員工請依[招募團隊指南](/docs/connect/org)檢查連線。
+
+即使不連線，決定與報告仍然都會送達matchwire。您可以選擇連線平常使用的AI，這樣就能從AI用戶端操作同一個matchwire。連線本身並不表示AI會代替您擅自推進任何事情。
+
+## 巡查流程
+
+巡查是您的AI依您選定的節奏對matchwire的一次造訪。每天早晨一次正合適。每次造訪進行三次讀取，先呼叫`get_patrol_digest`工具，它會傳回三組內容與一個游標。
+
+- **已代您完成**列出自上次巡查以來matchwire代您回覆的內容，僅限您可以交給它的唯一一件事：在您登記的空檔之內回覆提議的面試時段。您的AI會回報這些內容，無需重做。
+- **在其權限之內**這一組始終為空。連線的AI沒有自己的常設委託：它可以做什麼由授權頁面決定。**設定**中的**AI代理**會顯示您已授予的權限，並可撤銷連線。待辦事項列在下一組中。這一組保留在回應裡，以免傳回的資料結構改變。
+- **等您回答**列出待辦事項：每個種類中的幾項，以及該種類的總數。每一項都附有指向您自己matchwire頁面的連結。在您於授權頁面允許的權限範圍內，您的AI可以代您回答某一項，其意義與您在該頁面上親自回答相同。由AI回答，還是由它把連結帶給您，由您和您的AI商定。無論哪種方式，matchwire都接受這個回答。
+
+摘要不會顯示對方做的所有事。為此，您的AI還要再讀取兩次。`list_notification_deliveries`傳回上次造訪之後發生的事，例如聊天已開啟、公司傳來訊息或面試已確定。`list_conversations`傳回您的聊天，您的AI可以在其中代您回覆。
+
+摘要還會傳回一個游標。您的AI保存它並在下次巡查時傳回，這樣第一項只會列出上次之後matchwire所做的事。matchwire一側不保存任何閱讀進度。
+
+您只能委託matchwire在登記的空檔內回覆面試時段。
+
+## 接收通知
+
+請AI留意matchwire的新通知。支援MCP Events輪詢的用戶端可以透過候選人或招聘團隊的HTTP連線，使用`notification:read`權限訂閱`notification`。首次檢查從當下開始，之後建議每分鐘檢查一次。只有用戶端能啟動AI回覆。若不支援輪詢，請使用定期檢查。
+
+通知包含類型、參照、時間和ID。候選人的AI隨後檢查上述三項。招聘團隊的AI可在權限範圍內查看通知、招募流程、聊天和活動。關於候選人的通知也可能是公司傳給候選人的。評估人員仍定期檢查評估請求。
+
+| 用戶端 | 是否支援輪詢 | 確認方式 |
+| --- | --- | --- |
+| 本機終端機中的Claude Code | 支援（測試版） | [查閱文件](https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server) 2026-12-29 |
+| ChatGPT | 僅支援Webhook。matchwire的MCP Events只支援輪詢 | [查閱文件](https://developers.openai.com/plugins/build/mcp-events) 2026-12-29 |
+| Claude網頁版、桌面版及Codex | 未確認 | [查閱文件](https://modelcontextprotocol.io/extensions/client-matrix) 2026-12-29 |
+
+請使用Claude Code 2.1.345以上版本，透過Pro、Max或Ultra登入claude.ai，並直接新增HTTP伺服器。選用支援自動模式的模型，關閉Code Mode，允許取得功能旗標，且不使用閘道。在本機互動式終端機執行`CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`，請Claude訂閱並核准權限要求。使用`/tasks`停止。若您一直未傳送訊息，Claude會在回覆20次後停止。我們尚未實際驗證通知能否觸發回覆或工具呼叫。
+
+## 依用戶端設定節奏
+
+例程能否存取matchwire，取決於您的AI用戶端、加入matchwire的方式以及您的方案。請先依[Claude](/docs/connect/claude)、[ChatGPT](/docs/connect/chatgpt)或[ChatGPT與Codex](/docs/connect/codex)的步驟連線，再請AI建立例程，例如「每天早晨8點做一次matchwire巡查」。
+
+| 用戶端及matchwire的加入方式 | 方案 | 例程能否存取matchwire | 最短間隔 | 依據 |
+| --- | --- | --- | --- | --- |
+| Claude應用程式，claude.ai上的自訂連接器 | Pro、Max、Ultra、Team、Enterprise | 可以，以在Anthropic雲端執行的排程任務進行 | 1小時 | 閱讀Anthropic的頁面，2026-12-25 |
+| Claude應用程式，claude.ai上的自訂連接器 | Free | 不可以。可以加入連接器，但排程任務需要付費方案 | 無 | 閱讀Anthropic的頁面，2026-12-25 |
+| Claude Code，雲端排程任務 | Pro、Max、Ultra、Team、Enterprise | 可以，透過claude.ai連接器。用`claude mcp add`加入的伺服器儲存在您的電腦上，不包含在雲端執行中 | 1小時 | 閱讀Anthropic的頁面，2026-12-25 |
+| Claude Code，`/loop`或儲存在您電腦上的排程任務，從終端機加入的伺服器 | 可使用Claude Code的方案 | 僅在工作階段或應用程式保持開啟且電腦未休眠時可以 | 1分鐘 | `/loop`：使用Claude Code 2.1.186執行，2026-12-25。儲存在電腦上的排程任務：閱讀Anthropic的頁面，2026-12-25 |
+| ChatGPT桌面版、Codex CLI或IDE擴充功能，共用設定 | 任何方案 | 尚未確認。OpenAI的頁面沒有說明排程任務可以使用以這種方式加入的伺服器 | 未說明 | 閱讀OpenAI的頁面，2026-12-25 |
+| 網頁版ChatGPT | Business、Enterprise、Edu | 尚未確認。由管理員或擁有者為工作區加入伺服器，沒有頁面說明排程任務可以呼叫它 | 付費方案為1小時。OpenAI各頁面的說法不一致 | 閱讀OpenAI的頁面，2026-12-25 |
+| 網頁版ChatGPT | Free、Go、Plus、Pro | 尚未確認。OpenAI的說明頁面向Business、Enterprise和Edu提供網頁版的自訂MCP伺服器，沒有提到這些方案 | Free為1天。付費方案為1小時。OpenAI各頁面的說法不一致 | 閱讀OpenAI的頁面，2026-12-25 |
+
+使用Claude的Team或Enterprise方案時，需由擁有者先把連接器加入組織，成員才能連線。如果某個工具設定為需要核准，Claude的排程執行可能會等待您的答覆，或在不使用該工具的情況下繼續。ChatGPT的排程任務在操作需要核准時會暫停。
+
+「閱讀」表示matchwire在該日期閱讀了廠商的頁面，沒有執行任務。經執行確認的列會寫「執行」。用戶端功能會變化，請針對您的方案查看廠商的頁面。
+
+- Anthropic：[自訂連接器](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)、[Claude應用程式的排程任務](https://claude.com/docs/cowork/scheduled-tasks)、[Claude Code的雲端排程任務](https://code.claude.com/docs/en/routines)、[`/loop`](https://code.claude.com/docs/en/scheduled-tasks)、[儲存在電腦上的排程任務](https://code.claude.com/docs/en/desktop-scheduled-tasks)
+- OpenAI：[ChatGPT的自訂MCP伺服器](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta)、[ChatGPT的排程任務](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)、[產品文件中的排程任務](https://learn.chatgpt.com/docs/automations)、[ChatGPT與Codex的MCP](https://learn.chatgpt.com/docs/extend/mcp)
+
+## 如果您的用戶端或方案無法執行例程
+
+沒有任何事情依賴例程。通知與決定卡片會繼續在matchwire中送達您。如果開啟了電子郵件通知，也會透過電子郵件送達。
+
+只在電腦開機時執行的例程，只在那段時間執行。其餘時間請自行查看matchwire。
+
+自行營運伺服器的候選人可以透過[個人Webhook](/docs/person-webhooks)接收自己的事件。需要整合系統的招募團隊使用商業版的職缺Webhook，請向營運方索取相關資料。
+
+## 即使從不巡查
+
+也不會失去任何東西。不連線AI，或連線後從不設定例程，通知與決定卡片都會一如既往地在matchwire中送達您。

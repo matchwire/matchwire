@@ -1,0 +1,1096 @@
+{
+  "$id": "https://matchwire.dev/schema/candidate-profile/4",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^4\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 4 (pattern \"4.<minor>.<patch>\", e.g. \"4.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "basics": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+          "description": "Full display name."
+        },
+        "label": {
+          "description": "Short headline, e.g. \"Web Developer\".",
+          "type": "string"
+        },
+        "summary": {
+          "description": "Short free-text biography.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Personal website / homepage URL.",
+          "type": "string",
+          "format": "uri"
+        },
+        "profiles": {
+          "description": "Links to the person's profiles on other sites.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "network": {
+                "type": "string",
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                "description": "Network / site name, e.g. \"GitHub\"."
+              },
+              "username": {
+                "description": "Username on the network.",
+                "type": "string"
+              },
+              "url": {
+                "description": "URL to the profile page.",
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "network"
+            ],
+            "additionalProperties": false,
+            "description": "One external profile link (GitHub, LinkedIn, portfolio, …)."
+          }
+        },
+        "location": {
+          "description": "Current residence as ISO codes: countryCode (3166-1 alpha-2) and/or region (3166-2), at least one required; when both are present the region must belong to the country. Absent = undisclosed. Finer-grained address data (address/city/postalCode) is deliberately not modeled.",
+          "type": "object",
+          "properties": {
+            "countryCode": {
+              "description": "Residence country as ISO 3166-1 alpha-2, e.g. \"JP\".",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "region": {
+              "description": "Residence subdivision as ISO 3166-2, e.g. \"JP-13\" (Tokyo).",
+              "type": "string",
+              "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Identity basics; every field is optional (an absent `name` means not entered yet)."
+    },
+    "work": {
+      "description": "Work history, one claim per employment.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Employer / organization name, e.g. \"ACME Corp\"."
+          },
+          "position": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Role title, e.g. \"Software Engineer\"."
+          },
+          "department": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Department within the organization, e.g. \"Payments Platform Division\"."
+          },
+          "team": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Team within the department, e.g. \"Billing Infrastructure Team\"."
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Start date as ISO 8601 with optional month/day, e.g. \"2019\", \"2019-04\", or \"2019-04-01\"."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "End date as ISO 8601 with optional month/day; absent while the position is current."
+          },
+          "current": {
+            "description": "Set current to true for an ongoing job. With a startDate, provide either endDate or current: true.",
+            "type": "boolean"
+          },
+          "summary": {
+            "description": "Free-text overview of the responsibilities.",
+            "type": "string"
+          },
+          "highlights": {
+            "description": "Notable accomplishments in this position.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A single accomplishment."
+            }
+          },
+          "employmentType": {
+            "description": "Employment type. Use FULL_TIME for regular employment, PART_TIME for part-time work, CONTRACTOR for freelance or contract work, TEMPORARY for fixed-term or dispatch work and INTERN for internships. Omit if undisclosed.",
+            "type": "string",
+            "enum": [
+              "FULL_TIME",
+              "PART_TIME",
+              "CONTRACTOR",
+              "TEMPORARY",
+              "INTERN"
+            ]
+          },
+          "workplaceType": {
+            "description": "Work arrangement. none means on site, hybrid means partly remote and full means fully remote. Omit if undisclosed.",
+            "type": "string",
+            "enum": [
+              "none",
+              "hybrid",
+              "full"
+            ]
+          },
+          "location": {
+            "description": "Work location as an ISO 3166-2 code such as JP-13. Omit if undisclosed.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$"
+          },
+          "sideJob": {
+            "description": "Side-job flag: true when this engagement ran alongside a primary job, false when it was the primary engagement. Orthogonal to employmentType — freelance work as the main job is CONTRACTOR + sideJob false. Absent = undisclosed.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "URL of the organization / employer website (standard JSON Resume slot).",
+            "type": "string",
+            "format": "uri"
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "position",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One work-history claim (an employment at one organization)."
+      }
+    },
+    "education": {
+      "description": "Education history, one claim per enrollment.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "institution": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "School / university name, e.g. \"University of Tokyo\"."
+          },
+          "area": {
+            "description": "Field of study, e.g. \"Computer Science\".",
+            "type": "string"
+          },
+          "studyType": {
+            "description": "Degree or program type, e.g. \"Bachelor\".",
+            "type": "string"
+          },
+          "level": {
+            "description": "Education level, in ascending order: high_school, associate (junior, technical or vocational college, including KOSEN), bachelor, master or doctorate. Inferred from studyType when possible. studyType keeps the original wording.",
+            "type": "string",
+            "enum": [
+              "high_school",
+              "associate",
+              "bachelor",
+              "master",
+              "doctorate"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Start date as ISO 8601 with optional month/day, e.g. \"2015\", \"2015-04\"."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "End date as ISO 8601 with optional month/day; absent while enrolled."
+          },
+          "current": {
+            "description": "Set current to true for ongoing studies. With a startDate, provide either endDate or current: true.",
+            "type": "boolean"
+          },
+          "score": {
+            "description": "Grade / GPA as free text, e.g. \"3.67/4.0\".",
+            "type": "string"
+          },
+          "courses": {
+            "description": "Notable courses/subjects taken.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A notable course or subject."
+            }
+          },
+          "url": {
+            "description": "URL of the institution website (standard JSON Resume slot).",
+            "type": "string",
+            "format": "uri"
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "institution",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One education-history claim (an enrollment at one institution)."
+      }
+    },
+    "skills": {
+      "description": "Skill claims, one raw verbatim skill per element.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Raw verbatim skill string exactly as stated (trimmed only): one skill per element, never split on commas or slashes, never normalized away."
+          },
+          "proficiency": {
+            "type": "object",
+            "properties": {
+              "scale": {
+                "type": "string",
+                "const": "mw7",
+                "description": "Proficiency scale identifier; only \"mw7\" (matchwire's neutral 7-level responsibility ladder) is defined."
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7,
+                "description": "Integer 1-7 on the mw7 ladder: 1 follow, 2 assist, 3 apply, 4 enable, 5 advise, 6 initiate, 7 set strategy. Values outside 1-7 are rejected."
+              }
+            },
+            "required": [
+              "scale",
+              "level"
+            ],
+            "additionalProperties": false,
+            "description": "Structured proficiency: { scale: \"mw7\", level: 1-7 }."
+          },
+          "keywords": {
+            "description": "Free-form keywords pertaining to this skill.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Free-form keyword related to this skill."
+            }
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "A single skill claim with the raw verbatim name and optional structured proficiency."
+      }
+    },
+    "languages": {
+      "description": "Language abilities: coded language × common fluency tier.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "aa",
+              "ab",
+              "ae",
+              "af",
+              "ak",
+              "am",
+              "an",
+              "ar",
+              "as",
+              "av",
+              "ay",
+              "az",
+              "ba",
+              "be",
+              "bg",
+              "bi",
+              "bm",
+              "bn",
+              "bo",
+              "br",
+              "bs",
+              "ca",
+              "ce",
+              "ch",
+              "co",
+              "cr",
+              "cs",
+              "cu",
+              "cv",
+              "cy",
+              "da",
+              "de",
+              "dv",
+              "dz",
+              "ee",
+              "el",
+              "en",
+              "eo",
+              "es",
+              "et",
+              "eu",
+              "fa",
+              "ff",
+              "fi",
+              "fj",
+              "fo",
+              "fr",
+              "fy",
+              "ga",
+              "gd",
+              "gl",
+              "gn",
+              "gu",
+              "gv",
+              "ha",
+              "he",
+              "hi",
+              "ho",
+              "hr",
+              "ht",
+              "hu",
+              "hy",
+              "hz",
+              "ia",
+              "id",
+              "ie",
+              "ig",
+              "ii",
+              "ik",
+              "io",
+              "is",
+              "it",
+              "iu",
+              "ja",
+              "jv",
+              "ka",
+              "kg",
+              "ki",
+              "kj",
+              "kk",
+              "kl",
+              "km",
+              "kn",
+              "ko",
+              "kr",
+              "ks",
+              "ku",
+              "kv",
+              "kw",
+              "ky",
+              "la",
+              "lb",
+              "lg",
+              "li",
+              "ln",
+              "lo",
+              "lt",
+              "lu",
+              "lv",
+              "mg",
+              "mh",
+              "mi",
+              "mk",
+              "ml",
+              "mn",
+              "mr",
+              "ms",
+              "mt",
+              "my",
+              "na",
+              "nan",
+              "nb",
+              "nd",
+              "ne",
+              "ng",
+              "nl",
+              "nn",
+              "no",
+              "nr",
+              "nv",
+              "ny",
+              "oc",
+              "oj",
+              "om",
+              "or",
+              "os",
+              "pa",
+              "pi",
+              "pl",
+              "ps",
+              "pt",
+              "qu",
+              "rm",
+              "rn",
+              "ro",
+              "ru",
+              "rw",
+              "sa",
+              "sc",
+              "sd",
+              "se",
+              "sg",
+              "si",
+              "sk",
+              "sl",
+              "sm",
+              "sn",
+              "so",
+              "sq",
+              "sr",
+              "ss",
+              "st",
+              "su",
+              "sv",
+              "sw",
+              "ta",
+              "te",
+              "tg",
+              "th",
+              "ti",
+              "tk",
+              "tl",
+              "tn",
+              "to",
+              "tr",
+              "ts",
+              "tt",
+              "tw",
+              "ty",
+              "ug",
+              "uk",
+              "ur",
+              "uz",
+              "ve",
+              "vi",
+              "vo",
+              "wa",
+              "wo",
+              "xh",
+              "yi",
+              "yo",
+              "yue",
+              "za",
+              "zh",
+              "zu"
+            ],
+            "description": "Language code from the closed vocabulary: ISO 639-1 two-letter codes plus the allowlist \"yue\" (Cantonese) and \"nan\" (Taiwanese Hokkien), e.g. \"ja\", \"en\", \"zh\". Language names, unassigned codes, region-qualified tags (\"zh-TW\"), and uppercase are rejected."
+          },
+          "fluency": {
+            "description": "Choose basic, daily, business, fluent or native in increasing order of proficiency. Put test results in certificates.",
+            "type": "string",
+            "enum": [
+              "basic",
+              "daily",
+              "business",
+              "fluent",
+              "native"
+            ]
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "A language code and a self-assessed level. List test results such as JLPT ranks in certificates."
+      }
+    },
+    "certificates": {
+      "description": "Certification claims.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Certificate name, e.g. \"AWS SAA\" or \"PMP\"."
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Date awarded as ISO 8601 with optional month/day."
+          },
+          "expiresAt": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Expiration date as ISO 8601 with optional month/day; absent when the certification does not expire or the expiry is unknown."
+          },
+          "issuer": {
+            "description": "Issuing organization, e.g. \"IPA\".",
+            "type": "string"
+          },
+          "credentialId": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Credential or license number from the issuer, as printed on the document. No tool issues it."
+          },
+          "url": {
+            "description": "URL to the certificate or issuer page.",
+            "type": "string",
+            "format": "uri"
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One certification claim."
+      }
+    },
+    "awards": {
+      "description": "Award claims.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Award title, e.g. \"CEO Award\"."
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Date awarded as ISO 8601 with optional month/day."
+          },
+          "awarder": {
+            "description": "Who granted the award.",
+            "type": "string"
+          },
+          "summary": {
+            "description": "What the award was received for.",
+            "type": "string"
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One award claim."
+      }
+    },
+    "publications": {
+      "description": "Publication claims (books, articles, papers, talks).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Publication title, e.g. \"Scaling Payment Infrastructure in Practice\"."
+          },
+          "publisher": {
+            "description": "Publisher / venue, e.g. \"O'Reilly\".",
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Release date as ISO 8601 with optional month/day."
+          },
+          "url": {
+            "description": "URL to the publication.",
+            "type": "string",
+            "format": "uri"
+          },
+          "summary": {
+            "description": "Short free-text description of the publication.",
+            "type": "string"
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One publication claim (an authored book, article, paper, or talk write-up)."
+      }
+    },
+    "projects": {
+      "description": "Project claims (OSS, side projects, notable engagements).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Project name, e.g. \"matchwire\" or \"internal auth platform renewal\"."
+          },
+          "description": {
+            "description": "Short free-text summary of the project.",
+            "type": "string"
+          },
+          "highlights": {
+            "description": "Notable accomplishments on this project.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A single accomplishment."
+            }
+          },
+          "keywords": {
+            "description": "Keywords (technologies, themes) pertaining to this project.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A technology or theme related to this project."
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Start date as ISO 8601 with optional month/day, e.g. \"2023\", \"2023-04\"."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "End date as ISO 8601 with optional month/day; absent while the project is ongoing."
+          },
+          "url": {
+            "description": "URL to the project (repository, product page, …).",
+            "type": "string",
+            "format": "uri"
+          },
+          "roles": {
+            "description": "Roles held on this project, e.g. [\"Maintainer\", \"Team Lead\"].",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A role held on this project."
+            }
+          },
+          "entity": {
+            "description": "Entity the project belongs to, e.g. an employer or community name.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Free-text project type, e.g. \"application\", \"library\", \"volunteering\".",
+            "type": "string"
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One project claim (OSS, side project, or notable engagement)."
+      }
+    },
+    "volunteer": {
+      "description": "Volunteer-work claims, one per engagement.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Organization name, e.g. \"Code for Japan\"."
+          },
+          "position": {
+            "description": "Role title, e.g. \"Organizer\".",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL of the organization website.",
+            "type": "string",
+            "format": "uri"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "Start date as ISO 8601 with optional month/day, e.g. \"2021\", \"2021-04\"."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+            "description": "End date as ISO 8601 with optional month/day; absent while the engagement is current."
+          },
+          "summary": {
+            "description": "Free-text overview of the volunteer work.",
+            "type": "string"
+          },
+          "highlights": {
+            "description": "Notable accomplishments in this engagement.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A single accomplishment."
+            }
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "organization",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One volunteer-work claim (an engagement at one organization)."
+      }
+    },
+    "interests": {
+      "description": "Interest claims (topics and causes).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Interest name, e.g. \"distributed systems\" or \"Generative AI\"."
+          },
+          "keywords": {
+            "description": "Free-form keywords pertaining to this interest.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A free-form keyword related to this interest."
+            }
+          },
+          "provenance": {
+            "default": "provided",
+            "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "observed",
+              "inferred"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "provenance"
+        ],
+        "additionalProperties": false,
+        "description": "One interest claim (a topic or cause the candidate cares about)."
+      }
+    },
+    "desiredSalaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 currency code (exactly three uppercase letters). Required — no default."
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Required minimum annual salary, a nonnegative integer in currency units."
+          },
+          "max": {
+            "description": "Optional annual maximum, at least the minimum if supplied. This does not affect matching against postings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "default": "YEAR",
+            "description": "Salary period. Always YEAR.",
+            "type": "string",
+            "const": "YEAR"
+          }
+        },
+        "required": [
+          "currency",
+          "min",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "Annual minimum in one currency. Only postings in that currency are compared. No conversion is made."
+      },
+      "description": "Desired annual minimums, one per currency. An empty list places no salary restriction."
+    },
+    "currentSalary": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "default": "JPY",
+          "description": "ISO 4217 currency code (exactly three uppercase letters). Defaults to \"JPY\".",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Current annual salary as a non-negative integer in `currency`."
+        },
+        "provenance": {
+          "default": "provided",
+          "description": "Source: provided (self-report, default), observed or inferred. Verification is separate.",
+          "type": "string",
+          "enum": [
+            "provided",
+            "observed",
+            "inferred"
+          ]
+        }
+      },
+      "required": [
+        "currency",
+        "amount",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "description": "Current annual salary: a non-negative integer amount in an ISO 4217 currency."
+    },
+    "mobility": {
+      "description": "Mobility: the ordered 3-level job-change intent (\"not_looking\" < \"open_to_move\" < \"actively_looking\"). Side-job interest is the separate sideJobDesire field, never a mobility value.",
+      "type": "string",
+      "enum": [
+        "not_looking",
+        "open_to_move",
+        "actively_looking"
+      ]
+    },
+    "sideJobDesire": {
+      "type": "string",
+      "enum": [
+        "not_open",
+        "open"
+      ],
+      "description": "Side-job desire: \"open\" or \"not_open\". Orthogonal to mobility."
+    },
+    "openToWork": {
+      "description": "Whether others can see the person's job search intention. Missing means false. The value follows mobility and is true for open_to_move or actively_looking.",
+      "type": "boolean"
+    },
+    "availability": {
+      "type": "object",
+      "properties": {
+        "earliestStartDate": {
+          "type": "string",
+          "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+          "description": "Earliest start date as ISO 8601 with optional month/day, e.g. \"2026-10\" or \"2026-10-01\"."
+        },
+        "weeklyHours": {
+          "description": "Available hours per week as a positive integer.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "description": "Availability window: earliest start date and weekly available hours (both optional)."
+    },
+    "desiredLocations": {
+      "description": "Desired work locations: a mixed list of whole countries (ISO 3166-1 alpha-2, e.g. \"US\") and/or regions (ISO 3166-2 subdivisions, e.g. \"JP-13\"), e.g. [\"US\", \"JP-13\"], at least one (an EMPTY array is rejected — absent is the one spelling of \"not yet set\", and a person with no desired locations enters no new matching).",
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO 3166-1 alpha-2 country code: exactly two uppercase letters, e.g. \"JP\". Three-letter codes (\"JPN\"), subdivision codes (\"JP-13\"), country names, and lowercase are rejected."
+          },
+          {
+            "type": "string",
+            "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$",
+            "description": "ISO 3166-2 subdivision code: two uppercase letters, a hyphen, then 1-3 uppercase alphanumerics, e.g. \"JP-13\" (Tokyo). Country-only codes (\"JP\"), place names, and lowercase are rejected."
+          }
+        ],
+        "description": "Desired-location entry: a whole country as an ISO 3166-1 alpha-2 code (e.g. \"US\") or one region as an ISO 3166-2 subdivision code (e.g. \"JP-13\"). Names, lowercase, and three-letter codes are rejected."
+      }
+    },
+    "desiredOccupations": {
+      "description": "Desired occupations in order, each with a unique ID and an optional display name. An empty or omitted list places no restriction on occupation.",
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Occupation ID from an occupation search. Use it when saving a profile or job."
+          },
+          "name": {
+            "description": "Current display name in the reader's language. A supplied name alongside an ID is ignored on save.",
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "description": "Occupation ID and optional display name. Reads supply the name in the reader's language. Writes use only the ID."
+      }
+    },
+    "desiredOfficeFrequency": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "string",
+          "enum": [
+            "remote_only",
+            "office_monthly",
+            "office_1_2_days",
+            "office_3_4_days",
+            "office_daily_remote_ok",
+            "office_daily"
+          ],
+          "description": "The most remote-leaning end of the accepted range (inclusive)."
+        },
+        "max": {
+          "type": "string",
+          "enum": [
+            "remote_only",
+            "office_monthly",
+            "office_1_2_days",
+            "office_3_4_days",
+            "office_daily_remote_ok",
+            "office_daily"
+          ],
+          "description": "The most office-leaning end of the accepted range (inclusive)."
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false,
+      "description": "Desired office frequency: the accepted CONTIGUOUS range on the ordered 6-level office-frequency scale, given by its two ends — min = most remote-leaning, max = most office-leaning, both inclusive. Absent = no constraint on this axis."
+    },
+    "desiredEmploymentTypes": {
+      "minItems": 1,
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "FULL_TIME",
+          "PART_TIME",
+          "CONTRACTOR",
+          "TEMPORARY",
+          "INTERN"
+        ],
+        "description": "Employment type according to the posting. Choose FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY or INTERN."
+      },
+      "description": "Desired employment types: the employment forms the person accepts when moving to a new primary job, from the shared vocabulary (\"FULL_TIME\", \"PART_TIME\", \"CONTRACTOR\", \"TEMPORARY\", \"INTERN\"), unique, in the order stated, at least one (an EMPTY array is rejected — \"not limiting\" is spelled by selecting every form). A mobility-dependent axis: while mobility is \"not_looking\" the value is not used for matching (it is retained). Orthogonal to sideJobDesire: the side-job axis stays binary and never carries a form."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "basics"
+  ],
+  "additionalProperties": false,
+  "description": "Candidate profile. schemaVersion identifies the format. Unknown fields are rejected at every level."
+}

@@ -1,0 +1,165 @@
+{
+  "band": {
+    "close": "收起临时条件",
+    "employment": "雇佣类型：",
+    "locations": "工作地点",
+    "occupations": "期望职位类别",
+    "open": "临时调整条件",
+    "salary": "期望年薪",
+    "skillRemove": "移除{label}",
+    "skills": "技能",
+    "skillsChips": "已选技能",
+    "skillsEmpty": "没有匹配的技能",
+    "skillsNone": "不限技能",
+    "skillsPlaceholder": "搜索技能名（例：Go、Kubernetes、Terraform）",
+    "skillsSearchLabel": "按技能筛选",
+    "workstyle": "到岗频率"
+  },
+  "browse": {
+    "empty": "没有符合当前条件的公开职位。",
+    "emptyAction": "临时放宽条件"
+  },
+  "chips": {
+    "emp": "雇佣类型",
+    "empNone": "不限雇用形式",
+    "join": " · ",
+    "lead": "条件：",
+    "loc": "工作地点",
+    "locNone": "不限地点",
+    "occ": "职位类别",
+    "occNone": "不限职位类别",
+    "office": "到岗频率",
+    "remove": "移除{label}的覆盖",
+    "reset": "恢复期望条件",
+    "sal": "年薪",
+    "salFloor": "{amount}起",
+    "salNone": "无年薪条件",
+    "skl": "技能"
+  },
+  "discover": {
+    "freeWordLabel": "按关键词或自然语句筛选",
+    "freeWordPlaceholder": "关键词或自然语句均可（例如：大阪年薪600万日元以上的后端）",
+    "interpretationUnavailable": "未能从该内容中读取搜索条件，因此已按关键词搜索。请重试。",
+    "invalidSearch": "搜索参数无效。",
+    "metaTitle": "搜索 — matchwire",
+    "readFrom": "已从“{text}”读取。",
+    "submit": "搜索",
+    "title": "搜索"
+  },
+  "interests": {
+    "emptyAction": "查看公开职位",
+    "gone": "职位已停止发布",
+    "interestedRelative": "{relative}已向对方表达感兴趣",
+    "interestedToday": "今天已向对方表达感兴趣",
+    "savedRelative": "{relative}已收藏",
+    "savedToday": "今天已收藏"
+  },
+  "job": {
+    "aboutCompanyHeading": "关于公司",
+    "inProgress": "此职位的流程正在进行中",
+    "interestedConsequence": "公司会收到通知。",
+    "interestedConsequenceMutualOpens": "公司会收到通知。双方均感兴趣后，将披露您的姓名。",
+    "interestedToast": "已表达感兴趣",
+    "interestedUndoneToast": "已撤回感兴趣",
+    "match": {
+      "fullRemoteSuffix": "（完全远程办公）",
+      "listSeparator": "、",
+      "noPreference": "无偏好",
+      "noRowForCurrency": "未设置{currency}条件",
+      "occupationAny": "不限",
+      "officePrefix": "到岗频率：{range}",
+      "salaryFloor": "{amount}以上",
+      "undisclosed": "未披露"
+    },
+    "matchChip": "匹配的职位",
+    "matchHeader": {
+      "mine": "你的期望",
+      "theirs": "职位条件"
+    },
+    "matchHeading": "与你的期望条件比较",
+    "matchItem": {
+      "location": "工作地点",
+      "occupation": "职位类别",
+      "salary": "薪资",
+      "workstyle": "工作方式"
+    },
+    "materialsHeading": "提交材料",
+    "materialsNote": "早于你自动回应阶段的请求，会在当时请你确认",
+    "metaTitle": "{title} — matchwire",
+    "mutual": "双方均表示感兴趣",
+    "myNoteLead": "你发送的留言",
+    "notFound": "未找到该职位。",
+    "openEngagement": "打开进行中的事项",
+    "openThread": "打开聊天",
+    "otherSeparator": " · ",
+    "othersHeading": "此公司的其他已发布职位",
+    "passedToast": "已跳过",
+    "passMatch": "跳过",
+    "passUndoneToast": "已撤销跳过",
+    "publishedRelative": "{relative}发布",
+    "publishedToday": "今天发布",
+    "railLabel": "行动与条件比较",
+    "save": "收藏",
+    "savedToast": "已加入收藏",
+    "starNote": "只属于你的标记。对方不会看到",
+    "tellInterested": "向对方表达感兴趣",
+    "unsave": "取消收藏",
+    "unsavedToast": "已取消收藏",
+    "unsaveLabel": "取消",
+    "verdict": {
+      "inside": "符合",
+      "insideRemote": "可远程办公",
+      "match": "符合",
+      "noCondition": "未设置条件",
+      "outside": "不符合",
+      "unknown": "未知"
+    },
+    "withdrawInterest": "撤回感兴趣"
+  },
+  "labor": {
+    "parenthetical": "（{note}）"
+  },
+  "materials": {
+    "kind": {
+      "other": "其他",
+      "portfolio": "作品集",
+      "resume": "简历",
+      "work_history": "职务经历书"
+    },
+    "necessity": {
+      "optional": "可选",
+      "required": "必须"
+    },
+    "stage": {
+      "interview_passed": "面试通过后",
+      "match": "双方均感兴趣后",
+      "scheduling": "开始安排日程后"
+    }
+  },
+  "posting": {
+    "sideJobOk": "可兼职"
+  },
+  "rail": {
+    "bandKicker": "按期望薪资范围",
+    "bandNote": "按{money}及以上匹配的{currency}职位。",
+    "bandNotePlain": "{currency}职位。",
+    "breakdownMatched": "{currency} {jobCount, number}个职位（按{min}以上匹配）",
+    "breakdownNoRow": "{currency} {jobCount, number}个职位（未设置年薪条件）",
+    "countNote": "符合你当前期望的已发布职位。",
+    "countUnit": "个职位",
+    "kicker": "按当前条件",
+    "label": "数量",
+    "narrowedTopK": "关键词搜索显示前{shown}个职位。"
+  },
+  "results": {
+    "empty": "没有符合搜索条件的职位。",
+    "emptyAction": "清除关键词并返回列表",
+    "topKShown": "显示前{shown}个职位",
+    "unavailable": "关键词搜索暂不可用。浏览仍可使用。"
+  },
+  "tabs": {
+    "browse": "公开职位",
+    "interests": "收藏的职位",
+    "label": "已发布职位与收藏的职位"
+  }
+}

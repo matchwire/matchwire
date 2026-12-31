@@ -1,0 +1,502 @@
+name: docker image
+
+# Build the self-host images (ADR-0036): the web app and the backend (server +
+# worker, ADR-0048) — the same two images the managed track deploys.
+# Every job here is a verification: no image is pushed, and a self-hoster builds
+# both from the Dockerfiles with docker/compose.yaml.
+# On PRs touching an image, build it (the `build` job); the
+# release PR moves the version alone and skips the image jobs (ADR-0041). On a
+# push to `main`, build the Enterprise Edition of the app images the push
+# reaches (the `ee` job, which starts on no PR). A version tag starts nothing
+# here: the push to `main` that carried the tagged commit starts `ee`, and the
+# other verifications ran on the PRs that reached the image (ADR-0035). Each
+# image is built from the files scripts/image-inputs.mjs lists for it, and the
+# `select` job starts only the jobs of the images the diff reaches by that same
+# table; a manual run starts every job. The docs image is not part of the
+# self-host compose stack: Railway builds it straight from apps/docs/Dockerfile,
+# and the matrix entry exists to fail a PR that breaks the docs build.
+#
+# The Enterprise Edition reaches these images as build arguments (ADR-0249):
+# `MW_EE_VERSION` installs `@matchwire/ee` from GitHub Packages inside the
+# Dockerfile's `ee-install` stage and `MW_EE_REGISTRY_TOKEN` is the registry
+# token that read it — declared in that stage alone, where only pnpm's install
+# runs, and here in the `env` of the steps that use it, never a job's
+# (ADR-0209: no secret where a dependency's code runs).
+# Four verifications follow from that: the argument-less image boots the
+# community edition and its backend's pre-deploy `pnpm run` passes as the
+# image's user (in the build matrix), a build given a canary token leaves
+# nothing of it in the final image (`residue`), and — on `main` and never on a PR, when
+# the repository holds the version variable and its `ee-build` environment
+# holds the token secret — the EE build answers `ee`, carries the EE web routes, passes the same pre-deploy
+# run and leaks nothing of the real token (`ee`, which reports a skip
+# without the two values). `workflow_dispatch` takes the version by hand so
+# the first real EE build can run before the variable exists.
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    # The union of scripts/image-inputs.mjs's lists, each directory as `/**`,
+    # plus `docker/**` (compose-config's) and the paths that reach every job;
+    # image-inputs.test.mjs holds the two equal. `select` narrows further.
+    # Bare paths are repo-root relative — "package.json" matches only the root
+    # manifest, not nested ones.
+    paths:
+      - ".dockerignore"
+      - ".github/workflows/docker.yml"
+      - "LICENSE"
+      - "apps/*/package.json"
+      - "apps/backend/**"
+      - "apps/docs/**"
+      - "apps/web/**"
+      - "docker/**"
+      - "package.json"
+      - "packages/*/package.json"
+      - "packages/agent/**"
+      - "packages/cache/**"
+      - "packages/connectors/**"
+      - "packages/db/**"
+      - "packages/edition/**"
+      - "packages/evals/**"
+      - "packages/jobs/**"
+      - "packages/mail/**"
+      - "packages/mcp/**"
+      - "packages/observability/**"
+      - "packages/prompts/**"
+      - "packages/rag/**"
+      - "packages/schema/**"
+      - "packages/sms/**"
+      - "packages/storage/**"
+      - "packages/vc/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "scripts/check-image-residue.mjs"
+      - "scripts/db-migrate.mjs"
+      - "scripts/ee-peer-build-filters.mjs"
+      - "scripts/image-inputs.mjs"
+      - "tsconfig.base.json"
+      - "turbo.json"
+  workflow_dispatch:
+    inputs:
+      ee_version:
+        description: "Exact @matchwire/ee version for the EE verification (overrides the MW_EE_VERSION variable; the ee-build environment must hold the MW_EE_REGISTRY_TOKEN secret, and it refuses a run on a branch other than main)"
+        required: false
+        type: string
+
+# A newer push to a PR cancels that PR's older run. Every other run is a group
+# of its own and is never cancelled: a push to `main` builds only the images
+# that push reaches, so a later push does not stand in for it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Which jobs start, for which images (scripts/image-inputs.mjs). On a PR, the
+  # merge commit's diff against its first parent, the base tip it merges onto
+  # (the shape mutation.yml uses), chooses the images of every job but `ee`. On
+  # a push to `main`, the diff from the tip before the push chooses the images
+  # of `ee`, the one job that starts: a stack merge lands several commits in one
+  # push, so the parent commit is not enough. Both diffs give both names of a
+  # moved file (`--no-renames`: a file moved out of an image's list changes that
+  # image) and each name as written (`core.quotePath=false`: git quotes a
+  # non-ASCII path, which no list would match). When the diff cannot be read —
+  # the checkout lacks the base, say — it counts as reaching every image. On a
+  # manual run, every job. Node's built-ins only, so nothing is
+  # installed. `build` carries the matrix entries of the images `build` builds,
+  # `apps` those `residue` builds, `ee` those `ee` builds, and
+  # `compose` whether docker/ (other than the web image's Dockerfile) changed.
+  select:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.select.outputs.build }}
+      apps: ${{ steps.select.outputs.apps }}
+      ee: ${{ steps.select.outputs.ee }}
+      compose: ${{ steps.select.outputs.compose }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The merge commit and its first parent on a PR; on a push to `main`,
+          # enough commits to hold the tip before the push.
+          fetch-depth: ${{ github.event_name == 'push' && 50 || 2 }}
+      - id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base='HEAD^1'
+          if [ "$EVENT_NAME" = push ]; then base="$BEFORE"; fi
+          if changed="$(git -c core.quotePath=false diff --no-renames --name-only "$base" HEAD)"; then
+            printf '%s\n' "$changed" | node scripts/image-inputs.mjs --select "$EVENT_NAME" | tee -a "$GITHUB_OUTPUT"
+          else
+            node scripts/image-inputs.mjs --select "$EVENT_NAME" --all | tee -a "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: select
+    if: needs.select.outputs.build != '[]' && github.head_ref != 'release-please--branches--main--components--matchwire'
+    # This job runs the images' builds — the code of every dependency a pull
+    # request updates — so it reads the tree and writes nothing (zizmor
+    # excessive-permissions).
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      # name, dockerfile and verify per reached image: the values and what they
+      # mean are scripts/image-inputs.mjs's IMAGES.
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.build) }}
+    name: build (${{ matrix.name }})
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    env:
+      IMAGE: matchwire-${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Provision the Blacksmith BuildKit builder (replaces
+      # docker/setup-buildx-action).
+      - uses: useblacksmith/setup-docker-builder@00b770997181b0ea829a64add3dbd306fe9cfa25 # v1.15.0
+      - uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850 # v2.3.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          # An app image is loaded into the runner's daemon so the probes
+          # below can run it; nothing is pushed and nothing attested here.
+          load: ${{ matrix.verify }}
+          tags: ${{ env.IMAGE }}
+          sbom: false
+          provenance: false
+          # Docker layer cache is mounted automatically via Blacksmith stickydisk
+          # (replaces the GitHub Actions `type=gha` cache backend).
+      # The argument-less image is the community edition: inside the image,
+      # from the app's own directory, the edition loader answers `community`
+      # with MW_EE_MODULE unset, and the web server bundle states no EE web
+      # build fact (vite.config.ts writes one only for a build pointed at an EE
+      # web module). No image builds an EE package from the tree, which has none
+      # (the module is read from MW_EE_MODULE, the installed package), so no dist
+      # built from the tree is in the image.
+      # No database is booted here — the DB-connected boot and the health
+      # endpoints' `edition` belong to deploy-prod.yml's rc-verify.
+      - if: ${{ matrix.verify }}
+        name: the argument-less image boots the community edition
+        env:
+          APP: ${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          docker run --rm -i -e NODE_OPTIONS= -w "/app/apps/${APP}" "$IMAGE" node --input-type=module - community <<'NODE'
+          import { existsSync, readdirSync, readFileSync } from "node:fs";
+          import { join } from "node:path";
+          import { getEdition, loadEdition } from "@matchwire/edition";
+          const expected = process.argv[2];
+          await loadEdition();
+          const edition = getEdition();
+          let failed = edition !== expected;
+          console.log(`${failed ? "::error::" : ""}edition loader: ${edition} (expected ${expected})`);
+          if (existsSync("/app/packages/ee/dist")) {
+            failed = true;
+            console.log("::error::the tree's packages/ee/dist is in the image");
+          }
+          if (existsSync("build/server")) {
+            const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith(".js") ? [join(dir, entry.name)] : []);
+            const hits = walk("build/server").filter((file) => /\{\\?"routes\\?":\[/.test(readFileSync(file, "utf8"))).length;
+            const wantHits = expected === "ee";
+            if ((hits > 0) !== wantHits) failed = true;
+            console.log(`${(hits > 0) !== wantHits ? "::error::" : ""}web bundle: EE web build fact in ${hits} file(s) (expected ${wantHits ? "some" : "none"})`);
+          }
+          process.exit(failed ? 1 : 0);
+          NODE
+      # The backend image is also where an operator types the documented
+      # `pnpm --filter @matchwire/<package> <script>` lines (ADR-0048), so it
+      # carries the pnpm root package.json's `packageManager` names, for the
+      # image's own user and for root — the user a platform console opens as.
+      # Without a network a pnpm the image lacks cannot be fetched, and corepack
+      # asks before a download only: green here is "nothing is downloaded,
+      # nothing is asked", for both users. The last run types a documented line
+      # with no verb; the script answering with its own usage is that line
+      # reaching the script, and it needs no database.
+      - if: ${{ matrix.name == 'backend' }}
+        name: the argument-less image runs its own pnpm without a network, as the image's user and as root
+        run: |
+          set -euo pipefail
+          expected="$(jq -r '.packageManager | sub("^pnpm@"; "") | sub("\\+.*$"; "")' package.json)"
+          for user in node root; do
+            actual="$(docker run --rm --network none -u "$user" "$IMAGE" pnpm --version)"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::pnpm in the image as ${user}: ${actual} (package.json names ${expected})"
+              exit 1
+            fi
+          done
+          if docker run --rm --network none "$IMAGE" pnpm --filter @matchwire/jobs publication-deliveries 2> usage.err; then
+            echo "::error::publication-deliveries without a verb exited 0"
+            exit 1
+          fi
+          grep -F 'usage: pnpm --filter @matchwire/jobs publication-deliveries status' usage.err
+      # The MCP server the backend image serves names its release from
+      # `release-version.json` inside `@matchwire/mcp`, read when the package
+      # loads (packages/mcp/src/version.ts) — the build embeds no version. The
+      # image is the tree, so the file release-please wrote in the release
+      # commit is the one beside the package's dist: inside the image, from the
+      # backend's own directory and with no network, the built package is
+      # imported, a server is constructed and a client completes the initialize
+      # handshake; the version it is told is the root manifest's. No database is
+      # needed — constructing a server registers the tools and reads none.
+      - if: ${{ matrix.name == 'backend' }}
+        name: the argument-less image's MCP handshake names the release the image was built from
+        run: |
+          set -euo pipefail
+          docker run --rm -i --network none -e NODE_OPTIONS= -w /app/apps/backend "$IMAGE" node --input-type=module - <<'NODE'
+          import { readFileSync } from "node:fs";
+          import { loadEdition } from "@matchwire/edition";
+          import { Client } from "@modelcontextprotocol/client";
+          import { InMemoryTransport } from "@modelcontextprotocol/server";
+          const expected = JSON.parse(readFileSync("/app/package.json", "utf8")).version;
+          await loadEdition();
+          const mcp = await import("@matchwire/mcp");
+          const server = mcp.createMcpServer({
+            viewer: { organizationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", viewerToken: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" },
+            scopes: ["*"],
+            personId: null,
+            realm: "employer",
+          });
+          const client = new Client({ name: "image-probe", version: "0.0.0" });
+          const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+          await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+          const told = client.getServerVersion();
+          await client.close();
+          await server.close();
+          const from = import.meta.resolve("@matchwire/mcp");
+          const failed = told?.version !== expected || mcp.MCP_SERVER_VERSION !== expected || !from.endsWith("/packages/mcp/dist/index.js");
+          console.log(`${failed ? "::error::" : ""}MCP handshake: ${told?.name}@${told?.version}, MCP_SERVER_VERSION ${mcp.MCP_SERVER_VERSION}, from ${from} (the root manifest says ${expected})`);
+          process.exit(failed ? 1 : 0);
+          NODE
+      # The backend image's Railway pre-deploy is `pnpm run railway:predeploy`,
+      # the first pnpm the runner stage ever runs, as the non-root `node` user.
+      # Before the script, pnpm compares the workspace state the build's install
+      # wrote with pnpm-workspace.yaml, and — when the lockfile is newer than
+      # that state — the raw manifests with the lockfile; any difference starts
+      # a `pnpm install` the user cannot complete under /app (ADR-0249). The
+      # runner stage's COPY rounds the lockfile's mtime to the second, so
+      # whether the deep check happens there varies with the second the install
+      # landed on: `touch` forces it every run, `error` turns the default mode's
+      # silent repair into a one-line red naming the setting or the project, and
+      # `--plan` prints the migrate's arms without a database. The argument-less
+      # image takes the core arm alone — no installed EE. `--network none` is
+      # the proof that the pre-deploy fetches nothing at run time: the pnpm it
+      # starts is the one the image carries (ADR-0048).
+      - if: ${{ matrix.name == 'backend' }}
+        name: the argument-less image's pre-deploy pnpm run passes as the image's user, with the deep lockfile check forced
+        run: |
+          set -euo pipefail
+          docker run --rm --network none -w /app -e NODE_OPTIONS= -e pnpm_config_verify_deps_before_run=error "$IMAGE" sh -c 'touch pnpm-lock.yaml && pnpm run db:migrate --plan' \
+            | jq -e '(.arms | map(.arm)) as $arms | ($arms | index("core")) != null and ($arms | index("ee-installed")) == null'
+
+  # Token residue (ADR-0249), without any secret: build each
+  # app image with an empty version and a canary token, then read the final
+  # image the way anyone who holds it could — layer history, environment,
+  # .npmrc locations, the install's records — and fail on any trace of the
+  # value or of the argument's name. The canary is one run's random string,
+  # masked from the log; the check receives it through the environment, never
+  # an argument (scripts/check-image-residue.mjs).
+  residue:
+    needs: select
+    if: needs.select.outputs.apps != '[]' && github.head_ref != 'release-please--branches--main--components--matchwire'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.apps) }}
+    name: residue (${{ matrix.name }})
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # One whole image build — no other job's runner shares its layer cache, so
+    # only the layers above `COPY . .` are reused — then three docker reads.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      APP: ${{ matrix.name }}
+      DOCKERFILE: ${{ matrix.dockerfile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: useblacksmith/setup-docker-builder@00b770997181b0ea829a64add3dbd306fe9cfa25 # v1.15.0
+      - name: build with a canary token and no version, then read the final image for it
+        run: |
+          set -euo pipefail
+          canary="$(openssl rand -hex 24)"
+          echo "::add-mask::${canary}"
+          # Both arguments are taken from the environment (`--build-arg NAME`
+          # without a value): the canary is on no command line.
+          MW_EE_VERSION='' MW_EE_REGISTRY_TOKEN="$canary" \
+            docker buildx build --load --build-arg MW_EE_VERSION --build-arg MW_EE_REGISTRY_TOKEN \
+              -f "$DOCKERFILE" -t "matchwire-${APP}-residue" .
+          MW_RESIDUE_NEEDLE="$canary" node scripts/check-image-residue.mjs "matchwire-${APP}-residue"
+
+  # The EE build itself (ADR-0249), only where it can run: on a push to `main`
+  # or a manual run, in the `ee-build` environment, which refuses a run on any
+  # other branch before its first step. The version comes
+  # from the `ee_version` dispatch input or the MW_EE_VERSION repository
+  # variable, the token from that environment's MW_EE_REGISTRY_TOKEN secret (a
+  # `read:packages` token for the private @matchwire/ee — the workflow's own
+  # GITHUB_TOKEN cannot read a package published from another private
+  # repository, and no fallback to it is attempted). A fork or another repository
+  # without the two values skips here, visibly: a notice and a job-summary line
+  # name the missing value, and the job stays green. With both, the image is
+  # built with the arguments, the loader answers `ee` for the installed module,
+  # the web bundle states the EE web build fact, the backend image's pre-deploy
+  # `pnpm run` passes as the image's user with the EE's arm in its plan, and
+  # the real token is the needle of the residue check. The web image gets no
+  # pre-deploy step: its first pnpm after the EE install is the peers' build in
+  # the Dockerfile's `build` stage, then that stage's `pnpm --filter … build`,
+  # and the build above has already run both through the same verification.
+  # The token is in the `env` of the three steps that read it — the gate, the
+  # build and the residue check — and of nothing else: the checkout and the
+  # builder's setup are actions, a dependency's code, and never see it.
+  # No pull request starts this job (ADR-0209 rule 6): the build runs the
+  # head's own Dockerfile with the token. `select` leaves `ee` empty there, so
+  # the PR shows a skip and not a refusal, which no commit of it could repair.
+  ee:
+    needs: select
+    if: needs.select.outputs.ee != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.ee) }}
+    name: ee (${{ matrix.name }})
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 15
+    environment:
+      name: ee-build
+      deployment: false
+    permissions:
+      contents: read
+    env:
+      APP: ${{ matrix.name }}
+      DOCKERFILE: ${{ matrix.dockerfile }}
+      MW_EE_VERSION: ${{ inputs.ee_version || vars.MW_EE_VERSION }}
+    steps:
+      - id: gate
+        name: skip visibly without the version variable and the registry token secret
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -n "$MW_EE_VERSION" ] || missing="MW_EE_VERSION (repository variable or ee_version input)"
+          if [ -z "$MW_EE_REGISTRY_TOKEN" ]; then
+            missing="${missing:+${missing} and }MW_EE_REGISTRY_TOKEN (secret of the ee-build environment)"
+          fi
+          if [ -n "$missing" ]; then
+            echo "::notice::ee (${APP}) skipped — ${missing} not set; the EE build is verified once matchwire-infra places them"
+            echo "- ee (${APP}): skipped — ${missing} not set" >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "- ee (${APP}): verifying @matchwire/ee@${MW_EE_VERSION}" >> "$GITHUB_STEP_SUMMARY"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.gate.outputs.run == 'true'
+        uses: useblacksmith/setup-docker-builder@00b770997181b0ea829a64add3dbd306fe9cfa25 # v1.15.0
+      - if: steps.gate.outputs.run == 'true'
+        name: build with the version and the token
+        # Both arguments are taken from the environment (`--build-arg NAME`
+        # without a value): the token is on no command line.
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          docker buildx build --load --build-arg MW_EE_VERSION --build-arg MW_EE_REGISTRY_TOKEN \
+            -f "$DOCKERFILE" -t "matchwire-${APP}-ee" .
+      - if: steps.gate.outputs.run == 'true'
+        name: the image boots the Enterprise Edition from the installed module
+        run: |
+          set -euo pipefail
+          docker run --rm -i -e NODE_OPTIONS= -e "MW_EE_MODULE=/app/apps/${APP}/node_modules/@matchwire/ee/dist/index.js" \
+            -w "/app/apps/${APP}" "matchwire-${APP}-ee" node --input-type=module - ee <<'NODE'
+          import { existsSync, readdirSync, readFileSync } from "node:fs";
+          import { join } from "node:path";
+          import { getEdition, loadEdition } from "@matchwire/edition";
+          const expected = process.argv[2];
+          await loadEdition();
+          const edition = getEdition();
+          let failed = edition !== expected;
+          console.log(`${failed ? "::error::" : ""}edition loader: ${edition} (expected ${expected})`);
+          if (existsSync("/app/packages/ee/dist")) {
+            failed = true;
+            console.log("::error::the tree's packages/ee/dist is in the image");
+          }
+          if (existsSync("build/server")) {
+            const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith(".js") ? [join(dir, entry.name)] : []);
+            const hits = walk("build/server").filter((file) => /\{\\?"routes\\?":\[/.test(readFileSync(file, "utf8"))).length;
+            const wantHits = expected === "ee";
+            if ((hits > 0) !== wantHits) failed = true;
+            console.log(`${(hits > 0) !== wantHits ? "::error::" : ""}web bundle: EE web build fact in ${hits} file(s) (expected ${wantHits ? "some" : "none"})`);
+          }
+          process.exit(failed ? 1 : 0);
+          NODE
+      # The same probe as the build matrix's, on the EE image: the EE install
+      # rewrote the lockfile and the workspace state in the `ee-install` stage, so
+      # this is where the age-policy exclusion and the manifests' agreement
+      # with the lockfile are measured as the runner's pre-deploy would; the
+      # EE's installed arm must be in the plan — the runner's migrate applies
+      # the EE journal through the installed module, never a silent fall-back.
+      - if: steps.gate.outputs.run == 'true' && matrix.name == 'backend'
+        name: the pre-deploy's pnpm run passes as the image's user, with the deep lockfile check forced
+        run: |
+          set -euo pipefail
+          docker run --rm --network none -w /app -e NODE_OPTIONS= -e pnpm_config_verify_deps_before_run=error "matchwire-${APP}-ee" sh -c 'touch pnpm-lock.yaml && pnpm run db:migrate --plan' \
+            | jq -e '.arms | map(.arm) | index("ee-installed")'
+      - if: steps.gate.outputs.run == 'true'
+        name: the final image carries nothing of the real token
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: MW_RESIDUE_NEEDLE="$MW_EE_REGISTRY_TOKEN" node scripts/check-image-residue.mjs "matchwire-${APP}-ee"
+
+  # Self-host compose sanity: the required-variable fail-fast contract
+  # and the db → migrate → apps dependency chain, asserted without booting
+  # anything.
+  compose-config:
+    needs: select
+    if: needs.select.outputs.compose == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: compose config resolves with only the MW_AUTH_SECRET_* pair set
+        working-directory: docker
+        run: |
+          printf "MW_AUTH_SECRET_CANDIDATE=ci-smoke-secret\nMW_AUTH_SECRET_STAFF=ci-smoke-secret-2\n" > .env
+          docker compose config --quiet
+      - name: compose config fails fast without the MW_AUTH_SECRET_* pair
+        working-directory: docker
+        run: |
+          echo "# empty" > .env
+          if docker compose config --quiet 2>err.log; then
+            echo "expected docker compose config to fail without the MW_AUTH_SECRET_* pair" >&2
+            exit 1
+          fi
+          grep -Eq "MW_AUTH_SECRET_(CANDIDATE|STAFF)" err.log
+      - name: compose declares db(healthy) -> migrate(completed) -> apps
+        working-directory: docker
+        run: |
+          printf "MW_AUTH_SECRET_CANDIDATE=ci-smoke-secret\nMW_AUTH_SECRET_STAFF=ci-smoke-secret-2\n" > .env
+          config=$(docker compose config --format json)
+          echo "$config" | jq -e '.services.migrate.depends_on.db.condition == "service_healthy"'
+          for svc in web backend worker; do
+            echo "$config" | jq -e --arg svc "$svc" '
+              .services[$svc].depends_on.db.condition == "service_healthy" and
+              .services[$svc].depends_on.migrate.condition == "service_completed_successfully"'
+          done

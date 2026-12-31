@@ -1,0 +1,310 @@
+{
+  "name": "get_candidate_evaluation",
+  "title": "Get candidate evaluation",
+  "description": "Read the company's quick grade and note separately from up to 50 visible request evaluations, newest first. Only full staff members can read candidates matched to or interested in a visible job. Assignee restrictions apply and agreed terms follow role access. Other candidates look missing. A first save sets evaluated true even without grade or note. Reading records no impression.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Candidate ID from list_talent_pool_members members[].personId or list_pipeline_candidacies candidacies[].personId."
+      },
+      "viewerPersonId": {
+        "description": "Viewer ID. Omit on a personal connection. For a company key, ask the company for the staff ID. No tool lists all members. Omitting it on a company key or naming an evaluator returns no request evaluations.",
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "required": [
+      "personId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "evaluated": {
+        "type": "boolean",
+        "description": "False only when the organization has never saved an evaluation of this person; a save with no grade and no note still makes it true."
+      },
+      "evaluation": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "grade": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "S",
+                      "A",
+                      "B"
+                    ],
+                    "description": "Candidate evaluation grade: S | A | B (S = most want to meet). No C grade — declined owns rejection."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The grade (S | A | B), or null when ungraded."
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "The company's private note, separate from any evaluation request. The company can erase it. New or changed notes can have up to 300 characters. An unchanged note can have up to 2,000."
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                "description": "When the evaluation last changed (ISO 8601, UTC)."
+              }
+            },
+            "required": [
+              "grade",
+              "note",
+              "updatedAt"
+            ],
+            "additionalProperties": false,
+            "description": "One organization-level candidate evaluation: grade (S/A/B, nullable) + the one-line note + updatedAt."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The working state; null when never evaluated."
+      },
+      "requestEvaluations": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Request ID for this saved evaluation."
+            },
+            "jobId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Job ID for this request, null for interviews on agreed terms."
+            },
+            "agreementId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Agreement ID for this interview, null if it concerned a job."
+            },
+            "evaluatorPersonId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID of the staff member who saved the evaluation."
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "interview"
+              ],
+              "description": "How the request was filed: manual (a staff member) | interview (the post-interview workflow)."
+            },
+            "interviewSlotId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Interview slot ID for an evaluation requested after an interview, otherwise null."
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+              "description": "When the evaluation was first saved (ISO 8601, UTC) — the newest-first sort key."
+            },
+            "evaluation": {
+              "type": "object",
+              "properties": {
+                "grade": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "S",
+                        "A",
+                        "B"
+                      ],
+                      "description": "Candidate evaluation grade: S | A | B (S = most want to meet). No C grade — declined owns rejection."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The overall grade (S | A | B), or null."
+                },
+                "aspectAnswers": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "aspect": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "description": "The aspect text as it read when the evaluation was saved (a snapshot)."
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "choice"
+                          },
+                          "answer": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 30,
+                            "description": "The selected option's text, exactly as the form spells it."
+                          }
+                        },
+                        "required": [
+                          "aspect",
+                          "type",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "aspect": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "description": "The aspect text as it read when the evaluation was saved (a snapshot)."
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "multi"
+                          },
+                          "answer": {
+                            "minItems": 1,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 30
+                            },
+                            "description": "The selected options' texts, distinct, exactly as the form spells them."
+                          }
+                        },
+                        "required": [
+                          "aspect",
+                          "type",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "aspect": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "description": "The aspect text as it read when the evaluation was saved (a snapshot)."
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "text"
+                          },
+                          "answer": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300,
+                            "description": "The free-text answer, trimmed, non-empty, ≤ 300 chars."
+                          }
+                        },
+                        "required": [
+                          "aspect",
+                          "type",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "One saved aspect answer — the aspect text snapshot, its type, and the typed answer. Unanswered aspects have no entry."
+                  },
+                  "description": "The aspects as ANSWERED at save time, in the form's order then — unanswered aspects have no entry."
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "description": "The comment — the reason behind the judgement, read by whoever asked. ≤ 300 chars."
+                },
+                "evaluatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                  "description": "When the evaluation was first saved (ISO 8601, UTC)."
+                }
+              },
+              "required": [
+                "grade",
+                "aspectAnswers",
+                "note",
+                "evaluatedAt"
+              ],
+              "additionalProperties": false,
+              "description": "One evaluator's saved evaluation of one candidate on one request."
+            }
+          },
+          "required": [
+            "requestId",
+            "jobId",
+            "agreementId",
+            "evaluatorPersonId",
+            "origin",
+            "interviewSlotId",
+            "evaluatedAt",
+            "evaluation"
+          ],
+          "additionalProperties": false,
+          "description": "The evaluation saved for one candidate, with the request, evaluator, origin, interview and job or agreed terms."
+        },
+        "description": "Visible evaluations for this candidate from active requests, newest first. Empty if none are visible, the viewer is an evaluator or a company key omits the viewer."
+      }
+    },
+    "required": [
+      "evaluated",
+      "evaluation",
+      "requestEvaluations"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

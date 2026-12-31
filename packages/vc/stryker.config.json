@@ -1,0 +1,42 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": [
+    "packages/vc/src/url-guard.ts",
+    "packages/vc/src/guarded-fetch.ts",
+    "packages/vc/src/verify.ts",
+    "packages/vc/src/status-list.ts",
+    "packages/vc/src/issuer-keys.ts",
+    "packages/vc/src/sd-jwt.ts",
+    "packages/vc/src/parse.ts",
+    "packages/vc/src/jws.ts",
+    "packages/vc/src/guards.ts"
+  ],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "thresholds": {
+    "high": 80,
+    "low": 65,
+    "break": 60
+  },
+  "concurrency": 4,
+  "vitest": {
+    "configFile": "packages/vc/vitest.config.ts",
+    "dir": "packages/vc"
+  },
+  "ignorePatterns": [
+    "**",
+    "!vitest.base.ts",
+    "!tsconfig.base.json",
+    "!packages/vc/package.json",
+    "!packages/vc/*.config.*",
+    "!packages/vc/tsconfig.json",
+    "!packages/vc/src/**",
+    "**/.env*"
+  ],
+  "htmlReporter": {
+    "fileName": "packages/vc/reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "packages/vc/reports/mutation/mutation.json"
+  }
+}

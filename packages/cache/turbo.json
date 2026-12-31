@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      // `client-address-dist.test.ts` reads this package's own `dist/`. The
+      // root `^build` orders only the dependencies' builds, so the lane names
+      // its own build as well (ADR-0062).
+      "dependsOn": ["^build", "build"]
+    }
+  }
+}

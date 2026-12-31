@@ -1,0 +1,110 @@
+{
+  "companyTell": {
+    "addLabel": "添加既定",
+    "addRow": "添加",
+    "category": {
+      "avoid": "不使用的表达",
+      "decline": "共同婉拒的情形",
+      "meet": "共同想见的人",
+      "salary": "共同的薪资方针",
+      "talking": "叙述原则"
+    },
+    "empty": "尚无既定。",
+    "entryCount": "全公司{n}条既定正被每个职位的简报继承。",
+    "entryCta": "编辑公司既定",
+    "entryEmpty": "尚无既定。",
+    "errorRequired": "请输入内容。",
+    "lead": "此处写下的既定会被所有职位的简报继承，并可按职位覆盖。变更只有在各职位负责人采纳后才会生效。",
+    "lint": {
+      "blocked": "包含不可用作条件的表述，无法保存。相关表述为{violations}。请改写为应聘者本人的资质、能力、经验与劳动条件。",
+      "item": "{category}：「{expression}」",
+      "joiner": "、"
+    },
+    "metaTitle": "以公司名义传达的内容 — matchwire",
+    "placeholder": {
+      "avoid": "例：不做贬低其他公司的比较",
+      "decline": "例：待遇话题先于工作本身时婉拒",
+      "meet": "例：见能用自己的话说明自己判断的人",
+      "salary": "例：按基准区间报价，上浮条件写入各职位",
+      "talking": "例：从业务背景谈起，而非头衔"
+    },
+    "savedBehind": "已保存。{n}个职位进入待再确认。",
+    "savedClean": "已保存。没有待再确认的职位。",
+    "title": "以公司名义传达的内容"
+  },
+  "errors": {
+    "conflict": "公司信息已在其他位置更改，请重新加载页面后再试。",
+    "invalid": "无法保存，请检查输入内容后重试。",
+    "rowGone": "该行已不存在，请重新加载页面。",
+    "tellConflict": "以公司名义传达的内容已在其他位置更改，请重新加载页面后再试。"
+  },
+  "facts": {
+    "add": "添加公司信息",
+    "addedNote": "已添加。",
+    "deletedToast": "已删除“{label}”",
+    "errorDuplicate": "相同项目的行已存在。",
+    "errorRequired": "请输入项目和内容。",
+    "heading": "公司信息",
+    "labelField": "项目",
+    "labelPlaceholder": "例如：成立时间",
+    "savedNote": "已保存。",
+    "sourceLine": "来源：{source}",
+    "valueField": "内容",
+    "valuePlaceholder": "例如：2013年"
+  },
+  "form": {
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "save": "保存",
+    "writeByHand": "手动填写"
+  },
+  "import": {
+    "banner": "读取完成。共{drafts}份草稿。{conflictsPart}",
+    "bannerConflicts": "请确认与当前内容冲突的{conflicts}处。",
+    "confirm": "采用此内容",
+    "conflictHead": "导入的“{label}”与当前内容不同。请选择要使用的内容。之后可以更改。",
+    "dropzoneHint": "公司介绍或招聘宣讲资料（PDF、Word、文本）",
+    "urlPlaceholder": "公司网站、招聘页面、博客等的URL"
+  },
+  "intro": {
+    "heading": "公司介绍",
+    "savedNote": "已保存。",
+    "sections": {
+      "about": "公司概况",
+      "environment": "工作环境",
+      "values": "我们重视的理念"
+    }
+  },
+  "knownNames": {
+    "add": "添加名称",
+    "addedNote": "已添加。",
+    "alreadyNote": "已登记。",
+    "errorLength": "名称过长。",
+    "errorLimit": "最多可登记{max}个名称。",
+    "errorRequired": "请输入名称。",
+    "heading": "公司别称",
+    "nameField": "名称",
+    "officialNote": "这就是正式名称，无需登记。",
+    "removedNote": "已删除。"
+  },
+  "links": {
+    "add": "添加链接",
+    "addedNote": "已添加。",
+    "deletedNote": "已删除。",
+    "empty": "你可以添加公司网站、招聘页面或博客等URL。",
+    "errorDuplicate": "此链接已添加。",
+    "errorHttps": "请以https://…格式输入URL。",
+    "heading": "链接",
+    "urlField": "URL"
+  },
+  "name": {
+    "changeAtOrg": "请在组织页面更改",
+    "heading": "公司名称",
+    "label": "公司名称"
+  },
+  "page": {
+    "metaTitle": "公司 — matchwire",
+    "title": "公司"
+  }
+}

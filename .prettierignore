@@ -1,0 +1,41 @@
+# Prettier is scoped to Markdown/YAML only (ADR-0061); Biome owns JS/TS/JSON/CSS.
+# Skip everything generated — those files are produced by scripts, never hand-edited.
+
+# What `apm install` deploys and locks (`pnpm agents:sync`, ADR-0053)
+.claude/
+.agents/
+.gemini/
+apm.lock.yaml
+
+# Generated schema documentation (`just db-docs`, ADR-0166)
+docs/db/
+
+# The SAST rules copied byte for byte from GitLab's sast-rules (ADR-0039)
+packages/harness/sast-rules/javascript/
+packages/harness/sast-rules/rules/
+
+# release-please generated
+CHANGELOG.md
+
+# Generated llms.txt outputs (`pnpm llms`, ADR-0042)
+apps/web/public/llms.txt
+apps/web/public/llms-full.txt
+
+# Generated Wikidata ja diff report (`merge-occupations-wikidata`)
+packages/db/data/wikidata/ja-diff-report.md
+
+# Playwright run outputs — failure records, plus HTML/blob reports when such a reporter is passed (`pnpm --filter @matchwire/web-e2e test:e2e`)
+apps/web-e2e/test-results/
+apps/web-e2e/playwright-report/
+apps/web-e2e/blob-report/
+
+# Lockfile and installs
+pnpm-lock.yaml
+node_modules/
+
+# Build and tool outputs
+dist/
+.next/
+.source/
+.turbo/
+coverage/

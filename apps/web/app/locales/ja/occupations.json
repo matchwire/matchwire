@@ -1,0 +1,10 @@
+{
+  "acceptSuggestion": "{label}を追加",
+  "addVerbatim": "「{text}」をこの言葉のまま追加",
+  "chipsLabel": "選んだ職種",
+  "empty": "職種を限定しない",
+  "noMatches": "該当する職種がありません",
+  "placeholder": "職種名で検索(例: SRE、経理、デザイナー)",
+  "remove": "{label}を外す",
+  "searchLabel": "希望職種を検索"
+}

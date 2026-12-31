@@ -1,0 +1,245 @@
+{
+  "name": "get_employer_activity_summary",
+  "title": "Get the organization's activity summary",
+  "description": "Read company participation over all time and the last 30 days. Start with this for distinct viewers by surface and overall, including staff viewing candidates, interest received, proposals sent, selections opened and match outcomes. Counts of openings survive erasure. Negative and private actions and availability signals are excluded. For live job counts use list_job_pipelines. For stages reached use list_job_funnel_summaries.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "object",
+            "properties": {
+              "impressions": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "People who saw the company's items, including staff viewing candidates. Each person counts once across all views in this period."
+                  },
+                  "bySurface": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "description": "Distinct people shown per surface. On a surface where the organization views people, the people counted are its own members. The surface vocabulary is free (locked in the writers, not a schema enum); a surface with no events in the window reads as 0."
+                  }
+                },
+                "required": [
+                  "total",
+                  "bySurface"
+                ],
+                "additionalProperties": false,
+                "description": "Exposure reach: distinct people, overall and per surface — not a count of serves."
+              },
+              "interestsReceived": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Applications for the company's jobs. Only person_to_job events with interested count."
+              },
+              "interestsSent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "The organization's own job proposals (job_to_person)."
+              },
+              "applications": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Number of selections opened, including past selections with a recorded change even after account deletion."
+              },
+              "outcomes": {
+                "type": "object",
+                "properties": {
+                  "mutual_interest": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "agreed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "hired": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "withdrawn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "declined": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  }
+                },
+                "required": [
+                  "mutual_interest",
+                  "agreed",
+                  "hired",
+                  "withdrawn",
+                  "declined"
+                ],
+                "additionalProperties": false,
+                "description": "Match-outcome counts, zero-filled over the locked 5-kind vocabulary."
+              }
+            },
+            "required": [
+              "impressions",
+              "interestsReceived",
+              "interestsSent",
+              "applications",
+              "outcomes"
+            ],
+            "additionalProperties": false,
+            "description": "All-time counts."
+          },
+          "last30d": {
+            "type": "object",
+            "properties": {
+              "impressions": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "People who saw the company's items, including staff viewing candidates. Each person counts once across all views in this period."
+                  },
+                  "bySurface": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "description": "Distinct people shown per surface. On a surface where the organization views people, the people counted are its own members. The surface vocabulary is free (locked in the writers, not a schema enum); a surface with no events in the window reads as 0."
+                  }
+                },
+                "required": [
+                  "total",
+                  "bySurface"
+                ],
+                "additionalProperties": false,
+                "description": "Exposure reach: distinct people, overall and per surface — not a count of serves."
+              },
+              "interestsReceived": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Applications for the company's jobs. Only person_to_job events with interested count."
+              },
+              "interestsSent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "The organization's own job proposals (job_to_person)."
+              },
+              "applications": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Number of selections opened, including past selections with a recorded change even after account deletion."
+              },
+              "outcomes": {
+                "type": "object",
+                "properties": {
+                  "mutual_interest": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "agreed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "hired": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "withdrawn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  },
+                  "declined": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count in this window (zero-filled)."
+                  }
+                },
+                "required": [
+                  "mutual_interest",
+                  "agreed",
+                  "hired",
+                  "withdrawn",
+                  "declined"
+                ],
+                "additionalProperties": false,
+                "description": "Match-outcome counts, zero-filled over the locked 5-kind vocabulary."
+              }
+            },
+            "required": [
+              "impressions",
+              "interestsReceived",
+              "interestsSent",
+              "applications",
+              "outcomes"
+            ],
+            "additionalProperties": false,
+            "description": "Counts for the last 30 days by time of the event."
+          }
+        },
+        "required": [
+          "total",
+          "last30d"
+        ],
+        "additionalProperties": false,
+        "description": "The organization's participation report over the two fixed windows: all-time and last 30 days."
+      }
+    },
+    "required": [
+      "summary"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

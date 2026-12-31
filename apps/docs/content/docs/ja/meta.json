@@ -1,0 +1,22 @@
+{
+  "title": "ドキュメント",
+  "pages": [
+    "index",
+    "---導入を検討する・運営する---",
+    "why-matchwire",
+    "faq",
+    "self-hosting",
+    "sso",
+    "---開発する・連携する---",
+    "architecture",
+    "mcp-by-example",
+    "mcp",
+    "person-webhooks",
+    "previous-versions",
+    "---既存の市場を使う---",
+    "getting-started",
+    "connect",
+    "data-protection",
+    "matching"
+  ]
+}

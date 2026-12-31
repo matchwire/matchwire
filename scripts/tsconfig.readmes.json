@@ -1,0 +1,26 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "allowJs": true
+  },
+  "include": [
+    "../harness/.apm/hooks/scripts/guard-file-main-reds.mts",
+    "check-core-plans.mts",
+    "docs-indexnow.ts",
+    "docs-indexnow.test.ts",
+    "docs-indexnow-workflow.test.ts",
+    "docs-indexnow-receipts.ts",
+    "docs-indexnow-receipts.test.ts",
+    "docs-indexnow-rules.ts",
+    "docs-indexnow-rules.test.ts",
+    "readmes.mts",
+    "readmes.test.mts",
+    "verify-crawler-policy.ts",
+    "verify-crawler-policy.test.ts",
+    "vitest-fork-engine.test.ts",
+    "vitest-lane-sequencer.test.ts"
+  ]
+}

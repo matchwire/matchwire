@@ -1,0 +1,330 @@
+{
+  "name": "@matchwire/web",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "apps/web"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "exports": {
+    "./auth/candidate-actions.server": {
+      "types": "./dist-types/app/auth/candidate-actions.server.d.ts",
+      "default": "./app/auth/candidate-actions.server.ts"
+    },
+    "./auth/request-origin.server": {
+      "types": "./dist-types/app/auth/request-origin.server.d.ts",
+      "default": "./app/auth/request-origin.server.ts"
+    },
+    "./auth/staff-actions.server": {
+      "types": "./dist-types/app/auth/staff-actions.server.d.ts",
+      "default": "./app/auth/staff-actions.server.ts"
+    },
+    "./components/message-labels": {
+      "types": "./dist-types/app/components/message-labels.d.ts",
+      "default": "./app/components/message-labels.ts"
+    },
+    "./components/org-page-frame": {
+      "types": "./dist-types/app/components/org-page-frame.d.ts",
+      "default": "./app/components/org-page-frame.tsx"
+    },
+    "./components/policy-switch-row": {
+      "types": "./dist-types/app/components/policy-switch-row.d.ts",
+      "default": "./app/components/policy-switch-row.tsx"
+    },
+    "./components/settings/connections-settings": {
+      "types": "./dist-types/app/components/settings/connections-settings.d.ts",
+      "default": "./app/components/settings/connections-settings.tsx"
+    },
+    "./components/settings/settings-modal-shell": {
+      "types": "./dist-types/app/components/settings/settings-modal-shell.d.ts",
+      "default": "./app/components/settings/settings-modal-shell.tsx"
+    },
+    "./components/ui/banner": {
+      "types": "./dist-types/app/components/ui/banner.d.ts",
+      "default": "./app/components/ui/banner.tsx"
+    },
+    "./components/ui/button": {
+      "types": "./dist-types/app/components/ui/button.d.ts",
+      "default": "./app/components/ui/button.tsx"
+    },
+    "./components/ui/card": {
+      "types": "./dist-types/app/components/ui/card.d.ts",
+      "default": "./app/components/ui/card.tsx"
+    },
+    "./components/ui/checkbox": {
+      "types": "./dist-types/app/components/ui/checkbox.d.ts",
+      "default": "./app/components/ui/checkbox.tsx"
+    },
+    "./components/ui/chip": {
+      "types": "./dist-types/app/components/ui/chip.d.ts",
+      "default": "./app/components/ui/chip.tsx"
+    },
+    "./components/ui/cn": {
+      "types": "./dist-types/app/components/ui/cn.d.ts",
+      "default": "./app/components/ui/cn.ts"
+    },
+    "./components/ui/confirm": {
+      "types": "./dist-types/app/components/ui/confirm.d.ts",
+      "default": "./app/components/ui/confirm.tsx"
+    },
+    "./components/ui/dialog": {
+      "types": "./dist-types/app/components/ui/dialog.d.ts",
+      "default": "./app/components/ui/dialog.tsx"
+    },
+    "./components/ui/disclosure": {
+      "types": "./dist-types/app/components/ui/disclosure.d.ts",
+      "default": "./app/components/ui/disclosure.tsx"
+    },
+    "./components/ui/dropdown-menu": {
+      "types": "./dist-types/app/components/ui/dropdown-menu.d.ts",
+      "default": "./app/components/ui/dropdown-menu.tsx"
+    },
+    "./components/ui/empty-state": {
+      "types": "./dist-types/app/components/ui/empty-state.d.ts",
+      "default": "./app/components/ui/empty-state.tsx"
+    },
+    "./components/ui/field": {
+      "types": "./dist-types/app/components/ui/field.d.ts",
+      "default": "./app/components/ui/field.tsx"
+    },
+    "./components/ui/input": {
+      "types": "./dist-types/app/components/ui/input.d.ts",
+      "default": "./app/components/ui/input.tsx"
+    },
+    "./components/ui/meter": {
+      "types": "./dist-types/app/components/ui/meter.d.ts",
+      "default": "./app/components/ui/meter.tsx"
+    },
+    "./components/ui/read-failed-banner": {
+      "types": "./dist-types/app/components/ui/read-failed-banner.d.ts",
+      "default": "./app/components/ui/read-failed-banner.tsx"
+    },
+    "./components/ui/select": {
+      "types": "./dist-types/app/components/ui/select.d.ts",
+      "default": "./app/components/ui/select.tsx"
+    },
+    "./components/ui/send-failed-banner": {
+      "types": "./dist-types/app/components/ui/send-failed-banner.d.ts",
+      "default": "./app/components/ui/send-failed-banner.tsx"
+    },
+    "./components/ui/stat-card": {
+      "types": "./dist-types/app/components/ui/stat-card.d.ts",
+      "default": "./app/components/ui/stat-card.tsx"
+    },
+    "./components/ui/table": {
+      "types": "./dist-types/app/components/ui/table.d.ts",
+      "default": "./app/components/ui/table.tsx"
+    },
+    "./components/ui/toast": {
+      "types": "./dist-types/app/components/ui/toast.d.ts",
+      "default": "./app/components/ui/toast.tsx"
+    },
+    "./components/ui/use-field-refusal": {
+      "types": "./dist-types/app/components/ui/use-field-refusal.d.ts",
+      "default": "./app/components/ui/use-field-refusal.ts"
+    },
+    "./content-type-gate.server": {
+      "types": "./dist-types/app/content-type-gate.server.d.ts",
+      "default": "./app/content-type-gate.server.ts"
+    },
+    "./edition-core-tab-ids": {
+      "types": "./dist-types/app/edition-core-tab-ids.d.ts",
+      "default": "./app/edition-core-tab-ids.ts"
+    },
+    "./edition-web-build.server": {
+      "types": "./dist-types/app/edition-web-build.server.d.ts",
+      "default": "./app/edition-web-build.server.ts"
+    },
+    "./edition-web-catalogs": {
+      "types": "./dist-types/edition-web-catalogs.d.ts",
+      "default": "./edition-web-catalogs.ts"
+    },
+    "./edition-web-fragments": {
+      "types": "./dist-types/edition-web-fragments.d.ts",
+      "default": "./edition-web-fragments.ts"
+    },
+    "./edition-web-nav": {
+      "types": "./dist-types/edition-web-nav.d.ts",
+      "default": "./edition-web-nav.ts"
+    },
+    "./edition-web-routes": {
+      "types": "./dist-types/edition-web-routes.d.ts",
+      "default": "./edition-web-routes.ts"
+    },
+    "./edition-web-styles": {
+      "types": "./dist-types/edition-web-styles.d.ts",
+      "default": "./edition-web-styles.ts"
+    },
+    "./edition-web-tabs": {
+      "types": "./dist-types/edition-web-tabs.d.ts",
+      "default": "./edition-web-tabs.ts"
+    },
+    "./i18n/config": {
+      "types": "./dist-types/app/i18n/config.d.ts",
+      "default": "./app/i18n/config.ts"
+    },
+    "./i18n/i18next.server": {
+      "types": "./dist-types/app/i18n/i18next.server.d.ts",
+      "default": "./app/i18n/i18next.server.ts"
+    },
+    "./i18n/test-instance": {
+      "types": "./dist-types/app/i18n/test-instance.d.ts",
+      "default": "./app/i18n/test-instance.ts"
+    },
+    "./jobs.server": {
+      "types": "./dist-types/app/jobs.server.d.ts",
+      "default": "./app/jobs.server.ts"
+    },
+    "./lib/intl-format": {
+      "types": "./dist-types/app/lib/intl-format.d.ts",
+      "default": "./app/lib/intl-format.ts"
+    },
+    "./lib/settings-revalidate": {
+      "types": "./dist-types/app/lib/settings-revalidate.d.ts",
+      "default": "./app/lib/settings-revalidate.ts"
+    },
+    "./lib/transport-failure": {
+      "types": "./dist-types/app/lib/transport-failure.d.ts",
+      "default": "./app/lib/transport-failure.ts"
+    },
+    "./lib/use-device-time-zone": {
+      "types": "./dist-types/app/lib/use-device-time-zone.d.ts",
+      "default": "./app/lib/use-device-time-zone.ts"
+    },
+    "./lib/use-in-page-save": {
+      "types": "./dist-types/app/lib/use-in-page-save.d.ts",
+      "default": "./app/lib/use-in-page-save.ts"
+    },
+    "./lib/use-kept-read": {
+      "types": "./dist-types/app/lib/use-kept-read.d.ts",
+      "default": "./app/lib/use-kept-read.ts"
+    },
+    "./lib/use-send-failed": {
+      "types": "./dist-types/app/lib/use-send-failed.d.ts",
+      "default": "./app/lib/use-send-failed.ts"
+    },
+    "./lib/zoned-time": {
+      "types": "./dist-types/app/lib/zoned-time.d.ts",
+      "default": "./app/lib/zoned-time.ts"
+    },
+    "./locales/*": "./app/locales/*",
+    "./matching-pause.server": {
+      "types": "./dist-types/app/matching-pause.server.d.ts",
+      "default": "./app/matching-pause.server.ts"
+    },
+    "./org.server": {
+      "types": "./dist-types/app/org.server.d.ts",
+      "default": "./app/org.server.ts"
+    },
+    "./package.json": "./package.json",
+    "./proposal-refusal.server": {
+      "types": "./dist-types/app/proposal-refusal.server.d.ts",
+      "default": "./app/proposal-refusal.server.ts"
+    },
+    "./session.server": {
+      "types": "./dist-types/app/session.server.d.ts",
+      "default": "./app/session.server.ts"
+    },
+    "./staff-session.server": {
+      "types": "./dist-types/app/staff-session.server.d.ts",
+      "default": "./app/staff-session.server.ts"
+    }
+  },
+  "files": [
+    "app",
+    "dist-types",
+    "edition-web-*.ts",
+    "!**/*.test.*",
+    "!**/*.integration.test.*",
+    "!app/testing"
+  ],
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build && pnpm run build:types",
+    "build:types": "tsc -p tsconfig.types.json",
+    "start": "NODE_ENV=production NODE_OPTIONS='--import ./instrument.server.mjs' node --experimental-strip-types server.ts",
+    "test": "vitest run",
+    "test:release": "vitest run --config vitest.release.config.ts",
+    "test:int": "node ../../scripts/check-int-preconditions.mjs && vitest run --config vitest.integration.config.ts",
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "i18n:extract": "i18next-cli extract",
+    "i18n:generate": "node scripts/generate-intl-name-catalogs.mjs"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.32",
+    "@better-auth/mcp": "1.7.32",
+    "@better-auth/oauth-provider": "catalog:",
+    "@better-auth/passkey": "1.7.32",
+    "@better-auth/sso": "catalog:",
+    "@matchwire/agent": "workspace:*",
+    "@matchwire/cache": "workspace:*",
+    "@matchwire/connectors": "workspace:*",
+    "@matchwire/db": "workspace:*",
+    "@matchwire/edition": "workspace:*",
+    "@matchwire/jobs": "workspace:*",
+    "@matchwire/mail": "workspace:*",
+    "@matchwire/observability": "workspace:*",
+    "@matchwire/prompts": "workspace:*",
+    "@matchwire/rag": "workspace:*",
+    "@matchwire/schema": "workspace:*",
+    "@matchwire/sms": "workspace:*",
+    "@matchwire/storage": "workspace:*",
+    "@matchwire/vc": "workspace:*",
+    "@react-router/express": "catalog:",
+    "@react-router/node": "catalog:",
+    "@sentry/react-router": "^10.62.0",
+    "ai": "catalog:",
+    "better-auth": "catalog:",
+    "busboy": "catalog:",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "compression": "catalog:",
+    "drizzle-orm": "catalog:",
+    "express": "catalog:express5",
+    "fast-xml-parser": "catalog:",
+    "i18next": "catalog:",
+    "i18next-icu": "catalog:",
+    "intl-messageformat": "catalog:",
+    "nodemailer": "catalog:",
+    "qrcode.react": "^4.2.0",
+    "radix-ui": "^1.6.7",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router": "catalog:",
+    "remix-i18next": "catalog:",
+    "samlify": "catalog:",
+    "tailwind-merge": "^3.6.0",
+    "yazl": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@formatjs/intl-displaynames": "7.4.0",
+    "@peculiar/x509": "catalog:",
+    "@react-router/dev": "catalog:",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/busboy": "catalog:",
+    "@types/compression": "catalog:",
+    "@types/express": "catalog:express5",
+    "@types/node": "catalog:",
+    "@types/nodemailer": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/yazl": "catalog:",
+    "fast-check": "catalog:",
+    "i18next-cli": "catalog:",
+    "jsdom": "catalog:",
+    "otplib": "13.6.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "catalog:",
+    "vite": "7.3.8",
+    "vite-tsconfig-paths": "5.1.4",
+    "vitest": "catalog:"
+  }
+}

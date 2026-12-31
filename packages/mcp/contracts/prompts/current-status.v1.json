@@ -1,0 +1,5 @@
+{
+  "name": "current-status",
+  "title": "Current status: summarize where I stand",
+  "description": "Read-only status summary: selection records, then chats, then the recent event feed, folded into a plain-language overview of what is waiting on whom."
+}

@@ -1,0 +1,827 @@
+name: deploy prod
+
+# Release-driven production deploys (ADR-0035). Merging a release-please
+# release PR (ADR-0041) tags `v<version>`. Where the repository variable
+# MW_PROD_DEPLOY is `enabled`, that tag does the following. Anywhere else, a
+# fork included, every job is skipped and nothing below happens:
+#   1. runs the release-candidate check (rc-verify): it builds the ref's
+#      Docker images (no cache) with the edition version production pins,
+#      boots them against an ephemeral migrated Postgres, and probes the same
+#      endpoints smoke probes; its red blocks every job below, so production's
+#      schema and the `production` branch stay where they were. A manual run
+#      runs the same job. No later release repairs an edition version that
+#      cannot boot with this one — only a move of MW_EE_VERSION does — so the
+#      check runs on every tag (ADR-0035). Then
+#   2. waits until publish.yml is green for the same tag, then
+#      migrates Neon prod in CI (ADR-0029: generate → review → migrate; prod
+#      never runs the container's pre-deploy migrate — railway/prod/backend.json
+#      has none). The core arm is packages/db's own migrate script: this job's
+#      log carries the latest applied tag and the pending tags before the
+#      apply, every Postgres NOTICE, and on a red the failing tag, statement
+#      position, Postgres error fields, statement text and the state after the
+#      rollback — the only place production's bookkeeping can be read. Then
+#   3. fast-forwards the `production` branch to the tag. The prod Railway
+#      services track `production` (matchwire-infra environments/prod), so the
+#      branch push IS the deploy. A non-fast-forward push fails loudly. The
+#      push goes over SSH, without force, with the repository's one write
+#      deploy key, which only the `prod-deploy` environment holds; the job's
+#      token is handed no permission, so the `production` ruleset can let that
+#      key alone update the branch.
+#   4. smoke-tests the result: waits until Railway reports the deploy
+#      of this ref healthy for every service, holds the commit each public
+#      endpoint names to that record (redeployed → the release commit itself,
+#      skipped → the release commit or an ancestor), then probes the public
+#      endpoints — including web /api/health, the web→DB path, and a real docs
+#      manual page. A red job of a tag's run is read by mw-main-reds, the
+#      daily reader of red runs, which files it for the loop that carries it, and
+#      matchwire-ee's deploy-alert watcher writes the run to its private
+#      queue (docs/decisions/0115, 0262) — this workflow sends nothing.
+#      Verification only — the deploy mechanism stays the git integration
+#      (ADR-0035), and there is no automatic rollback.
+#   5. tells IndexNow which documentation pages changed (ADR-0252): takes the
+#      docs host's key from the `prod-deploy` environment's
+#      MW_DOCS_INDEXNOW_KEY secret, checks that the deployed host serves that
+#      key under the key's own name, reads its page versions, sends the pages
+#      whose version differs from the last accepted one, and records what was
+#      accepted on the `indexnow-receipts` branch.
+#      With no secret, or a host that does not serve the key yet, nothing is
+#      sent and the job is green. A red here means a setting or a page to
+#      fix, never the release itself; re-running the failed job is the
+#      recovery.
+# workflow_dispatch is accepted on the `production` branch only (ADR-0035): on
+# any other ref `migrate` would apply that ref's migrations to production and
+# `promote` would ship it. Every job that uses a secret runs in the
+# `prod-deploy` environment, which admits runs on `production` and on `v*` tags
+# only, so on any other ref GitHub refuses rc-verify before its first step. A
+# `v*` tag is admitted, and there that first step, the ref refusal, stops a
+# manual run before anything is checked out. A manual run executes the copy of
+# this file at the ref it names, so the two refusals cover only refs whose copy
+# carries them: a ref cut before them, or one that edits this file, can start.
+# What limits such a run is enforced by GitHub outside the ref: the
+# environment, which gives the deploy key that promote pushes with, the
+# production database URL and its other secrets to no job on another ref, a
+# ruleset on `production` whose only exception is that deploy key, and rulesets
+# on `v*` tags, which let the release App alone create such a tag and nobody
+# move or delete it. While a repository secret of the same name
+# exists beside the
+# environment's, a workflow on any branch can still read that copy. A manual run
+# on `production` re-verifies the release that branch already names, and promote
+# writes the same commit. No manual run seeds or recovers production: whoever
+# may update the branch places a first `production`. A tag run that went red for
+# a transient cause is re-run (`gh run rerun`), which keeps its tag ref and its
+# event, and a red that the release caused is repaired by the next release.
+# PROD_DATABASE_URL is placed in the `prod-deploy` environment by
+# matchwire-infra IaC from the operator-supplied Neon connection string.
+#
+# The Enterprise Edition rides as build arguments (ADR-0249): the repository
+# variable MW_EE_VERSION names the exact published @matchwire/ee version and the
+# `prod-deploy` environment's secret MW_EE_REGISTRY_TOKEN reads it from GitHub
+# Packages, both placed by matchwire-infra. rc-verify builds the
+# RC images with them and boots them as EE, rc-verify and migrate install the
+# same version into apps/backend so the root migrate's installed arm applies the
+# EE journal, and smoke compares production's `edition` with the variable's
+# presence. An empty variable is a community release end to end; a version
+# without its token is an error. The token is in no job's `env`: it is named in
+# the `env` of the steps that use it — the token refusal, the install and the
+# two image builds — and those steps run no dependency code (ADR-0209), so the
+# frozen install, the build of @matchwire/db, the migrate and the RC boots do
+# not have it in their environment. No dependency code runs on the runner before
+# one of those steps either, because the steps of a job share the runner's
+# files and processes and a later step runs what an earlier one left. What
+# does run before them is the checkout, the toolchain setup, the shell-only
+# checks, the frozen install without install scripts, and the image builds,
+# whose dependency code runs inside the build's containers.
+#
+# Schema first, code second — for both journals (ADR-0035). A release carries
+# the core journal through `migrate` before `promote`. A move of MW_EE_VERSION
+# alone carries the edition package's journal the same way, before the
+# variable moves: dispatch this workflow on the `production` branch with the
+# `ee_version` input. rc-verify and migrate then take that version in place
+# of the variable — the running release is built and booted with it, and its
+# journal is applied to production — while `promote` moves `production` to
+# the commit it already names, so no service redeploys and the running code
+# keeps the edition it had. A manual run on any other ref is refused (above), so
+# the input is used on `production` alone. The job `ee pre-migrate <version>` is
+# green only on such a run, after `migrate`, and is the record matchwire-infra
+# reads before it moves the variable.
+#
+# No caching here on purpose (zizmor cache-poisoning): this workflow runs on
+# release tags, so nothing restored from a branch-writable cache may influence
+# what ships.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ee_version:
+        description: "Exact @matchwire/ee version whose migration journal is applied to production before MW_EE_VERSION moves to it (run on the production branch only; overrides the variable in rc-verify and migrate)"
+        required: false
+        type: string
+
+permissions: {}
+
+# One prod deploy at a time, never cancelled mid-flight — a cancelled run could
+# leave migrations applied but the release unpromoted.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  # Pre-promote release-candidate gate. A release can pass its container
+  # healthcheck while real routes are broken (`/api/health` ok, `/signin` 500),
+  # so this job re-enacts the release BEFORE any
+  # prod mutation: build the release ref's images from the same Dockerfiles
+  # Railway builds, boot them against an ephemeral Postgres migrated with the
+  # release ref's migration chain, and probe the endpoints smoke probes. Red
+  # fails the run here — prod's schema and the `production` branch stay
+  # untouched, and prod keeps serving the previous release. Spend-free by
+  # design: CI minutes only, no standing staging environment, no new secrets.
+  # What CI cannot see (Railway-side variable wiring) stays contained by the
+  # web boot fail-fast + Railway healthcheck gate. Where production deploys are
+  # enabled it runs on every tag and on a manual run: a release that the pinned edition version cannot boot with
+  # would otherwise leave Railway on the previous backend under a newer web and
+  # schema, release after release, until MW_EE_VERSION moves (ADR-0035). The
+  # environment admits a manual run on `production` and on a `v*` tag only, and
+  # the first step refuses the one on a tag.
+  rc-verify:
+    # A repository deploys production only when its operator says so: without
+    # this variable every job here is skipped, on a tag and on a manual run
+    # alike (ADR-0035). It is a repository variable, because GitHub judges a
+    # job's `if` before the environment's own variables exist.
+    if: ${{ vars.MW_PROD_DEPLOY == 'enabled' }}
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Inner budget ≈ 16 min (two no-cache image builds ~2, 6+6 min boot
+    # probes, ~2 min of 3-retry probes and setup), plus 5 min so a job-level timeout —
+    # which cancels remaining steps INCLUDING the failure() RC log dump
+    # below — never cuts that dump; 21 rounds up to 30 (10-minute units:
+    # 10/20/30). Derivation and cap: ADR-0087.
+    timeout-minutes: 30
+    environment:
+      name: prod-deploy
+      deployment: false
+    permissions:
+      contents: read
+    services:
+      db:
+        # Same image + healthcheck as ci.yml's db-int job (compose.yaml
+        # parity): the release's migration chain needs pg_search and a
+        # superuser, exactly like every other real-DB lane.
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Explicit, not a harness fallback: fail loudly if the service is
+      # unreachable. This is the RC gate's own ephemeral DB — no step of this
+      # job names prod's Neon URL.
+      DATABASE_URL: postgresql://matchwire:matchwire@localhost:5432/matchwire
+      MW_EE_VERSION: ${{ inputs.ee_version || vars.MW_EE_VERSION }}
+    steps:
+      - name: refuse a manual run on any ref but production
+        # On `production` the promote below moves the branch to the commit it
+        # already names, so nothing redeploys, with or without the ee_version
+        # input. On any other ref migrate would apply that ref's migrations to
+        # production and promote would ship it. The `prod-deploy` environment
+        # refuses the job on such a ref unless it is a `v*` tag, so a manual run
+        # on a tag stops here, before the checkout and before any step is handed
+        # a secret. The step reads the event as well as the ref, so a tag push
+        # passes it.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/production" ]; then
+            echo "::error::a manual run of deploy-prod is accepted on refs/heads/production only — this run is on ${GITHUB_REF}; migrate would apply its migrations to production and promote would ship it." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4 # installs Node + pnpm from mise.toml (ADR-0002)
+        with:
+          cache: false
+      - name: refuse an EE version without its registry token
+        # Half a wiring must not quietly release community: a version names an
+        # EE release, and the token is what reads it. The step is handed the
+        # token to see whether it is set, and runs the shell alone.
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: |
+          if [ -n "$MW_EE_VERSION" ] && [ -z "$MW_EE_REGISTRY_TOKEN" ]; then
+            echo "::error::MW_EE_VERSION is ${MW_EE_VERSION} but MW_EE_REGISTRY_TOKEN is not set — refusing to release community in place of EE." >&2
+            exit 1
+          fi
+      - name: build the web RC image (no cache)
+        # The two image builds come first: they are built from the checkout,
+        # before any install or build has written to the runner's tree, home
+        # directory or PATH, and before the EE install below writes the
+        # backend manifest and the lockfile for the migrate.
+        # No cache restore anywhere in this job (see the header note): nothing
+        # from a branch-writable cache may influence a release-gate verdict.
+        # --no-cache pins that guarantee in the command itself rather than on
+        # the assumption of a fresh runner (Blacksmith offers sticky Docker
+        # layer disks elsewhere, docker.yml); the build starts from zero,
+        # exactly like Railway's own build of this Dockerfile.
+        # Both EE arguments are taken from the environment (`--build-arg NAME`
+        # without a value) — the version from the job's, the token from this
+        # step's own: empty, the build is the community one.
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: docker build --no-cache --build-arg MW_EE_VERSION --build-arg MW_EE_REGISTRY_TOKEN -f docker/Dockerfile -t matchwire-web-rc .
+      - name: build the backend RC image (no cache)
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: docker build --no-cache --build-arg MW_EE_VERSION --build-arg MW_EE_REGISTRY_TOKEN -f apps/backend/Dockerfile -t matchwire-backend-rc .
+      # Without install scripts: the EE install below holds the registry token
+      # and runs on this runner's tree, so no dependency's script runs before
+      # it. No later step of this job needs an install script.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: install the release's EE into apps/backend (the root migrate's installed arm)
+        # The root migrate finds @matchwire/ee/migrate from apps/backend and
+        # applies the EE journal through it (scripts/db-migrate.mjs). The token
+        # reaches pnpm through the user-level .npmrc that names the variable
+        # (pnpm expands it, the shell never does) and the file is removed right
+        # after. This step holds the token, so it runs the install with
+        # --ignore-scripts and nothing a dependency brings: the build and the
+        # confirmation are the next step's. An empty version leaves the tree as
+        # installed.
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MW_EE_VERSION" ]; then
+            echo "MW_EE_VERSION is empty — a community release; the core journal alone applies"
+            exit 0
+          fi
+          # shellcheck disable=SC2016 # pnpm expands ${MW_EE_REGISTRY_TOKEN} when it reads the file; the shell must not
+          printf '%s\n' '@matchwire:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${MW_EE_REGISTRY_TOKEN}' > "$HOME/.npmrc"
+          # shellcheck disable=SC2016 # the ${…} are JavaScript template literals inside the quoted program
+          node -e 'const fs = require("node:fs"); const v = process.env.MW_EE_VERSION; if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(v)) { console.error(`MW_EE_VERSION must be an exact version, not a range or a dist-tag: ${JSON.stringify(v)}`); process.exit(1); } const f = "apps/backend/package.json"; const m = JSON.parse(fs.readFileSync(f, "utf8")); m.dependencies["@matchwire/ee"] = v; fs.writeFileSync(f, `${JSON.stringify(m, null, 2)}\n`);'
+          pnpm install --no-frozen-lockfile --ignore-scripts
+          rm "$HOME/.npmrc"
+      - name: build @matchwire/db and confirm the root migrate takes the installed EE arm
+        # The installed arm imports @matchwire/db's dist, which the frozen
+        # install above did not build. The build tool and the root script are
+        # dependency code, so they run here, in a step that is handed no token.
+        # An empty version has nothing to confirm.
+        run: |
+          set -euo pipefail
+          if [ -z "$MW_EE_VERSION" ]; then
+            exit 0
+          fi
+          # turbo.json turns the remote cache off; --force is a second lock.
+          pnpm exec turbo run build --filter=@matchwire/db --force
+          # The installed arm must be the one the root migrate will take: a
+          # package whose ./migrate entrance does not resolve would otherwise
+          # fall back to the core journal alone with one log line as the trace.
+          if ! node scripts/db-migrate.mjs --plan | jq -e '.arms | map(.arm) | index("ee-installed")' >/dev/null; then
+            echo "::error::@matchwire/ee@${MW_EE_VERSION} is installed but the root migrate does not resolve @matchwire/ee/migrate from apps/backend — refusing to migrate with the core journal alone in its place." >&2
+            exit 1
+          fi
+          echo "installed @matchwire/ee@${MW_EE_VERSION} into apps/backend; the root migrate takes its installed arm"
+      - name: migrate the ephemeral database (release ref's journals, core → EE via the root script)
+        run: pnpm run db:migrate
+      - name: boot and probe the web RC (/, /signin, /api/health)
+        run: |
+          set -euo pipefail
+          # NODE_ENV=production is baked into the image. The auth secrets are
+          # dummies that satisfy the auth boot fail-fast; they sign nothing
+          # that leaves this job. --network host lets the container reach the
+          # service container's published :5432 and exposes the app's :3000
+          # directly on the runner. An EE build boots with MW_EE_MODULE naming
+          # the module its build installed (ADR-0249).
+          ee_env=()
+          if [ -n "$MW_EE_VERSION" ]; then
+            ee_env=(-e "MW_EE_MODULE=/app/apps/web/node_modules/@matchwire/ee/dist/index.js")
+          fi
+          docker run -d --name rc-web --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e MW_AUTH_SECRET_CANDIDATE=rc-verify-dummy-candidate-secret \
+            -e MW_AUTH_SECRET_STAFF=rc-verify-dummy-staff-secret \
+            "${ee_env[@]}" \
+            matchwire-web-rc
+          # First probe carries the boot budget (~2 min); the rest are quick.
+          curl -sS --fail --output /dev/null --max-time 10 --retry 24 --retry-delay 5 --retry-all-errors "http://localhost:3000/"
+          echo "web /: 200"
+          curl -sS --fail --output /dev/null --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors "http://localhost:3000/signin"
+          echo "web /signin: 200"
+          web_health="$(curl -sS --fail --max-time 10 --retry 3 --retry-delay 5 --retry-all-errors "http://localhost:3000/api/health")"
+          if [ "$(jq -r '.status' <<<"$web_health")" != "ok" ]; then
+            echo "::error::web RC /api/health did not report ok: ${web_health}" >&2
+            exit 1
+          fi
+          echo "web /api/health: ${web_health}"
+      - name: boot and probe the backend RC (/health)
+        run: |
+          set -euo pipefail
+          # The boot itself exercises graphile-worker schema setup against
+          # the migrated schema (the RC connects as the ephemeral DB's
+          # superuser, the same shape as the compose default).
+          ee_env=()
+          if [ -n "$MW_EE_VERSION" ]; then
+            ee_env=(-e "MW_EE_MODULE=/app/apps/backend/node_modules/@matchwire/ee/dist/index.js")
+          fi
+          docker run -d --name rc-backend --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e PORT=8080 \
+            "${ee_env[@]}" \
+            matchwire-backend-rc
+          body="$(curl -sS --fail --max-time 10 --retry 24 --retry-delay 5 --retry-all-errors "http://localhost:8080/health")"
+          if [ "$(jq -r '.status' <<<"$body")" != "ok" ]; then
+            echo "::error::backend RC /health did not report ok: ${body}" >&2
+            exit 1
+          fi
+          echo "backend /health: ${body}"
+      - name: both RCs answer the release's edition
+        # The health bodies name the edition the process runs; it must be the
+        # one the variable asked for — ee with a version, community without.
+        run: |
+          set -euo pipefail
+          expect=community
+          if [ -n "$MW_EE_VERSION" ]; then expect=ee; fi
+          node scripts/check-app-edition.mjs http://localhost:3000 --expect "$expect" --backend http://localhost:8080
+      - name: dump RC container logs
+        if: failure()
+        run: |
+          for c in rc-web rc-backend; do
+            echo "::group::${c} logs"
+            docker logs "$c" 2>&1 || echo "(container ${c} never started)"
+            echo "::endgroup::"
+          done
+
+  migrate:
+    # A release candidate that fails in-CI verification must not even
+    # migrate prod — a red release advancing the schema alone is a pointless
+    # one-sided mutation. This job and the jobs below each name the result of
+    # the job they wait on: none runs past a red or a skip above it.
+    needs: rc-verify
+    if: ${{ !cancelled() && needs.rc-verify.result == 'success' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # The wait for the packages (ten minutes) and the migrate fit.
+    timeout-minutes: 20
+    environment:
+      name: prod-deploy
+      deployment: false
+    permissions:
+      contents: read
+      actions: read # the result of this tag's publish.yml run
+    env:
+      MW_EE_VERSION: ${{ inputs.ee_version || vars.MW_EE_VERSION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4 # installs Node + pnpm from mise.toml (ADR-0002)
+        with:
+          cache: false
+      - name: Toolchain sanity (mise node must be on PATH)
+        # No mise cache here (see above), but prod migrations must never run on a
+        # silent fallback to the runner's system node. The one sanity check in
+        # this workflow: the jobs below change nothing that a wrong Node could
+        # corrupt (ADR-0220).
+        run: |
+          want="$(sed -n 's/^node *= *"\(.*\)"$/\1/p' mise.toml)"
+          if [ -z "$want" ]; then
+            echo "::error::could not read the pinned node version from mise.toml"
+            exit 1
+          fi
+          got="$(node --version)"
+          case "$got" in
+            "v$want".*) echo "node $got matches the mise.toml pin (${want}.x)" ;;
+            *)
+              echo "::error::node is $got but mise.toml pins ${want}.x — mise shims are not on PATH. Refusing to run prod migrations on the wrong toolchain."
+              exit 1
+              ;;
+          esac
+      - name: refuse an EE version without its registry token
+        # Half a wiring must not quietly release community: a version names an
+        # EE release, and the token is what reads it. The step is handed the
+        # token to see whether it is set, and runs the shell alone.
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: |
+          if [ -n "$MW_EE_VERSION" ] && [ -z "$MW_EE_REGISTRY_TOKEN" ]; then
+            echo "::error::MW_EE_VERSION is ${MW_EE_VERSION} but MW_EE_REGISTRY_TOKEN is not set — refusing to release community in place of EE." >&2
+            exit 1
+          fi
+      # Without install scripts: the EE install below holds the registry token
+      # and runs on this runner's tree, so no dependency's script runs before
+      # it. No later step of this job needs an install script.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: install the release's EE into apps/backend (the root migrate's installed arm)
+        # The root migrate finds @matchwire/ee/migrate from apps/backend and
+        # applies the EE journal through it (scripts/db-migrate.mjs). The token
+        # reaches pnpm through the user-level .npmrc that names the variable
+        # (pnpm expands it, the shell never does) and the file is removed right
+        # after. This step holds the token, so it runs the install with
+        # --ignore-scripts and nothing a dependency brings: the build and the
+        # confirmation are the next step's. An empty version leaves the tree as
+        # installed.
+        env:
+          MW_EE_REGISTRY_TOKEN: ${{ secrets.MW_EE_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MW_EE_VERSION" ]; then
+            echo "MW_EE_VERSION is empty — a community release; the core journal alone applies"
+            exit 0
+          fi
+          # shellcheck disable=SC2016 # pnpm expands ${MW_EE_REGISTRY_TOKEN} when it reads the file; the shell must not
+          printf '%s\n' '@matchwire:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${MW_EE_REGISTRY_TOKEN}' > "$HOME/.npmrc"
+          # shellcheck disable=SC2016 # the ${…} are JavaScript template literals inside the quoted program
+          node -e 'const fs = require("node:fs"); const v = process.env.MW_EE_VERSION; if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(v)) { console.error(`MW_EE_VERSION must be an exact version, not a range or a dist-tag: ${JSON.stringify(v)}`); process.exit(1); } const f = "apps/backend/package.json"; const m = JSON.parse(fs.readFileSync(f, "utf8")); m.dependencies["@matchwire/ee"] = v; fs.writeFileSync(f, `${JSON.stringify(m, null, 2)}\n`);'
+          pnpm install --no-frozen-lockfile --ignore-scripts
+          rm "$HOME/.npmrc"
+      - name: build @matchwire/db and confirm the root migrate takes the installed EE arm
+        # The installed arm imports @matchwire/db's dist, which the frozen
+        # install above did not build. The build tool and the root script are
+        # dependency code, so they run here, in a step that is handed no token.
+        # An empty version has nothing to confirm.
+        run: |
+          set -euo pipefail
+          if [ -z "$MW_EE_VERSION" ]; then
+            exit 0
+          fi
+          # turbo.json turns the remote cache off; --force is a second lock.
+          pnpm exec turbo run build --filter=@matchwire/db --force
+          # The installed arm must be the one the root migrate will take: a
+          # package whose ./migrate entrance does not resolve would otherwise
+          # fall back to the core journal alone with one log line as the trace.
+          if ! node scripts/db-migrate.mjs --plan | jq -e '.arms | map(.arm) | index("ee-installed")' >/dev/null; then
+            echo "::error::@matchwire/ee@${MW_EE_VERSION} is installed but the root migrate does not resolve @matchwire/ee/migrate from apps/backend — refusing to migrate with the core journal alone in its place." >&2
+            exit 1
+          fi
+          echo "installed @matchwire/ee@${MW_EE_VERSION} into apps/backend; the root migrate takes its installed arm"
+      # promote pushes without force, so it can move only a `production` that
+      # exists and is behind this ref. Found out after the migrate, that would
+      # leave the schema ahead of the code (ADR-0035).
+      - name: check that production can move to this ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/production" --jq .object.sha)"; then
+            echo "::error::the production branch could not be read: production's schema stays where it is (ADR-0035)." >&2
+            exit 1
+          fi
+          relation="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${tip}...${GITHUB_SHA}" --jq .status)" || relation=unread
+          case "$relation" in
+            ahead | identical) echo "production can move from ${tip} to ${GITHUB_SHA}" ;;
+            *)
+              echo "::error::${GITHUB_SHA} is no fast-forward of production at ${tip} (${relation}): production's schema stays where it is (ADR-0035)." >&2
+              exit 1
+              ;;
+          esac
+      # publish.yml starts on the same tag and by itself. A release whose
+      # packages did not all go out is repaired by the next release, so it must
+      # not move production's schema first (ADR-0035). A manual run has no tag
+      # of its own and skips the wait: a tag run moved `production` past this
+      # step, and whoever placed a first `production` read its publish.
+      - name: wait until this release's packages are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            echo "a manual run: it has no tag whose publish could be read"
+            exit 0
+          fi
+          # Forty reads, fifteen seconds apart: ten minutes.
+          READS=40
+          for attempt in $(seq 1 "$READS"); do
+            if [ "$attempt" -gt 1 ]; then sleep 15; fi
+            state="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/workflows/publish.yml/runs" -f event=push -f "head_sha=${GITHUB_SHA}" -f "branch=${GITHUB_REF_NAME}" --jq '.workflow_runs[0] | if . == null then "absent" elif .status == "completed" then .conclusion else "running" end' 2> /dev/null)" || state=unread
+            case "$state" in
+              success)
+                echo "the packages of ${GITHUB_REF_NAME} are published"
+                exit 0
+                ;;
+              absent | running | unread) ;;
+              *) break ;;
+            esac
+          done
+          echo "::error::publish.yml is not green for ${GITHUB_REF_NAME} (${state}): production's schema stays where it is. Re-run this job once that run is green, or cut the next release (ADR-0035)." >&2
+          exit 1
+      - name: migrate
+        # The root script's core arm prints production's bookkeeping state
+        # before applying and the failing statement after (see the header):
+        # a red here is diagnosed from this log, never by connecting to prod.
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::PROD_DATABASE_URL is not set — refusing to deploy prod." >&2
+            exit 1
+          fi
+          pnpm run db:migrate
+
+  # The record of a journal applied ahead of its version (see the header). It
+  # runs only with the `ee_version` input — which rc-verify accepts on
+  # `production` alone — and only after `migrate` is green, so a green job
+  # under this name says: production's database carries that version's
+  # journal. matchwire-infra reads the name and the conclusion from the run's
+  # job list before it moves MW_EE_VERSION; the names of the jobs around it
+  # are read by matchwire-ee's deploy-alert watcher and stay as they are.
+  ee-pre-migrate:
+    name: ee pre-migrate ${{ inputs.ee_version }}
+    needs: migrate
+    if: ${{ inputs.ee_version != '' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: record the applied journal
+        env:
+          EE_VERSION_INPUT: ${{ inputs.ee_version }}
+        run: echo "the edition package's journal at ${EE_VERSION_INPUT} is applied to production; MW_EE_VERSION may move to it"
+
+  promote:
+    needs: migrate
+    if: ${{ !cancelled() && needs.migrate.result == 'success' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    # The job runs in the `prod-deploy` environment, which admits runs on the
+    # `production` branch and on `v*` tags only and alone holds
+    # PRODUCTION_DEPLOY_KEY, the repository's one write deploy key (ADR-0035).
+    # `deployment: false` lends the job the environment's secret without writing
+    # a deployment record on every run. The job's token is handed no permission,
+    # so the `production` ruleset can let that deploy key alone update the
+    # branch.
+    environment:
+      name: prod-deploy
+      deployment: false
+    permissions: {}
+    steps:
+      # A git push over SSH with the deploy key, without force: a push that is
+      # not a fast-forward is rejected and the step goes red with `production`
+      # untouched, and a manual run on `production` pushes the commit the
+      # branch already names. A partial fetch (`--filter=tree:0`) brings
+      # commits without trees: those of the `production` tip, so the push
+      # checks ancestry locally, which a shallow clone could not; those of this
+      # ref; and those of `main`'s tip, which show the push that the server
+      # already holds this ref's trees, so it sends an empty pack and fetches
+      # no missing tree back one by one. github.com's ED25519 host key is
+      # pinned here as GitHub publishes it
+      # (SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU), never scanned at
+      # run time: if GitHub replaces it, the step goes red until a PR updates
+      # the line. The key is named in this step's `env` alone and the step runs
+      # git, ssh and the shell, no dependency code (ADR-0209). Nothing else
+      # pushes: no fallback to the API or the job's token.
+      - name: fast-forward production to this ref
+        env:
+          PRODUCTION_DEPLOY_KEY: ${{ secrets.PRODUCTION_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PRODUCTION_DEPLOY_KEY:-}" ]; then
+            echo "::error::PRODUCTION_DEPLOY_KEY is empty: promote pushes production with the write deploy key of the prod-deploy environment, and nothing stands in for it." >&2
+            exit 1
+          fi
+          umask 077
+          work="$(mktemp -d "${RUNNER_TEMP}/promote.XXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          printf '%s\n' "$PRODUCTION_DEPLOY_KEY" > "$work/deploy_key"
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$work/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $work/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$work/known_hosts -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes"
+          git init -q "$work/repo"
+          cd "$work/repo"
+          git remote add origin "git@github.com:${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --filter=tree:0 origin "refs/heads/production:refs/remotes/origin/production" "refs/heads/main:refs/remotes/origin/main" "${GITHUB_SHA}"
+          git push origin "${GITHUB_SHA}:refs/heads/production"
+
+  # Post-deploy verification. Deterministic
+  # on purpose: curl + jq against Railway's public GraphQL API and the public
+  # endpoints — no agent, no MCP, no Railway CLI. PROD_RAILWAY_TOKEN is a
+  # Railway *project token* scoped to the production project and environment
+  # (read side of the deploy; the deploy itself stays the git integration,
+  # ADR-0035). The token and the four service IDs are secrets of the
+  # `prod-deploy` environment, published there by the operator's
+  # infrastructure code, which owns the services: a recreated service changes
+  # a secret and no line here. The URLs below are the addresses the operator
+  # publishes, so the job probes what users reach and names no other address
+  # (ADR-0035).
+  smoke:
+    needs: promote
+    if: ${{ !cancelled() && needs.promote.result == 'success' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # Inner budget: setup (history-only checkout + mise, under 1 min) + 20-min
+    # wait deadline + 1.5-min commit comparison + 5 probes' retry budget
+    # (~1.25 min each, `--retry 4` × 15 s) ≈ 28.75 min of stage ceilings
+    # against the job-level timeout of 30. The sum is a bound, not an
+    # expectation: a stage that reaches its ceiling fails and ends the job
+    # there, so only a run in which every stage passes at its last moment
+    # comes near it (run by hand against production on 2026-10-03, the
+    # comparison settled in 11 s). Derivation and the 30-min cap: ADR-0087.
+    timeout-minutes: 30
+    environment:
+      name: prod-deploy
+      deployment: false
+    permissions:
+      contents: read
+    env:
+      RAILWAY_API: https://backboard.railway.com/graphql/v2
+      # Origins only: the probed paths stay inline below.
+      BACKEND_URL: https://api.matchwire.ai
+      WEB_URL: https://app.matchwire.ai
+      DOCS_URL: https://matchwire.dev
+      MW_EE_VERSION: ${{ vars.MW_EE_VERSION }}
+    steps:
+      # The commit comparison below runs a script from the release ref and asks
+      # git about ancestry, so the job needs the ref's tree and the full commit
+      # history — and nothing else: `filter: tree:0` fetches commits only, and
+      # the sparse checkout then pulls just the root files (mise.toml) and
+      # scripts/ of the release ref. Measured on v30.99.0: ~10 s and a 10 MB
+      # .git, against ~55 s and 106 MB for the whole tree.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: tree:0
+          sparse-checkout: scripts
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4 # installs Node from mise.toml (ADR-0002); the script needs no pnpm install
+        with:
+          cache: false
+      # The four IDs reach this step alone, in its `env` (ADR-0209), and the
+      # step runs curl, jq and one script of this ref that uses Node's
+      # built-ins. The script turns the service names into `name=id` pairs and
+      # is red on an ID that is unset, malformed or shared by two names, before
+      # the first request: an empty list would let the loop below pass without
+      # a look at any service.
+      - name: wait for Railway deployments of this ref
+        id: wait
+        env:
+          PROD_RAILWAY_TOKEN: ${{ secrets.PROD_RAILWAY_TOKEN }}
+          PROD_SERVICE_ID_BACKEND: ${{ secrets.PROD_SERVICE_ID_BACKEND }}
+          PROD_SERVICE_ID_WORKER: ${{ secrets.PROD_SERVICE_ID_WORKER }}
+          PROD_SERVICE_ID_WEB: ${{ secrets.PROD_SERVICE_ID_WEB }}
+          PROD_SERVICE_ID_DOCS: ${{ secrets.PROD_SERVICE_ID_DOCS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PROD_RAILWAY_TOKEN" ]; then
+            echo "::error::PROD_RAILWAY_TOKEN is not set — cannot verify the Railway deploy (the prod-deploy environment must hold a project token as a secret)." >&2
+            exit 1
+          fi
+          services="$(node scripts/smoke-services.mjs backend worker web docs)"
+
+          api() { # api <json-body>; prints the response, non-zero on transport error
+            curl -sS --fail --max-time 30 \
+              -H "Project-Access-Token: ${PROD_RAILWAY_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "$1" "$RAILWAY_API"
+          }
+
+          scope="$(api '{"query":"query { projectToken { projectId environmentId } }"}')"
+          project_id="$(jq -er '.data.projectToken.projectId' <<<"$scope")" || {
+            echo "::error::unexpected projectToken response: ${scope}" >&2
+            exit 1
+          }
+          environment_id="$(jq -er '.data.projectToken.environmentId' <<<"$scope")"
+
+          # For each service, wait for the latest deployment whose
+          # meta.commitHash is this ref. SUCCESS passes; SKIPPED passes too —
+          # watch paths (railway/*.json) legitimately skip services a release
+          # does not touch. FAILED/CRASHED/REMOVED fail immediately; anything
+          # else (or no deployment for the ref yet) keeps polling.
+          deadline=$(( $(date +%s) + 20 * 60 ))
+          statuses=""
+          for entry in $services; do
+            name="${entry%%=*}" sid="${entry##*=}"
+            while :; do
+              query="query { deployments(input: {projectId: \"${project_id}\", environmentId: \"${environment_id}\", serviceId: \"${sid}\"}, first: 5) { edges { node { status meta } } } }"
+              resp="$(api "$(jq -cn --arg q "$query" '{query: $q}')")" || resp=""
+              status="$(jq -r --arg sha "$GITHUB_SHA" \
+                '[.data.deployments.edges[].node | select((.meta.commitHash // "") == $sha)][0].status // ""' \
+                <<<"$resp" 2>/dev/null || echo "")"
+              case "$status" in
+                SUCCESS)
+                  echo "${name}: SUCCESS"
+                  statuses="${statuses}${name}=SUCCESS "
+                  break
+                  ;;
+                SKIPPED)
+                  echo "${name}: SKIPPED (no change for this service — watch paths)"
+                  statuses="${statuses}${name}=SKIPPED "
+                  break
+                  ;;
+                FAILED|CRASHED|REMOVED)
+                  echo "::error::${name}: deployment of ${GITHUB_SHA} is ${status}" >&2
+                  exit 1
+                  ;;
+                *)
+                  if [ "$(date +%s)" -ge "$deadline" ]; then
+                    echo "::error::${name}: no healthy deployment of ${GITHUB_SHA} within the deadline (last status: '${status:-none}')" >&2
+                    exit 1
+                  fi
+                  sleep 15
+                  ;;
+              esac
+            done
+          done
+          # The record each service settled on, for the comparison below.
+          echo "statuses=${statuses% }" >> "$GITHUB_OUTPUT"
+
+      # The record says what was deployed; each endpoint names the commit of
+      # the process that is answering. A redeployed service (SUCCESS) must
+      # name this release's commit; a skipped one keeps its previous
+      # deployment and must name this commit or an ancestor of it. `null` and
+      # an unreadable endpoint are red. worker has no endpoint and stays on
+      # the record alone. Rule, retry window and reasons:
+      # scripts/smoke-deployed-commit.mjs (ADR-0035).
+      - name: compare the commit each endpoint names with the release
+        env:
+          DEPLOY_STATUSES: ${{ steps.wait.outputs.statuses }}
+        run: |
+          set -euo pipefail
+          RELEASE_SHA="$GITHUB_SHA" \
+            DEPLOYED_COMMIT_ENDPOINTS="backend=${BACKEND_URL}/health web=${WEB_URL}/api/health docs=${DOCS_URL}/api/health" \
+            node scripts/smoke-deployed-commit.mjs
+
+      - name: probe public endpoints
+        run: |
+          set -euo pipefail
+          body="$(curl -sS --fail --max-time 10 --retry 4 --retry-delay 5 --retry-all-errors "${BACKEND_URL}/health")"
+          if [ "$(jq -r '.status' <<<"$body")" != "ok" ]; then
+            echo "::error::backend /health did not report ok: ${body}" >&2
+            exit 1
+          fi
+          echo "backend /health: ${body}"
+          curl -sS --fail --output /dev/null --max-time 10 --retry 4 --retry-delay 5 --retry-all-errors "${WEB_URL}/"
+          echo "web /: 200"
+          # Probe the web→DB path explicitly. A static `GET /` can succeed
+          # without touching DB code and therefore cannot detect per-request
+          # database failures.
+          web_health="$(curl -sS --fail --max-time 10 --retry 4 --retry-delay 5 --retry-all-errors "${WEB_URL}/api/health")"
+          if [ "$(jq -r '.status' <<<"$web_health")" != "ok" ]; then
+            echo "::error::web /api/health did not report ok: ${web_health}" >&2
+            exit 1
+          fi
+          echo "web /api/health: ${web_health}"
+          # Docs is a prod service too. Probe one real manual
+          # page, not just / — Railway's healthcheck already gates on / and a
+          # broken Next route table can 404 every /docs/* while / still serves.
+          # (A FAILED docs deploy is caught by the wait step above; Railway
+          # keeps the previous deploy serving, so this probe alone would not
+          # see it.)
+          test "$(curl -sS --fail --output /dev/null --write-out '%{http_code}' --max-time 10 --retry 4 --retry-delay 5 --retry-all-errors "${DOCS_URL}/docs/connect/claude")" = "200"
+          echo "docs /docs/connect/claude: 200"
+          # The canonical contract schemas (ADR-0065 `$id` URIs) are
+          # served by the docs service — probe one real schema URL so a broken
+          # sync/route cannot ship silently. The origin is the one the `$id`
+          # URIs name.
+          curl -sS --fail --output /dev/null --max-time 10 --retry 4 --retry-delay 5 --retry-all-errors "${DOCS_URL}/schema/candidate-profile/1"
+          echo "docs /schema/candidate-profile/1: 200"
+
+      # Production answers the edition the variable asked for: ee with a
+      # version, community without (ADR-0249). Node built-ins only, so the
+      # sparse checkout's scripts/ serves it without an install.
+      - name: production answers the release's edition
+        run: |
+          set -euo pipefail
+          expect=community
+          if [ -n "$MW_EE_VERSION" ]; then expect=ee; fi
+          node scripts/check-app-edition.mjs "$WEB_URL" --expect "$expect" --backend "$BACKEND_URL"
+
+  # Change notification for the documentation host (ADR-0252). It reads what
+  # the deployed host serves, not this ref, so `needs: smoke` only spares a run
+  # against a release that did not come up; a skipped or failed docs deploy
+  # reads as "nothing changed". The host's key is a secret and reaches the one
+  # step that runs the script, through its `env` and never a command line; the
+  # script checks the host serves that key before it sends. The workflow token
+  # is used for the record on the `indexnow-receipts` branch.
+  docs-indexnow:
+    needs: smoke
+    if: ${{ !cancelled() && needs.smoke.result == 'success' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # An ordinary run is setup (sparse checkout + mise, under 1 min), four
+    # reads of the host and the record, a GET per changed page and one POST:
+    # under 2 min, so the 10-minute floor unit holds it several times over
+    # (ADR-0087). The ceilings are longer only when the host or IndexNow stops
+    # answering: every read is 10 s with one retry, pages are confirmed 8 at
+    # a time, a submission is three tries of 15 s with 5 s and 20 s between.
+    # A run cut by this timeout has written no record, so the next run sends
+    # the same difference.
+    timeout-minutes: 10
+    environment:
+      name: prod-deploy
+      deployment: false
+    permissions:
+      contents: write # the record file on the `indexnow-receipts` branch
+    steps:
+      # The script and the wire rules it imports, at the release ref; Node
+      # built-ins only, so there is no install.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            packages/schema/src/boundary
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4 # installs Node from mise.toml (ADR-0002); the script needs no pnpm install
+        with:
+          cache: false
+      - name: notify IndexNow of changed documentation pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MW_DOCS_INDEXNOW_KEY: ${{ secrets.MW_DOCS_INDEXNOW_KEY }}
+        run: node scripts/docs-indexnow.ts notify --origin https://matchwire.dev

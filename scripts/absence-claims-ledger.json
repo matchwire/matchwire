@@ -1,0 +1,18 @@
+[
+  {
+    "carrier": "docs/decisions/0084-interest-is-an-append-only-pair-fold-with-a-designed-pair-wise-reveal-and-no-counterpart-visible-negatives.md",
+    "key": "65",
+    "identifier": "open_to_info",
+    "sha256": "d4d2064658e278b3a05b1a232553f091caf5d40cb746c9e23a00671ead613791",
+    "part": "the vocabulary as a level of the candidate's intent (the enum option, its display, the contract value)",
+    "reason": "The migration moved these rows to not_looking. normalizeMobility in packages/schema/src/capture.ts maps the old value to not_looking if it still arrives on a write."
+  },
+  {
+    "carrier": "docs/decisions/0084-interest-is-an-append-only-pair-fold-with-a-designed-pair-wise-reveal-and-no-counterpart-visible-negatives.md",
+    "key": "69",
+    "identifier": "ready_to_move",
+    "sha256": "57f9086abbb5770737b996edef47242d36885737e885db318422c652a6d1d420",
+    "part": "the vocabulary as a level of the candidate's intent (the enum option, its display, the contract value)",
+    "reason": "The migration moved these rows to actively_looking. In packages/schema/src/capture.ts, normalizeMobility maps the old value to actively_looking on write. RETIRED_MOBILITY_HISTORY_KINDS preserves disclosure for earlier entries in the append-only history."
+  }
+]

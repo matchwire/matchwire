@@ -1,0 +1,119 @@
+# Betterleaks config (ADR-0038). Keeps the FULL default ruleset via [extend].
+# An entry below suppresses confirmed false positives and is narrowed as far
+# as it goes: to the one rule that misfires (targetRules), to one path per
+# file, and, in a file that a person writes, to the shape of the value. Prefer
+# this over a .betterleaksignore fingerprint: a fingerprint pins a commit SHA
+# and a line, so it breaks again when a squash merge rewrites the SHA, and a
+# machine-written record keeps changing lines each time it is rewritten. A
+# single line takes a `betterleaks:allow` comment.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "docs IndexNow record: public page URLs mapped to content hashes"
+# matchwire.dev.json at the root of the indexnow-receipts branch is the
+# record the deploy's docs-indexnow job writes (ADR-0252). The writer
+# names it <host>.json for the one host that job is run for, and the scan
+# reads every fetched branch, so the record is scanned although it is
+# never on main. Its `pages` map a public docs URL to that page's sha256
+# content hash. The generic-api-key rule misreads a URL holding a keyword
+# (".../rotate_person_webhook_endpoint_secret") next to that hash as a key
+# assignment. A deploy that finds changed pages rewrites the record in a
+# new commit, so a .betterleaksignore fingerprint would go red again as soon
+# as that page's hash moves.
+# Scoped to that single rule x this single root-level path: a secret of
+# any other kind committed into this file would still be caught, and a
+# record for another host needs its own entry.
+targetRules = ["generic-api-key"]
+paths = ['''^matchwire\.dev\.json$''']
+
+[[allowlists]]
+description = "test passwords: words and a short number, joined by hyphens"
+# Each of these test files assigns a made-up password of that shape. The path
+# and the shape must both match, so a random password in the same file is
+# still caught. A random string cut into that shape is not.
+# A test file that is not listed goes red on such a password: put
+# `betterleaks:allow` on its line.
+targetRules = ["generic-password"]
+condition = "AND"
+paths = [
+  '''^apps/web-e2e/helpers/fixed-quality-runner\.ts$''',
+  '''^apps/web-e2e/tests/legal-acceptance\.spec\.ts$''',
+  '''^apps/web-e2e/tests/org-signup\.spec\.ts$''',
+  '''^apps/web/app/auth/staff-legal-consent\.integration\.test\.ts$''',
+  '''^apps/web/app/production-exit\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/org-invite\.interaction\.test\.tsx$''',
+  '''^apps/web/app/routes/org-signup-verify\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/reset-password\.interaction\.test\.tsx$''',
+  '''^apps/web/app/routes/security-setup\.interaction\.test\.tsx$''',
+  '''^apps/web/app/routes/signin-existing-account\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/signin-magic-link-throttle\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/signin-mail-failure\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/signin-send-completion\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/signin-signup-smtp-off\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/signin-verify-landing\.integration\.test\.ts$''',
+  '''^apps/web/app/routes/signin\.integration\.test\.ts$''',
+]
+regexes = ['''^[a-z][a-z0-9]{1,11}(?:-[a-z][a-z0-9]{1,11})*-[0-9]{1,3}$''']
+
+[[allowlists]]
+description = "a default value inside a variable's expansion"
+# docker/compose.yaml writes `${NAME:-default}`, and generic-password reads
+# the `-default}` after the colon as the value. Only that shape is let
+# through.
+targetRules = ["generic-password"]
+condition = "AND"
+paths = ['''^docker/compose\.yaml$''']
+regexes = ['''^-[a-z]+\}''']
+
+# generic-password and generic-credential-uri look at a name or a URL and not
+# at how random the value is, so by default they report made-up test
+# passwords, localhost database URLs and the interface text stored under keys
+# whose names end in "password". An entropy of 3.5 is the line generic-api-key draws, and
+# the allowlists drop what reads as text. The cost: neither rule reports a
+# random value of 11 characters or fewer, which cannot exceed 3.5, or one made
+# of letters alone.
+[[rules]]
+id = "generic-password"
+entropy = 3.5
+[[rules.allowlists]]
+description = "a value that holds a space or a letter outside ASCII, or only letters, dots, underscores and hyphens"
+regexes = ['''\s''', '''[^\x00-\x7F]''', '''^[a-zA-Z_.-]+$''']
+
+[[rules]]
+id = "generic-credential-uri"
+entropy = 3.5
+[[rules.allowlists]]
+description = "only letters, dots, underscores and hyphens"
+regexes = ['''^[a-zA-Z_.-]+$''']
+
+# generic-password knows four separators, skips an unquoted value in a source
+# file and skips a name that goes on after "password", so it misses a random
+# password in
+#   process.env.DB_PASSWORD || "..."
+#   f("password", "...")
+#   a comment that says password: ... without quotes
+#   passwordProd = "...", PASSWORD_PROD = "..."
+# This rule reads those forms. It has two limits. In a test file it does not
+# report words and a short number joined by hyphens, nor a random string cut
+# into that shape. And it can report a line that holds no secret, such as
+# passwordResetTemplate = "password-reset-v2.mjml": put `betterleaks:allow`
+# on that line.
+# End condition: delete this rule once betterleaks' own rules report the forms
+# above. Whoever raises the betterleaks version checks that in the same pull
+# request.
+[[rules]]
+id = "password-assignment"
+description = "A password-like name followed by a random value, in the forms generic-password skips."
+regex = '''(?i)[\w.-]{0,50}?passw(?:or)?d[ \t\w.-]{0,20}[\s'"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60'"\s=]{0,5}([\w.=-]{10,150}|[a-z0-9][a-z0-9+/]{11,}={0,3})(?:[\x60'"\s;]|\\[nr]|$)'''
+entropy = 3.5
+keywords = ["passwd", "password"]
+[[rules.allowlists]]
+description = "no digit in the value"
+regexes = ['''^[^0-9]+$''']
+[[rules.allowlists]]
+description = "test files: words and a short number, joined by hyphens"
+condition = "AND"
+paths = ['''\.(?:test|spec)\.tsx?$''', '''^apps/web-e2e/''']
+regexes = ['''^[a-z][a-z0-9]{1,11}(?:-[a-z][a-z0-9]{1,11})*-[0-9]{1,3}$''']

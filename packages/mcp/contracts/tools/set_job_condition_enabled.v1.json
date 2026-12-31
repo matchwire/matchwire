@@ -1,0 +1,56 @@
+{
+  "name": "set_job_condition_enabled",
+  "title": "Switch a job condition's rule",
+  "description": "Pause an automatic rule on a job with false or resume it with true. A paused rule stays saved and does not run. Only auto conditions can be switched.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Condition ID from get_job_conditions conditions[].conditionId. Only automatic rules can be switched."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "The switch state to set."
+      }
+    },
+    "required": [
+      "jobId",
+      "conditionId",
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the condition whose rule changed."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "The stored switch state after the call."
+      }
+    },
+    "required": [
+      "conditionId",
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

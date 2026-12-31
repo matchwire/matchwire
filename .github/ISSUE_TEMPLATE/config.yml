@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How maintainers plan the roadmap
+    url: https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md#roadmap
+    about: Learn how maintainers consider feature requests and plan work privately.

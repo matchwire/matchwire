@@ -1,0 +1,84 @@
+{
+  "counterpartErased": "Departed user",
+  "refusal": {
+    "conversation_not_found": "This chat could not be found.",
+    "job_not_published": "You can't accept or decline once the job posting closes.",
+    "thread_closed": "This chat is closed, so replies can no longer be sent."
+  },
+  "thread": {
+    "agreementNote": "The company recorded an agreement. You can answer it in Decisions.",
+    "agreementOpen": "Open Decisions",
+    "closedNote": "This chat is closed. You can still read the record.",
+    "decidedLog": "View history",
+    "decidedNote": "Decided: {verb}",
+    "draftEmpty": "Could not make a draft.",
+    "draftMade": "Made a draft.",
+    "draftRefused": "There is no message from them to reply to, so no draft was made.",
+    "makeDraft": "Make a draft",
+    "makeDraftAria": "Have matchwire draft your reply",
+    "messageMeta": " ({dateTime})",
+    "messagesHeading": "Chat",
+    "metaTitle": "Chat — matchwire",
+    "mutual": "Mutual interest",
+    "notFound": "This chat could not be found.",
+    "passedNote": "You passed on {date}. This chat remains as a record.",
+    "rail": {
+      "agreedTermsHeading": "Topic — Agreed terms",
+      "agreementLine": "{date} Agreement. This agreement is independent of the terms of any job posting.",
+      "endTermsQuestion": "This ends your engagement with {companyName} on the terms agreed on {date}. This cannot be undone.",
+      "jobHeading": "Essentials of the topic's job",
+      "noPosting": "There is no posting record for this chat.",
+      "otherJobHeading": "Another job",
+      "requested": "Proposal requested · {date}",
+      "requestProposal": "Ask for another job",
+      "ringHeading": "Around this chat",
+      "viewPosting": "View the posting"
+    },
+    "replyLabel": "Reply",
+    "replyNote": "Your reply reaches them as written and stays in this chat.",
+    "replyPlaceholder": "Write your reply to them",
+    "replyRequired": "Please enter a message.",
+    "replySending": "Sending your reply.",
+    "replySentNote": "Your reply was sent.",
+    "replySubmit": "Send reply",
+    "replyTooLong": "Keep the message within {max} characters.",
+    "replyUnavailable": "The reply could not be sent. Your message is still here; check your connection and retry.",
+    "requestRefused": {
+      "already_requested": "You already asked for another job. The request closes with their next proposal.",
+      "no_open_thread": "The request needs an open chat."
+    },
+    "requestToast": "You asked {company} to propose another job.",
+    "ring": {
+      "continue": "A continue-or-withdraw decision has arrived",
+      "engagement": "Open the active engagement",
+      "engagementEnded": "Open the ended ledger",
+      "log": "View history",
+      "slot": "A slot decision has arrived"
+    },
+    "shareEnds": "On {date}, this chat closes and sharing of your name and documents ends.",
+    "sys": {
+      "agreedTermsOpened": "You were interested in a proposal of terms independent of any job posting, and it is mutual. This chat has “Agreed terms” as its topic from the start. This agreement is independent of the terms of any job posting.",
+      "agreementReached": "You answered to proceed with the agreement. The topic became “Agreed terms”. This agreement is independent of the terms of any job posting.",
+      "arrival": "The chat opened",
+      "considered": "Added to consideration",
+      "frameMatched": "Checked against your registered conditions",
+      "mutualOpened": "The interest is mutual and the chat is open",
+      "proposalRequested": "You asked for another job. They received it.",
+      "proposed": "The company proposed {titles}. It reached your Decisions.",
+      "proposedRing": "Open Decisions",
+      "proposedTerms": "terms independent of any job posting",
+      "topicChanged": "Interested in {title}, and it is mutual. The topic changed to {title}."
+    },
+    "topic": {
+      "current": "Topic: {title}",
+      "earlier": "Earlier: {titles}",
+      "joiner": ", "
+    },
+    "topicAgreedTerms": "Agreed terms"
+  },
+  "triage": {
+    "accepted": "Interested",
+    "none": "Unanswered",
+    "passed": "Declined / not interested"
+  }
+}

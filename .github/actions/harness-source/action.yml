@@ -1,0 +1,18 @@
+name: Harness source
+description: >-
+  Puts `packages/harness` of the repository and commit that hold the running
+  workflow file into a calling repository's workspace, at the same path. A
+  reusable workflow names this action as `$/.github/actions/harness-source`,
+  so the runner has already downloaded that tree; nothing here reads the
+  caller's lockfile (ADR-0250).
+
+runs:
+  using: composite
+  steps:
+    # `-T` fails when the caller has a `packages/harness` of its own, so its
+    # code never runs in place of this one.
+    - shell: bash
+      run: |
+        source="$(realpath -e "$GITHUB_ACTION_PATH/../../../packages/harness")"
+        mkdir -p packages
+        ln -sT "$source" packages/harness

@@ -1,0 +1,24 @@
+{
+  "blocks": {
+    "interview": "Interview — {jobTitle} ({candidateName})"
+  },
+  "metaTitle": "Calendar — matchwire",
+  "note": {
+    "mine": "matchwire matches the slots a candidate has agreed to against these open times and suggests interview slots. Candidates never see the contents. When adding an open time you can repeat it weekly until an end date.",
+    "team": "Only confirmed interviews are shown. The contents of members' open times are never displayed."
+  },
+  "sub": {
+    "mine": "Register your open times and they are used when proposing interview slots.",
+    "team": "The team's confirmed interviews. Open times are visible only to their owner."
+  },
+  "team": {
+    "entry": "{time} {jobTitle} ({candidateName})",
+    "memberHeader": "Member"
+  },
+  "title": "Calendar",
+  "view": {
+    "label": "Switch view",
+    "mine": "Me",
+    "team": "Team"
+  }
+}

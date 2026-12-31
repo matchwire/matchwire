@@ -1,0 +1,110 @@
+{
+  "companyTell": {
+    "addLabel": "新增既定",
+    "addRow": "新增",
+    "category": {
+      "avoid": "不使用的表達",
+      "decline": "共同婉拒的情形",
+      "meet": "共同想見的人",
+      "salary": "共同的薪資方針",
+      "talking": "敘述原則"
+    },
+    "empty": "尚無既定。",
+    "entryCount": "全公司{n}條既定正由每個職缺的簡報繼承。",
+    "entryCta": "編輯公司既定",
+    "entryEmpty": "尚無既定。",
+    "errorRequired": "請輸入內容。",
+    "lead": "此處寫下的既定會由所有職缺的簡報繼承，並可依職缺覆寫。變更只有在各職缺負責人採納後才會生效。",
+    "lint": {
+      "blocked": "包含不可用作條件的表述，無法儲存。相關表述為{violations}。請改寫為應徵者本人的適性、能力、經驗與勞動條件。",
+      "item": "{category}：「{expression}」",
+      "joiner": "、"
+    },
+    "metaTitle": "以公司名義傳達的內容 — matchwire",
+    "placeholder": {
+      "avoid": "例：不做貶低其他公司的比較",
+      "decline": "例：待遇話題先於工作本身時婉拒",
+      "meet": "例：見能用自己的話說明自己判斷的人",
+      "salary": "例：依基準區間報價，上調條件寫入各職缺",
+      "talking": "例：從業務背景談起，而非頭銜"
+    },
+    "savedBehind": "已儲存。{n}個職缺進入待再確認。",
+    "savedClean": "已儲存。沒有待再確認的職缺。",
+    "title": "以公司名義傳達的內容"
+  },
+  "errors": {
+    "conflict": "公司資訊已在其他地方變更。請重新載入頁面後再試。",
+    "invalid": "無法儲存。請檢查輸入內容後再試。",
+    "rowGone": "該列已不存在。請重新載入頁面。",
+    "tellConflict": "以公司名義傳達的內容已在其他地方變更。請重新載入頁面後再試。"
+  },
+  "facts": {
+    "add": "新增事實",
+    "addedNote": "已新增。",
+    "deletedToast": "已刪除「{label}」",
+    "errorDuplicate": "相同項目的列已存在。",
+    "errorRequired": "請輸入項目與內容。",
+    "heading": "公司基本資料",
+    "labelField": "項目",
+    "labelPlaceholder": "例如：成立時間",
+    "savedNote": "已儲存。",
+    "sourceLine": "來源：{source}",
+    "valueField": "內容",
+    "valuePlaceholder": "例如：2013年"
+  },
+  "form": {
+    "cancel": "取消",
+    "delete": "刪除",
+    "edit": "編輯",
+    "save": "儲存",
+    "writeByHand": "手動填寫"
+  },
+  "import": {
+    "banner": "讀取完成。共{drafts}份草稿。{conflictsPart}",
+    "bannerConflicts": "請確認與目前內容衝突的{conflicts}處。",
+    "confirm": "確認使用此內容",
+    "conflictHead": "匯入的「{label}」與目前內容不同。您想保留哪一個？之後仍可變更。",
+    "dropzoneHint": "公司簡介或招募資料（PDF、Word、文字）",
+    "urlPlaceholder": "公司網站、招募頁面或部落格URL"
+  },
+  "intro": {
+    "heading": "公司介紹",
+    "savedNote": "已儲存。",
+    "sections": {
+      "about": "公司特色",
+      "environment": "工作環境",
+      "values": "我們重視的事"
+    }
+  },
+  "knownNames": {
+    "add": "新增名稱",
+    "addedNote": "已新增。",
+    "alreadyNote": "已登記。",
+    "errorLength": "名稱過長。",
+    "errorLimit": "最多可登記{max}個名稱。",
+    "errorRequired": "請輸入名稱。",
+    "heading": "公司別稱",
+    "nameField": "名稱",
+    "officialNote": "這就是正式名稱，無需登記。",
+    "removedNote": "已刪除。"
+  },
+  "links": {
+    "add": "新增連結",
+    "addedNote": "已新增。",
+    "deletedNote": "已刪除。",
+    "empty": "您可以新增公司網站、人才招募頁面或部落格等URL。",
+    "errorDuplicate": "此連結已列出。",
+    "errorHttps": "請以https://…格式輸入URL。",
+    "heading": "連結",
+    "urlField": "URL"
+  },
+  "name": {
+    "changeAtOrg": "請在組織頁面變更",
+    "heading": "公司名稱",
+    "label": "公司名稱"
+  },
+  "page": {
+    "metaTitle": "公司 — matchwire",
+    "title": "公司"
+  }
+}

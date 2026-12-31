@@ -1,0 +1,75 @@
+{
+  "account": {
+    "fallback": "Account",
+    "help": "Help",
+    "orgSettings": "Organization settings",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "support": "Contact support",
+    "switchToCandidate": "Switch to candidate account",
+    "switchToStaff": "Switch to recruiter account"
+  },
+  "candidateNav": {
+    "availability": "Calendar",
+    "conditions": "Terms",
+    "home": "Home",
+    "privacy": "Privacy",
+    "profile": "Profile",
+    "reports": "Reports",
+    "search": "Search"
+  },
+  "chrome": {
+    "brandHome": "matchwire home",
+    "drawerTitle": "Menu",
+    "openMenu": "Open menu",
+    "primaryNav": "Global navigation",
+    "sectionNav": "Section navigation",
+    "skipToContent": "Skip to content"
+  },
+  "language": {
+    "sectionLabel": "Language"
+  },
+  "navBadge": {
+    "label": "{badgeCount, plural, one {# pending item} other {# pending items}}"
+  },
+  "onboardingSteps": {
+    "conditions": "Preferences",
+    "label": "First steps",
+    "profile": "Profile",
+    "ready": "Ready"
+  },
+  "staffNav": {
+    "calendar": "Calendar",
+    "company": "Company",
+    "evaluationRequests": "Evaluation requests",
+    "evaluations": "Evaluations",
+    "home": "Home",
+    "jobList": "All job postings",
+    "jobNew": "New job posting",
+    "jobs": "Job postings",
+    "messages": "Messages",
+    "pools": "On hand",
+    "reports": "Reports"
+  },
+  "staffOnboardingSteps": {
+    "company": "Company info",
+    "connect": "Connect",
+    "label": "First steps"
+  },
+  "switcher": {
+    "allJobsDoor": "All jobs",
+    "noMatches": "No jobs match.",
+    "pendingEmpty": "No jobs are awaiting decisions.",
+    "pendingHeading": "Jobs awaiting decisions",
+    "placeholder": "Search jobs by title",
+    "title": "Jump to job",
+    "trigger": "Jump to job"
+  },
+  "theme": {
+    "auto": "Auto",
+    "dark": "Dark",
+    "light": "Light",
+    "pillLabel": "Theme: {mode}",
+    "sectionLabel": "Theme"
+  }
+}

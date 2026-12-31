@@ -1,0 +1,97 @@
+---
+title: How matching works
+description: Follow three jobs from search to Decisions and see why a card can disappear, return or never arrive.
+---
+
+[Choose your market, release and role](/docs/getting-started#which-market-and-release-do-you-use) · [Candidate](/docs/getting-started#candidate-path) · [Hiring team](/docs/getting-started#hiring-team-path)
+
+Mina can find three jobs in **Search**. Only two arrive in **Decisions**. What happened to the third?
+
+Mina is actively looking. She has entered her work history and a desired work location. Cedar has published two jobs, **Design** (on site) and **Research** (fully remote). Pine has published **Writing** (fully remote). All three meet the registered conditions and have space for a new match. Mina has no outstanding cards and no selection in progress. Start each example here and change just the fact in question.
+
+## Which jobs reach Decisions?
+
+Suppose the stored order for Mina is Design first, Research second and Writing third. A round takes **one job per company**.
+
+| Stored rank | Job | What happens |
+| --- | --- | --- |
+| 1 | Cedar · Design | Mina gets a job card. Cedar's hiring team gets a card for Mina at the same time. |
+| 2 | Cedar · Research | Cedar already has a card in this round. Research stays out even though it qualifies. |
+| 3 | Pine · Writing | Mina and Pine each get a card. |
+
+Mina can express interest or pass. Each team can see her anonymous profile and compare her preferences with its job. It can propose a job or pass. [What companies can see](/docs/data-protection) explains when more information becomes available.
+
+A round holds up to **20 matches** by default. Jobs without a stored rank follow the ranked ones, oldest recorded match first. If Mina is already in selection at Cedar, neither Cedar job enters a new round. Editing her preferences alone leaves delivered cards in place. Answering one card doesn't refill the round. A new round can start when no match cards remain.
+
+## What can keep a job out?
+
+Change one thing **before** the next draw.
+
+- **Mina switches to Not looking.** She is not open to side work, so neither team gets a new match with her. She can still search for jobs. If she were open to side work, she would stay in matching for side work only: a new match could reach her only for a job whose posting says that the company accepts side work.
+- **Mina lists Cedar as her current employer.** If matchwire recognizes the name, neither Mina nor Cedar receives a new automatic match with the other. Mina can still find the job and apply directly. An explicit exclusion of Cedar also blocks the application.
+- **Mina enables a private rule that excludes on-site jobs.** Design drops out for both sides. Research can now take Cedar's place alongside Writing. Cedar never sees the rule. If the team tries to propose Design, it sees **Cannot propose** without a reason.
+
+Finding a job in Search neither delivers a card nor introduces Mina to staff. If she chooses **Tell them you're interested** on a job she found, that's an application. The team's list shows whether she matched automatically or expressed interest after searching. Staff can't search for Mina or send unsolicited messages. Once matched, they can propose first, without a message. When Mina's interest and the company's proposal meet, in either order, one chat opens.
+
+### Who interprets a private condition?
+
+When Mina saves a written condition, matchwire uses a language model to translate it into a rule if the registered fields support it. “I want a friendly culture” can be saved as a subjective preference without a rule. If classification fails for even one part of a new entry, the entire save fails.
+
+At matching time, fixed checks compare enabled rules with registered facts. The model doesn't choose jobs or set their order. Mina and the hiring team decide whether the terms suit them. Their own AI can make those judgments within the authority each side grants it.
+
+## Why did a job move down the list?
+
+Mina's connected AI can ask for a ranked list with the MCP tool `recommend_jobs`. It ranks by content and can return jobs outside her preferences. The list doesn't tell her which cards were delivered.
+
+Keep eligibility unchanged. By default the calculation combines evidence in two directions, from Mina's profile to the job and from the job back to her profile. Suppose Writing scores **0.6** overall. Design starts at **0.8** in both directions, so its combined score is **0.8**, ahead of Writing.
+
+Now lower only Design's reverse score to **0.2**. Its harmonic mean becomes `2 × 0.8 × 0.2 / (0.8 + 0.2) = 0.32`. Writing moves ahead. These numbers illustrate the arithmetic. They don't predict Mina's chances of getting an interview.
+
+### What if the tool returns an empty list?
+
+Look for `degradation.reason` alongside the empty `proposals` list.
+
+- `index_pending` means indexing is incomplete, for example for Mina's profile or a published job. Try again later.
+- `precompute_pending` means the index is ready but the stored ranking is still pending. Try again later.
+- No `degradation` field can simply mean there's nothing to return. For example, Mina's profile is indexed but no jobs are published.
+
+An empty Decisions view doesn't report these tool signals. Neither kind of empty result tells Mina that a team passed on her.
+
+## Can the same job come back?
+
+Start each case with the Design match. **A pass by either side removes the match from both sides' Decisions.** What happens next depends on the action.
+
+| What changes | What can happen next |
+| --- | --- |
+| Mina passes on the match. | Design stays out of her future draws. Cedar can still propose it. |
+| Cedar proposes Design and Mina passes on the proposal. | The pass adds nothing to history. Cedar can propose again. |
+| Mina refuses Cedar in **Privacy**. | Matching and proposals stop across Cedar's jobs. Cedar gets no notice. Mina can remove the refusal. |
+| Neither side answers. | The card expires after seven days by default. Design can enter another round. |
+| Cedar passes on Mina's card. | The pass applies only to Design until staff release it. Mina sees neither the pass nor a reason. |
+
+A team can also decline with a reason. A timing decline ends on the chosen date. A requirements decline can lapse when relevant profile or job details change. A company-wide decline lasts until staff release it. These reasons stay private. Becoming eligible again never guarantees another card.
+
+## Can payment change the order?
+
+Payment buys no change in score, matching order, display order or [disclosure](/docs/data-protection). Community has no credit pause.
+
+If you sign in at `app.matchwire.ai`, use [official help](https://matchwire.ai/help). Hiring staff can check [billing and credits](https://matchwire.ai/help/billing).
+
+**How the credit pause works outside Community.** In this example, Cedar has turned off automatic replenishment.
+
+With usable credit, Cedar can start new relationships as usual. At zero, new matches stop. Until interest is mutual, Cedar sees a pause in place of existing cards and incoming interest. Staff can't propose, and the jobs stop accepting new interest. Mina sees a paused job without a billing explanation. The public posting can stay online.
+
+If Mina and Cedar already reached mutual interest, they can keep chatting and scheduling interviews.
+
+## Check the examples
+
+These files are in English.
+
+The credit policy (`docs/decisions/0133-billing-never-affects-ranking-paid-state-cannot-buy-placement-and-the-matching-quota-constrains-volume-not-placement.md`) describes the pause. The round and interest tests below simulate a company refusing new relationships. They don't calculate a balance.
+
+| Topic | Implementation | Tests |
+| --- | --- | --- |
+| Matches and rounds (`docs/decisions/0235-matches-as-decisions-on-both-sides.md`) | Eligibility (`packages/db/src/match-eligibility.ts`), draw (`packages/db/src/match-round.ts`) | Exclusions (`packages/db/src/match-eligibility.integration.test.ts`), rounds and expiry (`packages/db/src/match-round.integration.test.ts`) |
+| Private conditions (`docs/decisions/0167-private-conditions-compile-to-deterministic-rules-at-save-time.md`) | Classification (`packages/agent/src/classify-private-condition.ts`), saving (`packages/db/src/private-conditions.ts`) | Classification failures (`packages/agent/src/classify-private-condition.test.ts`), save outcomes (`packages/db/src/private-conditions.integration.test.ts`) |
+| Two-way ranking (`docs/decisions/0129-matching-defaults-to-reciprocal-two-sided-combination-ranker-versions-compose-base-plus-stage-suffixes-and-serving-time-features-exclude-behavioral-signals.md`) | Scores (`packages/rag/src/match.ts`), MCP result (`packages/mcp/src/tools.ts`), empty results (`packages/rag/src/degradation.ts`) | Arithmetic (`packages/rag/src/match.test.ts`), pending and empty results (`packages/rag/src/degradation.integration.test.ts`) |
+| Responses | Interest (`packages/db/src/interests.ts`), staff actions (`packages/db/src/matched-candidates.ts`), declines (`packages/db/src/match-declines.ts`) | Interest and proposals (`packages/db/src/interests.integration.test.ts`), staff passes (`packages/db/src/matched-candidates.integration.test.ts`), returns (`packages/db/src/match-declines.integration.test.ts`) |

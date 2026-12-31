@@ -1,0 +1,123 @@
+{
+  "staff": {
+    "mutual_interest": {
+      "subject": "It's a mutual match",
+      "body": "Your team and a candidate are both interested. Open the app to see the next step."
+    },
+    "interview_schedule_updated": {
+      "subject": "An interview schedule changed",
+      "body": "An interview schedule in your hiring process changed. Open the app for the latest details."
+    },
+    "interview_reminder": {
+      "subject": "An interview is coming up",
+      "body": "A confirmed interview you are attending is coming up. Open the app for the details."
+    },
+    "interview_completed": {
+      "subject": "An interview has taken place",
+      "body": "An interview in your hiring process has taken place. Open the app to record the result and decide the next step."
+    },
+    "candidacy_advance_pending": {
+      "subject": "A selection decision is waiting",
+      "body": "A candidacy is waiting for a decision on whether to proceed. Open the app to review it and decide."
+    },
+    "evaluation_requested": {
+      "subject": "An evaluation request has arrived",
+      "body": "You have been asked to evaluate candidates. Open the app to review them and record your evaluation."
+    },
+    "evaluation_reminder": {
+      "subject": "An evaluation is still waiting",
+      "body": "An evaluation you were asked for has not been recorded yet. Open the app to review the candidates and record it."
+    },
+    "message_received": {
+      "subject": "You have new messages",
+      "body": "{messageCount, plural, one {You have # new message. Open the app to read and reply.} other {You have # new messages. Open the app to read and reply.}}"
+    },
+    "interview_slot_responded": {
+      "subject": "A candidate responded to an interview slot",
+      "body": "A candidate responded to a proposed interview slot. Open the app to check the response and settle the schedule."
+    },
+    "interview_slot_confirmation_nudge": {
+      "subject": "An accepted interview slot is awaiting confirmation",
+      "body": "The candidate accepted an interview slot that is nearing its start and is still unconfirmed. Open the app to confirm before it lapses."
+    },
+    "agreement_answered": {
+      "subject": "A candidate proceeded on terms independent of any job posting",
+      "body": "A candidate answered that they will proceed on terms independent of any job posting. The chat's topic is now the agreed terms. Open the app to see the next step."
+    },
+    "proposal_requested": {
+      "subject": "A candidate is asking for another job proposal",
+      "body": "A candidate asked your company to propose another job. Open the chat and, if a job fits, propose it."
+    },
+    "interview_cancelled": {
+      "subject": "An interview was cancelled",
+      "body": "The candidate cancelled a confirmed interview. Whether to propose new slots or to pass is now in Decisions."
+    }
+  },
+  "candidate": {
+    "proposal_received": {
+      "subject": "A company sent you a proposal",
+      "body": "{proposalCount, plural, one {A company sent you a proposal for a job or for terms independent of any job posting. Open the app to show interest or to pass.} other {A company sent you # proposals for jobs or for terms independent of any job posting. Open the app to show interest in each, or pass.}}"
+    },
+    "agreement_recorded": {
+      "subject": "A company recorded an agreement with you",
+      "body": "A company recorded that you agreed on terms independent of any job posting. Open the app to say whether to proceed with this agreement."
+    },
+    "mutual_interest": {
+      "subject": "It's a mutual match",
+      "body": "You and a company are both interested. Open the app to see the next step."
+    },
+    "interview_schedule_updated": {
+      "subject": "Your interview schedule changed",
+      "body": "An interview schedule in your selection process changed. Open the app for the latest details."
+    },
+    "message_received": {
+      "subject": "You have new messages",
+      "body": "{messageCount, plural, one {You have # new message. Open the app to read and reply.} other {You have # new messages. Open the app to read and reply.}}"
+    },
+    "interview_completed": {
+      "subject": "How did the interview go?",
+      "body": "An interview in your selection process has taken place. Open the app to record the result and see the next step."
+    },
+    "interview_debrief_reminder": {
+      "subject": "Still deciding after your interview?",
+      "body": "The decision on whether to continue after a recent interview is still open. Only you know how it felt. You can decide whenever you are ready in the app."
+    },
+    "interview_reminder": {
+      "subject": "Your interview is coming up",
+      "body": "A confirmed interview is coming up. Open the app for the details."
+    },
+    "interview_slot_response_nudge": {
+      "subject": "A proposed interview slot is awaiting your reply",
+      "body": "A proposed interview slot is nearing its start and is still awaiting your reply. Open the app to accept or decline before it lapses."
+    },
+    "interview_cancelled": {
+      "subject": "An interview was cancelled",
+      "body": "The company cancelled a confirmed interview in your selection process. The next schedule will come from the company."
+    }
+  },
+  "stage": {
+    "offered": {
+      "subject": "You have an offer",
+      "body": "Your selection has reached an offer. Open the app to review it and decide."
+    },
+    "declined": {
+      "subject": "An update on your selection",
+      "body": "This selection has closed, with the company deciding not to proceed. The details and your current status are in the app."
+    }
+  },
+  "start": "Scheduled start: {startsAt}",
+  "contact": "Their day-of contact: {contact}",
+  "preference": "You can change how you receive notifications in the app's settings (Notifications).",
+  "calendar": {
+    "summaryInterviewJob": "Interview: {jobTitle} at {organizationName}",
+    "summaryInterviewAgreedTerms": "Interview: agreed terms with {organizationName}",
+    "description": "View this confirmed schedule on matchwire.",
+    "descriptionCancelled": "This interview was cancelled. The next schedule will come from the company."
+  },
+  "cancelled": {
+    "candidate": "The interview with {organizationName} on {startsAt} was cancelled by {organizationName}. The next schedule will come from the company.",
+    "staff": "The interview with {candidateName} on {startsAt} was cancelled by {candidateName}. Whether to propose new slots or to pass is now in Decisions."
+  },
+  "availability": "{candidateName}'s preferred times: \"{note}\"",
+  "sms": "matchwire interview reminder: scheduled start {startsAt}"
+}

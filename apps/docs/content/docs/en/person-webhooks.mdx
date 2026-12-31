@@ -1,0 +1,140 @@
+---
+title: Person webhooks
+description: Receive a candidate's own notification events as signed HTTPS POSTs.
+---
+
+matchwire can push a **candidate's own** notification events to HTTPS
+endpoints that candidate registers. The community edition supports these
+person webhooks. Job webhooks for ATS integration require the commercial edition. This page is
+for implementers of a candidate's own agent. **An endpoint belongs to one
+person**: it receives that person's events only, a URL can be registered
+once per person (another person may register the same URL), and the
+endpoint dies with the person's account.
+
+## Who may register an endpoint
+
+A person's endpoint sends **the person's own activity trail to an external
+URL**, so the permission to manage endpoints is the one the person granted
+when connecting the agent: the `notification:write` scope on the OAuth
+consent screen. A connection without it is refused with
+`insufficient_scope` and nothing is written. The person withdraws the
+permission by revoking the connection in the matchwire app. Revoking a
+connection also deletes the endpoints that this connection registered.
+An endpoint that another connection registered stays.
+An endpoint registered before matchwire recorded the registering connection
+has no such record, and no revocation deletes it. The person sees every
+endpoint under "Delivery endpoints" in Settings › AI agents and can delete
+each one there.
+
+## Managing endpoints
+
+Six MCP tools (scope `notification`, candidate realm):
+`create_person_webhook_endpoint`, `list_person_webhook_endpoints`,
+`update_person_webhook_endpoint`, `rotate_person_webhook_endpoint_secret`,
+`delete_person_webhook_endpoint` and, for the attempt log,
+`list_person_webhook_deliveries`. The signing secret (`mw_whsec_*`) is
+shown **once**, in the create/rotate response, and can never be read back.
+Endpoints must be public HTTPS URLs. Plain `http`, private/loopback
+addresses, private-use hostnames, and URLs with embedded credentials are
+refused at registration and re-checked at send time.
+
+## The payload differs from the job axis
+
+The person-axis event payload is an **independent contract**,
+`schemaVersion` `1.0.0`. Job events use a different payload.
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "deliveryId": "6f8b…",
+  "kind": "interview_schedule_updated",
+  "subject": { "kind": "candidacy", "ref": "9d2c…" },
+  "recipientToken": "b41a…",
+  "occurredAt": "2026-07-11T02:03:04.000Z"
+}
+```
+
+- **There is no `jobId` field.** Each endpoint belongs to a person, so a
+  notification need not correspond to a job.
+- `recipientToken` is always the endpoint owner's own opaque token: only
+  the person's own events ever reach their endpoints.
+- The payload contains **only identifiers** and never includes content. Fetch current
+  state through the candidate agent's authenticated MCP reads (a
+  selection record via `get_selection`, a conversation via
+  `get_conversation`, a job via `get_published_job_posting`), so content always
+  renders behind matchwire's disclosure gate and erasure applies
+  retroactively.
+
+## Verifying signatures
+
+Every request carries these headers:
+
+| Header                 | Value                                                    |
+| ---------------------- | -------------------------------------------------------- |
+| `Matchwire-Signature`  | `t=<unix seconds>,v1=<hex HMAC>`                         |
+| `Matchwire-Webhook-Id` | The delivery attempt id (`person_webhook_deliveries.id`) |
+| `Matchwire-Event-Kind` | The event `kind`, for cheap routing                      |
+| `Content-Type`         | `application/json`                                       |
+
+To verify:
+
+1. Parse `t` and `v1` from `Matchwire-Signature`.
+2. Compute `HMAC-SHA256(secret, "<t>." + rawBody)` with the `mw_whsec_*`
+   secret returned when you created (or last rotated) the endpoint, and
+   hex-encode it.
+3. Compare with `v1` using a constant-time comparison.
+4. Reject requests whose `t` is outside your replay window.
+   We recommend **5 minutes**.
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verify(secret: string, header: string, rawBody: string): boolean {
+  const match = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header);
+  if (match === null) return false;
+  const [, t, v1] = match;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false; // 5 min
+  const mac = createHmac("sha256", secret)
+    .update(`${t}.${rawBody}`)
+    .digest("hex");
+  return timingSafeEqual(Buffer.from(mac), Buffer.from(v1 as string));
+}
+```
+
+The secret is shown **once** in the `create_person_webhook_endpoint` /
+`rotate_person_webhook_endpoint_secret` response and can never be read
+back. Rotate immediately if you suspect a leak. The old secret stops
+signing the moment rotation completes.
+
+## Delivery contract
+
+- **At-least-once, unordered.** Deduplicate on `deliveryId`; order by
+  `occurredAt` yourself if you need it.
+- **An event can be stale on arrival.** It reports that a notification was
+  recorded, not that it still holds: an `interview_reminder` or an
+  `interview_slot_response_nudge` can arrive after the interview is
+  cancelled or the person has answered. Read the selection record with
+  `get_selection` before telling the person.
+- **Respond fast with a 2xx**; do heavy work after acknowledging.
+- **Retries:** a `5xx`, `429`, `408`, or network/timeout failure is retried
+  with exponential backoff up to **10 attempts**; any other `4xx` is
+  permanent and not retried. Each attempt times out after **10 seconds**.
+- **Auto-disable:** after **10 consecutive permanent failures** the
+  endpoint is disabled automatically and the person receives a
+  `webhook_endpoint_disabled` alert only in the app. A dead webhook
+  cannot carry its own outage notice. Fix the receiver, then re-enable
+  with `update_person_webhook_endpoint { active: true }`. Events published
+  while disabled are not delivered retroactively. Catch up with
+  `list_notification_deliveries`.
+
+## Choosing events
+
+`create_person_webhook_endpoint` accepts an optional `kinds` filter. Supply a
+non-empty subset of the **candidate-receivable** notification kinds
+(currently 22 kinds). Omit it (or clear it with
+`update_person_webhook_endpoint { kinds: null }`) to receive **all**
+candidate-receivable kinds, including ones added in future releases.
+Parse tolerantly and route on what you know. A kind no candidate can
+receive is refused at registration. Note that `webhook_endpoint_disabled`
+itself, while in the subscribable set, is delivered in-app only and never
+arrives over a person webhook.

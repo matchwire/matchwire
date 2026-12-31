@@ -1,0 +1,72 @@
+{
+  "name": "@matchwire/jobs",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "packages/jobs"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "publication-deliveries": "tsx --env-file-if-exists=../../.env src/scripts/publication-deliveries.ts",
+    "queue-prune": "tsx --env-file-if-exists=../../.env src/scripts/queue-prune.ts",
+    "queue-status": "tsx --env-file-if-exists=../../.env src/scripts/queue-status.ts",
+    "run-task": "tsx --env-file-if-exists=../../.env src/scripts/run-task.ts",
+    "test": "vitest run",
+    "test:int": "node ../../scripts/check-int-preconditions.mjs && vitest run --config vitest.integration.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@matchwire/agent": "workspace:*",
+    "@matchwire/db": "workspace:*",
+    "@matchwire/connectors": "workspace:*",
+    "@matchwire/edition": "workspace:*",
+    "@matchwire/mail": "workspace:*",
+    "@matchwire/observability": "workspace:*",
+    "@matchwire/prompts": "workspace:*",
+    "@matchwire/rag": "workspace:*",
+    "@matchwire/schema": "workspace:*",
+    "@matchwire/sms": "workspace:*",
+    "@matchwire/storage": "workspace:*",
+    "@matchwire/vc": "workspace:*",
+    "@napi-rs/canvas": "catalog:",
+    "ai": "catalog:",
+    "drizzle-orm": "catalog:",
+    "graphile-worker": "catalog:",
+    "intl-messageformat": "catalog:",
+    "mammoth": "catalog:",
+    "nodemailer": "catalog:",
+    "playwright-core": "catalog:",
+    "unpdf": "catalog:",
+    "web-push": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "catalog:",
+    "@types/web-push": "catalog:",
+    "fast-check": "catalog:",
+    "tsup": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

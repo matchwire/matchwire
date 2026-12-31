@@ -1,0 +1,108 @@
+{
+  "derived": {
+    "actively_looking": {
+      "body": "符合你条件的职位与你会互相可见。公司会在你的资料上看到「正在积极求职」，这是你本人的表明。",
+      "title": "进入匹配，显示为「正在积极求职」"
+    },
+    "not_looking": {
+      "body": "你不在匹配范围内，不会与公司共享任何信息。",
+      "title": "不在匹配范围内"
+    },
+    "open_to_move": {
+      "body": "符合你条件的职位与你会互相可见。公司会在你的资料上看到「有合适机会可以考虑」，这是你本人的表明。",
+      "title": "进入匹配，显示为「有合适机会可以考虑」"
+    },
+    "side_job_only": {
+      "body": "只有接受兼职的职位与你会互相可见，转职职位不在范围内。公司会在你的资料上看到你的兼职意愿，这是你本人的表明。",
+      "title": "只与接受兼职的职位匹配"
+    },
+    "unset": {
+      "body": "在你选择之前，你不在匹配范围内，也不会向公司显示任何内容。",
+      "title": "求职意愿尚未设置"
+    }
+  },
+  "employment": {
+    "heading": "期望雇用形式",
+    "minRequired": "请至少保留一种雇用形式，最后一项无法取消。",
+    "unusedNote": "求职意愿为「暂无求职意愿」期间，此设置不会被使用。"
+  },
+  "intent": {
+    "disclosure": "在进行评估时，你的求职意愿和工作方式条件会向对方公司的AI代理人显示。",
+    "heading": "意愿",
+    "mobilityHeading": "求职意愿",
+    "sideJobDisclosure": "在洽谈场景中，你的兼职意愿和工作条件会展示给对方公司的AI代理人。",
+    "sideJobLabel": "兼职意愿"
+  },
+  "locations": {
+    "heading": "工作地点",
+    "minRequired": "请至少保留一个期望工作地点，最后一项无法移除。",
+    "note": "选择国家，或国家和地区。"
+  },
+  "locationSalary": {
+    "heading": "工作地点与期望薪资"
+  },
+  "meta": {
+    "title": "期望条件 — matchwire"
+  },
+  "occupations": {
+    "ceilingNote": "已达到添加上限。如需添加其他类别，请先移除一项。",
+    "heading": "期望职位类别"
+  },
+  "page": {
+    "title": "期望条件"
+  },
+  "private": {
+    "add": "添加",
+    "description": "内容不会与相关企业共享。",
+    "error": {
+      "classificationFailed": "无法添加。请稍后再试。",
+      "rowsLimit": "无法再添加更多条件。",
+      "textTooLong": "有一条条件过长。请用句号拆分成更短的句子。"
+    },
+    "excludedTag": "不适用自动处理",
+    "heading": "私密条件",
+    "inputLabel": "添加条件",
+    "note": {
+      "ambiguous": "由于无法确定具体数值，目前无法用于自动处理。写明具体数字或项目后，有时即可自动处理，例如“年薪 900 万以上可”。",
+      "protected": "涉及个人属性的内容，无法作为条件处理。",
+      "subjective": "属于主观喜好的评价，无法用于自动处理。",
+      "unsupported": "由于包含尚未支持的项目，目前无法用于自动处理。"
+    },
+    "placeholder": "如果在东京都内，每天到岗也可以",
+    "switchLabel": "使用自动处理"
+  },
+  "rail": {
+    "disclosureLabel": "信息共享",
+    "disclosureOff": "不会与公司共享任何信息",
+    "disclosureOn": "在进行评估时，你的求职意愿和工作方式条件会向对方公司的AI代理人显示",
+    "employmentLabel": "雇用形式",
+    "join": " · ",
+    "locationsLabel": "工作地点",
+    "locationsNone": "无偏好",
+    "occupationsLabel": "职位类别",
+    "occupationsNone": "不限职位类别",
+    "openInSearch": "用这些条件打开搜索",
+    "salaryLabel": "薪资",
+    "salaryNone": "未设置",
+    "salaryUnsetRow": "{currency}未设置（无条件）",
+    "sideJobLabel": "兼职意愿",
+    "workstyleLabel": "工作方式",
+    "workstyleValue": "到岗频率：{label}"
+  },
+  "salary": {
+    "currentAmountLabel": "金额（税前，年薪）",
+    "currentCurrencyLabel": "货币",
+    "currentCurrencyPlaceholder": "选择货币",
+    "currentCurrencyRequired": "选择货币前不会保存。",
+    "currentLabel": "当前薪资",
+    "heading": "期望薪资",
+    "note": "税前、年薪。"
+  },
+  "save": {
+    "toastTitle": "已保存。"
+  },
+  "workstyle": {
+    "capNote": "招聘信息没有“可支持远程办公环境”的统一字段，请由你本人或你的AI代理人在聊天中向公司确认。",
+    "heading": "工作方式"
+  }
+}

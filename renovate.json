@@ -1,0 +1,247 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    "group:monorepos",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* 1-8 * * *"],
+  "labels": ["dependencies"],
+  "prHourlyLimit": 5,
+  "prConcurrentLimit": 10,
+  "minimumReleaseAge": "3 days",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null,
+    "labels": ["dependencies", "security"]
+  },
+  "platformAutomerge": false,
+  "lockFileMaintenance": {
+    "description": "Off. Lock file maintenance deletes pnpm-lock.yaml and resolves it again, so its pull request moves every in-range version at once and Renovate has no option that splits it. Between 2026-09-06 and 2026-12-07 Renovate rebuilt that pull request (3651) 105 times and none of its newest 100 CI runs was green: the break moved from one dependency to another (stripe, better-auth and zod, then undici and playwright, then opentelemetry, then drizzle-orm and the Playwright types), and every rebuild ran the whole CI. A closed lock file maintenance pull request is recreated, so the switch is the only way to stop it. With it off, a transitive dependency moves when an update of its parent re-resolves it, or when it is named in `pnpm update -r --depth 99 <name> --lockfile-only` on an ordinary branch, which is how a High+ advisory on one is repaired (docs/decisions/0040). Turn it back on only after a branch with a regenerated lockfile has passed CI once, locally or on a pull request, at a time when no backlog of direct-dependency updates is waiting (docs/decisions/0006). The pip-compile block below keeps its own switch.",
+    "enabled": false
+  },
+  "pip-compile": {
+    "description": "The graphify lock (.github/graphify/requirements.txt) is read as a pip-compile output: Renovate takes the `uv pip compile` command from the file's header, edits the pin in the source it names (.github/graphify/requirements.in) and runs the same command again, so one pull request carries the whole re-resolved, re-hashed lock. Moving one line of the lock at a time left pull requests that `pip install --require-hashes` refuses: two lines that must move together, a version outside graphifyy's own bounds, a new transitive line that was never added. The pattern names this one file, and the header's command writes every valued option as `--option=value`, the only form Renovate parses: a header it cannot parse leaves the lock with no manager and no pull request (scripts/renovate-graphify-automerge.test.mjs). Lock file maintenance stays off for this manager: a transitive line moves only when a graphifyy update re-resolves it or a vulnerability alert upgrades it, never weekly with no release age (docs/decisions/0128).",
+    "managerFilePatterns": ["/^\\.github/graphify/requirements\\.txt$/"],
+    "lockFileMaintenance": { "enabled": false }
+  },
+  "pip_requirements": {
+    "description": "Off: the graphify lock is the only file this manager reads here, and pip-compile above owns it together with its source — left on, it would keep opening the one-line pull requests (Renovate's pip-compile readme asks for the same).",
+    "enabled": false
+  },
+  "rebaseWhen": "conflicted",
+  "toolSettings": {
+    "description": "Mend's Community plan runs each job in a 3 GiB memory envelope shared by Renovate's own process and every package-manager child it spawns. Two consecutive `pnpm install --lockfile-only` runs were kernel-killed inside that envelope on 2026-08-31, which parked this repository on Mend's weekly \"blocked\" tier and stopped every job for five days. Capping the child's V8 old space forces garbage collection before the kernel limit; if the pair still does not fit, pnpm dies with a Node heap error the job reports and the scheduler treats as a plain failure, not as the resource-limit state that blocks the repository. The value is sized to pnpm's cold-cache resolution peak on a release that carries the memory fix for pnpm/pnpm#12868 — docs/decisions/0221 carries the sizing and the pnpm-pin rule that goes with it.",
+    "nodeMaxMemory": 2048
+  },
+  "customManagers": [
+    {
+      "description": "Move the Opengrep pin in packages/harness/src/sast.mjs (ADR-0039). Renovate moves VERSION alone: the four SHA-256 digests beside it name the old release, so the `sast` job refuses the new binary on that pull request until whoever carries it (ADR-0209) copies the digests of the four assets from the new release into the same pull request. That carrier also reads the count of suppressions (ADR-0039 end condition). If the line stops matching, Renovate stops proposing the update and the pin is raised by hand.",
+      "customType": "regex",
+      "managerFilePatterns": ["packages/harness/src/sast.mjs"],
+      "matchStrings": ["export const VERSION = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\";"],
+      "depNameTemplate": "opengrep/opengrep",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "description": "Move the betterleaks pin in .github/workflows/secret-scan.yml (ADR-0038). Renovate moves VERSION alone: the SHA-256 digest beside it names the old release, so the `scan` job refuses the new archive on that pull request until whoever carries it (ADR-0209) copies the digest of the linux x64 archive from the new release into the same pull request. That carrier also runs the new binary over the whole history and reads the end condition of the `password-assignment` rule (ADR-0038). If the line stops matching, Renovate stops proposing the update and the pin is raised by hand.",
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/secret-scan.yml"],
+      "matchStrings": ["VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"],
+      "depNameTemplate": "betterleaks/betterleaks",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "description": "Move the two tool versions that the isolated update reader's image installs while it is built (ADR-0209): pnpm and Claude Code, each an `ARG` under a `# renovate:` comment in packages/harness/update-reader/Dockerfile. The image's base is the dockerfile manager's. If a line stops matching, Renovate stops proposing that update and the pin is raised by hand.",
+      "customType": "regex",
+      "managerFilePatterns": ["packages/harness/update-reader/Dockerfile"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\nARG [A-Z_]+_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"
+      ]
+    },
+    {
+      "description": "Move packages/harness/src/review-prepare.ts's ACTION_PIN with the anthropics/claude-code-action `uses:` pin in .github/workflows/claude-review.yml. A workflow's `uses:` cannot read the script's constant (it takes no expression), and the script looks up the action's checkout under `_actions/anthropics/claude-code-action/<ACTION_PIN>` at run time, so the two spellings must move in the same update or every review fails closed. Both managers emit the same depName and update, so Renovate puts them on one branch and one pull request. The tag in the line's trailing comment is the version Renovate needs to look an update up, as the `# v1.0.231` comment is for the github-actions manager; the versioning and the tag filter are helpers:pinGitHubActionDigestsToSemver's, so both managers pick the same new tag. If the line stops matching, the next update moves only the `uses:` pin and review-reuse.test.mjs's A1 reddens that pull request.",
+      "customType": "regex",
+      "managerFilePatterns": ["packages/harness/src/review-prepare.ts"],
+      "matchStrings": [
+        "export const ACTION_PIN = \"(?<currentDigest>[0-9a-f]{40})\"; // (?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "anthropics/claude-code-action",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^v?(?<major>\\d+)(\\.(?<minor>\\d+)\\.(?<patch>\\d+))?$",
+      "extractVersionTemplate": "^(?<version>v?\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "description": "Read pnpm-workspace.yaml's three React Router adapter lines (@react-router/dev, @react-router/express, @react-router/node) as three more places of the ONE dependency `react-router`, whose own catalog line stays with the npm manager. The catalog holds the four lines at one exact version and scripts/release-publish-version.test.mjs's real-tree case reddens any tree where they differ. `group:monorepos` moves the four together for an ordinary update only: a vulnerability update is built per dependency NAME — Renovate writes one rule for the package the advisory names and forces a per-package branch — so an advisory on `react-router` moved one line of four and its pull request could never go green. Under one depName the advisory's rule reaches all four places, and the ordinary update still groups them. This relies on the four packages being published together under one version number; if `react-router` ever gets a version the adapters lack, pnpm cannot resolve the adapters at it, so that pull request's lockfile update should fail rather than land. An advisory that names only an adapter opens no pull request here — the npm manager's entries for those names are disabled by the rule below, and this manager's carry `react-router`'s name — so raise the four lines by hand then; sbom-scan reads the lockfile and still reports it. If a line's spelling changes (quoted name, colon, one space, a bare exact version) this stops matching, the next update moves `react-router` alone, and the same test reddens that pull request.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^pnpm-workspace\\.yaml$/"],
+      "matchStrings": [
+        "\"@react-router/(?:dev|express|node)\": (?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"
+      ],
+      "depNameTemplate": "react-router",
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "In-range updates bump the manifest range instead of moving the lockfile alone. The lockfile-only path runs `pnpm update`, which under pnpm-workspace.yaml's catalogMode strict writes a `catalogs` entry into pnpm-lock.yaml for a dependency the catalog does not list (single-consumer deps stay out of it by ADR-0059), and Renovate keeps only the lockfile — every frozen install on the branch then fails with ERR_PNPM_LOCKFILE_CONFIG_MISMATCH until someone regenerates it. `bump` makes every update go through `pnpm install --lockfile-only`, which derives `catalogs` from the workspace file. docs/decisions/0228 carries the measurement and the alternatives.",
+      "matchManagers": ["npm"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Off: `engines` is not a dependency to update. The root's `engines.node` declares the lowest Node the tree may run on and is raised by hand, in the change that needs a newer one (docs/decisions/0063); the Node that runs is mise.toml's (docs/decisions/0044). The `bump` rule above reaches every dependency type, so without this rule each Node release is offered as a new floor (`>=22.22` to `>=22.23.5`, and to `>=26.14.0`), and merging one shuts out Node versions that work. `packageManager` is another type and keeps its updates. docs/decisions/0006 carries the classes.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "description": "The npm manager leaves the three React Router adapter names to the regex manager above, which reads their catalog lines as `react-router`: one writer per line. `react-router`'s own line stays with the npm manager.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@react-router/dev", "@react-router/express", "@react-router/node"],
+      "enabled": false
+    },
+    {
+      "description": "Auto-merge pin updates immediately: a pin freezes the version already in use, so no new code ships and a release-age cooldown protects nothing — it only parks an unmergeable PR for two weeks. The null clears the repo-wide floor above; pin is also the one update type that bypasses internalChecksFilter, so any age here becomes an open-but-unmergeable PR by construction. pinDigest is the same freeze for an image tag: the tag is re-resolved by every job until it is pinned, so writing today's digest down ships nothing new — and Renovate gives a pinDigest no release time at all, so any age here would park it for good (docs/decisions/0192). The `prConcurrentLimit` of 30 here and on every other automerge rule lets such an update open while pull requests that wait for a person fill the top-level limit of ten. It is a number and not `0`, because one update with `0` lifts the limit from its whole branch, even when a person must merge that branch (docs/decisions/0006).",
+      "matchUpdateTypes": ["pin", "pinDigest"],
+      "automerge": true,
+      "minimumReleaseAge": null,
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "Auto-merge patch/digest updates (low risk) once CI is green, after a 14-day cooldown — these DO change what ships, so the supply-chain discovery window applies; internalChecksFilter (strict, the default) holds the PR itself back until the age passes",
+      "matchUpdateTypes": ["patch", "digest"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "A digest update keeps the 14 days above, but its pull request must be able to pass them. Renovate counts a digest's age at lookup, from the time its tag was last pushed (Docker Hub reports it), and a tag re-pushed within 14 days opens no pull request (one already open waits); but its branch status check reads a release time Renovate never attaches to a digest update, and under the default `timestamp-required` that check stays pending forever, so no digest pull request had ever landed here. `timestamp-optional` lets an update with no time through: the lookup's 14 days still bind Docker Hub images, and an image from a registry that reports no time (GHCR, MCR) lands without a wait. It reaches every digest update, so a re-pointed GitHub Action tag also lands after 14 days from the tag's own date. docs/decisions/0192 carries the measurement and the upstream issue (renovatebot/renovate#45236).",
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Auto-merge dev-dependency minor updates (tooling, low risk)",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "The same class for the catalog's dev-only lines. Renovate reads a pnpm-workspace.yaml catalog line with the depType `pnpm.catalog.default`, never `devDependencies`, so the rule above cannot see one; the depType alone would also take in the catalog lines production uses, so the dev-only lines are listed by name. The depType stays in the condition: an `overrides` line can carry one of these names (`next>sharp` is read as `sharp`) and belongs to a human. scripts/renovate-catalog-dev-minor.test.ts holds the list to the tree — a listed name a production field starts to use, or a dev-only catalog line no rule names, reddens it. docs/decisions/0006 carries the classes.",
+      "matchDepTypes": ["pnpm.catalog.default"],
+      "matchPackageNames": [
+        "tsx",
+        "dockerfile-ast",
+        "@axe-core/playwright",
+        "@peculiar/x509",
+        "@formatjs/icu-messageformat-parser",
+        "@stryker-mutator/core",
+        "@stryker-mutator/vitest-runner",
+        "ajv",
+        "fast-check",
+        "i18next-cli",
+        "jsdom",
+        "robots-parser",
+        "sharp",
+        "tsup",
+        "typescript",
+        "jsonc-parser",
+        "vitest",
+        "micromark",
+        "micromark-extension-mdxjs",
+        "@modelcontextprotocol/client",
+        "github-slugger",
+        "mdast-util-gfm",
+        "mdast-util-mdx",
+        "unist-util-visit"
+      ],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "Auto-merge type-definition minor updates",
+      "matchPackageNames": ["@types/*"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "Auto-merge GitHub Actions minor updates",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "The same class for claude-code-action's ACTION_PIN, which the regex manager above reads outside the github-actions manager: its update rides the `uses:` pins' branch, and a branch that carries one automerging update and one that does not stops as a whole.",
+      "matchPackageNames": ["anthropics/claude-code-action"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "Runtime-dependency minor updates need human review (no automerge)",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false,
+      "prConcurrentLimit": 10
+    },
+    {
+      "description": "graphify toolchain (.github/graphify/requirements.in and the hash-locked lock compiled from it, through the pip-compile manager above, so each pull request edits both files): the review job pip-installs the lock at the PR head and runs it as the reviewer's MCP server, so what it EXECUTES is a supply-chain input like dev tooling — the same 14-day discovery window, after which Renovate folds the non-major bump itself: a pristine Renovate PR rides Renovate's rails, never the review's (ADR-0128, ADR-0209), and no path rule in this repository hands a pull request that edits requirements.in to a maintainer, so without this rule a pip minor has no automerge class and sits green until a human notices (the infra repo's #217). Listed after the runtime-dependency rule so it wins for this manager. graphify.yml's pipeline gate is what stands between the bump and main. Scoped to this one source: another pip-compile file would not carry the same hash-lock + pipeline gate.",
+      "matchManagers": ["pip-compile"],
+      "matchFileNames": [".github/graphify/requirements.in"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true,
+      "minimumReleaseAge": "14 days",
+      "prConcurrentLimit": 30
+    },
+    {
+      "description": "Major updates: no automerge. A person decides and merges every one (docs/decisions/0006, 0209); the `major-update` label this rule adds marks them on the pull request list.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "major-update"]
+    },
+    {
+      "description": "Group the two betterleaks pins (ADR-0038): the mise manager reads mise.toml's and the regex manager above reads .github/workflows/secret-scan.yml's, under two dependency names, so without a group each moves in a pull request of its own and the local scan and CI part. Both look up the package betterleaks/betterleaks.",
+      "matchPackageNames": ["betterleaks/betterleaks"],
+      "groupName": "betterleaks"
+    },
+    {
+      "description": "Group lint and format tooling",
+      "matchPackageNames": ["@biomejs/biome"],
+      "groupName": "lint and format"
+    },
+    {
+      "description": "Group TypeScript type definitions",
+      "matchPackageNames": ["@types/*"],
+      "groupName": "type definitions"
+    },
+    {
+      "description": "Group test tooling",
+      "matchPackageNames": ["vitest"],
+      "groupName": "test tooling"
+    },
+    {
+      "description": "Group build tooling",
+      "matchPackageNames": ["turbo", "tsup", "typescript"],
+      "groupName": "build tooling"
+    },
+    {
+      "description": "Group the Langfuse SDK: @langfuse/otel depends on @langfuse/core and the two must share one copy, or the SDK version header the observability package mirrors drifts from the processor's own",
+      "matchPackageNames": ["@langfuse/*"],
+      "groupName": "langfuse sdk"
+    }
+  ]
+}

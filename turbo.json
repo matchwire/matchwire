@@ -1,0 +1,150 @@
+{
+  // `lint` is deliberately NOT a turbo task: Biome lints the whole repo in one
+  // fast pass at the root (see package.json "lint"), so per-package task
+  // orchestration/caching would only add overhead. See docs/decisions/0062.
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  // CI reuses only results that the same pull request, its base branch or
+  // `main` saved in `.turbo` (docs/decisions/0062). With this line turbo
+  // neither reads nor writes the remote cache that the runner supplies, and no
+  // cache flag or cache variable overrides the line. Another root file
+  // (`--root-turbo-json`) or turbo's own config file does, so add neither.
+  "remoteCache": { "enabled": false },
+  // App servers handle edits to their own sources. Restart them only when
+  // their package changes or a dependency rebuilds and replaces its dist.
+  "futureFlags": { "watchUsingTaskInputs": true },
+  // The two root files every package's mutation sandbox copies (the shared
+  // Vitest floor, docs/decisions/0178, and the shared compiler options).
+  // Global so that the mutation job's change set (scripts/mutation-affected.mjs,
+  // which, while `mutate` declares no `inputs`, maps a changed file only to
+  // the package it sits in) treats an edit there as reaching every package;
+  // the per-task `inputs` below stay the hash-level declaration.
+  // The cost is one cold `build` cache on the rare PR that edits either
+  // file; for the compiler options that miss is honest anyway, since tsup
+  // reads them through each package's tsconfig.
+  "globalDependencies": ["vitest.base.ts", "tsconfig.base.json"],
+  // Keep a slot free for library builds alongside the persistent apps.
+  "concurrency": "25",
+  "tasks": {
+    // No `env`/`globalEnv` here: the tsup packages' build outputs read no env.
+    // The two env-dependent builds declare their vars in their own Package
+    // Configurations: apps/web/turbo.json (@matchwire/web) and
+    // apps/docs/turbo.json (@matchwire/docs, the operator's legal name).
+    //
+    // `inputs` is what the build's tool reads, and no more (docs/decisions/0062).
+    // tsup and `tsc -p tsconfig.build.json` read the source their entries
+    // reach and their own configuration, so a package's Markdown, its test
+    // files and the Dockerfile at its root stay out of the hash: an edit to
+    // one of those changes no `dist`, and through `^build` it would otherwise
+    // move every dependent's build, type check and tests. apps/docs, whose
+    // tool reads those files, declares the whole package again in its own
+    // turbo.json; apps/web, where Tailwind walks the package, writes the
+    // same three negations out beside the stylesheet lines that keep the
+    // walk off them. The type check and the tests
+    // keep every file: they are what reads a test file and a package's prose.
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!**/*.test.*", "!Dockerfile"],
+      "outputs": ["dist/**", "build/**", ".next/**", "!.next/cache/**"]
+    },
+    "dev": {
+      // Loose env mode (root "dev" script): watch servers read runtime env
+      // (ports, DATABASE_URL, …) from the shell, plus the repo-root .env the
+      // web/backend dev servers load themselves; dev is uncached so
+      // hermeticity buys nothing here.
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "interruptible": true,
+      "inputs": ["package.json"]
+    },
+    "dev:worker": {
+      // Graphile Worker in watch mode: same env contract and
+      // lifecycle as `dev` — dev is the two-process model (ADR-0048) too.
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "interruptible": true,
+      "inputs": ["package.json"]
+    },
+    // Every package's typecheck reads the shared tsconfig.base.json, which
+    // $TURBO_DEFAULT$ (package-scoped) does not hash — editing a compiler
+    // option would otherwise replay stale results. Same class of miss as a
+    // package whose tests read outside itself, and declared the same way
+    // (see the `test.inputs` in the package-level turbo.json files,
+    // docs/decisions/0062); it lives at the root because the shared tsconfig
+    // is an input to all 20 packages.
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"]
+    },
+    // Same root-shared-input case as `typecheck` above: every unit lane spreads
+    // `unitLaneDefaults` from the root vitest.base.ts (docs/decisions/0178),
+    // which $TURBO_DEFAULT$ (package-scoped) does not hash — raising the shared
+    // timeout floor would otherwise replay every lane from cache and ship
+    // nothing.
+    // `passThroughEnv`, not `env`: the base reads TURBO_HASH only to detect
+    // that it is running under the fan-out and shrink its worker pool, and
+    // npm_package_name (set by `pnpm run` inside the task) only to size that
+    // pool per lane (docs/decisions/0178 addendum). Worker count cannot change
+    // a result, and TURBO_HASH *is* the task hash, so hashing it would be
+    // circular.
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.base.ts"],
+      "passThroughEnv": ["TURBO_HASH", "npm_package_name"]
+    },
+    // The tests that pin the release version (`*.release.test.ts`, run by a
+    // package's `test:release` script through its vitest.release.config.ts).
+    // A release commit changes the root manifest's version and the files
+    // release-please's `extra-files` name, and nothing else; this is the one
+    // task that hashes any of them, and no task depends on it, so a release
+    // commit re-runs these few tests and replays everything else
+    // (docs/decisions/0062; scripts/turbo-root-inputs.test.mjs holds both
+    // halves). It waits for the same package's `test` so the two lanes never
+    // share the machine: the unit lanes are sized to use all of it
+    // (docs/decisions/0227). The floor and the pool cap are the unit lanes'.
+    "test:release": {
+      "dependsOn": ["^build", "test"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.base.ts", "$TURBO_ROOT$/package.json"],
+      "passThroughEnv": ["TURBO_HASH", "npm_package_name"]
+    },
+    // The integration lanes (docs/decisions/0056), cached so that a pull
+    // request that reaches no input of a package replays that package's suite
+    // (docs/decisions/0062). `^build` carries every workspace dependency in.
+    // The three root files are what the lane runs with and no package owns:
+    // the precondition gate each `test:int` script calls first, and the
+    // workflow and the action that decide the database — its image digest and
+    // its settings. `ci.yml` also spells the three variables below, so their
+    // values are in the hash through the file, and `passThroughEnv` only lets
+    // them reach the lane: turbo withholds every variable no task names, and a
+    // mail decoy that stopped here would leave the lanes' pins untested
+    // (docs/decisions/0125). The log is the one output.
+    "test:int": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/check-int-preconditions.mjs",
+        "$TURBO_ROOT$/.github/workflows/ci.yml",
+        "$TURBO_ROOT$/.github/actions/ephemeral-db/action.yml"
+      ],
+      "passThroughEnv": ["DATABASE_URL", "MW_SMTP_URL", "MW_SMTP_FROM"]
+    },
+    // Stryker over the package's listed pure modules (docs/decisions/0045).
+    // Only packages with a `mutate` script carry the task, so mutation.yml's
+    // one job is `turbo run mutate` with one filter per reached package: on
+    // a PR a package is reached by files this task reads (its `inputs` when
+    // declared, otherwise every file of the package but its top-level prose
+    // and `docs/`), its own lockfile importer, a global dependency above, or
+    // this task's definition itself. The job measures the reached package
+    // and, through this graph, its dependents — the dependents alone when
+    // the package is reached only by files that stay outside its Stryker
+    // sandbox and its own turbo.json leaves this task as it was — and
+    // nothing when the diff reaches none. Uncached: the measurement is the
+    // point, and CI keeps the reports.
+    "mutate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    }
+  }
+}

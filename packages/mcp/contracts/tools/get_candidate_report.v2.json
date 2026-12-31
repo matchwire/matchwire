@@ -1,0 +1,266 @@
+{
+  "name": "get_candidate_report",
+  "title": "Get the person's own activity report",
+  "description": "Read the person's job search report for a period. Start with this to review progress. The report uses the same figures as the person's page, including the newest 20 events, totalCount for all events, a highlight and the status. The default is the last month in the saved time zone or UTC. Reading records no impressions and sends no notifications.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "window": {
+        "description": "Report window (m1 / m3 / m6); omitted = m1 — the same default the web reports page uses.",
+        "type": "string",
+        "enum": [
+          "m1",
+          "m3",
+          "m6"
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "report": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": [
+              "m1",
+              "m3",
+              "m6"
+            ],
+            "description": "Report window: \"m1\" (last 1 month, default), \"m3\", or \"m6\"."
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+          },
+          "events": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "candidacy_transition",
+                        "mutual",
+                        "interview_confirmed"
+                      ],
+                      "description": "Dated report event kind."
+                    },
+                    "occurredAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                      "description": "When the event happened (ISO 8601, UTC)."
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "ID of the job in this report."
+                    },
+                    "candidacyId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Selection ID for this activity, null if none."
+                    },
+                    "toState": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "applied",
+                            "screening_passed",
+                            "interviewing",
+                            "offered",
+                            "accepted",
+                            "converted",
+                            "withdrawn",
+                            "declined"
+                          ],
+                          "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "occurredAt",
+                    "jobId",
+                    "candidacyId",
+                    "toState"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "totalCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Event count (zero-filled)."
+              }
+            },
+            "required": [
+              "items",
+              "totalCount"
+            ],
+            "additionalProperties": false
+          },
+          "highlight": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "jobId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Job ID for this highlight."
+                  },
+                  "candidacyId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Selection ID for this activity, null if none."
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "considered",
+                      "frame_matched",
+                      "mutual",
+                      "applied",
+                      "interview_confirmed"
+                    ],
+                    "description": "Report funnel stage, in canonical order."
+                  },
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "considered",
+                            "frame_matched",
+                            "mutual",
+                            "applied",
+                            "interview_confirmed"
+                          ],
+                          "description": "Report funnel stage, in canonical order."
+                        },
+                        "occurredAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "occurredAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "jobId",
+                  "candidacyId",
+                  "stage",
+                  "entries"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "quiet",
+              "paused"
+            ]
+          },
+          "quietBreakdown": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Event count (zero-filled)."
+                  }
+                },
+                "required": [
+                  "active"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "window",
+          "windowStart",
+          "generatedAt",
+          "events",
+          "highlight",
+          "status",
+          "quietBreakdown"
+        ],
+        "additionalProperties": false,
+        "description": "The candidate report on the wire — one window, every section on the same cut (ISO datetimes)."
+      }
+    },
+    "required": [
+      "report"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

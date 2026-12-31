@@ -1,0 +1,320 @@
+{
+  "action": {
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "confirm": "確定する",
+    "decide": "決める",
+    "delete": "削除する",
+    "notify": "通知を出す",
+    "save": "保存する"
+  },
+  "banner": {
+    "failed": "保存できませんでした。時間をおいて再度お試しください。",
+    "role": "職種を選択してください。",
+    "sent": "メッセージを送信しました。",
+    "title": "タイトルを入力してください。",
+    "variant": "§4のインライン表示では、型付きの拒否やフォームのエラーにerrorを使い、完了の確認にsuccessを使います。ページ全体のエラーにはRouteErrorContentを使います。"
+  },
+  "busy": {
+    "button": "Button busy（aria-busy=true＋Spinner。disabledとは独立）",
+    "heading": "行内進行（Button busy / Spinner）",
+    "idle": "待機中（busyなし）",
+    "import": "取り込み処理が進行中…",
+    "inline": "ボタン外の行内進行（Spinner＋コンテナaria-busyの組）",
+    "rewrite": "書き直し中",
+    "save": "保存中"
+  },
+  "button": {
+    "intent": "intent=human-decision（§9-②: 判断カードの決める主ボタンだけがアンバー）",
+    "variant": "variant（既定=outline）"
+  },
+  "card": {
+    "candidate": "候補者の走査カード",
+    "large": "padding=lg（24px）。一覧走査ではこの1段広い余白を使う。",
+    "medium": "padding=md（20px）。カード面はsurface＋radius-card、影なし。",
+    "updated": "更新: 3日前"
+  },
+  "chip": {
+    "applied": "反映済み",
+    "confirmed": "confirmed=成立・反映の確認（成功色の縁と文字・地色なし）",
+    "intent": "転職意欲: 高",
+    "management": "マネジメント経験",
+    "missing": "未入力",
+    "primary": "Tier1=機会属性（wire淡・彩度上限）",
+    "quiet": "quiet=強調しない事実・保留（塗りなし・淡枠）",
+    "remote": "フルリモート",
+    "salary": "希望年収800万円",
+    "secondary": "Tier2=一般属性（中立）",
+    "verified": "検証済み"
+  },
+  "choice": {
+    "admin": "管理者のみ変更可",
+    "chat": "チャットの通知を受け取る",
+    "organization": "組織全体",
+    "team": "採用チームのみ",
+    "visibility": "公開範囲",
+    "weekly": "週次ダイジェストを受け取る"
+  },
+  "color": {
+    "amber": "§9のアンバー2色は人間の判断専用です。ソース検査で直接の参照を禁じているため、下のButtonのintent=\"human-decision\"など、プリミティブのpropsを通してのみ表示します。",
+    "background": "ページ地",
+    "border": "標準ボーダー",
+    "errorText": "エラー文字（§4）",
+    "errorTint": "エラー面（§4）",
+    "faint": "微小文字・件数・凡例",
+    "foreground": "本文文字",
+    "heading": "色トークン",
+    "ink": "Tier2チップ地・中立の面",
+    "link": "小さめ文字・リンク",
+    "muted": "補助文字",
+    "onSolid": "塗りボタン上の文字",
+    "past": "日程カレンダーの過去の減光フィルム",
+    "second": "面の2段目",
+    "soft": "弱ボーダー・区切り線",
+    "solid": "塗りボタン地",
+    "star": "「気になる」の星の図形（D-153）",
+    "strong": "選択強調・hover面",
+    "successText": "成功文字（§4）",
+    "successTint": "成功面（§4）",
+    "surface": "カード面",
+    "tint": "Tier1チップ地・選択中の面",
+    "wire": "図形・ボーダー・大きな文字"
+  },
+  "confirm": {
+    "armed": "armed・variant=danger（§4の破壊的確認縁取り・フォーカスはキャンセルへ）",
+    "delete": "消去を確定",
+    "erase": "アカウントを消去する",
+    "idle": "idle（初回クリックは確定せずarmedへ・トリガは常にtype=button）",
+    "question": "このエンゲージメントを取り下げますか？",
+    "submit": "取り下げを確定",
+    "warning": "アカウントを完全に消去しますか？この操作は取り消せません。",
+    "withdraw": "取り下げる"
+  },
+  "confirmPopover": {
+    "body": "理由の入力欄と確定ボタンを2段目に表示します。",
+    "confirm": "見送りを確定する",
+    "note": "閉状態はトリガのみ・開くと重ね面（portal — ホストのレイアウトを1pxも動かさない）",
+    "pass": "見送りにする"
+  },
+  "dialog": {
+    "body": "本文領域。フォーカスはダイアログ内を循環する。",
+    "content": "本文領域。sm未満では全画面、以上では896px×固定高さの中央カード。",
+    "danger": "破壊的操作の確認（danger Buttonの2段階確定パターン）",
+    "delete": "求人を削除する",
+    "example": "求人の要点をその場で確認するダイアログの例。",
+    "layout": "広幅variantの例。器は固定ジオメトリで、パネル側がスクロールを持つ。",
+    "open": "詳細を開く",
+    "openSettings": "設定を開く",
+    "question": "求人を削除しますか？",
+    "settings": "設定",
+    "settingsToast": "設定の上に通知を出しました",
+    "standard": "標準（Esc/オーバーレイ/×で閉じる・フォーカストラップ）",
+    "toast": "ダイアログの上に通知を出しました",
+    "warning": "この操作は取り消せません。選考中の候補者がいる場合は先に対応してください。",
+    "wide": "広幅variant（設定モーダル: sm+=896px×固定高さmin(44rem,100svh-5rem)・sm未満=全画面。器は無パディングで、ヘッダ帯・ナビ・内部スクロールは消費者側）"
+  },
+  "disclosure": {
+    "body": "展開されるインライン本文。開閉はRadix Collapsibleが担う。",
+    "closed": "閉（トリガがaria-expanded/aria-controlsを自動配線）",
+    "controlled": "URL派生状態にはcontrolled openで従う（job-roomのEndedLens型）。",
+    "ended": "終了レンズ（開いた状態）",
+    "open": "開（defaultOpen）",
+    "summary": "判定の要旨を開く"
+  },
+  "empty": {
+    "create": "条件を作成する",
+    "data": "まだ表示できるデータがありません",
+    "description": "装飾グリフは既存トークンのみで描き、意味は本文が運ぶ。",
+    "first": "最初のデータを作成する",
+    "framelessCard": "共有中の企業",
+    "framelessDescription": "カードの縁が枠の役目を持つので、破線の枠は描かない。",
+    "framelessTitle": "共有中の企業はまだありません",
+    "hint": "よく使う条件を保存すると、新しい候補者を同じ条件で探せます。",
+    "search": "保存した検索条件はまだありません",
+    "visual": "visualスロット（aria-hidden装飾グリフ・意味は文言が運ぶ）"
+  },
+  "field": {
+    "error": "数値で入力してください。",
+    "hint": "社外に公開される名称",
+    "invalid": "八百万円",
+    "salary": "希望年収",
+    "title": "求人タイトル"
+  },
+  "filter": {
+    "active": "適用中の条件（×で解除）",
+    "employment": "雇用形態: 正社員",
+    "empty": "条件なし",
+    "fixed": "解除なし（onRemove省略）",
+    "keyword": "キーワード: 決済基盤",
+    "location": "勤務地: 東京",
+    "reset": "リセット",
+    "role": "職種: バックエンド"
+  },
+  "funnel": {
+    "note": "5段連結（決定段のみアンバードット=§9文脈①・数値は中立26px）"
+  },
+  "header": {
+    "body": "…ページ本文…",
+    "edit": "編集する",
+    "full": "パンくず＋説明＋主要アクション（右端に1つ）",
+    "jobs": "求人",
+    "minimal": "最小形（階層1のページはパンくずを渡さない）",
+    "search": "候補者検索",
+    "summary": "求人の詳細と選考パイプラインを1画面で走査する。"
+  },
+  "input": {
+    "disabled": "編集不可の値",
+    "draft": "求人J-102の業務内容の下書き。",
+    "search": "キーワードで検索",
+    "standard": "標準・placeholder"
+  },
+  "job": {
+    "reference": "シニアバックエンドエンジニア（J-102）",
+    "title": "シニアバックエンドエンジニア"
+  },
+  "live": {
+    "note": "§6-2のライブ件数は画面下部に浮かべて表示します。",
+    "toggle": "フローティングピルを表示",
+    "unit": "名が該当"
+  },
+  "mask": {
+    "identity": "氏名・現職は本人の設定により非公開です。",
+    "name": "kind=name（§7標準形: 伏せ字＋理由一文）",
+    "salary": "現年収は本人の設定により非公開です。"
+  },
+  "menu": {
+    "company": "株式会社サンプル",
+    "context": "コンテキストメニュー（組織チップ／ユーザーメニュー）",
+    "signOut": "サインアウト",
+    "switch": "候補者アカウントへ切替"
+  },
+  "meter": {
+    "clamp": "進捗clamp",
+    "progress": "進捗{value}",
+    "range": "value=120（0..100へclamp）"
+  },
+  "occupation": {
+    "options": "選んだ職種はtier1のチップで表示します。候補が出そろった後に「この言葉のまま追加」を選ぶと、候補にない言葉も番号つきのチップになります。候補は意味の近い順に名前だけを表示します。",
+    "selected": "サイト信頼性エンジニア"
+  },
+  "office": {
+    "range": "出社頻度6段の範囲選択（端点クリックで間が埋まり、非連続にはできない）"
+  },
+  "page": {
+    "contents": "目次",
+    "heading": "スタイルガイド",
+    "intro": "UIプリミティブの全variantカタログ。表示データはすべて架空。",
+    "metaTitle": "スタイルガイド — matchwire"
+  },
+  "pagination": {
+    "buttons": "ボタン版（onPageChange・現在ページ={page}）",
+    "candidate": "候補者面ではPaginationRangeをPaginationの上に表示します。",
+    "links": "リンク版（hrefFor）"
+  },
+  "panel": {
+    "body": "本文領域。スクロールしてもヘッダ帯は上端に固定される。",
+    "confirm": "重ねてConfirmPopoverを開く",
+    "description": "一覧の文脈を保ったまま右側で詳細を確認する。",
+    "dismiss": "Esc1回目はこの面だけが閉じ、パネルは残る。",
+    "dismissConfirm": "Esc1回目はこの確認面だけが閉じ、パネルは残る。",
+    "note": "業務コンテンツの右パネル（広幅・固定ヘッダ帯・Escは層ごとに閉じる）",
+    "open": "詳細パネルを開く",
+    "popover": "重ねてPopoverを開く",
+    "title": "候補者の詳細",
+    "toast": "パネルの上に通知を出しました"
+  },
+  "popover": {
+    "apply": "適用する",
+    "choose": "理由を選ぶ",
+    "note": "アンカー付きの非モーダル面（小フォームを載せる・Esc/外側クリックで閉じる）",
+    "reason": "理由",
+    "skills": "要件との不一致",
+    "timing": "時期が合わない"
+  },
+  "salary": {
+    "rows": "希望年収の通貨行（勤務地から導出し、下限確定で行が生まれる）",
+    "single": "導出通貨が1つ（単一国利用）では通貨コード・適用注記を畳む"
+  },
+  "select": {
+    "currency": "通貨（compact）",
+    "dollar": "USD（米ドル）",
+    "error": "選択してください。",
+    "none": "未選択",
+    "order": "並び順",
+    "recent": "新着順",
+    "stage": "選考ステージ",
+    "yen": "JPY（日本円）"
+  },
+  "sheet": {
+    "description": "セクションごとに見出しを付け、すべてのメニュー項目を表示します。",
+    "navigation": "デモナビ",
+    "note": "サイドドロワー（モバイルナビ。Esc／オーバーレイで閉じる）",
+    "open": "ドロワーを開く",
+    "pool": "タレントプール",
+    "title": "メニュー",
+    "toast": "ドロワーの上に通知を出しました"
+  },
+  "stat": {
+    "change": "前月比+3",
+    "funnel": "ファネル12→8→5→2→1",
+    "unread": "未読チャット",
+    "views": "30日間のあしあと"
+  },
+  "state": {
+    "active": "有効",
+    "candidacy": "candidacy状態（§5の表・表示名はcandidacy-labelsが正）",
+    "closed": "終了",
+    "generic": "汎用アーム（他の状態機械を4型へ割当ててから実装する）",
+    "progress": "審査中",
+    "record": "確定"
+  },
+  "table": {
+    "add": "プールに追加",
+    "backend": "バックエンド",
+    "candidate": "候補者",
+    "data": "データ基盤",
+    "hidden": "本人の設定により非公開です。",
+    "minato": "相沢ミナト",
+    "propose": "求人を提案する",
+    "riku": "御堂リク",
+    "role": "職種",
+    "state": "状態",
+    "tsumugi": "早瀬ツムギ"
+  },
+  "tabs": {
+    "list": "{stage}{total}名の一覧が入る面。"
+  },
+  "term": {
+    "search": "職種名で検索（デモ）",
+    "single": "検索つきcombobox共通器の単一値モード（入力欄自体が値・候補選択は文字列を確定するだけ）"
+  },
+  "theme": {
+    "auto": "自動",
+    "dark": "ダーク",
+    "light": "ライト",
+    "switch": "テーマ切替"
+  },
+  "toast": {
+    "draft": "下書きを保存しました",
+    "failed": "保存できませんでした",
+    "replies": "返信は受信箱に届きます。",
+    "retry": "時間をおいて再度お試しください。",
+    "sent": "メッセージを送信しました",
+    "variant": "variant（§4: successは完了確認のみ・アンバーtoastは存在しない）"
+  },
+  "type": {
+    "body": "本文（行間1.7）",
+    "heading": "タイプスケール",
+    "legend": "凡例・単位",
+    "meta": "メタ・チップ・テーブル補助",
+    "page": "ページ見出し（太字）",
+    "section": "設定モーダル（両レルム）の節見出し・玄関カードの見出し・企業側の一部の見出しと数値。候補者面の節見出しには使わない",
+    "specimen": "各サイズで日本語の漢字と仮名の字形を見比べます。",
+    "stat": "大数値",
+    "sub": "注釈・補足",
+    "title": "小見出し・カードタイトル・候補者面の節見出し（bold）"
+  },
+  "verification": {
+    "status": "検証状態（方法と日付を持つ検証済みは、押すと説明が開くボタン）"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  // `test` runs drift gates that all read files this package neither owns nor
+  // depends on: the three-way contract-serving gate (docs/decisions/0065) over
+  // `packages/schema`, the brand masters under
+  // `docs/brand/`, the web copy of the generated geometry module, and the
+  // shipped en/ja/zh-Hans/zh-Hant catalogs the FAQ pages quote verbatim (`scripts/faq.test.mjs`),
+  // and the delivery/signing constants the person-webhooks contract page pins
+  // (`scripts/person-webhooks.test.mjs` — retry budget, attempt timeout,
+  // breaker threshold, replay window, secret prefix, payload version), and
+  // the web original of the official-entity module whose copy here
+  // `scripts/official-entity.test.mjs` pins byte for byte, and the web
+  // original of the third-party notices module, pinned the same way by
+  // `scripts/third-party-notices.test.mts`,
+  // and the web route table whose `org/auth` entry the SSO guide's URL pin
+  // reads (`scripts/sso.test.mjs`), and the llms generator whose
+  // repository-visibility constant decides whether a page may link into the
+  // source repository (`scripts/links.test.mjs`), and the schema package's
+  // IndexNow wire rules whose copy here `scripts/indexnow.test.mts` pins byte
+  // for byte
+  // — a renamed product label must re-run the lane that reads it. This
+  // package declares no workspace dependency, so without these globs nothing
+  // outside it moves the task hash — an additive notification kind lands and
+  // the page silently stops covering it. See docs/decisions/0062.
+  //
+  // `build` declares the one variable the static generation reads: the
+  // operator's legal name for every page's JSON-LD (docs/decisions/0244). The
+  // build is static, so the value must be present at `next build` (the
+  // Dockerfile passes it as a build argument); declaring it here hands it
+  // through strict env mode and puts its value into the task hash, so a
+  // build without it is never replayed as one with it. Its `inputs` are every
+  // file of the package, where the root leaves Markdown, test files and the
+  // Dockerfile out: `next build` type-checks the test files under `scripts/`
+  // and reads Markdown as content (docs/decisions/0062). Its `outputs` are the
+  // root's for this package, written out again with the one file the build's
+  // last step writes outside `.next`: the notices of the third-party code the
+  // site sends a browser (docs/decisions/0276). Without it a replayed build
+  // would restore the site and not that file.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/schema/contracts/**",
+        "$TURBO_ROOT$/packages/mcp/contracts/tools/**"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "public/third-party-notices.txt"],
+      "env": ["MW_OFFICIAL_LEGAL_NAME"]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/schema/contracts/**",
+        "$TURBO_ROOT$/packages/schema/src/version.ts",
+        "$TURBO_ROOT$/packages/mcp/contracts/**",
+        "$TURBO_ROOT$/packages/schema/src/queue.ts",
+        "$TURBO_ROOT$/packages/schema/src/webhook.ts",
+        "$TURBO_ROOT$/packages/db/src/webhook-transport.ts",
+        "$TURBO_ROOT$/packages/db/src/person-webhook-endpoints.ts",
+        "$TURBO_ROOT$/packages/jobs/src/deliver-person-webhook.ts",
+        "$TURBO_ROOT$/docs/brand/*.svg",
+        "$TURBO_ROOT$/apps/web/app/components/brand-geometry.generated.ts",
+        "$TURBO_ROOT$/apps/web/app/official-entity.ts",
+        "$TURBO_ROOT$/apps/web/third-party-notices-text.ts",
+        "$TURBO_ROOT$/packages/schema/src/boundary/indexnow.ts",
+        "$TURBO_ROOT$/apps/web/app/routes.ts",
+        "$TURBO_ROOT$/scripts/generate-llms-txt.mjs",
+        "$TURBO_ROOT$/apps/web/app/locales/en/**",
+        "$TURBO_ROOT$/apps/web/app/locales/ja/**",
+        "$TURBO_ROOT$/apps/web/app/locales/zh-Hans/**",
+        "$TURBO_ROOT$/apps/web/app/locales/zh-Hant/**"
+      ]
+    },
+    // The type check reads what the tests import: `scripts/indexnow.test.mts`
+    // and `scripts/indexnow-key.test.mts` import the schema package's
+    // IndexNow rules by relative path, and this package depends on no
+    // workspace package (docs/decisions/0062).
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/schema/src/boundary/indexnow.ts"
+      ]
+    }
+  }
+}

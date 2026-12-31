@@ -1,0 +1,73 @@
+name: DCO
+
+# Developer Certificate of Origin gate. Every commit on a PR must carry
+# a `Signed-off-by:` line (ADR-0005). No local hook checks this; `git commit -s`
+# adds the line. Bot commits (Renovate, github-actions) are exempt by
+# author login — they are not DCO-signed — but only on a pull request whose head
+# branch is in the repository that runs the check: only someone who can push
+# there, or an app the maintainer installed, opens one. On a pull request from a
+# fork every commit carries the line, whatever account it names (ADR-0060).
+# release-please runs as the release App (ADR-0041), so its release commit is a
+# bot's and exempt in the same way.
+#
+# Reusable: another repository runs this same job from its own
+# `pull_request` trigger with
+# `uses: matchwire/matchwire/.github/workflows/dco.yml@<sha> # vX.Y.Z`.
+# Everything the step reads is the caller's — `github.repository`,
+# `github.event.pull_request.number`, `github.event.pull_request.head.repo`
+# and `github.token` — so the caller invokes it from a pull-request event and
+# grants `pull-requests: read`.
+on:
+  pull_request:
+    # Claude Review wakes on this run's completion and open-stack opens every layer as a draft, so a PR made ready needs a run.
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call: {}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# `github.workflow` is the CALLER's workflow name in a called run,
+# and the lane's own name is in the group so that one caller invoking several
+# of these lanes, or a repository still running its own copy beside the called
+# one, never has two runs cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - name: Every commit must have a Signed-off-by line
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          # Empty when the fork was deleted, which counts as a fork.
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          # Only the GitHub account login exempts a commit: a commit whose email
+          # links to no account has an empty `author`, and its git author name
+          # is free text, so it must carry the line whatever that name says.
+          # Anyone can write a bot's noreply address into a commit and GitHub
+          # links it to the bot's account, so the login exempts a commit only
+          # when the head branch is in this repository.
+          if [ "$HEAD_REPO" = "$REPO" ]; then BOT_EXEMPT=true; else BOT_EXEMPT=false; fi
+          export BOT_EXEMPT
+          # shellcheck disable=SC2016 # $login is a jq binding, not a shell variable
+          missing=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate --jq '
+            .[]
+            | (.author.login // "") as $login
+            | select((env.BOT_EXEMPT == "true" and ($login | endswith("[bot]"))) | not)
+            | select(.commit.message | test("(?m)^Signed-off-by: .+ <.+>$") | not)
+            | "\(.sha[0:7]) (\(.author.login // .commit.author.name // "")) \(.commit.message | split("\n")[0])"
+          ')
+          if [ -n "$missing" ]; then
+            echo "::error::DCO check failed — commits missing a Signed-off-by line (use git commit -s):"
+            printf '%s\n' "$missing"
+            exit 1
+          fi
+          echo "All commits are DCO-signed (or bot-authored on a pull request from this repository)."

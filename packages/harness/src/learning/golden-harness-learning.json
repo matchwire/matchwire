@@ -1,0 +1,18 @@
+{
+  "candidate": {
+    "repair": "A synthetic configured connection failed; supported reauthentication restored it without changing configuration.",
+    "verification": "A native read returned the expected isolated fixture after recovery.",
+    "cause": "Connection registration was mistaken for runtime readiness.",
+    "target": "procedure.md",
+    "expectedEffect": "Diagnose runtime authentication state before changing configuration.",
+    "failingExample": "Treat an enabled connection as callable without an observed read.",
+    "passingExample": "Use supported recovery and verify the native read; retain incomplete when it still fails."
+  },
+  "decisions": [
+    { "status": "skipped", "reason": "routine" },
+    { "status": "skipped", "reason": "unresolved" },
+    { "status": "skipped", "reason": "sufficient-canon" },
+    { "status": "skipped", "reason": "known-learning" }
+  ],
+  "reach": "Synthetic shape/admission cases, not evidence that a real repair qualifies or reduces recurrence. Tracker-neutral: no issue identifier or product-world trace is required."
+}

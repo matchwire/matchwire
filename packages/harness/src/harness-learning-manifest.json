@@ -1,0 +1,20 @@
+{
+  "repository": "EveryInc/compound-engineering-plugin",
+  "commit": "57e409e5c8c2c472106bd7d87ac72b724b70826b",
+  "files": {
+    "skills/ce-compound/SKILL.md": "d68a1eff13056a1c35ac8a1e5cef61e96d0aad83111798ef713eff7fed7517dd",
+    "skills/ce-compound/references/modes.md": "0c0e8460a3252f7b5436073e8eafc583ed57b403248297a91413498fb5b45d5f",
+    "skills/ce-compound/references/lightweight.md": "4fc89bae840049e4850e1325f3e1fb55cd47f73770cfdc151d65faceaea05b22",
+    "skills/ce-compound/references/schema.yaml": "1da7947c14758adc2c7498efa0e401369f387a39ae69a2a9a2d3204e5a0718c3",
+    "skills/ce-compound/references/yaml-schema.md": "93d37e3fc53077a16cc839bbac36c2a5479358e29fa60b4645806cd3c9adcaa9",
+    "skills/ce-compound/references/assembly.md": "67e85939cf01a3e4b31c147d2d20e659f93adb376faf785a18d6f5f7a9c5a331",
+    "skills/ce-compound/references/concepts-vocabulary.md": "d154f6970ad946f4e0cef26bfa381929ca5209494f01808f7fe4280ffff3b5df",
+    "skills/ce-compound/references/refresh-and-discoverability.md": "7da46a67e4ca959ba8a71f7b389a0eb2058ea1110a22f4875efa3afce5af3d13",
+    "skills/ce-compound/references/grounding-validation.md": "055e360bdfc08c220b33ba4dcdd779a84b6f32e0372f724e6459f22b54bf479e",
+    "skills/ce-compound/references/report.md": "7993c51d1ce14ca06e8b5b0ccc62c5d5e7434e7139fc7a13f0f7b1b94d4f2838",
+    "skills/ce-compound/assets/resolution-template.md": "1e987a036dbbb95e670d0f765b9d260be815aff9b08da8da382404df8139c56d",
+    "skills/ce-compound/scripts/validate-doc-claims.py": "2dd11a0b5f7899d8a8338fe3c1febb343beebbaeb8a4d30abdd22eba2334ff7f",
+    "skills/ce-compound/scripts/validate-frontmatter.py": "580815f6b6030f5f3383972283927ff7354649b7b599b008941a9440d5a5e674",
+    "LICENSE": "61d89de7646effdaba2d0a4ab7bd0eba60b4094b83efe5bc73c7940e43e93fc6"
+  }
+}

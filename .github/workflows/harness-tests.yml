@@ -1,0 +1,483 @@
+name: Harness tests
+
+# The harness lane of the `scripts/*.test.mjs` leg (ADR-0220; the lanes
+# also walk `packages/harness/src/`, the published scripts package, whose
+# suites sit beside their modules): the
+# suites of the loop instruments, hooks and worktree recipes that only ever
+# run on a maintainer's machine, enumerated in
+# scripts/test-lanes.mjs. They left `pnpm test` (the PR critical path) because
+# watch-pr.test.mjs alone bound the leg at ~170 s; they still have to run
+# somewhere real, so: `workflow_dispatch` here, and the `harness` job of
+# ci.yml on every PR that touches the scripts or the surfaces those tests read,
+# where the required `check` waits for it. No schedule starts them: a red that
+# no listed path reaches shows on the next PR that runs them (ADR-0220).
+# The `17 10 * * *` schedule starts only the daily quality jobs below; a red of
+# one is read the next morning by the `file-main-reds` run, which files it when
+# no issue names the job (ADR-0262).
+# The quality modes run on `main` only. Each job that reads a stored token names
+# the environment `claude`, which admits `main` alone. On any other ref GitHub
+# refuses the job before its first step. A refused run leaves a red check on
+# that commit until a new commit replaces it. The writer holds no stored token:
+# it files with the run's own, and its condition names `main`. To measure a
+# change to the exploration, run it locally with your own token, or on `main`
+# after the merge. `mode=harness` reads no secret and runs on every branch.
+on:
+  schedule:
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        default: harness
+        options:
+          [harness, quality-actor, quality-ui, quality-daily, quality-diagnose]
+      ui_purpose:
+        description: Purpose for the manual UI trial; daily selection uses its reservation
+        type: choice
+        default: chat
+        options: [chat, interview]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily' || inputs.mode == 'quality-diagnose') && 'quality-daily' || format('harness-tests-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event.schedule != '17 10 * * *' && inputs.mode != 'quality-daily' && inputs.mode != 'quality-diagnose' }}
+
+jobs:
+  harness:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'harness'
+    name: Harness tests
+    # watch-pr's suites spawn hundreds of child processes; unit-activity and
+    # sync-main-checkout build dozens of git repositories.
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Measured ~0.8 min on main (12 runs, 2026-09-10); the 10-min floor of
+    # ADR-0087's derivation; 2.2-5.1 min on Blacksmith 4vcpu
+    # (6 runs, 2026-11-06/07).
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:harness
+  quality-daily-start:
+    if: (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily')
+    name: Quality daily start
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      start: ${{ steps.start.outputs.start }}
+      receipt: ${{ steps.start-verify.outputs.admission-receipt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=@matchwire/backend^...
+      - id: start
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts start
+      - id: start-upload
+        if: ${{ !cancelled() && steps.start.outputs.file != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.start.outputs.file }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - id: start-verify
+        if: ${{ !cancelled() && steps.start-upload.outputs.artifact-id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.start-upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.start-upload.outputs.artifact-digest }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts verify-start
+      - name: Record daily admission receipt
+        if: ${{ !cancelled() && steps.start-verify.outputs.admission-receipt != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ steps.start-verify.outputs.admission-receipt }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts admission-receipt
+      - name: Record daily receipt
+        if: ${{ !cancelled() && steps.start-verify.outputs.admission-receipt != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ steps.start-verify.outputs.admission-receipt }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts receipt
+  quality-daily-ui:
+    if: ${{ !cancelled() && (github.event.schedule == '17 10 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'quality-ui' || inputs.mode == 'quality-daily'))) }}
+    name: ${{ (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily') && 'Quality daily UI' || 'Quality candidate UI exploration' }}
+    environment:
+      name: claude
+      deployment: false
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    services:
+      db:
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      - id: checkout
+        run: |
+          checkout="$RUNNER_TEMP/quality-ui-checkout-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "path=$checkout" >> "$GITHUB_OUTPUT"
+          git worktree add --detach "$checkout" "$GITHUB_SHA"
+          echo "MISE_TRUSTED_CONFIG_PATHS=$GITHUB_WORKSPACE:$checkout" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/quality-ui-browser-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - working-directory: ${{ steps.checkout.outputs.path }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter=@matchwire/web --filter=@matchwire/backend
+          node apps/web-e2e/node_modules/quality-playwright/cli.js install --with-deps --only-shell chromium
+      - id: consume
+        if: needs.quality-daily-start.outputs.start == 'true'
+        working-directory: ${{ steps.checkout.outputs.path }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ needs.quality-daily-start.outputs.receipt }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts consume-start
+      - id: explore
+        working-directory: ${{ steps.checkout.outputs.path }}
+        env:
+          DATABASE_URL: postgresql://matchwire:matchwire@127.0.0.1:5432/matchwire
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          MW_DAILY_START: ${{ steps.consume.outputs.start-file }}
+          MW_UI_PURPOSE: ${{ inputs.ui_purpose }}
+          UI_MODE: ${{ (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily') && 'daily' || 'explore' }}
+        run: |
+          # shellcheck disable=SC2016 # The inner shell reads the selected mode.
+          pnpm --silent --package=@anthropic-ai/claude-code@2.1.236 dlx -c 'pnpm --filter @matchwire/web-e2e quality:ui "$UI_MODE"'
+        if: inputs.mode == 'quality-ui' || steps.consume.outputs.start-file != ''
+      - if: always() && steps.explore.outputs.store != '' && (inputs.mode == 'quality-ui' || steps.explore.outputs.file == '')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-ui-record
+          path: |
+            ${{ steps.explore.outputs.store }}/ui-record.json
+            ${{ steps.explore.outputs.store }}/ui-report.json
+            ${{ steps.explore.outputs.store }}/ui-replay.json
+            ${{ steps.explore.outputs.store }}/mixed-record.json
+            ${{ steps.explore.outputs.store }}/mixed-report.json
+            ${{ steps.explore.outputs.store }}/mixed-replay.json
+          retention-days: 7
+          if-no-files-found: error
+      - id: upload
+        if: always() && steps.explore.outputs.file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.explore.outputs.file }}
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Record daily receipt
+        working-directory: ${{ steps.checkout.outputs.path }}
+        if: always() && (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily') && steps.upload.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ format('{{"id":{0},"digest":"sha256:{1}","kind":"quality-evidence","source":{2}}}', steps.upload.outputs.artifact-id, steps.upload.outputs.artifact-digest, steps.explore.outputs.source) }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts receipt
+      - if: always() && steps.explore.outputs.summary != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-summary
+          path: ${{ steps.explore.outputs.summary }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - if: always() && steps.explore.outputs.store != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-ui-images
+          path: ${{ steps.explore.outputs.store }}/ui-images.json
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - if: always()
+        env:
+          UI_ROOT: ${{ steps.explore.outputs.root }}
+          UI_CHECKOUT: ${{ steps.checkout.outputs.path }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { rmSync } from "node:fs";
+          import { tmpdir } from "node:os";
+          import { dirname, basename } from "node:path";
+          const { UI_ROOT: root, UI_CHECKOUT: checkout, RUNNER_TEMP: temporary, GITHUB_RUN_ID: run, GITHUB_RUN_ATTEMPT: attempt, PLAYWRIGHT_BROWSERS_PATH: browsers } = process.env;
+          if (root) {
+            if (dirname(root) !== tmpdir() || !basename(root).startsWith("quality-ui-")) throw new Error("foreign UI path");
+            rmSync(root, { recursive: true, force: true });
+          }
+          for (const [path, prefix] of [[checkout, "quality-ui-checkout"], [browsers, "quality-ui-browser"]]) {
+            if (!path) continue;
+            if (dirname(path) !== temporary || basename(path) !== `${prefix}-${run}-${attempt}`) throw new Error("foreign UI resource");
+            rmSync(path, { recursive: true, force: true });
+          }
+          NODE
+    needs:
+      - quality-daily-start
+  quality-actor:
+    if: ${{ !cancelled() && (github.event.schedule == '17 10 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'quality-actor' || inputs.mode == 'quality-daily'))) }}
+    name: ${{ (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily') && 'Quality daily MCP' || 'Quality actor exploration' }}
+    environment:
+      name: claude
+      deployment: false
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        producer:
+          - mcp
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    services:
+      db:
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      - id: checkout
+        run: |
+          checkout="$RUNNER_TEMP/quality-actor-checkout-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "path=$checkout" >> "$GITHUB_OUTPUT"
+          git worktree add --detach "$checkout" "$GITHUB_SHA"
+          echo "MISE_TRUSTED_CONFIG_PATHS=$GITHUB_WORKSPACE:$checkout" >> "$GITHUB_ENV"
+      - working-directory: ${{ steps.checkout.outputs.path }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter=@matchwire/backend^...
+      - id: consume
+        if: needs.quality-daily-start.outputs.start == 'true'
+        working-directory: ${{ steps.checkout.outputs.path }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ needs.quality-daily-start.outputs.receipt }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts consume-start
+      - id: explore
+        if: inputs.mode == 'quality-actor' || steps.consume.outputs.start-file != ''
+        working-directory: ${{ steps.checkout.outputs.path }}
+        env:
+          DATABASE_URL: postgresql://matchwire:matchwire@127.0.0.1:5432/matchwire
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          MW_DAILY_START: ${{ steps.consume.outputs.start-file }}
+          ACTOR_MODE: ${{ (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily') && 'daily' || 'manual' }}
+        run: |
+          # shellcheck disable=SC2016 # dlx's inner shell expands ACTOR_MODE from the environment.
+          pnpm --silent --package=@anthropic-ai/claude-code@2.1.236 dlx -c 'pnpm --filter @matchwire/backend quality:ai "$ACTOR_MODE"'
+      - id: upload
+        if: always() && steps.explore.outputs.file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.explore.outputs.file }}
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Record daily receipt
+        working-directory: ${{ steps.checkout.outputs.path }}
+        if: always() && (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily') && steps.upload.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ format('{{"id":{0},"digest":"sha256:{1}","kind":"quality-evidence","source":{2}}}', steps.upload.outputs.artifact-id, steps.upload.outputs.artifact-digest, steps.explore.outputs.source) }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts receipt
+      - if: always() && steps.explore.outputs.summary != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: actor-summary
+          path: ${{ steps.explore.outputs.summary }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove the owned checkout and temporary trial
+        if: always()
+        env:
+          ACTOR_ROOT: ${{ steps.explore.outputs.root }}
+          ACTOR_CHECKOUT: ${{ steps.checkout.outputs.path }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import {execFileSync} from "node:child_process";
+          const root = process.env.ACTOR_ROOT;
+          if (root) {
+            if (path.dirname(root) !== os.tmpdir() || !path.basename(root).startsWith("quality-actor-")) throw new Error("foreign trial path");
+            fs.rmSync(root, { recursive: true, force: true });
+          }
+          const checkout = process.env.ACTOR_CHECKOUT;
+          if (checkout && fs.existsSync(checkout)) {
+            if (path.dirname(checkout) !== process.env.RUNNER_TEMP || path.basename(checkout) !== `quality-actor-checkout-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`) throw new Error("foreign checkout");
+            execFileSync("git",["worktree","remove","--force",checkout]);
+          }
+          console.log(JSON.stringify({phase:"cleanup",ownedTrialRemaining:root ? fs.existsSync(root) : false,ownedCheckoutRemaining:checkout ? fs.existsSync(checkout) : false,bootstrap:"runner-post-owned",sharedCache:"excluded"}));
+          EOF
+    needs:
+      - quality-daily-start
+  quality-diagnosis:
+    if: ${{ !cancelled() && (github.event.schedule == '17 10 * * *' || inputs.mode == 'quality-daily' || inputs.mode == 'quality-diagnose') }}
+    needs:
+      - quality-daily-start
+      - quality-actor
+      - quality-daily-ui
+    name: Quality diagnosis
+    outputs:
+      receipt: ${{ steps.upload.outputs.artifact-id && format('{{"id":{0},"digest":"sha256:{1}","kind":"quality-checkpoint","source":{2}}}', steps.upload.outputs.artifact-id, steps.upload.outputs.artifact-digest, steps.diagnose.outputs.source) || '' }}
+    environment:
+      name: claude
+      deployment: false
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # The replay's own 30 minutes start when the selection step takes them; the rest is the
+    # build, a read of at most two minutes and the upload.
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    services:
+      db:
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=@matchwire/backend^...
+      # Red when a living record could not be read. The record it did select is in the file,
+      # so the steps after it go by the file and not by this step's conclusion.
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-select.ts
+      - id: diagnose
+        if: ${{ !cancelled() && steps.select.outputs.file != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTION_FILE: ${{ steps.select.outputs.file }}
+          DATABASE_URL: postgresql://matchwire:matchwire@127.0.0.1:5432/matchwire
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: pnpm --silent --package=@anthropic-ai/claude-code@2.1.236 dlx -c 'pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-producer.ts run'
+      - id: upload
+        if: always() && steps.diagnose.outputs.file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.diagnose.outputs.file }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Record daily receipt
+        if: always() && steps.upload.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ format('{{"id":{0},"digest":"sha256:{1}","kind":"quality-checkpoint","source":{2}}}', steps.upload.outputs.artifact-id, steps.upload.outputs.artifact-digest, steps.diagnose.outputs.source) }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-producer.ts receipt
+  quality-write-normal:
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.quality-diagnosis.outputs.receipt != '' }}
+    needs: quality-diagnosis
+    name: Quality writer
+    concurrency:
+      group: quality-product-writer
+      cancel-in-progress: false
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 15
+    permissions:
+      # The original of a finding is uploaded as an asset of an existing release.
+      contents: write
+      actions: read
+      issues: write
+      pull-requests: write
+    steps:
+      # This job reads history only as commits and trees (ancestry, which paths changed,
+      # whether a path is a file), so no blob but the checked-out commit's is fetched.
+      # A command added here that reads another revision's blob fails: the checkout
+      # leaves no credential to fetch it with.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=@matchwire/backend^...
+      - id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ needs.quality-diagnosis.outputs.receipt }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-write-handoff.ts prepare
+      - id: write
+        if: steps.prepare.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The destination as strict JSON (apps/backend/src/testing/README.md).
+          # Unset, the writer ends red with `writer-config-required`.
+          QUALITY_CONFIG: ${{ vars.MW_QUALITY_GITHUB_CONFIG }}
+          RESTORE: ${{ steps.prepare.outputs.restore }}
+        run: |
+          args=(--inventory "$RUNNER_TEMP/quality-writer/inventory.json" --diagnoses "$RUNNER_TEMP/quality-writer/diagnoses.json" --store "$RUNNER_TEMP/quality-writer" --repo "$GITHUB_REPOSITORY")
+          if [ -n "$QUALITY_CONFIG" ]; then
+            printf '%s' "$QUALITY_CONFIG" > "$RUNNER_TEMP/quality-github.json"
+            args+=(--github-config "$RUNNER_TEMP/quality-github.json")
+          fi
+          if [ "$RESTORE" = true ]; then args+=(--restore "$RUNNER_TEMP/quality-writer/restore.json"); fi
+          pnpm --filter @matchwire/backend quality:write "${args[@]}"
+      - id: upload
+        if: always() && steps.write.outputs.file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.write.outputs.file }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Record daily receipt
+        if: always() && steps.upload.outputs.artifact-id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RECEIPT: ${{ format('{{"id":{0},"digest":"sha256:{1}","kind":"quality-checkpoint","source":{2}}}', steps.upload.outputs.artifact-id, steps.upload.outputs.artifact-digest, steps.write.outputs.source) }}
+        run: pnpm --filter @matchwire/backend exec tsx src/testing/quality-write-handoff.ts receipt

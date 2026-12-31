@@ -1,0 +1,133 @@
+name: Toolchain setup
+description: >-
+  mise-pinned Node + pnpm (ADR-0002), a sanity check that the mise shims are
+  really on PATH, the pnpm store cache and an optional turbo cache — restored
+  by every job that asks, saved only by the job that says so, and never
+  carried from one Node or pnpm version to another (ADR-0062) — then
+  `pnpm install --frozen-lockfile`. A caller that passes `cache: "false"`
+  gets the same setup with no cache restored or saved.
+
+inputs:
+  install:
+    description: Run `pnpm install --frozen-lockfile` (and restore the pnpm store cache, unless `cache` is off).
+    default: "true"
+  turbo-cache-key:
+    description: >-
+      Prefix of the `.turbo` cache entries to restore (`turbo`: the entries
+      `check-rest` saves). Empty skips the turbo cache. A prefix other than
+      `turbo` falls back to the plain `turbo-own-` entries.
+  turbo-cache-save:
+    description: >-
+      `"true"` also saves `.turbo` under this prefix and the commit SHA when
+      the job ends. Only a job that runs cacheable tasks no other job runs
+      saves; every other job restores only (ADR-0062). On the release pull
+      request no job saves `.turbo`, whatever this input says.
+    default: "false"
+  cache:
+    description: >-
+      Anything but `"true"`, in any letter case, restores and saves none of this action's three
+      caches (mise's tools, the pnpm store, `.turbo`), whatever the turbo
+      inputs say: the tools and the dependencies then come from their
+      sources. Every job of `publish.yml` passes `"false"` (ADR-0062).
+      Turbo's remote cache is off in every job, whatever this input says:
+      `turbo.json` turns it off.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      with:
+        cache: ${{ inputs.cache == 'true' }}
+    - name: Toolchain sanity (guard against a poisoned mise cache restore)
+      # A corrupted cache restore can leave broken mise shims while `mise install`
+      # reports all tools installed; later steps then silently use the runner's
+      # system node. Fail here instead.
+      shell: bash
+      run: |
+        want="$(sed -n 's/^node *= *"\(.*\)"$/\1/p' mise.toml)"
+        if [ -z "$want" ]; then
+          echo "::error::could not read the pinned node version from mise.toml"
+          exit 1
+        fi
+        got="$(node --version)"
+        case "$got" in
+          "v$want".*) echo "node $got matches the mise.toml pin (${want}.x)" ;;
+          *)
+            echo "::error::node is $got but mise.toml pins ${want}.x — mise shims are not on PATH (poisoned mise cache restore?). Re-run the job; if it persists, mint a fresh cache key (edit mise.toml, or set cache_key_prefix on mise-action)."
+            exit 1
+            ;;
+        esac
+    # Asked of the tools this job runs, never read from `mise.toml`: the file
+    # pins Node to a major, so the patch moves with no file changing. A `-`
+    # inside a version is written `_`, so the `-` that follows the value in a
+    # cache key always ends it and one version is never a prefix of another.
+    # Only a job that asks for the turbo cache runs it — the condition the two
+    # turbo steps open with — and there a tool that answers no version stops
+    # the job: a key without one would join every version in one lineage.
+    - name: Resolve the running Node and pnpm versions
+      id: toolchain
+      if: inputs.turbo-cache-key != ''
+      shell: bash
+      run: |
+        node_version="$(node --version)"
+        node_version="${node_version#v}"
+        pnpm_version="$(pnpm --version)"
+        for version in "$node_version" "$pnpm_version"; do
+          case "$version" in
+            "" | [!0-9]* | *[!0-9A-Za-z.+-]*)
+              echo "::error::could not read the running versions (node '$node_version', pnpm '$pnpm_version')"
+              exit 1
+              ;;
+          esac
+        done
+        echo "versions=node${node_version//-/_}-pnpm${pnpm_version//-/_}" >> "$GITHUB_OUTPUT"
+    - name: Resolve pnpm store path
+      if: inputs.install == 'true'
+      id: store
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+    - name: Cache pnpm store
+      if: inputs.install == 'true' && inputs.cache == 'true'
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ${{ steps.store.outputs.path }}
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          pnpm-store-${{ runner.os }}-
+    # The one condition that decides which jobs save. The release pull request
+    # saves no entry: release-please rebuilds it as `main` moves, and a run
+    # restores its own pull request's entry before `main`'s, so an entry saved
+    # for an earlier head would hide the newer one that `main` just saved
+    # (ADR-0062).
+    # The restore-only step below runs when this one is skipped, so it names
+    # `inputs.cache` too: a job that asks for no cache runs neither. Every key and fallback of
+    # both steps carries the running versions right after the OS, closed by a
+    # separator, so an entry saved under another Node or pnpm is never restored.
+    # `own` marks an entry that holds only results its own lineage computed: one
+    # without it was saved while turbo's remote cache was on and can hold results
+    # from there, so no key or fallback here matches it.
+    - name: Cache turbo (restore now, save when the job ends)
+      id: turbo-save
+      if: inputs.turbo-cache-key != '' && inputs.turbo-cache-save == 'true' && inputs.cache == 'true' && github.head_ref != 'release-please--branches--main--components--matchwire'
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: .turbo
+        key: ${{ inputs.turbo-cache-key }}-own-${{ runner.os }}-${{ steps.toolchain.outputs.versions }}-${{ github.sha }}
+        restore-keys: |
+          ${{ inputs.turbo-cache-key }}-own-${{ runner.os }}-${{ steps.toolchain.outputs.versions }}-
+          turbo-own-${{ runner.os }}-${{ steps.toolchain.outputs.versions }}-
+    # No `fail-on-cache-miss`: with no entry to restore, turbo runs every task.
+    - name: Restore turbo cache (no save)
+      if: inputs.turbo-cache-key != '' && steps.turbo-save.conclusion == 'skipped' && inputs.cache == 'true'
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: .turbo
+        key: ${{ inputs.turbo-cache-key }}-own-${{ runner.os }}-${{ steps.toolchain.outputs.versions }}-${{ github.sha }}
+        restore-keys: |
+          ${{ inputs.turbo-cache-key }}-own-${{ runner.os }}-${{ steps.toolchain.outputs.versions }}-
+          turbo-own-${{ runner.os }}-${{ steps.toolchain.outputs.versions }}-
+    - name: Install dependencies
+      if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile

@@ -1,0 +1,83 @@
+{
+  "name": "add_job_conditions",
+  "title": "Add conditions to a job",
+  "description": "Add hiring conditions to a job, one sentence per condition. Split at Japanese full stops or newlines. Limit each job to 20 conditions and each sentence to 256 characters. A protected criterion prevents the whole save. On classification_failed retry, then rephrase. Only auto rules can be enabled and compared mechanically to registered preferences. Unsupported, subjective or ambiguous conditions stay as text. No compiled rules are returned. Protected attributes and proxies are refused. Describe aptitude, experience and working conditions instead. Candidates never see these conditions.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "input": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "Condition text. A Japanese full stop or a newline separates conditions. Limit each to 256 characters and all together to 2,000 characters."
+      }
+    },
+    "required": [
+      "jobId",
+      "input"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "added": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "conditionId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Condition ID for deleting the condition or switching an automatic rule."
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "The condition exactly as the hiring team wrote it."
+            },
+            "classification": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "protected",
+                "unsupported",
+                "subjective",
+                "ambiguous"
+              ],
+              "description": "Classification when the condition was saved. A protected condition is rejected."
+            },
+            "enabled": {
+              "type": "boolean",
+              "description": "Whether an automatic rule runs. False pauses it without deleting it."
+            }
+          },
+          "required": [
+            "conditionId",
+            "text",
+            "classification",
+            "enabled"
+          ],
+          "additionalProperties": false
+        },
+        "description": "New conditions in display order."
+      }
+    },
+    "required": [
+      "added"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

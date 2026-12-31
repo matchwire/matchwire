@@ -1,0 +1,51 @@
+{
+  "name": "delete_person_webhook_endpoint",
+  "title": "Delete a personal webhook endpoint",
+  "description": "Remove one of the person's endpoints permanently: delivery stops, its attempt log is removed with it, and its secret is gone (the notification event log itself is unaffected). To pause instead, use update_person_webhook_endpoint { active: false }.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "endpointId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Endpoint ID from list_person_webhook_endpoints endpoints[].id."
+      }
+    },
+    "required": [
+      "endpointId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "const": true,
+        "description": "The endpoint no longer exists."
+      },
+      "endpointId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the removed endpoint."
+      }
+    },
+    "required": [
+      "deleted",
+      "endpointId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+  }
+}

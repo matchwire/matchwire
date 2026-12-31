@@ -1,0 +1,129 @@
+{
+  "board": {
+    "count": "{engagementCount}件",
+    "emptyAction": "求人を探す",
+    "emptyNote": "両想いになった企業や選考中の企業がここに並びます。",
+    "emptyTitle": "まだありません。",
+    "ended": {
+      "heading": "終わった件({endedCount})"
+    },
+    "groupCount": "{stageCount}件",
+    "heading": "進行中",
+    "next": "次: {actor}",
+    "updated": "更新: {date}"
+  },
+  "breadcrumbHome": "ホーム",
+  "ended": {
+    "backHome": "ホームへ戻る",
+    "banner": "この進行を終了しました。記録は残ります。",
+    "contactsRemain": "この企業でチャットや選考記録を開ける担当者は、共有を許可した連絡先の最新の内容を、今後変更した分も含めて確認できます。企業が保存した情報は手元に残る場合があります。",
+    "materialsRemain": "ダウンロード済みの資料は、相手の手元に残ります。",
+    "note": "終了した関係はレポートの出来事と履歴から振り返れます。",
+    "openRoom": "チャットを開く",
+    "shareEnds": "氏名・資料の共有とチャットは、{date}までで終わります。"
+  },
+  "metaTitle": "進行中 — matchwire",
+  "nextActor": {
+    "their_agent": "先方の代理人AI",
+    "you": "自分",
+    "your_agent": "自分の代理人AI"
+  },
+  "nextBox": {
+    "decideLink": "判断から答える",
+    "label": "次に動くのは"
+  },
+  "nextWhat": {
+    "awaiting": {
+      "their_agent": "面談の結果連絡待ちです",
+      "you": "面談を終えました。届いている確認への返答は自分の番です",
+      "your_agent": "自分の代理人AIが次の工程を確認しています"
+    },
+    "awaitingOwnResult": "この選考を続けるか答えましょう",
+    "cancelledScheduling": "次の候補日が会社から届くのを待っています",
+    "interestScheduling": "両想いが成立。面談枠のすり合わせを始めます",
+    "meeting": {
+      "their_agent": "先方が面談の案内を準備しています",
+      "you": "確定した面談に参加します",
+      "your_agent": "自分の代理人AIが面談の準備を進めています"
+    },
+    "scheduling": {
+      "their_agent": "面談枠のすり合わせ中。先方の返答待ちです",
+      "you": "面談枠の提案が届いています。都合の合う枠を選ぶと会社が確定します",
+      "your_agent": "自分の代理人AIが面談枠の候補をすり合わせています"
+    },
+    "screening": {
+      "their_agent": "書類選考の結果待ちです",
+      "you": "選考について確認が届いています。返答は自分の番です",
+      "your_agent": "自分の代理人AIが選考状況を確認しています"
+    }
+  },
+  "notFound": "進行が見つかりません。",
+  "rail": {
+    "addProfile": "プロフィールを書き足す",
+    "appliedAt": "選考開始日: {date}",
+    "appliedHeading": "企業へ伝えた内容",
+    "availabilityNote": "会社に伝えた時間帯: 「{note}」",
+    "availabilityNoteHelp": "入力した内容はそのまま会社に届きます。時間帯を読み取れた場合は「空いている日時」にも登録し、次に会社が提案する候補日を絞るために使います。",
+    "availabilityNoteLabel": "都合のいい時間帯(任意)",
+    "availabilityNotePlaceholder": "例: 平日は19時以降、土曜なら午前中",
+    "availabilityNotRegistered": "時間帯は空いている日時に登録できませんでした。言葉はそのまま会社に届いています。カレンダーで登録できます。",
+    "availabilityRegistered": "この時間帯を空いている日時に登録しました。会社の次の候補日はこの都合で絞られます。",
+    "cancelInterview": "面談を取り消す",
+    "cancelInterviewConfirm": "取り消す",
+    "cancelInterviewDismiss": "やめる",
+    "cancelInterviewQuestion": "{slot}の{companyName}との面談を取り消します。取り消しは会社に伝わり、元に戻せません。次の日程は会社から届きます。",
+    "cancelledInterviewByThem": "{slot}の面談は先方が取り消しました。次の日程は会社から届きます。",
+    "cancelledInterviewByYou": "{slot}の面談を取り消しました。次の日程は会社から届きます。",
+    "candoHeading": "やれること",
+    "confirmedSlot": "確定した日程: {slot}",
+    "confirmedSlotIcs": "カレンダーに追加(.ics)",
+    "dayOfContact": "先方の当日連絡先: ",
+    "interviewStarted": "面談の時間になりました。変更や取り消しはできません。",
+    "jobHeading": "求人情報",
+    "registerCalendar": "カレンダーで登録する",
+    "reviewCalendar": "カレンダーで見直す",
+    "viewPosting": "求人票を見る",
+    "viewThread": "やり取りの経緯を見る",
+    "withdraw": "辞退する",
+    "withdrawConfirm": "終了する",
+    "withdrawQuestionCandidacy": "{companyName}との進行を終了します。この操作は取り消せません。"
+  },
+  "resultPair": {
+    "decideLink": "判断から答える",
+    "handoffNote": "以降の面接調整は、チャットやメールなどで先方と直接進めてください。ここでは内定・決定・成約の節目を記録します。",
+    "heading": "候補者の意思と企業の面接結果",
+    "pending": "未入力",
+    "them": "企業の入力",
+    "themPassed": "通過（{date}）",
+    "you": "自分の入力",
+    "youContinue": "継続する（{date}）"
+  },
+  "timeline": {
+    "availabilityNote": "都合のいい時間帯: {note}",
+    "heading": "経過",
+    "interest": {
+      "themDeclined": "見送りが届きました",
+      "themNotInterested": "興味なしが届きました",
+      "themProposed": "提案が届きました",
+      "youInterested": "興味ありを伝えました",
+      "youNotInterested": "興味なしにしました",
+      "youWithdrawn": "辞退しました"
+    },
+    "message": "メッセージ: {snippet}",
+    "slotAccepted": "{slot}の日程に合意しました",
+    "slotCancelledByThem": "{slot}の面談を先方が取り消しました",
+    "slotCancelledByYou": "{slot}の面談をあなたが取り消しました",
+    "slotConfirmed": "{slot}の面談が確定しました",
+    "slotDeclined": "{slot}は都合が悪いと応えました",
+    "slotProposed": "面接の候補日程として、{slot}が提示されました",
+    "transition": "選考状態が「{state}」になりました"
+  },
+  "toast": {
+    "recordNote": "履歴に残ります。"
+  },
+  "via": {
+    "apply": "選考開始",
+    "conversation": "チャットから",
+    "interest": "両想い"
+  }
+}

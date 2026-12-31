@@ -1,0 +1,319 @@
+# Local dev stack, split by lifecycle (ADR-0055). Long-lived backing services
+# live behind the `infra` profile — bring them up once with `just up` and leave
+# them running across issues/worktrees. The app runs natively (`just dev`, HMR),
+# not in a container. Production uses managed services via env (DATABASE_URL,
+# LANGFUSE_BASE_URL → Langfuse Cloud), so this file is dev-only.
+#
+#   just up                 # infra: db, db-test, redis, objectstore, mailpit, langfuse
+#   just up --profile inference    # + TEI embeddings/reranker (ADR-0024), opt-in
+#
+# Every service is behind a profile, so a bare `docker compose up` starts
+# nothing — use `just up`.
+#
+# Langfuse + TEI secrets here are DEV-ONLY throwaways — regenerate every secret
+# for any shared/production deploy (`openssl rand -hex 32` etc.).
+
+# Pin the compose project so every checkout (main + worktrees) addresses the
+# ONE long-lived infra (ADR-0055). Without this, Compose derives a project name
+# from each worktree directory, so `just up`/`just migrate` would start a second
+# database and conflict on port 5432. Overridable via
+# COMPOSE_PROJECT_NAME / -p as usual.
+name: matchwire
+
+services:
+  # --- App database (Postgres + pgvector + pg_search via ParadeDB) ---
+  db:
+    # ParadeDB is a drop-in pgvector superset that also ships pg_search (BM25),
+    # so hybrid search (ADR-0021) works locally and in tests (ADR-0056). Pinned
+    # to pg16 to match the volume. The BM25 index stays opt-in: apply
+    # packages/db/paradedb/0001_bm25_index.sql after migrations (see
+    # packages/db/paradedb/README.md).
+    # Its server settings (crash-recovery sync, shared_buffers) are written into
+    # the volume by `just migrate` (`ALTER SYSTEM`, ADR-0055), not
+    # set here: a `command` or `environment` change is in compose's config hash
+    # and would make older and newer checkouts recreate this shared container.
+    image: paradedb/paradedb:0.24.1-pg16
+    profiles: ["infra"]
+    environment:
+      POSTGRES_USER: matchwire
+      POSTGRES_PASSWORD: matchwire
+      POSTGRES_DB: matchwire
+    ports:
+      # Override MW_DB_PORT in .env if another Postgres instance uses 5432.
+      # Keep DATABASE_URL in sync. Neither setting derives from the other.
+      # Compose includes this mapping in its configuration hash. A checkout
+      # using a different port would recreate the running shared container.
+      # The just recipes check for that mismatch first with
+      # scripts/check-db-port.mjs.
+      - "${MW_DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matchwire -d matchwire"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- Integration-test database (shared by every checkout, never persisted) ---
+  # `just test-int` uses this database. The development `db` stays separate (ADR-0056).
+  # Same image as `db`; the three durability settings are off, as on the CI
+  # lanes' service containers, because nothing in it outlives a test run: every
+  # lane rebuilds its template and drops its clones. No named volume: the
+  # image's anonymous one (compose carries it over a `restart` and a recreate)
+  # goes with `docker compose rm -sfv db-test`, and the next `just test-int`
+  # starts a fresh one — the fix when an abrupt stop of the Docker VM leaves
+  # the data unusable. Loopback only, its own host port.
+  db-test:
+    image: paradedb/paradedb:0.24.1-pg16
+    profiles: ["infra"]
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
+      - -c
+      - shared_buffers=256MB
+    environment:
+      POSTGRES_USER: matchwire
+      POSTGRES_PASSWORD: matchwire
+      POSTGRES_DB: matchwire
+    ports:
+      # MW_TEST_DB_PORT moves it for every checkout at once: the same
+      # config-hash gate as the `db` port above (scripts/check-db-port.mjs).
+      - "127.0.0.1:${MW_TEST_DB_PORT:-5433}:5432"
+    # Unlike `db`, this container runs initdb whenever its data is discarded,
+    # which outlasted 5 probes 5s apart on a loaded machine: failures inside
+    # start_period do not count, and the probe goes over TCP because the image's initdb-time
+    # server listens on the socket only — healthy means the real server is up.
+    # Once up it is probed every 30s with a long timeout, which is all `--wait`
+    # needs beside the start_interval probes: fewer short-lived connections on
+    # a loaded machine. Backends using this image crashed under load.
+    # The cause was unknown at the time.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U matchwire -d matchwire"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 300s
+      start_interval: 2s
+
+  # --- Local email sink (shared by every checkout, never persisted) ---
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: ["infra"]
+    ports:
+      - "127.0.0.1:${MW_MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MW_MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- Observability: Langfuse (ADR-0020), always-on in dev ---
+  langfuse-web:
+    image: langfuse/langfuse:3@sha256:314f4d79d6761299e4299dc646943f01bfabbc1daff286ab818245549aa5e9d6
+    profiles: ["infra"]
+    depends_on:
+      langfuse-postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    ports:
+      - "3001:3000" # host 3001 to avoid clashing with `next dev` (app on 3000)
+    environment:
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-postgres:5432/langfuse
+      SALT: dev-salt-change-me
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      NEXTAUTH_SECRET: dev-nextauth-secret-change-me
+      NEXTAUTH_URL: http://localhost:3001
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      REDIS_CONNECTION_STRING: redis://redis:6379
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://objectstore:8333
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      # Headless init (idempotent, first boot only): the org/project/API keys
+      # exist without touching the UI, and match the .env.example defaults —
+      # `cp .env.example .env` is the whole dev tracing setup. Dev-only
+      # throwaways, like every other secret in this file.
+      LANGFUSE_INIT_ORG_ID: matchwire
+      LANGFUSE_INIT_ORG_NAME: matchwire
+      LANGFUSE_INIT_PROJECT_ID: matchwire-dev
+      LANGFUSE_INIT_PROJECT_NAME: matchwire-dev
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-matchwire-dev
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-matchwire-dev
+      LANGFUSE_INIT_USER_EMAIL: dev@matchwire.local
+      LANGFUSE_INIT_USER_NAME: matchwire-dev
+      LANGFUSE_INIT_USER_PASSWORD: matchwire-dev-password
+
+  langfuse-worker:
+    image: langfuse/langfuse-worker:3@sha256:805bb7142b40868e72d12b7d97d61876011d2fea68609dfc03c468aaa713b6bc
+    profiles: ["infra"]
+    depends_on:
+      langfuse-postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-postgres:5432/langfuse
+      SALT: dev-salt-change-me
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      REDIS_CONNECTION_STRING: redis://redis:6379
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://objectstore:8333
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+
+  langfuse-postgres:
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    profiles: ["infra"]
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: langfuse
+      POSTGRES_DB: langfuse
+    volumes:
+      - langfuse-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse -d langfuse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.7@sha256:503d89887bcc767ad3f00864259f57a6ee842c3ebedc53a62889f5ed6cdc1360
+    profiles: ["infra"]
+    environment:
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    profiles: ["infra"]
+    command: ["valkey-server", "--save", "60", "1"]
+    volumes:
+      - redis-data:/data
+
+  # --- Object storage: S3-compatible (ADR-0050) ---
+  # SeaweedFS, not MinIO: MinIO ended free container distribution, so
+  # `minio/minio` and `minio/mc` cannot be pulled at all any more (ADR-0192).
+  # `server -s3` runs master, volume, filer and the S3 API in one container.
+  # The S3 API listens on 8333 inside the container and is published on host
+  # 9000 — the port .env.example's S3_ENDPOINT and the VRT lane's pin read, so
+  # neither moved. Fixed dev credentials come from the mounted identities file
+  # (`compose/s3-identities.json`): the server mints no key ids of its own, so
+  # the committed accessKey/secretKey pair below is the whole credential setup.
+  # Named for its ROLE, never for the product — a service named after the
+  # server is what made this swap rename three other files.
+  #
+  # `-master.volumePreallocate=false` is load-bearing, not tidying. By default
+  # this server fallocates every volume file to the volume size limit, and it
+  # grows a collection by seven volumes at a time: measured, one bucket holding
+  # one six-byte object claimed 7 GiB of real blocks, and the three buckets of
+  # a dev stack reached 21 GiB — against 0.06 MiB of apparent content. The
+  # store MinIO replaced allocated none of that, so without this flag the swap
+  # silently adds several GiB to every machine and to the CI runner the VRT
+  # lane books. With it the same writes allocate nothing and the files are
+  # sparse; the volume size limit and the volume count are untouched, so no
+  # bucket loses its room (capping the COUNT starves every bucket after the
+  # first — also measured).
+  objectstore:
+    image: chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e
+    profiles: ["infra"]
+    command:
+      [
+        "server",
+        "-s3",
+        "-s3.config=/etc/seaweedfs/s3.json",
+        "-dir=/data",
+        "-master.volumePreallocate=false",
+      ]
+    ports:
+      - "9000:8333" # S3 API (host 9000, matches .env.example S3_ENDPOINT)
+      - "9091:8888" # filer web UI (host 9091) — browse buckets and objects
+    volumes:
+      - ./compose/s3-identities.json:/etc/seaweedfs/s3.json:ro
+      - objectstore-data:/data
+
+  # One-shot: create the buckets Langfuse event uploads and the matchwire
+  # import tray (ADR-0050) expect (the server auto-creates none; without them
+  # every upload 500s). `head-bucket || create-bucket` is the idempotent form
+  # — a second CreateBucket on an existing bucket is an ERROR, so the probe
+  # has to come first. The official multi-arch `amazon/aws-cli` replaces
+  # `minio/mc`, which went with the server.
+  objectstore-init:
+    image: amazon/aws-cli:2.43.4@sha256:5fd62223d23c67e52e126f203861ff79c77c53522db4fabf02c6afeee92b96c0
+    profiles: ["infra"]
+    depends_on:
+      - objectstore
+    environment:
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: miniosecret
+      AWS_DEFAULT_REGION: auto
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        endpoint=http://objectstore:8333
+        until aws --endpoint-url "$$endpoint" s3api list-buckets > /dev/null 2>&1; do sleep 1; done
+        for bucket in langfuse matchwire; do
+          aws --endpoint-url "$$endpoint" s3api head-bucket --bucket "$$bucket" 2> /dev/null ||
+            aws --endpoint-url "$$endpoint" s3api create-bucket --bucket "$$bucket"
+        done
+
+  # --- Self-hosted inference: TEI (ADR-0024), opt-in via `--profile inference` ---
+  # CPU images by default (portable, slow). For GPU use the CUDA tag + a deploy
+  # block. ruri-v3 (cl-nagoya/ruri-v3-310m / ruri-v3-reranker-310m) is the
+  # Japanese-optimized swap. embeddings → :8080/v1, rerank → :8081/rerank.
+  tei-embed:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.7@sha256:22eac176ead3eb7008c672123b05331347e1a86661a7f27f3f6550dbe31ff96c
+    profiles: ["inference"]
+    command: ["--model-id", "BAAI/bge-m3", "--port", "80"]
+    ports:
+      - "8080:80"
+    volumes:
+      - tei-data:/data
+
+  tei-rerank:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.7@sha256:22eac176ead3eb7008c672123b05331347e1a86661a7f27f3f6550dbe31ff96c
+    profiles: ["inference"]
+    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--port", "80"]
+    ports:
+      - "8081:80"
+    volumes:
+      - tei-data:/data
+
+volumes:
+  db-data:
+  langfuse-postgres-data:
+  clickhouse-data:
+  redis-data:
+  objectstore-data:
+  tei-data:

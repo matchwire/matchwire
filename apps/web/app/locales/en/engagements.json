@@ -1,0 +1,129 @@
+{
+  "board": {
+    "count": "{engagementCount}",
+    "emptyAction": "Browse jobs",
+    "emptyNote": "Companies with mutual interest or an active selection process appear here.",
+    "emptyTitle": "Nothing yet.",
+    "ended": {
+      "heading": "Ended ({endedCount})"
+    },
+    "groupCount": "{stageCount}",
+    "heading": "In progress",
+    "next": "Next: {actor}",
+    "updated": "Updated: {date}"
+  },
+  "breadcrumbHome": "Home",
+  "ended": {
+    "backHome": "Back to home",
+    "banner": "This engagement has ended. The record remains.",
+    "contactsRemain": "Staff who can open your chat or selection record can still see the latest contact details you’ve allowed this company to see, including future changes. The company may keep copies.",
+    "materialsRemain": "Documents they already downloaded remain in their hands.",
+    "note": "Ended relationships stay visible in your report and history.",
+    "openRoom": "Open the chat",
+    "shareEnds": "On {date}, this chat closes and sharing of your name and documents ends."
+  },
+  "metaTitle": "In progress — matchwire",
+  "nextActor": {
+    "their_agent": "Their agent",
+    "you": "You",
+    "your_agent": "Your agent"
+  },
+  "nextBox": {
+    "decideLink": "Answer from your decisions",
+    "label": "Next to move"
+  },
+  "nextWhat": {
+    "awaiting": {
+      "their_agent": "Waiting to hear their result after the interview",
+      "you": "The interview is done, and a reply is waiting on you",
+      "your_agent": "Your agent is checking the next step"
+    },
+    "awaitingOwnResult": "Answer whether to continue this selection process",
+    "cancelledScheduling": "Waiting for the company's next slot proposals",
+    "interestScheduling": "It is mutual, and interview scheduling starts now",
+    "meeting": {
+      "their_agent": "They are preparing the interview details",
+      "you": "Attend the confirmed interview",
+      "your_agent": "Your agent is preparing for the interview"
+    },
+    "scheduling": {
+      "their_agent": "Coordinating interview slots and waiting on their side",
+      "you": "Interview slots are proposed. Pick one that fits and the company confirms it.",
+      "your_agent": "Your agent is lining up interview slot candidates"
+    },
+    "screening": {
+      "their_agent": "Waiting for the document screening result",
+      "you": "A question about selection is waiting on you",
+      "your_agent": "Your agent is checking the screening status"
+    }
+  },
+  "notFound": "Engagement not found.",
+  "rail": {
+    "addProfile": "Add to your profile",
+    "appliedAt": "Selection started: {date}",
+    "appliedHeading": "What you shared with the company",
+    "availabilityNote": "Time bands you told the company: “{note}”",
+    "availabilityNoteHelp": "Your words reach the company as written and are also added to your available times. The company’s next slots are filtered by them.",
+    "availabilityNoteLabel": "Times that suit you (optional)",
+    "availabilityNotePlaceholder": "e.g. weekdays after 7pm, Saturday mornings",
+    "availabilityNotRegistered": "These time bands could not be registered as your available times. Your words still reached the company as written; you can register them on your calendar.",
+    "availabilityRegistered": "These time bands are now registered as your available times. The company's next proposals will be narrowed by them.",
+    "cancelInterview": "Cancel the interview",
+    "cancelInterviewConfirm": "Cancel it",
+    "cancelInterviewDismiss": "Keep it",
+    "cancelInterviewQuestion": "This cancels your interview with {companyName} on {slot}. The company is told, and it cannot be undone. Your next slots come from the company.",
+    "cancelledInterviewByThem": "They cancelled the interview on {slot}. The next schedule will come from the company.",
+    "cancelledInterviewByYou": "You cancelled the interview on {slot}. The next schedule will come from the company.",
+    "candoHeading": "What you can do",
+    "confirmedSlot": "Confirmed schedule: {slot}",
+    "confirmedSlotIcs": "Add to calendar (.ics)",
+    "dayOfContact": "Their day-of contact: ",
+    "interviewStarted": "The interview time has come. It can no longer be changed or cancelled.",
+    "jobHeading": "Job",
+    "registerCalendar": "Register on the calendar",
+    "reviewCalendar": "Review on the calendar",
+    "viewPosting": "View the posting",
+    "viewThread": "View the exchange",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "End it",
+    "withdrawQuestionCandidacy": "This ends your engagement with {companyName}. This cannot be undone."
+  },
+  "resultPair": {
+    "decideLink": "Answer from your decisions",
+    "handoffNote": "From here, coordinate further interviews directly with the company by chat, email or another channel. The offer, acceptance, and hire milestones are recorded here.",
+    "heading": "Interview result",
+    "pending": "Not recorded",
+    "them": "Company's input",
+    "themPassed": "Passed ({date})",
+    "you": "Your input",
+    "youContinue": "Continuing ({date})"
+  },
+  "timeline": {
+    "availabilityNote": "Times that suit you: {note}",
+    "heading": "Timeline",
+    "interest": {
+      "themDeclined": "They passed",
+      "themNotInterested": "They marked not interested",
+      "themProposed": "They proposed a job",
+      "youInterested": "You expressed interest",
+      "youNotInterested": "You marked not interested",
+      "youWithdrawn": "You withdrew"
+    },
+    "message": "Message: {snippet}",
+    "slotAccepted": "You agreed to a schedule: {slot}",
+    "slotCancelledByThem": "They cancelled the interview: {slot}",
+    "slotCancelledByYou": "You cancelled the interview: {slot}",
+    "slotConfirmed": "The interview was confirmed: {slot}",
+    "slotDeclined": "You said the time does not work: {slot}",
+    "slotProposed": "Interview slots were proposed: {slot}",
+    "transition": "Selection state changed to \"{state}\""
+  },
+  "toast": {
+    "recordNote": "This stays in your history."
+  },
+  "via": {
+    "apply": "Selection started",
+    "conversation": "From the chat",
+    "interest": "Mutual interest"
+  }
+}

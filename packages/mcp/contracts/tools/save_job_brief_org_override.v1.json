@@ -1,0 +1,105 @@
+{
+  "name": "save_job_brief_org_override",
+  "title": "Override one inherited brief default on a job",
+  "description": "Replace a company default with this job's text, suppress it for this job, or inherit the company text again. Choose a default from the version pinned to the job, even if the company has a newer version. A first save creates a brief pinned to the company's current version. An ID missing from the version the job uses gives org_row_not_found. The tool checks the resulting brief. Later saves advance its version only if the effective text changes. No reassessment is queued. The next scan uses the result. A filled or closed job gives job_closed. A prohibited criterion in the replacement gives prohibited_criteria.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "rowId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Default ID from get_job_brief_org_defaults rows[].id in the job's pinned version, or the company's current version on first save."
+      },
+      "override": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "replace",
+                "description": "Use the job's text instead of this default."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "Text this job uses instead of the default."
+              }
+            },
+            "required": [
+              "mode",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "suppress",
+                "description": "Ignore this default for the job. It stays available to the company."
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "inherit",
+                "description": "Back to the organization's text — removes the job's override."
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        ],
+        "description": "replace requires the job's own text. suppress skips the default on this job."
+      }
+    },
+    "required": [
+      "jobId",
+      "rowId",
+      "override"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the job this result concerns."
+      },
+      "briefVersion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The job's brief version after the save (bumped only on a real effective change)."
+      }
+    },
+    "required": [
+      "jobId",
+      "briefVersion"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

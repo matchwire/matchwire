@@ -1,0 +1,126 @@
+{
+  "empty": {
+    "day1Company": "会社のことを教える",
+    "day1FirstJob": "最初の求人をつくる",
+    "noPublished": "公開中の求人がまだないため、レポートはありません。",
+    "quiet": "この期間の動きはまだありません。マッチ、提案、返事、応募があると、すぐここに表示されます。"
+  },
+  "events": {
+    "applied": "{candidate}が応募",
+    "empty": "この期間の出来事はありません。",
+    "erasedPerson": "退会した候補者",
+    "heading": "この期間の出来事",
+    "interested": "{candidate}に興味ありを伝えた",
+    "interviewConfirmed": "{candidate}との面接日程を確定",
+    "more": "ほか{moreCount}件。個々の経緯は各求人のページにあります。",
+    "person": "{name}さん",
+    "published": "求人を公開",
+    "replied": "{candidate}から返事",
+    "transition": "{candidate}の選考が「{state}」に",
+    "transitionBy": "{decider}が{candidate}を「{state}」に"
+  },
+  "filter": {
+    "all": "すべて",
+    "label": "求人で絞り込む",
+    "prefix": "求人:"
+  },
+  "granularity": {
+    "fortnight": "2週ごと",
+    "month": "月ごと",
+    "week": "週ごと"
+  },
+  "highlight": {
+    "entry": "{candidate}・{stage}",
+    "heading": "この期間の1件 — {jobTitle}"
+  },
+  "market": {
+    "bands": "希望年収: 提示未満{below}・提示内{within}・提示超{above}",
+    "bandsAbsent": "年収の提示なし",
+    "fit": "条件に合う候補者",
+    "heading": "市場の様子 — いま",
+    "new7d": "この7日の新着",
+    "noteSingle": "きょう時点のスナップショットです。件数は、その求人の職種・勤務地・年収・働き方・必須スキル・雇用形態の条件で絞った集計です。",
+    "noteUnion": "きょう時点のスナップショットです。件数は、その求人の職種・勤務地・年収・働き方・必須スキル・雇用形態の条件で絞った集計です。合計では、同じ候補者が複数の求人の条件に合っても1人と数えます。",
+    "unionLabel": "選んだ{jobCount}求人の合計",
+    "unknownJob": "(求人)"
+  },
+  "metaTitle": "レポート — matchwire",
+  "move": {
+    "byJobHint": "各段階から次の段階へ進んだ割合を示します。",
+    "byJobKicker": "求人ごとの進み方",
+    "consideredNote": "「検討」は、この期間にmatchwireが初めて求人とマッチさせた候補者の数です。求人ごとに1人と数えます。下の段階とは数える対象が違うため、割合は出しません。",
+    "directApplyNote": "「応募・両想い」には、興味ありを介さない直接の応募も入ります。割合を計算できない場合は横線で示します。",
+    "fromPrevious": "前段から{pct}%",
+    "funnelKicker": "この期間に動き始めた{pairCount}件の今日までの経過",
+    "heading": "動き",
+    "jobFunnelAria": "{jobTitle}の選考状況",
+    "rateDash": "—",
+    "totalFunnelAria": "選んだ求人全体の選考状況",
+    "trendHeading": "検討の推移({granularity})",
+    "trendNote": "選んだ求人と初めてマッチした候補者の数です。ページを開いた時点の数字です。",
+    "trendQuiet": "選んだ求人とマッチした候補者は、まだいません。",
+    "trendUntilToday": "{start}から今日まで"
+  },
+  "next": {
+    "agentDraft": {
+      "body": "内容を確認して、そのまま送るか直すかを決められます。",
+      "title": "matchwireの下書きがあります"
+    },
+    "declinePatternTell": {
+      "body": "見送った{n}件の面談の評価で、「{aspect}」が{n}件とも「{answer}」でした。見送る条件に1行あると、面談の前の照合の段階で見分けられます。",
+      "title": "「見送る条件」への書き足しの下書き"
+    },
+    "empty": "いま、依頼はありません。",
+    "event": {
+      "applied": "応募があった",
+      "interested": "興味ありを伝えた",
+      "interview_confirmed": "面接日程が確定した",
+      "published": "求人を公開",
+      "replied": "返事があった",
+      "transition": "選考が動いた"
+    },
+    "have": "ある",
+    "heading": "次の一手",
+    "interviewCriteriaGap": {
+      "body": "面接に進んだ選考があります。次の判断に使えるよう、会う基準を1行書いてください。",
+      "title": "会うと決める基準を1行"
+    },
+    "interviewRateSlots": {
+      "body": "応募から面接に進む割合が少なめです。枠のようすは選考の一覧で確認できます。",
+      "title": "面接の枠を増やせる余地"
+    },
+    "later": "あとで",
+    "laterNote": "「あとで」と記録しました。",
+    "none": "ない",
+    "noneNote": "「ない」と記録しました。",
+    "replyRateTalkingPoints": {
+      "body": "興味ありを伝えた候補者からの返事が少なめです。語る事実があると、この求人を薦める理由が1行で言えます。",
+      "title": "この求人で特に語ることを1行"
+    },
+    "sourceEvent": "出所: {date} {event}",
+    "sourceFlow": "出所: {from}から{to}への段間{pct}%",
+    "sourceRecords": "出所: {from}〜{to}の見送り{n}件の記録",
+    "tellUnwritten": {
+      "body": "「伝えたこと」が空です。求人に合わせて候補者を検討できるよう、会う基準や伝えたいことを書いてください。",
+      "title": "会う基準と語ることが、まだ書かれていません"
+    },
+    "viewDraft": "下書きを見る",
+    "write": "1行書く"
+  },
+  "stage": {
+    "applied": "応募・両想い",
+    "considered": "検討",
+    "interested": "興味あり",
+    "interviewing": "面接",
+    "offered": "内定",
+    "replied": "返事"
+  },
+  "title": "レポート",
+  "window": {
+    "label": "動きの期間",
+    "m1": "直近1ヶ月",
+    "m3": "直近3ヶ月",
+    "m6": "直近6ヶ月",
+    "range": "{start}〜{end}(今日まで)"
+  }
+}

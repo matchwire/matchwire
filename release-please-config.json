@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "always-update": true,
+  "bump-minor-pre-major": true,
+  "extra-files": [
+    "docker/.env.example",
+    "docker/compose.yaml",
+    { "type": "json", "path": "packages/mcp/release-version.json", "jsonpath": "$.version" }
+  ],
+  "packages": {
+    ".": {}
+  }
+}

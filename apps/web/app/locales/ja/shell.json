@@ -1,0 +1,75 @@
+{
+  "account": {
+    "fallback": "アカウント",
+    "help": "ヘルプ",
+    "orgSettings": "組織設定",
+    "settings": "設定",
+    "signOut": "サインアウト",
+    "support": "運営者に問い合わせる",
+    "switchToCandidate": "候補者アカウントへ切替",
+    "switchToStaff": "採用担当アカウントへ切替"
+  },
+  "candidateNav": {
+    "availability": "カレンダー",
+    "conditions": "希望条件",
+    "home": "ホーム",
+    "privacy": "プライバシー",
+    "profile": "プロフィール",
+    "reports": "レポート",
+    "search": "探す"
+  },
+  "chrome": {
+    "brandHome": "matchwireホーム",
+    "drawerTitle": "メニュー",
+    "openMenu": "メニューを開く",
+    "primaryNav": "グローバルナビゲーション",
+    "sectionNav": "セクション内ナビゲーション",
+    "skipToContent": "本文へスキップ"
+  },
+  "language": {
+    "sectionLabel": "言語"
+  },
+  "navBadge": {
+    "label": "未処理{badgeCount}件"
+  },
+  "onboardingSteps": {
+    "conditions": "希望条件",
+    "label": "はじめの手順",
+    "profile": "プロフィール",
+    "ready": "準備"
+  },
+  "staffNav": {
+    "calendar": "カレンダー",
+    "company": "会社",
+    "evaluationRequests": "評価依頼",
+    "evaluations": "評価",
+    "home": "ホーム",
+    "jobList": "求人一覧",
+    "jobNew": "新規求人",
+    "jobs": "求人",
+    "messages": "メッセージ",
+    "pools": "手元",
+    "reports": "レポート"
+  },
+  "staffOnboardingSteps": {
+    "company": "会社情報",
+    "connect": "接続",
+    "label": "はじめの手順"
+  },
+  "switcher": {
+    "allJobsDoor": "求人一覧へ",
+    "noMatches": "該当する求人はありません。",
+    "pendingEmpty": "判断待ちの求人はありません。",
+    "pendingHeading": "判断待ちの求人",
+    "placeholder": "求人名で検索",
+    "title": "求人へ移動",
+    "trigger": "求人へ移動"
+  },
+  "theme": {
+    "auto": "自動",
+    "dark": "ダーク",
+    "light": "ライト",
+    "pillLabel": "テーマ: {mode}",
+    "sectionLabel": "テーマ"
+  }
+}

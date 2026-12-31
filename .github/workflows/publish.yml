@@ -1,0 +1,423 @@
+name: publish packages
+
+# The seventeen published workspace packages — the fifteen libraries the private
+# EE module's imports close over, @matchwire/web, whose exports are the EE web
+# module's entrances, and @matchwire/harness, the shared scripts closure —
+# go to the org-private GitHub Packages npm registry
+# on every release tag (ADR-0041). The tree keeps `0.0.0`; the version is
+# release-please's `v<semver>` tag, which scripts/release-publish-version.mjs
+# stamps into the manifests only once it equals .release-please-manifest.json,
+# and only into the seventeen it pins by name. `pnpm -r publish` then walks the
+# workspace in dependency order, skips `private` packages and skips a version
+# the registry already holds. The run is green only when it sent all seventeen
+# itself and the registry serves each as it was sent. So a re-run can be green
+# only when no earlier attempt sent a package; after one that did, it sends what
+# is missing and stays red, and the next release is the way out. `workspace:*`
+# and `catalog:` ranges are rewritten to real versions by pnpm at pack time.
+#
+# On a pull request touching a manifest, the stamp, this workflow, the setup
+# action, the mcp build config, the lockfile or a notice file that the audit
+# names inside a package, the dry-run job walks the same path without a token:
+# it stamps the manifest's own version, lists what `pnpm -r publish` would
+# push, audits the db, edition, web, harness and mcp tarballs and runs the
+# harness from a registry layout. The mcp build's import from a registry layout
+# is packages/mcp/src/version.release.test.ts's, on every pull request. On a tag,
+# publish pushes and smoke installs the release from the registry in an empty
+# directory, checks its peers, resolves it, imports mcp and runs a harness bin.
+#
+# A release is installed and built in its own job, from the tagged commit.
+# Every job here passes `cache: "false"` to the setup action, so its tools and
+# dependencies come from their sources, and the two that build run turbo with
+# `--force`, which executes every task and reads no stored result, local or
+# remote. The dry run walks the same path on a pull request before a tag
+# depends on it (ADR-0062).
+#
+# No provenance yet: npm's publish refuses `--provenance` against a registry
+# that does not report the package public, and these packages stay private. A
+# move to npmjs would be four lines — publishConfig.registry and .access on
+# the manifests, `--provenance` here, `id-token: write` on the publish job.
+# npmjs's trusted publisher would then name the environment that ADR-0041 gives
+# the right to publish.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/publish.yml"
+      - ".github/actions/setup/action.yml"
+      - "scripts/release-publish-version.mjs"
+      - "scripts/release-publish-version.test.mjs"
+      - "packages/*/package.json"
+      - "packages/mcp/tsup.config.ts"
+      - "packages/mcp/turbo.json"
+      - "packages/mcp/release-version.json"
+      - "packages/harness/tsconfig.build.json"
+      # The notice files that the audit names inside a package: a pull request
+      # that deletes or edits one starts the audit that reads it.
+      - "packages/db/zod-MIT.txt"
+      - "apps/web/app/sentry-react-router-MIT.txt"
+      - "packages/harness/sast-rules/LICENSE-MIT"
+      - "packages/harness/sast-rules/rules/lgpl/COPYING"
+      - "packages/harness/sast-rules/rules/lgpl/COPYING.LESSER"
+      - "apps/*/package.json"
+      - ".release-please-manifest.json"
+      - "pnpm-workspace.yaml"
+      - "pnpm-lock.yaml"
+  workflow_dispatch:
+
+# Tag pushes are unaffected: each tag is its own ref, so publishing runs never
+# share a group and are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    if: github.event_name != 'push'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: "false"
+      # The harness is built explicitly: nothing in the web closure depends on it,
+      # and its dist/ is what the tarball ships.
+      - name: Build the seventeen (the web app's dependency closure, mcp, the harness, and the web declarations)
+        run: |
+          pnpm exec turbo run build --filter='@matchwire/web^...' --filter='@matchwire/mcp' --filter='@matchwire/harness' --force
+          pnpm --filter @matchwire/web build:types
+      - name: Stamp the manifest's version as if it were the tag
+        run: node scripts/release-publish-version.mjs "v$(jq -r '.["."]' .release-please-manifest.json)"
+      - name: The dry run lists the seventeen at one version and nothing else
+        run: |
+          version="$(jq -r '.["."]' .release-please-manifest.json)"
+          pnpm -r publish --dry-run --no-git-checks | tee publish-dry-run.log
+          listed="$(grep -cF '📦 @matchwire/' publish-dry-run.log || true)"
+          at_version="$(grep -cF "@${version} → https://npm.pkg.github.com/" publish-dry-run.log || true)"
+          if [ "$listed" != 17 ] || [ "$at_version" != 17 ]; then
+            echo "::error::expected 17 packages at ${version}, the dry run lists ${listed} (${at_version} at that version)"
+            exit 1
+          fi
+      # An asset a package's dist reads at runtime by a path relative to its own
+      # location rides in that package's `files` and is pinned here: a `files`
+      # list that forgets it builds and links green in the workspace and fails
+      # only in a registry install (the db harness's `../../paradedb` hop).
+      - name: Audit the db, edition, web, harness and mcp tarballs, and run the harness from a registry layout
+        run: |
+          out="$(mktemp -d)"
+          for pkg in db edition web harness mcp; do
+            pnpm --filter "@matchwire/${pkg}" pack --pack-destination "$out" >/dev/null
+            tar -tzf "$out"/matchwire-"${pkg}"-*.tgz | sort > "$out/${pkg}.txt"
+          done
+          expect() { grep -qxF "$2" "$out/$1.txt" || { echo "::error::${1} tarball lacks ${2}"; exit 1; }; }
+          expect db package/drizzle/meta/_journal.json
+          expect db package/paradedb/0001_bm25_index.sql
+          expect db package/dist/testing/harness.js
+          expect db package/LICENSE
+          # A notice line below (zod-MIT.txt, sentry-react-router-MIT.txt,
+          # LICENSE-MIT, COPYING, COPYING.LESSER) holds the licence text of
+          # third-party code that the tarball carries. Nothing reads the text
+          # at build or at run time, so only this list sees it leave. Remove a
+          # line, and its `paths` entry above, in the pull request that takes
+          # that code out of the tarball, and never before.
+          expect db package/zod-MIT.txt
+          expect edition package/dist/testing.js
+          expect edition package/LICENSE
+          expect web package/dist-types/app/components/ui/button.d.ts
+          expect web package/app/components/ui/button.tsx
+          expect web package/LICENSE
+          expect web package/app/sentry-react-router-MIT.txt
+          # Which harness modules reach dist/ is package-files.test.mjs's (`files`,
+          # the build's excludes); these lines pin what it does not see: the
+          # declaration output, the licence and the rules outside src/.
+          expect harness package/dist/github-issue-identity.d.ts
+          expect harness package/LICENSE
+          expect harness package/sast-rules/LICENSE-MIT
+          expect harness package/sast-rules/rules/lgpl/COPYING
+          expect harness package/sast-rules/rules/lgpl/COPYING.LESSER
+          expect harness package/sast-rules/rules/lgpl/javascript/ssrf/rule-node_ssrf.yml
+          expect mcp package/dist/index.js
+          expect mcp package/release-version.json
+          if grep -hE '(^|/)drizzle\.config\.ts$|\.test\.' "$out"/db.txt "$out"/edition.txt "$out"/web.txt "$out"/harness.txt "$out"/mcp.txt; then
+            echo "::error::a tarball carries drizzle.config.ts or a test file"
+            exit 1
+          fi
+          # The db harness (dist/testing/harness.js) imports graphile-worker at
+          # runtime and tsup leaves it external, so the PACKED manifest must
+          # declare it where an installing side reads: a dependency (an empty
+          # consumer resolves it) AND a peer (a consumer's own copy folds onto
+          # one, a split goes red in `pnpm peers check`), both the same exact
+          # version — pnpm rewrites `catalog:` to the real version at pack
+          # time, so this reads the tarball, never the tree's manifest. The
+          # workspace never sees the omission: the devDependency link resolves
+          # there and the tag smoke's tree hoists @matchwire/jobs's copy beside.
+          db_manifest="$(tar -xzOf "$out"/matchwire-db-*.tgz package/package.json)"
+          jq -e '
+            (.dependencies["graphile-worker"] // "") as $dep
+            | (.peerDependencies["graphile-worker"] // "") as $peer
+            | ($dep | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) and $dep == $peer
+          ' <<<"$db_manifest" >/dev/null || {
+            echo "::error::the db tarball's manifest must carry graphile-worker as a dependency and a peer at one exact version; it has dependencies=$(jq -r '.dependencies["graphile-worker"] // "(absent)"' <<<"$db_manifest") peerDependencies=$(jq -r '.peerDependencies["graphile-worker"] // "(absent)"' <<<"$db_manifest")"
+            exit 1
+          }
+          # The harness ships JavaScript only — Node refuses type stripping under
+          # node_modules/: no src/ in the tarball, and no `.ts` import
+          # specifier left in any dist module — a path STRING naming a consumer's
+          # `.ts` file (review-prepare pins the action's entrypoints that way) is
+          # data, not a specifier. The tarball is then laid out as a
+          # registry install and reached the two ways a consumer reaches it: an
+          # import through the PACKED manifest's exports (publishConfig swapped
+          # them to dist/ at pack time — the tree's manifest points at src/),
+          # and a bin's module run with no arguments, which must refuse with its
+          # usage at exit 1 rather than exit 0 from an entry guard that did not
+          # recognise its own path.
+          if grep -qE '^package/src/' "$out/harness.txt"; then
+            echo "::error::the harness tarball carries src/"
+            exit 1
+          fi
+          # The test helpers (`-fixture`/`-fixtures`) are excluded from the build:
+          # two of them name `.ts` siblings as strings tsc cannot rewrite, and a
+          # consumer has no use for the watcher's gh stub.
+          if grep -E -- '-fixtures?\.' "$out/harness.txt"; then
+            echo "::error::the harness tarball carries a test fixture"
+            exit 1
+          fi
+          # The transport's one npm dependency rides in the PACKED manifest at the
+          # exact version pnpm wrote for `catalog:` — the workspace resolves it off
+          # the root either way, a registry install only off this field.
+          harness_manifest="$(tar -xzOf "$out"/matchwire-harness-*.tgz package/package.json)"
+          jq -e '.dependencies["http-parser-js"] | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")' <<<"$harness_manifest" >/dev/null || {
+            echo "::error::the harness tarball's manifest must declare http-parser-js at one exact version; it has $(jq -r '.dependencies["http-parser-js"] // "(absent)"' <<<"$harness_manifest")"
+            exit 1
+          }
+          layout="$(mktemp -d)"
+          mkdir -p "$layout/node_modules/@matchwire"
+          tar -xzf "$out"/matchwire-harness-*.tgz -C "$layout"
+          mv "$layout/package" "$layout/node_modules/@matchwire/harness"
+          if grep -rlE "(from|import|resolve)[[:space:]]*\\(?[[:space:]]*['\"][^'\"]*\\.ts['\"]" "$layout/node_modules/@matchwire/harness/dist" --include='*.js' --include='*.mjs'; then
+            echo "::error::a harness dist module still names a .ts import specifier"
+            exit 1
+          fi
+          cat > "$layout/harness-check.mjs" <<'NODE'
+          const identity = await import("@matchwire/harness/github-issue-identity");
+          if (typeof identity.githubOwnerId !== "function") throw new Error(`githubOwnerId is ${typeof identity.githubOwnerId}`);
+          console.log(`import ok: ${import.meta.resolve("@matchwire/harness/github-issue-identity")}`);
+          NODE
+          (cd "$layout" && node harness-check.mjs)
+          rc=0
+          (cd "$layout" && node node_modules/@matchwire/harness/dist/new-adr.mjs 2>"$layout/new-adr.err") || rc=$?
+          if [ "$rc" != 1 ] || ! grep -q 'Usage' "$layout/new-adr.err"; then
+            echo "::error::dist/new-adr.mjs with no arguments exited ${rc} (expected 1 with usage on stderr): $(cat "$layout/new-adr.err")"
+            exit 1
+          fi
+          # The learning command is the one member that imports the
+          # package's dependencies and two JSON pin manifests from dist/. The
+          # layout holds no install, so its dependencies are linked from the
+          # workspace's own resolution; a request of no known shape must come
+          # back as the helper's refusal — which proves the bin's guard ran, the
+          # dependencies resolved and Node read the manifests.
+          for dep in $(jq -r '.dependencies | keys[]' <<<"$harness_manifest"); do
+            mkdir -p "$(dirname "$layout/node_modules/$dep")"
+            ln -s "$PWD/packages/harness/node_modules/$dep" "$layout/node_modules/$dep"
+          done
+          rc=0
+          learning="$(cd "$layout" && printf '{"action":"apply"}' | node node_modules/@matchwire/harness/dist/harness-learning.js 2>"$layout/learning.err")" || rc=$?
+          if [ "$rc" != 1 ] || [ "$learning" != '{"status":"incomplete","reason":"invalid-request"}' ]; then
+            echo "::error::dist/harness-learning.js on an unknown action exited ${rc} with ${learning} (expected 1 and the invalid-request line): $(cat "$layout/learning.err")"
+            exit 1
+          fi
+          cat > "$layout/learning-check.mjs" <<'NODE'
+          const core = await import("@matchwire/harness/harness-learning-core");
+          if (!/^[a-f0-9]{40}$/.test(core.component)) throw new Error(`component is ${core.component}`);
+          const absent = core.releaseCache(new URL("./no-cache", import.meta.url).pathname, true, 0);
+          if (absent.reason !== "already-absent") throw new Error(JSON.stringify(absent));
+          console.log(`learning ok: component ${core.component}`);
+          NODE
+          (cd "$layout" && node learning-check.mjs)
+
+  publish:
+    if: github.event_name == 'push'
+    name: publish (${{ github.ref_name }})
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 20
+    # Write permission stays on the one job that pushes to the registry.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: "false"
+      - name: Build the seventeen (the web app's dependency closure, mcp, the harness, and the web declarations)
+        run: |
+          pnpm exec turbo run build --filter='@matchwire/web^...' --filter='@matchwire/mcp' --filter='@matchwire/harness' --force
+          pnpm --filter @matchwire/web build:types
+      - name: Stamp the tag's version into the seventeen manifests
+        run: node scripts/release-publish-version.mjs "$GITHUB_REF_NAME"
+      # The token reaches pnpm through the environment: the USER-level .npmrc
+      # names the variable, never the value, so neither the tree nor the log
+      # carries it (pnpm 11 expands `${VAR}` only there, never in a project
+      # .npmrc). The scope line is load-bearing twice: `pnpm view`
+      # below reads it, and so does `pnpm -r publish`'s already-published check,
+      # which resolves by scope rather than by `publishConfig.registry` — without
+      # it a re-run asks npmjs and re-pushes. `minimum-release-age=0` because the
+      # check below looks for a version published seconds ago; the release-age
+      # filter must not hide it.
+      - name: Point pnpm at GitHub Packages, outside the checkout
+        run: |
+          # shellcheck disable=SC2016 # pnpm expands ${NODE_AUTH_TOKEN} when it reads the file; the shell must not
+          printf '%s\n' '@matchwire:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' 'minimum-release-age=0' > "$HOME/.npmrc"
+      - name: Publish in dependency order, skipping versions the registry already holds
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm -r publish --no-git-checks --report-summary
+          echo "published this run: $(jq '.publishedPackages | length' pnpm-publish-summary.json)"
+      # The summary is the publish step's own record of what it sent: one row for
+      # each package, with the SHA-512 of the tarball, and none for a version that
+      # pnpm skipped because the registry already held it.
+      - name: This run sent every one of the seventeen, and the registry serves them as sent
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release-publish-readback.mjs "$GITHUB_REF_NAME" pnpm-publish-summary.json
+
+  smoke:
+    needs: publish
+    name: smoke (${{ github.ref_name }})
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+          cache: "false"
+      # An empty directory outside the checkout, with the checkout's mise.toml
+      # so the pinned node and pnpm resolve there (the shape harness-tests.yml
+      # uses for its second checkout) and the root's `packageManager` for pnpm's
+      # own launcher. The registry and the token variable go in the USER-level
+      # .npmrc: pnpm 11 deliberately does not expand `${VAR}` in a project
+      # .npmrc (a committed file could redirect requests), only in ~/.npmrc.
+      # `--ignore-scripts`: the smoke builds nothing, and pnpm 11 otherwise
+      # refuses an install whose dependencies carry install scripts
+      # (@sentry/cli under @matchwire/web) with no allowBuilds answer.
+      # `minimum-release-age=0`: the versions were published seconds ago; the
+      # release-age filter must not hide them. One try: the publish job's
+      # readback already waited until all seventeen answered, and a
+      # red here is undone by re-running this job alone.
+      - name: Install the release from the registry in an empty directory
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          smoke="$(mktemp -d)"
+          version="${GITHUB_REF_NAME#v}"
+          cp mise.toml "$smoke/"
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE:$smoke"
+          echo "MISE_TRUSTED_CONFIG_PATHS=$MISE_TRUSTED_CONFIG_PATHS" >> "$GITHUB_ENV"
+          echo "SMOKE_DIR=$smoke" >> "$GITHUB_ENV"
+          jq -n --arg pm "$(jq -r .packageManager package.json)" '{ name: "matchwire-publish-smoke", private: true, type: "module", packageManager: $pm }' > "$smoke/package.json"
+          # shellcheck disable=SC2016 # pnpm expands ${NODE_AUTH_TOKEN} when it reads the file; the shell must not
+          printf '%s\n' '@matchwire:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' 'minimum-release-age=0' > "$HOME/.npmrc"
+          cd "$smoke"
+          pnpm add --ignore-scripts "@matchwire/db@${version}" "@matchwire/edition@${version}" "@matchwire/harness@${version}" "@matchwire/mcp@${version}" "@matchwire/web@${version}"
+      # What the tree's lockfile cannot see: the installing side resolves every
+      # range anew, and React Router pins each adapter's peer to one exact
+      # version, so one caret among @matchwire/web's React Router lines lets
+      # react-router land on a newer release than the adapters accept — a
+      # green lockfile here, an unmet peer there. pnpm exits 1 on any bad or
+      # missing peer, so the bare command is the whole net.
+      # The token: the check reads no registry, but pnpm reads ~/.npmrc and
+      # warns when the variable the install step wrote there is unset.
+      - name: The installed release leaves no unmet or missing peer
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cd "$SMOKE_DIR" && pnpm peers check
+      # The harness's bin through the shim a registry install writes: `pnpm exec
+      # mw-new-adr` with no arguments must refuse with its usage at exit 1 — the
+      # refusal the dry run reads from dist/new-adr.mjs, here reached the way a
+      # consumer's package.json script reaches it. The token: the
+      # command reads no registry, but pnpm reads ~/.npmrc and warns when the
+      # variable the install step wrote there is unset.
+      - name: The installed harness's bin runs — mw-new-adr refuses with its usage
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$SMOKE_DIR"
+          rc=0
+          pnpm exec mw-new-adr 2>new-adr.err || rc=$?
+          if [ "$rc" != 1 ] || ! grep -q 'Usage' new-adr.err; then
+            echo "::error::pnpm exec mw-new-adr exited ${rc} (expected 1 with usage on stderr): $(cat new-adr.err)"
+            exit 1
+          fi
+      # The watcher's bin the same way: no REPO and no number is usage at exit 2,
+      # spelled by the bin name. It runs here and not in the dry run because the
+      # dry run's registry layout has no node_modules for http-parser-js, which
+      # the install above resolves.
+      - name: The installed harness's watcher runs — mw-watch-pr refuses with its usage
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$SMOKE_DIR"
+          rc=0
+          pnpm exec mw-watch-pr 2>watch-pr.err || rc=$?
+          if [ "$rc" != 2 ] || ! grep -q 'usage: REPO=<owner>/<repo> pnpm exec mw-watch-pr' watch-pr.err; then
+            echo "::error::pnpm exec mw-watch-pr exited ${rc} (expected 2 with usage on stderr): $(cat watch-pr.err)"
+            exit 1
+          fi
+      - name: The installed release resolves — getEdition, mcp imports and names the release, a web entrance and its types, no path outside exports, the migration journal and the db harness's asset hops
+        run: |
+          cat > "$SMOKE_DIR/smoke.mjs" <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          import { getEdition } from "@matchwire/edition";
+          const fail = (message) => {
+            throw new Error(message);
+          };
+          if (typeof getEdition !== "function") fail(`getEdition is ${typeof getEdition}`);
+          // The import packages/mcp/src/version.release.test.ts runs against a registry
+          // layout of the workspace build, here against the registry's copy.
+          const mcp = await import("@matchwire/mcp");
+          if (typeof mcp.createMcpServer !== "function") fail(`createMcpServer is ${typeof mcp.createMcpServer}`);
+          const mcpManifest = JSON.parse(readFileSync(new URL("./node_modules/@matchwire/mcp/package.json", import.meta.url), "utf8"));
+          if (mcp.MCP_SERVER_VERSION !== mcpManifest.version) fail(`MCP_SERVER_VERSION is ${mcp.MCP_SERVER_VERSION}, the installed manifest says ${mcpManifest.version}`);
+          const button = import.meta.resolve("@matchwire/web/components/ui/button");
+          if (!button.endsWith("/node_modules/@matchwire/web/app/components/ui/button.tsx")) fail(`button resolved to ${button}`);
+          const webRoot = new URL("./node_modules/@matchwire/web/", import.meta.url);
+          const web = JSON.parse(readFileSync(new URL("package.json", webRoot), "utf8"));
+          const types = new URL(web.exports["./components/ui/button"].types, webRoot);
+          if (!existsSync(types)) fail(`types missing at ${types}`);
+          let code = "resolved";
+          try {
+            import.meta.resolve("@matchwire/web/app/lib/x");
+          } catch (error) {
+            code = error.code;
+          }
+          if (code !== "ERR_PACKAGE_PATH_NOT_EXPORTED") fail(`@matchwire/web/app/lib/x: ${code}`);
+          const journal = new URL("./node_modules/@matchwire/db/drizzle/meta/_journal.json", import.meta.url);
+          if (!existsSync(journal)) fail("the db package carries no drizzle/meta/_journal.json");
+          // The db harness (`@matchwire/db/testing`, dist/testing/harness.js) reads the
+          // migration journal and the BM25 index SQL by `../../<dir>` from its own
+          // location, so the same hop from the resolved subpath must land on a file in
+          // the installed copy. Only the hop is tried, never the module: an `import()`
+          // would also exercise graphile-worker's resolution, a different phenomenon
+          // that would make a red here unreadable.
+          const harness = import.meta.resolve("@matchwire/db/testing");
+          for (const asset of ["drizzle/meta/_journal.json", "paradedb/0001_bm25_index.sql"]) {
+            if (!existsSync(new URL(`../../${asset}`, harness))) fail(`the db harness's hop from ${harness} to ../../${asset} finds no file`);
+          }
+          console.log(`smoke ok: ${web.name}@${web.version}, getEdition, ${mcp.MCP_SERVER_VERSION} from @matchwire/mcp, ${button}`);
+          NODE
+          cd "$SMOKE_DIR" && node smoke.mjs

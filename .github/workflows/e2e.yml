@@ -1,0 +1,175 @@
+name: E2E
+
+# Full E2E, the fixed MCP/UI journey and the quality UI unit suite start on
+# every PR revision and manual dispatch; the release PR's head skips full E2E,
+# because `ci.yml`'s `db-int` requires its diff to be the version alone
+# (ADR-0041). A revision's run ends early when a
+# newer revision of the same PR replaced it; a run on the latest revision
+# always finishes.
+# Both jobs use the production bundle; failures belong to the PR owner.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# A registered exception to ADR-0189's no-cancel rule, and a spend decision:
+# this is an expensive lane, so a pull request's run on a replaced head is cut
+# when the next head's run starts. A manual run is keyed by its own id, so it
+# cuts nothing and nothing cuts it.
+# When one head gets two runs (a stack layer whose base moved in the same
+# push), one of them is cut and may leave the cancelled `e2e` and
+# `fixed-quality` rows in the newer suite; the stack merge's repaint re-runs
+# it (ADR-0007).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    if: github.head_ref != 'release-please--branches--main--components--matchwire'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # 30 on Blacksmith 4vcpu (13-18 min measured).
+    timeout-minutes: 30
+    services:
+      db:
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        # Same healthcheck as ci.yml's db-int job (compose.yaml parity).
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Explicit, not the harness fallback: fail loudly if the service is
+      # unreachable rather than depend on a default that happens to match.
+      # The e2e harness derives its dedicated `mw_e2e_<port>` database from
+      # this base URL (apps/web-e2e/helpers/db.ts) and creates it itself.
+      DATABASE_URL: postgresql://matchwire:matchwire@localhost:5432/matchwire
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Give up durability on this run's throwaway database
+        uses: ./.github/actions/ephemeral-db
+        with:
+          container: ${{ job.services.db.id }}
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache-key: turbo
+      - name: Build the workspace (prod web bundle + e2e helper deps)
+        # Full build, not `^...`: the suite boots @matchwire/web's own built
+        # server bundle (MW_E2E_WEB_SERVER=prod below), and the e2e helpers
+        # import @matchwire/jobs from dist.
+        run: pnpm build
+      - name: Resolve Playwright version (browser cache key)
+        working-directory: apps/web-e2e
+        run: echo "PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_ENV"
+      - name: Cache Playwright browsers
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright Chromium
+        run: pnpm --filter @matchwire/web-e2e exec playwright install chromium
+      - uses: ./.github/actions/noto-cjk-font
+      - name: Prepare the e2e database (fresh service container)
+        # BEFORE Playwright: Playwright may boot the webServer
+        # before global-setup has created the database, and the prod bundle
+        # fail-hards where the dev server warn-and-continues — on this always-
+        # fresh service container that hazard would fire every run. global-
+        # setup re-runs the same idempotent function.
+        run: pnpm --filter @matchwire/web-e2e db:prepare
+      - name: E2E suite (prod server bundle)
+        env:
+          MW_E2E_WEB_SERVER: prod
+        run: pnpm --filter @matchwire/web-e2e test:e2e
+      - name: Upload e2e failure artifacts (report + traces/screenshots)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-failure-${{ github.run_attempt }}
+          path: |
+            apps/web-e2e/playwright-report
+            apps/web-e2e/test-results
+          if-no-files-found: warn
+          # Retain diagnostics long enough to investigate a failed PR.
+          retention-days: 7
+
+  fixed-quality:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 10
+    services:
+      db:
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        # Same healthcheck as ci.yml's db-int job (compose.yaml parity).
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The fixed runner creates and drops only its own random test namespace.
+      DATABASE_URL: postgresql://matchwire:matchwire@127.0.0.1:5432/matchwire
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Give up durability on this run's throwaway database
+        uses: ./.github/actions/ephemeral-db
+        with:
+          container: ${{ job.services.db.id }}
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache-key: turbo
+      - name: Build the workspace (prod web bundle + e2e helper deps)
+        # The fixed runner always boots the production web bundle.
+        run: pnpm build
+      - name: Resolve Playwright version (browser cache key)
+        working-directory: apps/web-e2e
+        run: echo "PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_ENV"
+      - name: Cache Playwright browsers
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright Chromium
+        run: pnpm --filter @matchwire/web-e2e exec playwright install chromium
+      - name: Fixed MCP/UI quality journey
+        run: pnpm --filter @matchwire/web-e2e quality:fixed
+      - name: Upload sanitized fixed journey result
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-fixed-${{ github.run_attempt }}
+          path: artifacts/quality-fixed
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install the quality UI browser shell
+        # The suite below drives `quality-playwright` (playwright-core
+        # 1.63.0-alpha), whose headless shell is a different Chromium revision
+        # from the 1.61.1 one cached above. It goes to its own directory so the
+        # shared ~/.cache/ms-playwright cache keeps one content.
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/quality-ui-browser
+        run: node apps/web-e2e/node_modules/quality-playwright/cli.js install --only-shell chromium
+      - name: Quality UI unit suite
+        # No turbo task calls this script: this step is the suite's only PR
+        # lane, pinned by apps/web-e2e/helpers/quality-ui-pr-lane.test.ts.
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/quality-ui-browser
+        run: pnpm --filter @matchwire/web-e2e quality:ui:test

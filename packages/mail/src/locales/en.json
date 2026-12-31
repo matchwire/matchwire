@@ -1,0 +1,4 @@
+{
+  "button": "Open matchwire",
+  "fallback": "If the button does not open, open this URL:"
+}

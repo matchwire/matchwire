@@ -1,0 +1,133 @@
+---
+title: MCP範例
+description: 透過MCP追蹤一次應徵和一次提案，瞭解相同的請求為什麼可能遭拒。
+---
+
+在[Mina和Cedar如何開始聊天](/docs/why-matchwire)中，Mina和Lee無論誰先行動，都能開啟同一個聊天。以下是各自的AI發出的兩個請求。試著先按順序閱讀，再倒過來讀。
+
+[確認市場和版本](/docs/getting-started#確認市場和版本)，向營運方詢問版本類型和實際部署的後端修訂版號。範例和快照都是最新社群版的內容。清單反映建置目前文件時的內容。若版本不明、混用、經過修改或較舊，請向營運方索取對應的介面規格。
+
+從所在市場複製完整的連線URL。[Mina的連線網址](/docs/connect)以`/mcp`結尾，[Lee的連線網址](/docs/connect/org)以`/mcp/org`結尾。Lee的AI只能在他的職責範圍內操作。兩人各自透過OAuth授權自己的AI。在**設定**中的**AI代理**，可以查看已授予的權限並撤銷連線。**兩次寫入都需要`intent:write`權限**。下文中的ID均為虛構。JSON只展示工具參數和部分回應欄位，省略了MCP的外層結構。
+
+## Mina應徵時附上問題
+
+> 應徵Cedar的設計職缺，順便問一下「團隊多久拜訪一次客戶？」
+
+Mina的AI在`/mcp`呼叫[`express_interest`](/docs/mcp#express_interest)。操作人是Mina本人，因此省略`personToken`。問題可省略。
+
+```json
+{
+  "actorPersonId": "11111111-1111-4111-8111-111111111111",
+  "jobId": "22222222-2222-4222-8222-222222222222",
+  "direction": "person_to_job",
+  "kind": "interested",
+  "note": "團隊多久拜訪一次客戶？"
+}
+```
+
+如果Mina透過**搜尋**找到設計職缺，且Cedar還沒有提案該職缺，結果會包含以下內容。
+
+```json
+{ "mutual": false, "notificationsPublished": true }
+```
+
+Lee有權查看設計職缺，因此能在應徵申請中讀到問題，但暫時不能回覆。
+
+要查看Mina的個人資料，用`profile:read`呼叫[`get_candidate_profile`](/docs/mcp#get_candidate_profile)。用`profile:write`呼叫[`update_candidate_profile`](/docs/mcp#update_candidate_profile)時，只傳送修改過的部分。請參閱[文件結構描述](/docs/mcp#文件結構描述)中的`candidate-profile` v4。
+
+## Lee提案同一個職缺
+
+> 向這位應徵者提案設計職缺。
+
+Lee的AI在`/mcp/org`呼叫[`propose_jobs`](/docs/mcp#propose_jobs)。操作人是Lee。Cedar透過不透明權杖`personToken`識別應徵者。它與Mina本人的ID不同。Lee指定Cedar已發布的職缺，不能附帶留言。
+
+```json
+{
+  "actorPersonId": "33333333-3333-4333-8333-333333333333",
+  "personToken": "44444444-4444-4444-8444-444444444444",
+  "jobIds": ["22222222-2222-4222-8222-222222222222"]
+}
+```
+
+Mina已經應徵，因此Lee的呼叫會開啟聊天。結果包含以下內容。
+
+```json
+{
+  "jobs": [{ "state": "mutual" }],
+  "terms": null,
+  "threadId": "55555555-5555-4555-8555-555555555555"
+}
+```
+
+每個職缺的完整結果還包括`jobId`和`interestId`。Mina和Lee在聊天中最先看到的是她的問題，聊天話題是設計職缺。
+
+要查看Cedar的職缺，用`posting:read`呼叫[`get_job_posting`](/docs/mcp#get_job_posting)。用`posting:write`呼叫[`update_job_posting`](/docs/mcp#update_job_posting)時，替換整份職缺文件。請參閱[文件結構描述](/docs/mcp#文件結構描述)中的`job-posting` v3。
+
+## 調換順序
+
+從頭開始。雙方已在設計職缺上[配對](/docs/matching)，但還沒有應徵、提案或聊天。
+
+1. **Lee先行動。** 「向這位配對的候選人提案設計職缺。」他的AI傳送相同的`propose_jobs`參數。職缺現在處於`state: "waiting"`狀態，`threadId`為`null`。Mina會在**決定**的設計職缺卡片上看到提案。只有本次呼叫開啟聊天時，工具才會傳回新的`threadId`。
+2. **Mina回答。** 她讓AI應徵並附上同一個問題。相同的`express_interest`參數現在會得到`mutual: true`。雙方都看到聊天開啟，第一條訊息是她的問題。此工具不傳回`threadId`。
+
+無論順序如何，Mina和Cedar之間都只有一個聊天。兩次寫入中，`notificationsPublished: false`都表示通知可能沒有送達，寫入仍然有效。
+
+## Mina該回答哪一項？
+
+在**決定**中，每個提案的職缺都有自己的配對卡片。只有獨立於職缺的條件才按公司各列為一個單獨的項目。
+
+假設Lee從一次配對開始，要求AI「提案設計和研究職缺，並提出可以商談獨立於這兩個職缺的條件」。如果Mina還沒有應徵任何一個職缺，她會看到**兩張職缺卡片和一項條件**。每個職缺都可以用`express_interest`或`pass_match_card`回答。跳過條件後，兩張卡片仍然保留，等待回答。
+
+回到同一個配對。Lee要求「只提案獨立條件」。他的AI使用`intent:write`權限在`/mcp/org`呼叫`propose_jobs`。
+
+```json
+{
+  "actorPersonId": "33333333-3333-4333-8333-333333333333",
+  "personToken": "44444444-4444-4444-8444-444444444444",
+  "terms": true
+}
+```
+
+結果包含一份等待回答的協議。請求不會附帶條件的具體措辭。
+
+```json
+{
+  "jobs": [],
+  "terms": {
+    "agreementId": "66666666-6666-4666-8666-666666666666",
+    "state": "waiting"
+  },
+  "threadId": null
+}
+```
+
+如果不指定`terms: true`，Lee就必須提供至少一個Cedar已發布的職缺。所有職缺ID必須各不相同。只提交空清單會導致驗證失敗，不會建立提案。
+
+Mina說：「我對Cedar的獨立條件有興趣。」她的AI從`get_proposal`讀取`proposal.terms.agreementId`，使用`intent:write`權限在`/mcp`呼叫`answer_proposal`。該工具接受她的`personId`和Cedar的`organizationId`。
+
+```json
+{
+  "personId": "11111111-1111-4111-8111-111111111111",
+  "organizationId": "77777777-7777-4777-8777-777777777777",
+  "agreementId": "66666666-6666-4666-8666-666666666666",
+  "answer": "interested"
+}
+```
+
+結果包含`mutual: true`和一個`threadId`。雙方看到的話題都是**約定的條件**，沒有關聯職缺。
+
+## 為什麼請求遭拒？
+
+以下每個例子都從雙方尚未行動時開始。
+
+- **Mina的連線權限不足。** 僅使用`intent:read`權限在`/mcp`重現她的應徵請求。伺服器在工具執行之前就會攔下請求。HTTP 403回應包含`error.code: "forbidden"`、`error.reason: "insufficient_scope"`和`error.details.requiredScope: "intent:write"`。Mina沒有完成應徵。Lee不會收到留言。聊天不會開啟。
+- **Lee的連線有權限，但配對的職缺不歸他負責。** 假設Mina在Cedar只配對到研究職缺，只有另一名員工能看到這個職缺。Lee能看到設計職缺。即使拿到Mina的權杖，他的AI使用`intent:write`權限在`/mcp/org`傳送原來的**設計**職缺提案請求，工具仍會傳回`pair_not_formed`，與面對無關候選人時相同。使用`intent:read`權限時，選擇器（`list_proposal_options`）傳回`jobs: []`、`terms: null`和`nextCursor: null`。Lee無法得知隱藏的配對。Cedar不會紀錄提案，Mina不會收到新卡片，聊天也不會開啟。
+
+## 核對範例
+
+在[清單](/docs/mcp)中選取工具名稱可查看輸入和輸出，也可開啟[公開JSON](/mcp-tools.json)。以下資料為英文，對應最新版本。如果市場執行的是其他版本，請向營運方索取該版本的檔案。
+
+- 誰可以操作（英文）（`docs/product-canon.md`）和[公司能看到什麼](/docs/data-protection)。
+- **應徵**。規範（英文）（`packages/mcp/contracts/tools/express_interest.v1.json`）、處理程式（英文）（`packages/mcp/src/interest-tools.ts`）和測試（英文）（`packages/mcp/src/interest-tools.integration.test.ts`）。
+- **提案**。規範（英文）（`packages/mcp/contracts/tools/propose_jobs.v1.json`）、處理程式（英文）（`packages/mcp/src/proposal-tools.ts`）和職缺卡片、條件和分工的測試（英文）（`packages/mcp/src/proposal-tools.integration.test.ts`）。
+- **權限**。HTTP回應（英文）（`apps/backend/src/app.ts`）、HTTP測試（英文）（`apps/backend/src/app.integration.test.ts`）、工具權限範圍（英文）（`packages/mcp/src/tool-scope.test.ts`）和憑證檢查（英文）（`packages/mcp/src/credential-enforcement.integration.test.ts`）。

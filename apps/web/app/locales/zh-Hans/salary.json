@@ -1,0 +1,21 @@
+{
+  "addRow": "添加{currency}行",
+  "amountManYen": "¥{yen}",
+  "appliesTo": "适用于{countries}的职位",
+  "countryJoin": "、",
+  "currencyName": {
+    "CNY": "人民币",
+    "JPY": "日元",
+    "TWD": "新台币",
+    "USD": "美元"
+  },
+  "emptyState": "选择工作地点后，即可设置期望薪资。",
+  "minLabel": "{currency}年薪下限",
+  "onDemandNote": "为完全远程职位添加的设置行",
+  "range": "{min}–{max}",
+  "rangeFrom": "{min}及以上",
+  "stepInvalid": "请以{amount}为单位输入。",
+  "suggestion": "以{currency}计薪的职位在未设置薪资条件的情况下进入了当前范围。你可以设置下限。",
+  "unsetNote": "不会对以{currency}计薪的职位应用薪资条件。",
+  "unsetNoteSingle": "不会应用薪资条件。"
+}

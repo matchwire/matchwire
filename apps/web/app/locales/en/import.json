@@ -1,0 +1,143 @@
+{
+  "close": "Close",
+  "connector": {
+    "addSelected": "Add {selected} selected",
+    "connectLink": "Open connection settings",
+    "heading": "External sources",
+    "invalidChip": "Reconnection needed",
+    "pick": "Choose files/pages",
+    "pickerTitle": "Pick from {provider}",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnectLink": "Open reconnection settings",
+    "searchEmpty": "Nothing matched.",
+    "searchError": {
+      "not_connected": "The external source is not connected.",
+      "rate_limited": "Too many searches. Try again shortly.",
+      "search_failed": "The search failed. Please try again.",
+      "unauthorized": "The connection's authorization expired. Reconnect to continue."
+    },
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by file or page name",
+    "searchRun": "Search"
+  },
+  "dropzoneTitle": "Add a file",
+  "errorCode": {
+    "connector_unauthorized": "The connection's authorization expired. Retry after an admin reconnects.",
+    "content_too_large": "Too large to import because it is over the size limit",
+    "extraction_failed": "Import failed. Try again",
+    "extraction_unavailable": "Import failed. Wait a moment and try again",
+    "fetch_failed": "Could not fetch the page. There is no connection, or the site did not return it. Try again.",
+    "fetch_refused": "This site does not accept automated fetching. Copy the page content and paste it instead",
+    "invalid_json_resume": "Could not be read as a JSON Resume",
+    "no_extractable_content": "No readable content was found. Try a file that contains text (PDF, Word, plain text)",
+    "storage_unavailable": "The stored file could not be read back",
+    "unfetchable_url": "This URL cannot be loaded, because destinations are restricted for safety",
+    "unsupported_content_type": "Not a text page, so it cannot be read",
+    "unsupported_format": "This file format cannot be imported",
+    "unsupported_kind": "This format cannot be loaded yet",
+    "upload_failed": "The upload failed. Remove this row and add the file again"
+  },
+  "formError": {
+    "blank_paste": "The pasted text is empty",
+    "connector_not_connected": "The external-source connection is missing. Check the connection and retry.",
+    "empty": "Add a file, a URL, or pasted text first",
+    "empty_file": "The file is empty: {name}",
+    "file_too_large": "The file is over the 10 MB limit: {name}",
+    "invalid_url": "This URL cannot be registered: {url}",
+    "paste_too_long": "The pasted text is over the 60,000-character limit",
+    "rate_limited": "Too many registrations. Please wait a moment and try again",
+    "too_many": "At most 10 sources per batch",
+    "unsupported_file": "Unsupported file type: {name}. Use {formats}."
+  },
+  "note": "Loading can take a few minutes.",
+  "open": "Open",
+  "pasteAdd": "Stage",
+  "pasteLabel": "Paste text",
+  "pastePlaceholder": "Paste the text of a job description, meeting notes, or any material you have",
+  "progressCounter": "Loaded {loadedCount} of {totalCount}.",
+  "progressFields": "Loading… You can leave this page. When it finishes, drafts will appear on each field.",
+  "remove": "Remove",
+  "removeRowAria": "Remove {label} from the tray",
+  "retry": "Retry",
+  "review": {
+    "alignNote": "Will apply with the existing spelling “{display}”",
+    "alignRevert": "Keep the original spelling",
+    "alignSuggest": "Use the existing spelling “{display}”",
+    "appendToMeetCriteria": "Add to meeting criteria",
+    "applyAll": "Apply all drafts",
+    "applyAsIs": "Apply as is",
+    "briefField": {
+      "declineCriteria": "Decline criteria",
+      "meetCriteria": "Meeting criteria",
+      "salaryLatitude": "Salary latitude",
+      "talkingPoints": "Talking points"
+    },
+    "briefMaterialsHeading": "Private decision material ({sectionCount})",
+    "conflictsHeading": "Possible conflicts ({sectionCount})",
+    "currentSource": "Source: {label}",
+    "currentValue": "Current:",
+    "dismiss": "Leave out",
+    "dismissAll": "Leave all drafts out",
+    "draftChip": "Draft",
+    "draftValue": "Imported:",
+    "editApply": "Edit & apply",
+    "empty": {
+      "description": "Load a document, URL, or pasted text and its public facts, private decision material, unresolved questions, and possible conflicts will line up here.",
+      "title": "Nothing to review"
+    },
+    "emptyValue": "(empty)",
+    "keepCurrent": "Keep current",
+    "labelTitle": "Draft headline",
+    "modeAppend": "Append",
+    "modeFill": "Fill",
+    "nameTitle": "Draft name",
+    "openQuestionsHeading": "Unresolved ({sectionCount})",
+    "panelTitle": "Import review",
+    "postingField": {
+      "description": "Description",
+      "skillsPreferred": "Preferred skills",
+      "skillsRequired": "Required skills"
+    },
+    "prohibited": "Cannot be applied because it contains criteria that must not be used: {expressions}",
+    "prohibitedItem": "“{expression}”",
+    "prohibitedJoiner": ", ",
+    "provenance": {
+      "inferred": "inferred",
+      "observed": "from records",
+      "provided": "your own entry"
+    },
+    "publicFactsHeading": "Public facts ({sectionCount})",
+    "questionPrefix": "Confirm in the interview: ",
+    "sectionApplyAll": "Apply all {section} drafts",
+    "sectionDismissAll": "Leave {section} drafts out",
+    "source": "Source: {label}",
+    "summaryTitle": "Draft self-introduction",
+    "takeImport": "Replace with imported value",
+    "unclassifiedField": {
+      "location": "Location"
+    },
+    "unclassifiedHeading": "Not classified",
+    "unclassifiedNote": "This cannot be applied to the profile automatically.",
+    "urlTitle": "Draft link"
+  },
+  "state": {
+    "drafted": "Loaded ({draftCount})",
+    "extracting": "Extracting",
+    "failed": "Failed",
+    "processing": "Loading",
+    "queued": "Waiting",
+    "reading": "Reading",
+    "resolved": "Applied"
+  },
+  "submit": "Load everything ({stagedCount})",
+  "summaryEmpty": "Hand over files & URLs in one batch",
+  "summaryEmptyNoFiles": "Hand over URLs & text in one batch",
+  "summaryLoaded": "{loadedCount} loaded",
+  "summaryPending": "{pendingCount} waiting",
+  "title": "Materials",
+  "urlAdd": "Add",
+  "urlLabel": "Add a URL"
+}

@@ -1,0 +1,42 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": [
+    "packages/rag/src/rrf.ts",
+    "packages/rag/src/rerank.ts",
+    "packages/rag/src/chunk.ts",
+    "packages/rag/src/split.ts",
+    "packages/rag/src/domain.ts",
+    "packages/rag/src/ab.ts",
+    "packages/rag/src/search-shared.ts",
+    "packages/rag/src/fairness.ts",
+    "packages/rag/src/learned.ts"
+  ],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "thresholds": {
+    "high": 70,
+    "low": 55,
+    "break": 50
+  },
+  "concurrency": 4,
+  "vitest": {
+    "configFile": "packages/rag/vitest.config.ts",
+    "dir": "packages/rag"
+  },
+  "ignorePatterns": [
+    "**",
+    "!vitest.base.ts",
+    "!tsconfig.base.json",
+    "!packages/rag/package.json",
+    "!packages/rag/*.config.*",
+    "!packages/rag/tsconfig.json",
+    "!packages/rag/src/**",
+    "**/.env*"
+  ],
+  "htmlReporter": {
+    "fileName": "packages/rag/reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "packages/rag/reports/mutation/mutation.json"
+  }
+}

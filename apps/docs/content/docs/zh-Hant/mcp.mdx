@@ -1,0 +1,24 @@
+---
+title: MCP工具
+description: 依市場版本核對社群版的工具、權限和文件結構描述。
+---
+
+[確認市場和版本](/docs/getting-started#確認市場和版本)，向營運方詢問版本類型和執行中後端的確切修訂版號。[應徵和提案範例](/docs/mcp-by-example)以及兩組快照都是最新社群版的內容。本頁列出的是建置目前文件時的內容。若版本混用、經過修改、不明或較舊，請向營運方索取對應的介面規格。能存取原始碼時，請依實際部署的標籤或提交查看下文的兩個目錄。
+
+從所在市場複製完整的連線URL。[候選人](/docs/connect)的URL以`/mcp`結尾，[招募人員](/docs/connect/org)的以`/mcp/org`結尾。透過OAuth授權自己的AI，並檢查連線設定。招募人員的AI也受本人分工的限制。
+
+建置時，`sync-mcp-tools.mjs`依據`packages/mcp/contracts/tools`中的快照產生清單和公開檔案[`/mcp-tools.json`](/mcp-tools.json)。選取工具名稱可查看輸入和輸出。社群版的靜態清單依`readOnlyHint`分類。單憑清單或分類無法判斷目前連線能使用哪些工具。
+
+社群版提供[個人通知](/docs/person-webhooks)。如需瞭解企業版的API金鑰、REST及其後端的`/openapi.json`和職缺Webhook，請向營運方索取對應版本的資料。
+
+## 文件結構描述
+
+依文件中`schemaVersion`的第一個數字查找。在最新版本中，Mina的`profile`使用`candidate-profile`的v4，Cedar的`posting`使用`job-posting`的v3。`expectedVersion`應填入讀取記錄時傳回的`version`。請遵循更新工具的輸入規格。寫入時可能有更嚴格的檢查，能解讀已儲存文件的舊版結構描述未必適用於目前的寫入。通過驗證不會授予操作權限。
+
+**找不到ID時**，請向文件建立者確認確切的修訂版號，必要時索取原始結構描述檔。例如，`https://matchwire.dev/schema/saved-search/1`傳回404。同一ID在v1.328.0中沒有`occupations`篩選條件，而在v1.424.0中包含該條件。核對完整的`$id`，將原始檔原樣註冊到僅供該修訂版本使用的本機解析器中。資訊不足或有衝突時請停止。社群版不包含`market-transparency`和`market-benchmark-own-stats`的結構描述檔。
+
+`sync-contracts.mjs`從`packages/schema/contracts`複製以下快照。選取`$id`連結即可開啟JSON。
+
+<SchemaReference />
+
+<McpToolReference />

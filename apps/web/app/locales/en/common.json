@@ -1,0 +1,107 @@
+{
+  "action": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "delete": "Delete",
+    "retry": "Try again",
+    "save": "Save",
+    "undo": "Undo"
+  },
+  "error": {
+    "backHome": "Back to home",
+    "invalidSubmission": "There is a problem with your submission.",
+    "loadFailed": "The page could not be loaded. Check your connection and try again.",
+    "message": "An unexpected error occurred.",
+    "metaTitle": "Error — matchwire",
+    "readFailed": "Could not load. Check your connection and try again.",
+    "reload": "Reload",
+    "sendFailed": "Could not send. Check your connection and try again.",
+    "sendTooLarge": "What you sent was too large to accept. Reduce it and try again.",
+    "title": "Error"
+  },
+  "forbidden": {
+    "askAdmin": "If you need to open it, ask your organization's admin.",
+    "metaTitle": "No access — matchwire",
+    "title": "No access"
+  },
+  "form": {
+    "errorSummaryHeading": "{total, plural, one {# field needs a correction} other {# fields need a correction}}"
+  },
+  "ics": {
+    "dayOfContact": "Their day-of contact: {contact}",
+    "description": "View this confirmed schedule on matchwire.",
+    "summaryInterviewAgreedTerms": "Interview: agreed terms with {organizationName}",
+    "summaryInterviewCandidate": "Interview: {name}",
+    "summaryInterviewJob": "Interview: {jobTitle} at {organizationName}"
+  },
+  "locale": {
+    "name": {
+      "en": "English",
+      "ja": "日本語",
+      "zhHans": "简体中文",
+      "zhHant": "繁體中文"
+    },
+    "switcher": {
+      "label": "Change language"
+    }
+  },
+  "mdEditor": {
+    "addSection": "+ {name}",
+    "duplicateHeading": "The “{name}” heading is already in the text.",
+    "hint": "Use “### ” for headings, “- ” for bullet lists and “**” for bold.",
+    "preview": "Preview",
+    "tablistLabel": "Switch between write and preview",
+    "write": "Write"
+  },
+  "navigationProgress": {
+    "label": "Loading…"
+  },
+  "notFound": {
+    "message": "The requested page could not be found.",
+    "metaTitle": "Not found — matchwire",
+    "title": "Page not found"
+  },
+  "og": {
+    "description": "Self-hostable, AI-native talent marketplace. Candidates and hiring teams each work through their own AI agent, from matching to a confirmed interview.",
+    "title": "matchwire — Your career, represented."
+  },
+  "orgSearch": {
+    "knownAs": "Known as {name}"
+  },
+  "pager": {
+    "range": "{from}–{to} of {total}"
+  },
+  "panel": {
+    "expand": "Expand",
+    "invalidRecovery": "This detail link could not be opened. Choose an item from the list again.",
+    "noticeDetails": "Details",
+    "noticeMore": "(+{n})",
+    "position": "{index}/{total}"
+  },
+  "refChip": {
+    "job": "Open the details of {title}",
+    "person": "Open {name}'s details"
+  },
+  "separator": {
+    "enumeration": ", ",
+    "list": ", "
+  },
+  "ui": {
+    "breadcrumbs": "Breadcrumbs",
+    "clearSelection": "Clear selection",
+    "close": "Close",
+    "maskedName": "Anonymous candidate",
+    "maskedValue": "Private",
+    "next": "Next",
+    "notifications": "Notifications",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "remove": "Remove",
+    "removeFilter": "Remove this filter",
+    "required": "Required",
+    "selectAll": "Select all",
+    "selectionCount": "{selectedCount} selected",
+    "selectRow": "Select",
+    "timeZoneNote": "Time zone: {zone}"
+  }
+}

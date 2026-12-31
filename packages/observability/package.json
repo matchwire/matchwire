@@ -1,0 +1,86 @@
+{
+  "name": "@matchwire/observability",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "packages/observability"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./fetch-breadcrumb-scope": {
+      "types": "./dist/fetch-breadcrumb-scope.d.ts",
+      "import": "./dist/fetch-breadcrumb-scope.js"
+    },
+    "./lane-latency": {
+      "types": "./dist/lane-latency.d.ts",
+      "import": "./dist/lane-latency.js"
+    },
+    "./provider-failure": {
+      "types": "./dist/provider-failure.d.ts",
+      "import": "./dist/provider-failure.js"
+    },
+    "./scrub": {
+      "types": "./dist/scrub.d.ts",
+      "import": "./dist/scrub.js"
+    },
+    "./scrub-hooks": {
+      "types": "./dist/scrub-hooks.d.ts",
+      "import": "./dist/scrub-hooks.js"
+    },
+    "./server-drain": {
+      "types": "./dist/server-drain.d.ts",
+      "import": "./dist/server-drain.js"
+    },
+    "./sentry-sample-rate": {
+      "types": "./dist/sentry-sample-rate.d.ts",
+      "import": "./dist/sentry-sample-rate.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/event-capture.d.ts",
+      "import": "./dist/testing/event-capture.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "mutate": "node ../../scripts/check-int-preconditions.mjs --mutate && cd ../.. && node packages/observability/node_modules/@stryker-mutator/core/bin/stryker.js run packages/observability/stryker.config.json"
+  },
+  "dependencies": {
+    "@langfuse/core": "^5.7.0",
+    "@langfuse/otel": "^5.6.0",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/context-async-hooks": "^2.12.0",
+    "@opentelemetry/core": "^2.12.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.219.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.223.0",
+    "@opentelemetry/sdk-trace": "^2.12.0"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
+    "ai": "catalog:",
+    "fast-check": "catalog:",
+    "jsonc-parser": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

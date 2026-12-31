@@ -1,0 +1,133 @@
+---
+title: MCP by Example
+description: Trace one application and one proposal through MCP, then see why the same request can be refused.
+---
+
+In [Mina and Cedar’s story](/docs/why-matchwire), Mina and Lee can start the same chat in either order. Here are the two requests their AIs make. Try reading them first in order and then in reverse.
+
+[Check your market and release](/docs/getting-started#which-market-and-release-do-you-use). Ask the operator for the edition and exact backend revision. These examples and the snapshots are those of the newest Community release. The reference reflects the current docs build. For an unknown, mixed, modified or older version, get the matching contracts from the operator.
+
+Copy the full connection URL from the market. [Mina’s setup](/docs/connect) uses a URL ending in `/mcp`. [Lee’s setup](/docs/connect/org) uses `/mcp/org`. Lee’s AI can only work within his assignment. Each authorizes their own AI through OAuth. In **Settings → AI agents** each can see the permissions they granted and revoke the connection. **Both writes require `intent:write`**. The IDs below are fictional. The JSON shows tool arguments and selected response fields, without the MCP envelopes.
+
+## Mina applies with a question
+
+> Apply for Design at Cedar and ask “How often does the team visit clients?”
+
+Mina's AI calls [`express_interest`](/docs/mcp#express_interest) on `/mcp`. The actor is Mina herself, so omit `personToken`. The question is optional.
+
+```json
+{
+  "actorPersonId": "11111111-1111-4111-8111-111111111111",
+  "jobId": "22222222-2222-4222-8222-222222222222",
+  "direction": "person_to_job",
+  "kind": "interested",
+  "note": "How often does the team visit clients?"
+}
+```
+
+If Mina found Design in **Search** and Cedar hasn't proposed it, the result includes:
+
+```json
+{ "mutual": false, "notificationsPublished": true }
+```
+
+Lee can read the question with the application because he has access to Design. He can't reply yet.
+
+To check Mina’s profile, read it with [`get_candidate_profile`](/docs/mcp#get_candidate_profile) using `profile:read`. Send just the changed sections to [`update_candidate_profile`](/docs/mcp#update_candidate_profile) with `profile:write`. See [document schemas](/docs/mcp#document-schemas) for `candidate-profile` v4.
+
+## Lee proposes the same job
+
+> Propose Design to this applicant.
+
+Lee's AI calls [`propose_jobs`](/docs/mcp#propose_jobs) on `/mcp/org`. The actor is Lee. The opaque `personToken` identifies the applicant to Cedar. It differs from Mina's own ID. Lee supplies Cedar's published job and can't attach a message.
+
+```json
+{
+  "actorPersonId": "33333333-3333-4333-8333-333333333333",
+  "personToken": "44444444-4444-4444-8444-444444444444",
+  "jobIds": ["22222222-2222-4222-8222-222222222222"]
+}
+```
+
+Mina already applied, so Lee's call opens a chat. The result includes:
+
+```json
+{
+  "jobs": [{ "state": "mutual" }],
+  "terms": null,
+  "threadId": "55555555-5555-4555-8555-555555555555"
+}
+```
+
+Each full job result also includes `jobId` and `interestId`. Mina and Lee see her question first in their chat, with Design as the topic.
+
+For Cedar’s posting, read it with [`get_job_posting`](/docs/mcp#get_job_posting) using `posting:read`. Replace the whole posting with [`update_job_posting`](/docs/mcp#update_job_posting) using `posting:write`. See [document schemas](/docs/mcp#document-schemas) for `job-posting` v3.
+
+## Reverse the order
+
+Start over with [a match](/docs/matching) on Design and no application, proposal or chat.
+
+1. **Lee goes first.** “Propose Design to this matched candidate.” His AI sends the same `propose_jobs` arguments. The job now has `state: "waiting"` and `threadId` is `null`. Mina sees a proposal on the Design card in **Decisions**. The tool returns a new `threadId` only when this call opens a chat.
+2. **Mina answers.** She asks her AI to apply with the same question. The same `express_interest` arguments now yield `mutual: true`. Both see the chat open with her question first. This tool returns no `threadId`.
+
+In either order, Mina and Cedar share one chat. For both writes, `notificationsPublished: false` means a notice may not have arrived. The write still stands.
+
+## Which item should Mina answer?
+
+In **Decisions**, each proposed job has its own match card. Only terms independent of a job posting appear as one separate item per company.
+
+Suppose Lee starts with a match and asks, “Propose Design and Research, and offer to discuss terms independent of either job.” If Mina hasn't applied for either job, she sees **two job cards and one terms item**. For each job she can use `express_interest` or `pass_match_card`. Passing on the terms leaves both cards open.
+
+Start again with the same match. Lee asks, “Propose independent terms alone.” His AI calls `propose_jobs` on `/mcp/org` with `intent:write`:
+
+```json
+{
+  "actorPersonId": "33333333-3333-4333-8333-333333333333",
+  "personToken": "44444444-4444-4444-8444-444444444444",
+  "terms": true
+}
+```
+
+The result includes a waiting agreement. No wording of the terms travels with it.
+
+```json
+{
+  "jobs": [],
+  "terms": {
+    "agreementId": "66666666-6666-4666-8666-666666666666",
+    "state": "waiting"
+  },
+  "threadId": null
+}
+```
+
+Without `terms: true`, Lee must supply at least one published job from Cedar. All job IDs must be distinct. An empty list alone fails validation and creates no proposal.
+
+Mina says, “I'm interested in Cedar's independent terms.” Her AI reads `proposal.terms.agreementId` from `get_proposal` and calls `answer_proposal` on `/mcp` with `intent:write`. This tool takes her `personId` and Cedar's `organizationId`.
+
+```json
+{
+  "personId": "11111111-1111-4111-8111-111111111111",
+  "organizationId": "77777777-7777-4777-8777-777777777777",
+  "agreementId": "66666666-6666-4666-8666-666666666666",
+  "answer": "interested"
+}
+```
+
+The result includes `mutual: true` and a `threadId`. Both see **Agreed terms** as the topic, with no job attached.
+
+## Why was the request refused?
+
+Start each case before either side acts.
+
+- **Mina's connection lacks permission.** Replay her application on `/mcp` with only `intent:read`. The server stops the request before the tool runs. HTTP 403 carries `error.code: "forbidden"`, `error.reason: "insufficient_scope"` and `error.details.requiredScope: "intent:write"`. Mina hasn't applied. Lee receives no note. No chat opens.
+- **Lee's connection has permission, but the match is outside his assignment.** Suppose only another staff member can see Research, Mina's only match at Cedar. Lee can see Design. Even given Mina's token, his AI's original request to propose **Design** on `/mcp/org` with `intent:write` returns the tool refusal `pair_not_formed`, just as for an unrelated candidate. With `intent:read`, the picker (`list_proposal_options`) returns `jobs: []`, `terms: null` and `nextCursor: null`. Lee learns nothing about the hidden match. Cedar records no proposal, Mina gets no new card and no chat opens.
+
+## Check the examples
+
+Select a tool name in the [reference](/docs/mcp) for its inputs and outputs, or open [the public JSON](/mcp-tools.json). The files below are in English and refer to the newest release. If your market runs another release, ask your operator for its files.
+
+- Who can act (`docs/product-canon.md`) and [what companies can see](/docs/data-protection).
+- To trace an **application**, read the contract (`packages/mcp/contracts/tools/express_interest.v1.json`), handler (`packages/mcp/src/interest-tools.ts`) and tests (`packages/mcp/src/interest-tools.integration.test.ts`).
+- To trace a **proposal**, read the contract (`packages/mcp/contracts/tools/propose_jobs.v1.json`), handlers (`packages/mcp/src/proposal-tools.ts`) and tests for job cards, terms and assignments (`packages/mcp/src/proposal-tools.integration.test.ts`).
+- To check **permissions**, review the HTTP response (`apps/backend/src/app.ts`), HTTP tests (`apps/backend/src/app.integration.test.ts`), tool scopes (`packages/mcp/src/tool-scope.test.ts`) and credential checks (`packages/mcp/src/credential-enforcement.integration.test.ts`).

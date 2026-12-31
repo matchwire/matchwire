@@ -1,0 +1,245 @@
+{
+  "name": "get_job_external_publication",
+  "title": "Read a job posting's internet listing",
+  "description": "Check whether a job can appear on the public internet, even before publication. Review permission, versions, readiness, listing dates and URL. Public visibility requires market publication, permissionStatus permitted and readiness.ready true. Check the recruiting entity's name, address and contact, duties, workplace, pay and Japan location requirement. Fix missing items with update_job_posting.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "permission": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the job this result concerns."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "market-only",
+              "indexable"
+            ],
+            "description": "\"indexable\" = the employer permits the internet listing; \"market-only\" = not permitted (the default of every job)."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The permission's own version — pass as expectedPermissionVersion on the next write."
+          },
+          "permissionStatus": {
+            "type": "string",
+            "enum": [
+              "not-permitted",
+              "permitted",
+              "expired"
+            ],
+            "description": "\"permitted\" = mode indexable and validThrough still ahead; \"expired\" = permitted but validThrough passed (renew the deadline to list again); \"not-permitted\" otherwise."
+          },
+          "policyVersion": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The disclosure policy version the permission was granted under; null until granted."
+          },
+          "originalPublishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The employer's stated original listing date (ISO 8601, UTC); retained across renewals."
+          },
+          "validThrough": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The application deadline the employer stated (ISO 8601, UTC); the listing expires at this instant."
+          },
+          "firstPublishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the public face first went live (ISO 8601, UTC); null until the first delivery."
+          },
+          "contentUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the public face last reflected a content change (ISO 8601, UTC); null until the first delivery."
+          },
+          "stopReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "withdrawn"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"withdrawn\" after withdraw_job_external_publication; null otherwise."
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the publication permission was checked (ISO 8601, UTC)."
+          }
+        },
+        "required": [
+          "jobId",
+          "mode",
+          "version",
+          "permissionStatus",
+          "policyVersion",
+          "originalPublishedAt",
+          "validThrough",
+          "firstPublishedAt",
+          "contentUpdatedAt",
+          "stopReason",
+          "evaluatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "readiness": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "description": "True ⇔ every item is met — the posting's content may be published externally."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "employer_name",
+                    "employer_address",
+                    "employer_contact",
+                    "work_content",
+                    "place_of_work",
+                    "wage",
+                    "japan_work_location"
+                  ],
+                  "description": "Which recruiting organization detail this check covers."
+                },
+                "met": {
+                  "type": "boolean",
+                  "description": "Whether the item's condition holds for this posting."
+                }
+              },
+              "required": [
+                "id",
+                "met"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Every external-publication item with its met/unmet state, in render order."
+          }
+        },
+        "required": [
+          "ready",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "External-publication readiness of a job posting (direct-display policy version 1): the recruiting entity's six disclosure items plus the Japan work-location condition, each met or unmet. Independent of the market publish gate and of the stored permission."
+      },
+      "postingVersion": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          {
+            "type": "number",
+            "const": 0
+          }
+        ],
+        "description": "Current job posting version. Pass as expectedPostingVersion when granting permission."
+      },
+      "publishedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Publication time in the marketplace. Null for a draft. Publish before granting permission."
+      },
+      "publicUrl": {
+        "type": "string",
+        "description": "The public page's URL — absolute when the deployment states its public web origin, app-relative otherwise. The page answers only while the listing is live."
+      }
+    },
+    "required": [
+      "permission",
+      "readiness",
+      "postingVersion",
+      "publishedAt",
+      "publicUrl"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

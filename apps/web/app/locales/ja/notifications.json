@@ -1,0 +1,57 @@
+{
+  "channelUnavailable": "利用できません",
+  "digestNote": "15分ごとにまとめて届きます",
+  "emailNotConfigured": "メール送信（SMTP）が設定されていないため、メール通知はまだ使えません。サーバーの管理者が設定すると有効になります。",
+  "heading": "通知設定",
+  "kinds": {
+    "agreement_answered": "候補者が合意の答えを返したとき",
+    "agreement_recorded": "合意の記録が届いたとき",
+    "candidacy_advance_pending": "選考の判断が要るとき",
+    "candidacy_stage_changed": "選考が進んだとき",
+    "evaluation_requested": "評価を頼まれたとき",
+    "interview_completed": "面接が行われたとき",
+    "interview_reminder": "確定した面接が近づいたとき",
+    "interview_schedule_updated": "面接日程が動いたとき",
+    "interview_slot_response_nudge": "未応答の面接候補日時が近づいたとき",
+    "message_received": "新しいメッセージ",
+    "mutual_interest": "両想いが成立したとき",
+    "proposal_received": "提案が届いたとき",
+    "proposal_requested": "提案を求められたとき"
+  },
+  "push": {
+    "browsers": {
+      "disabled": "無効（期限切れ）",
+      "heading": "受け取っているブラウザ",
+      "lastDelivered": "最後に届いた: {date}",
+      "remove": "解除",
+      "unknownAgent": "不明なブラウザ"
+    },
+    "heading": "プッシュ通知",
+    "notConfigured": "この環境ではプッシュ通知を利用できません。メール通知は引き続き設定できます。",
+    "state": {
+      "checking": "このブラウザの状態を確認しています…",
+      "denied": "通知がブラウザ側でブロックされています。ブラウザの設定から許可すると受け取れます。",
+      "error": "購読の登録に失敗しました。もう一度お試しください。",
+      "iosHomeScreenRequired": "iPhone / iPadでは、ホーム画面に追加したWebアプリから開くとプッシュ通知を利用できます。",
+      "unsupported": "このブラウザはプッシュ通知に対応していません。"
+    },
+    "subscribe": "このブラウザで受け取る",
+    "unsubscribe": "受け取りをやめる"
+  },
+  "savedToast": "保存しました。",
+  "smsAfterContactUse": "連絡先として登録後",
+  "smsAfterVerification": "番号の確認後",
+  "state": {
+    "off": "オフ",
+    "on": "オン"
+  },
+  "table": {
+    "email": "メール",
+    "kind": "通知の種類",
+    "push": "プッシュ",
+    "sms": "SMS"
+  },
+  "toggleEmail": "「{kind}」のメール通知を切り替える",
+  "togglePush": "「{kind}」のプッシュ通知を切り替える",
+  "toggleSms": "「{kind}」のSMS通知を切り替える"
+}

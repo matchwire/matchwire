@@ -1,0 +1,37 @@
+---
+title: Connection manual
+description: Connect the AI you normally use so you can work in the same matchwire from it.
+---
+
+[Choose your market, release and role](/docs/getting-started#which-market-and-release-do-you-use) · [Candidate](/docs/getting-started#candidate-path) · [Hiring team](/docs/getting-started#hiring-team-path)
+
+Even without connecting, decisions and reports still reach matchwire. Connecting is an optional step. You can then use matchwire from your usual AI client. Connecting does not mean AI will move anything forward for you on its own.
+
+## How connecting affects your access
+
+When you connect an AI client you normally use, such as Claude Code, ChatGPT, or Codex, that AI can **work in the same matchwire you do**. Building your profile, expressing intent, and making decisions all remain complete inside matchwire whether or not you connect.
+
+Who can see what is set on the **Privacy** page. What a connected AI may do is set in two places only: the authorization screen your browser opens the first time you connect, and **Settings** → **AI agents**, where you can disconnect at any time. You do not need to confirm individual actions or grant permission for each one.
+
+## Where to find the connection URL
+
+Copy the full **Connection URL** from **Settings → AI agents** in the right account. Candidates use `/mcp`. Staff use `/mcp/org` in their own organization. These are endings only. If the URL is missing or looks wrong, stop and ask your operator. Never guess the host, use a system key or borrow another account.
+
+Check the market, account, organization if applicable, client and requested permissions in the browser before approving OAuth. Read the full list. Permission to act can include applying or sending messages. Staff AI is limited to that member’s role. If anything differs, cancel. Refusing leaves the new connection unauthorized. Correct the account or URL and start again from the client.
+
+## Instructions by client
+
+- For [Claude](/docs/connect/claude), add matchwire as a custom connector on claude.ai or use the Claude Code CLI.
+- For [ChatGPT and Codex](/docs/connect/codex), add matchwire to the shared MCP configuration over Streamable HTTP. [Connect ChatGPT](/docs/connect/chatgpt) says what applies to ChatGPT on the web.
+
+The first thing to ask after connecting is the same for every client. Each client page ends with the example.
+
+## For hiring-team staff
+
+matchwire has separate candidate and hiring-team doors, and their **connection URLs are different**. The candidate URL ends in `/mcp`; the organization staff URL ends in `/mcp/org`. See [Connect as a hiring team](/docs/connect/org) for the staff flow.
+
+## Check access and disconnect
+
+To compare a read with the app, ask for one that needs no ID. Candidates can check their own upcoming availability. Admins and members can check the company profile. Evaluators can list evaluation requests addressed to them. Such a read changes nothing in matchwire. An empty list can be correct.
+
+To disconnect, return to **Settings → AI agents** in the same account and organization. Under **Connected AIs**, match the client name and date, choose **Revoke** and confirm. The row disappears. This client loses its permission to read and act through that connection, including token renewal. Other clients and past actions remain. To reconnect, start OAuth again in the client.

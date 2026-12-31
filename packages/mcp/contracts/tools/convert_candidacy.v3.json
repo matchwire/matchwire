@@ -1,0 +1,227 @@
+{
+  "name": "convert_candidacy",
+  "title": "Register an accepted candidate as hired",
+  "description": "Register a hire after acceptance. Active employment in this company prevents conversion. This is final. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "candidacyId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Accepted selection ID from list_pipeline_candidacies candidacies[].candidacyId."
+      },
+      "startDate": {
+        "description": "The joining or transfer date, ISO 8601 (YYYY-MM-DD); omit to default to the conversion's UTC calendar date.",
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      "title": {
+        "description": "Role title for the employment record (non-empty); omit to leave unset.",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "employmentType": {
+        "type": "string",
+        "enum": [
+          "FULL_TIME",
+          "PART_TIME",
+          "CONTRACTOR",
+          "TEMPORARY",
+          "INTERN"
+        ],
+        "description": "Employment type according to the posting. Choose FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY or INTERN."
+      }
+    },
+    "required": [
+      "candidacyId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "candidacy": {
+        "type": "object",
+        "properties": {
+          "candidacyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Selection ID for viewing or updating this selection."
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Job ID for this selection, null for agreed terms."
+          },
+          "agreementId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agreement ID for selection on agreed terms. Exactly one of agreementId and jobId is set."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "profileVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Profile version when selection began, null if there was no version yet."
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the selection record opened (applied), ISO 8601 datetime (UTC)."
+          },
+          "stateChangedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the current state was entered, ISO 8601 datetime (UTC)."
+          }
+        },
+        "required": [
+          "candidacyId",
+          "jobId",
+          "agreementId",
+          "state",
+          "profileVersion",
+          "appliedAt",
+          "stateChangedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Selection after withdrawal, including the stage and the job or agreed terms."
+      },
+      "transition": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the transition happened, ISO 8601 datetime (UTC)."
+          },
+          "actorToken": {
+            "description": "Opaque reference to the person who made this change, if known.",
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "occurredAt"
+        ],
+        "additionalProperties": false,
+        "description": "Change from accepted to converted, with a reference to who registered the hire."
+      },
+      "employment": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Tenure start (the joining or transfer date), ISO 8601 date (YYYY-MM-DD); defaults to the conversion's UTC calendar date when not provided."
+          },
+          "title": {
+            "description": "Role title (non-empty), when provided.",
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentType": {
+            "type": "string",
+            "enum": [
+              "FULL_TIME",
+              "PART_TIME",
+              "CONTRACTOR",
+              "TEMPORARY",
+              "INTERN"
+            ],
+            "description": "Employment type according to the posting. Choose FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY or INTERN."
+          }
+        },
+        "required": [
+          "startDate"
+        ],
+        "additionalProperties": false,
+        "description": "The employment record a conversion created: always active with source: converted; a person already holding an active tenure in the organization is refused before any write."
+      }
+    },
+    "required": [
+      "candidacy",
+      "transition",
+      "employment"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

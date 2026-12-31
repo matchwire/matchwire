@@ -1,0 +1,36 @@
+{
+  "applied": "已潤飾文字",
+  "ariaLabel": "請 matchwire 潤飾這段文字",
+  "button": "潤飾",
+  "factAsk": {
+    "add": "新增這項事實",
+    "addLabel": "如果有資料，請在這裡用一行補充",
+    "fallbackQuestion": "原文中沒有這項內容。您有可以補充的事實嗎？",
+    "later": "稍後",
+    "placeholder": "例如：將p99延遲降低42%、每月3.2億次請求"
+  },
+  "failed": "無法潤飾文字。請稍候再試。",
+  "instruction": {
+    "emptyHint": "沒有指示就不會變更",
+    "label": "提供指示以改寫",
+    "placeholder": "例如：先寫成果、保持簡潔",
+    "run": "改寫"
+  },
+  "noChange": "找不到需要潤飾的地方。",
+  "panel": {
+    "cancel": "取消",
+    "draftLead": "改寫草稿：{text}",
+    "draftNote": "這是依照「{instruction}」指示改寫的草稿。套用前原文會保持不變。",
+    "open": "改寫",
+    "run": "要求改寫",
+    "target": "要改寫的工作經歷"
+  },
+  "presets": {
+    "addNumbers": "加入數字",
+    "concise": "更簡潔",
+    "groupLabel": "預設指示",
+    "joiner": "、",
+    "resultsFirst": "先寫成果"
+  },
+  "rateLimited": "要求次數過多。請稍候再試。"
+}

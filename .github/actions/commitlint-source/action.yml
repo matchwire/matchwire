@@ -1,0 +1,40 @@
+name: Commitlint source
+description: >-
+  Installs commitlint from the repository and commit that hold the running
+  workflow file, with the Node and pnpm that tree's `mise.toml` pins, and
+  hands on the path of that tree. A reusable workflow names this action as
+  `$/.github/actions/commitlint-source`, so the runner has already downloaded
+  the tree; nothing here reads the caller's `mise.toml`, `.npmrc` or lockfile,
+  and nothing here is handed a secret (ADR-0209).
+
+outputs:
+  root:
+    description: >-
+      The absolute path of this repository's tree at the workflow file's
+      commit. `node_modules/.bin/commitlint` under it is the installed binary.
+    value: ${{ steps.tree.outputs.root }}
+
+runs:
+  using: composite
+  steps:
+    - id: tree
+      shell: bash
+      run: echo "root=$(realpath -e "$GITHUB_ACTION_PATH/../../..")" >> "$GITHUB_OUTPUT"
+    # Node and pnpm alone, from this tree's `mise.toml`. No cache: the key
+    # would be a hash of the caller's files, and the tree is trusted by name
+    # because it lies outside the workspace that the action trusts by default.
+    - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      env:
+        MISE_TRUSTED_CONFIG_PATHS: ${{ steps.tree.outputs.root }}
+      with:
+        working_directory: ${{ steps.tree.outputs.root }}
+        install_args: node pnpm
+        cache: "false"
+    # The root project alone, from this tree's lockfile, and no build script:
+    # commitlint and its shared config need neither a workspace package nor a
+    # build.
+    - shell: bash
+      working-directory: ${{ steps.tree.outputs.root }}
+      env:
+        MISE_TRUSTED_CONFIG_PATHS: ${{ steps.tree.outputs.root }}
+      run: pnpm install --frozen-lockfile --ignore-scripts --filter .

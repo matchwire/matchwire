@@ -1,0 +1,55 @@
+{
+  "events": {
+    "applied": "已进入选拔流程",
+    "empty": "本期暂无事件。",
+    "heading": "本期事件",
+    "interviewConfirmed": "面试已确认",
+    "more": "另有{moreCount}项。每项应聘的完整记录均可在其时间线中查看。",
+    "mutual": "双方均表示感兴趣",
+    "transition": "已进入“{state}”阶段"
+  },
+  "highlight": {
+    "heading": "本期的一项进展",
+    "link": "查看该选拔流程的时间线"
+  },
+  "market": {
+    "bandTile": "期望薪资范围内的职位（{currency}）",
+    "bandTileSub": "匹配{money}及以上",
+    "currencyJoin": " · ",
+    "currencyMatched": "{currency} {jobCount}个（匹配{money}及以上）",
+    "currencyNoRow": "{currency} {jobCount}个（无薪资条件）",
+    "currencyPlain": "{currency} {jobCount}个",
+    "footnote": "数量已按你当前的期望条件筛选。",
+    "heading": "当前市场情况",
+    "matchingJobs": "符合当前期望条件的已发布职位",
+    "newLast7Days": "最近7天新增"
+  },
+  "metaTitle": "报告 — matchwire",
+  "move": {
+    "heading": "你的动态"
+  },
+  "stage": {
+    "applied": "选拔已开始",
+    "considered": "进入考虑范围",
+    "frame_matched": "条件匹配",
+    "interview_confirmed": "面试已确认",
+    "mutual": "双方均感兴趣"
+  },
+  "status": {
+    "pausedLink": "在期望条件中修改求职意愿",
+    "pausedNote": "求职意愿和兼职意愿都关闭期间，匹配会暂停，报告也不会更新。只有发生新动态时才会进行汇总。",
+    "pausedTitle": "报告已暂停",
+    "quietBreakdownNote": "正在进行的事项有{activeCount}项。等待没有截止时间。每项事项的当前状态可在首页查看。",
+    "quietHomeLink": "在首页查看当前状态",
+    "quietMove": "本期没有新进入考虑范围的事项",
+    "quietNoMaterialNote": "添加自我介绍、教育经历、技能、工作经历等任意一项内容后，匹配就会开始。",
+    "quietNote": "每项进行中事项的当前状态可在首页查看。等待没有截止时间。"
+  },
+  "title": "报告",
+  "window": {
+    "label": "期间",
+    "m1": "最近1个月",
+    "m3": "最近3个月",
+    "m6": "最近6个月"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "channelUnavailable": "Not available",
+  "digestNote": "Delivered as a digest, rolled up every 15 minutes",
+  "emailNotConfigured": "Email notifications are not available yet because outgoing mail (SMTP) is not configured. They activate once your server administrator sets it up.",
+  "heading": "Notification settings",
+  "kinds": {
+    "agreement_answered": "When a candidate answers an agreement",
+    "agreement_recorded": "When a company records an agreement",
+    "candidacy_advance_pending": "When a selection decision is needed",
+    "candidacy_stage_changed": "When your selection moves forward",
+    "evaluation_requested": "When you are asked to evaluate",
+    "interview_completed": "When an interview has taken place",
+    "interview_reminder": "Before a confirmed interview starts",
+    "interview_schedule_updated": "When an interview schedule changes",
+    "interview_slot_response_nudge": "When a proposed interview slot is nearing its start unanswered",
+    "message_received": "New messages",
+    "mutual_interest": "When mutual interest is established",
+    "proposal_received": "When a company proposes a job",
+    "proposal_requested": "When a candidate asks for another job proposal"
+  },
+  "push": {
+    "browsers": {
+      "disabled": "Inactive (expired)",
+      "heading": "Browsers receiving notifications",
+      "lastDelivered": "Last delivered: {date}",
+      "remove": "Remove",
+      "unknownAgent": "Unknown browser"
+    },
+    "heading": "Push notifications",
+    "notConfigured": "Push notifications are unavailable in this environment. You can still configure email notifications.",
+    "state": {
+      "checking": "Checking this browser…",
+      "denied": "Notifications are blocked in this browser. Allow them in the browser settings to receive pushes.",
+      "error": "Could not register the subscription. Please try again.",
+      "iosHomeScreenRequired": "On iPhone / iPad, open the web app you added to the Home Screen to use push notifications.",
+      "unsupported": "This browser does not support push notifications."
+    },
+    "subscribe": "Receive in this browser",
+    "unsubscribe": "Stop receiving"
+  },
+  "savedToast": "Saved.",
+  "smsAfterContactUse": "After your number is registered for contact",
+  "smsAfterVerification": "After your number is verified",
+  "state": {
+    "off": "Off",
+    "on": "On"
+  },
+  "table": {
+    "email": "Email",
+    "kind": "Notification",
+    "push": "Push",
+    "sms": "SMS"
+  },
+  "toggleEmail": "Toggle email notifications for \"{kind}\"",
+  "togglePush": "Toggle push notifications for \"{kind}\"",
+  "toggleSms": "Toggle SMS notifications for \"{kind}\""
+}

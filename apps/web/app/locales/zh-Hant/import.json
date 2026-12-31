@@ -1,0 +1,143 @@
+{
+  "close": "關閉",
+  "connector": {
+    "addSelected": "加入所選的{selected}項",
+    "connectLink": "前往連結設定",
+    "heading": "外部資料來源",
+    "invalidChip": "需要重新連結",
+    "pick": "選擇檔案/頁面",
+    "pickerTitle": "從{provider}中選擇",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnectLink": "前往重新連結設定",
+    "searchEmpty": "找不到符合項目。",
+    "searchError": {
+      "not_connected": "外部資料來源尚未連結。",
+      "rate_limited": "搜尋過於頻繁，請稍後再試。",
+      "search_failed": "搜尋失敗，請重試。",
+      "unauthorized": "連結授權已失效，請重新連結。"
+    },
+    "searchLabel": "搜尋",
+    "searchPlaceholder": "依檔案名稱或頁面名稱搜尋",
+    "searchRun": "搜尋"
+  },
+  "dropzoneTitle": "新增檔案",
+  "errorCode": {
+    "connector_unauthorized": "連結授權已失效。管理員重新連結後可重試。",
+    "content_too_large": "內容超過大小上限，無法讀取",
+    "extraction_failed": "讀取失敗。請再試一次",
+    "extraction_unavailable": "讀取失敗。請稍候片刻後再試一次",
+    "fetch_failed": "無法擷取頁面。無法連線，或網站沒有回傳頁面。請再試一次。",
+    "fetch_refused": "此網站不接受自動擷取。請複製頁面內容，改用貼上再試",
+    "invalid_json_resume": "無法讀取為JSON Resume",
+    "no_extractable_content": "找不到可讀取的內容。請改用包含文字的檔案（PDF、Word、文字等）",
+    "storage_unavailable": "無法重新讀取已儲存的檔案",
+    "unfetchable_url": "基於安全考量限制連線目的地，無法載入此URL。",
+    "unsupported_content_type": "不是文字頁面，因此無法讀取",
+    "unsupported_format": "無法讀取此檔案格式",
+    "unsupported_kind": "目前尚無法讀取此格式",
+    "upload_failed": "上傳失敗。請刪除此列後重新加入"
+  },
+  "formError": {
+    "blank_paste": "貼上的文字為空",
+    "connector_not_connected": "找不到外部資料來源連結，請確認連結後重試。",
+    "empty": "請先新增檔案、URL或貼上文字",
+    "empty_file": "「{name}」是空的檔案",
+    "file_too_large": "「{name}」過大。檔案上限為10 MB。",
+    "invalid_url": "「{url}」是無法登錄的URL",
+    "paste_too_long": "貼上的文字過長。上限為60,000字。",
+    "rate_limited": "登錄次數過多。請稍候再試",
+    "too_many": "每批最多10個來源",
+    "unsupported_file": "「{name}」是不支援的檔案類型。可使用的類型為{formats}。"
+  },
+  "note": "讀取可能需要幾分鐘。",
+  "open": "開啟",
+  "pasteAdd": "暫存",
+  "pasteLabel": "貼上文字",
+  "pastePlaceholder": "請貼上職缺說明、會議記錄等手邊資料的文字",
+  "progressCounter": "共{totalCount}項，已讀取{loadedCount}項。",
+  "progressFields": "正在讀取…您可以離開此頁面。完成後，草稿會出現在各欄位中。",
+  "remove": "移除",
+  "removeRowAria": "從暫存區移除{label}",
+  "retry": "重試",
+  "review": {
+    "alignNote": "將以「{display}」的寫法反映",
+    "alignRevert": "恢復原寫法",
+    "alignSuggest": "改用現有寫法「{display}」",
+    "appendToMeetCriteria": "追加到會面標準",
+    "applyAll": "套用所有草稿",
+    "applyAsIs": "直接套用",
+    "briefField": {
+      "declineCriteria": "婉拒條件",
+      "meetCriteria": "會面標準",
+      "salaryLatitude": "薪資彈性",
+      "talkingPoints": "可談亮點"
+    },
+    "briefMaterialsHeading": "非公開判斷材料（{sectionCount}）",
+    "conflictsHeading": "疑似矛盾（{sectionCount}）",
+    "currentSource": "來源：{label}",
+    "currentValue": "目前：",
+    "dismiss": "不採用",
+    "dismissAll": "不採用所有草稿",
+    "draftChip": "草稿",
+    "draftValue": "匯入內容：",
+    "editApply": "編輯後套用",
+    "empty": {
+      "description": "匯入資料、URL或貼上文字後，公開事實、非公開判斷材料、未解決問題和疑似矛盾會顯示在這裡。",
+      "title": "沒有待確認的匯入"
+    },
+    "emptyValue": "（空白）",
+    "keepCurrent": "保留現有內容",
+    "labelTitle": "頭銜草稿",
+    "modeAppend": "追加",
+    "modeFill": "填入",
+    "nameTitle": "姓名草稿",
+    "openQuestionsHeading": "未解決（{sectionCount}）",
+    "panelTitle": "匯入確認",
+    "postingField": {
+      "description": "職缺描述",
+      "skillsPreferred": "加分技能",
+      "skillsRequired": "必備技能"
+    },
+    "prohibited": "包含不可使用的標準{expressions}，無法套用。",
+    "prohibitedItem": "「{expression}」",
+    "prohibitedJoiner": "、",
+    "provenance": {
+      "inferred": "推斷",
+      "observed": "來自紀錄",
+      "provided": "您自行輸入"
+    },
+    "publicFactsHeading": "公開事實（{sectionCount}）",
+    "questionPrefix": "面試時確認：",
+    "sectionApplyAll": "套用{section}的所有草稿",
+    "sectionDismissAll": "不採用{section}的草稿",
+    "source": "匯入來源：{label}",
+    "summaryTitle": "自我介紹草稿",
+    "takeImport": "替換為匯入值",
+    "unclassifiedField": {
+      "location": "居住地"
+    },
+    "unclassifiedHeading": "未分類",
+    "unclassifiedNote": "此項目無法自動反映到個人資料。",
+    "urlTitle": "連結草稿"
+  },
+  "state": {
+    "drafted": "已讀取（{draftCount}）",
+    "extracting": "擷取中",
+    "failed": "失敗",
+    "processing": "讀取中",
+    "queued": "等待中",
+    "reading": "讀取中",
+    "resolved": "已套用"
+  },
+  "submit": "一次讀取全部內容（{stagedCount}項）",
+  "summaryEmpty": "可一次匯入檔案與URL",
+  "summaryEmptyNoFiles": "可一次匯入URL與文字",
+  "summaryLoaded": "已讀取{loadedCount}項",
+  "summaryPending": "{pendingCount}項等待中",
+  "title": "材料",
+  "urlAdd": "新增",
+  "urlLabel": "新增URL"
+}

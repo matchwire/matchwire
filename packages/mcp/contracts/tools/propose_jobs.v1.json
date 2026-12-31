@@ -1,0 +1,135 @@
+{
+  "name": "propose_jobs",
+  "title": "Propose published jobs, or terms independent of any job, to a candidate",
+  "description": "Propose one or more published jobs or independent terms to an eligible candidate without a message. Pass exactly one of personToken or threadId. Get personToken from list_matched_candidates or list_job_interests. Use the threadId of an open chat whose current topic you can see. Take it from list_employer_threads, get_employer_thread or a non-null threadId in get_pipeline_candidacy. Require a match, current application or earlier proposal on a visible job. Pass the matched job with pass_matched_candidate first to substitute another job. Only visible jobs of this company qualify. Unbound keys exclude assignee-only jobs. Include terms with terms true, alone or alongside jobs. All proposals succeed together. cannot_propose identifies rejected proposals without reasons. already_proposed covers waiting or mutual proposals. Passed jobs can be proposed again. An existing application creates mutual interest and opens chat immediately. Otherwise the candidate answers each item in Decisions. Accepting terms opens chat without a job. Later proposals appear in chat without duplicating answers.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "actorPersonId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "With a company key, ask the company for the acting member ID. No tool lists all members. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "personToken": {
+        "description": "Candidate token from list_matched_candidates candidates[].personToken or list_job_interests interests[].personToken. A match supplies the same token as itemRef. Keep it distinct from a person ID.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "threadId": {
+        "description": "Open chat ID from list_employer_threads threads[].threadId. Omit personToken if using it.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "jobIds": {
+        "description": "Distinct published job IDs from list_proposal_options jobs[].jobId. Provide at least one unless terms is true.",
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "terms": {
+        "description": "true to propose terms independent of any job posting (with or without jobs) — an item of its own in the person's Decisions; nothing of the terms is recorded.",
+        "type": "boolean"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Job ID for this proposal."
+            },
+            "interestId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID of the proposal for this job."
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "waiting",
+                "mutual"
+              ],
+              "description": "\"waiting\" (awaiting the person's answer) or \"mutual\" (the person already said interested)."
+            }
+          },
+          "required": [
+            "jobId",
+            "interestId",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "description": "One entry per proposed job, in input order; empty when terms were proposed alone."
+      },
+      "terms": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "agreementId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Agreement ID for answering the proposed terms."
+              },
+              "state": {
+                "type": "string",
+                "const": "waiting",
+                "description": "Always awaiting the person's answer: terms never complete mutual on the spot."
+              }
+            },
+            "required": [
+              "agreementId",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Terms included in this proposal, null if none."
+      },
+      "threadId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Chat ID when this call opened a chat through mutual interest, otherwise null."
+      },
+      "notificationsPublished": {
+        "type": "boolean",
+        "description": "False if notification failed. The proposal was saved."
+      }
+    },
+    "required": [
+      "jobs",
+      "terms",
+      "threadId",
+      "notificationsPublished"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

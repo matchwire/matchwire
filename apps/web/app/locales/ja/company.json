@@ -1,0 +1,110 @@
+{
+  "companyTell": {
+    "addLabel": "既定を追加",
+    "addRow": "追加",
+    "category": {
+      "avoid": "使わない表現",
+      "decline": "共通して見送る",
+      "meet": "共通して会いたい人",
+      "salary": "年収の共通方針",
+      "talking": "語り方の原則"
+    },
+    "empty": "まだ既定がありません。",
+    "entryCount": "全社の既定{n}行を各求人のブリーフが継承しています。",
+    "entryCta": "会社の既定を編集",
+    "entryEmpty": "まだ既定がありません。",
+    "errorRequired": "内容を入力してください。",
+    "lead": "ここに書いた既定は全求人のブリーフに継承され、求人側で上書きできます。変更は各求人の担当が反映するまで効きません。",
+    "lint": {
+      "blocked": "使ってはいけない基準が含まれるため保存できません。該当する表現は{violations}です。応募者本人の適性・能力・経験・労働条件に言い換えてください。",
+      "item": "{category}:「{expression}」",
+      "joiner": "、"
+    },
+    "metaTitle": "会社として伝えること — matchwire",
+    "placeholder": {
+      "avoid": "例: 他社を貶める比較はしない",
+      "decline": "例: 課題より待遇の話が先行する場合は見送る",
+      "meet": "例: 自分の判断を自分の言葉で説明できる人には会う",
+      "salary": "例: 提示は基準レンジで行い、上振れ条件は求人ごとに明記する",
+      "talking": "例: 事業の背景から語り、役職名では語らない"
+    },
+    "savedBehind": "保存しました。求人{n}件が再確認待ちになりました。",
+    "savedClean": "保存しました。再確認待ちの求人はありません。",
+    "title": "会社として伝えること"
+  },
+  "errors": {
+    "conflict": "会社の情報は別の場所で変更されました。ページを再読み込みしてやり直してください。",
+    "invalid": "保存できませんでした。入力内容を確認してください。",
+    "rowGone": "対象の行が見つかりません。ページを再読み込みしてください。",
+    "tellConflict": "会社として伝えることは別の場所で変更されました。ページを再読み込みしてやり直してください。"
+  },
+  "facts": {
+    "add": "事実を追加",
+    "addedNote": "追加しました。",
+    "deletedToast": "「{label}」を削除しました",
+    "errorDuplicate": "同じ項目の行がすでにあります。",
+    "errorRequired": "項目と内容を入力してください。",
+    "heading": "会社の事実",
+    "labelField": "項目",
+    "labelPlaceholder": "例: 設立",
+    "savedNote": "保存しました。",
+    "sourceLine": "出典: {source}",
+    "valueField": "内容",
+    "valuePlaceholder": "例: 2013年"
+  },
+  "form": {
+    "cancel": "やめる",
+    "delete": "削除",
+    "edit": "編集",
+    "save": "保存する",
+    "writeByHand": "手で書く"
+  },
+  "import": {
+    "banner": "読み込みが終わりました。下書き{drafts}件。{conflictsPart}",
+    "bannerConflicts": "いまの内容とぶつかる箇所{conflicts}件を確かめてください。",
+    "confirm": "この内容で確定",
+    "conflictHead": "取り込んだ「{label}」が、いまの内容と違います。どちらにしますか。あとから直せます。",
+    "dropzoneHint": "会社紹介資料・採用ピッチ資料など（PDF・Word・テキスト）",
+    "urlPlaceholder": "会社サイト・採用ページ・ブログなどのURL"
+  },
+  "intro": {
+    "heading": "会社の紹介",
+    "savedNote": "保存しました。",
+    "sections": {
+      "about": "どんな会社か",
+      "environment": "働く環境",
+      "values": "大切にしていること"
+    }
+  },
+  "knownNames": {
+    "add": "名前を足す",
+    "addedNote": "追加しました。",
+    "alreadyNote": "すでに登録されています。",
+    "errorLength": "名前が長すぎます。",
+    "errorLimit": "登録できる名前は{max}件までです。",
+    "errorRequired": "名前を入れてください。",
+    "heading": "呼ばれている名前",
+    "nameField": "名前",
+    "officialNote": "正式名と同じ名前なので、登録は要りません。",
+    "removedNote": "削除しました。"
+  },
+  "links": {
+    "add": "リンクを足す",
+    "addedNote": "追加しました。",
+    "deletedNote": "削除しました。",
+    "empty": "会社サイト・採用ページ・ブログなどのURLを足せます。",
+    "errorDuplicate": "このリンクは既に追加されています。",
+    "errorHttps": "URLはhttps:// … の形で入れてください。",
+    "heading": "リンク",
+    "urlField": "URL"
+  },
+  "name": {
+    "changeAtOrg": "変更は組織のページで",
+    "heading": "会社名",
+    "label": "会社名"
+  },
+  "page": {
+    "metaTitle": "会社の情報 — matchwire",
+    "title": "会社の情報"
+  }
+}

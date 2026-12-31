@@ -1,0 +1,170 @@
+[
+  {
+    "id": "golden-p-frontend",
+    "direction": "person->jobs",
+    "queryRef": "p-frontend-react",
+    "relevantRefs": ["j-frontend-react"]
+  },
+  {
+    "id": "golden-p-backend",
+    "direction": "person->jobs",
+    "queryRef": "p-backend-go",
+    "relevantRefs": ["j-backend-go"]
+  },
+  {
+    "id": "golden-p-data",
+    "direction": "person->jobs",
+    "queryRef": "p-data-python",
+    "relevantRefs": ["j-data-python", "j-ml-nlp"]
+  },
+  {
+    "id": "golden-p-mobile",
+    "direction": "person->jobs",
+    "queryRef": "p-mobile-ios",
+    "relevantRefs": ["j-mobile-ios"]
+  },
+  {
+    "id": "golden-p-sre",
+    "direction": "person->jobs",
+    "queryRef": "p-sre-k8s",
+    "relevantRefs": ["j-sre-k8s"]
+  },
+  {
+    "id": "golden-p-ml",
+    "direction": "person->jobs",
+    "queryRef": "p-ml-nlp",
+    "relevantRefs": ["j-ml-nlp", "j-data-python", "j-ja-ml"]
+  },
+  {
+    "id": "golden-p-qa",
+    "direction": "person->jobs",
+    "queryRef": "p-qa-automation",
+    "relevantRefs": ["j-qa-automation"]
+  },
+  {
+    "id": "golden-p-security",
+    "direction": "person->jobs",
+    "queryRef": "p-security",
+    "relevantRefs": ["j-security"]
+  },
+  {
+    "id": "golden-j-frontend",
+    "direction": "job->persons",
+    "queryRef": "j-frontend-react",
+    "relevantRefs": ["p-frontend-react"]
+  },
+  {
+    "id": "golden-j-backend",
+    "direction": "job->persons",
+    "queryRef": "j-backend-go",
+    "relevantRefs": ["p-backend-go"]
+  },
+  {
+    "id": "golden-j-data",
+    "direction": "job->persons",
+    "queryRef": "j-data-python",
+    "relevantRefs": ["p-data-python", "p-ml-nlp"]
+  },
+  {
+    "id": "golden-j-mobile",
+    "direction": "job->persons",
+    "queryRef": "j-mobile-ios",
+    "relevantRefs": ["p-mobile-ios"]
+  },
+  {
+    "id": "golden-j-sre",
+    "direction": "job->persons",
+    "queryRef": "j-sre-k8s",
+    "relevantRefs": ["p-sre-k8s"]
+  },
+  {
+    "id": "golden-j-ml",
+    "direction": "job->persons",
+    "queryRef": "j-ml-nlp",
+    "relevantRefs": ["p-ml-nlp", "p-data-python"]
+  },
+  {
+    "id": "golden-j-qa",
+    "direction": "job->persons",
+    "queryRef": "j-qa-automation",
+    "relevantRefs": ["p-qa-automation"]
+  },
+  {
+    "id": "golden-j-security",
+    "direction": "job->persons",
+    "queryRef": "j-security",
+    "relevantRefs": ["p-security"]
+  },
+  {
+    "id": "golden-ja-ml",
+    "direction": "person->jobs",
+    "queryRef": "p-ja-ml",
+    "relevantRefs": ["j-ja-ml"]
+  },
+  {
+    "id": "golden-ja-shikaku",
+    "direction": "person->jobs",
+    "queryRef": "p-ja-infra",
+    "relevantRefs": ["j-ja-infra"]
+  },
+  {
+    "id": "golden-ja-company",
+    "direction": "person->jobs",
+    "queryRef": "p-ja-embedded",
+    "relevantRefs": ["j-ja-embedded"]
+  },
+  {
+    "id": "golden-ja-ml-rev",
+    "direction": "job->persons",
+    "queryRef": "j-ja-ml",
+    "relevantRefs": ["p-ja-ml", "p-ml-nlp", "p-ja-ml-min"]
+  },
+  {
+    "id": "golden-ja-shikaku-rev",
+    "direction": "job->persons",
+    "queryRef": "j-ja-infra",
+    "relevantRefs": ["p-ja-infra"]
+  },
+  {
+    "id": "golden-ja-company-rev",
+    "direction": "job->persons",
+    "queryRef": "j-ja-embedded",
+    "relevantRefs": ["p-ja-embedded"]
+  },
+  {
+    "id": "golden-ja-ml-min",
+    "direction": "person->jobs",
+    "queryRef": "p-ja-ml-min",
+    "relevantRefs": ["j-ja-ml"]
+  },
+  {
+    "id": "golden-ja-shikaku-min",
+    "direction": "person->jobs",
+    "queryRef": "p-ja-shikaku-min",
+    "relevantRefs": ["j-ja-infra"]
+  },
+  {
+    "id": "golden-s-data",
+    "direction": "person->persons",
+    "queryRef": "p-data-python",
+    "relevantRefs": ["p-ml-nlp"]
+  },
+  {
+    "id": "golden-s-ml",
+    "direction": "person->persons",
+    "queryRef": "p-ml-nlp",
+    "relevantRefs": ["p-data-python"]
+  },
+  {
+    "id": "golden-recip-two-sided-fwd",
+    "direction": "person->jobs",
+    "queryRef": "p-recip-seeker",
+    "relevantRefs": ["j-recip-fit"]
+  },
+  {
+    "id": "golden-recip-two-sided-rev",
+    "direction": "job->persons",
+    "queryRef": "j-recip-hot",
+    "relevantRefs": ["p-recip-star"]
+  }
+]

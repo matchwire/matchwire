@@ -1,0 +1,49 @@
+{
+  "grants": {
+    "empty": "还没有。",
+    "emptyDescription": "这里会按公司列出您共享的姓名和资料，以及您授予的联系方式查看权限。"
+  },
+  "history": {
+    "empty": "尚无同意记录。您的姓名未与任何企业共享。",
+    "emptyDescription": "公开或停止公开的操作会按时间记录在这里。",
+    "item": "{date} {organizationName}：",
+    "levelSuffix": "（{level}）",
+    "materialCompanyWithdrawn": "{date} 停止与“{organizationName}”共享{label}",
+    "materialDeleted": "已删除的材料",
+    "materialDownloaded": "{date} “{organizationName}”下载了{label}",
+    "materialOpened": "{date} {label}已向“{organizationName}”开放",
+    "materialRequestAutoAnswered": "{date}“{organizationName}”已有权限，系统已自动回应该企业的{kind}共享请求",
+    "materialRequestDeclined": "{date} 你拒绝了“{organizationName}”对{kind}的共享请求",
+    "materialRequestedAdhoc": "{date} “{organizationName}”在“{jobTitle}”请求共享{kind}",
+    "materialRequestedCompanyStage": "{date} “{jobTitle}”（{organizationName}）到达公司设定的阶段，请求共享{kind}",
+    "materialRequestedDeclared": "{date} “{jobTitle}”（{organizationName}）的提交资料声明请求共享{kind}",
+    "materialRequestedInterview": "{date} 随“{jobTitle}”（{organizationName}）的面试确定请求共享{kind}",
+    "materialRequestedOffer": "{date} 随“{jobTitle}”（{organizationName}）的录用通知请求共享{kind}",
+    "materialViewed": "{date} “{organizationName}”查看了{label}",
+    "refusalDesignated": "{date} 将“{companyName}”指定为不进行匹配的企业",
+    "shared": "{date} 将{subject}共享给“{organizationName}”",
+    "sharedVia": {
+      "application": "{date} 因投递将{subject}共享给“{organizationName}”",
+      "interview_passed": "{date} 因面试通过将{subject}共享给“{organizationName}”",
+      "mutual_interest": "{date} 因双方均感兴趣将{subject}共享给“{organizationName}”",
+      "request": "{date} 应共享请求将{subject}共享给“{organizationName}”",
+      "scheduling": "{date} 因开始安排日程将{subject}共享给“{organizationName}”"
+    },
+    "sharingEnded": "{date} 聊天已关闭，向“{organizationName}”共享姓名和资料已结束"
+  },
+  "refusal": {
+    "fallback": "无法更改。原因：{reason}",
+    "grantee_not_found": "找不到该组织。",
+    "not_self": "只有本人才能更改此设置。",
+    "person_not_found": "找不到该候选人。"
+  },
+  "verb": {
+    "granted": "已允许公开",
+    "withdrawn": "已停止公开"
+  },
+  "visibility": {
+    "anonymous": "匿名公开",
+    "full": "公开姓名",
+    "none": "不公开"
+  }
+}

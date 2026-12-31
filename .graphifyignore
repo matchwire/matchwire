@@ -1,0 +1,22 @@
+# graphify corpus scope: code enters the graph via local AST extraction;
+# semantic (LLM) extraction is limited to ADRs (docs/decisions).
+*.md
+*.mdx
+*.qmd
+*.rst
+*.txt
+*.html
+*.yaml
+*.yml
+!docs/decisions/**
+
+# Media and binary documents are excluded from extraction entirely.
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.pdf
+*.docx
+*.xlsx

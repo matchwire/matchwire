@@ -1,0 +1,20 @@
+{
+  // `test` reads two files of `@matchwire/db` (`src/candidate-agent-assess.test.ts`,
+  // the slice boundary): the scan module, for slice ②'s names, and its test
+  // file, whose bytes it pins. The dependency edge hashes the module in through the db's build;
+  // a build leaves test files out of its hash, so the test file is named here,
+  // or an edit to it would replay this lane's pin from cache. Declaring inputs
+  // replaces the root task's, so the shared unit-lane floor is named again.
+  // See docs/decisions/0062.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.base.ts",
+        "$TURBO_ROOT$/packages/db/src/candidate-agent-scan.test.ts"
+      ]
+    }
+  }
+}

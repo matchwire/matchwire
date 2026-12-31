@@ -1,0 +1,509 @@
+name: release
+
+# Release automation via release-please (ADR-0041), in two halves that never
+# run in the same job, and a job that makes the repository's first release.
+#
+# `tag` runs on every push to main: when the push is a merged release PR it
+# tags `v<version>` and creates the GitHub Release, which drives
+# publish.yml and deploy-prod.yml. It never opens a pull request and never
+# moves one's head. A release whose run here goes red is tagged by the next
+# push's run, which picks up every merged release PR still labelled
+# `autorelease: pending`; the job does not retry. Before release-please it
+# compares the commit each such pull request landed on with the commit its
+# head was built on: a release commit that holds commits its notes were not
+# built from is not tagged, and the run is red (ADR-0041).
+#
+# Before its one release-please call each job reads the token's quota once and
+# writes it to the log. A quota that is short and resets within five minutes
+# is waited for; one that is used up for longer leaves the run red with a line
+# naming the quota and the reset time. Nothing is called twice (ADR-0041).
+# In `pull-request` the wait sits after the head comparison, so on a run that
+# waits, the gap described below is those minutes and not seconds.
+#
+# `pull-request` runs when CI finishes on a push to main: it opens or updates
+# the release PR — the version bump and CHANGELOG generated from the
+# Conventional Commits we enforce (ADR-0005) — and never tags. It acts only
+# when that CI run is green and its commit is still main's head, so the
+# release PR is built on a commit of main whose CI has finished green (a
+# merge landing in the seconds between the comparison and release-please's
+# own read is the one gap, and that commit's CI run brings the next update):
+# a head that the next merge would replace minutes later is not built,
+# and the head that is built finds the turbo cache its parent's run saved.
+# While main's newest commit is red or still running, the release PR stays
+# where it is. No-op until a releasable commit (feat/fix/…) lands.
+# Its last step lands a release PR that the release App opened, and only as a
+# fast-forward: it waits until GitHub reports that the head can merge and then
+# moves `main` to that head without force. GitHub accepts the move only while
+# `main` is still the commit the head was built on, so a release holds exactly
+# the commits its notes list; when `main` has moved, the step lands nothing and
+# the newer commit's run rebuilds the PR (`always-update` in
+# release-please-config.json). The step approves nothing: the ruleset on
+# `main` judges the move as it judges a merge. GitHub's auto-merge is not used
+# for this PR, because a squash lands on whatever `main` is at that moment
+# (ADR-0041, ADR-0007). On a release PR that anyone else opened the step does
+# nothing.
+#
+# `first-release` runs by hand and only while the repository has no `v*` tag.
+# release-please tags merged release PRs and nothing else, so it cannot release
+# the version that the tree starts at. This job releases that version on main's
+# head, with the notes that CHANGELOG.md carries for it. release-please then
+# reads its next notes from that release on. Until the tag exists,
+# `pull-request` opens nothing: it would skip the first version (ADR-0041).
+#
+# The release tag must trigger publish.yml and deploy-prod.yml. Tags created with
+# the default GITHUB_TOKEN do NOT trigger other workflows, so for that handoff
+# release-please runs as the release App, `matchwire-release`. Each job mints a token of
+# its own from the App's key, for this repository alone and with only the permissions the
+# job needs, and the action revokes it when the job ends. The key and the App's ID are
+# the secret RELEASE_APP_KEY and the variable RELEASE_APP_ID of the `release`
+# environment, which admits runs on main only, so both jobs run in that environment
+# (`deployment: false`: no deployment record per run). Nothing stands in for the token:
+# when the environment hands over no key or no ID, or GitHub refuses the token, the mint
+# step is red and the job ends there (ADR-0041).
+#
+# Package publishing rides that tag: publish.yml (`on: push: tags: ["v*"]`)
+# stamps the tag's version into the seventeen published workspace packages and
+# pushes them to the org-private GitHub Packages registry (ADR-0041).
+#
+# `scripts/workflow-release.test.mjs` holds the triggers, the conditions, the
+# two skip flags, the head comparison, the quota step, the step that lands the
+# release, the tag half's comparison and the first release together.
+on:
+  push:
+    branches: [main]
+  # Runs the definition on main and checks nothing out: the job reads one ref
+  # and calls release-please, so no pull request's code is executed.
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  # The first release alone. The `release` environment admits `main` only.
+  workflow_dispatch:
+
+permissions: {}
+
+# No workflow-level group: a group holds one waiting run and a newer arrival
+# replaces it, so a shared group would let a finished CI run cancel the
+# waiting run that tags a release. Each job brings its own.
+jobs:
+  first-release:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    environment:
+      name: release
+      deployment: false
+    permissions:
+      # The run of ci.yml on the commit.
+      actions: read
+      contents: read
+    concurrency:
+      group: release-first
+      cancel-in-progress: false
+    steps:
+      # Without `owner` and `repositories` the token is for this repository alone.
+      - name: Mint the release App's token for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # The input takes the App's ID as readily as its client ID.
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+      # A published version cannot be replaced, so every read that fails or
+      # answers something else ends the run red before the release is made.
+      - name: Release the version that the tree starts at
+        env:
+          # For the one write: a tag made with GITHUB_TOKEN starts no publish.
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          READ_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          fail() {
+            echo "::error::release: $1 No release was made (ADR-0041)."
+            exit 1
+          }
+          read_api() { GH_TOKEN="$READ_TOKEN" gh api "$@" 2> /dev/null; }
+          read_file() { read_api -H "Accept: application/vnd.github.raw+json" "repos/${REPO}/contents/$1?ref=${GITHUB_SHA}"; }
+
+          if ! tags="$(read_api "repos/${REPO}/git/matching-refs/tags/v" --jq length)"; then fail "the version tags could not be read."; fi
+          if [ "$tags" != 0 ]; then fail "the repository already has a version tag, so release-please makes every release."; fi
+          if ! main="$(read_api "repos/${REPO}/git/ref/heads/main" --jq .object.sha)"; then fail "the head of main could not be read."; fi
+          if [ "$main" != "$GITHUB_SHA" ]; then fail "main is at ${main}, and this run started on ${GITHUB_SHA}."; fi
+          if ! ci="$(read_api --method GET "repos/${REPO}/actions/workflows/ci.yml/runs" -f event=push -f branch=main -f "head_sha=${GITHUB_SHA}" --jq '.workflow_runs[0] | if . == null then "absent" else .conclusion // .status end')"; then fail "the CI run of ${GITHUB_SHA} could not be read."; fi
+          if [ "$ci" != success ]; then fail "CI is not green on ${GITHUB_SHA} (${ci})."; fi
+          if ! version="$(read_file .release-please-manifest.json | jq -er '.["."]')"; then fail "the version could not be read."; fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then fail "the manifest carries no x.y.z version."; fi
+          if ! changelog="$(read_file CHANGELOG.md)"; then fail "CHANGELOG.md could not be read."; fi
+          notes="$(awk -v heading="## ${version}" '/^## / { inside = ($0 == heading); next } inside' <<< "$changelog")"
+          if [ -z "${notes//[[:space:]]/}" ]; then fail "CHANGELOG.md has no notes under '## ${version}'."; fi
+          # gh's error names the rule or the permission that refused. An answer
+          # that was lost on the way can hide a release that GitHub did make.
+          if ! gh api --method POST "repos/${REPO}/releases" -f "tag_name=v${version}" -f "target_commitish=${GITHUB_SHA}" -f "name=v${version}" -f "body=${notes}" > /dev/null; then
+            echo "::error::release: GitHub did not confirm the release v${version}. Read the releases and the tags before another run (ADR-0041)."
+            exit 1
+          fi
+          echo "release: v${version} is released on ${GITHUB_SHA}"
+
+  tag:
+    if: github.event_name == 'push'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    environment:
+      name: release
+      deployment: false
+    permissions:
+      contents: write
+      pull-requests: write
+    # Keyed by the event as well: a run a finished CI started skips this job,
+    # and whether a skipped job still takes its place in a group is not
+    # documented, so those runs are given a group of their own.
+    concurrency:
+      group: release-${{ github.event_name }}
+      cancel-in-progress: false
+    steps:
+      # Without `owner` and `repositories` the token is for this repository alone.
+      # GitHub asks for Workflows when the tagged commit and `main` differ in a
+      # workflow file, as they can when a later push makes the tag.
+      - name: Mint the release App's token for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # The input takes the App's ID as readily as its client ID.
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+      # A release PR that was squashed after another pull request merged holds
+      # that pull request's commit, and its notes do not (ADR-0041). The step
+      # that lands the release cannot produce one; a merge by hand can, and so
+      # can the auto-merge of a release PR that a person opened. For every
+      # merged PR from the release branch that still waits for its tag, whoever
+      # opened it, the first parent of the merge commit must be the parent of
+      # the PR's head: release-please tags by the label, not by the author.
+      # Otherwise, and when a read fails, the run is red before any tag exists.
+      - name: Refuse a release commit that holds other commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.repository_owner }}:release-please--branches--main--components--matchwire
+        run: |
+          PENDING='.[] | select(.merged_at != null and .head.repo.full_name == .base.repo.full_name and any(.labels[]; .name == "autorelease: pending"))
+            | [.number, .head.sha, .merge_commit_sha] | @tsv'
+          fail() {
+            echo "::error::release: $1 No tag was made (ADR-0041)."
+            exit 1
+          }
+          sha() { case "$1" in "" | *[!0-9a-f]*) return 1 ;; esac && [ "${#1}" -eq 40 ]; }
+          first_parent() { gh api "repos/${REPO}/git/commits/$1" --jq '.parents[0].sha' 2> /dev/null; }
+          if ! pulls="$(gh api --method GET "repos/${REPO}/pulls" -f state=closed -f base=main -f "head=${HEAD}" -f per_page=100 --jq "$PENDING" 2> /dev/null)"; then
+            fail "the merged release PRs could not be read."
+          fi
+          if [ -z "$pulls" ]; then
+            echo "release: no merged release PR waits for its tag"
+            exit 0
+          fi
+          held=""
+          while read -r number head merge _; do
+            case "$number" in "" | *[!0-9]*) fail "the list of merged release PRs could not be read." ;; esac
+            if ! sha "$head" || ! sha "$merge"; then fail "the commits of release PR #${number} could not be read."; fi
+            if ! built_on="$(first_parent "$head")" || ! sha "$built_on"; then fail "the parent of the head of release PR #${number} could not be read."; fi
+            if ! landed_on="$(first_parent "$merge")" || ! sha "$landed_on"; then fail "the parent of the merge commit of release PR #${number} could not be read."; fi
+            if [ "$built_on" = "$landed_on" ]; then
+              echo "release: #${number} landed on ${landed_on}, the commit its notes were built from"
+              continue
+            fi
+            between="$(gh api "repos/${REPO}/compare/${built_on}...${landed_on}" --jq '[.commits[].sha[0:10]] | join(" ")' 2> /dev/null)" || between=""
+            case "$between" in "" | *[!0-9a-f\ ]*) between="(they could not be listed)" ;; esac
+            echo "::error::release: release PR #${number} was built on ${built_on} and its commit ${merge} landed on ${landed_on}. The release holds commits that its notes do not list: ${between}."
+            held="${held} #${number}"
+          done <<< "$pulls"
+          if [ -n "$held" ]; then
+            fail "a release commit holds other commits:${held}. Revert it through a pull request and take the label autorelease: pending off the merged release PR."
+          fi
+      # The token's quota, read before the one release-please call (ADR-0041).
+      # `/rate_limit` is not counted against the quota. Short and back within
+      # MAX_WAIT: wait, then go on. Used up for longer: red, and the next push
+      # to main picks the tag up. Unreadable: a warning, and go on as before.
+      # The same text in both jobs.
+      - name: Read the token's quota
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          FLOOR=100
+          MAX_WAIT=300
+          quota="$(gh api rate_limit --jq '.resources | [.core.remaining, .core.reset, .graphql.remaining, .graphql.reset] | @tsv' 2>/dev/null)" || quota=""
+          read -r core_left core_reset graphql_left graphql_reset _ <<< "$quota" || true
+          for number in "$core_left" "$core_reset" "$graphql_left" "$graphql_reset"; do
+            case "$number" in
+              "" | *[!0-9]* | 0[0-9]* | ????????????????*)
+                echo "::warning::release: the token's quota could not be read; calling release-please without the check"
+                exit 0
+                ;;
+            esac
+          done
+          iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ 2> /dev/null || date -u -r "$1" +%Y-%m-%dT%H:%M:%SZ; }
+          echo "release: quota core remaining=${core_left} reset=$(iso "$core_reset"); graphql remaining=${graphql_left} reset=$(iso "$graphql_reset")"
+          now="$(date +%s)"
+          waited_for=""
+          wait_until=0
+          for row in "REST(core) $core_left $core_reset" "GraphQL $graphql_left $graphql_reset"; do
+            read -r name left reset <<< "$row"
+            if [ "$left" -ge "$FLOOR" ]; then continue; fi
+            away=$((reset - now))
+            if [ "$away" -le "$MAX_WAIT" ]; then
+              waited_for="${waited_for:+${waited_for} and }${name}"
+              if [ "$reset" -gt "$wait_until" ]; then wait_until="$reset"; fi
+            elif [ "$left" -eq 0 ]; then
+              echo "::error::release: the token's ${name} quota is used up and resets at $(iso "$reset"), $((away / 60)) minutes away, longer than the $((MAX_WAIT / 60)) minutes this job waits. release-please was not called; the next push to main picks up what this run would have done (ADR-0041)."
+              exit 1
+            fi
+          done
+          seconds=$((wait_until - now + 2))
+          if [ -n "$waited_for" ] && [ "$seconds" -gt 0 ]; then
+            echo "::notice::release: the token's ${waited_for} quota is short and resets at $(iso "$wait_until"); waiting ${seconds}s before the one release-please call"
+            sleep "$seconds"
+          fi
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          token: ${{ steps.app.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-pull-request: true
+
+  pull-request:
+    # `head_branch` alone is a name a fork's pull request can carry, so the
+    # event that started the CI run is read with it.
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # The quota wait (five minutes), release-please and the wait for the
+    # release PR's checks (ten minutes) fit.
+    timeout-minutes: 25
+    environment:
+      name: release
+      deployment: false
+    permissions:
+      contents: write
+      pull-requests: write
+      # Read only, for the one line that names what is not green when the
+      # release PR cannot merge in time.
+      checks: read
+      statuses: read
+    # Keyed by the judged commit, so runs for two commits never share a group
+    # and the run for main's head is never the waiting one that gets replaced.
+    concurrency:
+      group: release-pull-request-${{ github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    steps:
+      # release-please builds the PR on whatever main's head is when it runs,
+      # not on the commit CI judged. When main has moved on, this run stops
+      # here and the newer commit's own CI run brings the next one. A version
+      # with no tag was never released: release-please would count on from it
+      # and skip it, so the run stops here too. A failed read fails the job:
+      # nothing is updated on a guess.
+      - id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          JUDGED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          head="$(gh api "repos/${REPO}/git/ref/heads/main" --jq .object.sha)"
+          if [ -z "$head" ]; then
+            echo "::error::could not read the head of main"
+            exit 1
+          fi
+          if [ "$head" != "$JUDGED" ]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main is at ${head}, CI judged ${JUDGED}: the release PR waits for the newer commit's CI"
+            exit 0
+          fi
+          version="$(gh api -H "Accept: application/vnd.github.raw+json" "repos/${REPO}/contents/.release-please-manifest.json?ref=${JUDGED}" | jq -er '.["."]')"
+          tagged="$(gh api "repos/${REPO}/git/matching-refs/tags/v${version}" --jq "any(.[]; .ref == \"refs/tags/v${version}\")")"
+          case "$tagged" in
+            true) echo "current=true" >> "$GITHUB_OUTPUT" ;;
+            false)
+              echo "current=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::v${version} has no tag yet: the next release PR waits for it (ADR-0041)"
+              ;;
+            *)
+              echo "::error::could not read whether v${version} has a tag"
+              exit 1
+              ;;
+          esac
+      # Without `owner` and `repositories` the token is for this repository alone.
+      - name: Mint the release App's token for this repository
+        id: app
+        if: steps.head.outputs.current == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # The input takes the App's ID as readily as its client ID.
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      # The token's quota, read before the one release-please call (ADR-0041).
+      # `/rate_limit` is not counted against the quota. Short and back within
+      # MAX_WAIT: wait, then go on. Used up for longer: red, and the next push
+      # to main picks the tag up. Unreadable: a warning, and go on as before.
+      # The same text in both jobs.
+      - name: Read the token's quota
+        if: steps.head.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          FLOOR=100
+          MAX_WAIT=300
+          quota="$(gh api rate_limit --jq '.resources | [.core.remaining, .core.reset, .graphql.remaining, .graphql.reset] | @tsv' 2>/dev/null)" || quota=""
+          read -r core_left core_reset graphql_left graphql_reset _ <<< "$quota" || true
+          for number in "$core_left" "$core_reset" "$graphql_left" "$graphql_reset"; do
+            case "$number" in
+              "" | *[!0-9]* | 0[0-9]* | ????????????????*)
+                echo "::warning::release: the token's quota could not be read; calling release-please without the check"
+                exit 0
+                ;;
+            esac
+          done
+          iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ 2> /dev/null || date -u -r "$1" +%Y-%m-%dT%H:%M:%SZ; }
+          echo "release: quota core remaining=${core_left} reset=$(iso "$core_reset"); graphql remaining=${graphql_left} reset=$(iso "$graphql_reset")"
+          now="$(date +%s)"
+          waited_for=""
+          wait_until=0
+          for row in "REST(core) $core_left $core_reset" "GraphQL $graphql_left $graphql_reset"; do
+            read -r name left reset <<< "$row"
+            if [ "$left" -ge "$FLOOR" ]; then continue; fi
+            away=$((reset - now))
+            if [ "$away" -le "$MAX_WAIT" ]; then
+              waited_for="${waited_for:+${waited_for} and }${name}"
+              if [ "$reset" -gt "$wait_until" ]; then wait_until="$reset"; fi
+            elif [ "$left" -eq 0 ]; then
+              echo "::error::release: the token's ${name} quota is used up and resets at $(iso "$reset"), $((away / 60)) minutes away, longer than the $((MAX_WAIT / 60)) minutes this job waits. release-please was not called; the next push to main picks up what this run would have done (ADR-0041)."
+              exit 1
+            fi
+          done
+          seconds=$((wait_until - now + 2))
+          if [ -n "$waited_for" ] && [ "$seconds" -gt 0 ]; then
+            echo "::notice::release: the token's ${waited_for} quota is short and resets at $(iso "$wait_until"); waiting ${seconds}s before the one release-please call"
+            sleep "$seconds"
+          fi
+      - if: steps.head.outputs.current == 'true'
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          token: ${{ steps.app.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
+      # The release PR is looked up here because the action names none. The
+      # ruleset on `main` judges the move as it judges a merge: a pull request,
+      # every required check green on the head, `claude-approved` (ADR-0004)
+      # among them, and a linear history. GitHub compares `main` with the
+      # head and writes in one call, so no merge can slip in between.
+      - name: Land the release App's pull request as a fast-forward
+        if: steps.head.outputs.current == 'true'
+        env:
+          # For the writes: a push made with GITHUB_TOKEN starts no push
+          # workflow on `main`. Reads run on the job's own token.
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          READ_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.repository_owner }}:release-please--branches--main--components--matchwire
+          JUDGED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # Forty reads, fifteen seconds apart: ten minutes.
+          READS=40
+          PAUSE=15
+          # Seven looks, five seconds apart: thirty seconds.
+          LOOKS=7
+          LOOK_PAUSE=5
+          APP_ONLY='.[] | select(.user.login == "matchwire-release[bot]" and .head.repo.full_name == .base.repo.full_name)
+            | [.number, .head.sha, (if .auto_merge == null then "off" else "on" end), .node_id] | @tsv'
+          # GitHub can quote a title or a branch, so only plain characters reach the log.
+          plain() { tr -cd '[:alnum:] .,()_=-' | cut -c1-300; }
+          fail() {
+            echo "::error::release: $1 Nothing was landed. Re-run this job, or wait for the next green CI run on main (ADR-0041)."
+            exit 1
+          }
+          wait_for_newer() {
+            echo "::notice::release: $1: the release waits for the newer commit's CI"
+            exit 0
+          }
+          sha() { case "$1" in "" | *[!0-9a-f]*) return 1 ;; esac && [ "${#1}" -eq 40 ]; }
+          read_api() { GH_TOKEN="$READ_TOKEN" gh api "$@" 2> /dev/null; }
+          read_pull() { read_api --method GET "repos/${REPO}/pulls" -f state=open -f base=main -f "head=${HEAD}" --jq "$APP_ONLY"; }
+
+          if ! pull="$(read_pull)"; then fail "the release PR could not be read."; fi
+          if [ -z "$pull" ]; then
+            echo "release: no open release PR of the release App; nothing to land"
+            exit 0
+          fi
+          read -r number head auto node _ <<< "$pull"
+          case "$number" in "" | *[!0-9]*) fail "the release PR could not be read." ;; esac
+          if ! sha "$head"; then fail "the head of release PR #${number} could not be read."; fi
+          # A squash by auto-merge lands on whatever main is then, so it is off
+          # before anything else, also on a PR that was opened before this step existed.
+          if [ "$auto" = on ]; then
+            # shellcheck disable=SC2016 # `$id` is GraphQL's variable, not the shell's.
+            if ! gh api graphql -f query='mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }' -f "id=${node}" > /dev/null 2>&1; then
+              fail "auto-merge could not be turned off for #${number}, so a squash can still land it on a newer commit."
+            fi
+            echo "release: auto-merge was turned off for #${number}"
+          fi
+          # main only moves forward, so a head whose one parent is the judged
+          # commit has notes that were read from that commit. GitHub can still
+          # answer with the head from before release-please moved the branch, so
+          # while main has not moved, another head is read again.
+          for look in $(seq 1 "$LOOKS"); do
+            if [ "$look" -gt 1 ]; then
+              sleep "$LOOK_PAUSE"
+              if ! pull="$(read_pull)"; then fail "the release PR could not be read."; fi
+              read -r now_number head _ <<< "$pull"
+              if [ "$now_number" != "$number" ]; then wait_for_newer "release PR #${number} is no longer open"; fi
+              if ! sha "$head"; then fail "the head of release PR #${number} could not be read."; fi
+            fi
+            if ! parents="$(read_api "repos/${REPO}/git/commits/${head}" --jq '[.parents[].sha] | join(" ")')"; then
+              fail "the parents of ${head}, the head of #${number}, could not be read."
+            fi
+            if [ "$parents" = "$JUDGED" ]; then break; fi
+            if ! main="$(read_api "repos/${REPO}/git/ref/heads/main" --jq .object.sha)" || ! sha "$main"; then
+              fail "the head of main could not be read."
+            fi
+            if [ "$main" != "$JUDGED" ]; then wait_for_newer "main moved to ${main}"; fi
+            if [ "$look" -eq "$LOOKS" ]; then
+              fail "the head ${head} of #${number} is not built on ${JUDGED}, the commit CI judged, although main is still that commit."
+            fi
+            if [ "$look" -eq 1 ]; then
+              echo "release: the head ${head} of #${number} is not built on ${JUDGED}, the commit CI judged, and main has not moved; reading the release PR again"
+            fi
+          done
+          state=""
+          for attempt in $(seq 1 "$READS"); do
+            if [ "$attempt" -gt 1 ]; then sleep "$PAUSE"; fi
+            if ! main="$(read_api "repos/${REPO}/git/ref/heads/main" --jq .object.sha)" || ! sha "$main"; then
+              fail "the head of main could not be read."
+            fi
+            if [ "$main" != "$JUDGED" ]; then wait_for_newer "main moved to ${main}"; fi
+            if ! now="$(read_pull)"; then fail "the release PR could not be read."; fi
+            read -r _ now_head _ <<< "$now"
+            if [ "$now_head" != "$head" ]; then wait_for_newer "release PR #${number} is no longer open at ${head}"; fi
+            if ! state="$(read_api "repos/${REPO}/pulls/${number}" --jq .mergeable_state)"; then
+              fail "whether #${number} can merge could not be read."
+            fi
+            # `unstable` and `has_hooks` can merge too: no required check is behind them.
+            case "$state" in clean | unstable | has_hooks) break ;; esac
+            if [ "$attempt" -eq "$READS" ]; then
+              # Best effort: the line is red with or without the names.
+              runs="$(read_api --method GET "repos/${REPO}/commits/${head}/check-runs" -f per_page=100 --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral") | .name] | unique | join(", ")')" || runs="not read"
+              statuses="$(read_api "repos/${REPO}/commits/${head}/status" --jq '[.statuses[] | select(.state != "success") | .context] | unique | join(", ")')" || statuses="not read"
+              fail "GitHub did not report #${number} at ${head} as able to merge within $((READS * PAUSE / 60)) minutes (it reads $(printf '%s' "$state" | plain)). Check runs that are not green: $(printf '%s' "${runs:-none}" | plain). Statuses that are not green: $(printf '%s' "${statuses:-none}" | plain). A required check that never reported is in neither list."
+            fi
+          done
+          # Without force GitHub accepts the move only as a fast-forward, so only
+          # while main is still the commit the head was built on.
+          if answer="$(gh api --method PATCH "repos/${REPO}/git/refs/heads/main" -f "sha=${head}" -F force=false 2>&1)"; then
+            echo "release: moved main to ${head}, the head of #${number}"
+            exit 0
+          fi
+          case "$answer" in
+            *"Update is not a fast forward"*) wait_for_newer "main moved" ;;
+          esac
+          fail "GitHub refused to move main to ${head}, the head of #${number}: $(printf '%s' "$answer" | plain)."

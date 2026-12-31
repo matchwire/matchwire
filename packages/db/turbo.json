@@ -1,0 +1,35 @@
+{
+  // Changes in other apps and packages can violate the erasure or write
+  // rules even when this package is unchanged. Rerun tests on those edits,
+  // on changes to the erasure terms in ADR-0092 and on edits to .tbls.yml,
+  // which defines the viewpoints that the coverage test checks.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/**/*.ts",
+        "$TURBO_ROOT$/apps/**/*.tsx",
+        "$TURBO_ROOT$/packages/**/*.ts",
+        "$TURBO_ROOT$/packages/**/*.tsx",
+        "$TURBO_ROOT$/docs/decisions/0092-person-erasure-is-a-classified-registry-gated-organization-scoped-choke-point-with-json-resume-self-export.md",
+        "$TURBO_ROOT$/.tbls.yml",
+        // An explicit glob does not read `.gitignore`: without these the
+        // repo-wide globs above hash whatever a build, a type generator or a
+        // mutation run left in the tree (ADR-0062).
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/build/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.next/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.react-router/**",
+        "!$TURBO_ROOT$/**/.source/**",
+        "!$TURBO_ROOT$/**/dist-types/**",
+        "!$TURBO_ROOT$/**/.stryker-tmp/**",
+        "!$TURBO_ROOT$/**/next-env.d.ts"
+      ]
+    }
+  }
+}

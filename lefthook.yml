@@ -1,0 +1,50 @@
+# lefthook — git hook runner. Activated by `lefthook install`, which the
+# `prepare` script runs automatically on `pnpm install`. See docs/decisions/0005.
+pre-commit:
+  parallel: true
+  commands:
+    # Biome lints and formats JS/TS/JSON/CSS in a single pass (ADR-0002).
+    # Markdown and YAML are out of Biome's scope — the Prettier `format` command
+    # below covers them until Biome ships support (ADR-0061).
+    biome:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,css}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+    # Prettier formats Markdown/YAML only (ADR-0061) — JSON stays with Biome.
+    # Generated files (agent views, CHANGELOG, llms outputs) are excluded via
+    # .prettierignore.
+    format:
+      glob: "*.{md,yaml,yml}"
+      # GEMINI.md is a symlink (→ AGENTS.md); Prettier hard-errors on
+      # explicitly-passed symlinks even when .prettierignore covers them.
+      exclude: GEMINI\.md
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    # `@matchwire/ee` never reaches a commit as a dependency: `just ee-dev`
+    # pins the private tree's tarball into both app manifests and the lockfile
+    # for one checkout, and `just ee-off` takes it out. Reads the INDEX, so a
+    # connected working tree can still commit what it staged without the pin.
+    ee-pin:
+      glob: "{apps/*/package.json,packages/*/package.json,pnpm-lock.yaml,pnpm-workspace.yaml}"
+      run: node scripts/check-ee-not-pinned.mjs --staged {staged_files}
+    secrets:
+      # Secret scan staged changes (ADR-0038). Skips gracefully unless
+      # betterleaks 1.x is installed — another major takes other arguments and
+      # would block the commit. CI (.github/workflows/secret-scan.yml) is the
+      # backstop.
+      run: |
+        case "$(betterleaks version 2>/dev/null)" in
+          1.*) betterleaks git --pre-commit --staged --config .betterleaks.toml --redact --no-banner ;;
+          *) echo "betterleaks 1.x not found; skipping local scan (mise install). CI still scans." ;;
+        esac
+# Optional graphify knowledge graph: both jobs are silent no-ops without the
+# `graphify` CLI, and the refresh itself runs detached — commits and pulls
+# never wait on it.
+post-commit:
+  commands:
+    graphify:
+      run: node harness/.apm/hooks/scripts/graphify-refresh.mjs
+post-merge:
+  commands:
+    graphify:
+      run: node harness/.apm/hooks/scripts/graphify-refresh.mjs

@@ -1,0 +1,22 @@
+{
+  "any": "无偏好",
+  "groupLabel": "到岗频率",
+  "level": {
+    "office_1_2_days": "每周到岗1–2天",
+    "office_3_4_days": "每周到岗3–4天",
+    "office_daily": "可以每天到岗",
+    "office_daily_remote_ok": "每天到岗，但需要能在家庭或健康等情况下居家办公",
+    "office_monthly": "每月最多到岗几次",
+    "remote_only": "无需到岗（完全远程办公）"
+  },
+  "rangeLabel": "{min}–{max}",
+  "short": {
+    "office_1_2_days": "每周1–2天",
+    "office_3_4_days": "每周3–4天",
+    "office_daily": "每天到岗",
+    "office_daily_remote_ok": "每天到岗，但需要居家办公的余地",
+    "office_monthly": "每月几次",
+    "remote_only": "无需到岗"
+  },
+  "stateLabel": "可接受范围："
+}

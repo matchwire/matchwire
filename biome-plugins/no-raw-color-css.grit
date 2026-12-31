@@ -1,0 +1,11 @@
+language css
+
+// CSS may not declare raw colors under ADR-0097 layer 1 —
+// every color flows through the @theme tokens. Custom-property declarations
+// (--foo: …) are exempt, so app.css's @theme token definitions stay clean
+// while a stray `background: #fff` is an error.
+CssGenericProperty(name=$name) as $prop where {
+  $name <: not r"--[\s\S]*",
+  $prop <: r"[\s\S]*(?:#[0-9a-fA-F]{3}|rgba?\()[\s\S]*",
+  register_diagnostic(span=$prop, message="Raw color values (hex/rgb) are not allowed. Use a @theme design token (var(--color-*)).", severity="error")
+}

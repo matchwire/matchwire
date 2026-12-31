@@ -1,0 +1,289 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Shared external dependency versions — the single source of truth for any
+# dependency used by 2+ workspace packages. Manifests reference them with the
+# "catalog:" protocol; catalogMode strict rejects a direct semver range for a
+# cataloged dependency, so versions cannot drift again.
+catalogMode: strict
+
+catalog:
+  http-parser-js: 0.5.10
+  tsx: 4.23.16
+  yaml: 2.9.1
+  # Dockerfile parser (ADR-0190): the image tests read the two Dockerfiles stage by stage.
+  dockerfile-ast: 0.7.1
+  # S3 client (ADR-0050): the product's storage package and the VRT lane's
+  # fixed-key fixture seed talk to the same object store with one SDK line.
+  "@aws-sdk/client-s3": ^3.1075.0
+  # The permanent browser accessibility checks use one reviewed axe version
+  # for both the Playwright adapter and its bundled rule engine.
+  "@axe-core/playwright": 4.13.0
+  # Tenant-IdP OIDC SSO plugin for the staff realm (ADR-0098); tracks the
+  # better-auth core line below.
+  "@better-auth/sso": 1.7.32
+  # The 1.7 OAuth 2.1 provider under `@better-auth/mcp` (apps/web) — shared
+  # with web-e2e, whose consent-query helper is pinned against its verifier.
+  "@better-auth/oauth-provider": 1.7.32
+  # Test-only certificate generation: tests of the guarded fetch mint a
+  # throwaway self-signed certificate for a loopback TLS server at run time.
+  "@peculiar/x509": ^1.14.3
+  # ICU MessageFormat parser used by i18n:check, matching i18next-icu's grammar.
+  "@formatjs/icu-messageformat-parser": ^3.5.23
+  "@modelcontextprotocol/client": 2.6.0
+  "@modelcontextprotocol/node": 2.1.3
+  "@modelcontextprotocol/server": 2.6.0
+  # The prebuilt canvas binary renders import thumbnails with unpdf.
+  # Keep it within the ^0.1 peer range that unpdf requires.
+  "@napi-rs/canvas": ^0.1.100
+  # The OpenTelemetry API, shared by @matchwire/observability (its tracer and
+  # the context-manager seat it probes) and the backend init, which seats
+  # Sentry's context manager there (ADR-0020). The SDK upgrade to 3.x is separate.
+  "@opentelemetry/api": ~1.9.1
+  # Mutation testing (ADR-0045) — shared by @matchwire/prompts and
+  # @matchwire/schema's nightly mutate lanes.
+  "@stryker-mutator/core": ^9.6.1
+  "@stryker-mutator/vitest-runner": ^9.6.1
+  "@types/node": ^22.20.8
+  "@types/nodemailer": ^8.0.2
+  "@types/web-push": ^3.6.4
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.3.0
+  ai: ^6.0.349
+  # React Router (apps/web's framework; the installed @matchwire/ee reads it
+  # as a peer), one exact version for all four lines. The two
+  # runtime adapters, express and node, pin their react-router peer to the
+  # SAME version exactly, so one caret among the installed lines lets a
+  # registry install of @matchwire/web resolve react-router to a newer release
+  # than the adapters' peer and `pnpm peers check` goes red there while the
+  # tree's lockfile stays green; the dev tool (a devDependency, never installed
+  # from the registry) rides the same line so the tree builds with the version
+  # it publishes. Renovate moves the four as ONE dependency: renovate.json
+  # reads the three adapter lines below as three more places of
+  # `react-router`, so an ordinary update and an advisory on `react-router`
+  # each put all four on one branch. Keep each adapter line as a quoted name,
+  # a colon, one space and a bare exact version, or change renovate.json's
+  # pattern in the same commit. An advisory that names only an adapter opens
+  # no Renovate pull request: raise the four by hand. The express adapter is
+  # the web app's own production server (apps/web/server.ts); the express
+  # major it needs lives in the `express5` catalog below, and `compression`
+  # is the response compression the framework's bundled server used to apply.
+  react-router: 8.5.4
+  "@react-router/dev": 8.5.4
+  "@react-router/express": 8.5.4
+  "@react-router/node": 8.5.4
+  compression: 1.8.2
+  "@types/compression": 1.8.1
+  # The multipart reader of the web app's import routes: it hands each file
+  # part over as a stream, so a batch is spooled to the server's temp area
+  # as it arrives instead of being held in memory
+  # (`apps/web/app/import-body.server.ts`).
+  busboy: 1.6.0
+  "@types/busboy": 1.5.5
+  # JSON-schema validator: the schema package's contract tests and the evals
+  # lane test that runs the occupation-tidy case schema. One version
+  # for both; promptfoo 0.121.20 declares `ajv: ^8.18.0` and resolves it at
+  # `pnpm dlx` time, so this pin is not promptfoo's — today both land on 8.20.0.
+  ajv: 8.20.0
+  # Exact here, for the two plugins above and for the three in
+  # apps/web/package.json, and all six move together. Patch releases of this
+  # library have changed what a sign-out does to a connected AI.
+  better-auth: 1.7.32
+  # drizzle-orm is shared by db, jobs, mcp, rag, web and web-e2e; drizzle-kit
+  # has one consumer (packages/db) and lives in that manifest.
+  drizzle-orm: ^0.45.4
+  fast-check: ^4.11.1
+  # Locale-aware docs search uses Fumadocs' FlexSearch adapter; CJK locales
+  # share the adapter's `cjk` encoder rather than entering Orama as `ja`.
+  flexsearch: ^0.8.212
+  # Job queue runtime: @matchwire/jobs's runner, the db harness's
+  # `runMigrations` (shipped as @matchwire/db/testing, where it is both a
+  # dependency and a peer) and the e2e lane all touch the one
+  # `graphile_worker` schema, so they ride one version. Exact, not caret: a
+  # registry install resolves every range anew, and the db peer is exact, so
+  # one caret among these lines could land a consumer's copy on a newer patch
+  # than the peer and `pnpm peers check` goes red in the tag smoke while the
+  # tree's lockfile stays green, as in the React Router case above.
+  # Renovate moves the line.
+  graphile-worker: 0.17.3
+  # i18n stack (ADR-0099): i18next core is React-free and shared with
+  # jobs/MCP locale work, so versions live here from day 1.
+  i18next: ^26.4.2
+  i18next-cli: ^1.98.0
+  i18next-icu: ^2.4.4
+  intl-messageformat: ^11.2.15
+  # DOM environment for component tests that must run real browser-ish
+  # wiring (Radix portals/timers) under vitest's per-file
+  # `@vitest-environment jsdom` docblock.
+  jsdom: ^29.1.1
+  # Streaming ZIP writer for the candidate's material self-export archive
+  # (export requirement R8, ADR-0159) uses pure JS, one tiny dependency, no install
+  # scripts, and a years-stable release line (archiver v8 was rejected: its
+  # tar-stream→bare-* optional chain churns daily and trips the
+  # minimum-release-age supply-chain policy on every lockfile rebuild).
+  yazl: ^3.3.1
+  "@types/yazl": ^3.3.1
+  # Word (.docx) text extraction for the import tray — pure JS, no native
+  # deps, reads the OOXML zip directly.
+  mammoth: ^1.12.3
+  # The docs site uses Next.js for Fumadocs. Strict catalog mode has tracked
+  # it since the update to 16.2.11, which fixed four High GHSAs.
+  next: 16.4.5
+  # SMTP mail for auth and notifications — shared across
+  # apps/web and packages/jobs, so the version lives here (ADR-0059).
+  nodemailer: ^10.0.0
+  # Postgres driver — pg (+types) is shared by db and web-e2e.
+  pg: ^8.23.1
+  "@types/pg": ^8.23.1
+  # Browser driver WITHOUT bundled browsers (no postinstall download): the
+  # worker's URL-thumbnail renderer drives the image-bundled Chromium
+  # (ADR-0154). Tracks apps/web-e2e's @playwright/test line.
+  playwright-core: ^1.61.1
+  react: ^19.2.7
+  react-dom: ^19.2.7
+  react-i18next: ^17.0.14
+  remix-i18next: ^8.0.1
+  # SAML toolkit already shipped inside @better-auth/sso (same resolved
+  # version); apps/web uses it directly to parse pasted IdP metadata at
+  # registration and to mint signed assertions in the mock-IdP test fixture.
+  samlify: ^2.13.1
+  # XML reader for the SAML ACS gate — the same parser @better-auth/sso uses
+  # downstream, so the gate and the plugin agree on a document's root element.
+  "fast-xml-parser": ^5.12.1
+  robots-parser: 3.1.2
+  # Root scripts rasterize brand assets with sharp. Strict catalog mode has
+  # tracked it since 0.35.0 fixed GHSA-f88m-g3jw-g9cj.
+  sharp: 0.35.6
+  tsup: ^8.5.1
+  typescript: ^5.9.3
+  jsonc-parser: 3.3.1
+  # PDF text extraction for the import tray: serverless-oriented,
+  # no native deps, WASM/JS only — bundles pdf.js, runs offline.
+  unpdf: ^1.9.1
+  vitest: ^4.1.12
+  # Web Push VAPID signing + encryption — worker-side only today,
+  # but the version lives here per the shared-catalog convention (ADR-0059).
+  web-push: ^3.6.7
+  zod: ^4.6.7
+  micromark: 4.0.3
+  micromark-extension-mdxjs: ^3.0.0
+  # Markdown/MDX trees for the llms corpus generator (ADR-0042): the same
+  # micromark-based mdast fumadocs renders from, so the generator reads the
+  # pages the way the site does. github-slugger is GitHub's and rehype-slug's
+  # heading-id rule, used to check fragments against real headings.
+  github-slugger: ^2.0.0
+  mdast-util-from-markdown: ^2.0.3
+  mdast-util-frontmatter: ^2.0.1
+  mdast-util-gfm: ^3.1.0
+  mdast-util-mdx: ^3.0.0
+  micromark-extension-frontmatter: ^2.0.0
+  unist-util-visit: ^5.2.0
+
+# Two majors of one package cannot share a default-catalog entry: the backend
+# stays on its express 4 line, and the web app's server runs the express 5 line
+# its React Router adapter declares as a peer. Named so a manifest says which.
+catalogs:
+  express5:
+    express: 5.2.1
+    "@types/express": 5.0.6
+
+# Security floors for transitive deps that their parents leave below a fixed
+# version (Grype gate, ADR-0040). Remove each one when the comment
+# above it says: once its parent version leaves the graph, or once the
+# parent's own range requires the fixed version.
+overrides:
+  # Every @matchwire/* package an installed @matchwire/ee names as a peer is
+  # THIS tree's package, never a registry copy: `just ee-dev` installs the
+  # private tree's tarball with `file:` and its peers would otherwise be
+  # fetched from the registry (and fail, or arrive as a second React). Identity
+  # for the tree itself — these are all workspace packages already — and the
+  # same line the production image relies on. See docs/decisions/0248.
+  "@matchwire/db": workspace:*
+  "@matchwire/edition": workspace:*
+  "@matchwire/mail": workspace:*
+  "@matchwire/mcp": workspace:*
+  "@matchwire/rag": workspace:*
+  "@matchwire/schema": workspace:*
+  "@matchwire/web": workspace:*
+  # Next permits vulnerable sharp releases. Remove once its minimum is fixed.
+  "next>sharp": 0.35.6
+  # Remove each inspected-parent floor when that parent leaves the graph or
+  # its replacement requires the fixed minimum; do not widen selectors.
+  "express@4.22.2 || 5.2.1>proxy-addr": 2.0.8
+  "@tailwindcss/node@4.3.3>source-map-js": 1.2.2
+  "css-tree@3.2.1>source-map-js": 1.2.2
+  "postcss@8.5.28>source-map-js": 1.2.2
+  # These inspected parents allow vulnerable child versions. Remove each floor
+  # once these parent versions leave the graph or their replacement requires a
+  # fixed minimum; do not widen the parent selectors automatically.
+  # undici: GHSA-rfgv-xxqx-mfg5, GHSA-w293-vg96-wgc3 and GHSA-xjj6-f33q-929c.
+  "@ai-sdk/provider-utils@4.0.51 || 4.0.52>undici": ^6.29.2
+  # zod: GHSA-mrhx-c7xc-m3w5; this nested consumer otherwise retains 4.4.3.
+  "mutation-server-protocol@0.4.1>zod": ^4.6.7
+  # body-parser: GHSA-27r3-jxmh-p828, within each express parent's major.
+  "express@4.22.2>body-parser": ^1.20.9
+  "express@5.2.1>body-parser": ^2.4.0
+  "jsdom@29.1.1>undici": ^7.30.5
+  # brace-expansion: GHSA-6j4f-fj2g-mc7p and GHSA-qhr7-859c-m2p7.
+  "minimatch@10.2.5 || 10.2.6>brace-expansion": ^5.0.12
+  # vite: GHSA-p4f5-76q4-ffq7, fixed in 8.1.7. vitest 4.1.12 takes vite as a
+  # dependency and a peer and kept 8.1.6 outside apps/web, whose own exact
+  # 7.3.8 is a fixed release and stays its own. The floor also narrows this
+  # vitest's vite peer to ^8.1.7, so `pnpm peers check` reports apps/web's
+  # 7.3.8 as an unmet peer; vitest supports 7.x and apps/web's tests pass on
+  # it. Remove once this vitest version leaves the graph.
+  "vitest@4.1.12>vite": ^8.1.7
+  # next pins postcss 8.4.31 exactly; GHSA-6g55-p6wh-862q / GHSA-r28c-9q8g-f849
+  # are fixed in 8.5.x (postcss 8 minor/patch — API-compatible).
+  postcss: ^8.5.35
+  # typed-rest-client (all releases, via @stryker-mutator/core) pins qs 6.15.1
+  # exactly; GHSA-q8mj-m7cp-5q26 is fixed in 6.15.2 (qs patch — API-compatible).
+  qs: ^6.17.2
+  # autoprefixer and others resolve browserslist 4.28.4; GHSA-73wf-gq98-2v4g /
+  # GHSA-c83g-rgw3-j3cx are fixed in 4.28.7 (browserslist patch — API-compatible).
+  browserslist: ^4.29.6
+  # postcss and others resolve nanoid 3.3.16; GHSA-2v37-7h3g-55p8 is fixed in
+  # 3.3.18 (nanoid patch — API-compatible). The advisory was later revised: it
+  # first named 3.3.17 as the patched version, so this floor was raised again
+  # when the corrected range (`< 3.3.18`) turned the scan red on main.
+  nanoid: ^3.3.20
+  # samlify 2.13.1 (via @better-auth/sso and apps/web's own SAML metadata
+  # read), @authenio/xml-encryption, xml-crypto and mammoth resolve
+  # @xmldom/xmldom 0.8.13; its High GHSA is fixed in 0.8.15 (xmldom patch —
+  # API-compatible; every consumer's range is ^0.8.x). The root manifest names
+  # this same range directly: a `catalog:` with no catalog entry is resolved by
+  # this override at install time, but pnpm's verify-deps-before-run compares
+  # the RAW manifest with the lockfile's importer and, finding `catalog:`
+  # against `^0.8.15`, starts an install from the image's pre-deploy
+  # (docs/decisions/0249; scripts/deploy-ee-args.test.mjs pins the agreement).
+  "@xmldom/xmldom": ^0.8.15
+  # fumadocs (via cosmiconfig) and @commitlint/load resolve js-yaml
+  # 4.3.1; its High GHSA is fixed in 4.3.2 (js-yaml patch — API-compatible).
+  js-yaml: ^4.3.3
+
+# The supply-chain age policy (pnpm's default 24 hours, left at its default
+# here: naming minimumReleaseAge would turn the strict form on and refuse a
+# young version outright) excludes one package. @matchwire/ee reaches an image
+# as an exact version the operator chose (docs/decisions/0249), often published
+# the same day; every other dependency stays as the frozen lockfile resolved it.
+# Without this line pnpm installs the young exact pin anyway but APPENDS
+# `@matchwire/ee@<version>` to this file after it has written the workspace
+# state, and the next `pnpm run`/`pnpm exec` in the image (the web build RUN,
+# the backend's Railway pre-deploy) reads the two apart and starts an install
+# it cannot finish. The build stage and the runner read this same file, so the
+# state written at install matches what the pre-deploy compares it with.
+minimumReleaseAgeExclude:
+  - "@matchwire/ee"
+
+# pnpm 11 requires each dependency build script to be explicitly allowed or
+# denied (this replaces pnpm 10's onlyBuiltDependencies). esbuild/lefthook/sharp
+# are trusted to run their install scripts; the rest are not needed.
+allowBuilds:
+  "@sentry/cli": false
+  # i18next-cli's parser backend — postinstall fetches the native binding.
+  "@swc/core": true
+  better-sqlite3: false
+  esbuild: true
+  lefthook: true
+  sharp: true

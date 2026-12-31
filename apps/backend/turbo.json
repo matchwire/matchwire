@@ -1,0 +1,48 @@
+{
+  // Actor provider-stream goldens live in evals and also invalidate backend
+  // process tests, so the golden is a real input to `test`. Declaring our own inputs
+  // replaces the root task's, so the shared unit-lane floor the CLI budget walk
+  // reads (src/testing/quality-cli-budget.test.ts) is named again here. Writer
+  // execution proofs also read the pinned setup action beside the workflow. No
+  // test reads the Dockerfile at the package's root — the image guards under
+  // `scripts/` do, outside turbo — so `test` leaves it out, as the root `build`
+  // does. `src/testing/quality-ui-record.ts` reads the chat region's name from
+  // the web app's en `interestRoom` catalog, so `test` and `typecheck` name it.
+  // See docs/decisions/0062 and 0178.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!Dockerfile",
+        "$TURBO_ROOT$/packages/evals/src/golden-actor-quality.json",
+        "$TURBO_ROOT$/.github/workflows/harness-tests.yml",
+        "$TURBO_ROOT$/.github/actions/setup/action.yml",
+        "$TURBO_ROOT$/vitest.base.ts",
+        "$TURBO_ROOT$/apps/web/app/locales/en/interestRoom.json"
+      ]
+    },
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/interestRoom.json"
+      ]
+    },
+    // `src/quality-revisions.integration.test.ts` installs and builds a second
+    // checkout of this tree. What the build reads is in the hash through
+    // `^build`; what the install reads beyond it is named here.
+    "test:int": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!Dockerfile",
+        "$TURBO_ROOT$/scripts/check-int-preconditions.mjs",
+        "$TURBO_ROOT$/.github/workflows/ci.yml",
+        "$TURBO_ROOT$/.github/actions/ephemeral-db/action.yml",
+        "$TURBO_ROOT$/pnpm-lock.yaml",
+        "$TURBO_ROOT$/pnpm-workspace.yaml"
+      ]
+    }
+  }
+}

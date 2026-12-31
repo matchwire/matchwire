@@ -1,0 +1,47 @@
+{
+  "delegation": {
+    "auto": {
+      "off": "由您回覆",
+      "on": "自動回覆"
+    },
+    "verbs": {
+      "slots": {
+        "label": "在已登錄的可配合時段內，自動回覆面試時段"
+      }
+    }
+  },
+  "interestVerb": {
+    "declined": "已婉拒",
+    "dismissed": "已取消收藏",
+    "interested": "有興趣",
+    "not_interested": "沒有興趣",
+    "withdrawn": "已撤回"
+  },
+  "mobility": {
+    "actively_looking": "積極求職中",
+    "not_looking": "沒有轉職打算",
+    "open_to_move": "有好機會願意考慮",
+    "unset": "未設定"
+  },
+  "refusal": {
+    "already_mutual": "雙方都有興趣了，無法撤銷。",
+    "already_proposed": "該職缺已提案並等待回答，或雙方都有興趣。",
+    "already_proposed_terms": "不依賴職缺的條件已提案並等待回答，或已約定且雙方都有興趣。",
+    "cannot_propose": "無法提案。",
+    "fallback": "無法記錄。原因：{reason}",
+    "job_not_accepting": "無法對該職缺表達有興趣。",
+    "job_not_found": "找不到此職缺。",
+    "job_not_published": "不能對尚未發布的職缺表達意向。",
+    "kind_direction_mismatch": "無法執行此操作。",
+    "no_open_proposal": "此提案並非等待回答中。",
+    "occurred_at_out_of_order": "此意向表達的時間順序不正確，因此無法記錄。",
+    "pair_not_formed": "只能向已與公司職缺配對的候選人，或從搜尋中表達有興趣的候選人提案。",
+    "person_not_found": "找不到此候選人。",
+    "rationale_not_allowed": "只有撤回或婉拒時才能附上理由。",
+    "refused_organization": "該公司在你的「不配對的公司」名單中。若要表達有興趣，請先將其從名單中移除。"
+  },
+  "sideJob": {
+    "not_open": "不考慮兼職",
+    "open": "願意考慮兼職"
+  }
+}

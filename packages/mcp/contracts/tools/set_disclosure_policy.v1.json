@@ -1,0 +1,82 @@
+{
+  "name": "set_disclosure_policy",
+  "title": "Set the stage at which the person's name or a contact channel opens",
+  "description": "Set when to disclose the person's name and full profile, email or phone. Read get_disclosure_policies first. The four values are one ladder: private (never by stage), on_interview_passed, on_scheduling, on_match. Each later value opens at an earlier stage of the pair. Only future events use the latest setting. Earlier stages are never replayed and existing disclosures stay open. A phone setting applies even to a contact number registered later. Each call records a setting.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "subject": {
+        "type": "string",
+        "enum": [
+          "identity",
+          "email",
+          "phone"
+        ],
+        "description": "Person-level disclosure subject: \"identity\" (the person's name — the whole-profile full grant), \"email\" (the sign-in email address as contact channel), or \"phone\" (the verified contact-use phone number). Separate shareables — never bundled."
+      },
+      "policy": {
+        "type": "string",
+        "enum": [
+          "private",
+          "on_match",
+          "on_scheduling",
+          "on_interview_passed"
+        ],
+        "description": "The stage at which this subject opens from now on."
+      }
+    },
+    "required": [
+      "subject",
+      "policy"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "enum": [
+          "identity",
+          "email",
+          "phone"
+        ],
+        "description": "Person-level disclosure subject: \"identity\" (the person's name — the whole-profile full grant), \"email\" (the sign-in email address as contact channel), or \"phone\" (the verified contact-use phone number). Separate shareables — never bundled."
+      },
+      "policy": {
+        "type": "string",
+        "enum": [
+          "private",
+          "on_match",
+          "on_scheduling",
+          "on_interview_passed"
+        ],
+        "description": "The value now in force for this subject."
+      },
+      "setAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When the setting was recorded (ISO 8601, UTC)."
+      }
+    },
+    "required": [
+      "subject",
+      "policy",
+      "setAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

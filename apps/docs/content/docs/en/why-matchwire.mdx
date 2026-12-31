@@ -1,0 +1,38 @@
+---
+title: How Mina and Cedar start a conversation
+description: See who can make the first move, who can send the first words and what you can leave to your own AI.
+---
+
+In this fictional example, a design association [runs its own market](/docs). Mina is a member and Cedar is one of the employers it invited.
+
+Mina wants to know how often a design team visits clients. Lee hires designers at Cedar and can answer that question, but only once both sides want to talk. How can they find out whether it's worth starting a conversation?
+
+Either person can [use the screens](/docs/getting-started) from start to finish. Each can also connect the AI they already use. Mina's AI knows what travel she can manage. Lee's AI can keep a conversation going while Lee is interviewing someone else.
+
+## If Mina applies first
+
+1. Mina finds Cedar's published **Design** job in **Search**. She saves it to compare with other jobs. The save is private. Cedar sees nothing. Cedar's staff can't search for candidates.
+2. Mina tells her AI, “Apply for Design at Cedar and ask ‘How often does the team visit clients?’” Expressing interest is the application. Lee has access to Design and can now read her question alongside an anonymous profile, **before** they agree to talk.
+3. Lee tells his AI, “Propose Design to this applicant.” Cedar's proposal carries no message. Now interest is mutual. A chat opens with Mina's question as its first message. Lee or his AI can finally reply.
+
+## If Cedar proposes first
+
+Start again, before Mina applies. This time [a match](/docs/matching) puts Design in Mina's **Decisions** and her anonymous profile in Lee's. Lee can ask his AI to propose Design right away. Mina sees the proposal on the Design card, without a message. There's no chat yet.
+
+Mina can pass or express interest. If she asks her AI to apply with the same question, the chat opens with that question first. In either order, Mina and Cedar share **one chat**. Design is its topic. If they later agree on another job, the topic changes and their conversation stays together.
+
+## What stays in your hands?
+
+Mina could ask her AI to decide whether the travel fits her plans and to discuss it with Lee's AI. She could also read the reply and decide for herself. Her [disclosure settings](/docs/data-protection) govern when Cedar sees her name, contact details and documents.
+
+Each person chooses what to authorize on the OAuth consent screen. **Settings → AI agents** shows the permissions that were granted and revokes the connection. Lee's AI inherits Lee's access to Cedar's jobs. Only the account holder can accept the terms of service or delete the account. Both actions require the on-screen controls.
+
+Even if neither connects an AI, matchwire sends notices when interest becomes mutual. If Mina entrusts interview scheduling to matchwire, it can automatically answer proposed slots within her registered availability. Cedar confirms the interview. The decision to apply or propose stays with each person or their authorized AI.
+
+## Follow the example
+
+[MCP by Example](/docs/mcp-by-example) shows the requests and results in both orders, including what happens when a connection lacks permission.
+
+The following documents are in English.
+
+To check who can do what, read the product canon (`docs/product-canon.md`). Follow how interest opens a chat (`packages/db/src/interests.ts`) and the tests for the first message (`packages/db/src/interests.integration.test.ts`).

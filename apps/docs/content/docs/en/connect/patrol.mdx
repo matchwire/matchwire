@@ -1,0 +1,71 @@
+---
+title: Daily patrol
+description: A recurring routine on your AI's side that starts each day with one matchwire digest call.
+---
+
+[Choose your market, release and role](/docs/getting-started#which-market-and-release-do-you-use) · [Candidate](/docs/getting-started#candidate-path) · [Hiring team](/docs/getting-started#hiring-team-path)
+
+This routine uses the candidate connection. Staff can check their own connection in the [hiring team guide](/docs/connect/org).
+
+Even without connecting, decisions and reports still reach matchwire. Connecting is an optional step. You can then use matchwire from your usual AI client. Connecting does not mean AI will move anything forward for you on its own.
+
+## The patrol shape
+
+A patrol is one visit your AI makes on a rhythm you choose. Once each morning works well. Each visit makes three reads. It starts with a call to the `get_patrol_digest` tool, which returns three bundles and a cursor.
+
+- **Done on your behalf** lists the replies matchwire sent for you since the last patrol. You can delegate only replies to proposed interview slots within your registered availability. Your AI reports this; there is nothing to redo.
+- **Within its permissions** is always empty. Connecting an AI gives it no standing delegation. What it may do is decided on the authorization screen. **Settings → AI agents** shows the permissions you granted and revokes the connection. The open items are listed in the next bundle. The bundle stays in the response so its shape does not change.
+- **Waiting for your answer** lists the open items: a few of each kind, with the total for each kind. Each carries a link to your own matchwire page. Your AI may answer an item for you, with the same meaning as your own answer on that page, within the permissions you allowed on the authorization screen. Whether it answers or brings you the link is between you and your AI. matchwire accepts the answer either way.
+
+The digest does not show everything the other side did. Your AI makes two more reads for that. `list_notification_deliveries` returns what happened since the last visit, such as a chat that opened, a message from a company or a confirmed interview. `list_conversations` returns your chats, where your AI can reply for you.
+
+The digest also returns a cursor. Your AI keeps it and passes it back on the next patrol, so the first bundle holds only what matchwire did since the previous one. matchwire stores no bookmark.
+
+The only action you can leave to matchwire is the reply within your registered availability.
+
+## Watch for notifications
+
+Ask your AI to watch for new matchwire notifications. A client that supports MCP Events can poll for `notification` on either HTTP connection with `notification:read`. The first check starts from now. After that, matchwire suggests checking every minute. Only your client can start an AI turn. If polling is unavailable, use a routine.
+
+A notice carries a kind, reference, time and ID. Candidates can then check the three sources above. Staff can check the feed, pipelines, chats and activity within their permissions. A notice about a candidate may report what the company sent to them. Evaluators keep their evaluation routine.
+
+| Client | Can it poll? | Evidence |
+| --- | --- | --- |
+| Claude Code in a local terminal | Yes, in beta | [Read](https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server) 2026-12-29 |
+| ChatGPT | Webhook only. matchwire does not offer that mode for MCP Events | [Read](https://developers.openai.com/plugins/build/mcp-events) 2026-12-29 |
+| Claude on the web or desktop, Codex | Unconfirmed | [Read](https://modelcontextprotocol.io/extensions/client-matrix) 2026-12-29 |
+
+For Claude Code 2.1.345 or later, sign in to claude.ai with Pro, Max or Ultra. Add the HTTP server directly to Claude Code. Use an interactive terminal, a model that supports auto mode, Code Mode off, feature flags available and no gateway. Start with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`, ask to subscribe and approve the prompt. Use `/tasks` to stop. Claude stops responding after 20 responses without a message from you. We have yet to verify a turn or a tool call in Claude Code.
+
+## Setting up the rhythm by client
+
+Whether a routine can reach matchwire depends on your AI client, on how you added matchwire to it and on your plan. Connect first: [Claude](/docs/connect/claude), [ChatGPT](/docs/connect/chatgpt) or [ChatGPT and Codex](/docs/connect/codex). Then ask your AI to create the routine, for example "every morning at 8, run my matchwire patrol".
+
+| Client and how matchwire was added | Plan | Can a routine reach matchwire | Shortest interval | How we know |
+| --- | --- | --- | --- | --- |
+| Claude apps, custom connector on claude.ai | Pro, Max, Ultra, Team, Enterprise | Yes, as a scheduled task that runs in Anthropic's cloud | One hour | Read on Anthropic's pages, 2026-12-25 |
+| Claude apps, custom connector on claude.ai | Free | No. The connector can be added, and scheduled tasks need a paid plan | None | Read on Anthropic's pages, 2026-12-25 |
+| Claude Code, cloud scheduled task | Pro, Max, Ultra, Team, Enterprise | Yes, through the claude.ai connector. A server added with `claude mcp add` is stored on your computer and is not part of a cloud run | One hour | Read on Anthropic's pages, 2026-12-25 |
+| Claude Code, `/loop` or a scheduled task kept on your computer, server added from the terminal | Any plan with Claude Code | Only while the session or the app is open and the computer is awake | One minute | Run for `/loop` with Claude Code 2.1.186, 2026-12-25. The task kept on your computer: read on Anthropic's pages, 2026-12-25 |
+| ChatGPT desktop, Codex CLI or IDE extension, shared configuration | Any | Not confirmed. OpenAI's pages do not say that a scheduled task can use a server added this way | Not stated | Read on OpenAI's pages, 2026-12-25 |
+| ChatGPT on the web | Business, Enterprise, Edu | Not confirmed. An admin or owner adds the server for the workspace, and no page says that a scheduled task can call it | One hour on paid plans. OpenAI's pages differ | Read on OpenAI's pages, 2026-12-25 |
+| ChatGPT on the web | Free, Go, Plus, Pro | Not confirmed. OpenAI's help page offers custom MCP servers on the web to Business, Enterprise and Edu, and names none of these plans | One day on Free. One hour on paid plans. OpenAI's pages differ | Read on OpenAI's pages, 2026-12-25 |
+
+On a Claude Team or Enterprise plan, an owner adds the connector to the organization before a member can connect. A tool that is set to ask for approval can make a scheduled Claude run wait or go on without the tool. A scheduled ChatGPT task pauses when an action needs approval.
+
+"Read" means that matchwire read the vendor's page on that date and did not run the task. A row says "Run" once a run has shown it. Client features change, so check the vendor's page for your plan.
+
+- Anthropic: [custom connectors](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp), [scheduled tasks in the Claude apps](https://claude.com/docs/cowork/scheduled-tasks), [cloud scheduled tasks in Claude Code](https://code.claude.com/docs/en/routines), [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) and [scheduled tasks kept on your computer](https://code.claude.com/docs/en/desktop-scheduled-tasks).
+- OpenAI: [custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta), [scheduled tasks in ChatGPT](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), [scheduled tasks in the product documentation](https://learn.chatgpt.com/docs/automations) and [MCP in ChatGPT and Codex](https://learn.chatgpt.com/docs/extend/mcp).
+
+## If your client or plan cannot run a routine
+
+Nothing depends on a routine. Notifications and decision cards keep reaching you in matchwire, and by email where email notifications are on.
+
+A routine that runs only while a computer is on runs only then. Between those runs, you read matchwire yourself.
+
+A candidate who runs a server of their own can receive their own events through a [person webhook](/docs/person-webhooks). A hiring team that integrates a system uses the job webhooks of the commercial edition. Ask your operator for that documentation.
+
+## If you never patrol
+
+Nothing depends on it. If you do not connect an AI, or connect one and never set up a routine, notifications and decision cards keep reaching you in matchwire exactly as before.

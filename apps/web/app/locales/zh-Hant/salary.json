@@ -1,0 +1,21 @@
+{
+  "addRow": "新增{currency}欄位",
+  "amountManYen": "¥{yen}",
+  "appliesTo": "適用於{countries}的職缺",
+  "countryJoin": "、",
+  "currencyName": {
+    "CNY": "人民幣",
+    "JPY": "日圓",
+    "TWD": "新台幣",
+    "USD": "美元"
+  },
+  "emptyState": "選擇工作地點後，即可設定期望年薪。",
+  "minLabel": "{currency}年薪下限",
+  "onDemandNote": "您為完全遠端職缺新增的欄位",
+  "range": "{min}–{max}",
+  "rangeFrom": "{min}及以上",
+  "stepInvalid": "請以{amount}為單位輸入。",
+  "suggestion": "以{currency}計薪的職缺在無年薪條件的情況下進入了目前範圍。您可以設定下限。",
+  "unsetNote": "以{currency}計薪的職缺不會套用年薪條件。",
+  "unsetNoteSingle": "不會套用年薪條件。"
+}

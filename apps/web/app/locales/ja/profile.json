@@ -1,0 +1,307 @@
+{
+  "completeness": {
+    "section": {
+      "basics": "自己紹介",
+      "certificates": "資格",
+      "desiredLocations": "希望勤務地",
+      "desiredSalary": "希望年収",
+      "education": "学歴",
+      "languages": "語学レベル",
+      "mobility": "転職意欲",
+      "proficiency": "スキル習熟度",
+      "skills": "スキル",
+      "work": "職歴"
+    }
+  },
+  "delete": {
+    "close": {
+      "confirmButton": "候補者アカウントを削除する",
+      "confirmQuestion": "{name}さんの候補者アカウントと上記のデータを削除します。企業アカウントは残ります。よろしいですか？",
+      "consequence": {
+        "messages": "候補者として送信したメッセージ",
+        "settings": "希望条件・エージェントへの委任・保存した検索など、候補者向けの各種設定",
+        "signIn": "候補者アカウントのサインイン情報とセッション、外部ログインの連携、接続中のAIエージェント"
+      },
+      "remainsBody": "企業アカウントは、組織の席・サインイン情報・企業側でのチャットを含めて残ります。氏名・メールアドレス・プロフィール画像などの本人情報も残ります。同意・開示・選考履歴などの法令対応の記録も、本人情報と結び付いたまま残ります。個人データの完全削除は、候補者アカウントの削除後に企業アカウントの設定の「データ」タブから行えます。",
+      "startButton": "候補者アカウントを削除する"
+    },
+    "confirmButton": "完全に削除する",
+    "confirmQuestion": "{name}さんのアカウントと上記のデータを完全に削除します。よろしいですか？",
+    "consequence": {
+      "accountLinks": "アカウント間の連携リンク",
+      "applications": "選考と面接日程",
+      "memberships": "組織のメンバーシップ",
+      "messages": "自分が送信したメッセージ",
+      "profile": "プロフィールと全ての更新履歴",
+      "restricted": "要配慮個人情報",
+      "searchChunks": "検索用に分割した文章と、その内容を数値に変換したデータ。検索結果に表示されなくなります。",
+      "settings": "通知設定などの各種設定"
+    },
+    "consequencesHeading": "削除されるもの",
+    "immediate": "削除は即時に実行され、取り消せません。",
+    "lastAdminAfter": "で別のメンバーに管理者権限を移譲してから、もう一度お試しください。",
+    "lastAdminBefore": "この組織の最後の管理者のため、削除できません。先に",
+    "lastAdminMembersLink": "メンバー管理",
+    "remainsBody": "同意・開示・選考履歴などの法令対応の記録は、本人と結び付けられない匿名の記録として残ります。本人への対応付けは削除と同時に破棄され、復元できません。",
+    "remainsHeading": "残るもの",
+    "rowLabel": "アカウントの削除",
+    "startButton": "アカウントを削除する"
+  },
+  "editor": {
+    "add": {
+      "awards": "受賞歴を追加",
+      "certificates": "資格を追加",
+      "education": "学歴を追加",
+      "first": "手で書く",
+      "languages": "語学を追加",
+      "skills": "スキルを追加",
+      "work": "職歴を追加"
+    },
+    "certificates": {
+      "createOption": "「{name}」を新規登録"
+    },
+    "contacts": {
+      "emailLabel": "メールアドレス",
+      "phoneLabel": "電話番号",
+      "verified": "検証済み"
+    },
+    "entry": {
+      "add": "追加する",
+      "addOpen": "＋ 追加する",
+      "cancel": "やめる",
+      "edit": "編集",
+      "save": "保存する"
+    },
+    "error": {
+      "duplicateCertificate": "同じ資格が既にあります。",
+      "duplicateSkill": "同じスキルが既にあります。",
+      "invalid": "この内容では保存できません。入力を確かめてください。",
+      "length": "この項目は{max}文字以内で入力してください。",
+      "nameRequired": "氏名を入力してください。",
+      "periodIncomplete": "終了年月を入れるか、在籍中・在学中のチェックを付けてください。",
+      "required": "入力してください。",
+      "summaryHeading": "修正が必要な項目があります",
+      "summaryLength": "自己紹介は{max}文字以内で入力してください。"
+    },
+    "extras": {
+      "addButton": "＋ {label}",
+      "note": "受賞歴・リンクは、必要になったら足せます。"
+    },
+    "field": {
+      "achievements": "実績",
+      "achievementsPlaceholder": "1行でもかまいません",
+      "area": "分野",
+      "areaPlaceholder": "例: 情報工学",
+      "awardDate": "受賞年月",
+      "awarder": "授与者",
+      "awardTitle": "タイトル",
+      "certificateName": "資格名",
+      "certificateYear": "取得年",
+      "companyName": "会社名",
+      "department": "部署・担当",
+      "departmentPlaceholder": "例: 開発部 決済チーム",
+      "employmentType": "雇用形態",
+      "extraPlaceholder": {
+        "projects": {
+          "title": "例: 飲食店予約アプリ"
+        },
+        "publications": {
+          "title": "例: 実践Webアプリケーション設計"
+        },
+        "volunteer": {
+          "title": "例: 子ども向けプログラミング教室"
+        }
+      },
+      "extraTitle": "タイトル",
+      "institution": "学校名",
+      "issuer": "発行機関",
+      "label": "ヘッドライン",
+      "labelPlaceholder": "例: フルスタックエンジニア",
+      "language": "言語",
+      "level": "レベル",
+      "link": "リンク",
+      "name": "氏名",
+      "position": "肩書き(役職)",
+      "proficiency": "習熟度",
+      "skillName": "スキル名",
+      "studyType": "学位・課程",
+      "summary": "自己紹介"
+    },
+    "language": {
+      "fluencyHint": {
+        "basic": "簡単なやりとりができる",
+        "business": "仕事の場面を支障なく",
+        "daily": "日常のやりとりができる",
+        "fluent": "場面を選ばずほぼ何でも",
+        "native": "母語として話す"
+      }
+    },
+    "links": {
+      "add": "リンクを足す",
+      "duplicate": "このリンクは既に追加されています。",
+      "empty": "ブログ・ポートフォリオなどのURLを追加できます。",
+      "inputAria": "追加するリンクのURL",
+      "invalid": "URLはhttps:// … の形で入れてください。",
+      "placeholder": "https://portfolio.example.com/やブログのURL"
+    },
+    "metaSeparator": "・",
+    "period": {
+      "awardMonthAria": "受賞月",
+      "awardYearAria": "受賞年",
+      "currentEducation": "在学中",
+      "currentWork": "現在も在籍",
+      "durationMonths": "{months}ヶ月",
+      "durationUnderMonth": "1ヶ月未満",
+      "durationYears": "{years}年",
+      "durationYearsMonths": "{years}年{months}ヶ月",
+      "end": "終了",
+      "endMonthAria": "終了の月",
+      "endYearAria": "終了の年",
+      "monthPlaceholder": "月",
+      "present": "現在",
+      "range": "{start}〜{end}",
+      "rangeSeparator": "〜",
+      "start": "開始",
+      "startMonthAria": "開始の月",
+      "startYearAria": "開始の年",
+      "yearMonth": "{year}年{month}月",
+      "yearOnly": "{year}年",
+      "yearPlaceholder": "年"
+    },
+    "provenanceTitle": "この項目の出所（編集不可）",
+    "save": "保存する",
+    "saveState": {
+      "leaveConfirm": "保存していない変更があります。このページを離れますか？"
+    },
+    "section": {
+      "awards": "受賞歴",
+      "basics": "基本情報・自己紹介",
+      "certificates": "資格",
+      "education": "学歴",
+      "languages": "語学",
+      "links": "リンク",
+      "projects": "プロジェクト",
+      "publications": "執筆・登壇",
+      "skills": "スキル",
+      "volunteer": "ボランティア",
+      "work": "職歴"
+    },
+    "skills": {
+      "bulkLabel": "スキルを検索して追加",
+      "bulkPlaceholder": "スキル名で検索。読点区切りの貼り付けで一括追加",
+      "createOption": "「{name}」を新規登録",
+      "editAria": "{name}を編集",
+      "removeAria": "{name}を外す"
+    },
+    "status": {
+      "confirmed": "反映済み",
+      "draft": "下書きあり",
+      "editing": "編集中",
+      "empty": "まだ空"
+    },
+    "studyType": {
+      "bachelor": "学士",
+      "doctorate": "博士",
+      "highSchool": "高等学校",
+      "kosen": "高等専門学校",
+      "master": "修士",
+      "vocational": "専門学校"
+    },
+    "summaryOver": "{over}文字超えています",
+    "summaryRemaining": "残り{remaining}文字",
+    "toast": {
+      "deleted": "「{label}」を削除しました",
+      "deleteFailed": "削除できませんでした。ページを再読み込みしてください。",
+      "saved": "保存しました",
+      "undoFailed": "元に戻せませんでした。ページを再読み込みしてください。",
+      "undone": "元に戻しました"
+    },
+    "unset": "未設定",
+    "work": {
+      "addRole": "この会社に役職・部署を追加",
+      "tenure": "{from}〜{to}(在籍{duration})"
+    }
+  },
+  "employmentType": {
+    "contractor": "業務委託",
+    "fullTime": "正社員",
+    "intern": "インターン",
+    "partTime": "パート・アルバイト",
+    "temporary": "契約社員"
+  },
+  "import": {
+    "dropzoneHint": "JSON Resumeのresume.jsonや、職務経歴書・履歴書など（PDF・Word・テキスト）",
+    "dropzoneHintJsonOnly": "JSON Resume（resume.json）",
+    "formError": {
+      "blank_paste": "貼り付けたテキストが空です",
+      "empty": "ファイル・URL・貼り付けのいずれかを追加してください",
+      "rate_limited": "登録が続きすぎています。しばらくおいてからやり直してください",
+      "too_many": "1回にまとめられるのは10件までです"
+    },
+    "pastePlaceholder": "職務経歴書や自己PRなど、手元の資料のテキストを貼り付けてください",
+    "progress": "読み込んでいます……この画面を閉じても大丈夫です。終わると、プロフィールに下書きが表示されます。",
+    "review": {
+      "banner": "読み込みが終わりました。下書き{drafts}件。{conflictsPart}",
+      "bannerConflicts": "いまの内容とぶつかる箇所{conflicts}件を確かめてください。",
+      "conflictHead": "取り込んだ内容が、いまの内容と違います。どちらにしますか。あとから直せます。",
+      "fieldFallback": "{field}",
+      "rewriteApplied": "書き直した下書きです。反映するまで元の文はそのままです"
+    },
+    "urlPlaceholder": "公開プロフィールやポートフォリオのURL"
+  },
+  "materials": {
+    "confirm": {
+      "deleteAction": "削除する",
+      "deleteQuestion": "この資料を削除しますか?原本と未反映の下書きも消えます。反映済みのプロフィールはそのままです。",
+      "downloadNote": "企業が取得済みの資料と依頼への回答記録は残ります。改めて許可するまで自動共有も止まります。",
+      "downloadWarning": "ダウンロードされたファイルは取り戻せません。",
+      "piiWarning": "ファイルには項目ごとの共有設定が適用されません。住所・顔写真・現職名などもそのまま相手に見えます。",
+      "withdrawQuestion": "「{organizationName}」への共有をやめますか?"
+    },
+    "deleteError": {
+      "object_delete_failed": "資料を削除できませんでした。もう一度お試しください。",
+      "storage_unconfigured": "ファイルの保存先が設定されていないため、原本ごと削除できません。"
+    },
+    "disclosureError": {
+      "grantee_not_found": "指定の企業が見つかりません。",
+      "material_not_found": "対象の資料が見つかりません。",
+      "not_self": "本人のみ変更できます。",
+      "person_not_found": "アカウントを確認できませんでした。"
+    },
+    "download": "ダウンロード",
+    "importedAt": "{date}に取り込み",
+    "jsonResumeKind": "JSON Resume",
+    "policy": {
+      "on_interview_passed": "面接通過後に自動共有",
+      "on_match": "両想いで自動共有",
+      "on_scheduling": "日程調整開始時に自動共有"
+    },
+    "policyApply": "変更する",
+    "policyAutomatic": "対象は氏名を含むプロフィールを閲覧でき、共有を止めていない企業だけです。今後、選んだ段階かそれ以降に進むと、依頼がなくても資料を共有します。連絡先は別に設定します。",
+    "policyChanges": "初期設定は自動共有なしです。設定を変えても過去にはさかのぼらず、許可も残ります。共有はプロフィールで企業ごとに止められます。",
+    "policyLabel": "自動共有の設定",
+    "policyOption": {
+      "private": "自動で共有しない"
+    },
+    "policyRequests": "自動共有なしでも、本人か許可を受けたAIが依頼に合う資料を選び、設定を変えずにその企業だけに許可を出せます。閲覧には氏名の共有も必要です。すでに読める資料なら自動で回答します。",
+    "privateChip": "自動共有なし",
+    "sectionBadge": "{label} {entryCount}",
+    "sectionBadgeMore": "他{restCount}",
+    "sharedChip": "許可済み{shared}社",
+    "shareState": {
+      "granted": "許可済み",
+      "withdrawn": "停止中"
+    },
+    "shareWithdraw": "共有をやめる",
+    "snapshotNote": "サムネイルは取り込み時点のスナップショットです。リンク先は現在の内容です。",
+    "title": "資料",
+    "trustNote": "資料はマッチングに使いません。初期設定は自動共有なし。読める企業はプライバシーで確認できます。"
+  },
+  "overview": {
+    "metaTitle": "プロフィール — matchwire",
+    "title": "プロフィール"
+  },
+  "save": {
+    "conflict": "プロフィールが別の場所で更新されました。最新の内容に更新したので、もう一度お試しください。"
+  }
+}

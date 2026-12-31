@@ -1,0 +1,49 @@
+{
+  "grants": {
+    "empty": "まだありません。",
+    "emptyDescription": "企業ごとに、共有した氏名や資料と、連絡先の閲覧権限がここに並びます。"
+  },
+  "history": {
+    "empty": "まだ同意はありません。氏名はどの企業にも共有されていません。",
+    "emptyDescription": "公開や停止の操作をすると、ここに時系列で記録されます。",
+    "item": "{date}・{organizationName}:",
+    "levelSuffix": "（{level}）",
+    "materialCompanyWithdrawn": "{date}「{organizationName}」への{label}の共有を停止",
+    "materialDeleted": "削除済みの資料",
+    "materialDownloaded": "{date}「{organizationName}」が{label}をダウンロード",
+    "materialOpened": "{date}「{organizationName}」に{label}が開放",
+    "materialRequestAutoAnswered": "{date}「{organizationName}」の{kind}の共有リクエストに、すでに共有中のため自動で応じました",
+    "materialRequestDeclined": "{date}「{organizationName}」の{kind}の共有リクエストを断りました",
+    "materialRequestedAdhoc": "{date}「{organizationName}」が「{jobTitle}」で{kind}の共有をリクエストしました",
+    "materialRequestedCompanyStage": "{date}「{jobTitle}」({organizationName})で、企業が決めた選考の段階に達したため{kind}の共有がリクエストされました",
+    "materialRequestedDeclared": "{date}「{jobTitle}」({organizationName})で提出を求めているため、{kind}の共有がリクエストされました",
+    "materialRequestedInterview": "{date}「{jobTitle}」({organizationName})の面談確定に伴い{kind}の共有がリクエストされました",
+    "materialRequestedOffer": "{date}「{jobTitle}」({organizationName})の内定に伴い{kind}の共有がリクエストされました",
+    "materialViewed": "{date}「{organizationName}」が{label}を閲覧",
+    "refusalDesignated": "{date}「{companyName}」をマッチングしない企業に指定",
+    "shared": "{date}「{organizationName}」に{subject}を共有",
+    "sharedVia": {
+      "application": "{date}応募により「{organizationName}」に{subject}を共有",
+      "interview_passed": "{date}面接通過により「{organizationName}」に{subject}を共有",
+      "mutual_interest": "{date}両想いの成立で「{organizationName}」に{subject}を共有",
+      "request": "{date}共有リクエストに応じて「{organizationName}」に{subject}を共有",
+      "scheduling": "{date}日程調整の開始で「{organizationName}」に{subject}を共有"
+    },
+    "sharingEnded": "{date}チャットが閉じ、「{organizationName}」への氏名・資料の共有が終了"
+  },
+  "refusal": {
+    "fallback": "変更できませんでした。理由: {reason}",
+    "grantee_not_found": "この組織は見つかりません。",
+    "not_self": "この設定は本人のみが変更できます。",
+    "person_not_found": "この候補者は見つかりません。"
+  },
+  "verb": {
+    "granted": "公開を許可",
+    "withdrawn": "公開を停止"
+  },
+  "visibility": {
+    "anonymous": "匿名で公開",
+    "full": "氏名まで公開",
+    "none": "非公開"
+  }
+}

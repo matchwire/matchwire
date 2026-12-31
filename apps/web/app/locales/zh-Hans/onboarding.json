@@ -1,0 +1,25 @@
+{
+  "conditionsFooter": {
+    "next": "按这些设置开始",
+    "note": "之后可以随时编辑。",
+    "skip": "以后再设置",
+    "skipNote": "选择工作地点后即可选择「按这些设置开始」。"
+  },
+  "footer": {
+    "continue": "继续",
+    "home": "前往首页"
+  },
+  "header": {
+    "intentInactive": "提高求职意愿后，匹配将开始。",
+    "title": "准备就绪"
+  },
+  "meta": {
+    "title": "准备就绪 — matchwire"
+  },
+  "profileFooter": {
+    "materialPresent": "之后可以随时编辑。",
+    "next": "下一步",
+    "skip": "以后再填",
+    "skipNote": "填写工作经历或教育经历后即可选择「下一步」。"
+  }
+}

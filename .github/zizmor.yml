@@ -1,0 +1,56 @@
+# zizmor configuration. Consumed by the Workflow lint gate and by
+# local runs (`zizmor .github/workflows`). Each ignore documents why the
+# finding is accepted rather than fixed.
+
+rules:
+  dangerous-triggers:
+    ignore:
+      # `workflow_run` is flagged because it typically runs untrusted PR code
+      # with elevated permissions. This workflow only calls the GitHub API via
+      # `gh` — it never checks out or executes PR code — so the trigger is safe
+      # here (ADR-0007). Another repository calling it (workflow_call) brings
+      # its own workflow_run, and the job still checks out the caller's
+      # default branch.
+      - automerge.yml
+      # Native DCO identity/eligibility is reread before review. workflow_run
+      # checks out its immutable default-branch revision; head blobs are data
+      # with trusted ignore rules, isolated Python and read-only model tools.
+      # The existing publisher admits only native execution/subject receipts.
+      # review-prepare.test.ts and review-reuse.test.mjs exercise the boundary;
+      # the temporary PR mode is explicitly interim and expires on activation.
+      # Another repository calling it (workflow_call) brings its own
+      # workflow_run: the same checkout of the caller's default-branch revision.
+      - claude-review.yml
+      # The release PR is opened and moved only after CI is green on `main`
+      # (ADR-0041), which is what the trigger is for. The job checks nothing
+      # out: it reads `main`'s head through `gh`, calls release-please and moves
+      # `main` forward to the head of the release App's own pull request, which
+      # the ruleset on `main` judges as it judges a merge, and
+      # its condition admits only a push to `main` of this repository —
+      # scripts/workflow-release.test.mjs walks the runs it refuses.
+      - release.yml
+      # `pull_request_target` is flagged for the same reason. The CLA gate
+      # (ADR-0090) needs write permissions on fork PRs (status, comments,
+      # signature commits) and never checks out or executes PR code — the
+      # upstream reference shape for CLA Assistant Lite. For its tool
+      # it checks out the default branch's tree, never the pull request.
+      - cla.yml
+      # The merge hold (ADR-0007) reads a pull request's labels, base change,
+      # commit authors and, for a release, its diff through the API as data and
+      # writes one commit status; it
+      # checks out the default branch's tree, never the pull request.
+      - merge-hold.yml
+  use-trusted-publishing:
+    ignore:
+      # The seventeen workspace packages publish to the org-private GitHub
+      # Packages registry with GITHUB_TOKEN (`packages: write` on the one job),
+      # and that registry has no trusted-publishing exchange to prefer. The
+      # audit's suggestion would arrive with a move to npmjs: trusted
+      # publishing + provenance replace the token there (ADR-0041).
+      - publish.yml
+  archived-uses:
+    ignore:
+      # Deliberate (ADR-0090): CLA Assistant Lite's upstream archived in
+      # 2026-03 but the release is frozen-functional, Apache-2.0, and pinned
+      # by SHA; the exit is forking it into the org and repointing the pin.
+      - cla.yml

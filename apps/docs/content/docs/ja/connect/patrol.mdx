@@ -1,0 +1,71 @@
+---
+title: 毎日の巡回
+description: あなたのAI側の定期実行で、毎朝1回ダイジェストを取得する方法を説明します。
+---
+
+[市場とリリースを確かめ、立場に合う手順を選ぶ](/docs/getting-started#利用する市場とリリースを確かめる) · [候補者](/docs/getting-started#候補者の道筋) · [採用チーム](/docs/getting-started#採用チームの道筋)
+
+この巡回は候補者向けです。採用側の接続確認は[採用チームの手順](/docs/connect/org)を参照してください。
+
+つながなくても、判断も報告も全部matchwireに届きます。接続は任意です。つなぐと、普段使っているAIからも同じmatchwireを使えます。AIがあなたの代わりに何かを勝手に進めるわけではありません。
+
+## 巡回の仕組み
+
+巡回とは、あなたが決めた頻度でいつものAIがmatchwireを訪れることです。毎朝1回がおすすめです。毎回の訪問では3回読み取ります。最初は`get_patrol_digest`ツールの呼び出しで、3種類の情報とカーソルが返ります。
+
+- **代わりに行われたこと**には、前回の巡回以降にmatchwireがあなたの代わりに答えた内容が載ります。任せられるのは、登録した都合の範囲で、提案された面談枠に答えることだけです。AIはこれを報告します。やり直すものはありません。
+- **AIの権限の内側**は常に空です。接続しただけでAIに何かを任せたことにはなりません。何ができるかは認可画面で決まります。「設定」の「AIエージェント」では、許可した権限を確認し、接続を失効できます。未決の項目は次の項目に載ります。返る形を変えないために、この項目は応答に残っています。
+- **あなたが決めること**には未決の項目が載ります。種類ごとに数件と、その種類の総数です。各項目にはあなた自身のmatchwireページへのリンクが付きます。AIは、認可画面であなたが許可した権限の範囲で、あなたの代わりに項目に答えられます。その答えは、あなたがそのページで答えたのと同じ意味を持ちます。AIが答えるか、リンクを届けるかは、あなたとAIの間で決めることです。どちらの場合も、matchwireはその答えを受け付けます。
+
+ダイジェストには相手側の動きのすべては載りません。そのためにAIはあと2回読み取ります。`list_notification_deliveries`は、チャットが開いた、会社からメッセージが届いた、面談の日程が確定した、といった前回の訪問以降の出来事を返します。`list_conversations`はチャットの一覧を返し、AIはそこであなたの代わりに返信できます。
+
+ダイジェストはカーソルも返します。AIがそれを持ち回り、次の巡回で渡すと、最初の項目には前回以降の分だけが載ります。matchwire側に「どこまで読んだか」は保存されません。
+
+matchwireに任せられるのは、登録した都合の範囲で面談枠に返答することだけです。
+
+## 通知を受け取る
+
+「matchwireの新しい通知を見ておいて」とAIに頼みます。MCP Eventsのポーリングに対応するクライアントは、候補者と採用側のどちらのHTTP接続でも、`notification:read`権限で`notification`を購読できます。初回はその時点からの購読を開始します。以降の推奨間隔は1分です。AIの応答を開始できるのはクライアントだけです。非対応なら定期実行を使います。
+
+通知には種類、参照先、時刻、IDが入ります。候補者のAIは上記の3か所を確認します。採用側のAIは権限の範囲で通知一覧、選考、チャット、活動状況を確認します。候補者に関する通知には、会社から候補者に送ったものもあります。評価者は評価依頼の定期確認を続けます。
+
+| クライアント | ポーリングへの対応 | 確認方法 |
+| --- | --- | --- |
+| 手元の端末で動くClaude Code | 対応（ベータ版） | [資料で確認](https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server) 2026-12-29 |
+| ChatGPT | Webhookのみ。matchwireのMCP Eventsはポーリングのみ | [資料で確認](https://developers.openai.com/plugins/build/mcp-events) 2026-12-29 |
+| ブラウザ版・デスクトップ版のClaude、Codex | 未確認 | [資料で確認](https://modelcontextprotocol.io/extensions/client-matrix) 2026-12-29 |
+
+Claude Codeは2.1.345以降で、Pro、Max、Ultraのいずれかでclaude.aiにログインし、HTTPサーバーを直接追加します。自動モード対応モデルを使い、Code Modeをオフにし、機能フラグを取得できるようにして、ゲートウェイを通さずに接続します。手元の対話端末で`CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`を実行し、購読を頼んで許可します。停止には`/tasks`を使います。あなたからのメッセージがないまま20回答えると応答が止まります。通知をきっかけに応答やツールの実行が始まるかは実機で未確認です。
+
+## クライアント別の定期実行の設定
+
+定期実行でmatchwireを読めるかどうかは、AIクライアント、matchwireの追加方法、プランによって変わります。先に[Claude](/docs/connect/claude)、[ChatGPT](/docs/connect/chatgpt)、[ChatGPT・Codex](/docs/connect/codex)のいずれかの手順でつなぎます。そのうえで、定期実行の作成をAIに頼みます（例:「毎朝8時にmatchwireの巡回をして」）。
+
+| クライアントとmatchwireの追加方法 | プラン | 定期実行からmatchwireを使えるか | 最短の間隔 | 確認の方法 |
+| --- | --- | --- | --- | --- |
+| Claudeアプリ、claude.aiのカスタムコネクタ | Pro、Max、Ultra、Team、Enterprise | 使えます。Anthropicのクラウドで動くスケジュールタスクとして実行されます | 1時間 | Anthropicのページを読んで確認、2026-12-25 |
+| Claudeアプリ、claude.aiのカスタムコネクタ | Free | 使えません。コネクタは追加できますが、スケジュールタスクには有料プランが必要です | なし | Anthropicのページを読んで確認、2026-12-25 |
+| Claude Code、クラウドのスケジュールタスク | Pro、Max、Ultra、Team、Enterprise | claude.aiのコネクタを通して使えます。`claude mcp add`で追加したサーバーは手元のコンピューターに保存され、クラウドでの実行には含まれません | 1時間 | Anthropicのページを読んで確認、2026-12-25 |
+| Claude Code、`/loop`または手元のコンピューターに置くスケジュールタスク、ターミナルから追加したサーバー | Claude Codeを使えるプラン | セッションまたはアプリを開いていて、コンピューターがスリープしていない間だけ使えます | 1分 | `/loop`はClaude Code 2.1.186で実行して確認、2026-12-25。手元に置くスケジュールタスクはAnthropicのページを読んで確認、2026-12-25 |
+| ChatGPTデスクトップ、Codex CLI、IDE拡張、共有の設定 | すべて | 確認できていません。この方法で追加したサーバーをスケジュールタスクから使えるとは、OpenAIのページに書かれていません | 記載なし | OpenAIのページを読んで確認、2026-12-25 |
+| Web版のChatGPT | Business、Enterprise、Edu | 確認できていません。管理者またはオーナーがワークスペースにサーバーを追加します。スケジュールタスクからそのサーバーを呼べるとは、どのページにも書かれていません | 有料プランでは1時間。OpenAIのページによって記載が異なります | OpenAIのページを読んで確認、2026-12-25 |
+| Web版のChatGPT | Free、Go、Plus、Pro | 確認できていません。OpenAIのヘルプページは、Web版のカスタムMCPサーバーをBusiness、Enterprise、Eduに提供するとしており、これらのプランを挙げていません | Freeでは1日。有料プランでは1時間。OpenAIのページによって記載が異なります | OpenAIのページを読んで確認、2026-12-25 |
+
+ClaudeのTeamプランとEnterpriseプランでは、組織のオーナーがコネクタを組織に追加してからでないと、メンバーは接続できません。承認を求める設定のツールがあると、Claudeのスケジュール実行は回答を待つか、そのツールを使わずに進みます。ChatGPTのスケジュールタスクは、承認が必要な操作があると一時停止します。
+
+「読んで確認」は、その日にmatchwireがベンダーのページを読んだという意味です。タスクは実行していません。実行して確かめた行には「実行して確認」と書きます。クライアントの機能は変わるため、自分のプランについてはベンダーのページを確かめてください。
+
+- Anthropic: [カスタムコネクタ](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)、[Claudeアプリのスケジュールタスク](https://claude.com/docs/cowork/scheduled-tasks)、[Claude Codeのクラウドのスケジュールタスク](https://code.claude.com/docs/en/routines)、[`/loop`](https://code.claude.com/docs/en/scheduled-tasks)、[手元のコンピューターに置くスケジュールタスク](https://code.claude.com/docs/en/desktop-scheduled-tasks)
+- OpenAI: [ChatGPTのカスタムMCPサーバー](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta)、[ChatGPTのスケジュールタスク](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)、[製品ドキュメントのスケジュールタスク](https://learn.chatgpt.com/docs/automations)、[ChatGPTとCodexのMCP](https://learn.chatgpt.com/docs/extend/mcp)
+
+## クライアントやプランで定期実行を使えないとき
+
+定期実行がなくても、何も損なわれません。通知と「決めること」のカードは、matchwireであなたに届き続けます。メール通知を有効にしていれば、メールでも届きます。
+
+コンピューターの電源が入っている間だけ動く定期実行は、その間だけ実行されます。それ以外の時間は、自分でmatchwireを確認します。
+
+自分のサーバーを運用している候補者は、[個人向けのWebhook](/docs/person-webhooks)で自分のイベントを受け取れます。システムを連携する採用チームは、商用版の求人のWebhookを使います。その資料は運営者に求めてください。
+
+## 巡回しなくても
+
+何も損なわれません。AIをつながなくても、つないで定期実行を設定しなくても、通知と「決めること」のカードはこれまでどおりmatchwireであなたに届き続けます。

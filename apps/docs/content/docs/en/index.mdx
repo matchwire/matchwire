@@ -1,0 +1,101 @@
+---
+title: Plan a market for employees or a community
+description: Learn what Community includes, how job visibility works and what to check before you invite participants.
+---
+
+matchwire is an open-core hiring platform. Its open-source Community edition focuses on internal job postings and community hiring. Each installation runs one market.
+
+For example, a hospital can host a market where staff look for openings in other departments. An employee uses a candidate account to apply. A hiring team uses staff accounts to publish an opening and respond. Publishing makes the job available in that market. Listing it on the internet is a separate action.
+
+For internal openings, tell employees to search and apply directly. If matchwire recognizes the hiring organization as the employee’s current employer from their work history, it skips automatic matches in both directions. That rule alone does not prevent an application.
+
+All employers on an installation share one candidate pool. Candidates control disclosure. For an employees-only market, restrict access to the installation before opening registration. Staff invitations do not restrict who can sign up as a candidate.
+
+Accounts, jobs and matches from the official market stay there. To look for a job or hire there, [join the official market](https://matchwire.ai/).
+
+## A market for designers
+
+Imagine a design association that wants members to discuss a job with an employer before sharing their names. It invites members to register and studios to publish jobs. Mina, a member, can ask Cedar about travel when she applies. Cedar can also propose first after a match. Once both sides express interest, they share one chat. [Follow Mina and Cedar’s story](/docs/why-matchwire). This example is fictional.
+
+The association supports both sides and decides where to host the service and how to protect and retain data. It configures sign-in, email and model providers, tests backups and restores, and installs upgrades. Who will do that work after launch?
+
+## What can you self-host?
+
+You can run **Community** under AGPL-3.0-or-later. Participants can use the web app alone or authorize their own AI over MCP with OAuth. Companies can offer [staff single sign-on](/docs/sso).
+
+The self-hosting images exclude the private **Enterprise** package that the official market uses. That package lets companies issue staff API keys, require SSO for members and evaluators while exempting administrators, and manage users through SCIM.
+
+## Guides by task
+
+### Run an instance
+
+Check [release access](/docs/self-hosting#quickstart) before installing anything. Without the source you can still read the [fictional example](/docs/why-matchwire) and the instructions below.
+
+- [Try both roles locally](/docs/self-hosting#try-locally) with fictional accounts and a disposable database.
+- [Open a market](/docs/self-hosting#open-a-market) with a fresh database. [Create the first employer and administrator](/docs/self-hosting#bootstrap) and test a restore before invitations.
+
+The GitHub guide below is in English.
+
+- Restore an instance, estimate capacity or diagnose a stalled queue (`docker/operations.md`)
+
+### Work on the code
+
+Read the [architecture](/docs/architecture), [MCP examples](/docs/mcp-by-example) and [tool reference](/docs/mcp) without a checkout. The GitHub guides below are in English.
+
+- Follow a merged change and choose a skill for your AI (`docs/development/building-with-ai.md`)
+- Trace a candidate’s interest from the web app or MCP to a chat (`docs/development/codebase-journey.md`)
+- Choose a test for a reported failure (`docs/development/testing.md`)
+- Trace button colours and keyboard focus as a candidate replies (`docs/design/system.md`)
+
+### Use matchwire
+
+Already on a market? Follow the steps for [candidates](/docs/getting-started#candidate-path) or [hiring teams](/docs/getting-started#hiring-team-path), [connect your AI](/docs/connect) or read the [FAQ](/docs/faq).
+
+- [Decide what to let your AI do](/docs/why-matchwire)
+- [Check what a company can see and stop sharing a file](/docs/data-protection)
+- [See why a job appears, disappears or returns](/docs/matching)
+- [Try an application or proposal over MCP and find out why a request was refused](/docs/mcp-by-example)
+
+## Report a vulnerability privately
+
+We welcome security reports for Community and Enterprise. **Keep details out of public issues, discussions and pull requests.**
+
+Send your report through GitHub’s private form.
+
+1. Sign in to GitHub and open `matchwire/matchwire`.
+2. Under **Security and quality**, choose **Report a vulnerability**. Include the edition and version if you know them.
+
+If you can’t open the repository or don’t see the button, keep the details private and check this page again for updates.
+
+**Supported versions.** Security fixes target the current `main` branch and the latest published release. We have no long-term support branches. You can report a problem in an older version, but we can’t promise a fix for that version.
+
+## The idea
+
+Candidates and hiring teams can use the web app throughout. Each can also authorize their own AI over MCP. Here is how an application leads to a conversation.
+
+1. During **matching**, candidates search jobs and express interest (that is the
+   application); a hiring team meets candidates only as matches to its own
+   jobs and as people who expressed interest. Hiring teams cannot search for candidates.
+2. A candidate can apply first, or a hiring
+   team can make a **proposal** first after a match. The team can propose one or more
+   published jobs or terms independent of any job posting. It cannot attach
+   a message. When the candidate's interest and the team's proposal meet,
+   one chat opens between that candidate and that company. Jobs are topics
+   inside it. Community opens the chat without charging either side.
+3. In **the chat**, people and their own agents can coordinate interviews and
+   talk freely, terms included, for as many turns as they like.
+   Candidates can answer interview slots themselves. If they entrust this
+   task to the AI coordinator, matchwire can answer automatically within
+   their registered availability.
+4. After **a confirmed interview**, the interview evaluation and the
+   candidate's decision to **Continue** or **Withdraw** close the loop.
+
+Agents represent; matchwire matches, notifies and hosts the seat. Its LLM
+features are for private summaries and drafts; the canon excludes LLM decisions
+about matching, ranking, or actions that affect the other party.
+
+Both candidates and hiring teams use standard MCP, so each
+side connects the AI client it already uses: no dedicated agent to adopt, no
+lock-in. What a connected AI may do is exactly what the person authorized when
+connecting it (the OAuth tiers). The connection settings show those permissions
+and revoke the connection. Everything the AI writes is attributed.

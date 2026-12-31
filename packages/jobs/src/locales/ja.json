@@ -1,0 +1,123 @@
+{
+  "staff": {
+    "mutual_interest": {
+      "subject": "両想いが成立しました",
+      "body": "候補者との両想いが成立しました。次の一歩はアプリで確認できます。"
+    },
+    "interview_schedule_updated": {
+      "subject": "面接日程が更新されました",
+      "body": "担当する選考の面接日程に動きがありました。最新の日程はアプリで確認できます。"
+    },
+    "interview_reminder": {
+      "subject": "面接の予定が近づいています",
+      "body": "出席予定の確定済み面接が近づいています。詳しくはアプリで確認できます。"
+    },
+    "interview_completed": {
+      "subject": "面接が行われました",
+      "body": "担当する選考の面接が行われました。結果の入力と次の判断はアプリからできます。"
+    },
+    "candidacy_advance_pending": {
+      "subject": "選考の判断が待っています",
+      "body": "選考を進めるかどうかの判断が待っています。内容の確認と判断はアプリからできます。"
+    },
+    "evaluation_requested": {
+      "subject": "評価の依頼が届いています",
+      "body": "候補者の評価を頼まれています。内容の確認と評価の入力はアプリからできます。"
+    },
+    "evaluation_reminder": {
+      "subject": "評価の入力がまだです",
+      "body": "頼まれている評価がまだ入力されていません。内容の確認と評価の入力はアプリからできます。"
+    },
+    "message_received": {
+      "subject": "新しいメッセージが届いています",
+      "body": "{messageCount, plural, other {新しいメッセージが#件届いています。内容の確認と返信はアプリからできます。}}"
+    },
+    "interview_slot_responded": {
+      "subject": "面接候補日時に返答がありました",
+      "body": "候補者が面接候補日時に返答しました。内容の確認と日程の確定はアプリからできます。"
+    },
+    "interview_slot_confirmation_nudge": {
+      "subject": "受諾済みの面接候補日時が確定待ちです",
+      "body": "候補者が受諾した面接候補日時が開始時刻に近づいていますが、まだ確定されていません。失効する前にアプリから確定できます。"
+    },
+    "agreement_answered": {
+      "subject": "候補者が求人によらない条件で進めると答えました",
+      "body": "候補者が求人によらない条件で進めると答えました。話題が「合意した条件」になりました。次の一歩はアプリで確認できます。"
+    },
+    "proposal_requested": {
+      "subject": "候補者が別の求人の提案を求めています",
+      "body": "候補者が別の求人の提案を求めました。チャットを開いて、合う求人があれば提案してください。"
+    },
+    "interview_cancelled": {
+      "subject": "面談が取り消されました",
+      "body": "候補者が確定した面談を取り消しました。新しい候補日を出すか、見送るかを、決めることに置きました。"
+    }
+  },
+  "candidate": {
+    "proposal_received": {
+      "subject": "企業から提案が届きました",
+      "body": "{proposalCount, plural, other {企業から提案が#件届きました。求人か、求人によらない条件の提案です。それぞれに「興味あり」か「見送る」で答えられます。アプリで確認できます。}}"
+    },
+    "agreement_recorded": {
+      "subject": "企業が合意を記録しました",
+      "body": "企業が、求人によらない条件での合意を記録しました。「この合意で進める」かどうかをアプリで答えられます。"
+    },
+    "mutual_interest": {
+      "subject": "両想いが成立しました",
+      "body": "お互いに「気になる」が成立しました。次の一歩はアプリで確認できます。"
+    },
+    "interview_schedule_updated": {
+      "subject": "面接日程が更新されました",
+      "body": "選考中の面接日程に動きがありました。最新の日程はアプリで確認できます。"
+    },
+    "message_received": {
+      "subject": "新しいメッセージが届いています",
+      "body": "{messageCount, plural, other {新しいメッセージが#件届いています。内容の確認と返信はアプリからできます。}}"
+    },
+    "interview_completed": {
+      "subject": "面接の手応えはいかがでしたか",
+      "body": "選考中の面接が行われました。手応えを知るのはあなただけです。続けるかどうかの決断と次の一歩はアプリからできます。"
+    },
+    "interview_debrief_reminder": {
+      "subject": "面接のその後、いかがですか",
+      "body": "先日の面接のあと、選考を続けるかどうかの決断が残っています。手応えを知るのはあなただけです。アプリからいつでも決められます。"
+    },
+    "interview_reminder": {
+      "subject": "面接の予定が近づいています",
+      "body": "確定済みの面接の予定が近づいています。詳しくはアプリで確認できます。"
+    },
+    "interview_slot_response_nudge": {
+      "subject": "面接候補日時への応答期限が近づいています",
+      "body": "提案中の面接候補日時が開始時刻に近づいていますが、まだ応答がありません。失効する前にアプリから受諾または辞退の応答ができます。"
+    },
+    "interview_cancelled": {
+      "subject": "面談が取り消されました",
+      "body": "選考中の確定した面談を、会社が取り消しました。次の日程は会社から届きます。"
+    }
+  },
+  "stage": {
+    "offered": {
+      "subject": "内定のご案内が届いています",
+      "body": "選考の結果、内定のご案内が届いています。内容の確認と受諾のご検討はアプリからできます。"
+    },
+    "declined": {
+      "subject": "選考結果のお知らせ",
+      "body": "今回の選考は見送りとなりました。詳しい状況はアプリで確認できます。"
+    }
+  },
+  "start": "開始予定: {startsAt}",
+  "contact": "先方の当日連絡先: {contact}",
+  "preference": "通知の受け取り方は、アプリの設定（通知）から変更できます。",
+  "calendar": {
+    "summaryInterviewJob": "面接: {organizationName}の{jobTitle}",
+    "summaryInterviewAgreedTerms": "面接: {organizationName}と合意した条件",
+    "description": "確定した日程はmatchwireで確認できます。",
+    "descriptionCancelled": "この面談は取り消されました。次の日程は会社から届きます。"
+  },
+  "cancelled": {
+    "candidate": "{startsAt}の{organizationName}との面談は、{organizationName}が取り消しました。次の日程は会社から届きます。",
+    "staff": "{startsAt}の{candidateName}さんとの面談は、{candidateName}さんが取り消しました。新しい候補日を出すか、見送るかを、決めることに置きました。"
+  },
+  "availability": "{candidateName}さんの都合のいい時間帯: 「{note}」",
+  "sms": "matchwire 面接リマインダー: 開始予定 {startsAt}"
+}

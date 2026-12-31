@@ -1,0 +1,108 @@
+{
+  "derived": {
+    "actively_looking": {
+      "body": "登録した条件に合う求人と互いに見える状態になります。企業には、あなた本人の表明として「積極的に活動中」がプロフィールに表示されます。",
+      "title": "マッチングの対象になり、「積極的に活動中」と見えます"
+    },
+    "not_looking": {
+      "body": "マッチングが行われず、相手企業には何も共有されません。",
+      "title": "マッチングの対象外です"
+    },
+    "open_to_move": {
+      "body": "登録した条件に合う求人と互いに見える状態になります。企業には、あなた本人の表明として「良い話があれば」がプロフィールに表示されます。",
+      "title": "マッチングの対象になり、「良い話があれば」と見えます"
+    },
+    "side_job_only": {
+      "body": "副業を受け入れる求人に限って互いに見える状態になり、転職の求人は対象外です。企業には、あなた本人の表明として副業意欲がプロフィールに表示されます。",
+      "title": "副業を受け入れる求人だけがマッチングの対象です"
+    },
+    "unset": {
+      "body": "選ぶまではマッチングの対象外で、企業には何も表示されません。",
+      "title": "転職意欲はまだ決めていません"
+    }
+  },
+  "employment": {
+    "heading": "希望する雇用形態",
+    "minRequired": "希望する雇用形態は1つ以上必要です。最後の1つは外せません。",
+    "unusedNote": "転職意欲が「転職意欲なし」の間、この設定は使われません。"
+  },
+  "intent": {
+    "disclosure": "検討の場面で、転職意欲と働き方の条件が相手企業の代理人AIに表示されます。",
+    "heading": "意欲",
+    "mobilityHeading": "転職意欲",
+    "sideJobDisclosure": "検討の場面で、副業意欲と働き方の条件が相手企業の代理人AIに表示されます。",
+    "sideJobLabel": "副業意欲"
+  },
+  "locations": {
+    "heading": "勤務地",
+    "minRequired": "希望勤務地は1つ以上必要です。最後の1つは外せません。",
+    "note": "国、または国と地域で選びます。"
+  },
+  "locationSalary": {
+    "heading": "勤務地と希望年収"
+  },
+  "meta": {
+    "title": "希望条件 — matchwire"
+  },
+  "occupations": {
+    "ceilingNote": "これ以上は追加できません。追加するには、いずれかを外してください。",
+    "heading": "希望職種"
+  },
+  "page": {
+    "title": "希望条件"
+  },
+  "private": {
+    "add": "追加",
+    "description": "内容は相手企業には共有されません。",
+    "error": {
+      "classificationFailed": "登録できませんでした。時間をおいてもう一度お試しください。",
+      "rowsLimit": "これ以上は追加できません。",
+      "textTooLong": "1件の条件が長すぎます。句点で区切って短くしてください。"
+    },
+    "excludedTag": "自動処理の対象外",
+    "heading": "非公開の条件",
+    "inputLabel": "条件を追加",
+    "note": {
+      "ambiguous": "値を特定できないため、いまは自動処理に使えません。「年収900万円以上なら可」のように数字や項目を具体的に書くと、自動処理できる場合があります。",
+      "protected": "人の属性に関する内容のため、条件としては扱えません。",
+      "subjective": "好みの評価のため、自動処理には使えません。",
+      "unsupported": "未対応の項目があるため、いまは自動処理に使えません。"
+    },
+    "placeholder": "東京都内であれば毎日出社で構わない",
+    "switchLabel": "自動処理を使う"
+  },
+  "rail": {
+    "disclosureLabel": "共有",
+    "disclosureOff": "相手企業には何も共有されない",
+    "disclosureOn": "検討の場面で、意欲と働き方の条件が相手企業の代理人AIに表示されます",
+    "employmentLabel": "雇用形態",
+    "join": "・",
+    "locationsLabel": "勤務地",
+    "locationsNone": "指定なし",
+    "occupationsLabel": "職種",
+    "occupationsNone": "職種を限定しない",
+    "openInSearch": "この条件で「探す」を開く",
+    "salaryLabel": "年収",
+    "salaryNone": "未設定",
+    "salaryUnsetRow": "{currency}未設定(条件なし)",
+    "sideJobLabel": "副業意欲",
+    "workstyleLabel": "働き方",
+    "workstyleValue": "出社の頻度: {label}"
+  },
+  "salary": {
+    "currentAmountLabel": "金額(税込・年額)",
+    "currentCurrencyLabel": "通貨",
+    "currentCurrencyPlaceholder": "通貨を選ぶ",
+    "currentCurrencyRequired": "通貨を選ぶまで保存されません。",
+    "currentLabel": "現在の年収",
+    "heading": "希望年収",
+    "note": "税込・年額。"
+  },
+  "save": {
+    "toastTitle": "保存しました。"
+  },
+  "workstyle": {
+    "capNote": "「在宅にできる環境」の有無は求人票に決まった形がないため、あなた自身か代理人AIがチャットで相手に確かめます。",
+    "heading": "働き方"
+  }
+}

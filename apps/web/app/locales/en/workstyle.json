@@ -1,0 +1,22 @@
+{
+  "any": "No preference",
+  "groupLabel": "Office frequency",
+  "level": {
+    "office_1_2_days": "In the office 1–2 days a week",
+    "office_3_4_days": "In the office 3–4 days a week",
+    "office_daily": "In the office every day is fine",
+    "office_daily_remote_ok": "In the office every day, but the option to work from home is needed",
+    "office_monthly": "In the office a few times a month at most",
+    "remote_only": "No office days (fully remote)"
+  },
+  "rangeLabel": "{min}–{max}",
+  "short": {
+    "office_1_2_days": "1–2 days a week",
+    "office_3_4_days": "3–4 days a week",
+    "office_daily": "Every day",
+    "office_daily_remote_ok": "Every day (home option needed)",
+    "office_monthly": "A few times a month",
+    "remote_only": "No office days"
+  },
+  "stateLabel": "Accepted range:"
+}

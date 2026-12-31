@@ -1,0 +1,17 @@
+{
+  "title": "Internal job postings and community hiring with matchwire",
+  "description": "matchwire is an open-core hiring platform. Self-host the open-source Community edition so employees can explore new roles or community members can find work with participating employers.",
+  "story": "Read their fictional story",
+  "market": "Your installation runs one market. You manage access and data. Accounts, jobs and matches stay on the market where people created them.",
+  "action": "Plan your market",
+  "guides": "Guides",
+  "operations": "Setup and operations",
+  "operationsId": "run-an-instance",
+  "architecture": "Architecture",
+  "example": "MCP examples",
+  "reference": "MCP reference",
+  "manual": "Candidate and hiring guides",
+  "connect": "Connect your AI",
+  "official": "Find work or hire on the official market",
+  "language": "Language"
+}

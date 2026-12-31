@@ -1,0 +1,67 @@
+{
+  "name": "add_talent_pool_member",
+  "title": "Add a talent-pool member",
+  "description": "Add one candidate to a pool (including the interest watchlist) with source `manual`: a tool call is the operator's manual act. IDEMPOTENT: an existing membership is returned unchanged (the first add's source is preserved). Only a candidate the organization already met (matched to one of its jobs, or who sent it an interest) can be added; any other `personId` is refused with `person_not_found`, the same as an id that names no one. No notification, interest, or candidate-visible effect can result.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "poolId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Pool ID from list_talent_pools pools[].id."
+      },
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Candidate ID from list_pipeline_candidacies candidacies[].personId."
+      }
+    },
+    "required": [
+      "poolId",
+      "personId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "poolId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the pool the candidate joined."
+      },
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Candidate ID for this pool membership."
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "manual"
+        ],
+        "description": "Provenance of the FIRST add (idempotency)."
+      },
+      "addedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When the membership was first created (ISO 8601, UTC)."
+      }
+    },
+    "required": [
+      "poolId",
+      "personId",
+      "source",
+      "addedAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

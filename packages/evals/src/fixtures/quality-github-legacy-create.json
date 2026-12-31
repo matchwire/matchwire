@@ -1,0 +1,74 @@
+{
+  "progress": {
+    "version": 1,
+    "backend": "github",
+    "operation": "sha256:e6899e7382dffa1b58b0a0142b4857aa74970bf33b99c8c418df733dbce2dffc",
+    "finding": {
+      "version": 1,
+      "occurrence": "00000000-0000-4000-8000-000000000001",
+      "repository": "test/repo",
+      "originalDigest": "sha256:66c937d51d07e340df4c063f261e71f5af2e2d85efa229a357fcd12db8dec698",
+      "sourceSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "mainSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "expected": "saved",
+      "actual": "changed",
+      "cause": {
+        "identity": "sha256:6a7ef1ed9f15c2f59ab7bfaf50f5b51f695d736a7f2e5ada6470e695190b8f83",
+        "contract": "persist",
+        "path": "packages/schema/src/example.ts",
+        "rationale": "saved value differs"
+      },
+      "frequency": {
+        "violations": 1,
+        "attempts": 1
+      }
+    },
+    "scope": {
+      "repository": "test/repo",
+      "repositoryId": 11,
+      "releaseId": 22,
+      "selection": {
+        "kind": "label",
+        "id": 33,
+        "name": "quality-bug"
+      }
+    },
+    "owner": null,
+    "observed": null,
+    "create": "unknown",
+    "comment": "unexecuted",
+    "commentId": null,
+    "prepare": "unexecuted",
+    "preparedReference": null,
+    "publish": "unexecuted",
+    "originalReference": null,
+    "originalDigest": "sha256:66c937d51d07e340df4c063f261e71f5af2e2d85efa229a357fcd12db8dec698",
+    "bytes": 195,
+    "final": false,
+    "pending": "writer-unconfirmed"
+  },
+  "issues": [
+    {
+      "id": 101,
+      "node_id": "I_101",
+      "number": 1,
+      "url": "https://api.github.com/repos/test/repo/issues/1",
+      "repository_url": "https://api.github.com/repos/test/repo",
+      "title": "Quality: persist",
+      "body": "quality-operation:sha256:e6899e7382dffa1b58b0a0142b4857aa74970bf33b99c8c418df733dbce2dffc\nquality-occurrence:00000000-0000-4000-8000-000000000001\nquality-cause:sha256:6a7ef1ed9f15c2f59ab7bfaf50f5b51f695d736a7f2e5ada6470e695190b8f83\n\nConfirmed quality finding\n```json\n{\n  \"expected\": \"saved\",\n  \"actual\": \"changed\",\n  \"cause\": {\n    \"identity\": \"sha256:6a7ef1ed9f15c2f59ab7bfaf50f5b51f695d736a7f2e5ada6470e695190b8f83\",\n    \"contract\": \"persist\",\n    \"path\": \"packages/schema/src/example.ts\",\n    \"rationale\": \"saved value differs\"\n  },\n  \"sourceSha\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"mainSha\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n  \"frequency\": {\n    \"violations\": 1,\n    \"attempts\": 1\n  },\n  \"originalDigest\": \"sha256:66c937d51d07e340df4c063f261e71f5af2e2d85efa229a357fcd12db8dec698\"\n}\n```",
+      "state": "open",
+      "state_reason": null,
+      "labels": [
+        {
+          "id": 33,
+          "name": "quality-bug"
+        }
+      ],
+      "assignees": [],
+      "milestone": null
+    }
+  ],
+  "comments": [],
+  "assets": [],
+  "contents": []
+}

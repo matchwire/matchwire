@@ -1,0 +1,10 @@
+{
+  "acceptSuggestion": "Add {label}",
+  "addVerbatim": "Add “{text}” as typed",
+  "chipsLabel": "Selected occupations",
+  "empty": "Not limiting by occupation",
+  "noMatches": "No matching occupations",
+  "placeholder": "Search occupations (e.g. SRE, accounting, designer)",
+  "remove": "Remove {label}",
+  "searchLabel": "Search desired occupations"
+}

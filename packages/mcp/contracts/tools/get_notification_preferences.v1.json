@@ -1,0 +1,142 @@
+{
+  "name": "get_notification_preferences",
+  "title": "Get the person's notification preferences",
+  "description": "Read the person's notification settings and available channels. Start with this before editing. Each candidate notification kind shows effective email, push and sms choices including defaults. Only interview_reminder uses sms. Check configured on each channel. Push also requires push.subscribed. Only the person can register or remove a browser in settings. Device identifiers stay private.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "preferences": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "proposal_received",
+            "mutual_interest",
+            "interview_schedule_updated",
+            "candidacy_stage_changed",
+            "interview_completed",
+            "interview_reminder",
+            "interview_slot_response_nudge",
+            "message_received",
+            "agreement_recorded"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "email",
+              "push",
+              "sms"
+            ]
+          },
+          "additionalProperties": {
+            "type": "boolean",
+            "description": "The value in force for this kind on this channel: the person's explicit choice where they made one, the platform default everywhere else."
+          },
+          "required": [
+            "email",
+            "push",
+            "sms"
+          ]
+        },
+        "required": [
+          "proposal_received",
+          "mutual_interest",
+          "interview_schedule_updated",
+          "candidacy_stage_changed",
+          "interview_completed",
+          "interview_reminder",
+          "interview_slot_response_nudge",
+          "message_received",
+          "agreement_recorded"
+        ],
+        "description": "The effective preference matrix, one entry per notification kind this person can receive, each carrying one value per external channel. Kinds that only a hiring-side reader receives are absent by construction, not set to false. The sms cell is live only on interview_reminder — every other kind's sms cell is inert and not writable."
+      },
+      "channels": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "object",
+            "properties": {
+              "configured": {
+                "type": "boolean",
+                "description": "Whether this deployment has an outgoing mail channel set up at all."
+              }
+            },
+            "required": [
+              "configured"
+            ],
+            "additionalProperties": false
+          },
+          "push": {
+            "type": "object",
+            "properties": {
+              "configured": {
+                "type": "boolean",
+                "description": "Whether this deployment has Web Push keys set up at all."
+              },
+              "subscribed": {
+                "type": "boolean",
+                "description": "Whether the person has at least one live browser registration. False means no Web Push message can reach them no matter what the matrix says."
+              }
+            },
+            "required": [
+              "configured",
+              "subscribed"
+            ],
+            "additionalProperties": false
+          },
+          "sms": {
+            "type": "object",
+            "properties": {
+              "configured": {
+                "type": "boolean",
+                "description": "Whether this deployment has an SMS tap set up at all. Delivery additionally requires a verified phone number registered for contact use — an auth-only number is never texted."
+              }
+            },
+            "required": [
+              "configured"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "email",
+          "push",
+          "sms"
+        ],
+        "additionalProperties": false,
+        "description": "Delivery reality per channel, independent of the matrix: a true cell above still reaches nobody when its channel is unconfigured or has no live registration."
+      }
+    },
+    "required": [
+      "personId",
+      "preferences",
+      "channels"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

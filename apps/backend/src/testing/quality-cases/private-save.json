@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "explorationSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "executionSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "discovery": "contract_violation",
+  "decision": "accepted",
+  "originalTrace": {
+    "schemaVersion": 1,
+    "sourceSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "fixture": "quality-v1",
+    "scenario": "private-save-and-draft",
+    "steps": [
+      {
+        "actor": "candidate",
+        "tool": "annotate_interest",
+        "args": {
+          "actorPersonId": {
+            "$ref": "candidate"
+          },
+          "direction": "person_to_job",
+          "kind": "saved",
+          "jobId": {
+            "$ref": "job"
+          }
+        },
+        "expect": "success",
+        "contract": "private-save"
+      },
+      {
+        "actor": "candidate",
+        "tool": "list_person_interests",
+        "args": {
+          "personId": {
+            "$ref": "candidate"
+          }
+        },
+        "expect": "success",
+        "contract": "own-saves"
+      },
+      {
+        "actor": "employer",
+        "tool": "list_job_interests",
+        "args": {
+          "jobId": {
+            "$ref": "job"
+          }
+        },
+        "expect": "success",
+        "contract": "hidden-save"
+      }
+    ]
+  },
+  "trace": {
+    "schemaVersion": 1,
+    "sourceSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "fixture": "quality-v1",
+    "scenario": "private-save-and-draft",
+    "steps": [
+      {
+        "actor": "candidate",
+        "tool": "annotate_interest",
+        "args": {
+          "actorPersonId": {
+            "$ref": "candidate"
+          },
+          "direction": "person_to_job",
+          "kind": "saved",
+          "jobId": {
+            "$ref": "job"
+          }
+        },
+        "expect": "success",
+        "contract": "private-save"
+      },
+      {
+        "actor": "employer",
+        "tool": "list_job_interests",
+        "args": {
+          "jobId": {
+            "$ref": "job"
+          }
+        },
+        "expect": "success",
+        "contract": "hidden-save"
+      }
+    ]
+  },
+  "finding": {
+    "actor": "employer",
+    "tool": "list_job_interests",
+    "contract": "hidden-save"
+  },
+  "fingerprint": "25d3ef68bd074f7b9766cda719d8f02d46fa7e3977c685947f5a1ed0573471d5",
+  "shrink": "complete",
+  "worlds": 4,
+  "completedChecks": 10,
+  "elapsedMs": 0,
+  "cleanupFailed": false,
+  "discoveryCause": "none",
+  "discoveryChecks": 3
+}

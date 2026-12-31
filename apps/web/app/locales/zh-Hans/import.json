@@ -1,0 +1,143 @@
+{
+  "close": "收起",
+  "connector": {
+    "addSelected": "添加所选的{selected}项",
+    "connectLink": "前往连接设置",
+    "heading": "外部数据源",
+    "invalidChip": "需要重新连接",
+    "pick": "选择文件/页面",
+    "pickerTitle": "从{provider}中选择",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnectLink": "前往重新连接设置",
+    "searchEmpty": "未找到匹配项。",
+    "searchError": {
+      "not_connected": "外部数据源尚未连接。",
+      "rate_limited": "搜索过于频繁，请稍后再试。",
+      "search_failed": "搜索失败，请重试。",
+      "unauthorized": "连接授权已失效，请重新连接。"
+    },
+    "searchLabel": "搜索",
+    "searchPlaceholder": "按文件名或页面名搜索",
+    "searchRun": "搜索"
+  },
+  "dropzoneTitle": "添加文件",
+  "errorCode": {
+    "connector_unauthorized": "连接授权已失效。管理员重新连接后可重试。",
+    "content_too_large": "内容超过大小上限，无法读取",
+    "extraction_failed": "读取失败。请重试",
+    "extraction_unavailable": "读取失败。请稍等片刻后重试",
+    "fetch_failed": "无法获取页面。无法连接，或网站没有返回页面。请重试。",
+    "fetch_refused": "此网站不接受自动获取。请复制页面内容，改用粘贴再试",
+    "invalid_json_resume": "无法作为JSON Resume读取",
+    "no_extractable_content": "未找到可读取的内容。请改用包含文本的文件（PDF、Word、文本等）",
+    "storage_unavailable": "无法读回已保存的文件",
+    "unfetchable_url": "出于安全考虑限制了访问目标，无法读取此URL。",
+    "unsupported_content_type": "不是文本页面，无法读取",
+    "unsupported_format": "无法读取此文件格式",
+    "unsupported_kind": "暂不支持此格式",
+    "upload_failed": "上传失败。请删除此行后重新添加"
+  },
+  "formError": {
+    "blank_paste": "粘贴的文本为空",
+    "connector_not_connected": "找不到外部数据源连接，请确认连接后重试。",
+    "empty": "请先添加文件、URL或粘贴文本",
+    "empty_file": "“{name}”是空文件",
+    "file_too_large": "“{name}”过大。文件上限为10MB。",
+    "invalid_url": "“{url}”是无法登记的URL",
+    "paste_too_long": "粘贴的文本过长。上限为60,000字。",
+    "rate_limited": "注册过于频繁。请稍等片刻后再试",
+    "too_many": "每次最多10个来源",
+    "unsupported_file": "“{name}”是不支持的文件类型。可使用的类型为{formats}。"
+  },
+  "note": "读取可能需要几分钟。",
+  "open": "展开",
+  "pasteAdd": "暂存",
+  "pasteLabel": "粘贴文本",
+  "pastePlaceholder": "请粘贴职位说明、会议记录等手头资料的文本",
+  "progressCounter": "共{totalCount}项，已读取{loadedCount}项。",
+  "progressFields": "正在读取……可以离开此页面。完成后，草稿会出现在各栏。",
+  "remove": "移除",
+  "removeRowAria": "从托盘移除{label}",
+  "retry": "重试",
+  "review": {
+    "alignNote": "将以“{display}”的写法反映",
+    "alignRevert": "恢复原写法",
+    "alignSuggest": "改用现有写法“{display}”",
+    "appendToMeetCriteria": "追加到会面标准",
+    "applyAll": "应用所有草稿",
+    "applyAsIs": "直接应用",
+    "briefField": {
+      "declineCriteria": "婉拒条件",
+      "meetCriteria": "会面标准",
+      "salaryLatitude": "薪资弹性",
+      "talkingPoints": "可谈亮点"
+    },
+    "briefMaterialsHeading": "非公开判断材料（{sectionCount}）",
+    "conflictsHeading": "疑似矛盾（{sectionCount}）",
+    "currentSource": "来源：{label}",
+    "currentValue": "当前值：",
+    "dismiss": "不采用",
+    "dismissAll": "不采用所有草稿",
+    "draftChip": "有草稿",
+    "draftValue": "导入值：",
+    "editApply": "编辑后应用",
+    "empty": {
+      "description": "导入资料、URL或粘贴文本后，公开事实、非公开判断材料、未解决问题和疑似矛盾会显示在这里。",
+      "title": "没有待确认的导入"
+    },
+    "emptyValue": "（未填写）",
+    "keepCurrent": "保留现有内容",
+    "labelTitle": "头衔草稿",
+    "modeAppend": "追加",
+    "modeFill": "填入",
+    "nameTitle": "姓名草稿",
+    "openQuestionsHeading": "未解决（{sectionCount}）",
+    "panelTitle": "导入确认",
+    "postingField": {
+      "description": "职位描述",
+      "skillsPreferred": "加分技能",
+      "skillsRequired": "必备技能"
+    },
+    "prohibited": "包含不可使用的标准{expressions}，无法应用。",
+    "prohibitedItem": "“{expression}”",
+    "prohibitedJoiner": "、",
+    "provenance": {
+      "inferred": "推断得出",
+      "observed": "来自记录",
+      "provided": "你手动填写"
+    },
+    "publicFactsHeading": "公开事实（{sectionCount}）",
+    "questionPrefix": "面试时确认：",
+    "sectionApplyAll": "应用{section}的所有草稿",
+    "sectionDismissAll": "不采用{section}的草稿",
+    "source": "来源：{label}",
+    "summaryTitle": "自我介绍草稿",
+    "takeImport": "替换为导入值",
+    "unclassifiedField": {
+      "location": "居住地"
+    },
+    "unclassifiedHeading": "未分类",
+    "unclassifiedNote": "此项目无法自动反映到个人资料。",
+    "urlTitle": "链接草稿"
+  },
+  "state": {
+    "drafted": "已读取（{draftCount}项）",
+    "extracting": "提取中",
+    "failed": "失败",
+    "processing": "读取中",
+    "queued": "等待中",
+    "reading": "读取中",
+    "resolved": "已应用"
+  },
+  "submit": "批量读取（{stagedCount}项）",
+  "summaryEmpty": "可批量添加文件和URL",
+  "summaryEmptyNoFiles": "可批量添加URL和文本",
+  "summaryLoaded": "已读取{loadedCount}项",
+  "summaryPending": "等待中{pendingCount}项",
+  "title": "材料",
+  "urlAdd": "添加",
+  "urlLabel": "添加URL"
+}

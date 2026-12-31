@@ -1,0 +1,75 @@
+name: Graphify
+
+# Pipeline gate for the graphify toolchain — NOT a graph publisher. The only
+# consumer of graphify in CI is claude-review.yml, which builds a fresh graph
+# of each PR's HEAD and serves it to the reviewer over MCP (ADR-0128); there
+# is no shared artifact to publish and nothing downloads one.
+#
+# This workflow exists because Renovate PRs skip claude-review (bot PRs ride
+# their own merge rails — ADR-0006), so a graphifyy version bump would
+# otherwise merge unexercised and then fail-close every subsequent human PR
+# review. It runs the same install + extract + cluster pipeline as the review
+# job, plus an MCP-server handshake, but only when the toolchain itself
+# changes.
+#
+# `--code-only` keeps the pass pure tree-sitter AST — no LLM call, no API
+# key, nothing leaves the runner. The semantic (LLM) pass over ADRs
+# (.graphifyignore) stays local-only. See docs/decisions/0128.
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/graphify.yml"
+      - ".github/graphify/**"
+      - ".graphifyignore"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  graph:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same setup as claude-review.yml; the version pin matches the lock's
+      # compile target.
+      - name: Set up Python for graphify
+        uses: useblacksmith/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c # v5.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/graphify/requirements.txt
+
+      # The PyPI package is `graphifyy` (double-y — upstream README: "Other
+      # graphify* packages on PyPI are not affiliated"); the CLI it provides
+      # is `graphify`. The whole dependency tree is sha256-locked in
+      # .github/graphify/requirements.txt (`uv pip compile --universal
+      # --generate-hashes` from requirements.in), so a yanked/re-uploaded
+      # PyPI release cannot silently change what runs here. Renovate's
+      # pip-compile manager moves the direct pin in requirements.in and
+      # re-compiles the whole lock in the same pull request (renovate.json).
+      # See docs/decisions/0128.
+      - name: Install graphify (hash-locked)
+        run: pip install --quiet --require-hashes -r .github/graphify/requirements.txt
+
+      # Same pipeline the review job runs (extract + cluster), plus an MCP
+      # server handshake so a bump that breaks `graphify.serve`'s imports
+      # (the [mcp] extra) is caught here, not by the first human PR review.
+      # stdin is held open briefly: the server reads the request, replies,
+      # then exits on EOF; `timeout` is the hang guard.
+      - name: Run the review pipeline (AST only)
+        run: |
+          graphify extract . --code-only
+          graphify cluster-only . --no-label
+          ( printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci-gate","version":"0"}}}\n'; sleep 5 ) \
+            | timeout 60 "$pythonLocation/bin/python" -m graphify.serve graphify-out/graph.json \
+            | head -n1 | grep -q '"serverInfo"'

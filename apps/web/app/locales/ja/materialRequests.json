@@ -1,0 +1,67 @@
+{
+  "chip": {
+    "declined": "辞退",
+    "requested": "リクエスト中",
+    "scheduled": "設定により{stage}開放予定",
+    "shared": "共有中"
+  },
+  "declaration": {
+    "autoOpenNote": "候補者の設定により、{stage}までに自動で開放される見込みです",
+    "scheduledChip": "{stage}にリクエスト予定"
+  },
+  "hand": {
+    "autoAnswered": "候補者の設定により、既に共有されています",
+    "detailLabel": "「その他」の内容",
+    "detailRequired": "内容を入力してください。",
+    "error": {
+      "already_open": "同じ種類の共有リクエストが既に確認待ちです",
+      "invalid": "入力内容を確認してください。"
+    },
+    "heading": "共有リクエスト",
+    "kindLabel": "種類",
+    "noteLabel": "一言(任意)",
+    "pendingChip": "候補者の確認待ちです",
+    "sent": "共有リクエストを送りました。",
+    "submit": "リクエストを送る",
+    "toggle": "共有リクエストを送る"
+  },
+  "materialKind": {
+    "email": "メールアドレス",
+    "identity": "氏名",
+    "other": "その他",
+    "phone": "電話番号",
+    "portfolio": "ポートフォリオ",
+    "resume": "レジュメ",
+    "work_history": "職務経歴書"
+  },
+  "room": {
+    "heading": "この会社への共有",
+    "materialState": {
+      "granted": "共有中",
+      "none": "未共有",
+      "withdrawn": "停止中"
+    },
+    "note": "この会社に共有したものと、この会社からの共有リクエストが表示されます。",
+    "requestsHeading": "この会社からの共有リクエスト",
+    "shared": "資料を共有しました。",
+    "shareNow": "いま共有する",
+    "shareNowQuestion": "この会社に共有しますか?"
+  },
+  "stage": {
+    "interview_passed": "面接通過後",
+    "match": "両想い後",
+    "scheduling": "日程調整開始後"
+  },
+  "state": {
+    "companyStageOrigin": "組織で設定した段階で送られた共有リクエストです",
+    "declaredStage": "{stage}に提出を求める書類",
+    "declined": "辞退",
+    "declinedNote": "候補者からの一言: {note}",
+    "fulfilled": "共有済み",
+    "interviewOrigin": "面談の確定に伴う共有リクエストです",
+    "offerOrigin": "内定に伴う共有リクエストです",
+    "open": "確認待ち",
+    "resolvedMaterial": "共有された資料: {label}",
+    "resolvedMaterialDeleted": "共有された資料: 削除済み"
+  }
+}

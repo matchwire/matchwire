@@ -1,0 +1,129 @@
+{
+  "board": {
+    "count": "{engagementCount}項",
+    "emptyAction": "尋找職缺",
+    "emptyNote": "雙方都有興趣或甄選流程已開始的公司會顯示在這裡。",
+    "emptyTitle": "目前沒有項目。",
+    "ended": {
+      "heading": "已結束（{endedCount}）"
+    },
+    "groupCount": "{stageCount}項",
+    "heading": "進行中",
+    "next": "下一步：{actor}",
+    "updated": "更新：{date}"
+  },
+  "breadcrumbHome": "首頁",
+  "ended": {
+    "backHome": "返回首頁",
+    "banner": "此招募進度已結束，紀錄仍會保留。",
+    "contactsRemain": "這家公司中有權開啟聊天或甄選紀錄的員工仍可查看您授權的最新聯絡方式，包括日後的變更。公司可能保留已儲存的副本。",
+    "materialsRemain": "對方已下載的資料將保留在對方手中。",
+    "note": "已結束的關係仍可在報告事件與歷史中查看。",
+    "openRoom": "開啟聊天",
+    "shareEnds": "姓名和資料的共享與此聊天將於{date}結束。"
+  },
+  "metaTitle": "進行中 — matchwire",
+  "nextActor": {
+    "their_agent": "對方的AI代理人",
+    "you": "您",
+    "your_agent": "您的AI代理人"
+  },
+  "nextBox": {
+    "decideLink": "在決定中回答",
+    "label": "下一位行動者"
+  },
+  "nextWhat": {
+    "awaiting": {
+      "their_agent": "面試已結束，正在等待對方通知結果",
+      "you": "面試已結束。有一項確認正在等待您回覆",
+      "your_agent": "您的AI代理人正在確認下一步"
+    },
+    "awaitingOwnResult": "回答是否繼續本次甄選",
+    "cancelledScheduling": "正在等待公司提出新的面試候選時段",
+    "interestScheduling": "雙方都有興趣，現在開始安排面試",
+    "meeting": {
+      "their_agent": "對方正在準備面試資訊",
+      "you": "參加已確認的面試",
+      "your_agent": "您的AI代理人正在準備面試"
+    },
+    "scheduling": {
+      "their_agent": "正在協調面試時段，等待對方回覆",
+      "you": "已收到面試時段提議。選擇合適的時段後由公司確認",
+      "your_agent": "您的AI代理人正在協調面試候選時段"
+    },
+    "screening": {
+      "their_agent": "正在等待書面甄選結果",
+      "you": "已收到關於甄選流程的問題。現在輪到您回覆",
+      "your_agent": "您的AI代理人正在確認甄選進度"
+    }
+  },
+  "notFound": "找不到招募進度。",
+  "rail": {
+    "addProfile": "補充個人資料",
+    "appliedAt": "甄選開始日期：{date}",
+    "appliedHeading": "您向公司傳達的內容",
+    "availabilityNote": "已告知公司的時段：「{note}」",
+    "availabilityNoteHelp": "寫下的內容會原樣送達公司，並登記為你的空閒時間。公司的下一次候選日程會依此篩選。",
+    "availabilityNoteLabel": "方便的時間段（選填）",
+    "availabilityNotePlaceholder": "例：平日19點以後、週六上午",
+    "availabilityNotRegistered": "這些時段未能登記為空閒時間。您的話已原樣送達公司，可以在日曆中登記。",
+    "availabilityRegistered": "已將這些時段登記為您的空閒時間。公司下一次的候選日程將據此篩選。",
+    "cancelInterview": "取消面試",
+    "cancelInterviewConfirm": "取消",
+    "cancelInterviewDismiss": "不取消",
+    "cancelInterviewQuestion": "將取消{slot}與{companyName}的面試。取消會告知公司，且無法復原。下一次的日程將由公司發來。",
+    "cancelledInterviewByThem": "{slot}的面試已由對方取消。下一次日程將由公司發來。",
+    "cancelledInterviewByYou": "您取消了{slot}的面試。下一次日程將由公司發來。",
+    "candoHeading": "您可以採取的行動",
+    "confirmedSlot": "已確認日程：{slot}",
+    "confirmedSlotIcs": "加入行事曆（.ics）",
+    "dayOfContact": "對方當天的聯絡方式：",
+    "interviewStarted": "已到面試時間，無法變更或取消。",
+    "jobHeading": "職缺",
+    "registerCalendar": "在日曆中登記",
+    "reviewCalendar": "在日曆中查看",
+    "viewPosting": "查看職缺內容",
+    "viewThread": "查看互動紀錄",
+    "withdraw": "退出招募流程",
+    "withdrawConfirm": "結束",
+    "withdrawQuestionCandidacy": "這將結束您與{companyName}之間的招募進度，且無法復原。"
+  },
+  "resultPair": {
+    "decideLink": "在決定中回答",
+    "handoffNote": "之後的面試安排請透過聊天、郵件等與對方直接協調。錄用意向、決定與成約的節點會記錄在這裡。",
+    "heading": "面試結果",
+    "pending": "未輸入",
+    "them": "企業的輸入",
+    "themPassed": "已通過（{date}）",
+    "you": "你的輸入",
+    "youContinue": "繼續（{date}）"
+  },
+  "timeline": {
+    "availabilityNote": "方便的時間段：{note}",
+    "heading": "時間軸",
+    "interest": {
+      "themDeclined": "對方已婉拒",
+      "themNotInterested": "對方標示沒有興趣",
+      "themProposed": "對方提出了職缺提議",
+      "youInterested": "您已表示有興趣",
+      "youNotInterested": "您已標示沒有興趣",
+      "youWithdrawn": "您已退出招募流程"
+    },
+    "message": "訊息：{snippet}",
+    "slotAccepted": "您同意了{slot}的時段",
+    "slotCancelledByThem": "對方取消了{slot}的面試",
+    "slotCancelledByYou": "您取消了{slot}的面試",
+    "slotConfirmed": "{slot}的面試已確認",
+    "slotDeclined": "您表示{slot}時段不方便",
+    "slotProposed": "已提出{slot}作為面試候選時段",
+    "transition": "甄選狀態已變更為「{state}」"
+  },
+  "toast": {
+    "recordNote": "這會保留在您的歷史中。"
+  },
+  "via": {
+    "apply": "甄選已開始",
+    "conversation": "來自聊天",
+    "interest": "雙方都有興趣"
+  }
+}

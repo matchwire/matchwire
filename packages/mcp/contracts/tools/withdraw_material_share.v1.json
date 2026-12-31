@@ -1,0 +1,70 @@
+{
+  "name": "withdraw_material_share",
+  "title": "Withdraw one company's access to one of the person's materials",
+  "description": "Stop one company's future access to a document, including a pending or automatic grant. Pass materialId and organizationId from a granted entry in list_material_disclosures. Copies, policy and past answers remain. The stop blocks stage grants until an explicit grant or a new relationship after sharing ends following the grace period. Each call records company_withdrawn without an access receipt or notification. You can stop an existing grant even if the original is gone. Use grant_material_share from a chat to reopen.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "materialId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Material ID from list_materials materials[].id."
+      },
+      "organizationId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Company ID from list_material_disclosures disclosures[].shares[].organizationId for the grant to withdraw."
+      }
+    },
+    "required": [
+      "materialId",
+      "organizationId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "materialId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Material ID for sharing this item or changing who can see it."
+      },
+      "organizationId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Company ID for checking this material's sharing status."
+      },
+      "state": {
+        "type": "string",
+        "const": "withdrawn",
+        "description": "The standing now in force toward this company."
+      },
+      "recordedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "Time of this change (ISO 8601, UTC)."
+      }
+    },
+    "required": [
+      "materialId",
+      "organizationId",
+      "state",
+      "recordedAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "delegation": {
+    "auto": {
+      "off": "由你回复",
+      "on": "自动回复"
+    },
+    "verbs": {
+      "slots": {
+        "label": "在已登记的可安排时间内，自动回复面试时段"
+      }
+    }
+  },
+  "interestVerb": {
+    "declined": "已不再考虑",
+    "dismissed": "已取消收藏",
+    "interested": "感兴趣",
+    "not_interested": "不感兴趣",
+    "withdrawn": "已撤回"
+  },
+  "mobility": {
+    "actively_looking": "正在积极求职",
+    "not_looking": "暂无求职意愿",
+    "open_to_move": "有合适机会可以考虑",
+    "unset": "未设置"
+  },
+  "refusal": {
+    "already_mutual": "双方已均感兴趣，无法撤销。",
+    "already_proposed": "该职位已提案并等待回答，或双方均感兴趣。",
+    "already_proposed_terms": "不依赖职位的条件已提案并等待回答，或已约定且双方均感兴趣。",
+    "cannot_propose": "无法提案。",
+    "fallback": "无法记录。原因：{reason}",
+    "job_not_accepting": "无法对该职位表达感兴趣。",
+    "job_not_found": "未找到该职位。",
+    "job_not_published": "无法对尚未发布的职位表达意向。",
+    "kind_direction_mismatch": "无法执行此操作。",
+    "no_open_proposal": "此提案并非等待回答中。",
+    "occurred_at_out_of_order": "此意向表达的时间顺序不正确，无法记录。",
+    "pair_not_formed": "只能向已与公司职位匹配的候选人，或从搜索中表达感兴趣的候选人提案。",
+    "person_not_found": "未找到该候选人。",
+    "rationale_not_allowed": "只有退出或不再考虑时才能附加理由。",
+    "refused_organization": "该公司在你的“不匹配的公司”名单中。若要表达感兴趣，请先将其从名单中移除。"
+  },
+  "sideJob": {
+    "not_open": "不考虑兼职",
+    "open": "愿意考虑兼职"
+  }
+}

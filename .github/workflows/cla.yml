@@ -1,0 +1,345 @@
+name: CLA
+
+# Contributor License Agreement gate (ADR-0090). Every human PR
+# committer must have signed CLA.md before the PR can merge; signing happens by
+# posting the exact sentence below as a PR comment, recorded on the unprotected
+# `cla-signatures` branch. Runs CLA Assistant Lite pinned by SHA — upstream is
+# archived (2026-03) but Apache-2.0 and functional; see ADR-0090 for the
+# fork-if-needed exit. The maintainer and `[bot]` authors are allowlisted (bots
+# are not contract counterparties; the maintainer cannot contract with himself).
+# The job's `MAINTAINER` holds the maintainer's login for the step for forks,
+# the action's allowlist and the tool `scripts/cla-gate.mjs`, and the
+# job's `env` holds the path and the branch of the signature record for the
+# action and the tool.
+#
+# The allowlist trusts the maintainer and a bot only on a pull request whose head
+# branch is in this repository. A fork can make any commit resolve to either:
+# GitHub links a commit to an account by the email address the commit writes,
+# and the action takes the author's account, else the committer's, else the git
+# author name. The action matches `*[bot]` anywhere in that identity and the
+# maintainer's login exactly, and drops github-actions by account id before the
+# allowlist. So on a pull request from a fork, the step before the action fails
+# when any commit names a bot or the maintainer in one of those three places.
+# It labels each such commit and prints the advice for the labels that appear:
+#   - maintainer update: the maintainer wrote it. An "Update branch" merge
+#     disappears in a rebase onto `main`. Any other one leaves the branch, and
+#     the maintainer adds it after carrying the contributor's commits into a
+#     branch of this repository. The contributor never takes its authorship.
+#   - another author's commit: another person wrote it, and a bot or the
+#     maintainer is usually its committer. A replay makes the contributor its
+#     committer and keeps the author and the `Signed-off-by`. The author signs
+#     the CLA.
+#   - your commit: every other one. The contributor wrote it under another
+#     identity and resets its author, the one case for `--reset-author`.
+#
+# The pinned action reads the first 100 commits of a pull request in one query
+# and never asks for the next page, and GitHub lists at most 250 commits of a
+# pull request, so neither the action nor the step for forks can read every
+# commit of a longer one. The 100-commit step therefore fails every pull request
+# with more than 100 commits, whether its head is in this repository or in a
+# fork. It reads the number from the pull request itself, which counts every
+# commit. Its message asks the author to combine their own commits or to split
+# the pull request, and to keep another author's commit as a commit of its own.
+# The step goes when the action, a fork of it or its replacement reads every
+# commit itself; whoever changes the `uses:` pin below checks that, and 100 is
+# the page size of the pinned query.
+#
+# The gate asks the one identity of each commit, in the usual case its author,
+# and nobody whom its message names. The pinned action and the tool read the
+# `author` and the `committer` of a commit and never its message, so a
+# `Co-authored-by` line has no effect, whoever it names. Work that another
+# person wrote arrives as that person's own commit, which the gate then judges
+# (.github/CONTRIBUTING.md).
+#
+# The pinned action lists the comments of a pull request twice, once to find
+# its own prompt and once to find signing comments, and both times it asks for
+# one page, which holds the first 30 comments. So it records no signing comment
+# after the 30th. When its prompt is not among the first 30, it reads no signing
+# comment at all, posts one more prompt in every run while a committer has not
+# signed, and leaves the old prompt asking after everyone has signed. After the
+# last signature the action starts one failed run again, and it picks that run
+# by the name of the head branch alone: it lists the `pull_request_target` runs
+# of this workflow with that name, reads the newest and starts it again when it
+# failed. GitHub lists the runs of a branch name from every fork, so the action
+# can start another pull request's run, or none, and the signer's row stays red.
+# `scripts/cla-gate.mjs` therefore records the signatures, starts the check
+# again and clears the prompts. It also fails a run of an older commit. A run
+# reads the pull request by its number: the 100-commit step, the step for
+# forks and the action all judge the commits that the pull request holds now,
+# and the row of the run lands on the commit of its event. So a run whose
+# commit is no longer the newest commit of its pull request would put the
+# verdict on the newest commits onto a commit that they may not hold. It is
+# such a run when a push arrived before it started or while it ran, and when
+# it is started again after one. The tool has four commands:
+#   - head, on `pull_request_target`, before the 100-commit step and a second
+#     time directly after the action. It reads the pull request and compares
+#     the commit of the event with the newest commit. When both are the same
+#     commit, it logs one line and exits 0. When they differ, it exits 1 with
+#     a line that names both commits and says that the newest commit is judged
+#     by its own run, which closing and reopening the pull request or pushing
+#     a commit starts when that commit has no `cla` row. When the pull request
+#     or the event cannot be read, it exits 1. It writes nothing. After the
+#     first comparison failed, no other step runs. The second comparison fails
+#     a run during which a push arrived, between the first comparison and the
+#     action's read of the commits.
+#   - sign, before the action, on a signing comment on a pull request. It adds
+#     the commenter to the signature record, in the action's shape, when they
+#     are an unsigned committer of that pull request, and writes nothing for
+#     anyone else. It takes the commenter from the event and reads no list of
+#     comments, so a signature is recorded wherever the comment stands in the
+#     conversation. It reads a commit's committer and the allowlist by the
+#     action's own two rules, which change only with the pin. The action runs
+#     after this step even when it failed.
+#   - rerun, after sign and before the action, on a signing comment or a
+#     `recheck` comment on an open pull request, and not when an earlier step
+#     failed. While a committer has not signed or a commit's identity has no
+#     account, it starts nothing and exits 0. Otherwise it lists the
+#     `pull_request_target` runs of this workflow with the pull request's head
+#     commit, every page, and keeps those whose head commit, head branch and
+#     head repository are the pull request's. A run does not name its pull
+#     request. While a kept run has not ended, it waits 10 seconds and lists
+#     again, 30 times at most. It starts again every kept run that did not
+#     pass. When the head has no run, or GitHub refuses a start of a run that
+#     is not already running again, it exits 1 and keeps one notice on the pull
+#     request: everyone has signed, the check could not be started again, the
+#     reason, and that the author closes and reopens the pull request or pushes
+#     a commit. When a run has still not ended after the wait, it exits 1 and
+#     says to post `recheck` once the run has ended. It stands before the
+#     action. The action then reads the newest run of the branch name, in the
+#     usual case the run that this step has just started, finds no conclusion
+#     on it and does not start it a second time.
+#   - prompts, last, on a signing comment or a `recheck` comment on a pull
+#     request and on a `pull_request_target` run whose 100-commit step passed,
+#     also when a step after that one failed. A prompt is a comment
+#     of `github-actions[bot]` that ends as the action's comments end. The step
+#     deletes every prompt but the one that was changed last, and that one too
+#     when it still holds the signing sentence and no committer is left
+#     unsigned or without an account. On `pull_request_target` it also removes
+#     the notice of the rerun step, but only in a run of the newest commit of
+#     the pull request, because only such a run is the check that the notice
+#     asked for. It makes that comparison itself, and reads the pull request
+#     for it only while a notice stands. In a run of an older commit, or when
+#     it cannot read the pull request or the commit of the event, it leaves the
+#     notice and says so. On a comment it leaves the notice, which the rerun
+#     step may have just written. It never changes the verdict: whatever it cannot
+#     read or delete, it prints a warning and exits 0. It deletes no comment of
+#     a person. A deleted prompt holds no record, which is the file on
+#     `cla-signatures`.
+# One more prompt per run remains while the action's prompt is not among the
+# first 30 comments and a committer has not signed, and the prompts step
+# replaces each with the next. The tool reads no signing sentence that a
+# person posted before a commit named them. The action records a committer
+# from such a sentence when the sentence and its prompt are both among the
+# first 30 comments. A committer for whom one of the two stands later posts
+# the sentence again.
+# The sign step and the prompts step go when the action, a fork of it or its
+# replacement reads every page of the comments. The rerun step and its notice
+# go when it picks the run to start again by the head commit. Until then,
+# whenever the action finds no committer left to sign, it still reads the
+# newest run of the branch name and starts it again when it failed. That can be
+# another pull request's run, which then judges its own pull request again. It
+# can also be a run of an older commit of the same pull request, which fails
+# in the first head step and changes no comment. A run that was made before the
+# head command existed keeps the workflow of its first attempt when it is
+# started again, so it can still pass, for the 30 days in which GitHub starts a
+# run again. It runs the tool from the default branch, so it does not remove
+# the notice.
+# The two head steps go when the action, a fork of it or its replacement judges
+# the commits of the run's own commit, and the comparison in the prompts step
+# goes with the notice. Whoever changes the `uses:` pin below checks all three.
+#
+# `pull_request_target` is deliberate and safe here: the job needs write
+# permissions on fork PRs (status, comment, signature commit) and never checks
+# out or executes PR code — accepted in .github/zizmor.yml. The steps of
+# the tool run the default branch's tree, which the job checks out by name, and
+# the tool depends on no package. Do NOT add a checkout of the PR head to this
+# workflow.
+#
+# The action's post-close conversation lock is OFF: the signature
+# record is the JSON on `cla-signatures`, not the PR comment, and the lock
+# fenced out this repo's own review bot after a close→reopen. Hence no `closed`
+# subscription either — it existed only to fire the lock. `reopened` IS
+# subscribed: it takes the same path as `opened` — the action branches
+# on `closed` alone — and puts the required `cla` row on a reopened head, as
+# every other required check's workflow already does. See ADR-0090.
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    # `reopened` gives a reopened head its `cla` row; `closed` was the
+    # lock-only subscription and stays out.
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  cla:
+    # Every comment in the repository starts this workflow. Only a signing
+    # comment or a `recheck` comment on a pull request has work here, so any
+    # other comment ends as a skipped job that takes no runner.
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      actions: write # starts the failed CLA run again after the last signature
+      contents: write # commits signatures to the cla-signatures branch
+      pull-requests: write # sign/signed prompts as PR comments
+      statuses: write
+    env:
+      MAINTAINER: yujiosaka
+      # The signature record, read by the action and by the tool.
+      CLA_SIGNATURES_PATH: signatures/version1/cla.json
+      CLA_SIGNATURES_BRANCH: cla-signatures
+    steps:
+      # The tool runs from the default branch's tree, never the pull request's.
+      # No package is installed.
+      - name: Check out the default branch for the CLA tool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Set up Node for the CLA tool
+        uses: ./.github/actions/setup
+        with:
+          install: "false"
+      # Every step below reads the pull request as it is now, and the row of
+      # this run lands on the commit of its event. A run of a commit that a
+      # push has replaced therefore ends here, before any step judges commits
+      # that are not its own and before the action writes.
+      - name: This run is a run of the newest commit
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/cla-gate.mjs head
+      # The action reads 100 commits and no more, so a longer pull request
+      # cannot pass. When the failed run is started again after a signature,
+      # this step runs again.
+      - name: A pull request holds at most 100 commits
+        id: commits
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # The page size of the pinned action's one query. It changes only with the pin.
+          limit=100
+          # The pull request's own count is complete. The list of its commits stops at 250.
+          count=$(gh api "repos/$REPO/pulls/$PR" --jq .commits) || count=unread
+          if ! [[ "$count" =~ ^[0-9]+$ ]]; then
+            echo "::error::CLA check failed — the number of commits of this pull request could not be read (the answer was '$count'). Run the job again."
+            exit 1
+          fi
+          # Only a short number is compared, so a value too large for the shell fails too.
+          if [ "${#count}" -le 3 ] && [ "$count" -le "$limit" ]; then
+            echo "Commits in this pull request: $count. The check reads up to $limit."
+            exit 0
+          fi
+          echo "::error::CLA check failed — this pull request has $count commits, and the check reads the first $limit only, so it cannot tell who wrote the rest. Bring the pull request to $limit commits or fewer."
+          echo "Combine your own commits: git fetch https://github.com/$REPO main && git rebase -i FETCH_HEAD"
+          echo "In the list that opens, change 'pick' to 'fixup' on a commit of yours to fold it into the line above it. The folded commit takes the author and the message of the line above, so fold a commit only into another commit of yours, and move its line first when another person's commit sits between the two."
+          echo "Leave every commit that another person wrote on a 'pick' line of its own, so that it keeps its author and its Signed-off-by."
+          echo "Or split the work: move some of the commits to a second pull request."
+          echo "What the rebase changes: it makes you the committer of every commit it rewrites and leaves out merge commits. It changes no author. Push the result with 'git push --force-with-lease'."
+          exit 1
+      # The failed pull_request_target run is started again after the last
+      # signature, so this judges the head again then.
+      - name: A pull request from a fork names no bot and not the maintainer in its commits
+        if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          : "${MAINTAINER:?}"
+          # The label is the first rule that matches, and \u0027 is an apostrophe.
+          # shellcheck disable=SC2016 # $ids, $label and $ENV are jq bindings, not shell variables
+          named=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate --jq '
+            .[]
+            | [.author.login // "", .committer.login // "", .commit.author.name // ""] as $ids
+            | select(any($ids[]; contains("[bot]") or . == $ENV.MAINTAINER))
+            | (if $ids[0] == $ENV.MAINTAINER or $ids[2] == $ENV.MAINTAINER then "maintainer update"
+               elif $ids[0] != "" and ($ids[0] | contains("[bot]") | not) and $ids[0] != $ENV.PR_AUTHOR then "another author\u0027s commit"
+               else "your commit" end) as $label
+            | "[\($label)] \(.sha[0:7])\(if (.parents | length) > 1 then " merge" else "" end) (\($ids | map(select(. != "")) | join(", "))) \(.commit.message | split("\n")[0])"
+          ')
+          if [ -n "$named" ]; then
+            echo "::error::CLA check failed — a pull request from a fork has commits that name a bot or the maintainer, which do not sign the CLA for you. Each commit below has a label, and the advice for each label follows the list."
+            printf '%s\n' "$named"
+            if grep -q '^\[maintainer update\] ' <<<"$named"; then
+              echo "[maintainer update] The maintainer wrote this commit. A merge from \"Update branch\" disappears when you replay the branch onto main (command below). Take any other maintainer commit off the branch: delete its line in the interactive replay below. Do not take its authorship. Ask the maintainer to carry your commits into a branch of this repository and add the change there."
+            fi
+            if grep -q '^\[another author.s commit\] ' <<<"$named"; then
+              echo "[another author's commit] Another person wrote this commit, and it names a bot or the maintainer, usually as its committer. Keep that person's name and Signed-off-by. Replay the branch (command below) without --reset-author, so that only the committer becomes you. That person signs the CLA from their own account."
+            fi
+            if grep -q '^\[your commit\] ' <<<"$named"; then
+              echo "[your commit] The work is yours and the commit records another identity. Set your own git user.name and user.email. Rewrite the newest commit with 'git commit --amend --reset-author -s'. For an older commit, mark it 'edit' in the interactive replay below, run the same command when the rebase stops there, then run 'git rebase --continue'. If only the committer is wrong, the replay below is enough. Use --reset-author only here, on a commit you wrote. If another person wrote it, keep that person's name and replay it instead."
+            fi
+            echo "Replay the branch onto main: git fetch https://github.com/$REPO main && git rebase --no-ff FETCH_HEAD"
+            echo "Interactive replay, to delete a line or mark one 'edit', after the same fetch: git rebase -i --no-ff FETCH_HEAD"
+            echo "What the commands change: 'git commit --amend' rewrites the newest commit only. 'git rebase' rewrites every commit it replays, makes you its committer and leaves out merge commits. Without --no-ff it leaves a commit that already sits on main's head as it is. Neither command changes an author without --reset-author. After either, push with 'git push --force-with-lease'."
+            echo "A maintainer can carry your commits into a branch of this repository, preserving authorship and sign-offs: .github/CONTRIBUTING.md, section \"Pull requests\"."
+            exit 1
+          fi
+          echo "No commit names a bot or the maintainer."
+      # Before the next step and the action, so that both read a record that
+      # already holds the signer. The step reads the commenter from the event,
+      # so the place of the comment among the others does not matter.
+      - name: Record the signature of a committer who signs
+        if: github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/cla-gate.mjs sign
+      # The run of this pull request's own head, which the action does not
+      # pick: it takes the newest run of the branch name. Not when a step above
+      # failed: a sign step that failed asks for the comment again. The step
+      # reads the workflow from this run, whose id the runner sets as
+      # GITHUB_RUN_ID.
+      - name: Start the failed check of this pull request again
+        if: github.event_name == 'issue_comment' && github.event.issue.pull_request && (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/cla-gate.mjs rerun
+      # On a comment the action runs even when a step above failed, so its
+      # prompt and its own re-run still follow. On `pull_request_target` it
+      # runs only when every step before it passed, as it did before.
+      - name: CLA Assistant Lite
+        if: >-
+          (!cancelled() && github.event_name == 'issue_comment' && (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA')) ||
+          (success() && github.event_name == 'pull_request_target')
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          path-to-document: https://github.com/matchwire/matchwire/blob/main/CLA.md
+          path-to-signatures: ${{ env.CLA_SIGNATURES_PATH }}
+          branch: ${{ env.CLA_SIGNATURES_BRANCH }}
+          allowlist: ${{ env.MAINTAINER }},*[bot]
+          lock-pullrequest-aftermerge: "false"
+      # A push can arrive between the first comparison and the action's read of
+      # the commits. The action has then judged commits that this run's commit
+      # may not hold, so the run fails here when every step before it passed.
+      - name: This run is still a run of the newest commit
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/cla-gate.mjs head
+      # Last, so that it reads the prompts as the action left them in this run.
+      # On `pull_request_target` it runs also when the step for forks, the
+      # action or the second comparison failed, and not when the first
+      # comparison failed, which leaves the 100-commit step skipped. In a run
+      # of the newest commit it removes the notice of the step that starts the
+      # check again. It is advice and exits 0 whatever it could read or delete.
+      - name: Keep one prompt of the action and clear an old notice
+        if: >-
+          !cancelled() && (
+          (github.event_name == 'issue_comment' && github.event.issue.pull_request && (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA')) ||
+          (github.event_name == 'pull_request_target' && steps.commits.outcome == 'success'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/cla-gate.mjs prompts

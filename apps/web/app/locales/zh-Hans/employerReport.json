@@ -1,0 +1,126 @@
+{
+  "empty": {
+    "day1Company": "介绍一下你的公司",
+    "day1FirstJob": "创建第一个职位",
+    "noPublished": "目前没有已发布的职位，因此尚无报告。",
+    "quiet": "本期尚无动态。匹配、提议、回复和应聘一经发生，就会显示在这里。"
+  },
+  "events": {
+    "applied": "{candidate}已应聘",
+    "empty": "该期间没有事件。",
+    "erasedPerson": "已注销的候选人",
+    "heading": "该期间的事件",
+    "interested": "已向{candidate}表达感兴趣",
+    "interviewConfirmed": "与{candidate}的面试已确认",
+    "more": "另有{moreCount}条。每条进展都可在相应职位页面继续查看。",
+    "person": "{name}",
+    "published": "职位已发布",
+    "replied": "{candidate}回复了",
+    "transition": "{candidate}的选拔进入“{state}”",
+    "transitionBy": "{decider}将{candidate}的选拔阶段调整为“{state}”"
+  },
+  "filter": {
+    "all": "全部",
+    "label": "按职位筛选",
+    "prefix": "职位："
+  },
+  "granularity": {
+    "fortnight": "每两周",
+    "month": "每月",
+    "week": "每周"
+  },
+  "highlight": {
+    "entry": "{candidate} — {stage}",
+    "heading": "本期案例 — {jobTitle}"
+  },
+  "market": {
+    "bands": "期望年薪：低于职位薪资{below}人／在职位薪资范围内{within}人／高于职位薪资{above}人",
+    "bandsAbsent": "未提供期望年薪",
+    "fit": "符合条件的候选人",
+    "heading": "市场概况 — 今天",
+    "new7d": "近7天新增",
+    "noteSingle": "截至今天的快照。人数按该职位的条件（职位类别、工作地点、年薪、工作方式、必备技能、雇佣类型）筛选统计。",
+    "noteUnion": "截至今天的快照。人数按各职位的条件（职位类别、工作地点、年薪、工作方式、必备技能、雇佣类型）筛选统计；即使同一候选人符合多个职位，合计时也只计算一次。",
+    "unionLabel": "所选{jobCount}个职位的合计",
+    "unknownJob": "（职位）"
+  },
+  "metaTitle": "报告 — matchwire",
+  "move": {
+    "byJobHint": "百分比表示该职位从一个阶段进入下一阶段的人数占比。",
+    "byJobKicker": "各职位的推进流程",
+    "consideredNote": "“考虑中”是本期内matchwire首次与职位匹配的候选人数，每个职位各计一次。其下各阶段的统计对象不同，因此不显示比率。",
+    "directApplyNote": "“应聘／双方均表示感兴趣”也包含未经“感兴趣”的直接应聘。无法计算比率的阶段以横线表示。",
+    "fromPrevious": "相当于上一阶段的{pct}%",
+    "funnelKicker": "本期开始互动的{pairCount}组关系截至今天的推进流程",
+    "heading": "推进情况",
+    "jobFunnelAria": "{jobTitle}的推进流程",
+    "rateDash": "—",
+    "totalFunnelAria": "所选职位的合并推进流程",
+    "trendHeading": "考虑进展趋势（{granularity}）",
+    "trendNote": "首次与所选职位匹配的候选人数，以打开页面时为准。",
+    "trendQuiet": "所选职位尚无匹配的候选人。",
+    "trendUntilToday": "{start}至今天"
+  },
+  "next": {
+    "agentDraft": {
+      "body": "你可以查看内容，再决定直接发送还是修改。",
+      "title": "matchwire 已准备好草稿"
+    },
+    "declinePatternTell": {
+      "body": "在{n}件已婉拒候选人的面试评估中，「{aspect}」全部{n}件都是「{answer}」。在不再考虑的条件里加上一行，在面试前的筛选阶段就能识别。",
+      "title": "「不再考虑的条件」的补写草稿"
+    },
+    "empty": "目前没有需要处理的事项。",
+    "event": {
+      "applied": "收到应聘",
+      "interested": "已表达感兴趣",
+      "interview_confirmed": "面试已确认",
+      "published": "职位已发布",
+      "replied": "收到回复",
+      "transition": "选拔阶段已变更"
+    },
+    "have": "有",
+    "heading": "下一步",
+    "interviewCriteriaGap": {
+      "body": "已有应聘者进入面试阶段。写一行说明希望面试什么样的人，可以加快后续决定。",
+      "title": "用一行写下面试判断标准"
+    },
+    "interviewRateSlots": {
+      "body": "从应聘进入面试的比例偏低。你可以在选拔流程中查看面试时间段。",
+      "title": "可以增加面试时间段"
+    },
+    "later": "稍后",
+    "laterNote": "已记录为“稍后”。",
+    "none": "没有",
+    "noneNote": "已记录为“没有”。",
+    "replyRateTalkingPoints": {
+      "body": "已表达感兴趣的候选人回复率偏低。写下一项事实，可以为每次表达提供一句有针对性的理由。",
+      "title": "用一行写下此职位值得强调的内容"
+    },
+    "sourceEvent": "来源：{date} {event}",
+    "sourceFlow": "来源：{from}到{to}的阶段转化率{pct}%",
+    "sourceRecords": "来源：{from}–{to}的{n}件婉拒记录",
+    "tellUnwritten": {
+      "body": "此职位的说明仍为空。即使只写一句，也能让判断不再千篇一律。",
+      "title": "面试标准和重点内容尚未填写"
+    },
+    "viewDraft": "查看草稿",
+    "write": "写一行"
+  },
+  "stage": {
+    "applied": "应聘／双方均表示感兴趣",
+    "considered": "考虑中",
+    "interested": "感兴趣",
+    "interviewing": "面试",
+    "offered": "已提出录用条件",
+    "replied": "回复"
+  },
+  "title": "报告",
+  "window": {
+    "label": "进展统计期间",
+    "m1": "最近1个月",
+    "m3": "最近3个月",
+    "m6": "最近6个月",
+    "range": "{start}–{end}（截至今天）"
+  }
+}

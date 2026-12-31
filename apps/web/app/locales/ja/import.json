@@ -1,0 +1,143 @@
+{
+  "close": "閉じる",
+  "connector": {
+    "addSelected": "選んだ{selected}件を追加",
+    "connectLink": "接続の設定へ",
+    "heading": "外部ソース",
+    "invalidChip": "再接続が必要",
+    "pick": "ファイル/ページを選ぶ",
+    "pickerTitle": "{provider}から選ぶ",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnectLink": "再接続の設定へ",
+    "searchEmpty": "一致するものが見つかりませんでした。",
+    "searchError": {
+      "not_connected": "外部ソースが未接続です。",
+      "rate_limited": "検索が多すぎます。しばらくしてからお試しください。",
+      "search_failed": "検索に失敗しました。もう一度お試しください。",
+      "unauthorized": "接続の認可が失効しています。再接続してください。"
+    },
+    "searchLabel": "検索",
+    "searchPlaceholder": "ファイル名やページ名で検索",
+    "searchRun": "検索"
+  },
+  "dropzoneTitle": "ファイルを追加",
+  "errorCode": {
+    "connector_unauthorized": "接続の認可が失効しています。管理者が再接続すると再試行できます。",
+    "content_too_large": "サイズが上限を超えているため読み込めません",
+    "extraction_failed": "読み込みに失敗しました。もう一度お試しください",
+    "extraction_unavailable": "読み込みに失敗しました。しばらく待ってからもう一度お試しください",
+    "fetch_failed": "ページを取得できませんでした。接続できないか、サイトがページを返していません。もう一度お試しください。",
+    "fetch_refused": "このサイトは自動取得を受け付けていません。ページの内容をコピーして貼り付けでお試しください",
+    "invalid_json_resume": "JSON Resumeとして読めませんでした",
+    "no_extractable_content": "読み取れる内容が見つかりませんでした。PDF・Word・テキストなど、テキストを含むファイルでお試しください。",
+    "storage_unavailable": "保存したファイルを読み戻せませんでした",
+    "unfetchable_url": "安全のため接続先を制限しているので、このURLは読み込めません。",
+    "unsupported_content_type": "テキストのページではないため読み込めません",
+    "unsupported_format": "この形式のファイルは読み込めません",
+    "unsupported_kind": "この形式はまだ読み込めません",
+    "upload_failed": "アップロードに失敗しました。行を削除して、もう一度追加してください"
+  },
+  "formError": {
+    "blank_paste": "貼り付けたテキストが空です",
+    "connector_not_connected": "外部ソースの接続が見つかりません。接続を確認してください。",
+    "empty": "ファイル・URL・貼り付けのいずれかを追加してください",
+    "empty_file": "「{name}」は空のファイルです",
+    "file_too_large": "「{name}」は大きすぎます。ファイルの上限は10MBです。",
+    "invalid_url": "「{url}」は登録できないURLです",
+    "paste_too_long": "貼り付けたテキストが長すぎます。上限は60,000字です。",
+    "rate_limited": "登録が続きすぎています。しばらくおいてからやり直してください",
+    "too_many": "1回にまとめられるのは10件までです",
+    "unsupported_file": "「{name}」は対応していないファイル形式です。使える形式は{formats}です。"
+  },
+  "note": "読み込みには数分かかることがあります。",
+  "open": "開く",
+  "pasteAdd": "追加",
+  "pasteLabel": "テキストを貼り付け",
+  "pastePlaceholder": "求人票や打ち合わせメモなど、手元の資料のテキストを貼り付けてください",
+  "progressCounter": "登録{totalCount}件中{loadedCount}件読み込み済み。",
+  "progressFields": "読み込んでいます……この画面を閉じても大丈夫です。終わると、各欄に下書きが表示されます。",
+  "remove": "削除",
+  "removeRowAria": "{label}をトレイから削除",
+  "retry": "再試行",
+  "review": {
+    "alignNote": "『{display}』に揃えて反映します",
+    "alignRevert": "元の表記に戻す",
+    "alignSuggest": "既存の表記『{display}』に揃える",
+    "appendToMeetCriteria": "会う基準へ追記",
+    "applyAll": "すべての下書きをまとめて反映",
+    "applyAsIs": "そのまま反映",
+    "briefField": {
+      "declineCriteria": "見送る条件",
+      "meetCriteria": "会う基準",
+      "salaryLatitude": "年収の裁量",
+      "talkingPoints": "語ること"
+    },
+    "briefMaterialsHeading": "非公開の判断材料 ({sectionCount})",
+    "conflictsHeading": "矛盾候補 ({sectionCount})",
+    "currentSource": "出典: {label}",
+    "currentValue": "いまの値:",
+    "dismiss": "入れない",
+    "dismissAll": "すべての下書きを入れない",
+    "draftChip": "下書きあり",
+    "draftValue": "取り込んだ値:",
+    "editApply": "編集して反映",
+    "empty": {
+      "description": "資料・URL・貼り付けを取り込むと、公開事実・非公開の判断材料・未解決・矛盾候補がここに並びます。",
+      "title": "確認する取込はありません"
+    },
+    "emptyValue": "（未入力）",
+    "keepCurrent": "現行を維持",
+    "labelTitle": "ヘッドラインの下書き",
+    "modeAppend": "追記",
+    "modeFill": "空欄に入力",
+    "nameTitle": "氏名の下書き",
+    "openQuestionsHeading": "未解決 ({sectionCount})",
+    "panelTitle": "取込の確認",
+    "postingField": {
+      "description": "業務内容",
+      "skillsPreferred": "歓迎スキル",
+      "skillsRequired": "必須スキル"
+    },
+    "prohibited": "使ってはいけない基準の{expressions}が含まれるため反映できません。",
+    "prohibitedItem": "「{expression}」",
+    "prohibitedJoiner": "、",
+    "provenance": {
+      "inferred": "推定",
+      "observed": "記録から",
+      "provided": "手入力"
+    },
+    "publicFactsHeading": "公開事実 ({sectionCount})",
+    "questionPrefix": "面談で確認: ",
+    "sectionApplyAll": "{section}の下書きをまとめて反映",
+    "sectionDismissAll": "{section}の下書きを入れない",
+    "source": "取り込み元: {label}",
+    "summaryTitle": "自己紹介の下書き",
+    "takeImport": "取込値に置き換える",
+    "unclassifiedField": {
+      "location": "居住地"
+    },
+    "unclassifiedHeading": "未分類",
+    "unclassifiedNote": "この項目は自動ではプロフィールに反映できません。",
+    "urlTitle": "リンクの下書き"
+  },
+  "state": {
+    "drafted": "読み込み済み（{draftCount}）",
+    "extracting": "抽出中",
+    "failed": "失敗",
+    "processing": "読み込み中",
+    "queued": "待機中",
+    "reading": "読み取り中",
+    "resolved": "反映済み"
+  },
+  "submit": "まとめて読み込む（{stagedCount}件）",
+  "summaryEmpty": "ファイル・URLをまとめて渡せます",
+  "summaryEmptyNoFiles": "URL・テキストをまとめて渡せます",
+  "summaryLoaded": "読み込み済み{loadedCount}件",
+  "summaryPending": "待機中{pendingCount}件",
+  "title": "資料",
+  "urlAdd": "追加",
+  "urlLabel": "URLを追加"
+}

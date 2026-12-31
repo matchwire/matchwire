@@ -1,0 +1,307 @@
+{
+  "completeness": {
+    "section": {
+      "basics": "自我介紹",
+      "certificates": "證照",
+      "desiredLocations": "期望工作地點",
+      "desiredSalary": "期望年薪",
+      "education": "學歷",
+      "languages": "語言能力",
+      "mobility": "轉職意願",
+      "proficiency": "技能熟練度",
+      "skills": "技能",
+      "work": "工作經歷"
+    }
+  },
+  "delete": {
+    "close": {
+      "confirmButton": "刪除候選人帳號",
+      "confirmQuestion": "這將刪除{name}的候選人帳號及上述資料。企業帳號會保留。確定要繼續嗎？",
+      "consequence": {
+        "messages": "您以候選人身分傳送的訊息",
+        "settings": "期望條件、對代理的委任、已儲存的搜尋等候選人相關設定",
+        "signIn": "候選人帳號的登入資訊與工作階段、連結的社群登入、已連線的AI代理"
+      },
+      "remainsBody": "企業帳號會保留，包括組織席位、登入資訊與企業端的聊天紀錄。姓名、電子郵件地址、大頭貼等本人資訊也會保留。基於法規遵循而保留的同意、揭露與甄選紀錄也會保留，並仍與您本人連結。若要完全刪除個資，請先刪除候選人帳號，再於企業帳號設定的「資料」分頁中進行。",
+      "startButton": "刪除候選人帳號"
+    },
+    "confirmButton": "永久刪除",
+    "confirmQuestion": "這將永久刪除{name}的帳號及上述資料。確定要繼續嗎？",
+    "consequence": {
+      "accountLinks": "帳號之間的連結",
+      "applications": "甄選流程與面試日程",
+      "memberships": "組織成員資格",
+      "messages": "您傳送的訊息",
+      "profile": "您的個人資料與所有更新紀錄",
+      "restricted": "敏感個資",
+      "searchChunks": "搜尋用區塊與嵌入向量。您將不再出現在搜尋結果中。",
+      "settings": "通知偏好等各項設定"
+    },
+    "consequencesHeading": "將刪除的內容",
+    "immediate": "刪除會立即執行且無法復原。",
+    "lastAdminAfter": "，將管理員角色交給其他成員後再試一次。",
+    "lastAdminBefore": "您是此組織最後一位管理員，因此無法刪除帳號。請先前往",
+    "lastAdminMembersLink": "成員管理",
+    "remainsBody": "基於法規遵循而保留的同意、揭露與甄選紀錄等紀錄，會以無法再連結到您本人的匿名紀錄形式保留。刪除時會銷毀與您的連結，且無法復原。",
+    "remainsHeading": "仍會保留的內容",
+    "rowLabel": "刪除帳號",
+    "startButton": "刪除您的帳號"
+  },
+  "editor": {
+    "add": {
+      "awards": "新增獎項",
+      "certificates": "新增證照",
+      "education": "新增學歷",
+      "first": "手動填寫",
+      "languages": "新增語言",
+      "skills": "新增技能",
+      "work": "新增工作經歷"
+    },
+    "certificates": {
+      "createOption": "將「{name}」登錄為新證照"
+    },
+    "contacts": {
+      "emailLabel": "電子郵件地址",
+      "phoneLabel": "電話號碼",
+      "verified": "已驗證"
+    },
+    "entry": {
+      "add": "新增",
+      "addOpen": "＋ 新增",
+      "cancel": "取消",
+      "edit": "編輯",
+      "save": "儲存"
+    },
+    "error": {
+      "duplicateCertificate": "此證照已列出。",
+      "duplicateSkill": "此技能已列出。",
+      "invalid": "無法儲存此內容，請檢查輸入。",
+      "length": "此欄位請控制在{max}字以內。",
+      "nameRequired": "請填寫姓名。",
+      "periodIncomplete": "請填寫結束年月，或勾選目前仍在職／目前在學。",
+      "required": "請填寫此項。",
+      "summaryHeading": "部分項目需要修改",
+      "summaryLength": "自我介紹請控制在{max}字以內。"
+    },
+    "extras": {
+      "addButton": "＋ {label}",
+      "note": "獎項與連結可在需要時新增。"
+    },
+    "field": {
+      "achievements": "成果",
+      "achievementsPlaceholder": "一行也可以",
+      "area": "主修領域",
+      "areaPlaceholder": "例如：資訊工程",
+      "awardDate": "獲獎年月",
+      "awarder": "頒獎單位",
+      "awardTitle": "名稱",
+      "certificateName": "證照名稱",
+      "certificateYear": "取得年份",
+      "companyName": "公司名稱",
+      "department": "部門・職責",
+      "departmentPlaceholder": "例如：開發部 支付團隊",
+      "employmentType": "聘僱類型",
+      "extraPlaceholder": {
+        "projects": {
+          "title": "例如：餐廳訂位應用程式"
+        },
+        "publications": {
+          "title": "例如：網頁應用程式設計實戰"
+        },
+        "volunteer": {
+          "title": "例如：兒童程式設計教室"
+        }
+      },
+      "extraTitle": "標題",
+      "institution": "學校名稱",
+      "issuer": "發證機構",
+      "label": "頭銜",
+      "labelPlaceholder": "例如：全端工程師",
+      "language": "語言",
+      "level": "程度",
+      "link": "連結",
+      "name": "姓名",
+      "position": "職稱（職位）",
+      "proficiency": "熟練度",
+      "skillName": "技能名稱",
+      "studyType": "學位或課程",
+      "summary": "自我介紹"
+    },
+    "language": {
+      "fluencyHint": {
+        "basic": "能進行簡單交流",
+        "business": "工作場合溝通無礙",
+        "daily": "能進行日常會話",
+        "fluent": "幾乎任何場合都能應對",
+        "native": "作為母語使用"
+      }
+    },
+    "links": {
+      "add": "新增連結",
+      "duplicate": "此連結已列出。",
+      "empty": "可以新增部落格、作品集及其他URL。",
+      "inputAria": "要新增的連結URL",
+      "invalid": "請以https://…格式輸入URL。",
+      "placeholder": "https://portfolio.example.com/或您的部落格URL"
+    },
+    "metaSeparator": "・",
+    "period": {
+      "awardMonthAria": "獲獎月份",
+      "awardYearAria": "獲獎年份",
+      "currentEducation": "目前在學",
+      "currentWork": "目前仍在職",
+      "durationMonths": "{months}個月",
+      "durationUnderMonth": "未滿1個月",
+      "durationYears": "{years}年",
+      "durationYearsMonths": "{years}年{months}個月",
+      "end": "結束",
+      "endMonthAria": "結束月份",
+      "endYearAria": "結束年份",
+      "monthPlaceholder": "月",
+      "present": "至今",
+      "range": "{start}–{end}",
+      "rangeSeparator": "–",
+      "start": "開始",
+      "startMonthAria": "開始月份",
+      "startYearAria": "開始年份",
+      "yearMonth": "{year}年{month}月",
+      "yearOnly": "{year}年",
+      "yearPlaceholder": "年"
+    },
+    "provenanceTitle": "此項目的來源（無法編輯）",
+    "save": "儲存",
+    "saveState": {
+      "leaveConfirm": "您有未儲存的變更。要離開此頁面嗎？"
+    },
+    "section": {
+      "awards": "獎項",
+      "basics": "基本資料與自我介紹",
+      "certificates": "證照",
+      "education": "學歷",
+      "languages": "語言",
+      "links": "連結",
+      "projects": "專案",
+      "publications": "出版與演講",
+      "skills": "技能",
+      "volunteer": "志工經歷",
+      "work": "工作經歷"
+    },
+    "skills": {
+      "bulkLabel": "搜尋並新增技能",
+      "bulkPlaceholder": "搜尋技能；貼上逗號分隔清單可批次新增",
+      "createOption": "將「{name}」登錄為新技能",
+      "editAria": "編輯{name}",
+      "removeAria": "移除{name}"
+    },
+    "status": {
+      "confirmed": "已套用",
+      "draft": "有待確認草稿",
+      "editing": "編輯中",
+      "empty": "仍是空白"
+    },
+    "studyType": {
+      "bachelor": "學士",
+      "doctorate": "博士",
+      "highSchool": "高中",
+      "kosen": "高等專門學校（KOSEN）",
+      "master": "碩士",
+      "vocational": "職業學校"
+    },
+    "summaryOver": "已超出{over}字",
+    "summaryRemaining": "還可輸入{remaining}字",
+    "toast": {
+      "deleted": "已刪除「{label}」",
+      "deleteFailed": "無法刪除。請重新載入頁面。",
+      "saved": "已儲存",
+      "undoFailed": "無法復原。請重新載入頁面。",
+      "undone": "已復原"
+    },
+    "unset": "未設定",
+    "work": {
+      "addRole": "新增在此公司的其他職位",
+      "tenure": "{from}–{to}（任職{duration}）"
+    }
+  },
+  "employmentType": {
+    "contractor": "承攬工作",
+    "fullTime": "正職員工",
+    "intern": "實習",
+    "partTime": "兼職",
+    "temporary": "約聘人員"
+  },
+  "import": {
+    "dropzoneHint": "JSON Resume的resume.json，或履歷/CV文件（PDF、Word、文字）",
+    "dropzoneHintJsonOnly": "JSON Resume（resume.json）",
+    "formError": {
+      "blank_paste": "貼上的文字為空",
+      "empty": "請先新增檔案、URL或貼上文字",
+      "rate_limited": "登錄次數過多。請稍候再試",
+      "too_many": "每批最多10個來源"
+    },
+    "pastePlaceholder": "請貼上履歷、自我介紹等手邊資料的文字",
+    "progress": "正在讀取…您可以離開此頁面。完成後，草稿會出現在您的個人資料中。",
+    "review": {
+      "banner": "讀取完成。共{drafts}份草稿。{conflictsPart}",
+      "bannerConflicts": "請確認與目前內容衝突的{conflicts}處。",
+      "conflictHead": "匯入內容與目前內容不同。您想保留哪一個？之後仍可變更。",
+      "fieldFallback": "{field}",
+      "rewriteApplied": "這是經過改寫的草稿。套用前原文會保持不變"
+    },
+    "urlPlaceholder": "公開的個人資料或作品集URL"
+  },
+  "materials": {
+    "confirm": {
+      "deleteAction": "刪除",
+      "deleteQuestion": "要刪除此材料嗎？原件和尚未套用的草稿也會被刪除。已套用到個人資料的內容將保留。",
+      "downloadNote": "企業已取得的副本和您的回應紀錄都會保留。在您重新授權前，自動共享也會停止。",
+      "downloadWarning": "已下載的檔案無法收回。",
+      "piiWarning": "逐項共享設定無法作用於地址、照片、現任雇主等檔案內容。原件將原樣顯示。",
+      "withdrawQuestion": "停止與「{organizationName}」共享嗎？"
+    },
+    "deleteError": {
+      "object_delete_failed": "未能刪除材料。請再試一次。",
+      "storage_unconfigured": "尚未設定檔案儲存空間，無法連同原件一併刪除。"
+    },
+    "disclosureError": {
+      "grantee_not_found": "找不到該公司。",
+      "material_not_found": "找不到該材料。",
+      "not_self": "僅限本人變更。",
+      "person_not_found": "無法確認帳戶。"
+    },
+    "download": "下載",
+    "importedAt": "{date}匯入",
+    "jsonResumeKind": "JSON Resume",
+    "policy": {
+      "on_interview_passed": "面試通過後自動共享",
+      "on_match": "雙方都有興趣時自動共享",
+      "on_scheduling": "開始安排日程時自動共享"
+    },
+    "policyApply": "變更",
+    "policyAutomatic": "今後進入所選階段或更晚的階段時，即使沒有請求，也會共享資料。企業須能看到含姓名的個人資料，且您未對該企業停止共享。聯絡方式另行設定。",
+    "policyChanges": "預設不自動共享。變更設定不會溯及過去的階段，也不會取消已有的授權。您可以在個人資料中停止與某家企業共享。",
+    "policyLabel": "自動共享設定",
+    "policyOption": {
+      "private": "不自動共享"
+    },
+    "policyRequests": "即使未開啟自動共享，您或您授權的AI也可選擇符合要求的資料來回應請求。僅授權該企業，設定不變。企業還需能看到您的姓名才能閱讀。已有閱讀權限時，系統可自動回應請求。",
+    "privateChip": "未開啟自動共享",
+    "sectionBadge": "{label} {entryCount}",
+    "sectionBadgeMore": "另{restCount}項",
+    "sharedChip": "已授權{shared}家企業",
+    "shareState": {
+      "granted": "已授權",
+      "withdrawn": "已停止"
+    },
+    "shareWithdraw": "停止共享",
+    "snapshotNote": "縮圖是匯入時的快照；連結指向目前的內容。",
+    "title": "材料",
+    "trustNote": "資料不用於配對。系統預設不自動共享。請在隱私設定中查看目前哪些企業可以閱讀各份資料。"
+  },
+  "overview": {
+    "metaTitle": "個人資料 — matchwire",
+    "title": "個人資料"
+  },
+  "save": {
+    "conflict": "此個人資料已在其他地方變更，已重新整理為最新內容。請再試一次。"
+  }
+}

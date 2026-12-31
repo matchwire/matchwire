@@ -1,0 +1,203 @@
+{
+  "action": {
+    "advanceTo": "推进至{state}",
+    "advanceToOffer": "发出录用意向",
+    "confirmSlot": "确认{slot}",
+    "decline": "不再推进",
+    "declineCancel": "取消",
+    "declineConfirm": "确认不再推进",
+    "markPass": "定为通过",
+    "open": {
+      "advance": "打开候选人信息",
+      "evaluate": "查看详细信息",
+      "matched": "打开候选人信息",
+      "reply": "打开聊天",
+      "schedule": "打开日历"
+    },
+    "pass": "略过",
+    "propose": "提议",
+    "proposeSlots": "提出候选时间",
+    "recordDecision": "记录录用决定",
+    "recordHire": "登记录用",
+    "recordHireConfirm": "确认登记录用",
+    "reproposeSlot": "重新提议候选时间",
+    "seeEvaluationsAndDecide": "查看评价后决定",
+    "send": "发送",
+    "writeEvaluation": "填写评价"
+  },
+  "boardGroup": {
+    "attention": "待处理",
+    "moving": "进行中",
+    "preparing": "准备中"
+  },
+  "calendar": {
+    "agreed": "候选人同意的时段：{slots}",
+    "note": "空闲时段的登记和编辑在日历页面进行。",
+    "slotJoin": "、",
+    "title": "日历"
+  },
+  "card": {
+    "advanceAcceptedBrief": "自录用决定已过{days}天。请登记录用及入职日期。",
+    "advanceBrief": "从{from}推进至{next}的决定",
+    "advanceOfferedBrief": "自发出录用条件已过{days}天。请记录候选人的决定，或记录不再推进。",
+    "advanceReadingEven": "五五开",
+    "advanceReadingPositive": "看好",
+    "advanceReadingWeak": "偏弱",
+    "advanceVerdictLine": "对照此人的期望与该职位的条件，{parts}。综合判断为{reading}。",
+    "advanceVerdictPart": "{item}为{verdict}",
+    "advanceVerdictSeparator": "、",
+    "answerAndDecide": "回答评价项并决定",
+    "arrivedToday": "今天送达",
+    "candidateIntentContinue": "希望继续（{date}）",
+    "candidateIntentPending": "未输入",
+    "docAspectsNote": "该职位的书面筛选有{total}个需要记录的评价项",
+    "evaluateProgress": "已评价{evaluatedCount}/{itemCount}",
+    "evaluationProgress": "面试评价：已从{evaluated}/{total}人回收",
+    "fitLine": "与职位的匹配方面，支持依据{supports}・待确认{unknown}。综合判断为{reading}。",
+    "interestArrived": "收到了感兴趣・{date}",
+    "noSchedule": "与{name}的面试尚未安排日程。请决定是提出新的候选时间，还是不再推进。",
+    "noScheduleByCandidate": "{name}已于{date}取消{slot}的面试",
+    "noScheduleByStaff": "{actor}已于{date}取消{slot}的面试",
+    "noScheduleNoActor": "{slot}的面试已于{date}取消",
+    "noScheduleNote": "{name}方便的时间段：「{note}」",
+    "notMine": "此决定的操作显示在收件人的页面上。",
+    "pickerLoading": "正在加载可提议的职位。",
+    "verdictAbsentJobGone": "职位未发布，因此没有比对。",
+    "waitingDaysLine": "已等待{days}天",
+    "waitingSinceYesterday": "从昨天开始等待"
+  },
+  "chat": {
+    "title": "与{name}的聊天",
+    "titleNoName": "聊天"
+  },
+  "decided": {
+    "advance": "已推进至{state}",
+    "decline": "已记录不再推进",
+    "hire": "已登记录用",
+    "matchedPass": "已记录略过{name}",
+    "reply": "已发送回复",
+    "scheduleConfirm": "已确认{slot}",
+    "scheduleRepropose": "已记录重新提议候选时间",
+    "scheduleReproposeNote": "候选人会收到日程更新通知。你的决定将保留在历史中。",
+    "verdictPassed": "已记录面试通过。"
+  },
+  "declineReason": {
+    "kindLabel": "婉拒理由",
+    "kinds": {
+      "company_unfit": "与公司整体不匹配",
+      "match_passed": "已略过匹配的候选人",
+      "requirements_unmet": "不符合该职位的要求",
+      "timing_not_now": "现在时机不合适"
+    },
+    "noteHint": "这是不会向候选人展示的内部备注。请具体记录判断依据。",
+    "noteLabel": "备注（可选）",
+    "noteLabelRequired": "备注（必填）",
+    "notePlaceholder": "内部判断备注。绝不会向候选人展示。",
+    "noteRequired": "选择「与公司整体不匹配」时必须填写备注。",
+    "preset1y": "1年后",
+    "preset6m": "半年后",
+    "required": "请选择婉拒理由。",
+    "resumeAtLabel": "可再次提案的时间",
+    "resumeAtRequired": "请指定可再次提案的时间。"
+  },
+  "detail": {
+    "addresseeJoin": "、",
+    "addresseeName": "{name}",
+    "advanceContext": "当前状态：{state}。请选择继续推进或不再推进。",
+    "advanceHeading": "进展记录",
+    "advanceNote": "选择不再推进时，你填写的理由原文不会直接发送给候选人。作出决定后会记录在选拔历史中。",
+    "decidingNoteLabel": "决定因素",
+    "decisionHeading": "决定",
+    "docAspectsKicker": "书面筛选的评价项",
+    "docMemoKicker": "书面筛选时的备注",
+    "docNotesKicker": "一并记录（可选）",
+    "docRecordKicker": "决定时的记录",
+    "evaluationCollecting": "正在向{name}请求评价，已请求{days}天。",
+    "evaluationCollectingReminded": "正在向{name}请求评价，已请求{days}天，{reminded}已提醒。",
+    "evaluationCommentLabel": "简评",
+    "evaluationsEmpty": "评价还没有收齐。",
+    "handoffNoteLabel": "面试时要确认的事项",
+    "heading": "决定详情",
+    "interviewEvaluationsHeading": "面试评价",
+    "interviewPassNote": "定为通过后，选拔阶段仍停留在面试中。发出录用意向等节点由选拔详情报告。",
+    "metaTitle": "决定详情 — matchwire",
+    "notFound": "找不到该决定。",
+    "notMine": "该决定轮到{names}处理。只有收件人本人能看到操作控件。",
+    "openCandidacyRoom": "打开选拔详情",
+    "openCandidateRoom": "打开候选人页面",
+    "ownEvaluationPending": "你的评价还没有提交。",
+    "recordPrivacyNote": "记录仅团队可见，不会传达给候选人。",
+    "recordStageDoc": "书面筛选时",
+    "recordStageInterview": "面试之后",
+    "remindedDaysAgo": "{days}天前",
+    "remindedToday": "今天",
+    "remindedYesterday": "昨天",
+    "scheduleContext": "候选人已同意以下候选时间。",
+    "scheduleHeading": "候选时间状态",
+    "scheduleNote": "面试官可在日历中登记空闲时间。",
+    "youLabel": "你"
+  },
+  "evidence": {
+    "showAll": "显示全部",
+    "showAllCount": "(+{n})",
+    "skillsHeading": "技能",
+    "toggle": "查看依据",
+    "workHeading": "工作经历"
+  },
+  "kind": {
+    "advance": "选拔",
+    "evaluate": "评价",
+    "matched": "匹配的候选人",
+    "reply": "回复",
+    "schedule": "日程"
+  },
+  "log": {
+    "decidedBy": "{name}",
+    "emptyTitle": "暂无历史。",
+    "scheduleCancelConfirm": "取消面试",
+    "scheduleCancelDismiss": "不取消",
+    "scheduleCancelQuestion": "将取消{slot}与{name}的面试。候选人会收到通知，此操作无法撤销。如需新的时间，请重新提出候选日期。",
+    "scheduleStarted": "面试时间已到，无法更改或取消。",
+    "scheduleUndo": "取消已确认日程"
+  },
+  "metaTitle": "决定 — matchwire",
+  "queue": {
+    "emptyAction": "查看职位",
+    "emptyNote": "轮到你作出的决定会显示在这里。",
+    "emptyTitle": "目前没有需要决定的事项。",
+    "evaluatorEmptyAction": "查看评估请求",
+    "evaluatorEmptyNote": "收到评估请求后会显示在这里。",
+    "verdictSkips": "无比对{total}件。原因是意向未公开或职位未发布。"
+  },
+  "rail": {
+    "empty": "暂无记录",
+    "heading": "历史（最近）",
+    "note": "决定会立即生效。",
+    "seeAll": "查看全部",
+    "undoNote": "已确认的日程可从其记录行中撤销。"
+  },
+  "record": {
+    "cancelled": "面试已取消",
+    "confirmed": "日程已确认",
+    "reproposed": "已请求重新提议"
+  },
+  "refusal": {
+    "noOpenCard": "这一组合已不再成立。"
+  },
+  "reply": {
+    "label": "回复"
+  },
+  "tab": {
+    "kindEmpty": "目前没有这一类需要决定的事项。",
+    "log": "历史"
+  },
+  "title": "决定",
+  "toast": {
+    "interviewCancelled": "已取消面试。",
+    "recordNote": "你作出的决定会保留在历史中。",
+    "scheduleUndone": "已取消确认。",
+    "scheduleUndoneNote": "该时段已取消，我们会通知候选人面试已取消。如需安排新的时间，请重新提议面试时段。",
+    "undone": "已撤销。",
+    "undoneNote": "该决定已重新轮到你处理。"
+  }
+}

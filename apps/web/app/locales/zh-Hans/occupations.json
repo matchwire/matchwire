@@ -1,0 +1,10 @@
+{
+  "acceptSuggestion": "添加{label}",
+  "addVerbatim": "按原样添加“{text}”",
+  "chipsLabel": "已选择的职位类别",
+  "empty": "不限职位类别",
+  "noMatches": "没有符合的职位类别",
+  "placeholder": "搜索职位类别（例如：SRE、会计、设计师）",
+  "remove": "移除{label}",
+  "searchLabel": "搜索期望职位类别"
+}

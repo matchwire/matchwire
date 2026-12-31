@@ -1,0 +1,13 @@
+{
+  "error.internal": "The server could not handle this request because of a fault of its own. Retry it; if it keeps failing, tell the server's operator.",
+  "reason.auth_unavailable": "The server could not check the credential just now. Nothing is wrong with the request; retry in a moment.",
+  "reason.insufficient_scope": "This credential lacks the scope the call needs ({requiredScope}). Authorize the connection again with that scope, or use a key that holds it.",
+  "reason.malformed_body": "The request body does not decompress with the content encoding it names. Send it uncompressed, or compress it correctly.",
+  "reason.malformed_json": "The request body is not valid JSON. Correct it and send the request again.",
+  "reason.method_not_allowed": "This address takes only {allow} requests. Send MCP messages with POST.",
+  "reason.origin_not_allowed": "This server does not accept requests from this page's origin. Connect with an MCP client, or ask the server's operator to allow the origin.",
+  "reason.payload_too_large": "The request body is larger than this server accepts. Send less in one request.",
+  "reason.rate_limited": "Too many requests in a short time. Wait {retryAfterSeconds, plural, one {# second} other {# seconds}}, then retry.",
+  "reason.unauthenticated": "No valid credential came with this request. Connect again, or send a current access token or key in the Authorization header.",
+  "reason.unsupported_media_type": "This server cannot read the character set or content encoding of the request body. Send it as UTF-8 JSON without compression."
+}

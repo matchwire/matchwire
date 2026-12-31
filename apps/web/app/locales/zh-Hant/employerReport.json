@@ -1,0 +1,126 @@
+{
+  "empty": {
+    "day1Company": "填寫公司資訊",
+    "day1FirstJob": "建立第一個職缺",
+    "noPublished": "尚無已發布的職缺，因此目前沒有報告。",
+    "quiet": "此期間尚無動態。配對、提案、回覆和應徵一發生，就會顯示在這裡。"
+  },
+  "events": {
+    "applied": "{candidate}已應徵",
+    "empty": "此期間沒有事件。",
+    "erasedPerson": "已關閉帳號的候選人",
+    "heading": "此期間的事件",
+    "interested": "已告知{candidate}有興趣",
+    "interviewConfirmed": "與{candidate}的面試已確認",
+    "more": "另有{moreCount}項。每項歷程可在各職缺頁面繼續查看。",
+    "person": "{name}",
+    "published": "職缺已發布",
+    "replied": "{candidate}已回覆",
+    "transition": "{candidate}移至「{state}」",
+    "transitionBy": "{decider}將{candidate}移至「{state}」"
+  },
+  "filter": {
+    "all": "全部",
+    "label": "依職缺篩選",
+    "prefix": "職缺："
+  },
+  "granularity": {
+    "fortnight": "每兩週",
+    "month": "每月",
+    "week": "每週"
+  },
+  "highlight": {
+    "entry": "{candidate}・{stage}",
+    "heading": "此期間的一個案例 — {jobTitle}"
+  },
+  "market": {
+    "bands": "期望年薪：低於條件{below}・符合範圍{within}・高於條件{above}",
+    "bandsAbsent": "未揭露年薪",
+    "fit": "位候選人符合條件",
+    "heading": "目前市場狀況",
+    "new7d": "最近7天新增",
+    "noteSingle": "截至今天的快照。數量依此職缺的條件（職類、工作地點、年薪、工作方式、必備技能、聘僱類型）篩選。",
+    "noteUnion": "截至今天的快照。數量依各職缺的條件（職類、工作地點、年薪、工作方式、必備技能、聘僱類型）篩選；即使同一候選人符合多個職缺，總數也只計算一次。",
+    "unionLabel": "所選{jobCount}個職缺合計",
+    "unknownJob": "（職缺）"
+  },
+  "metaTitle": "報告 — matchwire",
+  "move": {
+    "byJobHint": "百分比代表該職缺從一個階段進入下一階段的人數占比。",
+    "byJobKicker": "各職缺流程",
+    "consideredNote": "「已評估」是此期間matchwire首次與職缺配對的候選人數，每個職缺各計一次。其下各階段的統計對象不同，因此不顯示比率。",
+    "directApplyNote": "「應徵・雙方有興趣」包含未經「有興趣」的直接應徵。無法計算比率的階段以橫線表示。",
+    "fromPrevious": "前一階段的{pct}%",
+    "funnelKicker": "此期間開始的{pairCount}項互動直到今天的流程",
+    "heading": "進展",
+    "jobFunnelAria": "{jobTitle}的流程",
+    "rateDash": "—",
+    "totalFunnelAria": "所選職缺的合併流程",
+    "trendHeading": "評估趨勢（{granularity}）",
+    "trendNote": "首次與所選職缺配對的候選人數，以開啟頁面時為準。",
+    "trendQuiet": "所選職缺尚無配對的候選人。",
+    "trendUntilToday": "{start}至今天"
+  },
+  "next": {
+    "agentDraft": {
+      "body": "請檢視內容，再決定直接傳送或編輯後傳送。",
+      "title": "matchwire 已準備好草稿"
+    },
+    "declinePatternTell": {
+      "body": "在{n}件已婉拒候選人的面試評估中，「{aspect}」全部{n}件都是「{answer}」。在婉拒條件裡加上一行，在面試前的檢視階段就能辨識。",
+      "title": "「婉拒條件」的補寫草稿"
+    },
+    "empty": "目前沒有需要處理的事項。",
+    "event": {
+      "applied": "收到應徵",
+      "interested": "已表達有興趣",
+      "interview_confirmed": "面試已確認",
+      "published": "發布職缺",
+      "replied": "收到回覆",
+      "transition": "甄選階段變更"
+    },
+    "have": "有",
+    "heading": "下一步",
+    "interviewCriteriaGap": {
+      "body": "有一項應徵已進入面試階段。用一行寫下見面標準，能加快接下來的決定。",
+      "title": "用一行寫下您決定見面的標準"
+    },
+    "interviewRateSlots": {
+      "body": "從應徵進入面試的比例偏低。您可以在甄選流程中查看時段狀況。",
+      "title": "還有增加面試時段的空間"
+    },
+    "later": "稍後",
+    "laterNote": "已記錄為「稍後」。",
+    "none": "沒有",
+    "noneNote": "已記錄為「沒有」。",
+    "replyRateTalkingPoints": {
+      "body": "已表達有興趣的候選人回覆比例偏低。寫下一項事實，能為每次表達提供一句具體理由。",
+      "title": "用一行寫下此職缺需要特別強調的重點"
+    },
+    "sourceEvent": "來源：{date} {event}",
+    "sourceFlow": "來源：{from}到{to}的階段轉換率{pct}%",
+    "sourceRecords": "來源：{from}–{to}的{n}件婉拒記錄",
+    "tellUnwritten": {
+      "body": "此職缺的說明仍是空白。即使只寫一句，也能讓判斷不再流於制式。",
+      "title": "見面標準與溝通重點尚未填寫"
+    },
+    "viewDraft": "查看草稿",
+    "write": "寫一行"
+  },
+  "stage": {
+    "applied": "應徵・雙方有興趣",
+    "considered": "已評估",
+    "interested": "有興趣",
+    "interviewing": "面試中",
+    "offered": "已發出錄取通知",
+    "replied": "已回覆"
+  },
+  "title": "報告",
+  "window": {
+    "label": "進展期間",
+    "m1": "最近1個月",
+    "m3": "最近3個月",
+    "m6": "最近6個月",
+    "range": "{start}–{end}（截至今天）"
+  }
+}

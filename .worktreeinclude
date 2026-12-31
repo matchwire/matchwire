@@ -1,0 +1,7 @@
+# Gitignored files to copy into worktrees that Claude Code creates
+# automatically (--worktree / subagent isolation). `just worktree` copies
+# .env itself (packages/harness/src/worktree-create.mjs) and also drops the `just ee-dev`
+# block; this path carries .env as it is (docs/decisions/0125). Syntax:
+# .gitignore patterns; only files that are gitignored in the source checkout
+# are copied.
+.env

@@ -1,0 +1,49 @@
+{
+  "grants": {
+    "empty": "Nothing here yet.",
+    "emptyDescription": "Each company will appear here with the name or documents you share and any contact permissions you grant."
+  },
+  "history": {
+    "empty": "No consent yet. Your name is not shared with any company.",
+    "emptyDescription": "Grants and withdrawals will be recorded here in order.",
+    "item": "{date} · {organizationName}:",
+    "levelSuffix": " ({level})",
+    "materialCompanyWithdrawn": "{date} Stopped sharing {label} with “{organizationName}”",
+    "materialDeleted": "a deleted material",
+    "materialDownloaded": "{date} “{organizationName}” downloaded {label}",
+    "materialOpened": "{date} {label} opened to “{organizationName}”",
+    "materialRequestAutoAnswered": "{date} The request from “{organizationName}” for {kind} was answered automatically because the company already had access",
+    "materialRequestDeclined": "{date} You declined the share request from “{organizationName}” for {kind}",
+    "materialRequestedAdhoc": "{date} “{organizationName}” requested to share {kind} for “{jobTitle}”",
+    "materialRequestedCompanyStage": "{date} Sharing {kind} was requested for “{jobTitle}” ({organizationName}) at the stage the company set",
+    "materialRequestedDeclared": "{date} Sharing {kind} was requested by the declared materials of “{jobTitle}” ({organizationName})",
+    "materialRequestedInterview": "{date} Sharing {kind} was requested when the interview for “{jobTitle}” ({organizationName}) was confirmed",
+    "materialRequestedOffer": "{date} Sharing {kind} was requested with the offer for “{jobTitle}” ({organizationName})",
+    "materialViewed": "{date} “{organizationName}” viewed {label}",
+    "refusalDesignated": "{date} Designated “{companyName}” as a company you don't match with",
+    "shared": "{date} {subject} shared with “{organizationName}”",
+    "sharedVia": {
+      "application": "{date} {subject} shared with “{organizationName}” by applying",
+      "interview_passed": "{date} {subject} shared with “{organizationName}” after a passed interview",
+      "mutual_interest": "{date} {subject} shared with “{organizationName}” when the interest became mutual",
+      "request": "{date} {subject} shared with “{organizationName}” in answer to a share request",
+      "scheduling": "{date} {subject} shared with “{organizationName}” when scheduling started"
+    },
+    "sharingEnded": "{date} The chat with “{organizationName}” closed and sharing of your name and documents ended"
+  },
+  "refusal": {
+    "fallback": "Could not change this. Reason: {reason}",
+    "grantee_not_found": "This organization could not be found.",
+    "not_self": "Only the person themselves can change this setting.",
+    "person_not_found": "This candidate could not be found."
+  },
+  "verb": {
+    "granted": "Sharing allowed",
+    "withdrawn": "Sharing stopped"
+  },
+  "visibility": {
+    "anonymous": "Visible anonymously",
+    "full": "Visible with name",
+    "none": "Private"
+  }
+}

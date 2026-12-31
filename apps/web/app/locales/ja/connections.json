@@ -1,0 +1,110 @@
+{
+  "calendar": {
+    "connectAnother": "＋ 別のGoogleアカウントをつなぐ",
+    "connected": "Googleカレンダーをつなぎました。",
+    "connectFirst": "Googleカレンダーをつなぐ",
+    "disconnect": "接続を切る",
+    "disconnected": "接続を切りました。",
+    "errors": {
+      "denied": "接続はキャンセルされました。",
+      "exchange": "接続できませんでした。時間をおいてもう一度お試しください。",
+      "policy": "このGoogleアカウントの接続には、会社の管理者の許可が必要です。"
+    },
+    "heading": "カレンダー",
+    "invalidNote": "接続が切れています。接続し直すと表示が戻ります。",
+    "reconnect": "接続し直す",
+    "rowNote": "予定の空き状況だけを読み込みます。",
+    "rowTitle": "Googleカレンダー — {email}",
+    "unavailableDescription": "この環境ではカレンダー連携が設定されていません。利用可能になると、ここから接続できます。",
+    "unavailableTitle": "カレンダー連携は利用できません"
+  },
+  "connect": {
+    "authFlow": "初めて接続するときに、ブラウザで認可画面が開きます。",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "firstWord": "matchwireを使う準備をして。いまの状況と足りないものを教えて、定期的な確認も設定して",
+    "firstWordHeading": "最初のひとことは貼るだけ",
+    "firstWordHint": "いまの状況と足りないものを確かめ、定期的な確認を設定するようAIに頼むひとことです。",
+    "firstWordNote": "つながなくても、判断も報告も全部ここに届きます。",
+    "heading": "いつものAIから使う",
+    "manualMore": "接続と解除の手順を開く",
+    "productsHeading": "クライアント別の手順",
+    "steps": {
+      "claude": {
+        "four": "「最初のひとこと」で接続を確かめます。そこで頼む定期的な確認には、有料のClaudeプランが必要です。",
+        "one": "claude.aiのコネクタのページで、カスタムコネクタを追加します。TeamプランとEnterpriseプランでは、先に組織のオーナーが追加し、そのあと各自がそのコネクタに接続します。",
+        "three": "ブラウザでアカウントと権限を確認してから許可します。採用側は組織も確認してください。",
+        "two": "上の接続URLを入力して追加します。"
+      },
+      "codex": {
+        "four": "「最初のひとこと」で接続を確かめます。ChatGPTやCodexの定期実行からこのサーバーを使えるかは確かめられていないため、定期的な確認は動かないことがあります。",
+        "one": "Web版ではなくChatGPTデスクトップで、「設定」の「MCPサーバー」から「サーバーを追加」を開き、「Streamable HTTP」を選んで上の接続URLを入力します。保存して再起動し、「Authenticate」を選びます。",
+        "three": "ブラウザでアカウントと権限を確認してから許可します。採用側は組織も確認してください。",
+        "two": "Codex CLIやIDE拡張では、~/.codex/config.tomlに次の設定を追加します。Codexを再読み込みし、認可が必要ならcodex mcp login matchwireを実行します。"
+      }
+    },
+    "tab": {
+      "claude": "Claude",
+      "codex": "ChatGPT / Codex"
+    },
+    "urlHeading": "接続URL",
+    "urlIntro": "お使いのAIクライアントに、この接続URLを設定します。",
+    "urlPending": "接続URLはサービスの運営者にお問い合わせください。"
+  },
+  "endpoints": {
+    "delete": "削除",
+    "deleteConfirm": "削除する",
+    "deleteQuestion": "配信先「{url}」を削除しますか。この配信先への配信が止まり、配信の履歴も削除されます。",
+    "deleteSuccess": "配信先を削除しました。",
+    "heading": "配信先",
+    "note": "配信先は、あなたの通知イベントを受け取るmatchwireの外のアドレスです。削除するか、登録したアプリの接続を失効するまで、受け取り続けます。",
+    "registeredBy": "{app}が{date}に登録",
+    "registeredUnrecorded": "{date}に登録。どのアプリが登録したかの記録がないため、アプリの接続を失効しても削除されません。",
+    "state": {
+      "paused": "一時停止中",
+      "receiving": "受信中",
+      "stopped": "失敗が続いたため停止中"
+    }
+  },
+  "invalidSubmission": "操作を受け付けられませんでした。",
+  "ledger": {
+    "clientsHeading": "接続しているAI",
+    "clientsNote": "利用規約への同意とアカウントの削除は本人だけができます。接続を失効すると、このアカウントで対象のアプリに与えた同意が取り消され、すべてのセッションで以後の閲覧・操作・接続の更新が止まります。過去の操作や共有済みの情報は取り消せません。",
+    "clientsNoteWithEndpoints": "利用規約への同意とアカウントの削除は本人だけができます。接続を失効すると、このアカウントで対象のアプリに与えた同意が取り消され、すべてのセッションで以後の閲覧・操作・接続の更新が止まります。過去の操作や共有済みの情報は取り消せません。接続を失効すると、そのアプリが登録した配信先も削除されます。",
+    "connectedOn": "{date}に接続",
+    "dormantNote": "転職意欲が未設定か「転職意欲なし」の間は、この設定は使われません。",
+    "granted": "許可した権限",
+    "heading": "AIコーディネーターに任せること",
+    "savedToast": "保存しました。",
+    "unavailable": "この接続は現在使えません。失効はできます。",
+    "usable": "現在、依頼された評価に使える権限"
+  },
+  "oauthClientFallback": "接続アプリケーション",
+  "revoke": "失効",
+  "revokeConfirm": "失効する",
+  "revokeConfirmQuestion": "このアカウントの全セッションで「{name}」との接続を失効しますか。過去の操作や共有済みの情報は取り消せません。",
+  "revokeConfirmQuestionWithEndpoints": "このアカウントの全セッションで「{name}」との接続を失効しますか。過去の操作や共有済みの情報は取り消せません。このアプリが登録した配信先{endpoints}件も削除されます。",
+  "revokeSuccess": "接続を失効しました。",
+  "revokeSuccessWithEndpoints": "接続を失効しました。配信先を{endpoints}件削除しました。",
+  "sources": {
+    "connect": "接続する",
+    "connectedBanner": "{provider}に接続しました。",
+    "disconnect": "接続を切る",
+    "disconnectConfirm": "接続を切る",
+    "disconnectConfirmQuestion": "{provider}との接続を切りますか？取り込みには使えなくなります。",
+    "disconnectedBanner": "接続を切りました。",
+    "errors": {
+      "denied": "プロバイダ側で接続が許可されませんでした。",
+      "exchange": "接続を完了できませんでした。もう一度お試しください。"
+    },
+    "heading": "外部ソース",
+    "invalidNote": "接続が切れています。接続し直すと復旧します。",
+    "notConnected": "未接続です。",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnect": "接続し直す",
+    "sharedNote": "この接続は組織で共有されます。"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "set_person_time_zone",
+  "title": "Set the person's time zone",
+  "description": "Save the person's IANA time zone, or pass null to clear it back to device inference. An invalid IANA name refuses with zero writes. The time zone is the person's own display setting for date-times (interview slots, availability): an IANA name such as \"Asia/Tokyo\". null means unset: the person's device infers it. A setting, not profile data: reading or writing it never changes the profile version.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "timeZone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "An IANA time-zone name, e.g. \"Asia/Tokyo\"."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The IANA time zone to save (e.g. \"Asia/Tokyo\"), or null to clear."
+      }
+    },
+    "required": [
+      "timeZone"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "timeZone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "An IANA time-zone name, e.g. \"Asia/Tokyo\"."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The saved value — null when cleared."
+      }
+    },
+    "required": [
+      "personId",
+      "timeZone"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

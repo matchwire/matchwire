@@ -1,0 +1,24 @@
+{
+  "blocks": {
+    "interview": "面接 — {jobTitle}({candidateName})"
+  },
+  "metaTitle": "カレンダー — matchwire",
+  "note": {
+    "mine": "候補者の合意した枠とこの空きを突き合わせて、面接の枠の候補を示します。中身は候補者に見えません。空きを足すときに、期限を決めて毎週繰り返せます。",
+    "team": "確定した面接だけが表示されます。メンバーの空き時間の中身は表示されません。"
+  },
+  "sub": {
+    "mine": "空き時間を登録すると、面接の枠の提案に使われます。",
+    "team": "チームの確定した面接。空き時間は本人だけに見えます。"
+  },
+  "team": {
+    "entry": "{time} {jobTitle}({candidateName})",
+    "memberHeader": "メンバー"
+  },
+  "title": "カレンダー",
+  "view": {
+    "label": "表示の切替",
+    "mine": "自分",
+    "team": "チーム"
+  }
+}

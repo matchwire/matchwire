@@ -1,0 +1,180 @@
+{
+  "name": "list_job_pipelines",
+  "title": "List the organization's job pipelines",
+  "description": "List company jobs visible to this connection and selection counts by stage, newest jobs first. Start with this for hiring progress. Drafts count. Assignee-only jobs are visible to active assignees or, if there are none, to admins. Unbound keys never see them. A missing requisition means open. A null nextCursor marks the last page.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "description": "Page size, 1..50 (default 20).",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "cursor": {
+        "description": "Opaque continuation token — the previous page's nextCursor. Omit for the first page.",
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "pipelines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Job ID for listing the selections in this pipeline."
+            },
+            "title": {
+              "type": "string",
+              "description": "Current job title."
+            },
+            "published": {
+              "type": "boolean",
+              "description": "True for a published job, false for a draft."
+            },
+            "requisitionState": {
+              "type": "string",
+              "enum": [
+                "open",
+                "on_hold",
+                "filled",
+                "closed"
+              ],
+              "description": "Hiring status. A job starts open unless staff have set a different status."
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "applied": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "screening_passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "interviewing": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "offered": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "accepted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "converted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "withdrawn": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                },
+                "declined": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of selections at this stage, including zero."
+                }
+              },
+              "required": [
+                "applied",
+                "screening_passed",
+                "interviewing",
+                "offered",
+                "accepted",
+                "converted",
+                "withdrawn",
+                "declined"
+              ],
+              "additionalProperties": false,
+              "description": "Selection counts by stage, including zeros for all eight stages."
+            }
+          },
+          "required": [
+            "jobId",
+            "title",
+            "published",
+            "requisitionState",
+            "counts"
+          ],
+          "additionalProperties": false,
+          "description": "Job title, publication status, hiring status and selection counts for all eight stages, including zeros."
+        },
+        "description": "One page of visible jobs with selection counts, newest job first."
+      },
+      "nextCursor": {
+        "description": "Pass as the next call's cursor to continue; null on the final page.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "screenLabels": {
+        "description": "Screen labels by English name. Use the reader's language in replies, or English if unknown.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "additionalProperties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ja",
+              "zh-Hans",
+              "zh-Hant"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required": [
+            "en",
+            "ja",
+            "zh-Hans",
+            "zh-Hant"
+          ]
+        }
+      }
+    },
+    "required": [
+      "pipelines",
+      "nextCursor"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

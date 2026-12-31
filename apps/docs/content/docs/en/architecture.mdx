@@ -1,0 +1,35 @@
+---
+title: Architecture
+description: Follow an application from the web or MCP to a shared chat and see what it takes to contribute.
+---
+
+## What you run
+
+A Community market has two ways in. People use the web app. Their AI clients connect to the MCP server on the HTTP backend. Each person authorizes their own client. The clients connect independently to matchwire.
+
+The web server and the MCP server both call the same operations in `@matchwire/db`. These operations record decisions in PostgreSQL during the request. For work that can wait, such as indexing a job for search, PostgreSQL also holds a durable queue. A separate worker picks up those tasks through Graphile Worker.
+
+## How a chat opens
+
+Take Mina and Cedar from the [fictional example](/docs/why-matchwire).
+
+1. Mina expresses interest in Cedar’s Design job in the web app. She could also authorize her AI to call `express_interest` over MCP. Both paths call `recordInterest`.
+2. Cedar’s hiring team can see her interest. No chat opens yet because the team hasn’t proposed the job to her.
+3. The team proposes Design. Now both sides have expressed interest. In the same transaction, matchwire records mutual interest and opens a chat between Mina and Cedar.
+
+After a match, Cedar can also propose first. In that case, Mina’s positive reply opens the chat. The two sides and their authorized AI can talk there. If another job brings them together, it becomes a topic in the same chat.
+
+## How to contribute
+
+The Community core uses AGPL-3.0-or-later. The Enterprise package lives in a private repository.
+
+- Work on a branch. Sign off every commit with `git commit -s` to certify under the Developer Certificate of Origin (DCO) that you can submit the change.
+- Open a pull request. On your first one, follow the prompt to sign the Contributor License Agreement (CLA) once. You keep your copyright and grant permission to license your work commercially. Your contribution also remains available under its open source license.
+- Use a Conventional Commits title. After review approval and passing checks, the project squashes and merges the change unless the pull request is on hold.
+
+## Where to find the code
+
+The following guides are in English. On this site you can [compare the two MCP requests and responses](/docs/mcp-by-example).
+
+- Find the services in the README (`README.md#architecture`) and choose a package in the package map (`packages/README.md`).
+- Read the architecture decisions (`docs/decisions`), contribution steps (`.github/CONTRIBUTING.md`) and full CLA (`CLA.md`).

@@ -1,0 +1,57 @@
+{
+  "name": "request_proposal",
+  "title": "Ask the company for another job from the chat",
+  "description": "Ask the company for another job in an open chat. The company sees the request in the chat and inbox and receives a notification. The next proposal of jobs or terms closes the request. When get_conversation shows a null proposalRequest, you can ask again. already_requested means a request is still open. no_open_thread means the chat is missing, closed or belongs to another person. A refusal saves nothing. If notificationsPublished is false, the request still stands. Do not repeat it.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "threadId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Open chat ID from list_conversations conversations[].threadId."
+      }
+    },
+    "required": [
+      "threadId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of this request for another job."
+      },
+      "requestedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When the person asked (ISO 8601, UTC)."
+      },
+      "notificationsPublished": {
+        "type": "boolean",
+        "description": "False if notification failed. The request was saved."
+      }
+    },
+    "required": [
+      "requestId",
+      "requestedAt",
+      "notificationsPublished"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

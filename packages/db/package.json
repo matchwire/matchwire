@@ -1,0 +1,92 @@
+{
+  "name": "@matchwire/db",
+  "version": "0.0.0",
+  "matchwireMigrationCompatibility": 1,
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "packages/db"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/harness.d.ts",
+      "import": "./dist/testing/harness.js"
+    },
+    "./testing/dates": {
+      "types": "./dist/testing/dates.d.ts",
+      "import": "./dist/testing/dates.js"
+    },
+    "./testing/lane-env": {
+      "types": "./dist/testing/lane-env.d.ts",
+      "import": "./dist/testing/lane-env.js"
+    }
+  },
+  "files": [
+    "dist",
+    "drizzle",
+    "paradedb",
+    "zod-MIT.txt"
+  ],
+  "scripts": {
+    "bootstrap-admin": "tsx --env-file-if-exists=../../.env src/scripts/bootstrap-admin.ts",
+    "build": "tsup",
+    "db:docs": "tsx --env-file-if-exists=../../.env src/scripts/generate-docs.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=../../.env src/scripts/migrate.ts",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "dev": "tsup --watch",
+    "fetch-esco-descriptions": "tsx --env-file-if-exists=../../.env src/scripts/fetch-esco-descriptions.ts",
+    "fetch-occupations-wikidata": "tsx --env-file-if-exists=../../.env src/scripts/fetch-occupations-wikidata.ts",
+    "generate-occupations": "tsx --env-file-if-exists=../../.env src/scripts/generate-occupations.ts",
+    "grant-member": "tsx --env-file-if-exists=../../.env src/scripts/grant-member.ts",
+    "import-occupations": "tsx --env-file-if-exists=../../.env src/scripts/import-occupations.ts",
+    "merge-occupations-wikidata": "tsx --env-file-if-exists=../../.env src/scripts/merge-occupations-wikidata.ts",
+    "seed-acceptance": "tsx --env-file-if-exists=../../.env src/scripts/seed-acceptance.ts",
+    "seed-dev-dataset": "tsx --env-file-if-exists=../../.env src/scripts/seed-dev-dataset.ts",
+    "seed-org": "tsx --env-file-if-exists=../../.env src/scripts/seed-org.ts",
+    "test": "vitest run --config vitest.unit.config.ts",
+    "test:int": "node ../../scripts/check-int-preconditions.mjs && vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@matchwire/edition": "workspace:*",
+    "@matchwire/observability": "workspace:*",
+    "@matchwire/schema": "workspace:*",
+    "@matchwire/sms": "workspace:*",
+    "@matchwire/vc": "workspace:*",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "graphile-worker": "catalog:",
+    "pg": "catalog:"
+  },
+  "peerDependencies": {
+    "graphile-worker": "catalog:"
+  },
+  "devDependencies": {
+    "@matchwire/agent": "workspace:*",
+    "@types/pg": "catalog:",
+    "ai": "catalog:",
+    "drizzle-kit": "^0.31.11",
+    "fast-check": "catalog:",
+    "jsonc-parser": "catalog:",
+    "tsup": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  }
+}

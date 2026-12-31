@@ -1,0 +1,130 @@
+{
+  "name": "save_availability",
+  "title": "Save availability slots",
+  "description": "Add private availability intervals as the person's connected agent. Before saving or deleting, call list_availability to check ongoing and upcoming slots. Check their calendar yourself. These times narrow proposed interview slots and stay hidden from the other party. An invalid reference prevents all writes. A slot with the same start and end as an unexpired slot or an earlier entry in this call is skipped and excluded from added.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "slots": {
+        "minItems": 1,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "startsAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the slot starts, ISO 8601 datetime — Z or ±hh:mm offset accepted, stored as UTC."
+            },
+            "endsAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the slot ends, ISO 8601 datetime — Z or ±hh:mm offset accepted, stored as UTC; must be after startsAt."
+            }
+          },
+          "required": [
+            "startsAt",
+            "endsAt"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The intervals to add, 1..20 per call."
+      }
+    },
+    "required": [
+      "slots"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "added": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "Number of slots inserted. Skipped duplicates do not count."
+      },
+      "slots": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Availability ID to use when removing this time."
+            },
+            "personId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID of the person who registered this availability."
+            },
+            "startsAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+              "description": "When the slot starts (ISO 8601, UTC)."
+            },
+            "endsAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+              "description": "When the slot ends (ISO 8601, UTC), always after startsAt."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "note",
+                "agent"
+              ],
+              "description": "Who entered the slot: 'manual' = the person by hand, 'note' = converted from the time bands the person wrote, 'agent' = a connected agent."
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+              "description": "When the person registered this time (ISO 8601, UTC)."
+            }
+          },
+          "required": [
+            "id",
+            "personId",
+            "startsAt",
+            "endsAt",
+            "source",
+            "createdAt"
+          ],
+          "additionalProperties": false,
+          "description": "One real date-time interval the candidate is available in — organization-wide, person-owned, never disclosed to the counterpart."
+        },
+        "description": "Times saved in the order supplied, excluding duplicates."
+      }
+    },
+    "required": [
+      "personId",
+      "added",
+      "slots"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

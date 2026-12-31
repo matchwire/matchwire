@@ -1,0 +1,1918 @@
+{
+  "version": 1,
+  "previousRelease": "v71.2.2",
+  "count": 294,
+  "digests": ["80330629c841832c024147163d1e4265119540ef8d57159271a0d798bfa84386"],
+  "ownedSchemas": ["restricted"],
+  "entries": [
+    {
+      "when": 1798675336584,
+      "hash": "7476f2d697a2027deba30299583437a6ba27384a825e070cf5c0018ac59c9ab0",
+      "relations": [
+        {
+          "name": "public.agent_activity_events",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "kind",
+            "job_id"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.agreements",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "person_id",
+            "thread_id",
+            "origin",
+            "recorded_by_person_id",
+            "recorded_at",
+            "answer",
+            "answered_at",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.availability_signals",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "kind",
+            "effective_from"
+          ],
+          "retiredColumns": ["effective_until", "tenant_id"]
+        },
+        {
+          "name": "public.availability_slots",
+          "kind": "r",
+          "columns": ["id", "person_id", "starts_at", "ends_at", "source", "created_at"],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.candidacies",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "requisition_id",
+            "person_id",
+            "state",
+            "profile_version",
+            "applied_at",
+            "state_changed_at",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["origin", "tenant_id"]
+        },
+        {
+          "name": "public.candidacy_decision_records",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "candidacy_id",
+            "job_id",
+            "person_id",
+            "stage",
+            "aspect_answers",
+            "deciding_note",
+            "handoff_note",
+            "created_at",
+            "agreement_id"
+          ],
+          "retiredColumns": ["decided_by", "verdict"]
+        },
+        {
+          "name": "public.candidacy_transitions",
+          "kind": "p",
+          "defaultPartition": "public.candidacy_transitions_default",
+          "columns": [
+            "id",
+            "organization_id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "candidacy_id",
+            "subject_token",
+            "job_id",
+            "from_state",
+            "to_state",
+            "actor_token",
+            "agreement_id"
+          ],
+          "retiredColumns": ["requisition_id", "tenant_id"]
+        },
+        {
+          "name": "public.candidate_auth_accounts",
+          "kind": "r",
+          "columns": [
+            "id",
+            "account_id",
+            "provider_id",
+            "user_id",
+            "access_token",
+            "refresh_token",
+            "id_token",
+            "access_token_expires_at",
+            "refresh_token_expires_at",
+            "scope",
+            "password",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_oauth_access_tokens",
+          "kind": "r",
+          "columns": [
+            "id",
+            "client_id",
+            "user_id",
+            "scopes",
+            "created_at",
+            "token",
+            "session_id",
+            "reference_id",
+            "authorization_code_id",
+            "resources",
+            "requested_user_info_claims",
+            "refresh_id",
+            "expires_at",
+            "revoked",
+            "confirmation"
+          ],
+          "retiredColumns": [
+            "access_token",
+            "access_token_expires_at",
+            "refresh_token",
+            "refresh_token_expires_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_oauth_client_assertions",
+          "kind": "r",
+          "columns": ["id", "expires_at"]
+        },
+        {
+          "name": "public.candidate_auth_oauth_client_resources",
+          "kind": "r",
+          "columns": ["id", "client_id", "resource_id", "metadata", "created_at"]
+        },
+        {
+          "name": "public.candidate_auth_oauth_clients",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "icon",
+            "metadata",
+            "client_id",
+            "client_secret",
+            "disabled",
+            "user_id",
+            "created_at",
+            "updated_at",
+            "client_discovery_id",
+            "skip_consent",
+            "enable_end_session",
+            "subject_type",
+            "scopes",
+            "client_credentials_scopes",
+            "uri",
+            "contacts",
+            "tos",
+            "policy",
+            "software_id",
+            "software_version",
+            "software_statement",
+            "redirect_uris",
+            "post_logout_redirect_uris",
+            "backchannel_logout_uri",
+            "backchannel_logout_session_required",
+            "token_endpoint_auth_method",
+            "application_type",
+            "jwks",
+            "jwks_uri",
+            "grant_types",
+            "response_types",
+            "require_pkce",
+            "dpop_bound_access_tokens",
+            "reference_id"
+          ],
+          "retiredColumns": ["redirect_urls", "type"]
+        },
+        {
+          "name": "public.candidate_auth_oauth_consents",
+          "kind": "r",
+          "columns": [
+            "id",
+            "client_id",
+            "user_id",
+            "scopes",
+            "created_at",
+            "updated_at",
+            "reference_id",
+            "resources",
+            "requested_user_info_claims"
+          ],
+          "retiredColumns": ["consent_given"]
+        },
+        {
+          "name": "public.candidate_auth_oauth_refresh_tokens",
+          "kind": "r",
+          "columns": [
+            "id",
+            "token",
+            "client_id",
+            "session_id",
+            "user_id",
+            "reference_id",
+            "authorization_code_id",
+            "resources",
+            "requested_user_info_claims",
+            "expires_at",
+            "created_at",
+            "revoked",
+            "rotated_at",
+            "rotation_replay_response",
+            "rotation_replay_expires_at",
+            "auth_time",
+            "confirmation",
+            "scopes"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_oauth_resources",
+          "kind": "r",
+          "columns": [
+            "id",
+            "identifier",
+            "name",
+            "access_token_ttl",
+            "refresh_token_ttl",
+            "signing_algorithm",
+            "signing_key_id",
+            "allowed_scopes",
+            "custom_claims",
+            "dpop_bound_access_tokens_required",
+            "disabled",
+            "policy_version",
+            "metadata",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_passkeys",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "public_key",
+            "user_id",
+            "credential_id",
+            "counter",
+            "device_type",
+            "backed_up",
+            "transports",
+            "created_at",
+            "aaguid"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_sessions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "expires_at",
+            "token",
+            "ip_address",
+            "user_agent",
+            "user_id",
+            "created_at",
+            "updated_at",
+            "last_verified_at"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_two_factors",
+          "kind": "r",
+          "columns": [
+            "id",
+            "secret",
+            "backup_codes",
+            "user_id",
+            "verified",
+            "failed_verification_count",
+            "locked_until"
+          ]
+        },
+        {
+          "name": "public.candidate_auth_users",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "email",
+            "email_verified",
+            "image",
+            "person_id",
+            "created_at",
+            "updated_at",
+            "two_factor_enabled"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.candidate_auth_verifications",
+          "kind": "r",
+          "columns": ["id", "identifier", "value", "expires_at", "created_at", "updated_at"]
+        },
+        {
+          "name": "public.candidate_evaluations",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "person_id",
+            "grade",
+            "note",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["labels", "shortlisted", "tenant_id"]
+        },
+        {
+          "name": "public.candidate_job_assessments",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "person_id",
+            "payload",
+            "input_digest",
+            "generated_at",
+            "created_at"
+          ],
+          "retiredColumns": ["model_id", "updated_at"]
+        },
+        {
+          "name": "public.candidate_private_conditions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "text",
+            "position",
+            "classification",
+            "enabled",
+            "rule",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["body", "concept_tags"]
+        },
+        {
+          "name": "public.candidate_refusal_suggestion_dismissals",
+          "kind": "r",
+          "columns": ["id", "person_id", "dismissed_org_id", "dismissed_at"]
+        },
+        {
+          "name": "public.candidate_refusals",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "refused_org_id",
+            "created_at",
+            "revoked_at",
+            "company_name"
+          ]
+        },
+        {
+          "name": "public.candidate_standing_delegations",
+          "kind": "r",
+          "columns": ["id", "person_id", "verb", "revoked_at"],
+          "retiredColumns": ["granted_at", "subject_client_id", "subject_kind", "tenant_id"]
+        },
+        {
+          "name": "public.cert_terms",
+          "kind": "r",
+          "columns": ["normalized", "display", "person_count"],
+          "retiredColumns": ["last_seen_at"]
+        },
+        {
+          "name": "public.chunks",
+          "kind": "r",
+          "columns": [
+            "id",
+            "owner_type",
+            "owner_id",
+            "source",
+            "section",
+            "text",
+            "embedding",
+            "created_at",
+            "embedding_model",
+            "embedding_dims"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.company_terms",
+          "kind": "r",
+          "columns": ["normalized", "display", "person_count"],
+          "retiredColumns": ["last_seen_at"]
+        },
+        {
+          "name": "public.condition_compile_residues",
+          "kind": "r",
+          "columns": ["id", "person_id", "fragment", "kind", "concept_tags", "digest", "created_at"]
+        },
+        {
+          "name": "public.consent_records",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "grantee_organization_id",
+            "kind",
+            "level",
+            "grant_trigger",
+            "end_trigger"
+          ],
+          "retiredColumns": ["basis", "grantee_tenant_id", "tenant_id"]
+        },
+        {
+          "name": "public.contact_share_records",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "grantee_organization_id",
+            "subject",
+            "grant_trigger"
+          ]
+        },
+        {
+          "name": "public.conversation_asked_facts",
+          "kind": "r",
+          "columns": ["id", "thread_id", "person_id", "message_id", "section_id", "recorded_at"]
+        },
+        {
+          "name": "public.conversation_reply_drafts",
+          "kind": "r",
+          "columns": ["id", "thread_id", "person_id", "message_id", "body", "generated_at"]
+        },
+        {
+          "name": "public.delegation_consumptions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "delegation_id",
+            "person_token",
+            "job_id",
+            "tool_name",
+            "occurred_at",
+            "created_at",
+            "provenance"
+          ],
+          "retiredColumns": ["subject_client_id", "subject_kind", "tenant_id"]
+        },
+        {
+          "name": "public.disclosure_events",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "grantee_organization_id",
+            "material_id",
+            "material_action"
+          ],
+          "retiredColumns": [
+            "accessor_token",
+            "basis",
+            "consent_record_id",
+            "grantee_tenant_id",
+            "level",
+            "tenant_id"
+          ]
+        },
+        {
+          "name": "public.disclosure_policy_records",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "subject",
+            "policy"
+          ]
+        },
+        {
+          "name": "public.drafting_instructions",
+          "kind": "r",
+          "columns": ["id", "person_id", "moment", "instruction", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.email_deliveries",
+          "kind": "r",
+          "columns": [
+            "id",
+            "notification_delivery_id",
+            "attempts",
+            "last_error",
+            "delivered_at",
+            "created_at",
+            "updated_at",
+            "message_id",
+            "smtp_response"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.email_suppressions",
+          "kind": "r",
+          "columns": ["id", "email_hash", "reason", "source", "last_event_at", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.employer_ask_responses",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "rule",
+            "ref_key",
+            "response",
+            "created_at"
+          ],
+          "retiredColumns": ["tenant_id", "updated_at"]
+        },
+        {
+          "name": "public.employments",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "organization_id",
+            "candidacy_id",
+            "title",
+            "employment_type",
+            "start_date",
+            "end_date",
+            "state",
+            "source",
+            "end_reason",
+            "created_at"
+          ],
+          "retiredColumns": ["requisition_id", "tenant_id", "updated_at"]
+        },
+        {
+          "name": "public.evaluation_request_items",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "request_id",
+            "person_id",
+            "created_at",
+            "grade",
+            "aspect_answers",
+            "note",
+            "evaluated_at"
+          ],
+          "retiredColumns": ["aspect_grades", "tenant_id"]
+        },
+        {
+          "name": "public.evaluation_requests",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "requester_person_id",
+            "evaluator_person_id",
+            "canceled_at",
+            "created_at",
+            "updated_at",
+            "origin",
+            "interview_slot_id",
+            "last_reminded_at",
+            "reminder_count",
+            "agreement_id"
+          ],
+          "retiredColumns": ["message", "tenant_id"]
+        },
+        {
+          "name": "public.frame_consultation_dismissals",
+          "kind": "r",
+          "columns": ["id", "person_id", "axis", "dismissed_at"]
+        },
+        {
+          "name": "public.impressions",
+          "kind": "p",
+          "defaultPartition": "public.impressions_default",
+          "columns": [
+            "id",
+            "organization_id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "viewer_token",
+            "item_kind",
+            "item_ref",
+            "surface",
+            "rank",
+            "set_hash",
+            "ranker_version",
+            "score",
+            "context"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.interest_note_drafts",
+          "kind": "r",
+          "columns": ["id", "person_id", "job_id", "body", "generated_at"]
+        },
+        {
+          "name": "public.interests",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "actor_token",
+            "direction",
+            "person_token",
+            "job_id",
+            "kind",
+            "rationale",
+            "note"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.interview_confirmations",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "organization_id",
+            "job_id",
+            "candidacy_ref",
+            "agreement_id"
+          ],
+          "retiredColumns": ["interview_ref", "person_token"]
+        },
+        {
+          "name": "public.interview_slots",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "candidacy_id",
+            "starts_at",
+            "ends_at",
+            "status",
+            "created_at",
+            "updated_at",
+            "candidate_response",
+            "responded_at",
+            "confirmed_by_person_id",
+            "confirmed_at",
+            "cancelled_by_person_id",
+            "cancelled_at",
+            "candidate_verdict",
+            "candidate_verdict_at",
+            "employer_verdict",
+            "employer_verdict_at",
+            "debrief_reminder_count",
+            "debrief_last_reminded_at",
+            "contact",
+            "cancelled_by",
+            "candidate_availability_note",
+            "candidate_availability_registered_at"
+          ],
+          "retiredColumns": ["interview_id", "tenant_id"]
+        },
+        {
+          "name": "public.job_brief_criteria",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "brief_version",
+            "payload",
+            "input_digest",
+            "model_id",
+            "created_at"
+          ],
+          "retiredColumns": ["generated_at", "updated_at"]
+        },
+        {
+          "name": "public.job_brief_revision_proposals",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "brief_version",
+            "payload",
+            "input_digest",
+            "model_id",
+            "generated_at",
+            "status",
+            "decided_at",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["applied_item_ids", "applied_version", "decided_by"]
+        },
+        {
+          "name": "public.job_brief_versions",
+          "kind": "r",
+          "columns": ["id", "organization_id", "job_id", "version", "created_at"],
+          "retiredColumns": ["brief", "org_defaults_version", "org_overrides"]
+        },
+        {
+          "name": "public.job_briefs",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "meet_criteria",
+            "decline_criteria",
+            "salary_latitude",
+            "talking_points",
+            "created_at",
+            "updated_at",
+            "version",
+            "org_defaults_version",
+            "org_overrides"
+          ],
+          "retiredColumns": ["conversation_guidance", "scout_guidance", "tenant_id"]
+        },
+        {
+          "name": "public.job_conditions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "text",
+            "position",
+            "classification",
+            "enabled",
+            "rule",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["concept_tags"]
+        },
+        {
+          "name": "public.job_evaluation_forms",
+          "kind": "r",
+          "columns": ["job_id", "organization_id", "aspects", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.job_external_publication_changes",
+          "kind": "r",
+          "columns": [
+            "id",
+            "job_id",
+            "organization_id",
+            "version",
+            "posting_version",
+            "policy_version",
+            "operation",
+            "changed_at",
+            "subject_token",
+            "actor_kind",
+            "credential_id",
+            "client_id"
+          ]
+        },
+        {
+          "name": "public.job_external_publications",
+          "kind": "r",
+          "columns": [
+            "job_id",
+            "organization_id",
+            "mode",
+            "version",
+            "policy_version",
+            "original_published_at",
+            "first_published_at",
+            "content_updated_at",
+            "valid_through",
+            "stop_reason"
+          ]
+        },
+        {
+          "name": "public.job_fit_reports",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "person_id",
+            "payload",
+            "input_digest",
+            "model_id",
+            "generated_at",
+            "created_at"
+          ],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.job_publication_deliveries",
+          "kind": "r",
+          "columns": [
+            "destination",
+            "job_id",
+            "public_version",
+            "organization_id",
+            "notification",
+            "status",
+            "last_outcome",
+            "attempts",
+            "next_attempt_at",
+            "accepted_at",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["last_http_status"]
+        },
+        {
+          "name": "public.job_publication_outbox",
+          "kind": "r",
+          "columns": ["id", "job_id", "organization_id", "public_version", "kind", "occurred_at"],
+          "retiredColumns": ["cause", "permission_version", "posting_version"]
+        },
+        {
+          "name": "public.job_skill_terms",
+          "kind": "r",
+          "columns": ["normalized", "display", "job_count"],
+          "retiredColumns": ["last_seen_at"]
+        },
+        {
+          "name": "public.job_staff_assignments",
+          "kind": "r",
+          "columns": ["id", "organization_id", "job_id", "person_id", "role", "created_at"],
+          "retiredColumns": ["tenant_id", "updated_at"]
+        },
+        {
+          "name": "public.job_versions",
+          "kind": "r",
+          "columns": ["id", "organization_id", "job_id", "version", "posting", "created_at"],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.jobs",
+          "kind": "r",
+          "columns": [
+            "id",
+            "title",
+            "posting",
+            "created_at",
+            "updated_at",
+            "organization_id",
+            "published_at",
+            "assignee_only",
+            "first_published_at",
+            "publication_history_known"
+          ],
+          "retiredColumns": [
+            "company_id",
+            "embedding",
+            "monthly_matching_limit",
+            "tenant_id",
+            "total_matching_limit"
+          ]
+        },
+        {
+          "name": "public.legal_acceptances",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "realm",
+            "document_kind",
+            "document_version",
+            "document_url",
+            "entrance"
+          ]
+        },
+        {
+          "name": "public.llm_spend_ledger",
+          "kind": "r",
+          "columns": ["id", "day", "lane", "count", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.match_cards",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "job_id",
+            "organization_id",
+            "drawn_at",
+            "round",
+            "position",
+            "answered_at",
+            "answer",
+            "released_at",
+            "draft",
+            "draft_generated_at"
+          ]
+        },
+        {
+          "name": "public.match_declines",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "person_id",
+            "job_id",
+            "kind",
+            "note",
+            "decided_by",
+            "resume_at",
+            "created_at",
+            "released_at",
+            "released_by",
+            "lapsed_at",
+            "lapse_cause",
+            "agreement_id"
+          ]
+        },
+        {
+          "name": "public.match_outcomes",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "job_id",
+            "kind",
+            "detail",
+            "agreement_id"
+          ],
+          "retiredColumns": ["agreed", "candidate_utility", "company_utility", "tenant_id"]
+        },
+        {
+          "name": "public.match_rankings",
+          "kind": "r",
+          "columns": [
+            "id",
+            "direction",
+            "organization_id",
+            "person_id",
+            "job_id",
+            "rank",
+            "forward_score",
+            "fused_score",
+            "ranking_count",
+            "retrievers",
+            "sections",
+            "profile_version",
+            "job_version",
+            "ranker_version",
+            "computed_at",
+            "created_at"
+          ],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.material_consent_records",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "material_id",
+            "kind",
+            "policy",
+            "grantee_organization_id",
+            "grant_trigger",
+            "end_trigger"
+          ]
+        },
+        {
+          "name": "public.material_requests",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "person_id",
+            "origin",
+            "kind",
+            "detail",
+            "stage",
+            "note",
+            "requested_by_person_id",
+            "status",
+            "resolution",
+            "resolved_material_id",
+            "resolved_at",
+            "created_at",
+            "updated_at",
+            "decline_note",
+            "agreement_id"
+          ]
+        },
+        {
+          "name": "public.messages",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "thread_id",
+            "sender_person_id",
+            "body",
+            "created_at",
+            "origin"
+          ],
+          "retiredColumns": ["kind", "tenant_id"]
+        },
+        {
+          "name": "public.notification_dedupe",
+          "kind": "r",
+          "columns": ["recipient_token", "kind", "channel", "dedupe_key", "created_at"],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.notification_deliveries",
+          "kind": "p",
+          "defaultPartition": "public.notification_deliveries_default",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "recipient_token",
+            "kind",
+            "channel",
+            "subject_kind",
+            "subject_ref",
+            "dedupe_key",
+            "organization_id",
+            "job_id",
+            "seat_job_id",
+            "seat_agreement_id",
+            "addressed_to"
+          ],
+          "retiredColumns": ["disclosure_event_id", "set_hash", "tenant_id"]
+        },
+        {
+          "name": "public.notification_preferences",
+          "kind": "r",
+          "columns": ["id", "person_id", "kind", "channel", "enabled", "created_at"],
+          "retiredColumns": ["tenant_id", "updated_at"]
+        },
+        {
+          "name": "public.occupation_merges",
+          "kind": "r",
+          "columns": [
+            "id",
+            "from_id",
+            "into_id",
+            "similarity",
+            "embedding_model",
+            "from_names",
+            "persons",
+            "jobs",
+            "merged_at"
+          ]
+        },
+        {
+          "name": "public.occupations",
+          "kind": "r",
+          "columns": [
+            "esco_uri",
+            "created_at",
+            "id",
+            "name_en",
+            "name_ja",
+            "name_zh_hans",
+            "name_zh_hant",
+            "description",
+            "alt_labels",
+            "embedding",
+            "embedding_model",
+            "embedding_dims",
+            "normalized_at",
+            "not_an_occupation"
+          ],
+          "retiredColumns": ["isco_group", "uri"]
+        },
+        {
+          "name": "public.org_memberships",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "person_id",
+            "role",
+            "created_at",
+            "updated_at",
+            "onboarded_at"
+          ],
+          "retiredColumns": ["ready_seen_at", "tenant_id"]
+        },
+        {
+          "name": "public.org_signup_requests",
+          "kind": "r",
+          "columns": [
+            "id",
+            "company_name",
+            "founder_name",
+            "email",
+            "locale",
+            "token_hash",
+            "expires_at",
+            "consumed_at",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.org_staff_invitations",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "email",
+            "role",
+            "token_hash",
+            "invited_by_person_id",
+            "expires_at",
+            "accepted_at",
+            "created_at",
+            "updated_at",
+            "token_sealed"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.organization_brief_default_versions",
+          "kind": "r",
+          "columns": ["id", "organization_id", "version", "doc", "created_at"]
+        },
+        {
+          "name": "public.organization_brief_defaults",
+          "kind": "r",
+          "columns": ["id", "organization_id", "doc", "version", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.organization_import_sources",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "kind",
+            "ref",
+            "label",
+            "status",
+            "error",
+            "draft",
+            "created_at",
+            "updated_at",
+            "content",
+            "stage"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.organization_known_names",
+          "kind": "r",
+          "columns": ["id", "organization_id", "name", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.organization_profiles",
+          "kind": "r",
+          "columns": ["id", "organization_id", "profile", "created_at", "version"],
+          "retiredColumns": ["scout_guidance", "tenant_id", "updated_at"]
+        },
+        {
+          "name": "public.organization_source_connections",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "provider",
+            "access_token",
+            "refresh_token",
+            "access_token_expires_at",
+            "scope",
+            "account_label",
+            "invalid_at",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["connected_by_person_id"]
+        },
+        {
+          "name": "public.organizations",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "created_at",
+            "updated_at",
+            "require_staff_two_factor",
+            "first_publication_at",
+            "first_publication_job_id",
+            "publication_history_known",
+            "name_request_stage",
+            "contact_request_stage"
+          ],
+          "retiredColumns": ["require_staff_sso"]
+        },
+        {
+          "name": "public.person_calendar_connections",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "provider",
+            "external_account_id",
+            "account_email",
+            "access_token",
+            "refresh_token",
+            "access_token_expires_at",
+            "scope",
+            "invalid_at",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.person_webhook_deliveries",
+          "kind": "r",
+          "columns": [
+            "id",
+            "endpoint_id",
+            "notification_delivery_id",
+            "status",
+            "attempts",
+            "last_attempt_at",
+            "last_status_code",
+            "last_error",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.person_webhook_endpoints",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "url",
+            "secret",
+            "kinds",
+            "active",
+            "auto_disabled_at",
+            "consecutive_failures",
+            "created_at",
+            "updated_at",
+            "registered_client_id"
+          ]
+        },
+        {
+          "name": "public.persons",
+          "kind": "r",
+          "columns": [
+            "id",
+            "subject_token",
+            "name",
+            "email",
+            "resume",
+            "created_at",
+            "updated_at",
+            "time_zone",
+            "onboarded_at",
+            "locale",
+            "avatar_ref",
+            "avatar_display_ref",
+            "interview_lead_time_value",
+            "interview_lead_time_unit",
+            "phone",
+            "phone_contact_use"
+          ],
+          "retiredColumns": [
+            "embedding",
+            "family_name",
+            "given_name",
+            "phone_verified_at",
+            "tenant_id"
+          ]
+        },
+        {
+          "name": "public.phone_verification_requests",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "phone",
+            "code_hash",
+            "contact_use",
+            "attempt_count",
+            "resend_count",
+            "expires_at",
+            "consumed_at",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.profile_import_sources",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "kind",
+            "ref",
+            "label",
+            "status",
+            "error",
+            "draft",
+            "created_at",
+            "updated_at",
+            "stage",
+            "thumbnail_ref",
+            "thumbnail_status",
+            "content"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.profile_versions",
+          "kind": "r",
+          "columns": ["id", "person_id", "version", "resume", "created_at"],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.proposal_requests",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "person_id",
+            "thread_id",
+            "requested_at",
+            "created_at"
+          ]
+        },
+        {
+          "name": "public.push_deliveries",
+          "kind": "r",
+          "columns": [
+            "id",
+            "push_subscription_id",
+            "notification_delivery_id",
+            "attempts",
+            "last_error",
+            "delivered_at",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.push_subscriptions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "endpoint",
+            "p256dh",
+            "auth",
+            "user_agent",
+            "last_used_at",
+            "disabled_at",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.requisitions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "job_id",
+            "state",
+            "created_at",
+            "updated_at",
+            "agreement_id"
+          ],
+          "retiredColumns": ["openings", "tenant_id", "visibility"]
+        },
+        {
+          "name": "public.skill_terms",
+          "kind": "r",
+          "columns": ["normalized", "display", "person_count"],
+          "retiredColumns": ["last_seen_at"]
+        },
+        {
+          "name": "public.sms_code_sends",
+          "kind": "r",
+          "columns": [
+            "id",
+            "person_id",
+            "purpose",
+            "provider_message_id",
+            "provider_status",
+            "provider_error_code",
+            "provider_status_at",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.sms_deliveries",
+          "kind": "r",
+          "columns": [
+            "id",
+            "notification_delivery_id",
+            "attempts",
+            "last_error",
+            "delivered_at",
+            "created_at",
+            "updated_at",
+            "provider_message_id",
+            "provider_status",
+            "provider_error_code",
+            "provider_status_at"
+          ]
+        },
+        {
+          "name": "public.sms_spend_ledger",
+          "kind": "r",
+          "columns": ["id", "day", "person_id", "count", "created_at"],
+          "retiredColumns": ["updated_at"]
+        },
+        {
+          "name": "public.staff_auth_accounts",
+          "kind": "r",
+          "columns": [
+            "id",
+            "account_id",
+            "provider_id",
+            "user_id",
+            "access_token",
+            "refresh_token",
+            "id_token",
+            "access_token_expires_at",
+            "refresh_token_expires_at",
+            "scope",
+            "password",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.staff_auth_oauth_access_tokens",
+          "kind": "r",
+          "columns": [
+            "id",
+            "client_id",
+            "user_id",
+            "scopes",
+            "created_at",
+            "token",
+            "session_id",
+            "reference_id",
+            "authorization_code_id",
+            "resources",
+            "requested_user_info_claims",
+            "refresh_id",
+            "expires_at",
+            "revoked",
+            "confirmation"
+          ],
+          "retiredColumns": [
+            "access_token",
+            "access_token_expires_at",
+            "refresh_token",
+            "refresh_token_expires_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.staff_auth_oauth_client_assertions",
+          "kind": "r",
+          "columns": ["id", "expires_at"]
+        },
+        {
+          "name": "public.staff_auth_oauth_client_resources",
+          "kind": "r",
+          "columns": ["id", "client_id", "resource_id", "metadata", "created_at"]
+        },
+        {
+          "name": "public.staff_auth_oauth_clients",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "icon",
+            "metadata",
+            "client_id",
+            "client_secret",
+            "disabled",
+            "user_id",
+            "created_at",
+            "updated_at",
+            "client_discovery_id",
+            "skip_consent",
+            "enable_end_session",
+            "subject_type",
+            "scopes",
+            "client_credentials_scopes",
+            "uri",
+            "contacts",
+            "tos",
+            "policy",
+            "software_id",
+            "software_version",
+            "software_statement",
+            "redirect_uris",
+            "post_logout_redirect_uris",
+            "backchannel_logout_uri",
+            "backchannel_logout_session_required",
+            "token_endpoint_auth_method",
+            "application_type",
+            "jwks",
+            "jwks_uri",
+            "grant_types",
+            "response_types",
+            "require_pkce",
+            "dpop_bound_access_tokens",
+            "reference_id"
+          ],
+          "retiredColumns": ["redirect_urls", "type"]
+        },
+        {
+          "name": "public.staff_auth_oauth_consents",
+          "kind": "r",
+          "columns": [
+            "id",
+            "client_id",
+            "user_id",
+            "scopes",
+            "created_at",
+            "updated_at",
+            "reference_id",
+            "resources",
+            "requested_user_info_claims"
+          ],
+          "retiredColumns": ["consent_given"]
+        },
+        {
+          "name": "public.staff_auth_oauth_refresh_tokens",
+          "kind": "r",
+          "columns": [
+            "id",
+            "token",
+            "client_id",
+            "session_id",
+            "user_id",
+            "reference_id",
+            "authorization_code_id",
+            "resources",
+            "requested_user_info_claims",
+            "expires_at",
+            "created_at",
+            "revoked",
+            "rotated_at",
+            "rotation_replay_response",
+            "rotation_replay_expires_at",
+            "auth_time",
+            "confirmation",
+            "scopes"
+          ]
+        },
+        {
+          "name": "public.staff_auth_oauth_resources",
+          "kind": "r",
+          "columns": [
+            "id",
+            "identifier",
+            "name",
+            "access_token_ttl",
+            "refresh_token_ttl",
+            "signing_algorithm",
+            "signing_key_id",
+            "allowed_scopes",
+            "custom_claims",
+            "dpop_bound_access_tokens_required",
+            "disabled",
+            "policy_version",
+            "metadata",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "public.staff_auth_passkeys",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "public_key",
+            "user_id",
+            "credential_id",
+            "counter",
+            "device_type",
+            "backed_up",
+            "transports",
+            "created_at",
+            "aaguid"
+          ]
+        },
+        {
+          "name": "public.staff_auth_sessions",
+          "kind": "r",
+          "columns": [
+            "id",
+            "expires_at",
+            "token",
+            "ip_address",
+            "user_agent",
+            "user_id",
+            "created_at",
+            "updated_at",
+            "sso_provider_id",
+            "last_verified_at"
+          ]
+        },
+        {
+          "name": "public.staff_auth_sso_providers",
+          "kind": "r",
+          "columns": [
+            "id",
+            "issuer",
+            "domain",
+            "oidc_config",
+            "saml_config",
+            "user_id",
+            "provider_id",
+            "organization_id",
+            "created_at"
+          ],
+          "retiredColumns": ["tenant_id", "updated_at"]
+        },
+        {
+          "name": "public.staff_auth_two_factors",
+          "kind": "r",
+          "columns": [
+            "id",
+            "secret",
+            "backup_codes",
+            "user_id",
+            "verified",
+            "failed_verification_count",
+            "locked_until"
+          ]
+        },
+        {
+          "name": "public.staff_auth_users",
+          "kind": "r",
+          "columns": [
+            "id",
+            "name",
+            "email",
+            "email_verified",
+            "image",
+            "two_factor_enabled",
+            "person_id",
+            "organization_id",
+            "created_at",
+            "updated_at",
+            "require_password_change"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.staff_auth_verifications",
+          "kind": "r",
+          "columns": ["id", "identifier", "value", "expires_at", "created_at", "updated_at"]
+        },
+        {
+          "name": "public.suggestion_dismissals",
+          "kind": "r",
+          "columns": ["id", "person_id", "rule_key", "source_ref", "kind", "dismissed_at"],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.talent_pool_members",
+          "kind": "r",
+          "columns": ["id", "organization_id", "pool_id", "person_id", "source", "created_at"],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.talent_pools",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "kind",
+            "name",
+            "job_id",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["auto_rule", "tenant_id"]
+        },
+        {
+          "name": "public.thread_participants",
+          "kind": "r",
+          "columns": ["id", "organization_id", "thread_id", "person_id", "role", "created_at"],
+          "retiredColumns": ["first_read_at", "tenant_id"]
+        },
+        {
+          "name": "public.thread_topics",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "thread_id",
+            "kind",
+            "ref",
+            "opened_at",
+            "created_at"
+          ]
+        },
+        {
+          "name": "public.thread_workstates",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "thread_id",
+            "status",
+            "assignee_person_id",
+            "created_at",
+            "updated_at"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.threads",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "subject_kind",
+            "subject_ref",
+            "created_at",
+            "updated_at",
+            "closed_at"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.trusted_issuers",
+          "kind": "r",
+          "columns": [
+            "id",
+            "organization_id",
+            "issuer_ref",
+            "display_name",
+            "trust_level",
+            "created_at"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "public.verification_annotations",
+          "kind": "r",
+          "columns": [
+            "id",
+            "provenance",
+            "occurred_at",
+            "created_at",
+            "person_token",
+            "claim_path",
+            "state",
+            "method",
+            "verified_at",
+            "verified_by_token",
+            "issuer_trust_level",
+            "evidence_ref"
+          ],
+          "retiredColumns": ["tenant_id"]
+        },
+        {
+          "name": "restricted.protected_attributes",
+          "kind": "r",
+          "columns": ["id", "person_id", "kind", "value", "consent_ref", "collected_at"],
+          "retiredColumns": ["tenant_id"]
+        }
+      ],
+      "retired": [
+        "public.application_texts",
+        "public.approval_decisions",
+        "public.approval_requests",
+        "public.approver_grants",
+        "public.attribution_events",
+        "public.attribution_opt_outs",
+        "public.attribution_sources",
+        "public.candidate_delegation_requests",
+        "public.candidates",
+        "public.communities",
+        "public.community_memberships",
+        "public.companies",
+        "public.conversation_evaluation_events",
+        "public.counter_requests",
+        "public.evaluation_events",
+        "public.intent_visibility_exclusions",
+        "public.interviews",
+        "public.nominations",
+        "public.occupation_labels",
+        "public.occupation_term_suggestions",
+        "public.occupation_vocabulary_versions",
+        "public.org_custom_role_assignments",
+        "public.org_custom_roles",
+        "public.org_member_group_members",
+        "public.org_member_group_roles",
+        "public.org_member_groups",
+        "public.org_scim_groups",
+        "public.organization_field_settings",
+        "public.person_link",
+        "public.posts",
+        "public.referrals",
+        "public.scout_evaluation_events",
+        "public.scout_nominations",
+        "public.scout_recalls",
+        "public.scout_templates",
+        "public.subscriptions"
+      ]
+    }
+  ],
+  "additionalHistories": [
+    {
+      "count": 296,
+      "digest": "8565ef5dc6df339a0c63cda5b091d6b7d1a7cc4ded0340664eb2b5b95ed5ce6b"
+    },
+    {
+      "count": 296,
+      "digest": "a32fe469cf3442d4ce6c515943791972e4c21fc24515209dd4e06fc18a19c76e"
+    }
+  ]
+}

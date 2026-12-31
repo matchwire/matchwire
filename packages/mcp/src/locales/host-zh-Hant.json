@@ -1,0 +1,13 @@
+{
+  "error.internal": "伺服器本身發生故障，未能處理此請求。請重試；如果持續失敗，請告知伺服器的營運者。",
+  "reason.auth_unavailable": "伺服器暫時無法驗證認證資訊。請求本身沒有問題，請稍後重試。",
+  "reason.insufficient_scope": "目前的認證資訊缺少此呼叫所需的權限（{requiredScope}）。請帶上該權限重新授權連接，或使用擁有該權限的金鑰。",
+  "reason.malformed_body": "無法依所宣告的壓縮格式解壓縮請求內文。請以未壓縮的形式傳送，或正確壓縮後傳送。",
+  "reason.malformed_json": "請求內文不是有效的JSON。請修正後重新傳送。",
+  "reason.method_not_allowed": "此位址只接受{allow}請求。請用POST傳送MCP訊息。",
+  "reason.origin_not_allowed": "此伺服器不接受來自該頁面來源的請求。請使用MCP用戶端連線，或請伺服器的營運者允許該來源。",
+  "reason.payload_too_large": "請求內文超過了此伺服器接受的大小。請減少單次請求傳送的內容。",
+  "reason.rate_limited": "短時間內請求過多。請等待{retryAfterSeconds}秒後重試。",
+  "reason.unauthenticated": "此請求沒有有效的認證資訊。請重新連接，或在Authorization標頭中傳送有效的存取權杖或金鑰。",
+  "reason.unsupported_media_type": "此伺服器無法讀取請求內文的字元集或壓縮格式。請以未壓縮的UTF-8 JSON傳送。"
+}

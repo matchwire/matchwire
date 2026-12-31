@@ -1,0 +1,203 @@
+{
+  "action": {
+    "advanceTo": "Move to {state}",
+    "advanceToOffer": "Move to offer",
+    "confirmSlot": "Confirm {slot}",
+    "decline": "Pass",
+    "declineCancel": "Cancel",
+    "declineConfirm": "Confirm the pass",
+    "markPass": "Mark as passed",
+    "open": {
+      "advance": "Open the candidate",
+      "evaluate": "Open details",
+      "matched": "Open the candidate",
+      "reply": "Open the chat",
+      "schedule": "Open the calendar"
+    },
+    "pass": "Pass",
+    "propose": "Propose",
+    "proposeSlots": "Propose slots",
+    "recordDecision": "Record the decision",
+    "recordHire": "Record the hire",
+    "recordHireConfirm": "Confirm the hire record",
+    "reproposeSlot": "Propose new slots",
+    "seeEvaluationsAndDecide": "Review evaluations and decide",
+    "send": "Send",
+    "writeEvaluation": "Write the evaluation"
+  },
+  "boardGroup": {
+    "attention": "Awaiting action",
+    "moving": "In progress",
+    "preparing": "Preparing"
+  },
+  "calendar": {
+    "agreed": "Slots the candidate agreed to: {slots}",
+    "note": "Availability is added and edited on the calendar page.",
+    "slotJoin": ", ",
+    "title": "Calendar"
+  },
+  "card": {
+    "advanceAcceptedBrief": "It has been {days} days since the decision. Record the hire and its start date.",
+    "advanceBrief": "{from} → {next} decision",
+    "advanceOfferedBrief": "It has been {days} days since the offer. Record the candidate's decision, or the pass.",
+    "advanceReadingEven": "even",
+    "advanceReadingPositive": "promising",
+    "advanceReadingWeak": "weak",
+    "advanceVerdictLine": "Their preferences checked against this job's conditions: {parts}. The outlook is {reading}.",
+    "advanceVerdictPart": "{item}: {verdict}",
+    "advanceVerdictSeparator": ", ",
+    "answerAndDecide": "Answer the aspects and decide",
+    "arrivedToday": "Arrived today",
+    "candidateIntentContinue": "Wants to continue ({date})",
+    "candidateIntentPending": "Intent not recorded",
+    "docAspectsNote": "This job's document screening has {total} aspects to record",
+    "evaluateProgress": "{evaluatedCount} of {itemCount} evaluated",
+    "evaluationProgress": "Interview evaluations: collected from {evaluated} of {total}",
+    "fitLine": "The fit with the job has {supports} supporting and {unknown} to confirm. The reading is {reading}.",
+    "interestArrived": "Interest arrived · {date}",
+    "noSchedule": "There is no interview scheduled with {name}. Decide whether to propose new slots or pass.",
+    "noScheduleByCandidate": "{name} cancelled the {slot} interview ({date})",
+    "noScheduleByStaff": "{actor} cancelled the {slot} interview ({date})",
+    "noScheduleNoActor": "The {slot} interview was cancelled ({date})",
+    "noScheduleNote": "Times that suit {name}: \"{note}\"",
+    "notMine": "This decision's controls are on the addressee's screen.",
+    "pickerLoading": "Loading the jobs to propose.",
+    "verdictAbsentJobGone": "There is no comparison, because the job is not published.",
+    "waitingDaysLine": "Waiting {days} days",
+    "waitingSinceYesterday": "Waiting since yesterday"
+  },
+  "chat": {
+    "title": "Chat with {name}",
+    "titleNoName": "Chat"
+  },
+  "decided": {
+    "advance": "Moved to {state}",
+    "decline": "Recorded the pass",
+    "hire": "Recorded the hire",
+    "matchedPass": "Pass recorded: {name}",
+    "reply": "Reply sent",
+    "scheduleConfirm": "Confirmed {slot}",
+    "scheduleRepropose": "Recorded the slot re-proposal",
+    "scheduleReproposeNote": "The candidate is notified of the schedule update. Your decision is kept in the history.",
+    "verdictPassed": "Marked the interview as passed"
+  },
+  "declineReason": {
+    "kindLabel": "Reason for the pass",
+    "kinds": {
+      "company_unfit": "Not a company fit",
+      "match_passed": "Passed on the matched candidate",
+      "requirements_unmet": "Does not meet this job's requirements",
+      "timing_not_now": "Not the right timing now"
+    },
+    "noteHint": "This is an internal note that is never shown to the candidate. Record the basis for the decision clearly.",
+    "noteLabel": "Note (optional)",
+    "noteLabelRequired": "Note (required)",
+    "notePlaceholder": "Internal note. Never shown to the candidate.",
+    "noteRequired": "“Not a company fit” requires a note.",
+    "preset1y": "In 1 year",
+    "preset6m": "In 6 months",
+    "required": "Choose a reason for the pass.",
+    "resumeAtLabel": "OK to propose again from",
+    "resumeAtRequired": "Choose when proposing again is OK."
+  },
+  "detail": {
+    "addresseeJoin": ", ",
+    "addresseeName": "{name}",
+    "advanceContext": "Current state: {state}. Decide whether to advance or pass.",
+    "advanceHeading": "History",
+    "advanceNote": "A pass never sends your written reasons verbatim to the candidate. Deciding leaves a record in the selection history.",
+    "decidingNoteLabel": "Deciding factor",
+    "decisionHeading": "Decision",
+    "docAspectsKicker": "Document screening aspects",
+    "docMemoKicker": "Notes from document screening",
+    "docNotesKicker": "Also record (optional)",
+    "docRecordKicker": "Decision record",
+    "evaluationCollecting": "Evaluation requested from {name} {days} days ago.",
+    "evaluationCollectingReminded": "Evaluation requested from {name} {days} days ago and reminded {reminded}.",
+    "evaluationCommentLabel": "Comment",
+    "evaluationsEmpty": "No evaluations have come in yet.",
+    "handoffNoteLabel": "To check in the interview",
+    "heading": "Decision detail",
+    "interviewEvaluationsHeading": "Interview evaluations",
+    "interviewPassNote": "Marking as passed keeps the pipeline at interviewing. Milestones like an offer are reported from the screening detail.",
+    "metaTitle": "Decision detail — matchwire",
+    "notFound": "This decision was not found.",
+    "notMine": "This decision is {names}'s turn. The controls appear only on the addressee's screen.",
+    "openCandidacyRoom": "Open the screening detail",
+    "openCandidateRoom": "Open the candidate detail page",
+    "ownEvaluationPending": "Your evaluation is still missing.",
+    "recordPrivacyNote": "Records are visible to your team only. They never reach the candidate.",
+    "recordStageDoc": "At document screening",
+    "recordStageInterview": "After the interview",
+    "remindedDaysAgo": "{days} days ago",
+    "remindedToday": "today",
+    "remindedYesterday": "yesterday",
+    "scheduleContext": "The candidate has agreed to the following slots.",
+    "scheduleHeading": "Slot status",
+    "scheduleNote": "Interviewers register their open times on the calendar.",
+    "youLabel": "You"
+  },
+  "evidence": {
+    "showAll": "Show all",
+    "showAllCount": "(+{n})",
+    "skillsHeading": "Skills",
+    "toggle": "See the evidence",
+    "workHeading": "Work history"
+  },
+  "kind": {
+    "advance": "Selection",
+    "evaluate": "Evaluation",
+    "matched": "Matched candidates",
+    "reply": "Reply",
+    "schedule": "Schedule"
+  },
+  "log": {
+    "decidedBy": "{name}",
+    "emptyTitle": "No history yet.",
+    "scheduleCancelConfirm": "Cancel it",
+    "scheduleCancelDismiss": "Keep it",
+    "scheduleCancelQuestion": "This cancels the interview with {name} on {slot}. The candidate will be told, and this cannot be undone. To set a new time, propose new slots.",
+    "scheduleStarted": "The interview time has come. It can no longer be changed or cancelled.",
+    "scheduleUndo": "Cancel confirmed schedule"
+  },
+  "metaTitle": "Decisions — matchwire",
+  "queue": {
+    "emptyAction": "View your jobs",
+    "emptyNote": "Decisions that are yours to make will line up here.",
+    "emptyTitle": "Nothing to decide right now.",
+    "evaluatorEmptyAction": "View evaluation requests",
+    "evaluatorEmptyNote": "Evaluation requests appear here when they arrive.",
+    "verdictSkips": "No comparison for {total}, because the intent is not open or the job is unpublished."
+  },
+  "rail": {
+    "empty": "Nothing yet",
+    "heading": "History (recent)",
+    "note": "Decisions take effect immediately.",
+    "seeAll": "See all",
+    "undoNote": "A confirmed schedule can be undone from its record row."
+  },
+  "record": {
+    "cancelled": "Interview cancelled",
+    "confirmed": "Schedule confirmed",
+    "reproposed": "Re-proposal requested"
+  },
+  "refusal": {
+    "noOpenCard": "This pair no longer stands."
+  },
+  "reply": {
+    "label": "Reply"
+  },
+  "tab": {
+    "kindEmpty": "Nothing of this kind to decide right now.",
+    "log": "History"
+  },
+  "title": "Decisions",
+  "toast": {
+    "interviewCancelled": "The interview was cancelled.",
+    "recordNote": "What you decided lives in the history.",
+    "scheduleUndone": "Confirmation cancelled.",
+    "scheduleUndoneNote": "This slot is now cancelled, and we let the candidate know the interview was cancelled. To set a new time, propose new slots.",
+    "undone": "Undone.",
+    "undoneNote": "The decision returns to your turn."
+  }
+}

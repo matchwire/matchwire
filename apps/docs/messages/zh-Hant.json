@@ -1,0 +1,17 @@
+{
+  "title": "用matchwire進行內部徵才與社群徵才",
+  "description": "matchwire採用開放核心模式。您可以自行架設開放原始碼的Community版，讓員工尋找內部職缺，或讓社群成員瞭解參與企業的徵才機會。",
+  "story": "閱讀虛構範例",
+  "market": "每個執行個體承載一個市場。您負責管理存取權限和資料。官方市場的帳號、職缺和配對結果不會轉入您的市場。",
+  "action": "瞭解營運準備工作",
+  "guides": "指南",
+  "operations": "部署與維運",
+  "operationsId": "維運實例",
+  "architecture": "架構",
+  "example": "MCP範例",
+  "reference": "MCP參考",
+  "manual": "應徵與招募指南",
+  "connect": "連線您的AI",
+  "official": "前往官方市場求職或徵才",
+  "language": "語言"
+}

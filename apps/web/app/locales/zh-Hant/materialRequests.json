@@ -1,0 +1,67 @@
+{
+  "chip": {
+    "declined": "已拒絕",
+    "requested": "請求中",
+    "scheduled": "依其設定將於{stage}開放",
+    "shared": "共享中"
+  },
+  "declaration": {
+    "autoOpenNote": "根據候選人的設定，預計將於{stage}自動開放",
+    "scheduledChip": "將於{stage}發送共享請求"
+  },
+  "hand": {
+    "autoAnswered": "根據候選人的設定，已共享",
+    "detailLabel": "「其他」的內容",
+    "detailRequired": "請輸入內容。",
+    "error": {
+      "already_open": "同類型的共享請求已在等待確認",
+      "invalid": "請檢查輸入內容後重試。"
+    },
+    "heading": "共享請求",
+    "kindLabel": "類型",
+    "noteLabel": "留言（選填）",
+    "pendingChip": "等待候選人確認",
+    "sent": "共享請求已發送。",
+    "submit": "發送請求",
+    "toggle": "發送共享請求"
+  },
+  "materialKind": {
+    "email": "電子郵件地址",
+    "identity": "姓名",
+    "other": "其他",
+    "phone": "電話號碼",
+    "portfolio": "作品集",
+    "resume": "履歷",
+    "work_history": "職務經歷書"
+  },
+  "room": {
+    "heading": "與該公司的共享",
+    "materialState": {
+      "granted": "共享中",
+      "none": "未共享",
+      "withdrawn": "已停止"
+    },
+    "note": "此處顯示你與該公司共享的內容，以及該公司發來的共享請求。",
+    "requestsHeading": "這家公司的共享請求",
+    "shared": "已共享資料。",
+    "shareNow": "立即共享",
+    "shareNowQuestion": "與這家公司共享嗎？"
+  },
+  "stage": {
+    "interview_passed": "面試通過後",
+    "match": "雙方都有興趣後",
+    "scheduling": "開始安排日程後"
+  },
+  "state": {
+    "companyStageOrigin": "在組織設定的階段發出的共享請求",
+    "declaredStage": "{stage}的聲明",
+    "declined": "已拒絕",
+    "declinedNote": "候選人留言：{note}",
+    "fulfilled": "已共享",
+    "interviewOrigin": "隨面試確定發出的共享請求",
+    "offerOrigin": "隨錄用通知發出的共享請求",
+    "open": "待確認",
+    "resolvedMaterial": "已共享的資料：{label}",
+    "resolvedMaterialDeleted": "已共享的資料：已刪除"
+  }
+}

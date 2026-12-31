@@ -1,0 +1,99 @@
+{
+  "name": "set_notification_preference",
+  "title": "Set one notification preference",
+  "description": "Set ONE cell of the person's preference matrix: a single notification kind on a single external channel, on or off. Read get_notification_preferences first. It names the kinds this person can receive and whether the channel can deliver at all. The stored value is an explicit choice and outlives any later change to the platform default, so writing the current default is meaningful rather than a no-op. A kind outside what a candidate receives, or a channel outside email, push and sms, refuses with zero writes. The sms channel accepts only the kinds it actually serves (interview_reminder): an sms cell on any other kind refuses with zero writes too.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "proposal_received",
+          "mutual_interest",
+          "interview_schedule_updated",
+          "candidacy_stage_changed",
+          "interview_completed",
+          "interview_reminder",
+          "interview_slot_response_nudge",
+          "message_received",
+          "agreement_recorded"
+        ],
+        "description": "Which notification kind this cell is about."
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "email",
+          "push",
+          "sms"
+        ],
+        "description": "Which external channel this cell is about."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "The value to store for this cell."
+      }
+    },
+    "required": [
+      "kind",
+      "channel",
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "proposal_received",
+          "mutual_interest",
+          "interview_schedule_updated",
+          "candidacy_stage_changed",
+          "interview_completed",
+          "interview_reminder",
+          "interview_slot_response_nudge",
+          "message_received",
+          "agreement_recorded"
+        ]
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "email",
+          "push",
+          "sms"
+        ]
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "The stored value after the call."
+      }
+    },
+    "required": [
+      "personId",
+      "kind",
+      "channel",
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

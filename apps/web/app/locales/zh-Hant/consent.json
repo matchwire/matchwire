@@ -1,0 +1,49 @@
+{
+  "grants": {
+    "empty": "還沒有。",
+    "emptyDescription": "這裡會依公司列出您共享的姓名和資料，以及您授予的聯絡方式檢視權限。"
+  },
+  "history": {
+    "empty": "尚無同意記錄。您的姓名未與任何企業共享。",
+    "emptyDescription": "公開或停止公開的操作會依時間記錄在這裡。",
+    "item": "{date} {organizationName}：",
+    "levelSuffix": "（{level}）",
+    "materialCompanyWithdrawn": "{date} 停止與「{organizationName}」共享{label}",
+    "materialDeleted": "已刪除的材料",
+    "materialDownloaded": "{date} 「{organizationName}」下載了{label}",
+    "materialOpened": "{date} {label}已向「{organizationName}」開放",
+    "materialRequestAutoAnswered": "{date}「{organizationName}」已有權限，系統已自動回應該企業的{kind}共享請求",
+    "materialRequestDeclined": "{date} 你拒絕了「{organizationName}」對{kind}的共享請求",
+    "materialRequestedAdhoc": "{date} 「{organizationName}」在「{jobTitle}」請求共享{kind}",
+    "materialRequestedCompanyStage": "{date} 「{jobTitle}」（{organizationName}）到達公司設定的階段，請求共享{kind}",
+    "materialRequestedDeclared": "{date} 「{jobTitle}」（{organizationName}）的提交資料聲明請求共享{kind}",
+    "materialRequestedInterview": "{date} 隨「{jobTitle}」（{organizationName}）的面試確定請求共享{kind}",
+    "materialRequestedOffer": "{date} 隨「{jobTitle}」（{organizationName}）的錄用通知請求共享{kind}",
+    "materialViewed": "{date} 「{organizationName}」檢視了{label}",
+    "refusalDesignated": "{date} 將「{companyName}」指定為不進行配對的企業",
+    "shared": "{date} 將{subject}共享給「{organizationName}」",
+    "sharedVia": {
+      "application": "{date} 因投遞將{subject}共享給「{organizationName}」",
+      "interview_passed": "{date} 因面試通過將{subject}共享給「{organizationName}」",
+      "mutual_interest": "{date} 因雙方都有興趣將{subject}共享給「{organizationName}」",
+      "request": "{date} 應共享請求將{subject}共享給「{organizationName}」",
+      "scheduling": "{date} 因開始安排日程將{subject}共享給「{organizationName}」"
+    },
+    "sharingEnded": "{date} 聊天已關閉，向「{organizationName}」共享姓名和資料已結束"
+  },
+  "refusal": {
+    "fallback": "無法變更。原因：{reason}",
+    "grantee_not_found": "找不到此組織。",
+    "not_self": "只有本人才能變更此設定。",
+    "person_not_found": "找不到此候選人。"
+  },
+  "verb": {
+    "granted": "已允許分享",
+    "withdrawn": "已停止分享"
+  },
+  "visibility": {
+    "anonymous": "匿名可見",
+    "full": "姓名可見",
+    "none": "不公開"
+  }
+}

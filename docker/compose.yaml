@@ -1,0 +1,142 @@
+# One-command self-host for matchwire (ADR-0036). From this directory:
+#   cp .env.example .env    # set the two MW_AUTH_SECRET_* (required) + your model keys
+#   docker compose up -d
+# Builds the web and backend images from the Dockerfiles the managed service
+# deploys, then runs the full product: ParadeDB Postgres (pgvector + pg_search,
+# the dev/CI image — ADR-0055/0056), a one-shot migration service (the exact
+# managed pre-deploy command), the web app, the API/MCP backend, and the
+# background worker (ADR-0048).
+#
+# No registry holds the two images, so each of their services sets
+# `pull_policy: never`: Compose builds an image that is missing and keeps one
+# that exists. The tag is a local label for the release of this checkout. After
+# a change to the source or to a build argument, run `docker compose build`.
+#
+# See apps/docs/content/docs/self-hosting.mdx for bootstrap + upgrades.
+#
+# Do not add a top-level `version:` key. release-please runs a YAML updater
+# over this file before the annotated-line one, and that key makes it
+# re-serialize the document — dropping every comment, including the trailing
+# annotations below that keep the image defaults in step with the release. The
+# compose spec dropped that key anyway.
+name: matchwire
+
+# Interpolated (not env_file) so a managed-Postgres DATABASE_URL in .env
+# overrides the bundled db for every service, migrate included.
+x-database-url: &database-url ${DATABASE_URL:-postgresql://matchwire:${POSTGRES_PASSWORD:-matchwire}@db:5432/matchwire}
+
+services:
+  db:
+    image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+    environment:
+      POSTGRES_USER: matchwire
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-matchwire}
+      POSTGRES_DB: matchwire
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matchwire -d matchwire"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # One-shot schema migration — the root `db:migrate`, which is also the
+  # migration step of the managed track's Railway pre-deploy, on the same
+  # backend image. It runs EVERY drizzle journal: the EE one keeps its own
+  # bookkeeping table, so a core-only migrate skips it in silence. The app
+  # services wait for it (`service_completed_successfully`), so replicas never
+  # race migrations. Re-run manually with: docker compose run --rm migrate
+  # The backend image is built here alone: backend and worker name the same image
+  # and wait for this service, so starting either of them builds it.
+  migrate:
+    image: matchwire-backend:${MW_IMAGE_TAG:-v0.1.0} # x-release-please-version
+    pull_policy: never
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+    command: ["pnpm", "run", "db:migrate"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    image: matchwire-web:${MW_IMAGE_TAG:-v0.1.0} # x-release-please-version
+    pull_policy: never
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      # The public web origin, read at build time for the form-origin check. An
+      # unset one is left out; after a change, run `docker compose build web`.
+      args:
+        - BETTER_AUTH_URL
+        - MW_PUBLIC_WEB_URL
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: *database-url
+      # Required interpolation: `docker compose up`/`config` fails fast when the
+      # candidate-realm auth secret is unset, so the dev fallback secret can
+      # never reach a self-host deploy (ADR-0098).
+      MW_AUTH_SECRET_CANDIDATE: ${MW_AUTH_SECRET_CANDIDATE:?set MW_AUTH_SECRET_CANDIDATE in docker/.env (openssl rand -hex 32)}
+      MW_AUTH_SECRET_STAFF: ${MW_AUTH_SECRET_STAFF:?set MW_AUTH_SECRET_STAFF in docker/.env (openssl rand -hex 32)}
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  backend:
+    image: matchwire-backend:${MW_IMAGE_TAG:-v0.1.0} # x-release-please-version
+    pull_policy: never
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: *database-url
+    env_file:
+      - .env
+    healthcheck:
+      # Railway parity: the public liveness route of apps/backend (ADR-0052).
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Same image as the backend, second command (ADR-0048): the Graphile Worker
+  # process that runs reindexing and other background jobs.
+  worker:
+    image: matchwire-backend:${MW_IMAGE_TAG:-v0.1.0} # x-release-please-version
+    pull_policy: never
+    command:
+      [
+        "node",
+        "--import",
+        "./apps/backend/instrument.mjs",
+        "--enable-source-maps",
+        "apps/backend/dist/worker.js",
+      ]
+    environment:
+      DATABASE_URL: *database-url
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  db-data:

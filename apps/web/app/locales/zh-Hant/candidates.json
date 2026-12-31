@@ -1,0 +1,286 @@
+{
+  "candidateDetail": {
+    "anonymousName": "匿名候選人 {handle}",
+    "anonymousNote": "姓名、頭銜和自我介紹未公開。隨著甄選的推進，將在本人設定的階段披露。",
+    "backToPools": "返回手邊",
+    "commentHint": "申請人會將此視為您判斷的理由。",
+    "commentLabel": "一句話評語",
+    "commentTooLong": "一句話評語不得超過300個字元。",
+    "dispute": "提出異議",
+    "evaluationHeading": "團隊評估",
+    "evaluationVisibilityNote": "候選人看不到。",
+    "evaluatorGone": "已退出的成員",
+    "gradeA": "A（想見面）",
+    "gradeB": "B（視條件而定）",
+    "gradeLegend": "評等",
+    "gradeNone": "無",
+    "gradeS": "S（非常想見面）",
+    "materials": {
+      "download": "下載",
+      "heading": "本人材料",
+      "importedAt": "匯入：{date}",
+      "kind": {
+        "file_document": "文件",
+        "file_json_resume": "JSON Resume",
+        "pasted_text": "貼上文字"
+      },
+      "note": "候選人向貴公司開放的材料。檢視與下載會記錄在本人的歷史中。",
+      "open": "開啟"
+    },
+    "metaTitle": "{name} — matchwire",
+    "noClaims": "沒有可驗證的項目。",
+    "noSkills": "尚未登錄技能。",
+    "noSummary": "尚未登錄摘要。",
+    "notFound": "找不到候選人。",
+    "notFoundBody": "連結可能已過期，或該候選人已不在手邊。",
+    "notFoundTitle": "找不到候選人",
+    "noWork": "尚未登錄工作經歷。",
+    "profileHeading": "個人資料",
+    "quickEvaluationKicker": "快速評估",
+    "requestEvaluationsEmpty": "還沒有透過邀請保存的評估。",
+    "requestEvaluationsKicker": "透過邀請保存的評估",
+    "skillKeywords": "（{keywords}）",
+    "skillsHeading": "技能",
+    "verificationHeading": "驗證（內部人資交叉核對）",
+    "verify": "驗證",
+    "workEntry": "{position} @ {company}",
+    "workHeading": "工作經歷"
+  },
+  "card": {
+    "desiredLocationsPart": " ・ 期望工作地點：{locations}",
+    "desiredSalaryPart": " ・ 期望年薪：{salary}",
+    "evaluationGrade": "評等：{grade}",
+    "intent": "轉職意願：{mobility}",
+    "intentSideJobPart": " / {sideJob}",
+    "staffBadge": "工作人員"
+  },
+  "criteria": {
+    "basis": "判定所用版本：簡報v{briefVersion}・個人資料{profileVersion}・{generatedAt}",
+    "noBrief": "說明尚未填寫，暫無判定基準。",
+    "noBriefDoor": "填寫說明",
+    "pending": "判定準備中，將於下次巡查後顯示。",
+    "profileVersionN": "v{version}",
+    "profileVersionNone": "無版本",
+    "verdict": {
+      "against": "顧慮",
+      "supports": "支持",
+      "unknown": "待確認"
+    }
+  },
+  "discover": {
+    "addedToPoolToast": "已將{name}加入「{pool}」",
+    "addToPool": "加入人才庫",
+    "selectPoolRequired": "請選擇要加入的人才庫。"
+  },
+  "evaluationRefusal": {
+    "fallback": "無法儲存評估。",
+    "person_not_found": "找不到這位候選人。"
+  },
+  "matchBand": {
+    "conditionsCounts": "待確認{total}項",
+    "conditionsLabel": "與候選人條件的一致性",
+    "fitCounts": "支持依據{supports}・待確認{unknown}",
+    "fitLabel": "與職缺的契合",
+    "inferredMarker": "推測：",
+    "reading": {
+      "even": "五五開",
+      "positive": "看好",
+      "weak": "偏弱"
+    },
+    "scope": "僅與本人申報的條件比對。可能存在未確認項。"
+  },
+  "matchScoreBand": {
+    "high": "契合度：高",
+    "low": "契合度：低",
+    "mid": "契合度：中"
+  },
+  "poolDetail": {
+    "addedAt": "{date} 加入",
+    "bulkCardHeading": "批次請求評價 — 已選{selected}人",
+    "bulkClearSelection": "取消選取",
+    "bulkHint": "選擇列後，可以批次請求評價。",
+    "bulkMax": "一次最多可請求{max}人。",
+    "bulkNoJob": "還沒有可請求評估的職缺。",
+    "bulkRequest": "批次請求評價",
+    "bulkSelected": "已選 {selected}人",
+    "factsHeading": "這份名單",
+    "gradeAs": "評等{grade}",
+    "gradeClear": "清除評等",
+    "memberCount": "{members}人",
+    "membersEmpty": "目前還沒有任何人。",
+    "membersHeading": "成員",
+    "metaTitle": "{poolName} — matchwire",
+    "notFound": "找不到人才庫。",
+    "privacyNote": "加入名單不會被對方知曉，只會留在你們自己的記錄中。",
+    "removedToast": "已移出{name}",
+    "removeMember": "移除",
+    "selectMember": "選取{name}"
+  },
+  "poolKind": {
+    "talentPool": "人才庫",
+    "target": "目標名單",
+    "targetWithJob": "目標名單（{jobTitle}）",
+    "watchlist": "有興趣"
+  },
+  "poolRefusal": {
+    "duplicate_pool_name": "已有同名的人才庫。請使用其他名稱。",
+    "fallback": "無法完成操作。",
+    "job_not_found": "找不到此職缺。",
+    "person_not_found": "找不到這位候選人。",
+    "pool_not_found": "找不到此人才庫。",
+    "watchlist_immutable": "不能變更或刪除有興趣名單。"
+  },
+  "pools": {
+    "aggregates": "全部{members}人 ・ 未評估{unevaluated}人 ・ 已評估{evaluated}人",
+    "createdToast": "已建立「{name}」",
+    "createHeading": "建立人才庫",
+    "deletedToast": "已刪除「{name}」",
+    "deleteQuestion": "將刪除「{name}」。所屬的{members}人會退出此人才庫，評估記錄會保留。無法復原。",
+    "deleteQuestionEmpty": "將刪除「{name}」。無法復原。",
+    "empty": "目前沒有任何人才庫。您可以使用下方表單建立。",
+    "jobAnchorLabel": "連結為目標名單的職缺或草稿（選填）",
+    "jobAnchorNone": "不連結（人才庫）",
+    "metaTitle": "手邊 — matchwire",
+    "nameLabel": "人才庫名稱",
+    "nameRequired": "請輸入人才庫名稱。",
+    "sub": "手邊保留的人與按職缺的目標名單。與候選人相遇的地方是配對與人才庫。",
+    "title": "手邊",
+    "watchlistEmpty": "還沒有人。在候選人頁面點「放到手邊」，即可顯示在這裡。",
+    "watchlistRow": "放到手邊的人"
+  },
+  "room": {
+    "concurrentNote": "{title}的甄選進行中",
+    "conditionsHeading": "已登記的條件",
+    "conditionState": {
+      "applies": "適用",
+      "doesNotApply": "不適用",
+      "notAutomated": "不適用自動處理",
+      "paused": "已停用",
+      "unknown": "不明"
+    },
+    "declineElsewhereNote": "曾在{title}被婉拒",
+    "declineRegistered": "登記：{name}・{date}",
+    "declineRegistrantUnknown": "無記錄",
+    "declineRelease": "解除",
+    "declineReleaseCancel": "取消",
+    "declineReleaseConfirm": "確認解除",
+    "declineReleaseNotFound": "該婉拒已被解除。",
+    "declineReleaseQuestion": "要解除該婉拒嗎？下次配對起將重新出現在候選中。",
+    "declineResumeAt": "{date}起可再次提案",
+    "declinesHeading": "婉拒登記",
+    "desiredEmployment": "期望雇用形式",
+    "fullRemoteSuffix": "（完全遠端）",
+    "handsHeading": "手邊",
+    "jobAnywhere": "不限地點（完全遠端）",
+    "jobPrompt": "以哪個職缺來看這個人？",
+    "jobPromptEmpty": "目前沒有可選的職缺。與此人配對的職缺，或此人已表達有興趣的職缺，都會顯示在這裡。",
+    "jobPromptLabel": "選擇職缺",
+    "jobPromptNote": "只會列出與此人配對的職缺，或此人已表達有興趣的職缺。選擇職缺後，即可查看可執行的操作。若對方已公開偏好條件，也會顯示比對結果。",
+    "jobPromptPlaceholder": "選擇職缺…",
+    "jobUnclassified": "未分類",
+    "jobUndisclosed": "未公開",
+    "matchClosed": "只有公開求職意願的候選人，才會顯示意願與工作方式條件。",
+    "matchHeader": {
+      "job": "職缺條件",
+      "mine": "本人期望"
+    },
+    "matchHeading": "與職缺條件的比對 — {title}",
+    "matchItem": {
+      "employment": "聘僱類型",
+      "location": "工作地點",
+      "occupation": "職種",
+      "salary": "年薪",
+      "workstyle": "進辦公室頻率"
+    },
+    "noPreference": "未填寫期望",
+    "officeAccept": "可接受：{range}",
+    "officeActual": "實際：{range}",
+    "preferencesHeading": "意願與期望條件",
+    "prefLocations": "期望工作地點",
+    "prefMobility": "求職意願",
+    "prefOccupations": "期望職種",
+    "prefOffice": "進辦公室頻率",
+    "prefSalary": "期望年薪",
+    "propose": {
+      "cannot": "無法提案",
+      "close": "關閉",
+      "consequence": "不能附帶留言。送達對方的只有提案，對方在「決定」中逐行回答「有興趣」或「跳過」。",
+      "fitAxisSeparator": "、",
+      "fitInside": "比對：符合期望",
+      "fitOutside": "比對：{axes}不符合，其餘符合",
+      "heading": "提案",
+      "headlineInterested": "從搜尋對{title}表達有興趣・{date}",
+      "headlineMatched": "與{title}配對・{date}",
+      "matchedJobChip": "配對的職缺",
+      "mutual": "雙方都有興趣 {date}",
+      "none": "只能向已與公司職缺配對的候選人，或從搜尋中表達有興趣的候選人提案。此人還沒有已建立配對的職缺。",
+      "noteFromCandidate": "候選人留言：{note}",
+      "openChat": "開啟聊天",
+      "originInterested": "從搜尋表達有興趣・{date}",
+      "originMatched": "配對・{date}",
+      "passed": "已跳過 {date}。可以再次提案。",
+      "submit": "提案所選的{n}個職缺",
+      "submitEmpty": "選擇職缺後提案",
+      "termsBrief": "告訴對方您想在聊天中談不依賴職缺的條件。如果對方有興趣，聊天會從一開始就以「約定的條件」為話題。",
+      "termsTitle": "不依賴任何職缺的條件",
+      "toast": "已提案{titles}。將送達{name}的「決定」。",
+      "toastMutual": "已提案{titles}。雙方都有興趣。",
+      "waiting": "已提案 {date}。等待回答。"
+    },
+    "railLabel": "比對與操作",
+    "verdict": {
+      "inside": "符合",
+      "match": "符合",
+      "noCondition": "無條件",
+      "noOverlap": "無重疊",
+      "noRowForCurrency": "貨幣不同，未比對",
+      "notDeclared": "未申報",
+      "outside": "不符合",
+      "overlap": "有重疊"
+    }
+  },
+  "trust": {
+    "disputed": "需要檢視",
+    "expired": "已過期",
+    "self_reported": "自行申報",
+    "verified": "已驗證",
+    "verifiedTitle": "{method} / {date}"
+  },
+  "verificationClaim": {
+    "awards": "獎項：{title}",
+    "certificates": "證照：{name}",
+    "currentSalary": "目前年薪",
+    "education": "學歷：{institution}",
+    "languages": "語言：{language}",
+    "skills": "技能：{name}",
+    "work": "工作經歷：{employer}，{position}"
+  },
+  "verificationMethod": {
+    "document_review": "文件審查",
+    "issuer_authoritative": "內部人資交叉核對",
+    "vc_reference": "VC參照"
+  },
+  "verificationRefusal": {
+    "claim_not_found": "找不到該項目。個人資料可能已變更。",
+    "not_org_member": "只有組織成員可以記錄驗證。",
+    "person_not_found": "找不到候選人。",
+    "self_verification": "不能記錄由本人進行的驗證。"
+  },
+  "watchlist": {
+    "add": "放到手邊",
+    "addedToast": "已將{name}放到手邊",
+    "consequence": "只會留在你們的記錄裡，不會告知本人。",
+    "remove": "從手邊移除",
+    "removedToast": "已從手邊移除{name}"
+  },
+  "workState": {
+    "considering": "考慮中",
+    "decision_pending": "等待決定",
+    "evaluated": "已評估",
+    "in_contact": "接觸中",
+    "unevaluated": "未評估"
+  },
+  "workStateFilter": {
+    "all": "全部"
+  }
+}

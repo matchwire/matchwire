@@ -1,0 +1,42 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": [
+    "packages/schema/src/interest.ts",
+    "packages/schema/src/disclosure.ts",
+    "packages/schema/src/verification.ts",
+    "packages/schema/src/candidacy.ts",
+    "packages/schema/src/capture.ts",
+    "packages/schema/src/job-public-view.ts",
+    "packages/schema/src/markdown-blocks.ts",
+    "packages/schema/src/boundary/google-job-posting.ts"
+  ],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "thresholds": {
+    "high": 80,
+    "low": 65,
+    "break": 60
+  },
+  "concurrency": 4,
+  "vitest": {
+    "configFile": "packages/schema/vitest.config.ts",
+    "dir": "packages/schema"
+  },
+  "ignorePatterns": [
+    "**",
+    "!vitest.base.ts",
+    "!tsconfig.base.json",
+    "!packages/schema/package.json",
+    "!packages/schema/*.config.*",
+    "!packages/schema/tsconfig.json",
+    "!packages/schema/src/**",
+    "!packages/schema/contracts/**",
+    "**/.env*"
+  ],
+  "htmlReporter": {
+    "fileName": "packages/schema/reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "packages/schema/reports/mutation/mutation.json"
+  }
+}

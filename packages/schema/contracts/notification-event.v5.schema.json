@@ -1,0 +1,154 @@
+{
+  "$id": "https://matchwire.dev/schema/notification-event/5",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^5\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 5 (pattern \"5.<minor>.<patch>\", e.g. \"5.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "new_candidate",
+        "profile_view",
+        "recommendation",
+        "message_received",
+        "proposal_received",
+        "mutual_interest",
+        "interview_schedule_updated",
+        "candidacy_stage_changed",
+        "job_published",
+        "webhook_endpoint_disabled",
+        "evaluation_requested",
+        "evaluation_reminder",
+        "candidacy_advance_pending",
+        "interview_slot_responded",
+        "counter_request_received",
+        "counter_request_resolved",
+        "interview_completed",
+        "interview_result_recorded",
+        "interview_reminder",
+        "interview_debrief_reminder",
+        "interview_slot_response_nudge",
+        "interview_slot_confirmation_nudge",
+        "material_disclosure_opened",
+        "material_request_received",
+        "material_request_answered",
+        "material_request_resolved",
+        "agreement_recorded",
+        "agreement_answered",
+        "proposal_requested",
+        "interview_cancelled"
+      ],
+      "description": "What happened. message_received, proposal_requested and agreement_answered concern the chat. For proposal_received and agreement_recorded, check Decisions for outstanding answers. mutual_interest opens the chat or changes its topic. candidacy_stage_changed and candidacy_advance_pending concern selection. interview_schedule_updated, interview_slot_responded, interview_slot_response_nudge, interview_slot_confirmation_nudge, interview_reminder and interview_cancelled concern scheduling. interview_completed, interview_debrief_reminder and interview_result_recorded concern the outcome. evaluation_requested and evaluation_reminder concern an evaluation. material_disclosure_opened, material_request_received, material_request_answered and material_request_resolved concern sharing. job_published marks publication. webhook_endpoint_disabled means delivery stopped. Use the subject to check current details where your role allows it."
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "Company ID for this event, even when the candidate is the recipient."
+    },
+    "recipientToken": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "Recipient reference. Use the recipient token, never a person ID."
+    },
+    "addressedTo": {
+      "type": "string",
+      "enum": [
+        "candidate",
+        "staff"
+      ],
+      "description": "Recipient role for this notice. candidate means the person concerned, staff a member of the company."
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "job",
+            "organization",
+            "candidacy",
+            "thread",
+            "webhook_endpoint",
+            "agreement"
+          ],
+          "description": "What the notice concerns. person refers to a candidate, job to a posting, organization to a company, \"candidacy\" to a selection, thread to a chat, webhook_endpoint to a webhook and agreement to terms agreed independently of a job."
+        },
+        "ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "For a person, use the candidate reference. Otherwise use the ID of the posting, company, selection, chat, webhook or agreement that triggered the notification."
+        },
+        "ownerOrganizationId": {
+          "description": "Company ID for checking access. Required only for a person. Omit otherwise.",
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "jobId": {
+          "description": "Job ID for a job-specific notice about a person or the job discussed in a chat at the time of the message. Omit for other subjects or a chat without a job.",
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "seat": {
+          "description": "Job or agreement that determines staff access. Only for company and webhook subjects. Required for proposal_received and material_disclosure_opened. Omit for personal webhooks. This setting does not route webhooks.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "job",
+                "agreement"
+              ],
+              "description": "job for a posting or agreement for terms independent of a posting."
+            },
+            "ref": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "ID of the job or agreement associated with the notice."
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "description": "The subject of a notification: what it is about, by opaque reference only."
+    },
+    "dedupeKey": {
+      "description": "Idempotency key: a delivery with the same (recipient, kind, channel, dedupeKey) is published at most once, service-globally — safe for job retries.",
+      "type": "string",
+      "minLength": 1
+    },
+    "occurredAt": {
+      "description": "When the triggering event happened."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "organizationId",
+    "recipientToken",
+    "addressedTo",
+    "subject",
+    "occurredAt"
+  ],
+  "additionalProperties": false,
+  "description": "Notification event. Use references only. The reader's current access determines which details appear."
+}

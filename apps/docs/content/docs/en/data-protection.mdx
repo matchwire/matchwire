@@ -1,0 +1,73 @@
+---
+title: How matchwire protects your data
+description: See what each company can read, how to stop sharing a document and what to download before you close your candidate account.
+---
+
+[Choose your market, release and role](/docs/getting-started#which-market-and-release-do-you-use) · [Candidate](/docs/getting-started#candidate-path) · [Hiring team](/docs/getting-started#hiring-team-path)
+
+A company can read a note you send with your interest **before it knows your name**. Check the text before you send it. A signature, a personal link or a description of a particular project could identify you.
+
+## What can each company see?
+
+Imagine you're Kai. You choose **Tell them you're interested** on a job at Cedar and add “Can I work from Osaka?” You also match a job at Elm. You haven't contacted Elm. Neither company can search for candidates.
+
+Both teams can see your anonymous profile, including skills and work history. They can compare their job with your preferences, for example whether the work location matches. Your private conditions stay hidden. If one rules out a proposal, the team sees **Cannot propose** without the reason.
+
+In **Privacy**, you keep the defaults for your name (**After mutual interest**) and for email and phone (**Once scheduling starts**). You have verified your number and enabled it for contact. You set your résumé PDF to **After mutual interest** and leave your portfolio at **No automatic sharing**. You grant no exceptions.
+
+| What happens | Cedar can see | Elm can see |
+| --- | --- | --- |
+| You send the note. Neither company has proposed a job. | Anonymous profile, comparison and your note | Anonymous profile and comparison |
+| Cedar proposes the same job. You reach mutual interest. | Your full profile with your name, the résumé and the chat starting with your note. No portfolio or contact details. | Anonymous profile and comparison |
+| Cedar proposes an interview time. | The same information plus your sign-in email and verified contact number | Anonymous profile and comparison |
+| You choose **Stop sharing** for the résumé with Cedar. | Your full profile, chat and contact details. Neither document. | Anonymous profile and comparison |
+
+Only Cedar receives the note. A number you use only for authentication stays private. You can check **Sharing with this company** in the chat and **Record** on the Privacy page.
+
+## How do I stop sharing a file?
+
+On **Profile**, find the material, choose **Stop sharing** and confirm the company. Cedar can no longer view or download the résumé through matchwire. A later milestone, even a passed interview, won't reopen it. You have to grant Cedar access again.
+
+A company needs **both** full profile access and permission for that particular material. If you grant access to a file while your name is still private, the company can't open it yet. In the example Cedar can see your name but can't open the private portfolio.
+
+Changing a [disclosure setting](/docs/getting-started#disclosure-settings) affects future milestones. It doesn't replay a stage a company already passed or cancel an existing share. To grant an exception, choose **Share** on the company's request.
+
+When **all** selections with Cedar have ended, the 14-day countdown begins. If none starts again in that time, Cedar loses access to your name and any remaining shared materials. The chat becomes read-only. Unlike your own withdrawal, this automatic end allows a new selection to trigger sharing again.
+
+Sharing a contact has no undo. Even after selection ends, the company can still see your current email or phone number if you shared it and it remains available for contact. Nothing in matchwire can recall a number someone wrote down or a file they saved.
+
+## Which export should I download?
+
+Before closing your account, open **Settings → Data**. Choose the export you need and check the download while you can still sign in.
+
+- **Export your data → Export** downloads a JSON Resume of your profile. It includes the email from your current session in `basics.email`. It doesn't include original documents, chat or consent history.
+- **Export with materials → Download** gives you a ZIP. Its `resume.json` is byte for byte the same JSON Resume. Open `manifest.json` for the inventory of imports, then look in `materials/` for the originals. The inventory describes what you imported, regardless of what you shared.
+
+| Import in the inventory | With object storage | Without object storage |
+| --- | --- | --- |
+| Uploaded résumé with a stored file | Original file | Inventory entry only |
+| Pasted text with a saved body | Text file | Text file |
+| A link with no stored copy | Inventory entry only | Inventory entry only |
+
+If storage is configured but a stored file can't be retrieved, the ZIP download fails. Keep your account open until you've recovered the files you need.
+
+## What stays when I close my candidate account?
+
+Under **Settings → Data**, review **What gets deleted** and **What remains** before confirming. Deletion is permanent. In both cases you lose your candidate sign-in and sessions. matchwire removes your candidate profile and its history, stored imports, candidate settings, applications and messages you sent as a candidate. Other people's messages can remain. An agreement stays on record with its reference to you as the candidate cleared.
+
+- **No staff login and no organization membership.** Choose **Delete your account**. This also erases your identity. Records of consent, disclosure and selection remain under a pseudonymous identifier. The link from that identifier to your account is gone.
+- **A staff login or an organization membership.** Choose **Delete candidate account**. Either counts, including a membership without a staff login. Your name, email and profile picture stay, along with any staff sign-in, memberships and messages you sent as staff. The same history remains linked to you. To erase your identity later, you must sign in as staff. In your organization account settings, open **Data** and choose **Delete personal data**. A sole admin must first hand over that role.
+
+Ask the operator of your installation how long it keeps backups and logs. Ask recipients about copies they kept. Closing your account doesn't control either retention period.
+
+## Check the implementation
+
+These files are in English.
+
+| Topic | Design decisions | Implementation | Integration tests |
+| --- | --- | --- | --- |
+| Profile and note | Disclosure (`docs/product-canon.md#6-disclosure`), profile access (`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`) | Interest (`packages/db/src/interests.ts`), settings (`packages/db/src/disclosure-policy.ts`) | Note in chat (`packages/db/src/interests.integration.test.ts`), name (`packages/db/src/disclosure-policy.integration.test.ts`) |
+| Documents | Material access (`docs/decisions/0159-per-material-staged-disclosure-layers-an-append-only-consent-stream-monotone-milestones-and-a-full-only-narrowing-gate-onto-the-disclosure-boundary.md`) | Permissions (`packages/schema/src/material-disclosure.ts`), file access (`packages/db/src/material-disclosure.ts`) | Grants and withdrawal (`packages/db/src/material-disclosure.integration.test.ts`) |
+| Contacts and end of sharing | Contact channels (`docs/decisions/0214-contact-channels-are-account-attributes-by-deliberate-pii-minimization-exception-and-contact-sharing-is-a-grant-only-value-free-ledger-beside-the-disclosure-policy-stream.md`), sharing period (`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`) | Contacts (`packages/db/src/contact-share.ts`), end of sharing (`packages/db/src/sharing-end.ts`) | Contacts (`packages/db/src/contact-share.integration.test.ts`), automatic closure (`packages/db/src/sharing-end.integration.test.ts`) |
+| Export | Personal export (`docs/decisions/0092-person-erasure-is-a-classified-registry-gated-organization-scoped-choke-point-with-json-resume-self-export.md`) | JSON Resume (`apps/web/app/routes/profile-export.tsx`), ZIP contents (`apps/web/app/export-archive.server.ts`) | Profile (`apps/web/app/routes/profile-export.integration.test.ts`), archive (`apps/web/app/routes/profile-export-archive.integration.test.ts`) |
+| Account closure | Accounts and identity (`docs/decisions/0219-an-account-is-realm-scoped-closing-the-candidate-account-sweeps-the-candidate-side-by-the-classification-s-account-axis-and-leaves-a-seat-holder-standing-so-the-person-is-erased-by-whichever-account-closes-last.md`) | Candidate account (`packages/db/src/candidate-account.ts`) | Closure and erasure (`packages/db/src/erase-person.integration.test.ts`) |

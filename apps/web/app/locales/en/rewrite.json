@@ -1,0 +1,36 @@
+{
+  "applied": "Polished the text",
+  "ariaLabel": "Have matchwire polish this text",
+  "button": "Polish",
+  "factAsk": {
+    "add": "Add this fact",
+    "addLabel": "If you have it, one line right here",
+    "fallbackQuestion": "That is not in the original text. Is there a fact you can add?",
+    "later": "Later",
+    "placeholder": "e.g. cut p99 latency by 42%, 320M requests per month"
+  },
+  "failed": "Could not polish the text. Please try again in a moment.",
+  "instruction": {
+    "emptyHint": "Nothing changes without an instruction",
+    "label": "Rewrite with an instruction",
+    "placeholder": "e.g. lead with results, keep it short",
+    "run": "Rewrite"
+  },
+  "noChange": "Found nothing to polish.",
+  "panel": {
+    "cancel": "Cancel",
+    "draftLead": "Rewrite draft: {text}",
+    "draftNote": "A draft rewritten with the instruction \"{instruction}\". The original text stays until you apply it.",
+    "open": "Have it rewritten",
+    "run": "Request the rewrite",
+    "target": "Entry to rewrite"
+  },
+  "presets": {
+    "addNumbers": "Add numbers",
+    "concise": "Make it concise",
+    "groupLabel": "Preset instructions",
+    "joiner": ", ",
+    "resultsFirst": "Lead with results"
+  },
+  "rateLimited": "Too many requests. Please wait a moment and try again."
+}

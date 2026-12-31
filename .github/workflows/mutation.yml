@@ -1,0 +1,92 @@
+name: Mutation
+
+# Deterministic package contracts (ADR-0045): one job, every package that
+# carries a Stryker config, and on a PR only the packages whose score the
+# diff can move. A package's score is a function of the files its Stryker
+# sandbox receives (its manifest, configuration, source and tests, and the
+# two root files every sandbox copies), the workspace packages those tests
+# resolve through `dist`, and its external dependencies in the lockfile. The
+# change set is `scripts/mutation-affected.mjs` (a file the package's
+# `mutate` task reads — never its top-level prose or `docs/` — its own
+# lockfile importer, a turbo global dependency, or the `mutate` task
+# definition), and the graph is turbo's: a reached package goes in as
+# `--filter=...<name>`, itself and its dependents, or — when it is reached
+# only by files that stay outside its sandbox, a top-level test that reads
+# its own `dist` — as `--filter=...^<name>`, its dependents alone. Adding a package to the
+# population never adds a job, and a lockfile edit outside every importer
+# (an `overrides` line) reaches none, where turbo's own `--affected` would
+# claim every package. Every skipped package would only reproduce the score
+# `main` already carries. ADR-0062
+# keeps `--affected` out of `check`; this row (`mutation`) is the one required
+# context that selects by the diff, registered in matchwire-infra's ruleset,
+# and it is green on a PR that reaches no package because the job still runs.
+# No schedule:
+# `main` moves only through PRs, and the PR that moved a package measured it.
+# `workflow_dispatch` measures every package.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # The worst case is every package in sequence (a shared floor or a
+    # test-runner bump reaches all of them). The 2-core GitHub-hosted runner,
+    # about twice as slow as this 4-vCPU one, measured @matchwire/schema alone
+    # at 49 minutes (run 43070494049) and schema, vc and rag together past 60,
+    # so half of the 120 it needed there.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # On a PR the checkout is the merge commit; the selection diffs it
+          # against its first parent (the base tip it merges onto), so both
+          # parents must be in the clone. Full history is a 1 GiB pack.
+          fetch-depth: 2
+      - uses: ./.github/actions/setup
+        with:
+          # `mutate` depends on `^build`: the workspace packages a package's
+          # tests resolve through `dist` are built first, and they hit the
+          # entries the `check-rest` lane saved. This job restores only (ADR-0062).
+          turbo-cache-key: turbo
+      # One package at a time: each Stryker run already saturates the runner
+      # (`concurrency: 4` per config), and two at once would only trade
+      # throughput for mutant timeouts.
+      - name: Measure the packages this change reaches
+        env:
+          ON_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          if [ "$ON_PULL_REQUEST" = true ]; then
+            # An empty filter list means the PR diff reaches no package:
+            # nothing to measure, the row stays green. Word-split on purpose —
+            # the script prints one `--filter=` per reached package.
+            FILTERS="$(node scripts/mutation-affected.mjs --base "$(git rev-parse HEAD^1)" --head HEAD --filters)"
+            if [ -z "$FILTERS" ]; then
+              echo "mutation: the diff reaches no package — nothing to measure"
+            else
+              # shellcheck disable=SC2086
+              pnpm exec turbo run mutate --concurrency=1 $FILTERS
+            fi
+          else
+            pnpm exec turbo run mutate --concurrency=1
+          fi
+      - name: Upload Stryker reports
+        # Only a measurement leaves reports; a run that reached no package
+        # has none, and that is not a warning.
+        if: ${{ !cancelled() && hashFiles('packages/*/reports/**') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-${{ github.sha }}-${{ github.run_attempt }}
+          path: packages/*/reports
+          if-no-files-found: error
+          retention-days: 7

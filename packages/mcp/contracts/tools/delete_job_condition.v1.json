@@ -1,0 +1,46 @@
+{
+  "name": "delete_job_condition",
+  "title": "Delete a job condition",
+  "description": "Delete a job condition by ID from get_job_conditions. It disappears immediately. Adding the same sentence again classifies it anew.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Condition ID from get_job_conditions conditions[].conditionId."
+      }
+    },
+    "required": [
+      "jobId",
+      "conditionId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the deleted condition."
+      }
+    },
+    "required": [
+      "conditionId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "account": {
+    "fallback": "账号",
+    "help": "帮助",
+    "orgSettings": "组织设置",
+    "settings": "设置",
+    "signOut": "退出登录",
+    "support": "联系运营方",
+    "switchToCandidate": "切换到候选人账号",
+    "switchToStaff": "切换到招聘人员账号"
+  },
+  "candidateNav": {
+    "availability": "日历",
+    "conditions": "期望条件",
+    "home": "首页",
+    "privacy": "隐私",
+    "profile": "个人资料",
+    "reports": "报告",
+    "search": "搜索"
+  },
+  "chrome": {
+    "brandHome": "matchwire首页",
+    "drawerTitle": "菜单",
+    "openMenu": "打开菜单",
+    "primaryNav": "全局导航",
+    "sectionNav": "分区导航",
+    "skipToContent": "跳至正文"
+  },
+  "language": {
+    "sectionLabel": "语言"
+  },
+  "navBadge": {
+    "label": "{badgeCount}项待处理"
+  },
+  "onboardingSteps": {
+    "conditions": "期望条件",
+    "label": "初始步骤",
+    "profile": "个人资料",
+    "ready": "准备"
+  },
+  "staffNav": {
+    "calendar": "日历",
+    "company": "公司",
+    "evaluationRequests": "评价请求",
+    "evaluations": "评价",
+    "home": "首页",
+    "jobList": "所有职位",
+    "jobNew": "新建职位",
+    "jobs": "职位",
+    "messages": "消息",
+    "pools": "手边",
+    "reports": "报告"
+  },
+  "staffOnboardingSteps": {
+    "company": "公司信息",
+    "connect": "连接",
+    "label": "初始步骤"
+  },
+  "switcher": {
+    "allJobsDoor": "查看全部职位",
+    "noMatches": "没有符合的职位。",
+    "pendingEmpty": "没有等待决定的职位。",
+    "pendingHeading": "等待决定的职位",
+    "placeholder": "按职位名称搜索",
+    "title": "跳转到职位",
+    "trigger": "跳转到职位"
+  },
+  "theme": {
+    "auto": "自动",
+    "dark": "深色",
+    "light": "浅色",
+    "pillLabel": "主题：{mode}",
+    "sectionLabel": "主题"
+  }
+}

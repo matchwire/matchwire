@@ -1,0 +1,44 @@
+{
+  "name": "@matchwire/docs",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:mcp-tools": "node scripts/sync-mcp-tools.mjs",
+    "sync:contracts": "node scripts/sync-contracts.mjs",
+    "predev": "node scripts/sync-mcp-tools.mjs && node scripts/sync-contracts.mjs",
+    "dev": "node --experimental-strip-types server.mts --dev",
+    "prebuild": "node scripts/sync-mcp-tools.mjs && node scripts/sync-contracts.mjs",
+    "build": "fumadocs-mdx && MW_DOCS_NOTICES_SOURCE_MAPS=1 next build && node --experimental-strip-types scripts/third-party-notices.mts",
+    "start": "node --experimental-strip-types server.mts",
+    "pretypecheck": "node scripts/sync-mcp-tools.mjs && node scripts/sync-contracts.mjs",
+    "typecheck": "fumadocs-mdx && tsc --noEmit",
+    "pretest": "node scripts/sync-mcp-tools.mjs && node scripts/sync-contracts.mjs",
+    "test": "pnpm build && pnpm test:unit && pnpm test:browser",
+    "test:unit": "node --experimental-strip-types --test --test-timeout=600000 scripts/*.test.mjs scripts/*.test.mts && MW_DEPLOYMENT_ENV=development MW_EXPECT_DOCS_NOINDEX=1 node --experimental-strip-types --test --test-timeout=600000 --test-name-pattern=\"deployment headers\" scripts/i18n-routes.test.mjs",
+    "test:browser": "node --experimental-strip-types scripts/i18n-browser.mjs && node --experimental-strip-types scripts/delivery-browser.mts"
+  },
+  "dependencies": {
+    "@fumadocs/language": "^0.2.22",
+    "flexsearch": "catalog:",
+    "fumadocs-core": "^16.20.6",
+    "fumadocs-mdx": "^15.0.12",
+    "fumadocs-ui": "^16.20.6",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "fast-check": "catalog:",
+    "tailwindcss": "4.3.5",
+    "playwright-core": "catalog:",
+    "typescript": "catalog:"
+  }
+}

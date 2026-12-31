@@ -1,0 +1,1316 @@
+{
+  "note": "Real GitHub API answers for matchwire/matchwire, read 2026-11-26 and projected onto the fields main-reds.mjs reads: the push runs of any ref created in four windows — 2026-11-18T15:00:00Z..2026-11-25T15:00:00Z, 2026-11-25T15:00:00Z..2026-11-26T14:00:00Z, 2026-11-18T15:00:00Z..2026-11-26T15:00:00Z and 2026-11-02T03:00:00Z..2026-11-03T03:00:00Z — as the run list answers them with no branch filter, filtered by conclusion (status=failure, status=timed_out, status=startup_failure); the jobs (filter=latest) of the red runs on main outside ci.yml and of the twelve red publish.yml runs a tag started; and what git/matching-refs/tags/<name> answers for those twelve tags, each ref projected onto its name. The jobs of the fourteen red deploy-prod.yml runs a tag started, and the tag answers for v30.198.2 and v30.222.2, were read 2026-12-31 and projected the same way. Each jobs answer is trimmed: it keeps only the jobs that ended failure, timed_out or cancelled, and the jobs named check or db-int whatever they ended; each job kept keeps only its steps that ended failure, timed_out or cancelled, in their order; and its total_count is the number of jobs kept, not GitHub's.",
+  "lists": {
+    "2026-11-18T15:00:00Z..2026-11-25T15:00:00Z": {
+      "failure": {
+        "total_count": 16,
+        "workflow_runs": [
+          {
+            "id": 45242880629,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T18:52:01Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45242880629"
+          },
+          {
+            "id": 45178927620,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T12:55:47Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45178927620"
+          },
+          {
+            "id": 45142608036,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T08:56:02Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45142608036"
+          },
+          {
+            "id": 45077182609,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T22:20:36Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45077182609"
+          },
+          {
+            "id": 45035002369,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T14:50:33Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45035002369"
+          },
+          {
+            "id": 45033579471,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T14:34:45Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45033579471"
+          },
+          {
+            "id": 44992114821,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T06:04:43Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44992114821"
+          },
+          {
+            "id": 44988859462,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T05:18:50Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44988859462"
+          },
+          {
+            "id": 44951296010,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-21T21:23:30Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44951296010"
+          },
+          {
+            "id": 44943097763,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-21T19:50:41Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44943097763"
+          },
+          {
+            "id": 44823307115,
+            "path": ".github/workflows/release.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T21:46:44Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44823307115"
+          },
+          {
+            "id": 44662121061,
+            "path": ".github/workflows/release.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T02:37:28Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44662121061"
+          },
+          {
+            "id": 44614053542,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.222.2",
+            "created_at": "2026-11-19T20:58:30Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44614053542"
+          },
+          {
+            "id": 44520778428,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T12:06:19Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44520778428"
+          },
+          {
+            "id": 44491147080,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T08:51:15Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44491147080"
+          },
+          {
+            "id": 44470143315,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T06:09:43Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44470143315"
+          }
+        ]
+      },
+      "timed_out": {
+        "total_count": 0,
+        "workflow_runs": []
+      },
+      "startup_failure": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    },
+    "2026-11-25T15:00:00Z..2026-11-26T14:00:00Z": {
+      "failure": {
+        "total_count": 0,
+        "workflow_runs": []
+      },
+      "timed_out": {
+        "total_count": 0,
+        "workflow_runs": []
+      },
+      "startup_failure": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    },
+    "2026-11-18T15:00:00Z..2026-11-26T15:00:00Z": {
+      "failure": {
+        "total_count": 16,
+        "workflow_runs": [
+          {
+            "id": 45242880629,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T18:52:01Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45242880629"
+          },
+          {
+            "id": 45178927620,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T12:55:47Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45178927620"
+          },
+          {
+            "id": 45142608036,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T08:56:02Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45142608036"
+          },
+          {
+            "id": 45077182609,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T22:20:36Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45077182609"
+          },
+          {
+            "id": 45035002369,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T14:50:33Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45035002369"
+          },
+          {
+            "id": 45033579471,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T14:34:45Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45033579471"
+          },
+          {
+            "id": 44992114821,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T06:04:43Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44992114821"
+          },
+          {
+            "id": 44988859462,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T05:18:50Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44988859462"
+          },
+          {
+            "id": 44951296010,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-21T21:23:30Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44951296010"
+          },
+          {
+            "id": 44943097763,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-21T19:50:41Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44943097763"
+          },
+          {
+            "id": 44823307115,
+            "path": ".github/workflows/release.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T21:46:44Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44823307115"
+          },
+          {
+            "id": 44662121061,
+            "path": ".github/workflows/release.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T02:37:28Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44662121061"
+          },
+          {
+            "id": 44614053542,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.222.2",
+            "created_at": "2026-11-19T20:58:30Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44614053542"
+          },
+          {
+            "id": 44520778428,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T12:06:19Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44520778428"
+          },
+          {
+            "id": 44491147080,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T08:51:15Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44491147080"
+          },
+          {
+            "id": 44470143315,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T06:09:43Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44470143315"
+          }
+        ]
+      },
+      "timed_out": {
+        "total_count": 0,
+        "workflow_runs": []
+      },
+      "startup_failure": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    },
+    "2026-11-02T03:00:00Z..2026-11-03T03:00:00Z": {
+      "failure": {
+        "total_count": 28,
+        "workflow_runs": [
+          {
+            "id": 41568145169,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.198.2",
+            "created_at": "2026-11-03T02:46:16Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41568145169"
+          },
+          {
+            "id": 41564717545,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.198.1",
+            "created_at": "2026-11-03T02:13:03Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41564717545"
+          },
+          {
+            "id": 41564717491,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.198.1",
+            "created_at": "2026-11-03T02:13:03Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41564717491"
+          },
+          {
+            "id": 41559808817,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.198.0",
+            "created_at": "2026-11-03T01:27:00Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41559808817"
+          },
+          {
+            "id": 41559808765,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.198.0",
+            "created_at": "2026-11-03T01:27:00Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41559808765"
+          },
+          {
+            "id": 41555096111,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.197.1",
+            "created_at": "2026-11-03T00:45:23Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41555096111"
+          },
+          {
+            "id": 41555096113,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.197.1",
+            "created_at": "2026-11-03T00:45:23Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41555096113"
+          },
+          {
+            "id": 41543328401,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.197.0",
+            "created_at": "2026-11-02T23:10:32Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41543328401"
+          },
+          {
+            "id": 41543327962,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.197.0",
+            "created_at": "2026-11-02T23:10:31Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41543327962"
+          },
+          {
+            "id": 41518448206,
+            "path": ".github/workflows/release.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-02T20:21:19Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41518448206"
+          },
+          {
+            "id": 41507745886,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.196.1",
+            "created_at": "2026-11-02T19:12:15Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41507745886"
+          },
+          {
+            "id": 41507746047,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.196.1",
+            "created_at": "2026-11-02T19:12:15Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41507746047"
+          },
+          {
+            "id": 41507687871,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-02T19:11:52Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41507687871"
+          },
+          {
+            "id": 41496509611,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.196.0",
+            "created_at": "2026-11-02T18:00:51Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41496509611"
+          },
+          {
+            "id": 41496509604,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.196.0",
+            "created_at": "2026-11-02T18:00:51Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41496509604"
+          },
+          {
+            "id": 41492748059,
+            "path": ".github/workflows/ci.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-02T17:36:25Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41492748059"
+          },
+          {
+            "id": 41437859511,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.195.0",
+            "created_at": "2026-11-02T11:34:11Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41437859511"
+          },
+          {
+            "id": 41437859481,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.195.0",
+            "created_at": "2026-11-02T11:34:11Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41437859481"
+          },
+          {
+            "id": 41418856356,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.194.0",
+            "created_at": "2026-11-02T09:13:14Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41418856356"
+          },
+          {
+            "id": 41418856377,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.194.0",
+            "created_at": "2026-11-02T09:13:14Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41418856377"
+          },
+          {
+            "id": 41407131623,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.193.0",
+            "created_at": "2026-11-02T07:34:07Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41407131623"
+          },
+          {
+            "id": 41407131542,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.193.0",
+            "created_at": "2026-11-02T07:34:07Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41407131542"
+          },
+          {
+            "id": 41397695183,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.192.0",
+            "created_at": "2026-11-02T06:04:45Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41397695183"
+          },
+          {
+            "id": 41397695294,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.192.0",
+            "created_at": "2026-11-02T06:04:45Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41397695294"
+          },
+          {
+            "id": 41393067283,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.191.2",
+            "created_at": "2026-11-02T05:16:42Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41393067283"
+          },
+          {
+            "id": 41393067337,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.191.2",
+            "created_at": "2026-11-02T05:16:42Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41393067337"
+          },
+          {
+            "id": 41390383929,
+            "path": ".github/workflows/publish.yml",
+            "head_branch": "v30.191.1",
+            "created_at": "2026-11-02T04:47:19Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41390383929"
+          },
+          {
+            "id": 41390383927,
+            "path": ".github/workflows/deploy-prod.yml",
+            "head_branch": "v30.191.1",
+            "created_at": "2026-11-02T04:47:19Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/41390383927"
+          }
+        ]
+      },
+      "timed_out": {
+        "total_count": 0,
+        "workflow_runs": []
+      },
+      "startup_failure": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    }
+  },
+  "jobs": {
+    "44662121061": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 136042589739,
+          "name": "release-please",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-20T02:37:35Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44662121061/job/136042589739",
+          "steps": [
+            {
+              "name": "Run googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 3
+            }
+          ]
+        }
+      ]
+    },
+    "44823307115": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 136589431566,
+          "name": "release-please",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-20T21:46:52Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44823307115/job/136589431566",
+          "steps": [
+            {
+              "name": "Run googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 3
+            }
+          ]
+        }
+      ]
+    },
+    "41518448206": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125527928482,
+          "name": "release-please",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T20:21:28Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41518448206/job/125527928482",
+          "steps": [
+            {
+              "name": "Run googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 3
+            }
+          ]
+        }
+      ]
+    },
+    "41564717545": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125683909268,
+          "name": "smoke (v30.198.1)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T02:14:55Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41564717545/job/125683909268",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41559808765": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125668214522,
+          "name": "smoke (v30.198.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T01:29:23Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41559808765/job/125668214522",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41555096111": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125652589402,
+          "name": "smoke (v30.197.1)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T00:47:12Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41555096111/job/125652589402",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41543328401": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125613553818,
+          "name": "smoke (v30.197.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T23:12:40Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41543328401/job/125613553818",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41507746047": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125492483159,
+          "name": "smoke (v30.196.1)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T19:14:43Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41507746047/job/125492483159",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41496509611": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125454343608,
+          "name": "smoke (v30.196.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T18:03:53Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41496509611/job/125454343608",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41437859481": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125252780471,
+          "name": "smoke (v30.195.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T11:36:04Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41437859481/job/125252780471",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41418856356": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125189921107,
+          "name": "smoke (v30.194.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T09:14:52Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41418856356/job/125189921107",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41407131623": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125152074896,
+          "name": "smoke (v30.193.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T07:35:36Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41407131623/job/125152074896",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41397695183": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125123024450,
+          "name": "smoke (v30.192.0)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T06:06:35Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41397695183/job/125123024450",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41393067337": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125108918081,
+          "name": "smoke (v30.191.2)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T05:18:23Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41393067337/job/125108918081",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "41390383929": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125100658998,
+          "name": "smoke (v30.191.1)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T04:48:57Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41390383929/job/125100658998",
+          "steps": [
+            {
+              "name": "The installed release leaves no unmet or missing peer",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "44614053542": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 135877877028,
+          "name": "rc-verify",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T20:59:18Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44614053542/job/135877877028",
+          "steps": [
+            {
+              "name": "install the release's EE into apps/backend (the root migrate's installed arm)",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 10
+            }
+          ]
+        }
+      ]
+    },
+    "41568145169": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125697015112,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T02:54:08Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41568145169/job/125697015112",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41564717491": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125684829207,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T02:17:32Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41564717491/job/125684829207",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41559808817": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125669049950,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T01:31:46Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41559808817/job/125669049950",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41555096113": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125654444022,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-03T00:51:58Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41555096113/job/125654444022",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41543327962": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125617273140,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T23:20:47Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41543327962/job/125617273140",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41507745886": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125495312125,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T19:19:56Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41507745886/job/125495312125",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41496509604": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125457912020,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T18:10:23Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41496509604/job/125457912020",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41437859511": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125254247255,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T11:39:25Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41437859511/job/125254247255",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41418856377": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125191414751,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T09:18:24Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41418856377/job/125191414751",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41407131542": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125153306330,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T07:39:11Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41407131542/job/125153306330",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41397695294": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125123828352,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T06:09:15Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41397695294/job/125123828352",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41393067283": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125109750566,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T05:21:07Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41393067283/job/125109750566",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "41390383927": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 125101384947,
+          "name": "migrate",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-02T04:51:41Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/41390383927/job/125101384947",
+          "steps": [
+            {
+              "name": "migrate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "tags": {
+    "v30.191.1": [
+      {
+        "ref": "refs/tags/v30.191.1"
+      }
+    ],
+    "v30.191.2": [
+      {
+        "ref": "refs/tags/v30.191.2"
+      }
+    ],
+    "v30.192.0": [
+      {
+        "ref": "refs/tags/v30.192.0"
+      }
+    ],
+    "v30.193.0": [
+      {
+        "ref": "refs/tags/v30.193.0"
+      }
+    ],
+    "v30.194.0": [
+      {
+        "ref": "refs/tags/v30.194.0"
+      }
+    ],
+    "v30.195.0": [
+      {
+        "ref": "refs/tags/v30.195.0"
+      }
+    ],
+    "v30.196.0": [
+      {
+        "ref": "refs/tags/v30.196.0"
+      }
+    ],
+    "v30.196.1": [
+      {
+        "ref": "refs/tags/v30.196.1"
+      }
+    ],
+    "v30.197.0": [
+      {
+        "ref": "refs/tags/v30.197.0"
+      }
+    ],
+    "v30.197.1": [
+      {
+        "ref": "refs/tags/v30.197.1"
+      }
+    ],
+    "v30.198.0": [
+      {
+        "ref": "refs/tags/v30.198.0"
+      }
+    ],
+    "v30.198.1": [
+      {
+        "ref": "refs/tags/v30.198.1"
+      }
+    ],
+    "v30.198.2": [
+      {
+        "ref": "refs/tags/v30.198.2"
+      }
+    ],
+    "v30.222.2": [
+      {
+        "ref": "refs/tags/v30.222.2"
+      }
+    ]
+  }
+}

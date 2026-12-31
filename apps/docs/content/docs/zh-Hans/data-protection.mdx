@@ -1,0 +1,73 @@
+---
+title: matchwire如何保护你的数据
+description: 了解每家公司能看到什么、如何停止共享材料，以及删除候选人账号前要下载什么。
+---
+
+[确认市场和版本并按身份选择指南](/docs/getting-started#确认市场和版本) · [候选人](/docs/getting-started#候选人的路径) · [招聘团队](/docs/getting-started#招聘团队的路径)
+
+公司在**知道你的姓名之前**就能看到你表达兴趣时附上的留言。发送前请检查内容。签名、个人链接或对特定项目的描述都可能暴露你的身份。
+
+## 每家公司能看到什么？
+
+假设你是Kai。你在Cedar的一个职位上选择**向对方表达感兴趣**，并留言“可以在大阪工作吗？”你还匹配到了Elm的一个职位，但没有联系Elm。两家公司都不能搜索候选人。
+
+两个团队都能看到你的匿名个人资料，包括技能和工作经历。他们能比对自己的职位和你的期望条件，例如工作地点是否一致。你的私密条件始终不可见。如果某条条件排除了提案，团队只会看到**无法提案**，看不到原因。
+
+在**隐私**中，你保留了姓名（**双方均感兴趣后**）、邮箱和电话（**开始安排日程后**）的默认设置。你已验证电话号码，并启用该号码用于联系。你将简历PDF设为**双方均感兴趣后**，作品集则保持**不自动共享**。你没有给予任何例外授权。
+
+| 发生的事 | Cedar能看到的内容 | Elm能看到的内容 |
+| --- | --- | --- |
+| 你发送留言。两家公司都还没提案。 | 匿名个人资料、比对结果和你的留言 | 匿名个人资料和比对结果 |
+| Cedar提案同一个职位。双方均感兴趣。 | 包含姓名的完整个人资料、简历，以及以你的留言开头的聊天。看不到作品集或联系方式。 | 匿名个人资料和比对结果 |
+| Cedar提议面试时间。 | 除上述信息外，还有你的登录邮箱和经过验证的联系电话 | 匿名个人资料和比对结果 |
+| 你对共享给Cedar的简历选择**停止共享**。 | 完整个人资料、聊天和联系方式。两份材料都看不到。 | 匿名个人资料和比对结果 |
+
+只有Cedar收到留言。仅用于身份验证的电话号码始终保密。你可以在聊天中查看**与该公司的共享**，也可以在隐私页面查看**记录**。
+
+## 如何停止共享文件？
+
+在**个人资料**中找到材料，选择**停止共享**并确认公司。Cedar随即无法再通过matchwire查看或下载简历。即使之后通过面试，后续阶段也不会重新开放这份简历。你必须再次授权Cedar访问。
+
+公司必须**同时**有权访问完整个人资料和那份具体材料。即使你已授权查看文件，只要姓名仍然保密，公司就还不能打开文件。在本例中，Cedar能看到你的姓名，但不能打开保密的作品集。
+
+更改[披露设置](/docs/getting-started#披露设置)会影响未来到达的阶段。公司已经历的阶段不会重新触发，现有的共享也不会取消。如需破例授权，请在公司的请求上选择**共享**。
+
+与Cedar的**所有**选拔都结束后，14天倒计时开始。如果期间没有选拔重新开始，Cedar将无法再查看你的姓名和仍在共享的材料。聊天变为只读。自动结束与主动撤回有所不同，新的选拔可以再次触发共享。
+
+共享联系方式无法撤销。即使选拔结束，只要你共享过邮箱或电话，且仍启用相应渠道用于联系，公司仍可看到你当前的邮箱或电话号码。matchwire无法收回别人记下的号码或保存的文件。
+
+## 我应该下载哪种导出文件？
+
+删除账号前，请打开**设置→数据**。选择需要的导出方式，趁还能登录时检查下载的内容。
+
+- **导出你的数据→导出**会下载个人资料的JSON Resume文件。`basics.email`包含当前登录会话使用的邮箱。文件不包含原始材料、聊天或同意记录。
+- **连同材料一起导出→下载**会获得一个ZIP压缩包。里面的`resume.json`与上述JSON Resume逐字节相同。打开`manifest.json`查看导入清单，再到`materials/`查找原件。清单列出你导入的内容，无论你是否共享过。
+
+| 清单中的导入项目 | 有对象存储 | 无对象存储 |
+| --- | --- | --- |
+| 已上传且文件已存储的简历 | 原始文件 | 只有清单条目 |
+| 已粘贴且正文已保存的文本 | 文本文件 | 文本文件 |
+| 未存储副本的链接 | 只有清单条目 | 只有清单条目 |
+
+如果已配置存储，但无法取回某个已存储的文件，ZIP下载就会失败。在找回所需文件之前，请保留账号。
+
+## 删除候选人账号后还保留什么？
+
+在**设置→数据**中查看**将被删除的内容**和**将被保留的内容**，然后再确认。删除是永久性的。以下两种情况下，你都会失去候选人的登录权限，现有登录会话也会失效。matchwire会移除候选人个人资料及其历史、已存储的导入内容、候选人设置、应聘申请和你以候选人身份发送的消息。他人的消息可能会保留。协议记录会保留，但会清除其中指向你这位候选人的关联。
+
+- **没有员工登录身份，也不是任何组织的成员。** 选择**删除你的账号**。这还会清除你的身份信息。同意、披露和选拔记录会以化名标识符保留。该标识符与你的账号之间的关联会被移除。
+- **有员工登录身份或是某个组织的成员。** 选择**删除候选人账号**。符合任一项即可，包括没有员工登录身份的组织成员。你的姓名、邮箱、头像会保留，员工登录身份、成员资格及以员工身份发送的消息也会保留。上述历史记录仍与你关联。如需稍后清除身份信息，必须以员工身份登录。在组织账号设置中打开**数据**，选择**删除个人数据**。唯一的管理员必须先移交该角色。
+
+备份和日志会保留多久，请咨询你所用实例的运营者。收件人保留的副本请咨询收件人。删除账号无法控制这两种保留期限。
+
+## 查看实现
+
+以下资料为英文。
+
+| 主题 | 设计决策 | 实现 | 集成测试 |
+| --- | --- | --- | --- |
+| 个人资料和留言 | 披露（英文）（`docs/product-canon.md#6-disclosure`）、个人资料访问权限（英文）（`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`） | 兴趣（英文）（`packages/db/src/interests.ts`）、设置（英文）（`packages/db/src/disclosure-policy.ts`） | 聊天中的留言（英文）（`packages/db/src/interests.integration.test.ts`）、姓名（英文）（`packages/db/src/disclosure-policy.integration.test.ts`） |
+| 材料 | 材料访问权限（英文）（`docs/decisions/0159-per-material-staged-disclosure-layers-an-append-only-consent-stream-monotone-milestones-and-a-full-only-narrowing-gate-onto-the-disclosure-boundary.md`） | 权限（英文）（`packages/schema/src/material-disclosure.ts`）、文件访问（英文）（`packages/db/src/material-disclosure.ts`） | 授权与撤回（英文）（`packages/db/src/material-disclosure.integration.test.ts`） |
+| 联系方式和共享结束 | 联系渠道（英文）（`docs/decisions/0214-contact-channels-are-account-attributes-by-deliberate-pii-minimization-exception-and-contact-sharing-is-a-grant-only-value-free-ledger-beside-the-disclosure-policy-stream.md`）、共享期限（英文）（`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`） | 联系方式（英文）（`packages/db/src/contact-share.ts`）、共享结束（英文）（`packages/db/src/sharing-end.ts`） | 联系方式（英文）（`packages/db/src/contact-share.integration.test.ts`）、自动结束（英文）（`packages/db/src/sharing-end.integration.test.ts`） |
+| 导出 | 个人导出（英文）（`docs/decisions/0092-person-erasure-is-a-classified-registry-gated-organization-scoped-choke-point-with-json-resume-self-export.md`） | JSON Resume（英文）（`apps/web/app/routes/profile-export.tsx`）、ZIP内容（英文）（`apps/web/app/export-archive.server.ts`） | 个人资料（英文）（`apps/web/app/routes/profile-export.integration.test.ts`）、压缩包（英文）（`apps/web/app/routes/profile-export-archive.integration.test.ts`） |
+| 删除账号 | 账号与身份（英文）（`docs/decisions/0219-an-account-is-realm-scoped-closing-the-candidate-account-sweeps-the-candidate-side-by-the-classification-s-account-axis-and-leaves-a-seat-holder-standing-so-the-person-is-erased-by-whichever-account-closes-last.md`） | 候选人账号（英文）（`packages/db/src/candidate-account.ts`） | 关闭账号与清除身份（英文）（`packages/db/src/erase-person.integration.test.ts`） |

@@ -1,0 +1,84 @@
+{
+  "counterpartErased": "已注销的用户",
+  "refusal": {
+    "conversation_not_found": "找不到此聊天。",
+    "job_not_published": "职位停止发布后，你无法接受或拒绝该职位。",
+    "thread_closed": "此聊天已关闭，无法回复。"
+  },
+  "thread": {
+    "agreementNote": "对方记录了一项约定。你可以在待决事项中回答。",
+    "agreementOpen": "打开待决事项",
+    "closedNote": "此聊天已关闭，仍可查看记录。",
+    "decidedLog": "查看历史",
+    "decidedNote": "已决定：{verb}",
+    "draftEmpty": "无法生成草稿。",
+    "draftMade": "已生成草稿。",
+    "draftRefused": "没有需要回复的对方消息，因此未生成草稿。",
+    "makeDraft": "生成草稿",
+    "makeDraftAria": "让matchwire为你起草回复",
+    "messageMeta": "（{dateTime}）",
+    "messagesHeading": "聊天",
+    "metaTitle": "聊天 — matchwire",
+    "mutual": "双方均表示感兴趣",
+    "notFound": "找不到该聊天。",
+    "passedNote": "你已于{date}决定不再推进。此聊天会保留为记录。",
+    "rail": {
+      "agreedTermsHeading": "话题 — 约定的条件",
+      "agreementLine": "{date} 约定。此约定不依赖任何职位的条件。",
+      "endTermsQuestion": "将结束与{companyName}按{date}约定的条件进行的进程。此操作无法撤销。",
+      "jobHeading": "话题职位要点",
+      "noPosting": "此聊天没有对应的职位信息记录。",
+      "otherJobHeading": "另一个职位",
+      "requested": "已请求提议 · {date}",
+      "requestProposal": "希望提议另一个职位",
+      "ringHeading": "此聊天的相关事项",
+      "viewPosting": "查看职位信息"
+    },
+    "replyLabel": "回复",
+    "replyNote": "你的回复会原样发送给对方，并保留在此聊天中。",
+    "replyPlaceholder": "输入给对方的回复",
+    "replyRequired": "请输入消息。",
+    "replySending": "正在发送回复。",
+    "replySentNote": "回复已发送。",
+    "replySubmit": "发送回复",
+    "replyTooLong": "消息请控制在{max}字以内。",
+    "replyUnavailable": "无法发送回复。消息内容已保留，请检查网络连接后重试。",
+    "requestRefused": {
+      "already_requested": "已请求提议另一个职位，将在对方下一次提议后关闭。",
+      "no_open_thread": "此请求需要未关闭的聊天。"
+    },
+    "requestToast": "已请求{company}提议另一个职位。",
+    "ring": {
+      "continue": "有一项继续或辞退的决定等待回答",
+      "engagement": "打开正在进行的互动",
+      "engagementEnded": "打开已结束互动的记录",
+      "log": "查看历史",
+      "slot": "有一项候选时间等待决定"
+    },
+    "shareEnds": "姓名和资料的共享与此聊天将于{date}结束。",
+    "sys": {
+      "agreedTermsOpened": "你对不依赖职位的条件提议感兴趣，双方均感兴趣。此聊天从一开始就以“约定的条件”为话题。该约定不依赖任何职位的条件。",
+      "agreementReached": "你回答按此约定推进。话题变为“约定的条件”。此约定不依赖任何职位的条件。",
+      "arrival": "聊天已开始",
+      "considered": "已纳入考虑",
+      "frameMatched": "已与你登记的条件进行核对",
+      "mutualOpened": "双方均感兴趣，聊天已开启",
+      "proposalRequested": "你请求了另一个职位的提议。对方已收到。",
+      "proposed": "对方提案了{titles}。已送达待决事项。",
+      "proposedRing": "打开待决事项",
+      "proposedTerms": "不依赖职位的条件",
+      "topicChanged": "对{title}感兴趣，双方均感兴趣。话题已改为{title}。"
+    },
+    "topic": {
+      "current": "话题：{title}",
+      "earlier": "此前：{titles}",
+      "joiner": "、"
+    },
+    "topicAgreedTerms": "约定的条件"
+  },
+  "triage": {
+    "accepted": "感兴趣",
+    "none": "尚未回复",
+    "passed": "已拒绝／不感兴趣"
+  }
+}

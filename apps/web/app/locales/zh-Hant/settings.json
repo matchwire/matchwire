@@ -1,0 +1,231 @@
+{
+  "account": {
+    "emailLabel": "電子郵件地址",
+    "nameLabel": "姓名",
+    "nameRequired": "請輸入姓名。",
+    "nameSave": "儲存",
+    "nameSaved": "姓名已儲存。",
+    "profileHeading": "個人資料",
+    "signedInAs": "目前登入",
+    "timeZoneDeviceOption": "從裝置推測（{deviceTimeZone}）",
+    "timeZoneHeading": "時區",
+    "timeZoneLabel": "時區",
+    "timeZoneSave": "儲存",
+    "timeZoneSaved": "時區已儲存。"
+  },
+  "avatar": {
+    "apply": "儲存",
+    "cancel": "取消",
+    "change": "更換",
+    "cropDescription": "拖曳調整位置，使用滑桿縮放。聚焦裁切框後，也可以用方向鍵移動。",
+    "cropTitle": "調整頭像",
+    "cropViewportLabel": "使用方向鍵移動裁切位置",
+    "delete": "刪除",
+    "deleteConfirm": "要刪除頭像嗎？圖片將被刪除，並恢復為首字母顯示。",
+    "deleteConfirmAction": "刪除",
+    "deleteError": {
+      "object_delete_failed": "無法刪除頭像圖片，請重試。",
+      "storage_unconfigured": "尚未設定檔案儲存，無法刪除頭像圖片。"
+    },
+    "error": {
+      "file_too_large": "圖片過大。上限為5MB。",
+      "image_dimensions": "圖片尺寸過大。上限為2048×2048px。",
+      "rate_limited": "上傳次數過多，請過幾分鐘再試。",
+      "storage_unconfigured": "尚未設定檔案儲存，無法上傳頭像。",
+      "unsupported_format": "請選擇JPEG、PNG或WebP格式的圖片。",
+      "upload_failed": "頭像儲存失敗，請重試。"
+    },
+    "previewNote": "以實際顯示尺寸預覽。",
+    "toast": {
+      "deleted": "已刪除",
+      "saved": "已儲存"
+    },
+    "zoom": "縮放"
+  },
+  "drafting": {
+    "invalidSubmission": "無法儲存指示。請輸入1到1000個字元。",
+    "match": {
+      "field": "回應配對時的指示",
+      "heading": "回應配對時"
+    },
+    "outreach": {
+      "field": "主動聯絡時的指示",
+      "heading": "主動聯絡時"
+    },
+    "reset": "恢復預設",
+    "save": "儲存",
+    "savedToast": "已儲存。",
+    "title": "草稿的寫法"
+  },
+  "modal": {
+    "invalidRecovery": "無法開啟此設定連結。您可以從帳戶設定重新開啟。",
+    "metaTitle": "設定 — {tab} — matchwire",
+    "openDefault": "開啟設定",
+    "title": "設定"
+  },
+  "phone": {
+    "cancel": "取消",
+    "changeSubmit": "變更號碼",
+    "changeVerb": "變更",
+    "codeBoxLabel": "驗證碼第{n}位",
+    "codeLabel": "驗證碼",
+    "codeSentTo": "已向{phone}傳送6位數驗證碼。",
+    "contactUseSwitch": "同時用作聯絡方式",
+    "countryCodeLabel": "國碼",
+    "deleteConfirm": "刪除電話號碼嗎？公司將看不到號碼，但已有權限的公司可查看您下次驗證的聯絡號碼。公司可能保留已儲存的號碼。",
+    "deleteConfirmAction": "刪除",
+    "deleteConfirmTwoFactor": "刪除電話號碼嗎？雙因素驗證也將被停用。公司將看不到號碼，但已有權限的公司可查看您下次驗證的聯絡號碼。公司可能保留已儲存的號碼。",
+    "deleteVerb": "刪除",
+    "error": {
+      "attempts_exhausted": "嘗試次數過多，請重傳驗證碼或重新開始。",
+      "country_not_allowed": "無法向該國碼傳送驗證碼。",
+      "daily_limit_exceeded": "已達今日傳送次數上限，請明天再試。",
+      "expired": "驗證碼已過期，請重傳或重新開始。",
+      "invalid_code": "驗證碼不相符。",
+      "invalid_phone": "電話號碼格式不正確。",
+      "no_active_request": "沒有驗證中的電話號碼，請重新開始。",
+      "no_phone": "尚未登錄電話號碼。",
+      "resend_exhausted": "已達重傳上限，請從輸入電話號碼重新開始。",
+      "send_permanent": "無法向該號碼傳送驗證碼，請確認號碼。",
+      "send_transient": "驗證碼傳送失敗，請稍後再試。",
+      "sms_unconfigured": "由於未設定簡訊傳送，無法登錄電話號碼。"
+    },
+    "numberPlaceholder": "9012345678",
+    "promoteSharing": "登記為聯絡號碼後，已有電話檢視權限的公司即可看到此號碼，即使聊天已結束。登記不會授予新權限。",
+    "registerContact": "註冊為聯絡方式",
+    "registerSharing": "驗證後，已有電話檢視權限的公司即可看到此聯絡號碼，即使聊天已結束。登記不會授予新權限。",
+    "registerSubmit": "註冊",
+    "remaining": "剩餘{time}",
+    "replaceSharing": "已有電話檢視權限的公司在驗證成功前看到舊號碼，之後看到新號碼，聊天結束後也一樣。驗證失敗或取消變更時保留舊號碼。",
+    "resend": "重新傳送",
+    "rowLabel": "電話號碼",
+    "sendCode": "傳送驗證碼",
+    "sms": {
+      "verificationBody": "matchwire 驗證碼：{code}（10分鐘內有效）"
+    },
+    "smsSharing": "若同時用作聯絡方式，已有電話檢視權限的公司在驗證後即可看到此號碼，即使聊天已結束。僅用於身分驗證的號碼不會共享。"
+  },
+  "privacy": {
+    "accountClosureHeading": "註銷帳戶",
+    "consentSaved": "已儲存。",
+    "contactTiming": "電子郵件和電話分別授權。獲得授權的公司在其他職缺的甄選中或聊天結束後仍可查看更新後的內容。變更設定無法撤銷授權。只有已驗證的聯絡號碼可見。",
+    "emailLabel": "電子郵件地址",
+    "emailPermission": "電子郵件檢視權限",
+    "exportArchiveRow": {
+      "action": "下載",
+      "description": "以zip打包取得包含已上傳材料在內的全部資料。",
+      "label": "連同材料一起匯出"
+    },
+    "exportHeading": "匯出",
+    "exportRow": {
+      "action": "匯出",
+      "description": "以JSON Resume格式即時取得您的個人資料與期望條件。",
+      "label": "匯出您的資料"
+    },
+    "historyMetaTitle": "紀錄 — matchwire",
+    "historyTitle": "紀錄",
+    "materialsHeading": "自動共享設定",
+    "metaTitle": "隱私 — matchwire",
+    "nameLabel": "姓名",
+    "nameTiming": "僅應徵不會共享姓名。如果企業已向您推薦該職缺，應徵時即為雙方都有興趣。預設在雙方都有興趣時共享姓名。",
+    "passwordChanged": "密碼已變更。其他裝置上的工作階段已登出。",
+    "passwordNoCredential": "此帳戶無需密碼即可登入，因此沒有設定密碼。",
+    "phoneLabel": "電話號碼",
+    "phonePermission": "電話檢視權限",
+    "policyLadderLabel": "{subject}的自動共享設定",
+    "rail": {
+      "autoHeading": "自動共享的內容",
+      "join": "・",
+      "namePrivate": "不會自動共享",
+      "recordEmpty": "還沒有。",
+      "recordEmptyPromise": "共享的事件會依時間記錄在這裡。",
+      "recordHeading": "紀錄",
+      "recordSeeAll": "查看全部（{total}）",
+      "stage": {
+        "on_interview_passed": "面試通過後",
+        "on_match": "雙方都有興趣後",
+        "on_scheduling": "開始安排日程後",
+        "private": "不自動共享"
+      }
+    },
+    "refusalsHeading": "不進行配對的企業",
+    "refusalsSaved": "已儲存謝絕設定。",
+    "sharedColumns": {
+      "candidacies": "進行中的甄選",
+      "company": "企業",
+      "info": "共享項目與權限"
+    },
+    "sharedCount": "{total}家",
+    "sharedHeading": "共享中的企業",
+    "shareEndsIn": "姓名和資料的共享還剩{days}天",
+    "shareEndsLink": "查看已結束的甄選",
+    "title": "隱私"
+  },
+  "refusals": {
+    "addHeading": "新增公司",
+    "addLabel": "要謝絕的公司",
+    "addPlaceholder": "以公司名稱搜尋",
+    "addSubmit": "新增",
+    "createOption": "依原文新增「{name}」",
+    "empty": "沒有謝絕中的公司。",
+    "emptyDescription": "加入公司後，只會停止與該公司的配對。",
+    "lead": "對方不會收到任何通知，也看不到任何資訊。",
+    "nameTooLong": "公司名稱過長。",
+    "officialNote": "正式名稱：{officialName}",
+    "refusal": {
+      "fallback": "無法儲存。原因：{reason}",
+      "person_not_found": "找不到個人資料。請重新登入。",
+      "refused_org_not_found": "找不到該公司。"
+    },
+    "revoke": "解除",
+    "revokeConfirm": "確認解除",
+    "revokeQuestion": "要解除對{organizationName}的謝絕嗎？解除後，該公司將重新納入配對。",
+    "suggestKnownAs": "又稱{matchedName}",
+    "suggestNo": "否",
+    "suggestQuestion": "是指這家公司嗎？",
+    "suggestYes": "是"
+  },
+  "staffData": {
+    "consequence": {
+      "membership": "組織的成員資格（角色與指派）",
+      "seatSettings": "通知設定等各類設定中屬於個人席位的部分",
+      "sessions": "進行中的工作階段",
+      "signIn": "登入資訊（密碼、兩步驟驗證、通行金鑰）"
+    },
+    "erase": {
+      "candidateRealmNotice": "先刪除候選人帳號後，即可在此畫面完全刪除個資。刪除候選人帳號請透過候選人帳號設定的「資料」分頁進行。在此畫面目前只能離開組織席位。",
+      "confirmButton": "永久刪除",
+      "confirmQuestion": "將永久刪除 {name} 在所有組織的席位及個資。確定嗎？",
+      "consequence": {
+        "connection": "{organization} 與 {provider} 的連接（{account}）",
+        "personalData": "姓名、電子郵件地址、個人資料、通知設定等個資",
+        "seats": "所屬所有組織的席位（成員資格、角色與指派）",
+        "signIn": "所有組織的登入資訊與工作階段"
+      },
+      "heading": "永久刪除個資",
+      "remainsBody": "職缺、甄選、面試紀錄等組織的業務紀錄將作為無法與本人連結的組織資產保留。刪除的同時與本人的對應即被銷毀，無法復原。",
+      "remainsConnection": "{organization} 與 {provider} 的連接會保留。如果 {account} 屬於您本人，請在刪除個資之前，前往設定的「連線」分頁中斷連接。",
+      "rowLabel": "永久刪除個資",
+      "soleAdminBefore": "您是 {orgs} 唯一的管理員，因此無法刪除個資。請先前往",
+      "startButton": "刪除個資"
+    },
+    "leave": {
+      "confirmButton": "離開席位",
+      "confirmQuestion": "{name} 將離開此組織的席位，上述資料將被刪除。確定嗎？",
+      "heading": "離開組織席位",
+      "immediate": "執行會立即生效且無法復原。",
+      "rowLabel": "離開組織席位",
+      "startButton": "離開席位"
+    },
+    "remainsBody": "職缺、甄選、面試紀錄等組織的業務紀錄將作為組織資產保留，但與您登入的關聯將解除。"
+  },
+  "tabs": {
+    "account": "帳戶",
+    "ai": "AI代理",
+    "connections": "連線",
+    "coordinator": "AI協調員",
+    "data": "資料",
+    "notifications": "通知",
+    "security": "安全"
+  }
+}

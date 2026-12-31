@@ -1,0 +1,67 @@
+---
+title: "How matchwire works: FAQ"
+description: Why companies cannot search candidates, why a declined person can return, and other design questions about matchwire.
+---
+
+Candidates can search for jobs. Hiring teams meet candidates through a match or when a candidate expresses interest. For a worked example, see [How matching works](/docs/matching). If you're new to matchwire, start with [Getting started](/docs/getting-started). For other tasks, browse the [guides by task](/docs#guides-by-task).
+
+## Why can't companies search for candidates?
+
+Companies cannot search for candidates. Under **People for this job**, the team can tell who matched the job and who expressed interest after finding it in search. The team can also review people it has placed **On hand** and cards waiting in **Decisions**. The **candidate detail page** shows an anonymous profile and compares the job's conditions with the candidate's preferences.
+
+Searching for a job doesn't introduce you to the company. Choosing **Tell them you're interested** does. That's your application.
+
+The reason is that matchwire is a matching product: registered conditions make a candidate and a job visible to each other, and a fixed computation over what both sides registered orders the list. matchwire's LLM does not select, recommend or rank. It is not a sourcing tool for finding people and sending first contact.
+
+## Why can't a company send a scout?
+
+Companies cannot send unsolicited messages. After a match, the team can propose a job before the candidate expresses interest. A candidate can also express interest first, including after finding the job in search.
+
+A **Proposal** can cover one or more published jobs or terms independent of a job posting. **No message rides along. Only the proposal reaches them, and they answer each row in Decisions with interested or pass.** Interested on terms independent of any job posting is mutual interest that holds no job: the chat opens with "Agreed terms" as its topic from the start. A team may propose only to a candidate matched to one of its jobs or a person who first approached the company by expressing interest, and a job the person's registered conditions exclude shows only "Cannot propose". Passing adds nothing to history. The team may propose again. **Mutual interest** begins when the candidate expresses interest and the company proposes, in either order. **One chat** opens between the candidate and the company. Jobs are topics inside it, and the company can propose again from the chat.
+
+## Why did someone we declined appear again?
+
+When a hiring team declines a candidate, it must choose one of three reasons; only the **Pass** on a matched candidate's card carries none. Each record controls how long the person stays out.
+
+- If staff choose **Not a company fit**, the person stays out of every job at the company indefinitely. Only an explicit staff release ends it.
+- If staff choose **Does not meet this job's requirements**, the person stays out of this job only. They can return after changes to their work history, skills, preferred conditions, or to the job's requirements or offered conditions remove the reason for the decline.
+- If staff choose **Not the right timing now**, the person stays out of this job only. They return as a suggestion to reconnect when the date chosen at the decline arrives.
+- **Passed on the matched candidate** records when staff press **Pass** on a matched candidate's card or on the per-job list under **People for this job**. The person stays out of this job only. It carries no reason, returns neither by the clock nor on a content change, and stays until a staff member releases it on the candidate detail page. The candidate learns neither the reason nor the fact.
+
+Only the timing reason returns by the clock. When a person returns after a reasoned decline, the previous reason and the new change always appear in one line: **re-entered after the job changed**, **re-entered after a profile update**, or **re-entered after a staff release**.
+
+A job-scoped decline for requirements or timing does not stop matches to the company's other jobs. If the same person appears for another job, the candidate detail page shows only one line noting the earlier decline on the other job.
+
+Candidates never see that they were declined or why. As the internal note field says: **This is an internal note that is never shown to the candidate. Record the basis for the decision clearly.**
+
+## Why doesn't the same candidate match several jobs at our company at once?
+
+matchwire holds **one active match at a time** between the same company and candidate. While that person is in selection for one of the company's jobs, they are not shown for another of its jobs. The exclusion reason shown on the job's match list is **In an active process on another seat**. Once that process ends, another match can follow.
+
+A proposal is exempt. From the candidate detail page or the chat, the company may still propose another of its published jobs to that person. The candidate answers it in Decisions as usual. The candidate detail page then carries one line noting the selection already in progress for the other job.
+
+## How does a candidate's refusal of a company work?
+
+Candidates can register a company under **Companies you don't match with** on the **Privacy** page. Matching with a registered company stops in both directions. The governing copy is one sentence: **The company is never notified and sees nothing.** Only matching stops. The company gets no refusal trace and cannot distinguish the candidate from someone who simply did not match. To tell a registered company you're interested yourself, remove it from the list first. A refusal can be removed at any time, after which matching with that company resumes.
+
+Registering a company also governs intent visibility. The company's staff and their representative AI will not see the candidate's job-search or side-work intent. The former separate **Intent privacy** setting is folded into this one list. A single registration stops matching and hides intent. A candidate's current company never sees their job-search intent, with or without a registration.
+
+## What does “Show this job to assignees only” do?
+
+Job assignees can enable **Show this job to assignees only**. **When enabled, staff outside the assignees cannot see this job at all, including in lists, counts, and notifications.** Administrators are not exempt: this is a visibility rule, not a role permission. Opening a hidden job's URL is treated the same as opening a job that does not exist.
+
+Only when no assignee remains active does the job appear to active administrators as **No active assignee**. This is a recovery door. Once an administrator adds an assignee, the job returns to assignee-only visibility. Adding someone as an assignee is the only way to let that person see it.
+
+This setting does not affect candidates or matching. A published job posting appears to candidates and is matched as usual.
+
+## Why did a ranking or comparison change?
+
+Ranking and comparison are different readings, and neither is an assessment of fit.
+
+**Ranking** orders results by how strongly work history matches the job posting. The match list says: **Ranked by how strongly work history matches the job. This is a separate read from the condition filter.** A ranking may move after the job posting changes, after any relevant profile changes, after the daily full recomputation, or after the other side's ordering changes because ordering is balanced in both directions. Only what both sides registered enters the ranking; nothing produced by matchwire's LLM does. Each job match row also carries one of three bands: **Match: high**, **Match: mid**, or **Match: low**. These bands interpret the same similarity value that determines ranking, so a recomputed value can move the band too.
+
+**Comparison** is the side-by-side display on the candidate detail page of the job's conditions and the candidate's preferences, item by item. It uses what both sides registered to compare occupation, location, annual salary, employment type and office frequency automatically. It changes only when the job's conditions or the candidate's preferences change, and it never moves the ranking. It is not a verdict: matchwire does not decide whether terms fit. The people and their representative AI read the comparison and decide for themselves.
+
+Disappearing and reappearing are not ranking changes. They follow the eligibility rules described in questions three, four, and five.
+
+For developers, the decisions behind this page are recorded as ADRs in `docs/decisions`: ADR-0134 (`docs/decisions/0134-employer-side-candidate-search-is-retired-employers-meet-candidates-only-as-per-job-match-results-pools-and-the-decision-queue.md`), ADR-0135 (`docs/decisions/0135-employer-initiated-active-outreach-is-retired-contact-starts-with-the-candidate-and-the-employer-move-inside-a-match-is-the-interested-verb.md`), ADR-0136 (`docs/decisions/0136-engine-origin-matching-is-one-active-pair-per-organization-and-candidate-an-active-candidacy-suppresses-the-organization-s-other-jobs-engine-side-and-the-candidate-s-own-application-is-exempt.md`), ADR-0137 (`docs/decisions/0137-candidate-refusal-and-reasoned-employer-declines-are-matching-eligibility-rules-the-refusal-is-invisible-to-employers-decline-reasons-to-candidates-and-neither-is-consent.md`), ADR-0149 (`docs/decisions/0149-assignee-only-job-visibility-is-one-deny-by-default-staff-predicate-with-assignee-orphan-escheat.md`), ADR-0072 (`docs/decisions/0072-matching-is-a-reversible-content-rrf-engine-over-chunks-exposure-logs-through-one-choke-point.md`), and ADR-0129 (`docs/decisions/0129-matching-defaults-to-reciprocal-two-sided-combination-ranker-versions-compose-base-plus-stage-suffixes-and-serving-time-features-exclude-behavioral-signals.md`).

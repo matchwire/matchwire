@@ -1,0 +1,22 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "---Evaluate and run a market---",
+    "why-matchwire",
+    "faq",
+    "self-hosting",
+    "sso",
+    "---Develop and integrate---",
+    "architecture",
+    "mcp-by-example",
+    "mcp",
+    "person-webhooks",
+    "previous-versions",
+    "---Use an existing market---",
+    "getting-started",
+    "connect",
+    "data-protection",
+    "matching"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "conditionsFooter": {
+    "next": "Start with this",
+    "note": "You can come back and edit these anytime.",
+    "skip": "Set it later",
+    "skipNote": "Choosing a work location turns this into “Start with this”."
+  },
+  "footer": {
+    "continue": "Continue",
+    "home": "Go to Home"
+  },
+  "header": {
+    "intentInactive": "Matching starts once you raise your intent.",
+    "title": "You're ready"
+  },
+  "meta": {
+    "title": "You're ready — matchwire"
+  },
+  "profileFooter": {
+    "materialPresent": "You can come back and edit this anytime.",
+    "next": "Next",
+    "skip": "Write it later",
+    "skipNote": "Adding one work history or education entry turns this into Next."
+  }
+}

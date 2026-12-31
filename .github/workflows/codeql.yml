@@ -1,0 +1,42 @@
+name: CodeQL
+
+# The second SAST (ADR-0039; the first is the Opengrep job in sast.yml). Code
+# scanning needs a public repository or GitHub Advanced Security, so the
+# analyze job runs only where the repository is public. In a private copy it is
+# skipped and never red. "CodeQL" stands in the workflow_run list of
+# automerge.yml, because this workflow runs on pull requests.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "27 3 * * 1"
+
+# No `concurrency` group (ADR-0189), as in sast.yml: a stack layer whose base
+# moved in the same push gets two runs on one head, and a group would leave a
+# cancelled row on it.
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  analyze:
+    if: github.event.repository.visibility == 'public'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        with:
+          language: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        with:
+          category: "/language:${{ matrix.language }}"

@@ -1,0 +1,24 @@
+---
+title: MCP工具
+description: 根据市场版本核对社区版的工具、权限和文档模式。
+---
+
+[确认市场和版本](/docs/getting-started#确认市场和版本)，向运营方询问版本类型和正在运行的后端的确切修订号。[应聘和提案示例](/docs/mcp-by-example)以及两组快照都是最新社区版的内容。本页列出的是构建当前文档时的内容。如果版本混用、经过修改、未知或较旧，请向运营方索取对应的接口规范。能访问源码时，请按实际部署的标签或提交查看下文的两个目录。
+
+从所在市场复制完整的连接URL。[候选人](/docs/connect)的URL以`/mcp`结尾，[招聘人员](/docs/connect/org)的以`/mcp/org`结尾。通过OAuth授权自己的AI，并检查连接设置。招聘人员的AI也受本人分工的限制。
+
+构建时，`sync-mcp-tools.mjs`根据`packages/mcp/contracts/tools`中的快照生成列表和公开文件[`/mcp-tools.json`](/mcp-tools.json)。选择工具名称可查看输入和输出。社区版的静态列表按`readOnlyHint`分类。仅凭列表或分类无法判断当前连接能使用哪些工具。
+
+社区版提供[个人通知](/docs/person-webhooks)。如需了解企业版的API密钥、REST及其后端的`/openapi.json`和职位Webhook，请向运营方索取对应版本的资料。
+
+## 文档模式
+
+按文档中`schemaVersion`的第一个数字查找。在最新版本中，Mina的`profile`使用`candidate-profile`的v4，Cedar的`posting`使用`job-posting`的v3。`expectedVersion`应填写读取记录时返回的`version`。请遵循更新工具的输入规范。写入时可能有更严格的检查，能解释已存文档的旧版模式未必适用于当前写入。通过验证不会授予操作权限。
+
+**找不到ID时**，请向文档创建者确认确切的修订号，必要时索取原始模式文件。例如，`https://matchwire.dev/schema/saved-search/1`返回404。同一ID在v1.328.0中没有`occupations`筛选条件，而在v1.424.0中包含该条件。核对完整的`$id`，将原文件原样注册到仅用于该修订版本的本地解析器中。信息不足或有冲突时请停止。社区版不包含`market-transparency`和`market-benchmark-own-stats`的模式文件。
+
+`sync-contracts.mjs`从`packages/schema/contracts`复制以下快照。选择`$id`链接即可打开JSON。
+
+<SchemaReference />
+
+<McpToolReference />

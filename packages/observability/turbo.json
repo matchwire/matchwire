@@ -1,0 +1,38 @@
+{
+  // `test` carries the telemetry-wiring sweep (docs/decisions/0020), which
+  // walks `apps/` + `packages/` on disk to find AI SDK call sites missing
+  // `telemetrySettings()`. Those trees are real inputs — this package depends
+  // on no workspace package, so without them nothing outside it can ever move
+  // the task hash. See docs/decisions/0062.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      // `scrub-hooks-dist.test.ts` reads this package's own `dist/`. The root
+      // `^build` orders only the dependencies' builds, so the lane names its
+      // own build as well (ADR-0062).
+      "dependsOn": ["^build", "build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/**/*.ts",
+        "$TURBO_ROOT$/apps/**/*.tsx",
+        "$TURBO_ROOT$/packages/**/*.ts",
+        "$TURBO_ROOT$/packages/**/*.tsx",
+        // An explicit glob does not read `.gitignore`: without these the
+        // repo-wide globs above hash whatever a build, a type generator or a
+        // mutation run left in the tree (ADR-0062).
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/build/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.next/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.react-router/**",
+        "!$TURBO_ROOT$/**/.source/**",
+        "!$TURBO_ROOT$/**/dist-types/**",
+        "!$TURBO_ROOT$/**/.stryker-tmp/**",
+        "!$TURBO_ROOT$/**/next-env.d.ts"
+      ]
+    }
+  }
+}

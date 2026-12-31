@@ -1,0 +1,221 @@
+{
+  "name": "count_jobs_in_frame",
+  "title": "Count published jobs in the person's frame",
+  "description": "Count published jobs within the person's saved preferences, including new arrivals in seven days and salary counts by currency. Start with this and get_candidate_profile. The search combines occupation ids, location, salary, office frequency and employment type across companies accepting new relationships. Empty occupation and employment type filters impose no restriction. A subset of types excludes unspecified ones. Recount after save_conditions and use list_jobs_in_frame for the jobs.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "frame": {
+        "type": "object",
+        "properties": {
+          "occupations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Occupation numbers of the desired occupations. Empty = no occupation condition."
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$",
+                  "description": "ISO 3166-1 alpha-2 country code: exactly two uppercase letters, e.g. \"JP\". Three-letter codes (\"JPN\"), subdivision codes (\"JP-13\"), country names, and lowercase are rejected."
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$",
+                  "description": "ISO 3166-2 subdivision code: two uppercase letters, a hyphen, then 1-3 uppercase alphanumerics, e.g. \"JP-13\" (Tokyo). Country-only codes (\"JP\"), place names, and lowercase are rejected."
+                }
+              ],
+              "description": "Desired-location entry: a whole country as an ISO 3166-1 alpha-2 code (e.g. \"US\") or one region as an ISO 3166-2 subdivision code (e.g. \"JP-13\"). Names, lowercase, and three-letter codes are rejected."
+            },
+            "description": "Desired work locations, country and/or region codes. Empty = no location condition."
+          },
+          "salaryRows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$",
+                  "description": "ISO 4217 currency code (exactly three uppercase letters). Required — no default."
+                },
+                "min": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Required minimum annual salary, a nonnegative integer in currency units."
+                },
+                "max": {
+                  "description": "Optional annual maximum, at least the minimum if supplied. This does not affect matching against postings.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unit": {
+                  "default": "YEAR",
+                  "description": "Salary period. Always YEAR.",
+                  "type": "string",
+                  "const": "YEAR"
+                }
+              },
+              "required": [
+                "currency",
+                "min",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "description": "Annual minimum in one currency. Only postings in that currency are compared. No conversion is made."
+            },
+            "description": "Annual minimum salary per currency. An empty list places no salary restriction."
+          },
+          "officeModes": {
+            "type": "object",
+            "properties": {
+              "none": {
+                "type": "boolean",
+                "description": "Postings with remote = \"none\" are within the frame."
+              },
+              "hybrid": {
+                "type": "boolean",
+                "description": "Postings with remote = \"hybrid\" are within the frame."
+              },
+              "full": {
+                "type": "boolean",
+                "description": "Postings with remote = \"full\" are within the frame."
+              }
+            },
+            "required": [
+              "none",
+              "hybrid",
+              "full"
+            ],
+            "additionalProperties": false,
+            "description": "Whether each work arrangement fits the search. All true means no preference. A job without a disclosed arrangement always fits."
+          },
+          "employmentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FULL_TIME",
+                "PART_TIME",
+                "CONTRACTOR",
+                "TEMPORARY",
+                "INTERN"
+              ],
+              "description": "Employment type according to the posting. Choose FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY or INTERN."
+            },
+            "description": "Employment-type condition in the CONDITION spelling: empty = no employment condition — also the spelling of every type (`employmentTypesCondition`). A posting with an UNDISCLOSED employmentType is within the frame only under the empty spelling."
+          }
+        },
+        "required": [
+          "occupations",
+          "locations",
+          "salaryRows",
+          "officeModes",
+          "employmentTypes"
+        ],
+        "additionalProperties": false,
+        "description": "Job search preferences. Supply occupations, locations, salary, office frequency and employment type. Use an empty array or all true values for an unrestricted preference."
+      },
+      "count": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Published postings within the frame, without jobs on hold, filled or closed."
+          },
+          "byCurrency": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$",
+                  "description": "ISO 4217 currency code of the postings counted."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "In-frame postings carrying this currency."
+                },
+                "applied": {
+                  "type": "string",
+                  "enum": [
+                    "matched",
+                    "no_row"
+                  ],
+                  "description": "matched means the salary condition for this currency was applied. no_row means the candidate set no salary condition in this currency."
+                },
+                "bandSatisfied": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Number of postings meeting the minimum for this currency. Use the maximum salary if present, otherwise the minimum. Multiply monthly amounts by 12. Undisclosed and hourly pay count toward count only. Always zero for no_row."
+                }
+              },
+              "required": [
+                "currency",
+                "count",
+                "applied",
+                "bandSatisfied"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Matching postings by salary currency, highest count first, then by currency code. Postings without a currency count only toward total."
+          },
+          "newLast7Days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Matching jobs published in the last seven days, regardless of the report period."
+          }
+        },
+        "required": [
+          "total",
+          "byCurrency",
+          "newLast7Days"
+        ],
+        "additionalProperties": false,
+        "description": "Jobs matching these preferences, in total and by currency, plus the number published in the past seven days."
+      }
+    },
+    "required": [
+      "personId",
+      "frame",
+      "count"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

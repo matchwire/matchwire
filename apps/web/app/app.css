@@ -1,0 +1,974 @@
+/* Design tokens (ADR-0097 layer 1). docs/design/README.md §3/§10 is the
+   canon: token names and light/dark values mirror its tables 1:1, and the
+   design:check guard (rule 5) fails CI when they drift. */
+@import "tailwindcss";
+
+/* What Tailwind's walk of this app leaves out: Markdown, test files and a
+   Dockerfile at the app's root. A class only one of those spells — a test's
+   `not.toContain("max-w-7xl")`, a fixture's id, a README's example — is not
+   a class of the product and writes no rule. Each line is the pair of one
+   negation in the `build` inputs of ../turbo.json (docs/decisions/0062):
+   turbo replays this stylesheet from cache across an edit to such a file
+   because the walk does not read it. Never add one without the other;
+   app-css-sources.test.ts has Tailwind itself read these lines. */
+@source not "../**/*.test.*";
+@source not "../**/*.md";
+@source not "../Dockerfile";
+
+@theme {
+  /* Namespace wipe first — the strongest enforcement: default-palette
+     utilities (bg-red-500 …) are never generated, so out-of-vocabulary values
+     cannot be written. Spacing keeps Tailwind's default (--spacing: 0.25rem),
+     which IS the §10 4px grid. */
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+
+  /* §3 color tokens — one line per token, same shape as the canon table
+     (amber is the same value in both schemes, so a single value). */
+  --color-bg: light-dark(#fafafa, #12122a);
+  --color-fg: light-dark(#1a1a2e, #ececf4);
+  --color-fg-muted: light-dark(#4f4f68, #a9a9c4);
+  --color-fg-faint: light-dark(#6b6b83, #8f8fb0);
+  --color-surface: light-dark(#ffffff, #191938);
+  --color-surface-2: light-dark(#f2f2f6, #1f1f44);
+  --color-border: light-dark(rgba(26, 26, 46, 0.14), rgba(236, 236, 244, 0.16));
+  --color-border-soft: light-dark(rgba(26, 26, 46, 0.08), rgba(236, 236, 244, 0.09));
+  --color-wire: light-dark(#4a6cf7, #8ba0ff);
+  --color-wire-text: light-dark(#3251d2, #95a8ff);
+  --color-wire-solid: light-dark(#3b5ce8, #8ba0ff);
+  --color-wire-on-solid: light-dark(#ffffff, #12122a);
+  --color-wire-tint: light-dark(rgba(74, 108, 247, 0.1), rgba(139, 160, 255, 0.14));
+  --color-wire-tint-strong: light-dark(rgba(74, 108, 247, 0.17), rgba(139, 160, 255, 0.22));
+  --color-ink-tint: light-dark(rgba(26, 26, 46, 0.06), rgba(236, 236, 244, 0.07));
+  --color-amber: #ff9e2b;
+  --color-amber-tint: light-dark(rgba(255, 158, 43, 0.16), rgba(255, 158, 43, 0.18));
+  --color-error-text: light-dark(#b0303c, #f2919c);
+  --color-error-tint: light-dark(rgba(176, 48, 60, 0.1), rgba(242, 145, 156, 0.14));
+  --color-success-text: light-dark(#1a7047, #7fd6a4);
+  --color-success-tint: light-dark(rgba(26, 112, 71, 0.1), rgba(127, 214, 164, 0.14));
+  /* The private mark's star (D-087): the person's own bookmark, never a decision — so not amber. */
+  --color-star: light-dark(#d9a400, #f2c94c);
+
+  /* §10 type scale — 8 steps, no other sizes exist. Only body pins its
+     line-height (1.7, canon). */
+  --text-legend: 11px;
+  --text-sub: 12.5px;
+  --text-meta: 13.5px;
+  --text-body: 15px;
+  --text-body--line-height: 1.7;
+  --text-title: 16.5px;
+  --text-section: 19px;
+  --text-page: 22px;
+  --text-stat: 26px;
+
+  /* §10 font stack (Sora is logo-only, never a UI token). */
+  --font-sans: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+
+  /* §2 radius bands (card 14–18px / input 5–6px) — representative values.
+     Chips and pills use rounded-full (theme-independent). */
+  --radius-card: 16px;
+  --radius-input: 6px;
+  --radius-preview: 12px;
+  --radius-row: 14px;
+  --radius-slot: 10px;
+  --radius-tile: 8px;
+  --container-shell: 1400px;
+  --container-form: 720px;
+  /* The calendar's slot block stacks its two times where its inside is
+     narrower than this (D-298): the room the first line “12:00” plus the separator needs once
+     a reader widens letter spacing (WCAG 1.4.12), 58px in the page's type,
+     rounded up. A container query reads the content box, so the number is
+     the inside; the block around it is 14px wider. */
+  --container-slot-stack: 3.75rem;
+  --grid-template-columns-stat: repeat(auto-fit, minmax(170px, 1fr));
+  /* The report's ask and per-job funnel grids (D-223 (d)): a 300px column
+     floor, except in a container narrower than 300px, where the column
+     follows the container — the 320 viewport's 272px canvas holds one
+     column without a horizontal overflow. 390 and up render unchanged. */
+  --grid-template-columns-ask: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  --grid-template-columns-funnel: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  --grid-template-columns-events: minmax(0, 2fr) minmax(280px, 1fr);
+  /* /privacy ①'s row head (D-113): a fixed label column, then the control. */
+  --grid-template-columns-policy-row: 150px minmax(0, 1fr);
+  /* From lg (1024px), the jobs ledger fits identity, current matches,
+     current selection and the last move on one row. Every row is its own
+     grid, so no track follows its content: the numbers line up down the page
+     (D-223 (a)). The last track holds the longest date in each language. */
+  --grid-template-columns-jobs-ledger: minmax(200px, 1.4fr) minmax(250px, 1.6fr) minmax(160px, 1fr)
+    136px;
+  /* The same ledger without the match column (D-223 (a)): a page where no
+     row carries a weekly number draws identity | selection now | last move. */
+  --grid-template-columns-jobs-ledger-3: minmax(200px, 1.4fr) minmax(160px, 1fr)
+    minmax(110px, max-content);
+  /* 768–1023 (D-223 (b), the D-188 shape): one job in two tiers on a
+     two-column grid — identity | last move, then match | selection now. The
+     column minima sum to 0 so the 669px canvas at 768 never overflows; the
+     match cell's three equal columns fit the wider left column, and their
+     labels fold inside it (D-482). */
+  --grid-template-columns-jobs-ledger-md: minmax(0, 1.4fr) minmax(0, 1fr);
+  /* A heading/value pair list (D-285): three equal tracks, the heading on the
+     first and the value across the other two. The heading's track is never
+     narrower than its longest word; while every word fits its third the
+     tracks are the thirds of `grid-cols-3`. */
+  --grid-template-columns-pair: minmax(min-content, 1fr) repeat(2, minmax(0, 1fr));
+  --spacing-card-tight: 18px;
+  --spacing-chip: 5px;
+  --spacing-option-y: 9px;
+  --spacing-pill-y: 3px;
+  --spacing-control-y: 7px;
+  --spacing-radio-align: 5px;
+  --spacing-rail-label: 3.5em;
+  /* Border-box control height = body line box (1.7em) + control padding
+     (2×7px) + border (2×1px). Em-based so each text size matches its Input
+     twin; a closed <select> ignores line-height, so it must be pinned. */
+  --spacing-control: calc(1.7em + 16px);
+  /* The same height at the body step, for a control whose own text is
+     smaller than the field it sits beside: a button, or a compact select, in
+     a row with a body-size field (41.5px). */
+  --spacing-control-body: calc(1.7 * var(--text-body) + 16px);
+  /* Leave room for long Japanese report dates (134–144px measured) on the
+     4px grid. Stay below the 160px that VRT reserves for the label. */
+  --spacing-window-range-report: 152px;
+  /* From sm up, keep the settings dialog still as tabs switch and data
+     loads. Allow 5rem for the frame's top and bottom padding (sm:p-10). */
+  --spacing-settings-modal: min(44rem, calc(100svh - 5rem));
+  /* Keep the desktop calendar popover at a fixed width. Reserve space for
+     the week label so the arrows stay put as the text changes, even when
+     VRT masks the label. */
+  /* The availability grid's scroll viewport: 12 hours of the full-day axis
+     (720min x 0.75px) — the mount scroll anchors 9:00 at its top edge. */
+  --spacing-availability-viewport: 540px;
+  --spacing-availability-popover: 344px;
+  --spacing-availability-range: 200px;
+  --spacing-availability-sheet: 80vh;
+  --border-width-derived: 3px;
+  --border-width-dropzone: 1.5px;
+  /* Neutral stripes mark slots with too little notice without assigning
+     a status color or obscuring the blocks underneath. */
+  --background-image-lead-hatch: repeating-linear-gradient(
+    -45deg,
+    var(--color-ink-tint) 0 5px,
+    transparent 5px 10px
+  );
+  /* The availability calendar's overlay for elapsed time — a neutral dimming veil (§4: no
+     semantic hue; maintainer-picked over a grayscale pairing, which muddied
+     the dark navy into ochre): ink on light, plain black on dark, so elapsed
+     time reads as a switched-off region while content shows through dimmed. */
+  --color-past-wash: light-dark(rgba(26, 26, 46, 0.07), rgba(0, 0, 0, 0.35));
+  --font-size-action: 14px;
+  --leading-control: 1.5;
+  --leading-stat: 1.3;
+  --tracking-kicker: 0.04em;
+  --shadow-card: 0 1px 2px rgba(26, 26, 46, 0.05), 0 8px 24px rgba(26, 26, 46, 0.06);
+
+  /* NavigationProgress moves a signal segment between the pads of the center symbol.
+     With pathLength normalized to 100, a 16-unit dash uses a 200-unit period to avoid
+     overlap at the turn, moving from offset 16 beyond the left pad to -100 beyond the
+     right. Keep dasharray inside the keyframes so reduced motion falls back to the full
+     static symbol; only dashoffset animates, leaving the brand geometry unchanged. */
+  --animate-nav-signal: nav-signal 1.15s ease-in-out infinite alternate;
+
+  @keyframes nav-signal {
+    from {
+      stroke-dasharray: 16 184;
+      stroke-dashoffset: 16;
+    }
+
+    to {
+      stroke-dasharray: 16 184;
+      stroke-dashoffset: -100;
+    }
+  }
+}
+
+/* A scroll container that keeps its rail out of the composition: the
+   availability grid scrolls, but an always-on gutter would read as a second
+   vertical rule beside the hour lines. Scrolling itself is unchanged
+   (wheel, trackpad, keyboard, touch). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The text a calendar block draws — a slot's times (D-304), an interview's
+   name (D-318): only the lines that fit the block whole, counted from the
+   top, so the start time or the name's first words are always first and no
+   line shows cut in half. The block's own height less its two border
+   widths, rounded down to whole lines of the type in use — a reader who
+   widens line spacing is counted at that line height. Only the vertical
+   axis is clipped. A browser without `round()` or `lh` drops the
+   max-height and draws the block as it did before: every line, cut where
+   the block ends. */
+@utility slot-whole-lines {
+  display: block;
+  max-height: round(down, calc(var(--blk-h) - 2px), 1lh);
+  overflow-y: clip;
+}
+
+/* The room `slot-whole-lines` gives, as a box of its own (D-323): as high as
+   the whole lines the block holds. An interview's name with a short form lays
+   an unseen copy of the full name out in it, and the component reads whether
+   the copy is taller. Without `round()` or `lh` the height is dropped, the
+   box is as high as the copy, and the full name is drawn as before. */
+@utility slot-whole-lines-room {
+  height: round(down, calc(var(--blk-h) - 2px), 1lh);
+}
+
+/* The copy laid out in that room: the full name as generated content, read
+   from the element's `data-name`, so the document itself gains no text —
+   nothing more for a search in the page, a reader or a test to find. It
+   wraps as the drawn name does: same width, same inherited type. */
+@utility slot-name-copy {
+  display: block;
+  &::before {
+    content: attr(data-name);
+  }
+}
+
+/* Inline links always carry a non-color cue. Button-like links use the Button
+   primitive instead and therefore do not opt into this utility. */
+@utility inline-link {
+  color: var(--color-wire-text);
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+}
+
+/* The slide-over's pinned band (`ui/slide-over.tsx`, D-293, D-329, D-358,
+   D-385). One document order — the two buttons, the panel's own hands
+   (position, Previous, Next), the notices, then the name — drawn as one of four
+   shapes.
+
+   A panel at least 30rem high pins the whole band. Its rows are a grid that
+   reads the band's own width: under 35rem a single column in the order
+   buttons, name, hands, notices; from 35rem the name and the hands in a left
+   column no wider than they need and the buttons at the top right. The gaps
+   are margins, not grid gaps, so a row nothing stands in costs nothing. A
+   notice spans the band and is laid out as if it had no width of its own
+   (`contain: inline-size`): a long sentence in it must not widen a column.
+
+   A panel lower than 30rem (a phone on its side, a window zoomed to 400%)
+   pins only the buttons, the hands and the notices: the band and its rows
+   draw no box, the group of the three becomes the pinned box, and the name
+   stands under it, at the head of what scrolls. The pinned box is a column:
+   the buttons and the hands, then the notices. The buttons and the hands
+   share one row when both fit and wrap to two when they do not — buttons
+   above, at the right, hands below, at the left.
+   30rem and not a pixel count: a reader with larger type meets it sooner.
+   The panel is always as high as the viewport, so the viewport's height is
+   the panel's. `sticky top-0`, the rank and the face are classes on the two
+   elements themselves (`ui/slide-over.tsx`).
+
+   A low panel whose pinned box is also narrower than 35rem (a window zoomed
+   to 400%, a small split window) folds the notices: there a sentence wraps
+   to three lines and more, and the notices alone reach the screen's height.
+   The band draws no box in a low panel, so the width is read from the pinned
+   box, which is a container there — 32rem of content, the 35rem less the
+   box's own side padding. Folded, one line stands whatever the number of
+   notices: the first notice on one line, cut with an ellipsis, its hand not
+   drawn, and Details at its right. The other notices are clipped and never
+   `display: none` — a notice is announced when it enters the page, and what
+   draws no box is not announced. Opened, the notices stand whole beside Details,
+   in what is left of the panel's height under the hands: the pinned box is
+   never higher than the panel and does not give way to the body, and the
+   notices scroll inside their own box when they are higher than what is
+   left. So Close stays on screen with any number of notices, opened or not.
+
+   A panel lower than 15.5rem whose pinned box is narrower than that same
+   32rem (a window zoomed to 400% on a laptop: 320×180) pins one row less
+   where it has hands. The two rows of buttons and one folded notice are
+   165px under a finger: two thirds of a panel 15.5rem high and more of any
+   lower one, the share the folded shape was drawn to keep. There Expand and
+   the position — the two things marked as flowing — draw no box in the
+   pinned box, which leaves Previous and Next at the left of one row and Close at
+   its right; the three still wrap to two rows where they do not fit. Both
+   are drawn again in a row under the name, the position at the left and
+   Expand at the right, scrolling with the body. That row is a second seat in
+   the document and draws no box in any other shape; its width is read from
+   its own outer box, as wide as the pinned one. A panel with no hands marks
+   nothing: its buttons are one row already. */
+@utility slide-over-band {
+  container-type: inline-size;
+  @media (height < 30rem) {
+    display: contents;
+  }
+}
+
+@utility slide-over-band-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "buttons" "name" "hands" "notice";
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  @container (min-width: 35rem) {
+    grid-template-columns: minmax(0, auto) max-content;
+    grid-template-areas: "name buttons" "hands buttons" "notice notice";
+    justify-content: space-between;
+    column-gap: calc(var(--spacing) * 3);
+  }
+  @media (height < 30rem) {
+    display: contents;
+  }
+}
+
+@utility slide-over-band-pinned {
+  display: contents;
+  /* What the pinned box holds is in view wherever the panel is scrolled, and
+     it stands inside the height the scrolling area keeps clear
+     (`slide-over-scroll`): without a word here the browser would scroll the
+     body to bring a focused Close out of that height, at every stop. A box
+     that reaches past both edges of the area is never brought anywhere. */
+  & * {
+    scroll-margin-bottom: 100vh;
+  }
+  @media (height < 30rem) {
+    container: slide-over-pinned / inline-size;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: calc(var(--spacing) * 2);
+    max-height: 100%;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  }
+  @media (height < 15.5rem) {
+    @container slide-over-pinned (width < 32rem) {
+      & [data-slide-over-flows] {
+        display: none;
+      }
+    }
+  }
+}
+
+@utility slide-over-band-top {
+  display: contents;
+  @media (height < 30rem) {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    flex-shrink: 0;
+    align-items: center;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+}
+
+@utility slide-over-band-buttons {
+  grid-area: buttons;
+  align-self: start;
+}
+
+@utility slide-over-band-hands {
+  grid-area: hands;
+  margin-top: calc(var(--spacing) * 1);
+  @media (height < 30rem) {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
+}
+
+@utility slide-over-band-notice {
+  grid-area: notice;
+  contain: inline-size;
+  margin-top: calc(var(--spacing) * 4);
+  & > [data-slide-over-notice-toggle] {
+    display: none;
+  }
+  @media (height < 30rem) {
+    flex: 0 0 auto;
+    margin-top: 0;
+    @container slide-over-pinned (width < 32rem) {
+      display: flex;
+      flex: 0 1 auto;
+      flex-direction: row-reverse;
+      gap: calc(var(--spacing) * 2);
+      min-height: 0;
+      /* As high as a finger needs with any pointer: the height of a notice's
+         first line, so Details stands at that line's middle, folded or opened. */
+      & > [data-slide-over-notice-toggle] {
+        display: inline-flex;
+        align-self: flex-start;
+        min-height: calc(var(--spacing) * 11);
+      }
+      & > :not([data-slide-over-notice-toggle]) {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      &[data-state="closed"] {
+        align-items: center;
+        & > [data-slide-over-notice-toggle] {
+          align-self: center;
+        }
+        & > :not([data-slide-over-notice-toggle]) {
+          overflow: hidden;
+          & > * {
+            align-items: center;
+            & > svg {
+              margin-top: 0;
+            }
+            & > div {
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              & * {
+                display: inline;
+              }
+              & button {
+                display: none;
+              }
+            }
+          }
+          & > * ~ * {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+  }
+}
+
+@utility slide-over-band-name {
+  grid-area: name;
+  align-self: start;
+  margin-top: calc(var(--spacing) * 3);
+  @container (min-width: 35rem) {
+    margin-top: 0;
+  }
+  @media (height < 30rem) {
+    margin-top: 0;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6) 0;
+  }
+}
+
+@utility slide-over-band-flow {
+  display: none;
+  @media (height < 15.5rem) {
+    container: slide-over-flow / inline-size;
+    display: block;
+    padding: 0 calc(var(--spacing) * 6);
+  }
+}
+
+@utility slide-over-band-flow-row {
+  display: none;
+  @container slide-over-flow (width < 32rem) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    padding-top: calc(var(--spacing) * 2);
+  }
+}
+
+/* The slide-over's scrolling area keeps the pinned box's height clear for
+   what the keyboard, the caret or a script brings into view (D-336): the
+   browser brings a focused control to the area's top edge, and the band is
+   pinned over that edge. The height is the pinned box's own, whichever box
+   the shape pins, handed over by the header as `--slide-over-pinned-height`
+   (`ui/slide-over.tsx`) — with a notice or without one, in every shape. The
+   exact height and not more: a wider clearance moves a field that is
+   already in view the moment it is typed into. */
+@utility slide-over-scroll {
+  scroll-padding-top: var(--slide-over-pinned-height, 0px);
+}
+
+/* The two bars of a page that is walked from its top to its bottom (D-367):
+   the shell's bar while it draws the onboarding steps (`shell/app-shell.tsx`)
+   and the bar at the page's foot that carries its one way on
+   (`page-foot-bar.tsx`). On a viewport at least 30rem high each is pinned to
+   its edge. On a lower one (a phone on its side, a window zoomed to 400%)
+   neither is pinned: the top bar stands at the head of the page and the foot
+   bar at its end, and both scroll with what is between them — pinned, the
+   two took 41% to 151% of such a viewport and every control the keyboard
+   reached there was under one of them. The top bar stays positioned, so it
+   keeps its rank over the page. The height alone decides, never the width,
+   and CSS alone: a script that picked the shape would drop the focus when
+   the phone is turned. 30rem and not a pixel count, like the panel's band.
+
+   While a bar is pinned, what it holds is in view wherever the page is
+   scrolled, so the browser has nowhere to bring a focused control of the bar:
+   a box that reaches past both edges of the page is never brought anywhere.
+   Past both, and not only past the far one: the bar's controls answer the
+   keyboard before the bar has handed its height to the document (below).
+   Not while the bar scrolls with the page: there its controls are brought
+   into view like any other. */
+@utility page-top-bar {
+  position: sticky;
+  top: 0;
+  @media (height >= 30rem) {
+    & * {
+      scroll-margin-block: 100vh;
+    }
+  }
+  @media (height < 30rem) {
+    position: relative;
+  }
+}
+
+@utility page-foot-bar {
+  position: sticky;
+  bottom: 0;
+  @media (height >= 30rem) {
+    & * {
+      scroll-margin-block: 100vh;
+    }
+  }
+  @media (height < 30rem) {
+    position: static;
+  }
+}
+
+/* The ordinary shell bar — the lockup, the job switcher, the account menu
+   and the way into the navigation, on every page of a person past onboarding
+   (D-384). It is pinned to the top edge on a viewport at least 15.5rem high,
+   which is every phone, upright or on its side, and a window zoomed to 400%
+   that still shows 320×256. On a lower one (the same zoom on a 720px-high
+   screen: 320×180) it stands at the head of the page and scrolls with it —
+   pinned, its 61 to 69px took more than a third of such a viewport and the
+   notice over a pressed button did not fit under it. The boundary is lower
+   than the onboarding bars' because this bar holds hands every page uses:
+   it is given up only where it takes the room to read, and where the person
+   who then goes back to the top for them has a keyboard. The bar stays
+   positioned, so it keeps its rank over the page. The height alone decides,
+   never the width, and CSS alone, like `page-top-bar` above; and like there,
+   the bar's controls are brought nowhere while it is pinned and into view
+   like any other while it is not. */
+@utility page-shell-bar {
+  position: sticky;
+  top: 0;
+  @media (height >= 15.5rem) {
+    & * {
+      scroll-margin-block: 100vh;
+    }
+  }
+  @media (height < 15.5rem) {
+    position: relative;
+  }
+}
+
+/* A bar pinned to an edge of the page at every height: the public job
+   page's action bar. */
+@utility page-pinned-bar {
+  & * {
+    scroll-margin-block: 100vh;
+  }
+}
+
+/* The document keeps the height of a bar pinned to its edge clear for what
+   the keyboard, the caret, a jump inside the page, a script or PageDown
+   brings into view: the browser brings a focused control to the edge of the
+   page, and the bar is pinned over that edge. The height is the bar's own,
+   handed over as `--page-top-bar-height` and `--page-bottom-bar-height`
+   (`lib/use-page-bar-height.ts`) — at every width, in every language, with a
+   notice in the foot bar or without one. The exact height and not more: a
+   wider clearance moves a field that is already in view the moment it is
+   typed into. Nothing is cleared while the bar that handed its height over
+   is not pinned — the condition is the one that unpins it, above. A rail
+   beside the page (`--page-rail-bar`, `--page-rail-foot`, below) counts no
+   bar under the same condition. */
+@layer base {
+  html {
+    scroll-padding-top: var(--page-top-bar-height, 0px);
+    scroll-padding-bottom: var(--page-bottom-bar-height, 0px);
+  }
+  @media (height < 30rem) {
+    html:has(.page-top-bar) {
+      scroll-padding-top: 0px;
+      --page-rail-bar: 0px;
+    }
+    html:has(.page-foot-bar) {
+      scroll-padding-bottom: 0px;
+      --page-rail-foot: 0px;
+    }
+  }
+  @media (height < 15.5rem) {
+    html:has(.page-shell-bar) {
+      scroll-padding-top: 0px;
+      --page-rail-bar: 0px;
+    }
+  }
+}
+
+/* A section a jump inside the page lands on stands one step of air under the
+   shell bar: the document has already cleared the bar's height, so the
+   section's own margin is the air alone. Until the bar has handed its height
+   over — a document loaded on a `#` address is scrolled by the browser before
+   the page's script runs, and nothing scrolls it again — the margin stands in
+   for the bar too, with the 5 steps it has always assumed. */
+@utility page-jump-target {
+  scroll-margin-top: calc(
+    calc(var(--spacing) * 4) +
+    var(--page-top-bar-height, calc(var(--spacing) * 20)) -
+    var(--page-top-bar-height, 0px)
+  );
+}
+
+/* The rail beside a page's body, where the page is wide enough to stand the
+   two side by side (the width is the face's own, on the class). While the
+   body is read downward the rail stays in view one column gap under the
+   shell bar: the bar's own height (`--page-top-bar-height`, above), never a
+   number that guesses it — a bar is one row or two, and its height moves
+   with the language and the width. Where no bar is pinned over the page —
+   the public job, the onboarding bars on a viewport lower than 30rem and the
+   ordinary bar on one lower than 15.5rem, each under the condition that
+   unpins it — the gap is counted from the top of the screen.
+
+   A rail too high for what is left between the bars is not pinned: it
+   scrolls with the page, so everything in it is reached by scrolling and
+   brought into view by the keyboard like the rest of the page. Pinned, its
+   foot would stay past the bottom of the screen however far the page went.
+   The rail hands its own height over as `--page-rail-height`
+   (`lib/page-rail-height.ts`) and the offset decides here: with room to
+   spare it is the place under the bar, and one layout unit short it is far
+   above the screen, which a box in the flow never reaches. A rail that
+   hands no height over is pinned at any height. The decision frame's rail
+   with a rest under its hands is not this one box: `decision-rail`, below.
+
+   Until the shell bar has handed its height over — the server's markup, a
+   document reloaded halfway down — the rail takes the height the shell says
+   its bar has at least (`page-shell`, `page-shell-two-rows`): one row of the
+   bar or two, as drawn for a mouse. The rail is then never pinned higher
+   than the fixed offsets it had before the bar was measured, and moves a
+   pixel, not a row, when the measured height arrives. */
+@utility page-rail {
+  --page-rail-top: calc(
+    var(--page-rail-bar, var(--page-top-bar-height, var(--page-top-bar-floor, 0px))) +
+    calc(var(--spacing) * 5)
+  );
+  --page-rail-spare: calc(
+    100svh -
+    var(--page-rail-top) -
+    var(--page-rail-foot, var(--page-bottom-bar-height, 0px)) -
+    var(--page-rail-height, 0px)
+  );
+  position: sticky;
+  top: min(var(--page-rail-top), calc(var(--page-rail-top) + var(--page-rail-spare) * 1000000));
+}
+
+/* The decision frame's rail with a rest under its hands (`DecisionFrame`).
+   The rail is as high as its column and nothing holds it; its two parts are
+   held inside it, each by the measure of `page-rail` above, from the lengths
+   the rail hands to itself:
+   - with room for the whole rail, both parts are held where one box would
+     stand — the hands under the bar, the rest under the hands;
+   - with room for the hands and not for the whole, the hands are held and
+     the rest scrolls with the page, so its foot is read on the way down
+     and never stays past the bottom of the screen;
+   - without room for the hands, nothing is held: hands that do not fit are
+     beside nothing, and the rail scrolls with the page like any other.
+   The hands' height is counted from the top of their part to the foot of
+   the last box drawn in it, so the way on stays beside what is read. A
+   height that fits exactly fits, for the hands and for the whole alike.
+   Until the lengths are handed over — the server's markup — the hands are
+   held and the rest scrolls with the page: where the rest would be held is
+   not known before the hands are measured.
+
+   The rest scrolls behind the held hands. The part holding the hands is
+   painted over it in the page's ground — on a sheet of its own behind the
+   cards (`will-change`), never as the part's own background: a held box
+   that is opaque as a whole has its text drawn with another antialiasing
+   than the rail's text had, and than the rest's still has. The gap between the bar and the
+   held hands is covered by a strip of the same ground that is the rail's
+   own first box: it starts behind the top of the hands, where it shows
+   nothing and lies over nothing that stands above the frame, and is held
+   against the bar once the page has brought it there — by then the hands
+   are held one gap under it. The strip has a height only while the hands
+   alone are held; it takes no room in the rail, giving back its own height
+   and the rail's gap, which is why the gap beside the body is set here and
+   not by a class (in one column it is the frame's `gap-3`); the boxes of
+   each part stand the same gap apart. Where both parts are held, the hands end with the rest:
+   the height of the rest stands under the hands as a margin the rest takes
+   back, so the hands leave the screen with the end of the column and not
+   after it.
+
+   A control in the rest that takes the focus behind the held hands is
+   brought out under them: it keeps clear the hands' height and the gap over
+   them, exactly, and only while the hands alone are held. */
+@utility decision-rail {
+  --decision-rail-gap: calc(var(--spacing) * 3);
+  --page-rail-top: calc(
+    var(--page-rail-bar, var(--page-top-bar-height, var(--page-top-bar-floor, 0px))) +
+    calc(var(--spacing) * 5)
+  );
+  --decision-rail-room: calc(
+    100svh -
+    var(--page-rail-top) -
+    var(--page-rail-foot, var(--page-bottom-bar-height, 0px))
+  );
+  --decision-rail-hands-spare: calc(var(--decision-rail-room) - var(--page-rail-height, 0px));
+  --decision-rail-whole-spare: calc(
+    var(--decision-rail-room) -
+    var(--page-rail-whole-height, 100000px)
+  );
+  /* The rest and the gap over it. */
+  --decision-rail-under: calc(var(--page-rail-whole-height, 0px) - var(--page-rail-height, 0px));
+  /* That, while the whole rail is held, else nothing. */
+  --decision-rail-tail: max(
+    0px,
+    min(
+      var(--decision-rail-under),
+      calc(var(--decision-rail-under) + var(--decision-rail-whole-spare) * 1000000)
+    )
+  );
+  /* The held hands and the gap over them while they alone are held, else nothing. */
+  --decision-rail-cover: max(
+    0px,
+    min(
+      calc(var(--spacing) * 5 + var(--page-rail-height, 0px)),
+      calc(
+        var(--spacing) *
+        5 +
+        var(--page-rail-height, 0px) +
+        var(--decision-rail-hands-spare) *
+        1000000
+      ),
+      calc(var(--decision-rail-whole-spare) * -1000000)
+    )
+  );
+  --decision-rail-strip: min(calc(var(--spacing) * 5), var(--decision-rail-cover));
+  align-self: stretch;
+  row-gap: var(--decision-rail-gap);
+  &::before {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    top: calc(var(--page-rail-top) - calc(var(--spacing) * 5));
+    height: var(--decision-rail-strip);
+    margin-bottom: calc((var(--decision-rail-strip) + var(--decision-rail-gap)) * -1);
+    background-color: var(--color-bg);
+  }
+}
+
+@utility decision-rail-held {
+  row-gap: var(--decision-rail-gap);
+  position: sticky;
+  z-index: 1;
+  top: min(
+    var(--page-rail-top),
+    calc(var(--page-rail-top) + var(--decision-rail-hands-spare) * 1000000)
+  );
+  margin-bottom: var(--decision-rail-tail);
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-color: var(--color-bg);
+    will-change: transform;
+  }
+}
+
+@utility decision-rail-rest {
+  --decision-rail-rest-top: calc(var(--page-rail-top) + var(--page-rail-rest-start, 0px));
+  row-gap: var(--decision-rail-gap);
+  position: sticky;
+  top: min(
+    var(--decision-rail-rest-top),
+    calc(var(--decision-rail-rest-top) + var(--decision-rail-whole-spare) * 1000000)
+  );
+  margin-top: calc(var(--decision-rail-tail) * -1);
+  & * {
+    scroll-margin-top: var(--decision-rail-cover);
+  }
+}
+
+@utility page-shell {
+  --page-top-bar-floor: calc(var(--spacing) * 15);
+}
+
+@utility page-shell-two-rows {
+  --page-top-bar-floor: calc(var(--spacing) * 25);
+}
+
+/* The settings dialog's read-failed notice over a drawn tab body (D-334). On
+   a screen at least 30rem high its seat is pinned at the top edge of the
+   tab's scrolling area (`sticky`, the rank and the face are classes on the
+   element, `settings-modal-shell.tsx`). A sticky box is held inside the
+   scrolling area's padding, so the offset is that padding undone
+   (`PANEL_CLASSES`: 5 steps, 6 from `sm`), and so are the side margins (4
+   steps, 6 from `sm`): the seat reaches the top edge and both sides, and the
+   body passes behind it, never above or beside it. The seat keeps 3 steps of
+   its own face above the notice and draws 3 more under it, outside the flow —
+   at the top of the tab the notice stands where it stood and the body starts
+   where it started. A lower screen gets none of this, and a sticky box
+   without an offset scrolls with the body: there the tab's area is too low
+   to give up the notice's height.
+
+   While the notice is pinned, the area keeps the pinned box's height (the
+   seat's, which the seat hands over as `--settings-tab-notice-height`, and
+   the strip under it) clear for what the keyboard brings into view
+   (`settings-tab-area`): Shift+Tab scrolls a control to the area's top edge,
+   which is under the notice. The exact height and not a share of the area: a
+   larger clearance moves a field that is already in view the moment it is
+   typed into. */
+@utility settings-tab-area {
+  @media (height >= 30rem) {
+    &:has(.settings-tab-notice) {
+      scroll-padding-top: calc(var(--settings-tab-notice-height, 0px) + var(--spacing) * 3);
+    }
+  }
+}
+
+@utility settings-tab-notice {
+  @media (height >= 30rem) {
+    --settings-tab-pad-x: calc(var(--spacing) * 4);
+    --settings-tab-pad-y: calc(var(--spacing) * 5);
+    @media (width >= 40rem) {
+      --settings-tab-pad-x: calc(var(--spacing) * 6);
+      --settings-tab-pad-y: calc(var(--spacing) * 6);
+    }
+    top: calc(var(--settings-tab-pad-y) * -1);
+    margin-top: calc(var(--spacing) * -3);
+    margin-inline: calc(var(--settings-tab-pad-x) * -1);
+    padding: calc(var(--spacing) * 3) var(--settings-tab-pad-x) 0;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      height: calc(var(--spacing) * 3);
+      background: inherit;
+      pointer-events: none;
+    }
+  }
+}
+
+/* A child of the band's name that belongs only to the wide shape of a panel
+   at least 30rem high — the two summary sentences (D-293, D-329). */
+@utility slide-over-band-wide-only {
+  display: none;
+  @container (min-width: 35rem) {
+    display: block;
+  }
+  @media (height < 30rem) {
+    display: none;
+  }
+}
+
+/* Preserve the compact visual rhythm for mouse/trackpad users while making
+   every pressable target at least WCAG's 44 CSS px on coarse pointers (D-207):
+   the element itself where face and target are one box (tab, standalone link),
+   a wordless outer box where the face keeps its density (Switch label,
+   RefChip button, bare checkbox label, the wide navigation's links around
+   their pills — D-300). `.coarse-hit-height` is the one-axis
+   form for the OTP cells (D-230): a 44-wide six-cell row fits no entrance
+   column under 390, so the cells grow only in height and keep their width.
+   The slot card's weekday boxes wear it too (D-282): seven 44-wide boxes fit
+   no row under 308, so each takes a seventh of the row and grows in height.
+   The shared Button face wears it as well (D-296): a width floor here would
+   replace a flex item's own (`min-width: auto`, its longest word plus
+   padding), letting a row squeeze the button under its label instead of
+   wrapping, so the Button's width stays its content's and the census reads
+   that it reaches 44. */
+@media (pointer: coarse) {
+  .coarse-hit-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .coarse-hit-height {
+    min-height: 44px;
+  }
+}
+
+/* EntranceFrame delays first paint until the whole card arrives. Browsers
+   that ignore the render-blocking link would recenter a partial card as it
+   grows. Hide it but keep its space until the parser reaches the end marker
+   (ENTRANCE_END_ID in components/auth/entrance.tsx). */
+@layer components {
+  [data-entrance-card]:not(:has(~ #entrance-end)) {
+    visibility: hidden;
+  }
+}
+
+/* §12: follow the OS color scheme; [data-theme] pins it. This is only the
+   styling hook for the toggle UI. light-dark() tokens resolve against it. */
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --shadow-card: none;
+}
+
+[data-theme="dark"] #main-content .shadow-card {
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --shadow-card: none;
+  }
+
+  :root:not([data-theme="light"]) #main-content .shadow-card {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+  }
+}
+
+/* Document base keeps only font and foreground on :root, the scrollbar gutter
+   and the word-wrap default on html, plus page background and margin reset on
+   body. Everything else uses §3/§10 token utilities and
+   primitives; design:check rule 6 rejects the legacy class vocabulary. */
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    color: var(--color-fg);
+  }
+
+  /* Reserve space for the scrollbar so centered content stays put when
+     a switch between job tabs adds or removes the scrollbar. */
+  html {
+    scrollbar-gutter: stable;
+    /* A word no line can hold — a name typed with underscores, a long URL —
+       breaks at the right edge of its own box and goes on below. Inherited by
+       the whole document; a word that fits a line is never split, and a box
+       sized by its longest word keeps that width (`anywhere` would let it
+       shrink to one character). An element wearing its own wrapping class
+       keeps its own value. */
+    overflow-wrap: break-word;
+  }
+
+  /* Radix adds a right margin when it locks scrolling. The gutter already
+     reserves that space, so the margin would count the scrollbar twice.
+     An important rule in this layer beats the unlayered important rule
+     that Radix injects later with the same selector. */
+  body[data-scroll-locked] {
+    /* biome-ignore lint/complexity/noImportantStyles: the injected declaration is itself !important; only an important one can cancel it. */
+    margin-right: 0 !important;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+  }
+
+  /* The accepted experience mocks use the body step as the default for every
+     product surface. Keep the shell header's explicit type tokens untouched,
+     and scope the inherited baseline to the page/footer content below it. */
+  #main-content {
+    font-family:
+      "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, system-ui,
+      -apple-system, sans-serif;
+    font-size: var(--text-body);
+    line-height: 1.7;
+    font-feature-settings: "palt";
+  }
+}

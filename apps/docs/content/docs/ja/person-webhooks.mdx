@@ -1,0 +1,89 @@
+---
+title: 候補者向けWebhook
+description: 候補者本人の通知イベントを、署名付きのHTTPS POSTで受け取ります。
+---
+
+matchwireは、**候補者本人**の通知イベントを本人が登録したHTTPSエンドポイントに送信できます。コミュニティ版で使えるのは、この個人単位の送信Webhookです。採用管理システム（ATS）との連携に使う求人単位の送信Webhookは商用版の機能です。このページは候補者の代理人AIを実装する方向けです。**1つのエンドポイントは1人に属し**、その人のイベントだけを受け取ります。同じURLを登録できるのは1人につき1回です。別の人も同じURLを登録できます。本人のアカウントがなくなると、そのエンドポイントもなくなります。
+
+## エンドポイントを登録できる人
+
+エンドポイントは**本人の活動履歴を外部のURLに送信**します。管理に必要な権限は、本人が代理人AIの接続時にOAuthの同意画面で許可した`notification:write`スコープです。権限がない接続では`insufficient_scope`で拒否され、何も書き込まれません。権限を取り消すには、本人がmatchwireのアプリで接続を解除します。接続を解除すると、その接続が登録したエンドポイントも削除されます。別の接続が登録したエンドポイントは残ります。matchwireが登録元の接続を記録するようになる前に登録されたエンドポイントには記録がなく、接続を解除しても削除されません。本人は、設定の「AIエージェント」にある「配信先」ですべてのエンドポイントを確認し、一つずつ削除できます。
+
+## エンドポイントの管理
+
+候補者向けのMCPツールを6つ使えます（スコープは`notification`）。
+
+- 登録は`create_person_webhook_endpoint`
+- 一覧の取得は`list_person_webhook_endpoints`
+- 更新は`update_person_webhook_endpoint`
+- 署名シークレットの更新は`rotate_person_webhook_endpoint_secret`
+- 削除は`delete_person_webhook_endpoint`
+- 配信の試行履歴の取得は`list_person_webhook_deliveries`
+
+署名シークレット（`mw_whsec_*`）は、登録またはシークレット更新の応答で**1回だけ**表示されます。あとから読み出すことはできません。エンドポイントには公開HTTPS URLが必要です。平文の`http`、プライベートアドレス、ループバックアドレス、内部利用向けのホスト名、認証情報を含むURLは登録時に拒否し、送信時にも再検査します。
+
+## 求人向けとは異なるペイロード
+
+個人単位のイベントには、求人単位のものとは**独立した仕様**があります。`schemaVersion`は`1.0.0`です。
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "deliveryId": "6f8b…",
+  "kind": "interview_schedule_updated",
+  "subject": { "kind": "candidacy", "ref": "9d2c…" },
+  "recipientToken": "b41a…",
+  "occurredAt": "2026-07-11T02:03:04.000Z"
+}
+```
+
+- **`jobId`フィールドはありません。** エンドポイントは個人に属し、本人のイベントを求人単位で分けないため、意図的に求人IDを含めていません。
+- `recipientToken`は常にエンドポイントの所有者本人を表す不透明なトークンです。届くのは本人のイベントだけです。
+- ペイロードには**識別情報だけ**を含め、本文は含めません。候補者の代理人AIが認証済みのMCPで最新の状態を取得してください。選考の記録は`get_selection`、会話は`get_conversation`、求人は`get_published_job_posting`で取得できます。こうすると表示のたびにmatchwireが開示の可否を確認でき、あとからの削除も過去のイベントに反映されます。
+
+## 署名の検証
+
+すべてのリクエストに次のヘッダーが付きます。
+
+| ヘッダー               | 値                                             |
+| ---------------------- | ---------------------------------------------- |
+| `Matchwire-Signature`  | `t=<UNIX秒>,v1=<16進数のHMAC>`                 |
+| `Matchwire-Webhook-Id` | 配信試行のID（`person_webhook_deliveries.id`） |
+| `Matchwire-Event-Kind` | 振り分けを簡単にするためのイベントの`kind`     |
+| `Content-Type`         | `application/json`                             |
+
+検証の手順は次のとおりです。
+
+1. `Matchwire-Signature`から`t`と`v1`を取り出します。
+2. 登録時または直近の更新時に返された`mw_whsec_*`のシークレットで`HMAC-SHA256(secret, "<t>." + rawBody)`を計算し、16進数に変換します。
+3. 定数時間で比較する関数を使って`v1`と比較します。
+4. リプレイ対策として、`t`が許容時間の範囲外にあるリクエストは拒否します。許容時間は**5分**を推奨します。
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verify(secret: string, header: string, rawBody: string): boolean {
+  const match = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header);
+  if (match === null) return false;
+  const [, t, v1] = match;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false; // 5分
+  const mac = createHmac("sha256", secret)
+    .update(`${t}.${rawBody}`)
+    .digest("hex");
+  return timingSafeEqual(Buffer.from(mac), Buffer.from(v1 as string));
+}
+```
+
+シークレットが表示されるのは、`create_person_webhook_endpoint`または`rotate_person_webhook_endpoint_secret`の応答で**1回だけ**です。再取得はできません。漏えいの疑いがある場合はすぐに更新してください。更新が完了した時点で古いシークレットによる署名は止まります。
+
+## 配信の仕様
+
+- **少なくとも1回配信し、順序は保証しません。** `deliveryId`で重複を除き、必要に応じて受信側で`occurredAt`順に並べてください。
+- **到着時には状況が変わっていることがあります。** イベントが示すのは通知を記録した事実です。たとえば`interview_reminder`や`interview_slot_response_nudge`は、面談の取り消しや本人の回答のあとで届くことがあります。本人に知らせる前に`get_selection`で選考の記録を確認してください。
+- **すぐに2xxを返し**、時間のかかる処理は応答後に行ってください。
+- **再試行**。`5xx`、`429`、`408`、ネットワーク障害、タイムアウトの場合、間隔を指数関数的に延ばしながら**最大10回**試みます。それ以外の`4xx`は恒久的な失敗として再試行しません。各試行のタイムアウトは**10秒**です。
+- **自動無効化**。**恒久的な失敗が10回連続**すると、エンドポイントは自動的に無効になり、本人に`webhook_endpoint_disabled`のアプリ内通知が届きます。停止したWebhookでは自身の障害を通知できないため、アプリ内だけで知らせます。受信側を修復したら`update_person_webhook_endpoint { active: true }`で再び有効にしてください。無効だった間のイベントはさかのぼって配信されないので、`list_notification_deliveries`で確認してください。
+
+## 受け取るイベントを選ぶ
+
+`create_person_webhook_endpoint`には任意で`kinds`フィルターを指定できます。**候補者が受け取れる**通知の種類（現在22種類）から1つ以上を選びます。省略するか、`update_person_webhook_endpoint { kinds: null }`で解除すると、今後のリリースで追加されるものも含め、候補者向けの**全種類**が届きます。未知の種類が含まれても読み取りに失敗しないようにし、認識できるものだけを振り分けてください。候補者が受け取れない種類は登録時に拒否されます。なお、`webhook_endpoint_disabled`自体は購読対象に含まれますが、アプリ内だけで配信され、個人向けWebhookには届きません。

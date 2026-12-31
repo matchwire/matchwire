@@ -1,0 +1,32 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["packages/prompts/src/**/*.ts", "!packages/prompts/src/**/*.test.ts"],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "thresholds": {
+    "high": 100,
+    "low": 95,
+    "break": 90
+  },
+  "concurrency": 4,
+  "vitest": {
+    "configFile": "packages/prompts/vitest.config.ts",
+    "dir": "packages/prompts"
+  },
+  "ignorePatterns": [
+    "**",
+    "!vitest.base.ts",
+    "!tsconfig.base.json",
+    "!packages/prompts/package.json",
+    "!packages/prompts/*.config.*",
+    "!packages/prompts/tsconfig.json",
+    "!packages/prompts/src/**",
+    "**/.env*"
+  ],
+  "htmlReporter": {
+    "fileName": "packages/prompts/reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "packages/prompts/reports/mutation/mutation.json"
+  }
+}

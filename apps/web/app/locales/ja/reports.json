@@ -1,0 +1,55 @@
+{
+  "events": {
+    "applied": "選考へ進みました",
+    "empty": "この期間の出来事はありません。",
+    "heading": "この期間の出来事",
+    "interviewConfirmed": "面談が確定しました",
+    "more": "ほか{moreCount}件。個々の経緯は進行中の各件の時系列にあります。",
+    "mutual": "両想いが成立しました",
+    "transition": "選考が「{state}」に進みました"
+  },
+  "highlight": {
+    "heading": "この期間の1件",
+    "link": "この選考の経緯を見る"
+  },
+  "market": {
+    "bandTile": "希望年収帯の求人({currency}建て)",
+    "bandTileSub": "{money}〜で照合",
+    "currencyJoin": "・",
+    "currencyMatched": "{currency} {jobCount}件({money}〜で照合)",
+    "currencyNoRow": "{currency} {jobCount}件(年収条件なし)",
+    "currencyPlain": "{currency} {jobCount}件",
+    "footnote": "件数は希望条件で絞った集計です。",
+    "heading": "市場の様子 — いま",
+    "matchingJobs": "いまの希望に合う公開求人",
+    "newLast7Days": "この7日の新着"
+  },
+  "metaTitle": "レポート — matchwire",
+  "move": {
+    "heading": "自分の動き"
+  },
+  "stage": {
+    "applied": "選考開始",
+    "considered": "検討に入った",
+    "frame_matched": "条件が合った",
+    "interview_confirmed": "面談確定",
+    "mutual": "両想い"
+  },
+  "status": {
+    "pausedLink": "希望条件で意欲を変える",
+    "pausedNote": "転職意欲と副業意欲が両方「なし」の間、マッチングは止まり、レポートは更新されません。動きがあったときだけまとまります。",
+    "pausedTitle": "レポートは休止中です",
+    "quietBreakdownNote": "進行中は{activeCount}件です。待ちに期限はありません。それぞれの状況はホームで確認できます。",
+    "quietHomeLink": "ホームで状況を見る",
+    "quietMove": "この期間、新しく検討に入った件はありませんでした",
+    "quietNoMaterialNote": "マッチングには職歴または学歴が1件以上必要です。プロフィールに追加してください。",
+    "quietNote": "進行中のやり取りはホームで確認できます。待ちに期限はありません。"
+  },
+  "title": "レポート",
+  "window": {
+    "label": "期間の選択",
+    "m1": "直近1ヶ月",
+    "m3": "直近3ヶ月",
+    "m6": "直近6ヶ月"
+  }
+}

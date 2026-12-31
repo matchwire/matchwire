@@ -1,0 +1,66 @@
+{
+  "name": "adopt_org_brief_defaults",
+  "title": "Adopt the organization's current brief defaults on a job",
+  "description": "Adopt the current company defaults for a job's private brief. Use currentVersion from get_job_brief_org_defaults as toVersion. Save a brief first and reread if defaults moved. Adoption drops overrides for deleted defaults. A changed brief gets a new version and queues new assessments. Otherwise only the pin moves. Closed or filled jobs refuse. Override, suppress or correct prohibited criteria before retrying.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "toVersion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The organization's current defaults version (currentVersion from the read)."
+      }
+    },
+    "required": [
+      "jobId",
+      "toVersion"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the job this result concerns."
+      },
+      "pinnedVersion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The version the job's brief now composes with (= toVersion)."
+      },
+      "briefVersion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The job's brief version after adopting (bumped only on a real effective change)."
+      },
+      "effectiveChanged": {
+        "type": "boolean",
+        "description": "true when adopting changed the job's effective brief and queued re-judgment."
+      }
+    },
+    "required": [
+      "jobId",
+      "pinnedVersion",
+      "briefVersion",
+      "effectiveChanged"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

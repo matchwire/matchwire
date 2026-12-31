@@ -1,0 +1,15 @@
+# Direct dependency for the graphify CI pipeline (claude-review.yml builds and
+# serves the per-PR graph; graphify.yml gates toolchain bumps — ADR-0128).
+# Renovate's pip-compile manager moves this pin and re-runs the command below
+# (it reads it from the lock's header), so the two files move in one pull
+# request (renovate.json, scripts/renovate-graphify-automerge.test.mjs). By
+# hand, compile the hash-locked requirements.txt from this file with the same
+# command, written exactly so: Renovate reads only `--option=value`, and a
+# header it cannot read leaves the lock with no manager: no pull request opens.
+#   uv pip compile --universal --generate-hashes --python-version=3.12 \
+#     .github/graphify/requirements.in \
+#     --output-file=.github/graphify/requirements.txt
+# [sql] adds the tree-sitter SQL grammar so .sql migrations enter the graph.
+# [mcp] adds the `mcp` package that `python -m graphify.serve` (the stdio MCP
+# server the reviewer talks to) imports at startup.
+graphifyy[sql,mcp]==0.9.130

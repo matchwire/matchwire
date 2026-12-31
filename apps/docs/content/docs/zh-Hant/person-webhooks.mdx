@@ -1,0 +1,80 @@
+---
+title: 個人Webhook
+description: 透過帶簽章的HTTPS POST請求接收候選人本人的通知事件。
+---
+
+matchwire可以將**候選人本人**的通知事件推送到該候選人登記的HTTPS端點。這是社群版提供的個人出站Webhook。職缺的出站Webhook用於整合招募管理系統（ATS），由商業版提供。本頁面向為候選人開發專屬AI代理人的人員。**一個端點屬於一個人**，只接收該人的事件。每個人只能登記同一個網址一次，其他人也可以登記相同的網址。刪除帳號時，相應的端點也會失效。
+
+## 誰能登記端點
+
+個人端點會將**本人的活動紀錄傳送到外部網址**，因此管理端點所需的權限取決於本人連線AI代理人時在OAuth同意畫面上授予的`notification:write`權限。沒有這個權限的連線會收到`insufficient_scope`，不會寫入任何內容。本人可以在matchwire應用中撤銷連線來收回權限。撤銷連線時，該連線登記的端點也會一併刪除。其他連線登記的端點會保留。在matchwire開始記錄登記連線之前登記的端點沒有這項紀錄，撤銷任何連線都不會刪除它。本人可以在設定的「AI代理」中的「傳送位址」下查看所有端點，並逐一刪除。
+
+## 管理端點
+
+候選人端的`notification`權限範圍下有六個MCP工具，分別是`create_person_webhook_endpoint`、`list_person_webhook_endpoints`、`update_person_webhook_endpoint`、`rotate_person_webhook_endpoint_secret`、`delete_person_webhook_endpoint`，以及用於查看傳遞嘗試日誌的`list_person_webhook_deliveries`。簽章金鑰（`mw_whsec_*`）只在建立或輪換的回應中顯示**一次**，之後無法再讀取。端點必須是公開的HTTPS網址。登記時會拒絕明文`http`、私有地址、回環地址、專用主機名以及內嵌憑證的網址，傳送時也會再次檢查。
+
+## 個人事件與職缺事件的載荷不同
+
+個人事件的載荷採用**獨立的規範**，`schemaVersion`為`1.0.0`，與職缺事件的載荷不同。
+
+```json
+{
+  "schemaVersion": "1.0.0",
+  "deliveryId": "6f8b…",
+  "kind": "interview_schedule_updated",
+  "subject": { "kind": "candidacy", "ref": "9d2c…" },
+  "recipientToken": "b41a…",
+  "occurredAt": "2026-07-11T02:03:04.000Z"
+}
+```
+
+- **沒有`jobId`欄位。** 個人事件流不按職缺劃分，端點屬於個人，因此載荷特意省略了職缺識別碼。
+- `recipientToken`始終是端點所有者本人的不透明權杖。個人端點只會收到本人的事件。
+- 載荷**精簡**，僅含識別資訊，不含內容。請透過候選人的AI代理人經過身分驗證的MCP讀取操作取得當前狀態。使用`get_selection`取得甄選紀錄，`get_conversation`取得聊天，`get_published_job_posting`取得職缺。這樣每次顯示內容都要經過matchwire的揭露檢查，已刪除的內容也不會再透過歷史事件顯示出來。
+
+## 驗證簽章
+
+每個請求都包含以下請求頭。
+
+| 請求頭                 | 值                                                 |
+| ---------------------- | -------------------------------------------------- |
+| `Matchwire-Signature`  | `t=<Unix時間戳記（秒）>,v1=<十六進位HMAC>`         |
+| `Matchwire-Webhook-Id` | 本次傳遞嘗試的ID（`person_webhook_deliveries.id`） |
+| `Matchwire-Event-Kind` | 事件的`kind`，便於快速路由                         |
+| `Content-Type`         | `application/json`                                 |
+
+按以下步驟驗證。
+
+1. 從`Matchwire-Signature`解析出`t`和`v1`。
+2. 使用建立端點或最近一次輪換時傳回的`mw_whsec_*`金鑰計算`HMAC-SHA256(secret, "<t>." + rawBody)`，將結果編碼為十六進位。
+3. 使用恆定時間比較法，將結果與`v1`比較。
+4. 拒絕`t`超出允許重放時間範圍的請求。建議將範圍設為**5分鐘**。
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verify(secret: string, header: string, rawBody: string): boolean {
+  const match = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header);
+  if (match === null) return false;
+  const [, t, v1] = match;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false; // 5分鐘
+  const mac = createHmac("sha256", secret)
+    .update(`${t}.${rawBody}`)
+    .digest("hex");
+  return timingSafeEqual(Buffer.from(mac), Buffer.from(v1 as string));
+}
+```
+
+金鑰只在`create_person_webhook_endpoint`或`rotate_person_webhook_endpoint_secret`的回應中顯示**一次**，之後無法再讀取。如果懷疑發生洩露，請立即輪換。輪換完成後，舊金鑰立即停止用於簽章。
+
+## 傳遞規則
+
+- **至少傳遞一次，不保證順序。** 請按`deliveryId`去重，需要時自行按`occurredAt`排序。
+- **事件到達時可能已經過時。** 事件只說明曾經紀錄過一條通知，不保證內容仍然有效。面試取消或本人已回覆後，可能仍會收到`interview_reminder`或`interview_slot_response_nudge`。通知本人前，請先使用`get_selection`讀取甄選紀錄。
+- **盡快傳回2xx回應**，確認接收後再處理耗時任務。
+- **重試**。出現`5xx`、`429`、`408`、網路故障或逾時時，系統按指數退避策略重試，總共最多**嘗試10次**。其他`4xx`錯誤屬於永久失敗，不會重試。每次嘗試的逾時時間為**10秒**。
+- **自動停用**。連續發生**10次永久失敗**後，系統會自動停用端點，本人會收到應用內提醒`webhook_endpoint_disabled`。該提醒僅在應用內傳送，已失效的Webhook無法傳遞自身的故障通知。修復接收端後，使用`update_person_webhook_endpoint { active: true }`重新啟用。停用期間發布的事件不會補發，請使用`list_notification_deliveries`補查。
+
+## 選擇事件
+
+`create_person_webhook_endpoint`接受可選的`kinds`過濾條件。它必須是**候選人可接收**的通知類型（目前有22種）的非空子集。省略該參數或使用`update_person_webhook_endpoint { kinds: null }`清除過濾條件，即可接收候選人可接收的**所有**類型，包括後續版本新增的類型。請讓解析邏輯容忍未知類型，只對已知類型進行路由。登記時會拒絕任何候選人都無法接收的類型。請注意，`webhook_endpoint_disabled`雖然在可訂閱的集合中，但只在應用內傳遞，個人Webhook永遠不會收到。

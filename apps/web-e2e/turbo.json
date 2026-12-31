@@ -1,0 +1,94 @@
+{
+  // Recheck clock masks when web selectors or translations change. A renamed
+  // data-testid can leave a mask with no target, and new English copy can
+  // change which labels match onlyWhen. Changes to app.css must also rerun
+  // the comparator test because its pixel threshold depends on the measured
+  // range of fg-faint and fg-muted.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      // The unit lane runs backend source: `helpers/*.test.ts` import
+      // `apps/backend/src/testing/*` by relative path, and that source imports
+      // `@matchwire/mcp` from its dist at run time
+      // (`quality-refusal-checks.ts` → `@matchwire/mcp/tool-error-envelope`).
+      // This package depends on neither, so `^build` alone never orders
+      // `@matchwire/mcp#build` before this lane and a tree without dist fails
+      // at import. Naming the backend's build orders everything the backend
+      // itself waits for, and folds the backend's source hash into this
+      // task's — the files below are only the ones a test names directly
+      // (ADR-0062).
+      "dependsOn": ["^build", "@matchwire/backend#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.github/workflows/**/*.yml",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-fixed-record.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-admission.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-diagnosis.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-write.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-record.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-record-runtime.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-replayability-fixture.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-actor-run.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-network.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-process.ts",
+        "$TURBO_ROOT$/apps/backend/src/testing/quality-resources.ts",
+        "$TURBO_ROOT$/apps/web/app/**/*.ts",
+        "$TURBO_ROOT$/apps/web/app/**/*.tsx",
+        "$TURBO_ROOT$/apps/web/app/app.css",
+        "$TURBO_ROOT$/apps/web/app/locales/ja/**/*.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/**/*.json"
+      ]
+    },
+    "typecheck": {
+      // The fixed runner imports the real backend world and its transitive source
+      // types (ADR-0062): `helpers/fixed-quality-runner.ts` →
+      // `apps/backend/src/testing/quality-world.ts` → `backend/src/app.ts` →
+      // `@matchwire/mcp`. So this lane also waits for the backend's own build —
+      // `^build` alone orders only this package's declared dependencies, and
+      // `@matchwire/mcp` (which this package does not depend on) needs its
+      // `.d.ts` to exist before `tsc` reads it.
+      //
+      // Files from the web app are read the same way, and this package
+      // waits for no task of that app, so each is named:
+      // `helpers/quality-browser-owner.ts` imports the production server's
+      // start contract, `tests/decisions.spec.ts` the en `decisions` catalog,
+      // the publication and public acceptance tests the en `jobs` catalog,
+      // `tests/uiux-resilience.spec.ts` the en `availability` catalog,
+      // `tests/calendar-connected.spec.ts` the ja and en `availability` and
+      // `common` catalogs, `tests/slot-fit-read-failure.spec.ts` the ja
+      // and en `messages` and `pipeline` catalogs, and
+      // `helpers/typed-value-fold.ts` the en `profile`, `rewrite`, `common`
+      // and `materialRequests` catalogs (the strings it plants in the opened
+      // work form, in the company introduction's editor and in the staff
+      // room's planned-request tag; the `test` lane reads the same four
+      // through `helpers/typed-value-fold.test.ts`). The quality UI record
+      // reads the chat region's name from the en `interestRoom` catalog, and
+      // `tests/conversations.spec.ts` and `helpers/quality-ui-record.test.ts`
+      // reach it in both lanes.
+      "dependsOn": ["^build", "@matchwire/backend#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/backend/src/**/*.ts",
+        "$TURBO_ROOT$/apps/web/app/testing/production-server.ts",
+        "$TURBO_ROOT$/apps/web/app/lib/zoned-time.ts",
+        "$TURBO_ROOT$/apps/web/app/locales/zh-Hans/jobs.json",
+        "$TURBO_ROOT$/apps/web/app/locales/zh-Hant/jobs.json",
+        "$TURBO_ROOT$/apps/web/app/locales/ja/availability.json",
+        "$TURBO_ROOT$/apps/web/app/locales/ja/common.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/availability.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/common.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/decisions.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/jobs.json",
+        "$TURBO_ROOT$/apps/web/app/locales/ja/messages.json",
+        "$TURBO_ROOT$/apps/web/app/locales/ja/pipeline.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/materialRequests.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/messages.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/pipeline.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/profile.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/rewrite.json",
+        "$TURBO_ROOT$/apps/web/app/locales/en/interestRoom.json"
+      ]
+    }
+  }
+}

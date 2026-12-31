@@ -1,0 +1,107 @@
+{
+  "action": {
+    "cancel": "キャンセル",
+    "create": "作成",
+    "delete": "削除",
+    "retry": "もう一度試す",
+    "save": "保存",
+    "undo": "取り消す"
+  },
+  "error": {
+    "backHome": "ホームへ戻る",
+    "invalidSubmission": "送信内容に不備があります。",
+    "loadFailed": "ページを読み込めませんでした。通信を確認して、もう一度お試しください。",
+    "message": "予期しないエラーが発生しました。",
+    "metaTitle": "エラー — matchwire",
+    "readFailed": "読み込めませんでした。通信を確認して、もう一度お試しください。",
+    "reload": "もう一度読み込む",
+    "sendFailed": "送れませんでした。通信を確認して、もう一度お試しください。",
+    "sendTooLarge": "送った内容が大きすぎて受け付けられませんでした。内容を減らして、もう一度お試しください。",
+    "title": "エラー"
+  },
+  "forbidden": {
+    "askAdmin": "開く必要がある場合は、組織の管理者に依頼してください。",
+    "metaTitle": "権限がありません — matchwire",
+    "title": "権限がありません"
+  },
+  "form": {
+    "errorSummaryHeading": "修正が必要な項目が{total}件あります"
+  },
+  "ics": {
+    "dayOfContact": "先方の当日連絡先: {contact}",
+    "description": "確定した日程はmatchwireで確認できます。",
+    "summaryInterviewAgreedTerms": "面接: {organizationName}と合意した条件",
+    "summaryInterviewCandidate": "面接: {name}",
+    "summaryInterviewJob": "面接: {organizationName}の{jobTitle}"
+  },
+  "locale": {
+    "name": {
+      "en": "English",
+      "ja": "日本語",
+      "zhHans": "简体中文",
+      "zhHant": "繁體中文"
+    },
+    "switcher": {
+      "label": "言語を切り替える"
+    }
+  },
+  "mdEditor": {
+    "addSection": "＋ {name}",
+    "duplicateHeading": "「{name}」の見出しは、もう本文にあります。",
+    "hint": "見出しは「### 」、箇条書きは「- 」、強調は「**」が使えます。",
+    "preview": "プレビュー",
+    "tablistLabel": "書くとプレビューの切替",
+    "write": "書く"
+  },
+  "navigationProgress": {
+    "label": "読み込み中…"
+  },
+  "notFound": {
+    "message": "お探しのページは見つかりませんでした。",
+    "metaTitle": "見つかりません — matchwire",
+    "title": "ページが見つかりません"
+  },
+  "og": {
+    "description": "セルフホスト可能なAIネイティブ人材マーケットプレイス。候補者と採用チームがそれぞれの代理人AIを通じて、マッチングから面談確定まで進む。",
+    "title": "matchwire — あなたのキャリアに、代理人AIを。"
+  },
+  "orgSearch": {
+    "knownAs": "{name}として"
+  },
+  "pager": {
+    "range": "{total}件中{from}〜{to}件"
+  },
+  "panel": {
+    "expand": "広げる",
+    "invalidRecovery": "この詳細リンクは開けませんでした。一覧から項目を選び直してください。",
+    "noticeDetails": "詳細",
+    "noticeMore": "(+{n})",
+    "position": "{index}/{total}"
+  },
+  "refChip": {
+    "job": "{title}のくわしい情報を開く",
+    "person": "{name}さんのくわしい情報を開く"
+  },
+  "separator": {
+    "enumeration": "、",
+    "list": "・"
+  },
+  "ui": {
+    "breadcrumbs": "パンくず",
+    "clearSelection": "選択を解除",
+    "close": "閉じる",
+    "maskedName": "匿名の候補者",
+    "maskedValue": "非公開",
+    "next": "次へ",
+    "notifications": "通知",
+    "pagination": "ページ送り",
+    "previous": "前へ",
+    "remove": "外す",
+    "removeFilter": "この条件を外す",
+    "required": "必須",
+    "selectAll": "すべて選択",
+    "selectionCount": "{selectedCount}件を選択中",
+    "selectRow": "選択",
+    "timeZoneNote": "タイムゾーン: {zone}"
+  }
+}

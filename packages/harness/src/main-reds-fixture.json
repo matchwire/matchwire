@@ -1,0 +1,2242 @@
+{
+  "note": "Real GitHub API answers for matchwire/matchwire, read 2026-11-26 and projected onto the fields main-reds.mjs reads: every push run of ci.yml on main created 2026-11-18T15:00:00Z..2026-11-25T15:00:00Z, and the jobs (filter=all) of the fourteen runs that did not end green. Each jobs answer is trimmed: it keeps only the jobs that ended failure, timed_out or cancelled, and the jobs named check or db-int whatever they ended; each job kept keeps only its steps that ended failure, timed_out or cancelled, in their order; and its total_count is the number of jobs kept, not GitHub's.",
+  "runs": {
+    "total_count": 195,
+    "workflow_runs": [
+      {
+        "id": 45635546307,
+        "created_at": "2026-11-25T14:34:29Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c9d5e1a1957ef07df1da241804e91211ba99bbf1"
+      },
+      {
+        "id": 45629890173,
+        "created_at": "2026-11-25T14:03:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c72ec0534d6a767330fee40e08083273f0c206f7"
+      },
+      {
+        "id": 45621820354,
+        "created_at": "2026-11-25T13:16:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a5a6b792e0ea7c6e4b0ce57365b7800bf8b64bbc"
+      },
+      {
+        "id": 45615940835,
+        "created_at": "2026-11-25T12:39:59Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a4ba62482c8a05df6af5826d61e32b171eb2eb15"
+      },
+      {
+        "id": 45613612010,
+        "created_at": "2026-11-25T12:25:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "636b951a3684a879f6dca2703a0d70cf97bade74"
+      },
+      {
+        "id": 45608515206,
+        "created_at": "2026-11-25T11:52:58Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "8911c58aa2b429af70d196d6fd5ad05b67152495"
+      },
+      {
+        "id": 45608096833,
+        "created_at": "2026-11-25T11:50:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "37be40c593a446785573d13b301d76d0025de4b0"
+      },
+      {
+        "id": 45607699179,
+        "created_at": "2026-11-25T11:47:33Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e587fe633618e8280c40e28db18754e6d375e5cb"
+      },
+      {
+        "id": 45606159306,
+        "created_at": "2026-11-25T11:37:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "7d1a45e845d5433fe0c0d7093a5284bc5dc9cabd"
+      },
+      {
+        "id": 45601978506,
+        "created_at": "2026-11-25T11:10:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9575a88da1a8ffcc9f3dfb019eeab115a50ee8e8"
+      },
+      {
+        "id": 45595751074,
+        "created_at": "2026-11-25T10:31:11Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0debfa1cc57b4e502c2c3c8006d60d267df97688"
+      },
+      {
+        "id": 45589735781,
+        "created_at": "2026-11-25T09:53:43Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a706ebd5293a362f40b6fd8dac729e51bf26cc6e"
+      },
+      {
+        "id": 45586471165,
+        "created_at": "2026-11-25T09:33:06Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "d7ac0af5c5dfc9b0e728c9dc49f652962e6d04f9"
+      },
+      {
+        "id": 45566597689,
+        "created_at": "2026-11-25T07:14:35Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9b80c5c62adc3337976afb84753bdc9dfef42290"
+      },
+      {
+        "id": 45543194783,
+        "created_at": "2026-11-25T03:54:50Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "80680f03c0af254cffe9460992e5b9f3d104f7c2"
+      },
+      {
+        "id": 45541040874,
+        "created_at": "2026-11-25T03:35:33Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b45a9f3dfae6a4d76c637cac930e66faa068a75e"
+      },
+      {
+        "id": 45533778570,
+        "created_at": "2026-11-25T02:33:18Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "6bac9df1598f313527d277b9f38c00aeb51965ca"
+      },
+      {
+        "id": 45358107030,
+        "created_at": "2026-11-24T08:39:59Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e30852320d532f5ff43cf3f3040e821faa6a0ea1"
+      },
+      {
+        "id": 45355192079,
+        "created_at": "2026-11-24T08:20:02Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b5efd192a4bcdcf1b82a45b2c35275c5c22295ad"
+      },
+      {
+        "id": 45351788826,
+        "created_at": "2026-11-24T07:55:43Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "fba619256a7112e9892c96e677d961528b6d871a"
+      },
+      {
+        "id": 45347925926,
+        "created_at": "2026-11-24T07:25:50Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a9ffae8574268f0841e18b1b49b8dd2620846a58"
+      },
+      {
+        "id": 45345324599,
+        "created_at": "2026-11-24T07:05:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ee11dc5b9af79909b0f481724977988a8ff00561"
+      },
+      {
+        "id": 45344167450,
+        "created_at": "2026-11-24T06:56:23Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ad060bf7bb01ccbe4eb0057cfc6982310be79786"
+      },
+      {
+        "id": 45340322200,
+        "created_at": "2026-11-24T06:25:18Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "19d90eadd6a96322386399846841288cd004baa0"
+      },
+      {
+        "id": 45333624862,
+        "created_at": "2026-11-24T05:29:03Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9d8cfa11366c8de4b47b1124e145b741445d8a18"
+      },
+      {
+        "id": 45330534091,
+        "created_at": "2026-11-24T05:02:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b2b236d46e28857e1e6dee8bff14a812feb40f82"
+      },
+      {
+        "id": 45328918339,
+        "created_at": "2026-11-24T04:48:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "cdd4c59542238511438f25458f2eaad52d79a9c8"
+      },
+      {
+        "id": 45327277627,
+        "created_at": "2026-11-24T04:34:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "077b2741740287d9794702c4441219fad0b17bd7"
+      },
+      {
+        "id": 45318906322,
+        "created_at": "2026-11-24T03:21:12Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "96fdc76446b305c6864ad4b4292cee85edb6c90b"
+      },
+      {
+        "id": 45317666036,
+        "created_at": "2026-11-24T03:10:47Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e8f06189369017fd7cb26def00d5cab3dacc16a9"
+      },
+      {
+        "id": 45316585954,
+        "created_at": "2026-11-24T03:01:44Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "2f9427f2c56acba928a4311923b6c888df988310"
+      },
+      {
+        "id": 45315368419,
+        "created_at": "2026-11-24T02:51:12Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "55e60a2382cb4f569c245965c19f1e055a19a466"
+      },
+      {
+        "id": 45301035110,
+        "created_at": "2026-11-24T00:55:17Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "09e27f8374ce600f4bc6f4a213b0c80f15dae111"
+      },
+      {
+        "id": 45297412144,
+        "created_at": "2026-11-24T00:28:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "8b96fb96c2135740f42d4d09ae52daf6ea6454b9"
+      },
+      {
+        "id": 45281600730,
+        "created_at": "2026-11-23T22:38:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "01f5ac0b98152bb3d72010c671b28462538409b4"
+      },
+      {
+        "id": 45280197319,
+        "created_at": "2026-11-23T22:29:40Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "35d7c003da3913358f2b4db004ee566101661035"
+      },
+      {
+        "id": 45276071290,
+        "created_at": "2026-11-23T22:04:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e6fac756b09254d42d54d0bae3742a8a610ad357"
+      },
+      {
+        "id": 45264273895,
+        "created_at": "2026-11-23T20:55:05Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "76cb5111e308925812aa1f92ebabea4009a65266"
+      },
+      {
+        "id": 45247777278,
+        "created_at": "2026-11-23T19:19:45Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e7b5217b4e2b79a24cfc9422bbc7d1fcf92554ea"
+      },
+      {
+        "id": 45242880629,
+        "created_at": "2026-11-23T18:52:01Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "ba9c428f517d237566dda99d1b60f58824e5563b"
+      },
+      {
+        "id": 45238610055,
+        "created_at": "2026-11-23T18:27:35Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "99b41143c894b130d66adbb0937f0cb303cafc50"
+      },
+      {
+        "id": 45211348524,
+        "created_at": "2026-11-23T15:59:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "53765880127a7d69b552b70a95b2d65e1c76958a"
+      },
+      {
+        "id": 45207276862,
+        "created_at": "2026-11-23T15:37:18Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "2c4b45515a8dd2a8f2642f5779a1a02342e9d4fe"
+      },
+      {
+        "id": 45205572135,
+        "created_at": "2026-11-23T15:28:10Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "47224b90cc2e1bf7610d418d3e56fe8d600b60e0"
+      },
+      {
+        "id": 45192890283,
+        "created_at": "2026-11-23T14:19:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ee71a1121cdbfd344ae0d47ac3a0c801c77e7d20"
+      },
+      {
+        "id": 45189105657,
+        "created_at": "2026-11-23T13:57:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "3b678217c7aac7619b8dce1f9d3945acedfa8e03"
+      },
+      {
+        "id": 45186797459,
+        "created_at": "2026-11-23T13:43:49Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "dc2ba5b2c619df4cee7aea9b1ec81a2cf59f4a8f"
+      },
+      {
+        "id": 45184507853,
+        "created_at": "2026-11-23T13:29:58Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "273e6445dd84256bbc4af19e0942ba859e70cca4"
+      },
+      {
+        "id": 45178927620,
+        "created_at": "2026-11-23T12:55:47Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "ff739867194e3ae7efd247b6db98e58136b87046"
+      },
+      {
+        "id": 45175824705,
+        "created_at": "2026-11-23T12:35:56Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "25c60980277c90def99d64675cb337a203deb9d3"
+      },
+      {
+        "id": 45142608036,
+        "created_at": "2026-11-23T08:56:02Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "6eec5b4d6cc895716b55b4e38da56a36d9dab863"
+      },
+      {
+        "id": 45139811203,
+        "created_at": "2026-11-23T08:35:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "6517bafb987f2fc6746ac5cd37bcc90865d65521"
+      },
+      {
+        "id": 45125704518,
+        "created_at": "2026-11-23T06:40:35Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0289eebf9fa47ebd860742325467206718e7ddd2"
+      },
+      {
+        "id": 45114197774,
+        "created_at": "2026-11-23T04:50:23Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e47064940de71c59614735873edabb0f0778ed24"
+      },
+      {
+        "id": 45111685398,
+        "created_at": "2026-11-23T04:24:42Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "8cd01afb40f8c20676eec70bb8ef17dc1069ff69"
+      },
+      {
+        "id": 45110449239,
+        "created_at": "2026-11-23T04:12:42Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1f881194e8259db953baffba137e6a71cbad8433"
+      },
+      {
+        "id": 45108813671,
+        "created_at": "2026-11-23T03:55:51Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c27e71d4f313bf45a08c55c1cd1f66455a5bfe06"
+      },
+      {
+        "id": 45103129885,
+        "created_at": "2026-11-23T02:57:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "8b36ae1efcaa1114ee388a4b3609f6fd1114de82"
+      },
+      {
+        "id": 45101526767,
+        "created_at": "2026-11-23T02:40:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "de2b712c370492b00e2e3a1420b2465c6e397055"
+      },
+      {
+        "id": 45101043151,
+        "created_at": "2026-11-23T02:35:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a00b76ab68ec111afab5473a6db8071eebc5dfa0"
+      },
+      {
+        "id": 45090071794,
+        "created_at": "2026-11-23T00:39:43Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "050c2369e1004717d105bec5c3a928ecb8e430dd"
+      },
+      {
+        "id": 45088309147,
+        "created_at": "2026-11-23T00:21:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e01afb4a236d5a7ddf292632b7516635042cb9f9"
+      },
+      {
+        "id": 45088205762,
+        "created_at": "2026-11-23T00:20:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "49aaee0397f407dd659145226ab559e39a21731a"
+      },
+      {
+        "id": 45087528092,
+        "created_at": "2026-11-23T00:13:49Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "51b3e0ddb10d4a37bdf1ff35b6f68f2409eafa12"
+      },
+      {
+        "id": 45085912687,
+        "created_at": "2026-11-22T23:56:24Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "371f871f4e956a1e94cf018e5015971cc7145060"
+      },
+      {
+        "id": 45081961870,
+        "created_at": "2026-11-22T23:12:19Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a3ac42067f845dee02cc5a539c2a924dee614e9c"
+      },
+      {
+        "id": 45080227427,
+        "created_at": "2026-11-22T22:53:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9d5cbdb33e7828101792960e53940c394a16d8a2"
+      },
+      {
+        "id": 45077976918,
+        "created_at": "2026-11-22T22:29:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1253f8845e316046c30ef449f80f2ea692e4ae12"
+      },
+      {
+        "id": 45077182609,
+        "created_at": "2026-11-22T22:20:36Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "4ce44f1463ecb6d5f7832d6e132bdbf1772e144d"
+      },
+      {
+        "id": 45068824006,
+        "created_at": "2026-11-22T20:51:50Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "4587814b4a1dd026795db837b4a3483bd822ceb6"
+      },
+      {
+        "id": 45067971988,
+        "created_at": "2026-11-22T20:42:43Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "02b9e49d1b193d8ccdfcfcae44c91b7a06a32532"
+      },
+      {
+        "id": 45066335149,
+        "created_at": "2026-11-22T20:25:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c008c4aaea1e1ac6a059d100df23d9bc2c4deb01"
+      },
+      {
+        "id": 45056898541,
+        "created_at": "2026-11-22T18:45:39Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "81c55c018d2eaceb7b15016f56cd76317e19e7cb"
+      },
+      {
+        "id": 45055985348,
+        "created_at": "2026-11-22T18:35:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c8ed0bdcc0264bf414a4c5ec069b3ef094e97401"
+      },
+      {
+        "id": 45050472624,
+        "created_at": "2026-11-22T17:37:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c8ef7835f3d37a3e335da2d916754475a68e3f8d"
+      },
+      {
+        "id": 45048986195,
+        "created_at": "2026-11-22T17:21:29Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c3a9da57aeec4f983655cd4353ba6b86fdc650e0"
+      },
+      {
+        "id": 45048314659,
+        "created_at": "2026-11-22T17:14:28Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c33b33c9586eb55ffe33fb5a8ab270d4bda8b774"
+      },
+      {
+        "id": 45046991913,
+        "created_at": "2026-11-22T17:00:44Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "2c0f462526ed5c9908fbc314969458e693ba5291"
+      },
+      {
+        "id": 45039910212,
+        "created_at": "2026-11-22T15:43:51Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9a167a3f8ea97e3d01c24f0df4bdc9b033984ebb"
+      },
+      {
+        "id": 45035002369,
+        "created_at": "2026-11-22T14:50:33Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "e6b92d926756bab64c38e8e7534ee64bef471426"
+      },
+      {
+        "id": 45034903594,
+        "created_at": "2026-11-22T14:49:28Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "33bfd0d6e8ce66e7ff51f51d5c7da3453e4f5b2c"
+      },
+      {
+        "id": 45033579471,
+        "created_at": "2026-11-22T14:34:45Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "44cfb1c928bce232c968c74e58ba288e3336eb9e"
+      },
+      {
+        "id": 45032502488,
+        "created_at": "2026-11-22T14:22:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ae4b9617d5a6290971b1ce2427b7482bca69ee3b"
+      },
+      {
+        "id": 45022638616,
+        "created_at": "2026-11-22T12:30:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "51dc81fc7f8fb25b14272870348200e27ea25654"
+      },
+      {
+        "id": 45021875326,
+        "created_at": "2026-11-22T12:21:42Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "6d16547b50959e245f4fc92f9d367d79a0e4301c"
+      },
+      {
+        "id": 45021467408,
+        "created_at": "2026-11-22T12:17:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a671936a361b9b906c23f343af2338d293076689"
+      },
+      {
+        "id": 45016798946,
+        "created_at": "2026-11-22T11:20:09Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "215d6529c5546d1df4b17941f64c58b0c22f5d7c"
+      },
+      {
+        "id": 45015501418,
+        "created_at": "2026-11-22T11:04:28Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c2ff7fbd6725719cb9237123451d83227a0f929b"
+      },
+      {
+        "id": 45014600383,
+        "created_at": "2026-11-22T10:53:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ea8ded2c02663729e69f1c4dc2a218023034c5de"
+      },
+      {
+        "id": 45014223491,
+        "created_at": "2026-11-22T10:48:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "01fd9aed4868f79ac2e2919ba33d7c3bfd4a3f6f"
+      },
+      {
+        "id": 45010377601,
+        "created_at": "2026-11-22T10:01:35Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "63626e2986471df6edd4e656fae0e03427c4a937"
+      },
+      {
+        "id": 45008612754,
+        "created_at": "2026-11-22T09:39:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e2fc50ad60cf30e830bcb85fcfef7f5dce63a037"
+      },
+      {
+        "id": 45001306654,
+        "created_at": "2026-11-22T08:07:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "f8d631e77697c5ce5a673d4ecfe9defca62ef6eb"
+      },
+      {
+        "id": 45000394841,
+        "created_at": "2026-11-22T07:55:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "73c1c4fec4f2051455e1233bdce9123fa3b4436c"
+      },
+      {
+        "id": 44992114821,
+        "created_at": "2026-11-22T06:04:43Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "282edf01e2b9a17731a30eb05575275ab7c27b7d"
+      },
+      {
+        "id": 44988859462,
+        "created_at": "2026-11-22T05:18:50Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "f55c3c81563fc0e4df20f6f3b478b9f068410e02"
+      },
+      {
+        "id": 44983232616,
+        "created_at": "2026-11-22T04:01:58Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "626953443325b095978ba0f0aa281fcee8034325"
+      },
+      {
+        "id": 44979930495,
+        "created_at": "2026-11-22T03:17:14Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c0dfad981426a47f1cd2076e3f470d56608acfdb"
+      },
+      {
+        "id": 44978835442,
+        "created_at": "2026-11-22T03:03:10Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "52424b89782e04b4477b1ca7393dec7177bf40c3"
+      },
+      {
+        "id": 44973403164,
+        "created_at": "2026-11-22T01:51:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a074be62c58b81ec0f430ad21fa48809996b2ed2"
+      },
+      {
+        "id": 44973082221,
+        "created_at": "2026-11-22T01:47:22Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0b64ba2a3d5cc1f0ec49f73b4f043a2fc6a43edf"
+      },
+      {
+        "id": 44971301064,
+        "created_at": "2026-11-22T01:24:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9ebb08c054eb19681a1ac2220097eb5e47f43d77"
+      },
+      {
+        "id": 44966873465,
+        "created_at": "2026-11-22T00:29:38Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "5d9f22d71c074915f469b6f1ec21bbb31d8e6313"
+      },
+      {
+        "id": 44965569992,
+        "created_at": "2026-11-22T00:13:29Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "f58d000aba75542feea06bf18326dc0daea8503b"
+      },
+      {
+        "id": 44965041238,
+        "created_at": "2026-11-22T00:07:00Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0c7215ea88a11efd69362b9d2660ff1c2409726d"
+      },
+      {
+        "id": 44964464231,
+        "created_at": "2026-11-22T00:00:06Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "54449480600f9351d8d09b935cc6f81ae1479eb9"
+      },
+      {
+        "id": 44960286191,
+        "created_at": "2026-11-21T23:08:19Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "be4ecae5e38350525a6049332e6f831cd1c600e4"
+      },
+      {
+        "id": 44958483752,
+        "created_at": "2026-11-21T22:46:45Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a0851be251f49f1595dc6feea38cf1223e2d1286"
+      },
+      {
+        "id": 44956633041,
+        "created_at": "2026-11-21T22:24:58Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "636ebfbd64c41853edcfc0577f08d0d98cbd6598"
+      },
+      {
+        "id": 44956408220,
+        "created_at": "2026-11-21T22:22:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "f283a0c4ee150f43543ae94aadc61eb607afab15"
+      },
+      {
+        "id": 44955778693,
+        "created_at": "2026-11-21T22:15:17Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "289743c87cb9639a517d7daadf6e30e9e027b849"
+      },
+      {
+        "id": 44953723393,
+        "created_at": "2026-11-21T21:51:49Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "2116ec2be2bb85ba41011af59ed620f0544a8258"
+      },
+      {
+        "id": 44951296010,
+        "created_at": "2026-11-21T21:23:30Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "35aa39fc759d36e2d4f291ec6b1c11a1695433db"
+      },
+      {
+        "id": 44948027972,
+        "created_at": "2026-11-21T20:46:17Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "75eaff7d8d19605a3cd07ff55c50c1455771ce92"
+      },
+      {
+        "id": 44944609830,
+        "created_at": "2026-11-21T20:07:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "23dc3f3694d06b004cc0883b33a4e7d551d4e67d"
+      },
+      {
+        "id": 44943097763,
+        "created_at": "2026-11-21T19:50:41Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "bb19f394badf39a446e5dcecd0dc05c1142b72bd"
+      },
+      {
+        "id": 44942229231,
+        "created_at": "2026-11-21T19:40:57Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "aa6de964c082f87504b648f5e377aa7fd56a6507"
+      },
+      {
+        "id": 44939208680,
+        "created_at": "2026-11-21T19:07:14Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b51469cf21e410927291fd3e41ff9af7b1defcb5"
+      },
+      {
+        "id": 44937628492,
+        "created_at": "2026-11-21T18:49:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "2a9a2698ee3e37f02bca23f670cac84f66278376"
+      },
+      {
+        "id": 44929595615,
+        "created_at": "2026-11-21T17:21:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0a90f3c53dc27ada46dd90b36031043a8d7a618c"
+      },
+      {
+        "id": 44928296527,
+        "created_at": "2026-11-21T17:07:23Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9cd9b3db43486541875db442588782d397cee20d"
+      },
+      {
+        "id": 44894203547,
+        "created_at": "2026-11-21T10:24:32Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "69eb6f5fbe204920df83927a2afbcdbe62ed3700"
+      },
+      {
+        "id": 44886497425,
+        "created_at": "2026-11-21T08:47:11Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "6dc4590c4a725665d6518421593879c01ea8bdc5"
+      },
+      {
+        "id": 44881835433,
+        "created_at": "2026-11-21T07:47:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "faa637bd22e63d53fa168355c705ca9bdb23bd6d"
+      },
+      {
+        "id": 44880624603,
+        "created_at": "2026-11-21T07:31:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b083293503ceeac9b2a97bbe6c77f5e69e5afd19"
+      },
+      {
+        "id": 44880137400,
+        "created_at": "2026-11-21T07:24:51Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b47ee86b477fe5b658933a8db75676fcf5e3024a"
+      },
+      {
+        "id": 44870292541,
+        "created_at": "2026-11-21T05:18:47Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ec2b4161a01db0a7e666cfd94b4558c82b1fd8f4"
+      },
+      {
+        "id": 44869000144,
+        "created_at": "2026-11-21T05:02:56Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "abb211195fac84e48210152f224bd9aba9ffdac2"
+      },
+      {
+        "id": 44867100181,
+        "created_at": "2026-11-21T04:38:30Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1a230423c3ae1a4b5248b02c575cfdc523e571cf"
+      },
+      {
+        "id": 44866202944,
+        "created_at": "2026-11-21T04:27:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0c08b6acfe2886ca7fd2fa5a130e6720d1399807"
+      },
+      {
+        "id": 44863501948,
+        "created_at": "2026-11-21T03:55:05Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "35e5c87f4f910ef57b7ce1e2e977d937e5e343aa"
+      },
+      {
+        "id": 44862178117,
+        "created_at": "2026-11-21T03:38:38Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "04d0f2ac50d8247c9d557bb910a96b1c4395c341"
+      },
+      {
+        "id": 44859189638,
+        "created_at": "2026-11-21T03:04:10Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1d229500d56cf0fd932012ada7c31d7cb4166a51"
+      },
+      {
+        "id": 44857737002,
+        "created_at": "2026-11-21T02:47:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "2e5da8aa6f2bd59bf0960f6591d2708f039547af"
+      },
+      {
+        "id": 44854403601,
+        "created_at": "2026-11-21T02:10:34Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c3a20605e1dd57bc8c38e5cbaa0f23b5350af6c2"
+      },
+      {
+        "id": 44852493940,
+        "created_at": "2026-11-21T01:50:17Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "d83295776c4c54d7bea7184c846f6779d95b7084"
+      },
+      {
+        "id": 44850081432,
+        "created_at": "2026-11-21T01:25:22Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "4bcd04c7a987858eb91c169063d8f5248beff3f2"
+      },
+      {
+        "id": 44840541660,
+        "created_at": "2026-11-20T23:57:47Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "75b388c5076a9cd3fe858bed633bfbbad3d895ca"
+      },
+      {
+        "id": 44838222210,
+        "created_at": "2026-11-20T23:38:00Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ab6bb0d5b37fb16b57b025503a040c624e73bb1a"
+      },
+      {
+        "id": 44835986505,
+        "created_at": "2026-11-20T23:19:53Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "7330c808f27b2fffa48bf8fc9f6f491a4039e49e"
+      },
+      {
+        "id": 44827591561,
+        "created_at": "2026-11-20T22:16:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "82573c0f68709ab367ccf3969488da4d13be7473"
+      },
+      {
+        "id": 44823307383,
+        "created_at": "2026-11-20T21:46:44Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a32c8117165f18c6f1b0818917ad58e1613498f8"
+      },
+      {
+        "id": 44820634565,
+        "created_at": "2026-11-20T21:28:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ad9f65227ab43ebabfb2f19b752bd68cfc690581"
+      },
+      {
+        "id": 44817384503,
+        "created_at": "2026-11-20T21:06:46Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "6e1981bb440487768ebda3840a985a8d0de2a23e"
+      },
+      {
+        "id": 44812108559,
+        "created_at": "2026-11-20T20:31:19Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "371de43e9bdd216f1d2d6b07cdea9add7abaab27"
+      },
+      {
+        "id": 44811572703,
+        "created_at": "2026-11-20T20:27:46Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e489506016ce0bc1951dde84c1f0ad8dbce3853f"
+      },
+      {
+        "id": 44810949588,
+        "created_at": "2026-11-20T20:23:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "cad25fa6a62d0150b484dd29e8e50a72ba1a6500"
+      },
+      {
+        "id": 44807548984,
+        "created_at": "2026-11-20T20:01:29Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "3ef2867c985d59c26bfb6cd5514473098741dabb"
+      },
+      {
+        "id": 44807453809,
+        "created_at": "2026-11-20T20:00:55Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "f9b02f9ec59f88152801be693f6da0e4293532f9"
+      },
+      {
+        "id": 44804437847,
+        "created_at": "2026-11-20T19:41:11Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a3b0c7c637e412270b69fe7f53e9a9dd9fc982a7"
+      },
+      {
+        "id": 44683902978,
+        "created_at": "2026-11-20T05:52:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ae548851cc37493d4c2e071ab9249836afc6cd42"
+      },
+      {
+        "id": 44683763787,
+        "created_at": "2026-11-20T05:51:09Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "13206afc9d1b5312490a59b50858fbd56bf06d38"
+      },
+      {
+        "id": 44681497444,
+        "created_at": "2026-11-20T05:30:42Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "afce8a99e7bec541871e60efd6a49854186e522e"
+      },
+      {
+        "id": 44677078809,
+        "created_at": "2026-11-20T04:50:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ce6c5086cf6a15082feb7c9756ffdcde94b49c94"
+      },
+      {
+        "id": 44674800348,
+        "created_at": "2026-11-20T04:30:00Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "5443129b9e1e8fcb7334658f56f96d5ce91a6a7f"
+      },
+      {
+        "id": 44673775788,
+        "created_at": "2026-11-20T04:20:45Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c8534e84e242176eb5e0a46259497baf4e01dc9d"
+      },
+      {
+        "id": 44670853650,
+        "created_at": "2026-11-20T03:54:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "19ffe5f217872c1cb99eafc4cff193cc9f3a0117"
+      },
+      {
+        "id": 44669055377,
+        "created_at": "2026-11-20T03:38:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "24d59ce2c50e1e2da89a5091cd5283bc2c92c099"
+      },
+      {
+        "id": 44668444721,
+        "created_at": "2026-11-20T03:32:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ec312a9f6a5781e8553d0805276be9a4eb5ba80f"
+      },
+      {
+        "id": 44668127535,
+        "created_at": "2026-11-20T03:30:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "dc56fbcdefd66cd754435fcaadb080e0409a3988"
+      },
+      {
+        "id": 44666392267,
+        "created_at": "2026-11-20T03:14:49Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "a0cbe30048a6188763261085f4be9790d3b38766"
+      },
+      {
+        "id": 44662185456,
+        "created_at": "2026-11-20T02:38:00Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "0b40efb3439c20fe742c7b03d31af5af40cc2a4c"
+      },
+      {
+        "id": 44662121265,
+        "created_at": "2026-11-20T02:37:28Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "05813960d7301ece6694a0abb1e6e71da3b590c5"
+      },
+      {
+        "id": 44658998801,
+        "created_at": "2026-11-20T02:11:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "cd786b0fa0a1c94bdd15b2c31ae44ce9d7086d18"
+      },
+      {
+        "id": 44657363313,
+        "created_at": "2026-11-20T01:57:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "3880218f49ed6c93ded3bdf738b46aa6dc560011"
+      },
+      {
+        "id": 44655061112,
+        "created_at": "2026-11-20T01:38:17Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "8a3f38cf3f28b0d5507d8a8e8ded568b9b232dac"
+      },
+      {
+        "id": 44638876293,
+        "created_at": "2026-11-19T23:35:02Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "6d61edb84d2f5dfc7a79d78393a940dd8ac64161"
+      },
+      {
+        "id": 44635516036,
+        "created_at": "2026-11-19T23:11:40Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ced02c64bf50ac98ae49fc817623b0bf9e7d6afc"
+      },
+      {
+        "id": 44613430067,
+        "created_at": "2026-11-19T20:54:40Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "92d73bfd1a4413312a1415782a7a5e1da4475920"
+      },
+      {
+        "id": 44609635102,
+        "created_at": "2026-11-19T20:32:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1d576914c8dd9ba42aaf7ea76eaa8fb81352f14d"
+      },
+      {
+        "id": 44607541699,
+        "created_at": "2026-11-19T20:19:46Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "f1a6ec81e92330cbec546be25d8d2bc4e0453cda"
+      },
+      {
+        "id": 44603282507,
+        "created_at": "2026-11-19T19:55:14Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "267a3ca8e329e4211dac2bb43db1e0a9d98c256e"
+      },
+      {
+        "id": 44554847591,
+        "created_at": "2026-11-19T15:26:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e0e93c4ef9d57708656e5bd2eb44fecc56ee4d7c"
+      },
+      {
+        "id": 44552887467,
+        "created_at": "2026-11-19T15:16:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "169e91a192d644a2904e3edd75f548b4442ea6f5"
+      },
+      {
+        "id": 44520778428,
+        "created_at": "2026-11-19T12:06:19Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "7628798da61bf41a7075e5d6794d7303e546848a"
+      },
+      {
+        "id": 44518806163,
+        "created_at": "2026-11-19T11:53:19Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "be0f2f8ed33c4a696a78669086bd239a1a159bfa"
+      },
+      {
+        "id": 44498836791,
+        "created_at": "2026-11-19T09:42:10Z",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_attempt": 1,
+        "head_sha": "9a86baefbf1754eed56c52f03bc5e2b1234ecafe"
+      },
+      {
+        "id": 44496016173,
+        "created_at": "2026-11-19T09:23:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "93246b144121df01823d4730063f453ad3154e00"
+      },
+      {
+        "id": 44494637442,
+        "created_at": "2026-11-19T09:14:49Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "ec361a46bc933b1fc974f54a0fd38d1d0e8854cd"
+      },
+      {
+        "id": 44491147080,
+        "created_at": "2026-11-19T08:51:15Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "82d441c4f1994d19a8599839c66df271d685ddf5"
+      },
+      {
+        "id": 44489794322,
+        "created_at": "2026-11-19T08:41:49Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "7a35096ce2170287d472c502cdb85146a1f03078"
+      },
+      {
+        "id": 44470143315,
+        "created_at": "2026-11-19T06:09:43Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "head_sha": "c36b0eed2ec7f3d1847addfcce54caab86ff1c7f"
+      },
+      {
+        "id": 44466525651,
+        "created_at": "2026-11-19T05:38:12Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "442798d804211c9384501546169f3d9311a8dd03"
+      },
+      {
+        "id": 44465599573,
+        "created_at": "2026-11-19T05:30:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "5783a87958b3c95642939767436f8dd90b4b8a46"
+      },
+      {
+        "id": 44464693451,
+        "created_at": "2026-11-19T05:22:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "9a16e348b9a004a5bd75c7b01ee964a0e68f0415"
+      },
+      {
+        "id": 44462797645,
+        "created_at": "2026-11-19T05:06:03Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "e2f71ec55177cbe7e6a79067b546249ff30abb60"
+      },
+      {
+        "id": 44458166534,
+        "created_at": "2026-11-19T04:25:02Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "c88a96e2fbfa8026ee44d2798da9ca791c91d827"
+      },
+      {
+        "id": 44454004363,
+        "created_at": "2026-11-19T03:48:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "5bc3073762cdd36b4e3e5c173e4857d6a44500e6"
+      },
+      {
+        "id": 44452018521,
+        "created_at": "2026-11-19T03:31:21Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1276c12c800663359d5906beb020016500ee9fa9"
+      },
+      {
+        "id": 44356180724,
+        "created_at": "2026-11-18T17:13:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "20be40afa50c8afc22d5e06306422165336c89cc"
+      },
+      {
+        "id": 44351119315,
+        "created_at": "2026-11-18T16:46:35Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "b62784fce6a93a32ae3a7f0762f90558081d0c02"
+      },
+      {
+        "id": 44349630032,
+        "created_at": "2026-11-18T16:38:50Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "da3c06e70451a1a9d17d3676f3c533368fe8d766"
+      },
+      {
+        "id": 44348410401,
+        "created_at": "2026-11-18T16:32:28Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "f74c27447600e334e17abab305ae00d34fa6b094"
+      },
+      {
+        "id": 44347488736,
+        "created_at": "2026-11-18T16:27:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "1e497290d5e2534bd7e3b94c79207b31bbe1abda"
+      },
+      {
+        "id": 44337175218,
+        "created_at": "2026-11-18T15:34:19Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "head_sha": "d06d6303affddd72deeb10bdc23492370ab0a55a"
+      }
+    ]
+  },
+  "jobs": {
+    "45242880629": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137931912266,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T18:52:10Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45242880629/job/137931912266",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Run pnpm turbo run test test:release --filter=@matchwire/web",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137935556289,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T18:58:10Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45242880629/job/137935556289",
+          "steps": []
+        },
+        {
+          "id": 137935931308,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T18:58:46Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45242880629/job/137935931308",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "45178927620": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137707341247,
+          "name": "db-int-db (2)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T12:55:54Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45178927620/job/137707341247",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Integration tests (@matchwire/db, real ParadeDB)",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137708703512,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T12:58:28Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45178927620/job/137708703512",
+          "steps": []
+        },
+        {
+          "id": 137709901050,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T13:00:41Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45178927620/job/137709901050",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every integration lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "45142608036": {
+      "total_count": 4,
+      "jobs": [
+        {
+          "id": 137584033305,
+          "name": "vrt",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T08:56:09Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45142608036/job/137584033305",
+          "steps": [
+            {
+              "number": 11,
+              "name": "Install Playwright Chromium",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137584033392,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T08:56:09Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45142608036/job/137584033392",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Install Playwright Chromium for docs browser contracts",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137585147660,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T08:58:35Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45142608036/job/137585147660",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137586215625,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-23T09:00:56Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45142608036/job/137586215625",
+          "steps": []
+        }
+      ]
+    },
+    "45077182609": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137376911281,
+          "name": "check-backend",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T22:20:42Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45077182609/job/137376911281",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm turbo run test test:release --filter=@matchwire/backend",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137378394981,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T22:25:44Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45077182609/job/137378394981",
+          "steps": []
+        },
+        {
+          "id": 137379038365,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T22:27:59Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45077182609/job/137379038365",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "45035002369": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137246674551,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T14:50:39Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45035002369/job/137246674551",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Install Playwright Chromium for docs browser contracts",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137247316231,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T14:52:58Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45035002369/job/137247316231",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137247762233,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T14:54:36Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45035002369/job/137247762233",
+          "steps": []
+        }
+      ]
+    },
+    "45033579471": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137242276425,
+          "name": "vrt",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T14:34:51Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45033579471/job/137242276425",
+          "steps": [
+            {
+              "number": 11,
+              "name": "Install Playwright Chromium",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137243388565,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T14:38:50Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45033579471/job/137243388565",
+          "steps": []
+        },
+        {
+          "id": 137243649003,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T14:39:48Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45033579471/job/137243649003",
+          "steps": []
+        }
+      ]
+    },
+    "44992114821": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137115222377,
+          "name": "vrt",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T06:04:50Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44992114821/job/137115222377",
+          "steps": [
+            {
+              "number": 11,
+              "name": "Install Playwright Chromium",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137115740598,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T06:07:05Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44992114821/job/137115740598",
+          "steps": []
+        },
+        {
+          "id": 137116133014,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T06:08:50Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44992114821/job/137116133014",
+          "steps": []
+        }
+      ]
+    },
+    "44988859462": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 137105300021,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T05:18:56Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44988859462/job/137105300021",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Run pnpm turbo run test test:release --filter=!@matchwire/web --filter=!@matchwire/backend",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 137106289258,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T05:23:24Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44988859462/job/137106289258",
+          "steps": []
+        },
+        {
+          "id": 137107470269,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-22T05:28:49Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44988859462/job/137107470269",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "44951296010": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 136989574215,
+          "name": "db-int-backend (1)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-21T21:23:36Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44951296010/job/136989574215",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Integration tests (@matchwire/backend, real ParadeDB)",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 136990628724,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-21T21:27:36Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44951296010/job/136990628724",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every integration lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 136990658362,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-21T21:27:43Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44951296010/job/136990658362",
+          "steps": []
+        }
+      ]
+    },
+    "44943097763": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 136964392908,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-21T19:50:47Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44943097763/job/136964392908",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Install Playwright Chromium for docs browser contracts",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 136965182642,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-21T19:53:43Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44943097763/job/136965182642",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 136965959094,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-21T19:56:38Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44943097763/job/136965959094",
+          "steps": []
+        }
+      ]
+    },
+    "44520778428": {
+      "total_count": 4,
+      "jobs": [
+        {
+          "id": 135548497459,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T12:06:26Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44520778428/job/135548497459",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Install Playwright Chromium for docs browser contracts",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135548497478,
+          "name": "vrt",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T12:06:26Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44520778428/job/135548497478",
+          "steps": [
+            {
+              "number": 11,
+              "name": "Install Playwright Chromium",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135550220454,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T12:09:38Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44520778428/job/135550220454",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135552676297,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T12:14:18Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44520778428/job/135552676297",
+          "steps": []
+        }
+      ]
+    },
+    "44498836791": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 135472918823,
+          "name": "vrt",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T09:42:17Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44498836791/job/135472918823",
+          "steps": [
+            {
+              "number": 16,
+              "name": "Accessibility smoke (candidate/staff × light/dark × desktop/mobile)",
+              "conclusion": "cancelled"
+            }
+          ]
+        },
+        {
+          "id": 135474243556,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T09:44:53Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44498836791/job/135474243556",
+          "steps": []
+        },
+        {
+          "id": 135475461023,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T09:47:08Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44498836791/job/135475461023",
+          "steps": []
+        }
+      ]
+    },
+    "44491147080": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 135446777231,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T08:51:22Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44491147080/job/135446777231",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Install Playwright Chromium for docs browser contracts",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135448436167,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T08:54:45Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44491147080/job/135448436167",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135449237097,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T08:56:22Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44491147080/job/135449237097",
+          "steps": []
+        }
+      ]
+    },
+    "44470143315": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 135377335142,
+          "name": "check-tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T06:09:51Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44470143315/job/135377335142",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Install Playwright Chromium for docs browser contracts",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135378587489,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T06:12:58Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44470143315/job/135378587489",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Require every check lane to be green",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 135379238565,
+          "name": "db-int",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "started_at": "2026-11-19T06:14:38Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/44470143315/job/135379238565",
+          "steps": []
+        }
+      ]
+    }
+  }
+}

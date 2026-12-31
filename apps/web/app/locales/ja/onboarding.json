@@ -1,0 +1,25 @@
+{
+  "conditionsFooter": {
+    "next": "この内容ではじめる",
+    "note": "後からいつでも編集できます。",
+    "skip": "あとで設定する",
+    "skipNote": "勤務地を選ぶと「この内容ではじめる」に変わります。"
+  },
+  "footer": {
+    "continue": "続ける",
+    "home": "ホームへ"
+  },
+  "header": {
+    "intentInactive": "意欲を上げたときに動きはじめます。",
+    "title": "準備ができました"
+  },
+  "meta": {
+    "title": "準備ができました — matchwire"
+  },
+  "profileFooter": {
+    "materialPresent": "後からいつでも編集できます。",
+    "next": "次へ",
+    "skip": "あとで書く",
+    "skipNote": "職歴または学歴を書くと「次へ」に変わります。"
+  }
+}

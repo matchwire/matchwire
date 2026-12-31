@@ -1,0 +1,42 @@
+{
+  "$id": "https://matchwire.dev/schema/candidate-evaluation/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "grade": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "S",
+            "A",
+            "B"
+          ],
+          "description": "Candidate evaluation grade: S | A | B (S = most want to meet). No C grade — declined owns rejection."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The grade (S | A | B), or null when ungraded."
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The company's private note, separate from any evaluation request. The company can erase it. New or changed notes can have up to 300 characters. An unchanged note can have up to 2,000."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+      "description": "When the evaluation last changed (ISO 8601, UTC)."
+    }
+  },
+  "required": [
+    "grade",
+    "note",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "description": "One organization-level candidate evaluation: grade (S/A/B, nullable) + the one-line note + updatedAt."
+}

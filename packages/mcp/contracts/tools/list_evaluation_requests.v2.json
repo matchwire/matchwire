@@ -1,0 +1,221 @@
+{
+  "name": "list_evaluation_requests",
+  "title": "List evaluation requests",
+  "description": "List evaluation requests received or sent by a person, newest first. Use get_evaluation_request for each candidate's progress. A bound connection naming someone else gets persona_mismatch. An unbound key naming a nonmember gets subject_not_member. No candidate content or impression is involved. A null nextCursor marks the last page.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "direction": {
+        "type": "string",
+        "enum": [
+          "received",
+          "sent"
+        ],
+        "description": "received = requests addressed to the person as the evaluator; sent = filed by them."
+      },
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "With a company key, ask the company for the acting member ID. No tool lists all members. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "limit": {
+        "description": "Page size, 1..50 (default 20).",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "cursor": {
+        "description": "Opaque continuation token — the previous page's nextCursor. Omit for the first page.",
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "direction"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Request ID for reading or answering this evaluation request."
+            },
+            "jobId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Job ID for this evaluation, null for interviews on agreed terms."
+            },
+            "agreementId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Agreement ID for an interview on agreed terms. Such requests have no job or evaluation criteria."
+            },
+            "requesterPersonId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ID of the staff member who asked, null for a request created automatically."
+            },
+            "evaluatorPersonId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID of the evaluator asked to review the candidates."
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "interview"
+              ],
+              "description": "How the request was filed: manual (a staff member) | interview (the post-interview workflow)."
+            },
+            "interviewSlotId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Interview slot ID that prompted the evaluation request, otherwise null."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "completed",
+                "canceled"
+              ],
+              "description": "Current evaluation request status: open, completed or canceled."
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+              "description": "When the request was filed (ISO 8601, UTC)."
+            },
+            "canceledAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "When the request was canceled, or null while it stands."
+            },
+            "itemCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "How many candidates were requested."
+            },
+            "evaluatedCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Of those, how many the evaluator has saved an evaluation for on this request."
+            }
+          },
+          "required": [
+            "id",
+            "jobId",
+            "agreementId",
+            "requesterPersonId",
+            "evaluatorPersonId",
+            "origin",
+            "interviewSlotId",
+            "status",
+            "createdAt",
+            "canceledAt",
+            "itemCount",
+            "evaluatedCount"
+          ],
+          "additionalProperties": false,
+          "description": "An evaluation request with its status and progress. Open the request for individual evaluations."
+        },
+        "description": "Evaluation requests, newest first."
+      },
+      "nextCursor": {
+        "description": "Pass as the next call's cursor to continue; null on the final page.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "screenLabels": {
+        "description": "Screen labels by English name. Use the reader's language in replies, or English if unknown.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "additionalProperties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ja",
+              "zh-Hans",
+              "zh-Hant"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required": [
+            "en",
+            "ja",
+            "zh-Hans",
+            "zh-Hant"
+          ]
+        }
+      }
+    },
+    "required": [
+      "requests",
+      "nextCursor"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

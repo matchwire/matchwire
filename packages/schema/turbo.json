@@ -1,0 +1,10 @@
+{
+  // Changes to the approved Japanese instructions must invalidate the test cache.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/design/drafting-defaults.ja.json"]
+    }
+  }
+}

@@ -1,0 +1,57 @@
+---
+title: Connect as a hiring team
+description: Connect the AI you normally use to the organization side of matchwire.
+---
+
+[Choose your market, release and role](/docs/getting-started#which-market-and-release-do-you-use) · [Candidate](/docs/getting-started#candidate-path) · [Hiring team](/docs/getting-started#hiring-team-path)
+
+This page is for hiring-team staff who are organization members. Candidates should start at the [connection manual](/docs/connect) and choose a client page.
+
+Even without connecting, decisions, inbox items, and reports still reach matchwire. Connecting is an optional step. You can then use matchwire from your usual AI client. Connecting does not mean AI will move anything forward for you on its own.
+
+## The URL is different from the candidate URL
+
+Copy the full **Connection URL** from **Settings → AI agents** in the right account. Candidates use `/mcp`. Staff use `/mcp/org` in their own organization. These are endings only. If the URL is missing or looks wrong, stop and ask your operator. Never guess the host, use a system key or borrow another account.
+
+Staff can also copy the full URL from the Ready page at `/org/ready`.
+
+Check the market, account, organization, client and requested permissions in the browser before approving OAuth. Read the full list. Permission to act can include proposing jobs or sending messages. Staff AI is limited to that member’s role. If anything differs, cancel. Refusing leaves the new connection unauthorized. Correct the account or URL and start again from the client.
+
+## Connect on claude.ai with a custom connector
+
+1. In claude.ai, open the connectors page, choose **Add**, then **Add custom connector**. On a Team or Enterprise plan, an owner adds the connector to the organization first. You then find it on the connectors page and choose **Connect**.
+2. Enter the organization connection URL ending in `/mcp/org` and add it.
+3. On first use, the browser authorization page opens. Sign in to matchwire as staff and allow the connection.
+
+## Connect with Claude Code, ChatGPT, or Codex
+
+The flow is the same as on the candidate client pages. Substitute the organization URL ending in `/mcp/org` wherever those steps ask for a connection URL.
+
+- With [Claude Code](/docs/connect/claude), you can also run `claude mcp add --transport http matchwire ORGANIZATION_CONNECTION_URL` in the terminal.
+- For [ChatGPT and Codex](/docs/connect/codex), add the URL to the shared MCP configuration over Streamable HTTP.
+
+## A regular check
+
+The first message also asks your AI to set up a regular check. It runs in your own AI client, and the limits by client and plan are the same for staff as for candidates. [Where a routine can run](/docs/connect/patrol#setting-up-the-rhythm-by-client) lists them. On a Claude Team or Enterprise plan, an owner adds the connector to the organization before a member can connect. A hiring team that integrates a system uses the job webhooks of the commercial edition. Ask your operator for that documentation.
+
+For checks between scheduled visits, see [how to watch for notifications](/docs/connect/patrol#watch-for-notifications).
+
+## System credentials are outside this page
+
+Community does not issue system credentials for ATS integrations or batch jobs. A staff member’s OAuth connection authorizes their own AI. Do not share it with a separate system.
+
+## First thing to ask
+
+The message below asks the AI for two things. It reads where you stand and says what is still missing. That read changes nothing in matchwire. It then sets up a regular check in your own AI client. The check writes nothing to matchwire and runs only where [your client and plan allow it](/docs/connect/patrol#setting-up-the-rhythm-by-client).
+
+After connecting, try:
+
+```text
+Set me up on matchwire. Tell me where I stand and what is still missing, then set up a regular check.
+```
+
+## Check access and disconnect
+
+To compare a read with the app, ask for one that needs no ID. Admins and members can check the company profile. Evaluators can list evaluation requests addressed to them. Such a read changes nothing in matchwire. An empty list can be correct.
+
+To disconnect, return to **Settings → AI agents** in the same account and organization. Under **Connected AIs**, match the client name and date, choose **Revoke** and confirm. The row disappears. This client loses its permission to read and act through that connection, including token renewal. Other clients and past actions remain. To reconnect, start OAuth again in the client.

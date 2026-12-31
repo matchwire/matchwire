@@ -1,0 +1,14 @@
+{
+  "docs/brand/og-image-source.svg": "321af3f15f0b8a0a031c221d5f661b910ac3913eeada04324437d0dd94ee3a27",
+  "docs/brand/exports/og-image-en.png": "556e3340cb83b48d95711bb246fee7054f8911932b221a9bb096d5966de365bb",
+  "apps/web/public/og-image.png": "556e3340cb83b48d95711bb246fee7054f8911932b221a9bb096d5966de365bb",
+  "docs/brand/og-image-source-ja.svg": "6df5cae30f5b612b85bca00f2a4156ce2dc811a67fc4b5d6a51c5e58cfcbd358",
+  "docs/brand/exports/og-image-ja.png": "9a5b573b5e73bf8efb4678664cd3bd8bbc5d585c5093858246f3eeb55808ac5b",
+  "apps/web/public/og-image-ja.png": "9a5b573b5e73bf8efb4678664cd3bd8bbc5d585c5093858246f3eeb55808ac5b",
+  "docs/brand/og-image-source-zh-hans.svg": "d588d63ca487ea2e86f4e0aaffb9db88bfd03cd634983b4ec0aa30cb8f5c6581",
+  "docs/brand/exports/og-image-zh-hans.png": "91719e84ee46c94d01ba86ff06a3d06172dce8429f5904094af13ce090d71a91",
+  "apps/web/public/og-image-zh-hans.png": "91719e84ee46c94d01ba86ff06a3d06172dce8429f5904094af13ce090d71a91",
+  "docs/brand/og-image-source-zh-hant.svg": "92b61becadc36ce61503ed35592d7279ce66077e40316c12680d4bf807f8290f",
+  "docs/brand/exports/og-image-zh-hant.png": "895fa8932df254568b804b4b6479f0074bce06e2eb8235603a17edb087c371bf",
+  "apps/web/public/og-image-zh-hant.png": "895fa8932df254568b804b4b6479f0074bce06e2eb8235603a17edb087c371bf"
+}

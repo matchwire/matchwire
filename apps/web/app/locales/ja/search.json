@@ -1,0 +1,165 @@
+{
+  "band": {
+    "close": "上書きを閉じる",
+    "employment": "雇用形態:",
+    "locations": "勤務地",
+    "occupations": "希望職種",
+    "open": "条件を上書きする",
+    "salary": "希望年収",
+    "skillRemove": "{label}を外す",
+    "skills": "スキル",
+    "skillsChips": "選んだスキル",
+    "skillsEmpty": "該当するスキルがありません",
+    "skillsNone": "スキルを限定しない",
+    "skillsPlaceholder": "スキル名で検索(例: Go、Kubernetes、Terraform)",
+    "skillsSearchLabel": "スキルで絞る",
+    "workstyle": "出社の頻度"
+  },
+  "browse": {
+    "empty": "いまの条件に合う公開求人はありません。",
+    "emptyAction": "条件を上書きして広げる"
+  },
+  "chips": {
+    "emp": "雇用形態",
+    "empNone": "雇用形態を限定しない",
+    "join": "・",
+    "lead": "条件:",
+    "loc": "勤務地",
+    "locNone": "勤務地の指定なし",
+    "occ": "職種",
+    "occNone": "職種を限定しない",
+    "office": "出社の頻度",
+    "remove": "{label}の上書きを外す",
+    "reset": "希望条件に戻す",
+    "sal": "年収",
+    "salFloor": "{amount}〜",
+    "salNone": "年収の条件なし",
+    "skl": "スキル"
+  },
+  "discover": {
+    "freeWordLabel": "キーワードや自然な文で絞る",
+    "freeWordPlaceholder": "キーワードでも、自然な文でも(例: 大阪で年収600万以上のバックエンド)",
+    "interpretationUnavailable": "条件を読み取れなかったため、入力内容をキーワードとして検索しました。もう一度お試しください。",
+    "invalidSearch": "検索条件が不正です。",
+    "metaTitle": "探す — matchwire",
+    "readFrom": "「{text}」から読み取りました。",
+    "submit": "検索",
+    "title": "探す"
+  },
+  "interests": {
+    "emptyAction": "公開求人を見る",
+    "gone": "掲載が終了した求人",
+    "interestedRelative": "{relative}に興味ありを伝えました",
+    "interestedToday": "今日興味ありを伝えました",
+    "savedRelative": "{relative}に気になった",
+    "savedToday": "今日気になった"
+  },
+  "job": {
+    "aboutCompanyHeading": "会社について",
+    "inProgress": "この求人は進行中です",
+    "interestedConsequence": "相手に伝わります。",
+    "interestedConsequenceMutualOpens": "相手に伝わります。両想いになったら氏名が開示されます。",
+    "interestedToast": "興味ありを伝えました",
+    "interestedUndoneToast": "興味ありを取り消しました",
+    "match": {
+      "fullRemoteSuffix": "（フルリモート）",
+      "listSeparator": "・",
+      "noPreference": "指定なし",
+      "noRowForCurrency": "{currency}の条件なし",
+      "occupationAny": "限定しない",
+      "officePrefix": "出社の頻度: {range}",
+      "salaryFloor": "{amount}以上",
+      "undisclosed": "非開示"
+    },
+    "matchChip": "マッチした求人",
+    "matchHeader": {
+      "mine": "自分の希望",
+      "theirs": "先方"
+    },
+    "matchHeading": "自分の希望との照合",
+    "matchItem": {
+      "location": "勤務地",
+      "occupation": "職種",
+      "salary": "年収",
+      "workstyle": "働き方"
+    },
+    "materialsHeading": "提出書類",
+    "materialsNote": "自動で応じる設定の段階より早い共有リクエストには、その時点で承認をお願いします",
+    "metaTitle": "{title} — matchwire",
+    "mutual": "相互",
+    "myNoteLead": "送った一言",
+    "notFound": "求人が見つかりません。",
+    "openEngagement": "進行中の1件を開く",
+    "openThread": "チャットを開く",
+    "otherSeparator": " ・ ",
+    "othersHeading": "この会社のほかの公開求人",
+    "passedToast": "見送りました",
+    "passMatch": "見送る",
+    "passUndoneToast": "見送りを取り消しました",
+    "publishedRelative": "{relative}に掲載",
+    "publishedToday": "今日掲載",
+    "railLabel": "求人への操作と希望条件の照合",
+    "save": "気になる",
+    "savedToast": "気になるに残しました",
+    "starNote": "自分だけの印。相手には伝わりません",
+    "tellInterested": "興味ありを伝える",
+    "unsave": "気になるを取り消す",
+    "unsavedToast": "気になるを外しました",
+    "unsaveLabel": "取り消す",
+    "verdict": {
+      "inside": "一致",
+      "insideRemote": "リモートで届く",
+      "match": "一致",
+      "noCondition": "条件なし",
+      "outside": "不一致",
+      "unknown": "不明"
+    },
+    "withdrawInterest": "興味ありを取り消す"
+  },
+  "labor": {
+    "parenthetical": "（{note}）"
+  },
+  "materials": {
+    "kind": {
+      "other": "その他",
+      "portfolio": "ポートフォリオ",
+      "resume": "レジュメ",
+      "work_history": "職務経歴書"
+    },
+    "necessity": {
+      "optional": "任意",
+      "required": "必須"
+    },
+    "stage": {
+      "interview_passed": "面接通過後",
+      "match": "両想い後",
+      "scheduling": "日程調整開始後"
+    }
+  },
+  "posting": {
+    "sideJobOk": "副業可"
+  },
+  "rail": {
+    "bandKicker": "希望年収帯で",
+    "bandNote": "{currency}建ての求人を{money}〜で照合。",
+    "bandNotePlain": "{currency}建ての求人。",
+    "breakdownMatched": "{currency} {jobCount, number}件({min}〜で照合)",
+    "breakdownNoRow": "{currency} {jobCount, number}件(年収条件なし)",
+    "countNote": "いまの希望に合う公開求人。",
+    "countUnit": "件",
+    "kicker": "いまの条件で",
+    "label": "件数",
+    "narrowedTopK": "フリーワードで上位{shown}件を表示中。"
+  },
+  "results": {
+    "empty": "条件に合う求人が見つかりませんでした。",
+    "emptyAction": "キーワードを消して一覧に戻る",
+    "topKShown": "上位{shown}件を表示",
+    "unavailable": "フリーワード検索は現在利用できません。閲覧はご利用いただけます。"
+  },
+  "tabs": {
+    "browse": "公開求人",
+    "interests": "気になる求人",
+    "label": "公開求人と気になる"
+  }
+}

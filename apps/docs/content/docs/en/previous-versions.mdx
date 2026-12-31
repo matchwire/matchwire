@@ -1,0 +1,38 @@
+---
+title: Previous versions
+description: Find out why a saved link has changed and which instructions apply to your market.
+---
+
+Ask the operator for the edition and the tags or source revisions of the web and backend services. The tags below mark changes in the repository. A page digest cannot identify an installation. Check [your market and role](/docs/getting-started) before following a link.
+
+## ATS integration
+
+In v30.123.0 (a55d69a41), the guide for connecting an applicant tracking system moved to Enterprise Edition (EE). Before obtaining credentials, calling MCP, subscribing to events, reading state or sending results, ask your operator for the EE guide and the event catalog for your release. [What Community includes](/docs).
+
+## Job webhooks
+
+In v30.123.0 the guide (a55d69a41) and six tools (5fa7811b0) moved to EE. Ask your operator about access to the schemas and how to manage endpoints, rotate secrets, choose events, verify signatures, check deliveries and retrieve details. [Personal webhooks](/docs/person-webhooks) only receive the candidate’s own notifications. They cannot receive job events.
+
+`create_webhook_endpoint`, `list_webhook_endpoints`, `update_webhook_endpoint`, `rotate_webhook_endpoint_secret`, `delete_webhook_endpoint`, `list_webhook_deliveries`
+
+## Market transparency
+
+Community stopped publishing `get_market_transparency` and its schemas in v30.122.0 (f4a0155d0). Ask your operator whether EE provides market statistics for your release. [Current MCP tools](/docs/mcp).
+
+## Usage measurement
+
+In v30.282.0 (7fb9d9bcd), the usage measurement setting went away for both roles, along with the tools and schemas to read or change it. Remove those calls from your client. [Current MCP tools](/docs/mcp).
+
+`get_usage_measurement`, `set_usage_measurement`
+
+## SSO group mapping
+
+In v1.617.0 the custom roles that identity provider groups assigned were retired. Ask an organization admin to check staff roles directly. [Staff SSO](/docs/sso) covers sign-in.
+
+## Candidate discovery
+
+Between v1.349.0 and v1.455.0 the tools for unsolicited messages and templates, candidate searches, saved searches, lists and automatic pool rules were retired. Companies meet candidates through a match to a job or a candidate’s interest. [How this works](/docs/faq).
+
+## Applications and terms
+
+The direct selection shortcut ended in v5.0.0. Candidates express interest in a job to apply. Selection requires mutual interest. From v7.0.0 discuss terms in the company chat. There is no separate process to file, list, decline or revise a counteroffer. [Follow both roles](/docs/getting-started).

@@ -1,0 +1,55 @@
+{
+  "name": "set_private_condition_enabled",
+  "title": "Switch a private condition's rule",
+  "description": "Pause an automatic rule with false or resume it with true. A paused rule is kept but does not run. Only auto conditions can be changed.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Condition ID from get_private_conditions conditions[].conditionId. Only automatic rules can be switched."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "The switch state to set."
+      }
+    },
+    "required": [
+      "conditionId",
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the condition whose rule changed."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "The stored switch state after the call."
+      }
+    },
+    "required": [
+      "conditionId",
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

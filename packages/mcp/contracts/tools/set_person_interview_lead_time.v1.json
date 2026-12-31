@@ -1,0 +1,107 @@
+{
+  "name": "set_person_interview_lead_time",
+  "title": "Set the person's short-notice period",
+  "description": "Set the person's minimum notice for interviews, or clear it with null to restore one calendar day. Change only on their instructions. Read list_availability before and after. Use up to 14 calendar days from local midnight in their saved zone or 336 rolling hours. With registered availability, the screen filters out earlier slots and the entrusted coordinator skips them. The person can still accept. The profile version stays unchanged.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "leadTime": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "How many units of lead the person wants; 0 = offer up to now."
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "hour"
+                ],
+                "description": "How the lead value counts: 'day' = calendar days in the person's time zone (the boundary lands on a local midnight), 'hour' = rolling hours from now."
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The person's interview lead-time setting: how far ahead a proposed slot must start for their own screen to offer it as a choice while they have availability registered (the calendar hatches the period before that). Display only — it refuses no accept, the person's or their agent's; the entrusted coordinator answers only the slots that screen offers (on or after the boundary, inside the availability)."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The setting to save ({ value, unit } with unit \"day\" or \"hour\"), or null to clear it back to the product default."
+      }
+    },
+    "required": [
+      "leadTime"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "leadTime": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "How many units of lead the person wants; 0 = offer up to now."
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "hour"
+                ],
+                "description": "How the lead value counts: 'day' = calendar days in the person's time zone (the boundary lands on a local midnight), 'hour' = rolling hours from now."
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The person's interview lead-time setting: how far ahead a proposed slot must start for their own screen to offer it as a choice while they have availability registered (the calendar hatches the period before that). Display only — it refuses no accept, the person's or their agent's; the entrusted coordinator answers only the slots that screen offers (on or after the boundary, inside the availability)."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The saved setting — null when cleared (readers then apply the product default of one calendar day)."
+      }
+    },
+    "required": [
+      "personId",
+      "leadTime"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

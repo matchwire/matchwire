@@ -1,0 +1,286 @@
+{
+  "candidateDetail": {
+    "anonymousName": "匿名候选人 {handle}",
+    "anonymousNote": "姓名、头衔和自我介绍未公开。随着选拔的推进，将在本人设定的阶段披露。",
+    "backToPools": "返回手边",
+    "commentHint": "请求人将其作为你作出判断的理由。",
+    "commentLabel": "一句话备注",
+    "commentTooLong": "一句话备注不得超过300个字符。",
+    "dispute": "提出异议",
+    "evaluationHeading": "团队评价",
+    "evaluationVisibilityNote": "候选人看不到。",
+    "evaluatorGone": "已退出的成员",
+    "gradeA": "A（想见面）",
+    "gradeB": "B（视条件而定）",
+    "gradeLegend": "评价",
+    "gradeNone": "无",
+    "gradeS": "S（非常想见面）",
+    "materials": {
+      "download": "下载",
+      "heading": "本人材料",
+      "importedAt": "导入：{date}",
+      "kind": {
+        "file_document": "文件",
+        "file_json_resume": "JSON Resume",
+        "pasted_text": "粘贴文本"
+      },
+      "note": "候选人向贵公司开放的材料。查看与下载会记录在本人的历史中。",
+      "open": "打开"
+    },
+    "metaTitle": "{name} — matchwire",
+    "noClaims": "没有可核验的项目。",
+    "noSkills": "尚未填写技能。",
+    "noSummary": "尚未填写概要。",
+    "notFound": "未找到该候选人。",
+    "notFoundBody": "链接可能已过期，或该候选人已不在手边。",
+    "notFoundTitle": "找不到候选人",
+    "noWork": "尚未填写工作经历。",
+    "profileHeading": "个人资料",
+    "quickEvaluationKicker": "快速评价",
+    "requestEvaluationsEmpty": "还没有通过邀请保存的评价。",
+    "requestEvaluationsKicker": "通过邀请保存的评价",
+    "skillKeywords": "（{keywords}）",
+    "skillsHeading": "技能",
+    "verificationHeading": "核验（内部HR交叉核对）",
+    "verify": "核验",
+    "workEntry": "{position} @ {company}",
+    "workHeading": "工作经历"
+  },
+  "card": {
+    "desiredLocationsPart": " · 期望工作地点：{locations}",
+    "desiredSalaryPart": " · 期望薪资：{salary}",
+    "evaluationGrade": "评价：{grade}",
+    "intent": "求职意愿：{mobility}",
+    "intentSideJobPart": " / {sideJob}",
+    "staffBadge": "员工"
+  },
+  "criteria": {
+    "basis": "判定所用版本：简报v{briefVersion}・个人资料{profileVersion}・{generatedAt}",
+    "noBrief": "说明尚未填写，暂无判定基准。",
+    "noBriefDoor": "填写说明",
+    "pending": "判定准备中，将在下次巡查后显示。",
+    "profileVersionN": "v{version}",
+    "profileVersionNone": "无版本",
+    "verdict": {
+      "against": "顾虑",
+      "supports": "支持",
+      "unknown": "待确认"
+    }
+  },
+  "discover": {
+    "addedToPoolToast": "已将{name}添加到“{pool}”",
+    "addToPool": "添加到人才库",
+    "selectPoolRequired": "请选择要添加到的人才库。"
+  },
+  "evaluationRefusal": {
+    "fallback": "无法保存评价。",
+    "person_not_found": "未找到该候选人。"
+  },
+  "matchBand": {
+    "conditionsCounts": "待确认{total}项",
+    "conditionsLabel": "与候选人条件的一致性",
+    "fitCounts": "支持依据{supports}・待确认{unknown}",
+    "fitLabel": "与职位的匹配",
+    "inferredMarker": "推测：",
+    "reading": {
+      "even": "五五开",
+      "positive": "看好",
+      "weak": "偏弱"
+    },
+    "scope": "仅与本人申报的条件比对。可能存在未确认项。"
+  },
+  "matchScoreBand": {
+    "high": "匹配度：高",
+    "low": "匹配度：低",
+    "mid": "匹配度：中"
+  },
+  "poolDetail": {
+    "addedAt": "{date} 加入",
+    "bulkCardHeading": "批量请求评价 — 已选{selected}人",
+    "bulkClearSelection": "取消选择",
+    "bulkHint": "选择行后，可以批量请求评价。",
+    "bulkMax": "一次最多可请求{max}人。",
+    "bulkNoJob": "还没有可请求评价的职位。",
+    "bulkRequest": "批量请求评价",
+    "bulkSelected": "已选 {selected}人",
+    "factsHeading": "这份名单",
+    "gradeAs": "评价{grade}",
+    "gradeClear": "清除评价",
+    "memberCount": "{members}人",
+    "membersEmpty": "还没有任何人。",
+    "membersHeading": "成员",
+    "metaTitle": "{poolName} — matchwire",
+    "notFound": "未找到该人才库。",
+    "privacyNote": "加入名单不会被对方知晓，只会留在你们自己的记录中。",
+    "removedToast": "已移出{name}",
+    "removeMember": "移除",
+    "selectMember": "选择{name}"
+  },
+  "poolKind": {
+    "talentPool": "人才库",
+    "target": "目标名单",
+    "targetWithJob": "目标名单（{jobTitle}）",
+    "watchlist": "感兴趣"
+  },
+  "poolRefusal": {
+    "duplicate_pool_name": "已存在同名人才库，请使用其他名称。",
+    "fallback": "无法完成该操作。",
+    "job_not_found": "未找到该职位。",
+    "person_not_found": "未找到该候选人。",
+    "pool_not_found": "未找到该人才库。",
+    "watchlist_immutable": "无法更改或删除“感兴趣”列表。"
+  },
+  "pools": {
+    "aggregates": "全部{members}人 · 未评价{unevaluated}人 · 已评价{evaluated}人",
+    "createdToast": "已创建“{name}”",
+    "createHeading": "创建人才库",
+    "deletedToast": "已删除“{name}”",
+    "deleteQuestion": "将删除“{name}”。所属的{members}人会退出此人才库，评价记录会保留。无法撤销。",
+    "deleteQuestionEmpty": "将删除“{name}”。无法撤销。",
+    "empty": "暂无人才库。你可以使用下方表单创建。",
+    "jobAnchorLabel": "关联为目标名单的职位或草稿（可选）",
+    "jobAnchorNone": "不关联（人才库）",
+    "metaTitle": "手边 — matchwire",
+    "nameLabel": "人才库名称",
+    "nameRequired": "请输入人才库名称。",
+    "sub": "手边保留的人与按职位的目标名单。与候选人相遇的地方是匹配与人才池。",
+    "title": "手边",
+    "watchlistEmpty": "还没有人。在候选人页面点“放到手边”，即可显示在这里。",
+    "watchlistRow": "放到手边的人"
+  },
+  "room": {
+    "concurrentNote": "{title}的选拔正在进行中",
+    "conditionsHeading": "已登记的条件",
+    "conditionState": {
+      "applies": "适用",
+      "doesNotApply": "不适用",
+      "notAutomated": "不适用自动处理",
+      "paused": "已停用",
+      "unknown": "不明"
+    },
+    "declineElsewhereNote": "曾在{title}被婉拒",
+    "declineRegistered": "登记：{name}・{date}",
+    "declineRegistrantUnknown": "无记录",
+    "declineRelease": "解除",
+    "declineReleaseCancel": "取消",
+    "declineReleaseConfirm": "确认解除",
+    "declineReleaseNotFound": "该婉拒已被解除。",
+    "declineReleaseQuestion": "要解除该婉拒吗？下次匹配起将重新出现在候选中。",
+    "declineResumeAt": "{date}起可再次提案",
+    "declinesHeading": "婉拒登记",
+    "desiredEmployment": "期望雇用形式",
+    "fullRemoteSuffix": "（完全远程）",
+    "handsHeading": "手边",
+    "jobAnywhere": "不限地点（完全远程）",
+    "jobPrompt": "以哪个职位来看这个人？",
+    "jobPromptEmpty": "此人还没有已建立匹配的职位。当此人被推荐为某个职位的匹配，或对方表达感兴趣后，职位会出现在这里。",
+    "jobPromptLabel": "选择职位",
+    "jobPromptNote": "只会列出已作为匹配推荐给此人的职位，或对方已表达感兴趣的职位。选择后会显示与该职位条件的比对，以及表达感兴趣的操作。",
+    "jobPromptPlaceholder": "选择职位…",
+    "jobUnclassified": "未分类",
+    "jobUndisclosed": "未公开",
+    "matchClosed": "只有公开求职意愿的候选人，才会显示意愿与工作方式条件。",
+    "matchHeader": {
+      "job": "职位条件",
+      "mine": "本人期望"
+    },
+    "matchHeading": "与职位条件的比对 — {title}",
+    "matchItem": {
+      "employment": "雇佣类型",
+      "location": "工作地点",
+      "occupation": "职种",
+      "salary": "年薪",
+      "workstyle": "到岗频率"
+    },
+    "noPreference": "未填写期望",
+    "officeAccept": "可接受：{range}",
+    "officeActual": "实际：{range}",
+    "preferencesHeading": "意愿与期望条件",
+    "prefLocations": "期望工作地点",
+    "prefMobility": "求职意愿",
+    "prefOccupations": "期望职种",
+    "prefOffice": "到岗频率",
+    "prefSalary": "期望年薪",
+    "propose": {
+      "cannot": "无法提案",
+      "close": "关闭",
+      "consequence": "不能附带留言。送达对方的只有提案，对方在“决定”中逐行回答“感兴趣”或“跳过”。",
+      "fitAxisSeparator": "、",
+      "fitInside": "比对：符合期望",
+      "fitOutside": "比对：{axes}不符合，其余符合",
+      "heading": "提案",
+      "headlineInterested": "从搜索对{title}表达感兴趣・{date}",
+      "headlineMatched": "与{title}匹配・{date}",
+      "matchedJobChip": "匹配的职位",
+      "mutual": "双方均感兴趣 {date}",
+      "none": "只能向已与公司职位匹配的候选人，或从搜索中表达感兴趣的候选人提案。此人还没有已建立匹配的职位。",
+      "noteFromCandidate": "候选人留言：{note}",
+      "openChat": "打开聊天",
+      "originInterested": "从搜索表达感兴趣・{date}",
+      "originMatched": "匹配・{date}",
+      "passed": "已跳过 {date}。可以再次提案。",
+      "submit": "提案所选的{n}个职位",
+      "submitEmpty": "选择职位后提案",
+      "termsBrief": "告诉对方你想在聊天中谈不依赖职位的条件。如果对方感兴趣，聊天会从一开始就以“约定的条件”为话题。",
+      "termsTitle": "不依赖任何职位的条件",
+      "toast": "已提案{titles}。将送达{name}的“决定”。",
+      "toastMutual": "已提案{titles}。双方均感兴趣。",
+      "waiting": "已提案 {date}。等待回答。"
+    },
+    "railLabel": "比对与操作",
+    "verdict": {
+      "inside": "符合",
+      "match": "符合",
+      "noCondition": "未设置条件",
+      "noOverlap": "无重叠",
+      "noRowForCurrency": "货币不同，未比对",
+      "notDeclared": "未申报",
+      "outside": "不符合",
+      "overlap": "有重叠"
+    }
+  },
+  "trust": {
+    "disputed": "需要复核",
+    "expired": "已过期",
+    "self_reported": "本人申报",
+    "verified": "已核验",
+    "verifiedTitle": "{method} / {date}"
+  },
+  "verificationClaim": {
+    "awards": "奖项：{title}",
+    "certificates": "证书：{name}",
+    "currentSalary": "当前薪资",
+    "education": "教育经历：{institution}",
+    "languages": "语言：{language}",
+    "skills": "技能：{name}",
+    "work": "工作经历：{employer}，{position}"
+  },
+  "verificationMethod": {
+    "document_review": "文件审核",
+    "issuer_authoritative": "内部HR交叉核对",
+    "vc_reference": "VC引用"
+  },
+  "verificationRefusal": {
+    "claim_not_found": "未找到该项目，个人资料可能已发生更改。",
+    "not_org_member": "只有组织成员可以记录核验结果。",
+    "person_not_found": "未找到该候选人。",
+    "self_verification": "无法记录本人对自己的核验。"
+  },
+  "watchlist": {
+    "add": "放到手边",
+    "addedToast": "已将{name}放到手边",
+    "consequence": "只会留在你们的记录里，不会告知本人。",
+    "remove": "从手边移除",
+    "removedToast": "已从手边移除{name}"
+  },
+  "workState": {
+    "considering": "考虑中",
+    "decision_pending": "等待决定",
+    "evaluated": "已评价",
+    "in_contact": "接触中",
+    "unevaluated": "未评价"
+  },
+  "workStateFilter": {
+    "all": "全部"
+  }
+}

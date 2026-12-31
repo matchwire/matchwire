@@ -1,0 +1,59 @@
+{
+  "proposalTool": "propose_jobs",
+  "en": {
+    "index": "MCP tools",
+    "back": "All MCP tools",
+    "input": "Input schema",
+    "output": "Output schema",
+    "read": "Read",
+    "write": "Write",
+    "readGroup": "Read tools ({count})",
+    "writeGroup": "Write tools ({count})",
+    "proposal": {
+      "text": "In Decisions, each proposed job has its own match card. Only terms independent of a job posting appear as one separate item per company. See how to answer.",
+      "fragment": "which-item-should-mina-answer"
+    }
+  },
+  "ja": {
+    "index": "MCPツール",
+    "back": "MCPツール一覧に戻る",
+    "input": "入力スキーマ",
+    "output": "出力スキーマ",
+    "read": "読み取り",
+    "write": "書き込み",
+    "readGroup": "読み取り用のツール（{count}件）",
+    "writeGroup": "書き込み用のツール（{count}件）",
+    "proposal": {
+      "text": "「決めること」には、提案された求人ごとにマッチのカードが1枚届きます。会社ごとに1件届くのは、求人によらない条件だけです。回答例を見る",
+      "fragment": "ミナはどの項目に回答すればよいか"
+    }
+  },
+  "zh-Hans": {
+    "index": "MCP工具",
+    "back": "返回MCP工具列表",
+    "input": "输入模式",
+    "output": "输出模式",
+    "read": "读取",
+    "write": "写入",
+    "readGroup": "读取工具（{count}个）",
+    "writeGroup": "写入工具（{count}个）",
+    "proposal": {
+      "text": "在“决定”中，提案中的每个职位都有自己的匹配卡片。只有独立于职位的条件才按公司各列为一个单独的项目。查看回答示例",
+      "fragment": "mina该回答哪一项"
+    }
+  },
+  "zh-Hant": {
+    "index": "MCP工具",
+    "back": "返回MCP工具清單",
+    "input": "輸入模式",
+    "output": "輸出模式",
+    "read": "讀取",
+    "write": "寫入",
+    "readGroup": "讀取工具（{count}個）",
+    "writeGroup": "寫入工具（{count}個）",
+    "proposal": {
+      "text": "在「決定」中，提案中的每個職缺都有自己的配對卡片。只有獨立於職缺的條件才按公司各列為一個單獨的項目。查看回覆範例",
+      "fragment": "mina該回答哪一項"
+    }
+  }
+}

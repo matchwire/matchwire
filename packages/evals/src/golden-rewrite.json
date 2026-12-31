@@ -1,0 +1,71 @@
+[
+  {
+    "id": "rewrite-ja-polite-numbers-tech",
+    "text": "2021年から3年間、決済APIの開発をやっていました。言語はTypeScriptで、DBはPostgreSQLでした。あとレイテンシを40%削減したというのもやりました。",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": ["TypeScript", "PostgreSQL", "40", "2021"]
+  },
+  {
+    "id": "rewrite-ja-plain-team-scale",
+    "text": "ECサイトをNext.jsで作り直すというのをやって、そのときは5人のチームを率いる立場でした。それで結果として売上が2倍になったという感じです。",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": ["Next.js", "5人", "2倍"]
+  },
+  {
+    "id": "rewrite-en-proper-nouns-durations",
+    "text": "At Acme Corp I was the one leading the migration, which was of 12 microservices, over to Kubernetes, and also deploy time went from 45 minutes down to 8 because of that.",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": ["Kubernetes", "Acme", "12", "45", "8"]
+  },
+  {
+    "id": "rewrite-ja-employer-job-description",
+    "text": "## 業務内容\n\n当社ではGoで作った決済基盤を運用していて、規模としては月間1200万件です。SREチームは今のところ3名という体制です。やってもらいたいのはKubernetes環境の信頼性を上げることと、あとオンコール体制をもっと良くしていくことです。",
+    "fieldContext": "The job description (業務内容) of a job posting, written in Markdown. Prose sections about the business, the team, the day-to-day work, and benefits.",
+    "mustKeep": ["Go", "1200万", "3名", "Kubernetes"]
+  },
+  {
+    "id": "rewrite-ja-instructed-concise",
+    "kind": "instructed",
+    "instruction": "簡潔に",
+    "expect": "rewritten",
+    "text": "2022年から現在まで、社内の在庫管理システムの保守と改善を担当しており、その中でバッチ処理をRustで書き直したことにより、毎晩4時間かかっていた集計が20分で終わるようになりました。",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": ["Rust", "4時間", "20分", "2022"]
+  },
+  {
+    "id": "rewrite-ja-instructed-results-first",
+    "kind": "instructed",
+    "instruction": "成果を先頭に",
+    "expect": "rewritten",
+    "text": "小売チェーン向けの需要予測モデルを担当。特徴量設計とパイプライン整備を進め、欠品率を12%から4%に下げた。",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": ["12%", "4%"]
+  },
+  {
+    "id": "rewrite-ja-instructed-add-numbers-missing",
+    "kind": "instructed",
+    "instruction": "数字を足したい",
+    "expect": "fact_needed",
+    "text": "社内ポータルの検索機能を改善し、問い合わせ対応の負担を減らした。",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": []
+  },
+  {
+    "id": "rewrite-en-instructed-concise",
+    "kind": "instructed",
+    "instruction": "Make it more concise",
+    "expect": "rewritten",
+    "text": "Over the past two years I have been responsible for maintaining and improving our internal analytics platform, and as part of that work I migrated the nightly reporting jobs to Rust, which reduced the batch window from 6 hours to 90 minutes.",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": ["Rust", "6", "90"]
+  },
+  {
+    "id": "rewrite-en-instructed-add-numbers-missing",
+    "kind": "instructed",
+    "instruction": "Add concrete numbers",
+    "expect": "fact_needed",
+    "text": "Improved the onboarding flow of our mobile app and reduced the volume of support tickets.",
+    "fieldContext": "A work achievements field (実績) on a candidate profile. One or two lines per role.",
+    "mustKeep": []
+  }
+]

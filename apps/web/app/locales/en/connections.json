@@ -1,0 +1,110 @@
+{
+  "calendar": {
+    "connectAnother": "+ Connect another Google account",
+    "connected": "Google Calendar is connected.",
+    "connectFirst": "Connect Google Calendar",
+    "disconnect": "Disconnect",
+    "disconnected": "Disconnected.",
+    "errors": {
+      "denied": "The connection was cancelled.",
+      "exchange": "Could not connect. Please try again in a moment.",
+      "policy": "Connecting this Google account needs your company administrator's approval."
+    },
+    "heading": "Calendar",
+    "invalidNote": "The connection has expired. Reconnect to restore it.",
+    "reconnect": "Reconnect",
+    "rowNote": "Reads only your free/busy status.",
+    "rowTitle": "Google Calendar — {email}",
+    "unavailableDescription": "Calendar integration is not configured in this environment. You can connect here when it becomes available.",
+    "unavailableTitle": "Calendar integration is unavailable"
+  },
+  "connect": {
+    "authFlow": "Your browser opens the authorization screen the first time you connect.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "firstWord": "Set me up on matchwire. Tell me where I stand and what is still missing, then set up a regular check.",
+    "firstWordHeading": "Just paste your first message",
+    "firstWordHint": "It asks your AI to read where you stand, say what is still missing and set up a regular check.",
+    "firstWordNote": "Even without connecting, every decision and report still arrives here.",
+    "heading": "Use it from your usual AI",
+    "manualMore": "How to connect and revoke access",
+    "productsHeading": "Per-client steps",
+    "steps": {
+      "claude": {
+        "four": "Use the first message to confirm the connection. The regular check it asks for needs a paid Claude plan.",
+        "one": "In claude.ai, open the connectors page, choose Add, then Add custom connector. On a Team or Enterprise plan, an owner adds it for the organization first, and you then choose Connect.",
+        "three": "Check the account, organization if applicable and permissions in your browser before approving.",
+        "two": "Enter the connection URL above and add it."
+      },
+      "codex": {
+        "four": "Use the first message to confirm the connection. Whether a scheduled task of ChatGPT or Codex can use this server is not confirmed, so the regular check may not run.",
+        "one": "In ChatGPT desktop (not ChatGPT on the web), open Settings, then MCP servers and Add server. Select Streamable HTTP and enter the URL above. Save, restart ChatGPT and choose Authenticate.",
+        "three": "Check the account, organization if applicable and permissions in your browser before approving.",
+        "two": "For Codex CLI or the IDE extension, add this entry to ~/.codex/config.toml. Reload Codex and run codex mcp login matchwire if needed."
+      }
+    },
+    "tab": {
+      "claude": "Claude",
+      "codex": "ChatGPT / Codex"
+    },
+    "urlHeading": "Connection URL",
+    "urlIntro": "Set this connection URL in your AI client.",
+    "urlPending": "Ask your service operator for the connection URL."
+  },
+  "endpoints": {
+    "delete": "Delete",
+    "deleteConfirm": "Delete",
+    "deleteQuestion": "Delete the delivery endpoint “{url}”? Deliveries to it stop, and its delivery history is deleted.",
+    "deleteSuccess": "Delivery endpoint deleted.",
+    "heading": "Delivery endpoints",
+    "note": "A delivery endpoint is an address outside matchwire that receives your notification events. It keeps receiving until you delete it or revoke the app that registered it.",
+    "registeredBy": "Registered by {app} on {date}",
+    "registeredUnrecorded": "Registered on {date}. No record says which app registered it, so revoking an app does not delete it.",
+    "state": {
+      "paused": "Paused",
+      "receiving": "Receiving",
+      "stopped": "Stopped after repeated failures"
+    }
+  },
+  "invalidSubmission": "The request could not be processed.",
+  "ledger": {
+    "clientsHeading": "Connected AIs",
+    "clientsNote": "Only you can accept the Terms of Service or delete your account. Revoking an app clears your consent and stops future reads, actions and renewal across all your sessions with it on this account. Past actions and information already shared remain.",
+    "clientsNoteWithEndpoints": "Only you can accept the Terms of Service or delete your account. Revoking an app clears your consent and stops future reads, actions and renewal across all your sessions with it on this account. Past actions and information already shared remain. Revoking an app also deletes the delivery endpoints that it registered.",
+    "connectedOn": "Connected {date}",
+    "dormantNote": "While your intent is resting, this setting sleeps.",
+    "granted": "Permissions granted",
+    "heading": "What you leave to the AI coordinator",
+    "savedToast": "Saved.",
+    "unavailable": "This connection is currently unavailable. You can still revoke it.",
+    "usable": "Currently available for your assigned evaluations"
+  },
+  "oauthClientFallback": "Connected application",
+  "revoke": "Revoke",
+  "revokeConfirm": "Revoke",
+  "revokeConfirmQuestion": "Revoke “{name}” for all your sessions on this account? You cannot undo past actions or recall shared information.",
+  "revokeConfirmQuestionWithEndpoints": "Revoke “{name}” for all your sessions on this account? You cannot undo past actions or recall shared information. This also deletes the {endpoints, plural, one {# delivery endpoint} other {# delivery endpoints}} that it registered.",
+  "revokeSuccess": "Connection revoked.",
+  "revokeSuccessWithEndpoints": "Connection revoked. {endpoints, plural, one {# delivery endpoint} other {# delivery endpoints}} deleted.",
+  "sources": {
+    "connect": "Connect",
+    "connectedBanner": "Connected to {provider}.",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect",
+    "disconnectConfirmQuestion": "Disconnect from {provider}? Imports will no longer be able to use it.",
+    "disconnectedBanner": "Disconnected.",
+    "errors": {
+      "denied": "The provider did not allow the connection.",
+      "exchange": "The connection could not be completed. Please try again."
+    },
+    "heading": "External sources",
+    "invalidNote": "The connection has expired. Reconnect to restore it.",
+    "notConnected": "Not connected.",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnect": "Reconnect",
+    "sharedNote": "This connection is shared across your organization."
+  }
+}

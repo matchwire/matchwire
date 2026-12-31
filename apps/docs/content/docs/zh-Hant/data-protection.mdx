@@ -1,0 +1,73 @@
+---
+title: matchwire如何保護您的資料
+description: 瞭解每家公司能看到什麼、如何停止共享材料，以及刪除候選人帳號前要下載什麼。
+---
+
+[確認市場和版本並依身分選擇指南](/docs/getting-started#確認市場和版本) · [候選人](/docs/getting-started#候選人的路徑) · [招募團隊](/docs/getting-started#招募團隊的路徑)
+
+公司在**知道您的姓名之前**就能看到您表達興趣時附上的留言。傳送前請檢查內容。簽章、個人連結或對特定專案的描述都可能暴露您的身分。
+
+## 每家公司能看到什麼？
+
+假設您是Kai。您在Cedar的一個職缺上選擇**告知對方您有興趣**，並留言「可以在大阪工作嗎？」您還配對到了Elm的一個職缺，但沒有聯絡Elm。兩家公司都不能搜尋候選人。
+
+兩個團隊都能看到您的匿名個人資料，包括技能和工作經歷。他們能比對自己的職缺和您的偏好條件，例如工作地點是否一致。您的私密條件始終不可見。如果某條條件排除了提案，團隊只會看到**無法提案**，看不到原因。
+
+在**隱私**中，您保留了姓名（**雙方都有興趣後**）、電子郵件地址和電話（**開始安排日程後**）的預設設定。您已驗證電話號碼，並啟用該號碼用於聯絡。您將履歷PDF設為**雙方都有興趣後**，作品集則保持**不自動共享**。您沒有給予任何例外授權。
+
+| 發生的事 | Cedar能看到的內容 | Elm能看到的內容 |
+| --- | --- | --- |
+| 您傳送留言。兩家公司都還沒提案。 | 匿名個人資料、比對結果和您的留言 | 匿名個人資料和比對結果 |
+| Cedar提案同一個職缺。雙方都有興趣。 | 包含姓名的完整個人資料、履歷，以及以您的留言開頭的聊天。看不到作品集或聯絡方式。 | 匿名個人資料和比對結果 |
+| Cedar提議面試時間。 | 除上述資訊外，還有您的登入用的電子郵件地址和經過驗證的聯絡電話 | 匿名個人資料和比對結果 |
+| 您對共享給Cedar的履歷選擇**停止共享**。 | 完整個人資料、聊天和聯絡方式。兩份材料都看不到。 | 匿名個人資料和比對結果 |
+
+只有Cedar收到留言。僅用於身分驗證的電話號碼始終保密。您可以在聊天中查看**與該公司的共享**，也可以在隱私頁面查看**紀錄**。
+
+## 如何停止共享檔案？
+
+在**個人資料**中找到材料，選擇**停止共享**並確認公司。Cedar隨即無法再透過matchwire查看或下載履歷。即使之後通過面試，後續階段也不會重新開放這份履歷。您必須再次授權Cedar存取。
+
+公司必須**同時**有權存取完整個人資料和那份具體材料。即使您已授權查看檔案，只要姓名仍然保密，公司就還不能開啟檔案。在本例中，Cedar能看到您的姓名，但不能開啟未公開的作品集。
+
+更改[揭露設定](/docs/getting-started#揭露設定)會影響未來到達的階段。公司已經歷的階段不會重新觸發，現有的共享也不會取消。如需破例授權，請在公司的請求上選擇**共享**。
+
+與Cedar的**所有**甄選都結束後，14天倒數計時開始。如果期間沒有甄選重新開始，Cedar將無法再查看您的姓名和仍在共享的材料。聊天變為唯讀。自動結束與主動撤回有所不同，新的甄選可以再次觸發共享。
+
+共享聯絡方式無法撤銷。即使甄選結束，只要您共享過電子郵件地址或電話，且仍啟用相應管道用於聯絡，公司仍可看到您當前的電子郵件地址或電話號碼。matchwire無法收回別人記下的號碼或儲存的檔案。
+
+## 我應該下載哪種匯出檔案？
+
+刪除帳號前，請開啟**設定→資料**。選擇需要的匯出方式，趁還能登入時檢查下載的內容。
+
+- **匯出您的資料→匯出**會下載個人資料的JSON Resume檔案。`basics.email`包含當前工作階段使用的電子郵件地址。檔案不包含原始材料、聊天或同意紀錄。
+- **連同材料一起匯出→下載**會獲得一個ZIP壓縮檔。裡面的`resume.json`與上述JSON Resume逐位元組相同。開啟`manifest.json`查看匯入清單，再到`materials/`尋找原件。清單列出您匯入的內容，無論您是否共享過。
+
+| 清單中的匯入項目 | 有物件儲存 | 無物件儲存 |
+| --- | --- | --- |
+| 已上傳且檔案已儲存的履歷 | 原始檔案 | 只有清單條目 |
+| 已貼上且正文已儲存的文字 | 文字檔案 | 文字檔案 |
+| 未儲存副本的連結 | 只有清單條目 | 只有清單條目 |
+
+如果已設定儲存，但無法取回某個已儲存的檔案，ZIP下載就會失敗。在找回所需檔案之前，請保留帳號。
+
+## 刪除候選人帳號後還保留什麼？
+
+在**設定→資料**中查看**將刪除的內容**和**仍會保留的內容**，然後再確認。刪除是永久性的。以下兩種情況下，您都會失去候選人的登入權限，現有工作階段也會失效。matchwire會移除候選人個人資料及其歷史、已儲存的匯入內容、候選人設定、應徵申請和您以候選人身分傳送的訊息。他人的訊息可能會保留。協議紀錄會保留，但會清除其中指向您這位候選人的關聯。
+
+- **沒有員工登入身分，也不是任何組織的成員。** 選擇**刪除您的帳號**。這還會清除您的身分資訊。同意、揭露和甄選紀錄會以化名識別碼保留。該識別碼與您的帳號之間的關聯會被移除。
+- **有員工登入身分或是某個組織的成員。** 選擇**刪除候選人帳號**。符合任一項即可，包括沒有員工登入身分的組織成員。您的姓名、電子郵件地址、大頭貼會保留，員工登入身分、成員資格及以員工身分傳送的訊息也會保留。上述歷史紀錄仍與您關聯。如需稍後清除身分資訊，必須以員工身分登入。在組織帳號設定中開啟**資料**，選擇**刪除個資**。唯一的管理員必須先移交該角色。
+
+備份和日誌會保留多久，請咨詢您所用實例的營運者。收件人保留的副本請咨詢收件人。刪除帳號無法控制這兩種保留期限。
+
+## 查看實現
+
+以下資料為英文。
+
+| 主題 | 設計決策 | 實現 | 整合測試 |
+| --- | --- | --- | --- |
+| 個人資料和留言 | 揭露（英文）（`docs/product-canon.md#6-disclosure`）、個人資料存取權限（英文）（`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`） | 興趣（英文）（`packages/db/src/interests.ts`）、設定（英文）（`packages/db/src/disclosure-policy.ts`） | 聊天中的留言（英文）（`packages/db/src/interests.integration.test.ts`）、姓名（英文）（`packages/db/src/disclosure-policy.integration.test.ts`） |
+| 材料 | 材料存取權限（英文）（`docs/decisions/0159-per-material-staged-disclosure-layers-an-append-only-consent-stream-monotone-milestones-and-a-full-only-narrowing-gate-onto-the-disclosure-boundary.md`） | 權限（英文）（`packages/schema/src/material-disclosure.ts`）、檔案存取（英文）（`packages/db/src/material-disclosure.ts`） | 授權與撤回（英文）（`packages/db/src/material-disclosure.integration.test.ts`） |
+| 聯絡方式和共享結束 | 聯絡管道（英文）（`docs/decisions/0214-contact-channels-are-account-attributes-by-deliberate-pii-minimization-exception-and-contact-sharing-is-a-grant-only-value-free-ledger-beside-the-disclosure-policy-stream.md`）、共享期限（英文）（`docs/decisions/0067-disclosure-gate-as-code-staged-visibility-append-only-consent-deny-by-default-cross-organization.md`） | 聯絡方式（英文）（`packages/db/src/contact-share.ts`）、共享結束（英文）（`packages/db/src/sharing-end.ts`） | 聯絡方式（英文）（`packages/db/src/contact-share.integration.test.ts`）、自動結束（英文）（`packages/db/src/sharing-end.integration.test.ts`） |
+| 匯出 | 個人匯出（英文）（`docs/decisions/0092-person-erasure-is-a-classified-registry-gated-organization-scoped-choke-point-with-json-resume-self-export.md`） | JSON Resume（英文）（`apps/web/app/routes/profile-export.tsx`）、ZIP內容（英文）（`apps/web/app/export-archive.server.ts`） | 個人資料（英文）（`apps/web/app/routes/profile-export.integration.test.ts`）、壓縮檔（英文）（`apps/web/app/routes/profile-export-archive.integration.test.ts`） |
+| 刪除帳號 | 帳號與身分（英文）（`docs/decisions/0219-an-account-is-realm-scoped-closing-the-candidate-account-sweeps-the-candidate-side-by-the-classification-s-account-axis-and-leaves-a-seat-holder-standing-so-the-person-is-erased-by-whichever-account-closes-last.md`） | 候選人帳號（英文）（`packages/db/src/candidate-account.ts`） | 關閉帳號與清除身分（英文）（`packages/db/src/erase-person.integration.test.ts`） |

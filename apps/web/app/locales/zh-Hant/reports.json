@@ -1,0 +1,55 @@
+{
+  "events": {
+    "applied": "已進入甄選流程",
+    "empty": "此期間沒有事件。",
+    "heading": "此期間的事件",
+    "interviewConfirmed": "面試已確認",
+    "more": "另有{moreCount}項。每個案例的完整歷程可在該應徵的時間軸中查看。",
+    "mutual": "雙方確認都有興趣",
+    "transition": "甄選已進入「{state}」"
+  },
+  "highlight": {
+    "heading": "此期間的一個案例",
+    "link": "查看此甄選流程的歷程"
+  },
+  "market": {
+    "bandTile": "符合您期望年薪範圍的職缺（{currency}）",
+    "bandTileSub": "以{money}以上比對",
+    "currencyJoin": "・",
+    "currencyMatched": "{currency} {jobCount}項（以{money}以上比對）",
+    "currencyNoRow": "{currency} {jobCount}項（無年薪條件）",
+    "currencyPlain": "{currency} {jobCount}項",
+    "footnote": "數量已按您目前的偏好條件篩選。",
+    "heading": "目前市場狀況",
+    "matchingJobs": "符合您目前偏好條件的已發布職缺",
+    "newLast7Days": "最近7天新增"
+  },
+  "metaTitle": "報告 — matchwire",
+  "move": {
+    "heading": "您的活動"
+  },
+  "stage": {
+    "applied": "甄選已開始",
+    "considered": "已納入評估",
+    "frame_matched": "條件符合",
+    "interview_confirmed": "面試已確認",
+    "mutual": "雙方都有興趣"
+  },
+  "status": {
+    "pausedLink": "在偏好條件中變更意願",
+    "pausedNote": "轉職意願和兼職意願都關閉期間，配對會暫停，報告也不會更新。只有發生事件時才會彙整。",
+    "pausedTitle": "報告已暫停",
+    "quietBreakdownNote": "進行中的案例有{activeCount}個。等待沒有期限。每個案例的目前狀態都可在首頁查看。",
+    "quietHomeLink": "在首頁查看目前進度",
+    "quietMove": "此期間沒有新的評估項目",
+    "quietNoMaterialNote": "配對至少需要一筆工作經歷或教育經歷。請在個人資料中新增。",
+    "quietNote": "每個進行中案例的目前狀態都可在首頁查看。等待沒有期限。"
+  },
+  "title": "報告",
+  "window": {
+    "label": "期間",
+    "m1": "最近1個月",
+    "m3": "最近3個月",
+    "m6": "最近6個月"
+  }
+}

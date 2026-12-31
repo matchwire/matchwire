@@ -1,0 +1,101 @@
+{
+  "name": "save_thread_workstate",
+  "title": "Set a chat's status and assignee",
+  "description": "Change a chat's status (open, in_progress or closed), its assignee or both. Any member of the company can be assigned. Send assigneePersonId: null to clear it. Omitted fields keep their values. The latest change counts and any status may follow another. Candidates never see these changes. Nobody is notified. An empty change is refused.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "threadId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Chat ID from list_employer_threads threads[].threadId."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "in_progress",
+          "closed"
+        ],
+        "description": "Internal chat status, open by default, in_progress or closed. Staff can move between any statuses. Candidates cannot see it."
+      },
+      "assigneePersonId": {
+        "description": "Assign to a staff member. get_job_people returns owners[].personId and interviewers[].personId under people. Ask the company for other IDs. Null clears the assignment. Omit to keep it.",
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "threadId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "workstate": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the chat whose status changed."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "in_progress",
+              "closed"
+            ],
+            "description": "Internal chat status, open by default, in_progress or closed. Staff can move between any statuses. Candidates cannot see it."
+          },
+          "assigneePersonId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Assigned staff member's ID after the change, null if unassigned."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the staff last updated this chat's status or assignment (ISO 8601, UTC)."
+          }
+        },
+        "required": [
+          "threadId",
+          "status",
+          "assigneePersonId",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Saved chat status and assignment. Omitted fields keep their previous values."
+      }
+    },
+    "required": [
+      "workstate"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

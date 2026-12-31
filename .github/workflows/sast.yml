@@ -1,0 +1,41 @@
+name: SAST
+
+# SAST (ADR-0039): Opengrep with the OSS rules copied into
+# packages/harness/sast-rules/, every implementation file read on every run.
+# The member holds the pin, the rules, the set of files read and the
+# suppression rule; `pnpm check` runs the same member over the files that
+# differ from `main`. The job fetches only the pinned binary, verified by its
+# SHA-256, and prints its findings in this log: no comment, no artifact, no
+# code scanning upload.
+#
+# A required check (ADR-0039): a red `sast` stops every merge, GitHub's own
+# auto-merge included.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# No `concurrency` group (ADR-0189): a stack layer whose base moved in the same
+# push gets two runs on one head, and any group would leave a cancelled `sast`
+# row on a head that is still being merged against.
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The member imports node: built-ins only, so the job installs no
+      # dependencies and a lockfile change never stops it.
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - name: Scan every implementation file
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}
+        run: node packages/harness/src/sast.mjs --all

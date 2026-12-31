@@ -1,0 +1,48 @@
+{
+  // `test` reads a list of files outside this package, and each file is a
+  // real input here — hashing only this package would replay a cache hit over
+  // an edit the test reads. The purpose catalog's existence check
+  // (`src/quality-purposes.test.ts`): every file a quality purpose names as
+  // related must be in the tree. `src/test-task-inputs.test.ts` asserts the
+  // inputs named from the root equal that list. Declaring inputs replaces the
+  // root task's, so the shared unit-lane floor is named again. See
+  // docs/decisions/0062.
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.base.ts",
+        "$TURBO_ROOT$/packages/mcp/src/interest-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/proposal-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/conversation-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/employer-thread-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/conversation-slot-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/candidate-slot-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/slot-proposal-view.ts",
+        "$TURBO_ROOT$/packages/mcp/src/disclosure-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/auth.ts",
+        "$TURBO_ROOT$/packages/mcp/src/selection-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/pipeline-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/material-disclosure-tools.ts",
+        "$TURBO_ROOT$/packages/mcp/src/material-shelf-tools.ts",
+        "$TURBO_ROOT$/packages/db/src/messaging.ts",
+        "$TURBO_ROOT$/packages/db/src/candidacies.ts",
+        "$TURBO_ROOT$/packages/db/src/conversation-inbox.ts",
+        "$TURBO_ROOT$/packages/db/src/interview-slots.ts",
+        "$TURBO_ROOT$/packages/db/src/slot-proposal-overlap.ts",
+        "$TURBO_ROOT$/packages/db/src/disclosure-policy.ts",
+        "$TURBO_ROOT$/packages/db/src/oauth-tokens.ts",
+        "$TURBO_ROOT$/packages/db/src/material-disclosure.ts",
+        "$TURBO_ROOT$/packages/db/src/notifications.ts",
+        "$TURBO_ROOT$/packages/jobs/src/deliver-email.ts",
+        "$TURBO_ROOT$/packages/jobs/src/deliver-person-webhook.ts",
+        "$TURBO_ROOT$/packages/jobs/src/deliver-sms.ts",
+        "$TURBO_ROOT$/apps/web/app/routes/conversation.tsx",
+        "$TURBO_ROOT$/apps/web/app/routes/message-thread.tsx",
+        "$TURBO_ROOT$/apps/web/app/routes/message-thread-window.tsx"
+      ]
+    }
+  }
+}

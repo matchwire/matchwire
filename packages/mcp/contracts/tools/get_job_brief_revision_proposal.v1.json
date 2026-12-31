@@ -1,0 +1,243 @@
+{
+  "name": "get_job_brief_revision_proposal",
+  "title": "Get a job's pending brief-revision proposal",
+  "description": "Read the pending revision of a private job brief or null. Review evidence from decline reasons and evaluation notes and how many assessments would run again. Candidates never see it. Use apply_job_brief_revision_proposal for chosen items or dismiss_job_brief_revision_proposal to close it.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the job this result concerns."
+      },
+      "proposal": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "proposalId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Proposal ID for applying or dismissing the proposed changes."
+              },
+              "briefVersion": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "The brief version the proposal was generated against."
+              },
+              "briefMoved": {
+                "type": "boolean",
+                "description": "true when the brief has moved past briefVersion since generation: applying refuses brief_moved and the next scan re-proposes; dismissal stays open."
+              },
+              "generatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                "description": "When the scan generated it (ISO 8601, UTC)."
+              },
+              "impact": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "positive": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "even": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "weak": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "total",
+                  "positive",
+                  "even",
+                  "weak"
+                ],
+                "additionalProperties": false,
+                "description": "The job's judged candidate pairs and their CURRENT fit readings — how many judgments applying the proposal would send back for re-judgment; never a predicted movement."
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "Proposed change ID to include in itemIds when applying changes."
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "meet_add",
+                        "decline_rephrase",
+                        "question_add"
+                      ],
+                      "description": "meet_add — add a sentence to whom to meet; decline_rephrase — rephrase one existing sentence of what makes the team decline (currentText names it); question_add — add a question to confirm at the interview."
+                    },
+                    "currentText": {
+                      "description": "For decline_rephrase, the sentence being rephrased as it stands today; null otherwise.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "proposedText": {
+                      "type": "string",
+                      "description": "The sentence applying the item would write."
+                    },
+                    "rationale": {
+                      "type": "string",
+                      "description": "Why the scan proposes it — the pattern it read in the evidence."
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "properties": {
+                        "declineCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Declines supporting this item that are still available."
+                        },
+                        "evaluationCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Evaluations supporting this item that are still available."
+                        },
+                        "missingCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Number of supporting evaluations or declines that are no longer available."
+                        },
+                        "entries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID of the decline or evaluation supporting this change."
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "decline",
+                                  "evaluation"
+                                ],
+                                "description": "decline — a recorded decline of a candidate on this job; evaluation — a staff evaluation note."
+                              },
+                              "label": {
+                                "description": "The decline kind, or the evaluation grade (S | A | B); null when the evaluation is ungraded.",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "note": {
+                                "description": "The team's private decline reason or evaluation note.",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "occurredAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                                "description": "Time of this entry (ISO 8601, UTC)."
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "source",
+                              "label",
+                              "note",
+                              "occurredAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Available evidence, newest first."
+                        }
+                      },
+                      "required": [
+                        "declineCount",
+                        "evaluationCount",
+                        "missingCount",
+                        "entries"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "currentText",
+                    "proposedText",
+                    "rationale",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The proposed edits, in the scan's order."
+              }
+            },
+            "required": [
+              "proposalId",
+              "briefVersion",
+              "briefMoved",
+              "generatedAt",
+              "impact",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The pending proposal, or null when the job has none pending."
+      }
+    },
+    "required": [
+      "jobId",
+      "proposal"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

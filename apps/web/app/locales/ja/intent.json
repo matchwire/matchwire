@@ -1,0 +1,47 @@
+{
+  "delegation": {
+    "auto": {
+      "off": "自分で答える",
+      "on": "自動で答える"
+    },
+    "verbs": {
+      "slots": {
+        "label": "登録した都合に合う面接枠に自動で答える"
+      }
+    }
+  },
+  "interestVerb": {
+    "declined": "見送り済み",
+    "dismissed": "気になるを外した",
+    "interested": "興味あり",
+    "not_interested": "興味なし",
+    "withdrawn": "辞退済み"
+  },
+  "mobility": {
+    "actively_looking": "積極的に活動中",
+    "not_looking": "転職意欲なし",
+    "open_to_move": "良い話があれば",
+    "unset": "未設定"
+  },
+  "refusal": {
+    "already_mutual": "両想いになったので取り消せません。",
+    "already_proposed": "この求人はすでに提案して答えを待っているか、両想いになっています。",
+    "already_proposed_terms": "求人によらない条件はすでに提案して答えを待っているか、合意して両想いになっています。",
+    "cannot_propose": "提案できません。",
+    "fallback": "記録できませんでした。理由: {reason}",
+    "job_not_accepting": "この求人に興味ありを伝えることはできません。",
+    "job_not_found": "この求人は見つかりません。",
+    "job_not_published": "公開前の求人には意思表明できません。",
+    "kind_direction_mismatch": "この操作は行えません。",
+    "no_open_proposal": "この提案は答え待ちではありません。",
+    "occurred_at_out_of_order": "この意思表明は時系列が不正なため記録できません。",
+    "pair_not_formed": "提案できるのは、マッチングした候補者か、検索から興味ありを伝えてきた候補者だけです。",
+    "person_not_found": "この候補者は見つかりません。",
+    "rationale_not_allowed": "理由を添えられるのは辞退・見送りのときだけです。",
+    "refused_organization": "マッチングしない企業に指定しています。興味ありを伝えるには指定の削除が必要です。"
+  },
+  "sideJob": {
+    "not_open": "副業意欲なし",
+    "open": "副業に前向き"
+  }
+}

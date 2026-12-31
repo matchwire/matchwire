@@ -1,0 +1,85 @@
+# matchwire
+
+> matchwire is an open-core hiring platform. The open-source Community edition focuses on internal job postings and community hiring. People can use the web app alone or connect their own AI over MCP.
+
+Check the sign-in address on the invitation or sign-in page. If the market is unclear, ask its operator before recommending account, connection, recovery or billing steps. The official market uses a private Enterprise package that Community images do not include.
+
+## Official service at app.matchwire.ai
+
+### Candidates and hiring teams
+
+- [Browse help by role](https://matchwire.ai/help) · [ja](https://matchwire.ai/ja/help) · [zh-Hans](https://matchwire.ai/zh-hans/help) · [zh-Hant](https://matchwire.ai/zh-hant/help)
+- [Register or accept an invitation](https://matchwire.ai/help/getting-started) · [ja](https://matchwire.ai/ja/help/getting-started) · [zh-Hans](https://matchwire.ai/zh-hans/help/getting-started) · [zh-Hant](https://matchwire.ai/zh-hant/help/getting-started)
+- [Sign in](https://matchwire.ai/help/sign-in) · [ja](https://matchwire.ai/ja/help/sign-in) · [zh-Hans](https://matchwire.ai/zh-hans/help/sign-in) · [zh-Hant](https://matchwire.ai/zh-hant/help/sign-in)
+- [Recover access](https://matchwire.ai/help/recovery) · [ja](https://matchwire.ai/ja/help/recovery) · [zh-Hans](https://matchwire.ai/zh-hans/help/recovery) · [zh-Hant](https://matchwire.ai/zh-hant/help/recovery)
+- [Close an account](https://matchwire.ai/help/close-account) · [ja](https://matchwire.ai/ja/help/close-account) · [zh-Hans](https://matchwire.ai/zh-hans/help/close-account) · [zh-Hant](https://matchwire.ai/zh-hant/help/close-account)
+- [Connect an AI or revoke access](https://matchwire.ai/help/ai) · [ja](https://matchwire.ai/ja/help/ai) · [zh-Hans](https://matchwire.ai/zh-hans/help/ai) · [zh-Hant](https://matchwire.ai/zh-hant/help/ai)
+- [Check or stop sharing documents](https://matchwire.ai/help/sharing) · [ja](https://matchwire.ai/ja/help/sharing) · [zh-Hans](https://matchwire.ai/zh-hans/help/sharing) · [zh-Hant](https://matchwire.ai/zh-hant/help/sharing)
+- [Find or publish a job](https://matchwire.ai/help/jobs) · [ja](https://matchwire.ai/ja/help/jobs) · [zh-Hans](https://matchwire.ai/zh-hans/help/jobs) · [zh-Hant](https://matchwire.ai/zh-hant/help/jobs)
+- [Apply, respond to proposals or start a chat](https://matchwire.ai/help/proposals) · [ja](https://matchwire.ai/ja/help/proposals) · [zh-Hans](https://matchwire.ai/zh-hans/help/proposals) · [zh-Hant](https://matchwire.ai/zh-hant/help/proposals)
+- [Schedule an interview or decide afterwards](https://matchwire.ai/help/interviews) · [ja](https://matchwire.ai/ja/help/interviews) · [zh-Hans](https://matchwire.ai/zh-hans/help/interviews) · [zh-Hant](https://matchwire.ai/zh-hant/help/interviews)
+
+### Hiring staff only
+
+- [Manage members and roles](https://matchwire.ai/help/members) · [ja](https://matchwire.ai/ja/help/members) · [zh-Hans](https://matchwire.ai/zh-hans/help/members) · [zh-Hant](https://matchwire.ai/zh-hant/help/members)
+- [Set up two-factor authentication, SSO or staff sync](https://matchwire.ai/help/authentication) · [ja](https://matchwire.ai/ja/help/authentication) · [zh-Hans](https://matchwire.ai/zh-hans/help/authentication) · [zh-Hant](https://matchwire.ai/zh-hant/help/authentication)
+- [Connect job webhooks to an ATS](https://matchwire.ai/help/integrations) · [ja](https://matchwire.ai/ja/help/integrations) · [zh-Hans](https://matchwire.ai/zh-hans/help/integrations) · [zh-Hant](https://matchwire.ai/zh-hant/help/integrations)
+- [Check credits, billing and invoices](https://matchwire.ai/help/billing) · [ja](https://matchwire.ai/ja/help/billing) · [zh-Hans](https://matchwire.ai/zh-hans/help/billing) · [zh-Hant](https://matchwire.ai/zh-hant/help/billing)
+
+## Joining an independent market
+
+Ask the operator which release and extensions the market uses. Choose your release and role in the participant guide ([en](https://matchwire.dev/docs/getting-started) · [ja](https://matchwire.dev/ja/docs/getting-started) · [zh-Hans](https://matchwire.dev/zh-Hans/docs/getting-started) · [zh-Hant](https://matchwire.dev/zh-Hant/docs/getting-started)). For an unknown release, ask the operator for the matching guide. Community needs no credits. Joining a market requires no installation.
+
+## Distribution manuals for independent markets
+
+Each installation runs one market. For an internal or members-only deployment, restrict access before inviting participants. Staff invitations do not control candidate sign-up. Publishing a job to the market and listing it on the internet are separate actions.
+
+For internal job postings, explain how to search and apply directly. When work history identifies a current employer, matchwire skips automatic matches with that employer in both directions. That rule alone does not block applications.
+
+Only operators setting up a market should follow installation steps. Contributors can use the source references. The source repository is private. You need access to follow repository paths or run commands that use the source.
+
+The static MCP reference describes the tools. A particular connection can use only the tools and permissions available to it.
+
+For Community and Enterprise, see [private reporting and supported versions](https://matchwire.dev/docs#report-a-vulnerability-privately). If the form is unavailable, keep details private and check the manual again.
+
+[Full README and English manuals](https://app.matchwire.ai/llms-full.txt) · [MCP tool schemas](https://matchwire.dev/mcp-tools.json)
+
+- [matchwire](https://app.matchwire.ai/llms-full.txt): Project overview and self-host quickstart (see the distribution section)
+- [Plan a market for employees or a community](https://matchwire.dev/docs): Learn what Community includes, how job visibility works and what to check before you invite participants. — ja: https://matchwire.dev/ja/docs, zh-Hans: https://matchwire.dev/zh-Hans/docs, zh-Hant: https://matchwire.dev/zh-Hant/docs
+- [Architecture](https://matchwire.dev/docs/architecture): Follow an application from the web or MCP to a shared chat and see what it takes to contribute. — ja: https://matchwire.dev/ja/docs/architecture, zh-Hans: https://matchwire.dev/zh-Hans/docs/architecture, zh-Hant: https://matchwire.dev/zh-Hant/docs/architecture
+- [How matchwire protects your data](https://matchwire.dev/docs/data-protection): See what each company can read, how to stop sharing a document and what to download before you close your candidate account. — ja: https://matchwire.dev/ja/docs/data-protection, zh-Hans: https://matchwire.dev/zh-Hans/docs/data-protection, zh-Hant: https://matchwire.dev/zh-Hant/docs/data-protection
+- [How matchwire works: FAQ](https://matchwire.dev/docs/faq): Why companies cannot search candidates, why a declined person can return, and other design questions about matchwire. — ja: https://matchwire.dev/ja/docs/faq, zh-Hans: https://matchwire.dev/zh-Hans/docs/faq, zh-Hant: https://matchwire.dev/zh-Hant/docs/faq
+- [Getting started](https://matchwire.dev/docs/getting-started): Follow the steps for candidates and hiring teams from registration to a confirmed interview. Learn how to set disclosure preferences and where you might get stuck. — ja: https://matchwire.dev/ja/docs/getting-started, zh-Hans: https://matchwire.dev/zh-Hans/docs/getting-started, zh-Hant: https://matchwire.dev/zh-Hant/docs/getting-started
+- [How matching works](https://matchwire.dev/docs/matching): Follow three jobs from search to Decisions and see why a card can disappear, return or never arrive. — ja: https://matchwire.dev/ja/docs/matching, zh-Hans: https://matchwire.dev/zh-Hans/docs/matching, zh-Hant: https://matchwire.dev/zh-Hant/docs/matching
+- [MCP by Example](https://matchwire.dev/docs/mcp-by-example): Trace one application and one proposal through MCP, then see why the same request can be refused. — ja: https://matchwire.dev/ja/docs/mcp-by-example, zh-Hans: https://matchwire.dev/zh-Hans/docs/mcp-by-example, zh-Hant: https://matchwire.dev/zh-Hant/docs/mcp-by-example
+- [MCP tools](https://matchwire.dev/docs/mcp): Check Community tools, permissions and document schemas against your market’s release. — ja: https://matchwire.dev/ja/docs/mcp, zh-Hans: https://matchwire.dev/zh-Hans/docs/mcp, zh-Hant: https://matchwire.dev/zh-Hant/docs/mcp
+- [Person webhooks](https://matchwire.dev/docs/person-webhooks): Receive a candidate's own notification events as signed HTTPS POSTs. — ja: https://matchwire.dev/ja/docs/person-webhooks, zh-Hans: https://matchwire.dev/zh-Hans/docs/person-webhooks, zh-Hant: https://matchwire.dev/zh-Hant/docs/person-webhooks
+- [Previous versions](https://matchwire.dev/docs/previous-versions): Find out why a saved link has changed and which instructions apply to your market. — ja: https://matchwire.dev/ja/docs/previous-versions, zh-Hans: https://matchwire.dev/zh-Hans/docs/previous-versions, zh-Hant: https://matchwire.dev/zh-Hant/docs/previous-versions
+- [Self-hosting](https://matchwire.dev/docs/self-hosting): Check Community access, try a local account, open a market or rehearse recovery before an upgrade. — ja: https://matchwire.dev/ja/docs/self-hosting, zh-Hans: https://matchwire.dev/zh-Hans/docs/self-hosting, zh-Hant: https://matchwire.dev/zh-Hant/docs/self-hosting
+- [Staff SSO (Google Workspace / Entra ID / SAML)](https://matchwire.dev/docs/sso): Register your identity provider so staff sign in to the company realm with SSO. — ja: https://matchwire.dev/ja/docs/sso, zh-Hans: https://matchwire.dev/zh-Hans/docs/sso, zh-Hant: https://matchwire.dev/zh-Hant/docs/sso
+- [How Mina and Cedar start a conversation](https://matchwire.dev/docs/why-matchwire): See who can make the first move, who can send the first words and what you can leave to your own AI. — ja: https://matchwire.dev/ja/docs/why-matchwire, zh-Hans: https://matchwire.dev/zh-Hans/docs/why-matchwire, zh-Hant: https://matchwire.dev/zh-Hant/docs/why-matchwire
+- [Connection manual](https://matchwire.dev/docs/connect): Connect the AI you normally use so you can work in the same matchwire from it. — ja: https://matchwire.dev/ja/docs/connect, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect
+- [Connect ChatGPT](https://matchwire.dev/docs/connect/chatgpt): Connect matchwire from the MCP server settings in ChatGPT desktop, and see what OpenAI says about ChatGPT on the web. — ja: https://matchwire.dev/ja/docs/connect/chatgpt, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/chatgpt, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/chatgpt
+- [Connect Claude](https://matchwire.dev/docs/connect/claude): Add matchwire through a claude.ai custom connector or the Claude Code CLI. — ja: https://matchwire.dev/ja/docs/connect/claude, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/claude, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/claude
+- [Connect ChatGPT and Codex](https://matchwire.dev/docs/connect/codex): Add matchwire to the MCP configuration shared by ChatGPT desktop and Codex. — ja: https://matchwire.dev/ja/docs/connect/codex, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/codex, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/codex
+- [Connect as a hiring team](https://matchwire.dev/docs/connect/org): Connect the AI you normally use to the organization side of matchwire. — ja: https://matchwire.dev/ja/docs/connect/org, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/org, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/org
+- [Daily patrol](https://matchwire.dev/docs/connect/patrol): A recurring routine on your AI's side that starts each day with one matchwire digest call. — ja: https://matchwire.dev/ja/docs/connect/patrol, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/patrol, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/patrol
+
+## Reference
+
+- [anonymous-candidate-profile schema v4](https://matchwire.dev/schema/anonymous-candidate-profile/4): JSON Schema of the anonymous-candidate-profile document contract, served at its `$id`
+- [candidate-evaluation schema v1](https://matchwire.dev/schema/candidate-evaluation/1): JSON Schema of the candidate-evaluation document contract, served at its `$id`
+- [candidate-profile schema v4](https://matchwire.dev/schema/candidate-profile/4): JSON Schema of the candidate-profile document contract, served at its `$id`
+- [candidate-search-facets schema v2](https://matchwire.dev/schema/candidate-search-facets/2): JSON Schema of the candidate-search-facets document contract, served at its `$id`
+- [company-profile schema v2](https://matchwire.dev/schema/company-profile/2): JSON Schema of the company-profile document contract, served at its `$id`
+- [employment schema v3](https://matchwire.dev/schema/employment/3): JSON Schema of the employment document contract, served at its `$id`
+- [job-posting schema v3](https://matchwire.dev/schema/job-posting/3): JSON Schema of the job-posting document contract, served at its `$id`
+- [job-search-facets schema v1](https://matchwire.dev/schema/job-search-facets/1): JSON Schema of the job-search-facets document contract, served at its `$id`
+- [job-search-hit schema v3](https://matchwire.dev/schema/job-search-hit/3): JSON Schema of the job-search-hit document contract, served at its `$id`
+- [match-degradation schema v1](https://matchwire.dev/schema/match-degradation/1): JSON Schema of the match-degradation document contract, served at its `$id`
+- [match-proposal schema v5](https://matchwire.dev/schema/match-proposal/5): JSON Schema of the match-proposal document contract, served at its `$id`
+- [notification-event schema v5](https://matchwire.dev/schema/notification-event/5): JSON Schema of the notification-event document contract, served at its `$id`
+- [open-thread-input schema v2](https://matchwire.dev/schema/open-thread-input/2): JSON Schema of the open-thread-input document contract, served at its `$id`
+- [post-message-input schema v2](https://matchwire.dev/schema/post-message-input/2): JSON Schema of the post-message-input document contract, served at its `$id`
+- [talent-pool-entry schema v2](https://matchwire.dev/schema/talent-pool-entry/2): JSON Schema of the talent-pool-entry document contract, served at its `$id`
+- [talent-pool-member-entry schema v3](https://matchwire.dev/schema/talent-pool-member-entry/3): JSON Schema of the talent-pool-member-entry document contract, served at its `$id`

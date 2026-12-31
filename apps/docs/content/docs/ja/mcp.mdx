@@ -1,0 +1,24 @@
+---
+title: MCPツール
+description: 市場のリリースに合わせてCommunity版のツール、権限、文書スキーマを確認します。
+---
+
+[利用する市場とリリースを確かめ](/docs/getting-started#利用する市場とリリースを確かめる)、運営者にエディションと稼働中のバックエンドの正確なリビジョンを聞きます。[応募と提案の例](/docs/mcp-by-example)と両方のスナップショットは、最新のCommunity版のものです。このページの一覧は資料のビルド時点のものです。複数の版が混在する場合や、改変版、版が不明な場合、古い版では、運営者にその版の仕様を求めてください。ソースを読める場合は、稼働中のタグかコミットで以下の2つのディレクトリを確認します。
+
+市場の設定画面から接続URL全体をコピーします。[候補者](/docs/connect)は末尾が`/mcp`、[採用担当者](/docs/connect/org)は`/mcp/org`です。OAuthで自分のAIに権限を与え、接続設定を確認します。採用担当者のAIには本人の担当範囲も適用されます。
+
+ビルド時に`sync-mcp-tools.mjs`が`packages/mcp/contracts/tools`のスナップショットから一覧と公開ファイル[`/mcp-tools.json`](/mcp-tools.json)を生成します。名前を選ぶと入出力の仕様が開きます。Community版の一覧は`readOnlyHint`でツールを分類します。一覧や分類だけでは自分の接続で使えるかは判断できません。
+
+Community版では[個人向け通知](/docs/person-webhooks)を受け取れます。Enterprise版のAPIキー、RESTとそのバックエンドの`/openapi.json`、求人のWebhookについては、運営者に該当する版の資料を求めてください。
+
+## 文書スキーマ
+
+文書の`schemaVersion`の最初の数字を使います。最新の版ではミナの`profile`は`candidate-profile`のv4、Cedarの`posting`は`job-posting`のv3です。`expectedVersion`には読み取ったレコードの`version`を渡します。更新時はツールの入力仕様に従います。書き込みでは検査が厳しくなり、保存済みの文書を読める旧版でも受け付けない場合があります。検査に通っても操作権限は得られません。
+
+**IDが見つからない場合**は、文書の作成者に正確なリビジョンを聞き、必要なら元のスキーマを受け取ります。たとえば`https://matchwire.dev/schema/saved-search/1`は404を返します。同じIDでもv1.328.0にはなかった`occupations`の絞り込みがv1.424.0にはあります。`$id`全体の一致を確認し、ファイルを変更せず、そのリビジョン専用のローカルリゾルバーに登録します。情報が不足したり食い違ったりする場合は中断します。Community版には`market-transparency`と`market-benchmark-own-stats`のスキーマが含まれません。
+
+`sync-contracts.mjs`が`packages/schema/contracts`から以下のスナップショットをコピーします。各`$id`のリンクからJSONを開けます。
+
+<SchemaReference />
+
+<McpToolReference />

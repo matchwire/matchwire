@@ -1,0 +1,165 @@
+{
+  "band": {
+    "close": "Close overrides",
+    "employment": "Employment type:",
+    "locations": "Work location",
+    "occupations": "Desired occupations",
+    "open": "Override conditions",
+    "salary": "Desired salary",
+    "skillRemove": "Remove {label}",
+    "skills": "Skills",
+    "skillsChips": "Chosen skills",
+    "skillsEmpty": "No matching skills",
+    "skillsNone": "Not limited",
+    "skillsPlaceholder": "Search skills (e.g. Go, Kubernetes, Terraform)",
+    "skillsSearchLabel": "Filter by skill",
+    "workstyle": "Office frequency"
+  },
+  "browse": {
+    "empty": "No open jobs match the current conditions.",
+    "emptyAction": "Override conditions to widen"
+  },
+  "chips": {
+    "emp": "Employment type",
+    "empNone": "Not limited",
+    "join": " · ",
+    "lead": "Conditions:",
+    "loc": "Location",
+    "locNone": "No location preference",
+    "occ": "Occupation",
+    "occNone": "Not limited",
+    "office": "Office frequency",
+    "remove": "Remove the {label} override",
+    "reset": "Back to your preferences",
+    "sal": "Salary",
+    "salFloor": "{amount}+",
+    "salNone": "No salary condition",
+    "skl": "Skills"
+  },
+  "discover": {
+    "freeWordLabel": "Narrow by keyword or a natural sentence",
+    "freeWordPlaceholder": "Keywords or a natural sentence (e.g. backend in Osaka, 6M yen or more)",
+    "interpretationUnavailable": "We couldn't read search conditions from that text, so we searched it as keywords. Please try again.",
+    "invalidSearch": "Invalid search parameters.",
+    "metaTitle": "Search — matchwire",
+    "readFrom": "Read from “{text}”.",
+    "submit": "Search",
+    "title": "Search"
+  },
+  "interests": {
+    "emptyAction": "See open jobs",
+    "gone": "Posting no longer available",
+    "interestedRelative": "You told them you're interested {relative}",
+    "interestedToday": "You told them you're interested today",
+    "savedRelative": "Saved {relative}",
+    "savedToday": "Saved today"
+  },
+  "job": {
+    "aboutCompanyHeading": "About the company",
+    "inProgress": "This job is in progress",
+    "interestedConsequence": "The company will be notified.",
+    "interestedConsequenceMutualOpens": "The company will be notified. If it becomes mutual, your name is disclosed.",
+    "interestedToast": "Shared your interest",
+    "interestedUndoneToast": "Withdrew your interest",
+    "match": {
+      "fullRemoteSuffix": " (fully remote)",
+      "listSeparator": ", ",
+      "noPreference": "No preference",
+      "noRowForCurrency": "No condition for {currency}",
+      "occupationAny": "Not limited",
+      "officePrefix": "Office frequency: {range}",
+      "salaryFloor": "{amount} or more",
+      "undisclosed": "Undisclosed"
+    },
+    "matchChip": "Matched job",
+    "matchHeader": {
+      "mine": "Your preference",
+      "theirs": "The job"
+    },
+    "matchHeading": "Match against your preferences",
+    "matchItem": {
+      "location": "Location",
+      "occupation": "Occupation",
+      "salary": "Salary",
+      "workstyle": "Work style"
+    },
+    "materialsHeading": "Submission materials",
+    "materialsNote": "If a request comes earlier than the stage you answer automatically, you approve it at that point",
+    "metaTitle": "{title} — matchwire",
+    "mutual": "Mutual",
+    "myNoteLead": "Your note",
+    "notFound": "Job not found.",
+    "openEngagement": "Open the engagement",
+    "openThread": "Open the chat",
+    "otherSeparator": " · ",
+    "othersHeading": "Other open jobs at this company",
+    "passedToast": "Passed",
+    "passMatch": "Pass",
+    "passUndoneToast": "Undid the pass",
+    "publishedRelative": "Posted {relative}",
+    "publishedToday": "Posted today",
+    "railLabel": "Actions and match",
+    "save": "Save",
+    "savedToast": "Saved to your list",
+    "starNote": "Your own mark. The company never sees it",
+    "tellInterested": "Tell them you're interested",
+    "unsave": "Unsave",
+    "unsavedToast": "Removed from your list",
+    "unsaveLabel": "Unsave",
+    "verdict": {
+      "inside": "Match",
+      "insideRemote": "Reachable remotely",
+      "match": "Match",
+      "noCondition": "No condition",
+      "outside": "Mismatch",
+      "unknown": "Unknown"
+    },
+    "withdrawInterest": "Withdraw your interest"
+  },
+  "labor": {
+    "parenthetical": " ({note})"
+  },
+  "materials": {
+    "kind": {
+      "other": "Other",
+      "portfolio": "Portfolio",
+      "resume": "Resume",
+      "work_history": "Work history"
+    },
+    "necessity": {
+      "optional": "Optional",
+      "required": "Required"
+    },
+    "stage": {
+      "interview_passed": "After a passed interview",
+      "match": "After mutual interest",
+      "scheduling": "Once scheduling starts"
+    }
+  },
+  "posting": {
+    "sideJobOk": "Side jobs OK"
+  },
+  "rail": {
+    "bandKicker": "In your desired salary band",
+    "bandNote": "{currency} postings matched at {money} and up.",
+    "bandNotePlain": "{currency} postings.",
+    "breakdownMatched": "{currency} {jobCount, number} (matched at {min}+)",
+    "breakdownNoRow": "{currency} {jobCount, number} (no salary condition)",
+    "countNote": "Open jobs matching your current preferences.",
+    "countUnit": "jobs",
+    "kicker": "With the current conditions",
+    "label": "Count",
+    "narrowedTopK": "Free-word search showing the top {shown}."
+  },
+  "results": {
+    "empty": "No jobs matched your search.",
+    "emptyAction": "Clear the keyword and return to the list",
+    "topKShown": "Showing top {shown} jobs",
+    "unavailable": "Free-word search is currently unavailable. Browsing still works."
+  },
+  "tabs": {
+    "browse": "Open jobs",
+    "interests": "Saved jobs",
+    "label": "Open jobs and saved jobs"
+  }
+}

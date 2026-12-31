@@ -1,0 +1,118 @@
+[
+  {
+    "id": "available-service",
+    "event": {
+      "type": "assistant",
+      "message": {
+        "id": "a",
+        "content": [
+          {
+            "type": "tool_use",
+            "name": "mcp__party__read"
+          }
+        ]
+      }
+    },
+    "status": "success",
+    "internalTools": 0
+  },
+  {
+    "id": "inherited-surface",
+    "event": {
+      "type": "system",
+      "subtype": "init",
+      "tools": ["Bash"]
+    },
+    "status": "isolation_failure",
+    "internalTools": 0
+  },
+  {
+    "id": "internal-call",
+    "event": {
+      "type": "assistant",
+      "message": {
+        "id": "a",
+        "content": [
+          {
+            "type": "tool_use",
+            "name": "Agent"
+          }
+        ]
+      }
+    },
+    "status": "isolation_failure",
+    "internalTools": 1
+  },
+  {
+    "id": "provider-call",
+    "event": {
+      "type": "assistant",
+      "message": {
+        "id": "a",
+        "content": [
+          {
+            "type": "server_tool_use",
+            "name": "web_search"
+          }
+        ]
+      }
+    },
+    "status": "isolation_failure",
+    "internalTools": 1
+  },
+  {
+    "id": "provider-fallback",
+    "event": {
+      "type": "assistant",
+      "message": {
+        "id": "fallback-response",
+        "content": [
+          {
+            "type": "fallback",
+            "from": {
+              "model": "requested"
+            },
+            "to": {
+              "model": "another"
+            }
+          }
+        ]
+      }
+    },
+    "status": "provider_failure",
+    "internalTools": 0
+  },
+  {
+    "id": "unknown-container",
+    "event": {
+      "type": "assistant",
+      "message": {
+        "id": "a",
+        "content": [
+          {
+            "type": "wrapper",
+            "content": [
+              {
+                "type": "tool_use",
+                "name": "Bash"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "status": "unmeasured_response",
+    "internalTools": 0
+  },
+  {
+    "id": "missing-identity",
+    "event": {
+      "type": "assistant",
+      "message": {
+        "content": []
+      }
+    },
+    "status": "unmeasured_response",
+    "internalTools": 0
+  }
+]

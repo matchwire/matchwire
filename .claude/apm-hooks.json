@@ -1,0 +1,88 @@
+{
+  "PostToolUse": [
+    {
+      "matcher": "Write|Edit|MultiEdit",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/post-write.mjs\"",
+          "timeout": 600
+        }
+      ],
+      "_apm_source": "_local/harness"
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "Agent|Task",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/guard-agent-background.mjs\""
+        }
+      ],
+      "_apm_source": "_local/harness"
+    },
+    {
+      "matcher": "SendMessage",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/guard-subagent-sendmessage.mjs\""
+        }
+      ],
+      "_apm_source": "_local/harness"
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/guard-bash-background.mjs\""
+        }
+      ],
+      "_apm_source": "_local/harness"
+    },
+    {
+      "matcher": "Skill",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/guard-file-main-reds.mts\""
+        }
+      ],
+      "_apm_source": "_local/harness"
+    }
+  ],
+  "SessionStart": [
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/ensure-deps.mjs\"",
+          "timeout": 600
+        },
+        {
+          "type": "command",
+          "async": true,
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/graphify-refresh.mjs\""
+        }
+      ],
+      "_apm_source": "_local/harness"
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/stop-gate.mjs\"",
+          "timeout": 600
+        }
+      ],
+      "_apm_source": "_local/harness"
+    }
+  ]
+}

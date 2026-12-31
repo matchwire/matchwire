@@ -1,0 +1,108 @@
+{
+  "derived": {
+    "actively_looking": {
+      "body": "符合您條件的職缺與您會互相可見。公司會在您的資料上看到「積極求職中」，這是您本人的表明。",
+      "title": "進入配對，顯示為「積極求職中」"
+    },
+    "not_looking": {
+      "body": "您不在配對範圍內，不會與公司共享任何內容。",
+      "title": "不在配對範圍內"
+    },
+    "open_to_move": {
+      "body": "符合您條件的職缺與您會互相可見。公司會在您的資料上看到「有好機會願意考慮」，這是您本人的表明。",
+      "title": "進入配對，顯示為「有好機會願意考慮」"
+    },
+    "side_job_only": {
+      "body": "只有接受兼職的職缺與您會互相可見，轉職職缺不在範圍內。公司會在您的資料上看到您的兼職意願，這是您本人的表明。",
+      "title": "只與接受兼職的職缺配對"
+    },
+    "unset": {
+      "body": "在您選擇之前，您不在配對範圍內，也不會向公司顯示任何內容。",
+      "title": "轉職意願尚未設定"
+    }
+  },
+  "employment": {
+    "heading": "期望雇用形式",
+    "minRequired": "請至少保留一種雇用形態，最後一項無法取消。",
+    "unusedNote": "求職意願為「沒有轉職打算」期間，不會使用此設定。"
+  },
+  "intent": {
+    "disclosure": "進入實際評估後，公司AI代理人會看到您的轉職意願與工作方式條件。",
+    "heading": "意願",
+    "mobilityHeading": "轉職意願",
+    "sideJobDisclosure": "在洽談場景中，您的兼職意願和工作條件會展示給對方公司的AI代理人。",
+    "sideJobLabel": "兼職意願"
+  },
+  "locations": {
+    "heading": "工作地點",
+    "minRequired": "請至少保留一個期望工作地點，最後一項無法移除。",
+    "note": "選擇國家，或國家和地區。"
+  },
+  "locationSalary": {
+    "heading": "工作地點與期望年薪"
+  },
+  "meta": {
+    "title": "偏好條件 — matchwire"
+  },
+  "occupations": {
+    "ceilingNote": "無法再新增。若要新增其他項目，請先移除一項。",
+    "heading": "期望職類"
+  },
+  "page": {
+    "title": "偏好條件"
+  },
+  "private": {
+    "add": "新增",
+    "description": "內容不會與相關企業共享。",
+    "error": {
+      "classificationFailed": "無法新增。請稍後再試。",
+      "rowsLimit": "無法再新增更多條件。",
+      "textTooLong": "有一條條件過長。請用句號拆分成更短的句子。"
+    },
+    "excludedTag": "不適用自動處理",
+    "heading": "私密條件",
+    "inputLabel": "新增條件",
+    "note": {
+      "ambiguous": "由於無法確定具體數值，目前無法用於自動處理。寫明具體數字或項目後，有時即可自動處理，例如「年薪 900 萬以上可」。",
+      "protected": "涉及個人屬性的內容，無法作為條件處理。",
+      "subjective": "屬於主觀喜好的評價，無法用於自動處理。",
+      "unsupported": "由於包含尚未支援的項目，目前無法用於自動處理。"
+    },
+    "placeholder": "若在東京都內，每天到崗也可以",
+    "switchLabel": "使用自動處理"
+  },
+  "rail": {
+    "disclosureLabel": "資料共享",
+    "disclosureOff": "不與公司共享任何內容",
+    "disclosureOn": "進入實際評估後，公司AI代理人會看到您的轉職意願與工作方式條件",
+    "employmentLabel": "雇用形態",
+    "join": "・",
+    "locationsLabel": "工作地點",
+    "locationsNone": "不指定",
+    "occupationsLabel": "職類",
+    "occupationsNone": "不限定職類",
+    "openInSearch": "以這些條件開啟搜尋",
+    "salaryLabel": "年薪",
+    "salaryNone": "未設定",
+    "salaryUnsetRow": "{currency}未設定（無條件）",
+    "sideJobLabel": "兼職意願",
+    "workstyleLabel": "工作方式",
+    "workstyleValue": "進辦公室頻率：{label}"
+  },
+  "salary": {
+    "currentAmountLabel": "金額（稅前、年薪）",
+    "currentCurrencyLabel": "幣別",
+    "currentCurrencyPlaceholder": "選擇幣別",
+    "currentCurrencyRequired": "選擇幣別前不會儲存。",
+    "currentLabel": "目前年薪",
+    "heading": "期望年薪",
+    "note": "稅前、年薪。"
+  },
+  "save": {
+    "toastTitle": "已儲存。"
+  },
+  "workstyle": {
+    "capNote": "職缺資訊沒有「可支援遠距工作環境」的統一欄位，請由您本人或您的AI代理人在聊天中向公司確認。",
+    "heading": "工作方式"
+  }
+}

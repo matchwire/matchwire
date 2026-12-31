@@ -1,0 +1,126 @@
+name: Update reader
+
+# Reads one Renovate pull request in an isolated agent and hands out a verdict
+# and, when the agent repaired the branch, a patch (ADR-0209 rules 2 and 3).
+# It applies nothing, pushes nothing and comments nowhere: the step that
+# applies the pair is separate (ADR-0209 rule 4).
+#
+# Who holds what. The model's key is the token the Claude review already uses,
+# a secret of the `claude` environment, and one step is handed it: the step
+# that runs `update-reader.mjs`. That step runs no model and no dependency
+# code: the script imports Node's own modules alone and starts docker. The
+# job's token only reads; the same step uses it, and the toolchain setup leaves
+# it in the environment of the steps after it. The agent runs in a container
+# that is given neither value, no path of the runner and a network with no
+# route out; the model's key reaches the model relay's container alone, and the
+# only other way out is the relay that forwards reads to the package registry.
+#
+# The pull request never chooses what reads it. The only trigger is a manual
+# dispatch, the job runs on no ref but the default branch, and the checkout is
+# the commit this workflow file was read from. So the workflow, the script and
+# the image's directory are the default branch's; the pull request's head
+# arrives as a `git archive` of one commit, unpacked inside a container, and no
+# step of this job runs a file of it. A person who can push a branch can
+# dispatch another ref's copy of this file, and the job condition there is that
+# branch's to rewrite. What refuses that copy is the `claude` environment: it
+# admits `main` alone, so GitHub ends the job before its first step. The
+# condition only skips a mistaken dispatch without a red run. While a repository
+# secret of the same name exists beside the environment's, a workflow pushed on
+# a branch can still read that copy of the token.
+#
+# What comes out. Exit 0 of the script uploads `update-verdict-pr-<number>-<headSha>`,
+# an artifact that holds the one directory `pr-<number>-<headSha>/` with
+# `verdict.json` and, for the verdict `fixed` alone, `fix.patch` —
+# `readUpdateVerdict` reads that directory as downloaded. Exit 1 (no valid
+# pair) and exit 2 (refused to start: no key, or a pull request that is not
+# Renovate's) end the job red with no such artifact. Whenever the agent ran,
+# `update-reader-log-pr-<number>-<headSha>` holds what the agent printed and
+# what the two relays recorded. That file carries an outsider's words through
+# the agent: it is for a person, and no step that runs a model is handed it.
+#
+# What a run is called. `update-apply.mjs` dispatches this workflow with the
+# head it saw and finds the run again by its name, so that one head is read
+# once. `head` goes into the name and nowhere else: the script reads the head
+# the pull request has when it runs, and the artifact's name carries that one.
+run-name: update-reader pr-${{ inputs.pull-request }} ${{ inputs.head }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: The number of the Renovate pull request to read.
+        required: true
+        type: string
+      head:
+        description: The head the caller saw; it names the run and is not read.
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: update-reader-${{ inputs.pull-request }}
+  cancel-in-progress: false
+
+jobs:
+  read:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 90
+    # The environment that holds the model's key and admits `main` alone.
+    # `deployment: false` keeps that rule and writes no deployment record.
+    environment:
+      name: claude
+      deployment: false
+    permissions:
+      contents: read # the checkout, and the fetch of the pull request's head
+      pull-requests: read # the pull request's title, body, author and diff
+      checks: read # which checks failed
+      statuses: read # the same, for a check that reports as a status
+      actions: read # the log of each failed job
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.workflow_sha }}
+      # The pinned Node alone: nothing is installed from the lockfile.
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      - name: Read the pull request
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MW_UPDATE_READER_MODEL_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PULL_REQUEST: ${{ inputs.pull-request }}
+        run: |
+          pairs="$RUNNER_TEMP/update-reader/pairs"
+          logs="$RUNNER_TEMP/update-reader/logs"
+          mkdir -p "$pairs" "$logs"
+          status=0
+          node packages/harness/src/update-reader.mjs "$PULL_REQUEST" "$pairs" > /dev/null || status=$?
+          # The record leaves the directory the pair is uploaded from.
+          find "$pairs" -maxdepth 1 -type f -name 'pr-*.log' -exec mv {} "$logs/" \;
+          {
+            echo "pair=$(find "$pairs" -mindepth 1 -maxdepth 1 -type d -name 'pr-*' -printf '%f\n')"
+            echo "log=$(find "$logs" -maxdepth 1 -type f -name 'pr-*.log' -printf '%f\n' | sed 's/\.log$//')"
+          } >> "$GITHUB_OUTPUT"
+          echo "update-reader ended $status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Upload the pair
+        if: steps.read.outputs.pair != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-verdict-${{ steps.read.outputs.pair }}
+          path: ${{ runner.temp }}/update-reader/pairs
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload the run's record
+        if: always() && steps.read.outputs.log != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-reader-log-${{ steps.read.outputs.log }}
+          path: ${{ runner.temp }}/update-reader/logs
+          if-no-files-found: error
+          retention-days: 14

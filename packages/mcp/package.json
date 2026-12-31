@@ -1,0 +1,65 @@
+{
+  "name": "@matchwire/mcp",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matchwire/matchwire.git",
+    "directory": "packages/mcp"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tool-error-envelope": {
+      "types": "./dist/tool-error-envelope.d.ts",
+      "import": "./dist/tool-error-envelope.js"
+    }
+  },
+  "files": [
+    "dist",
+    "release-version.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:release": "vitest run --config vitest.release.config.ts",
+    "test:int": "node ../../scripts/check-int-preconditions.mjs && vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@matchwire/agent": "workspace:*",
+    "@matchwire/db": "workspace:*",
+    "@matchwire/edition": "workspace:*",
+    "@matchwire/jobs": "workspace:*",
+    "@matchwire/observability": "workspace:*",
+    "@matchwire/rag": "workspace:*",
+    "@matchwire/schema": "workspace:*",
+    "@matchwire/sms": "workspace:*",
+    "@modelcontextprotocol/server": "catalog:",
+    "intl-messageformat": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "catalog:",
+    "drizzle-orm": "catalog:",
+    "fast-check": "catalog:",
+    "jsonc-parser": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

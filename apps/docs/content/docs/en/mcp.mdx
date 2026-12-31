@@ -1,0 +1,24 @@
+---
+title: MCP tools
+description: Check Community tools, permissions and document schemas against your market’s release.
+---
+
+[Check your market and release](/docs/getting-started#which-market-and-release-do-you-use). Ask the operator for the edition and exact backend revision. The [application and proposal](/docs/mcp-by-example) and both sets of snapshots are those of the newest Community release. This page shows the current docs build. For a mixed, modified, unknown or older build, ask the operator for its contracts. With source access, check both directories below at the deployed tag or commit.
+
+Copy the full connection URL from your market. It ends in `/mcp` for [candidates](/docs/connect) and `/mcp/org` for [staff](/docs/connect/org). Authorize your AI through OAuth and review its connection settings. Staff assignments also limit access.
+
+At build time `sync-mcp-tools.mjs` combines the snapshots in `packages/mcp/contracts/tools` into the reference and public [`/mcp-tools.json`](/mcp-tools.json). Select a tool name for its inputs and outputs. The static Community list groups tools by `readOnlyHint`. Neither the list nor the hint tells you which tools your connection can use.
+
+Community supports [personal notifications](/docs/person-webhooks). For Enterprise API keys, REST, its backend `/openapi.json` and job webhooks, ask the operator for the documentation for your edition.
+
+## Document schemas
+
+Use the first number in the document’s `schemaVersion`. On the newest release Mina’s `profile` uses `candidate-profile` v4 and Cedar’s `posting` uses `job-posting` v3. For `expectedVersion`, use the record’s `version` from the read. Follow the update tool’s input schema. Writes can have stricter checks. A frozen major may describe a stored document that the tool rejects today. Successful validation grants no permission.
+
+**Missing ID?** Ask the producer for the exact revision and, if needed, the original schema. For example, `https://matchwire.dev/schema/saved-search/1` returns 404. The same ID lacked the `occupations` filter in v1.328.0 and included it in v1.424.0. Verify the full `$id` and register the unchanged file in a local resolver for that revision alone. Stop if evidence is missing or disagrees. The Community release does not include the schemas for `market-transparency` or `market-benchmark-own-stats`.
+
+`sync-contracts.mjs` copies these snapshots from `packages/schema/contracts`. Each link opens the JSON for that `$id`.
+
+<SchemaReference />
+
+<McpToolReference />

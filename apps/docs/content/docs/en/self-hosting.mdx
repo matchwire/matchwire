@@ -1,0 +1,506 @@
+---
+title: Self-hosting
+description: Check Community access, try a local account, open a market or rehearse recovery before an upgrade.
+---
+
+Choose [a local trial](#try-locally) or [a new market](#open-a-market). Both need the Community source. Check access first, including when you arrive at a step directly.
+
+Already running a market? Start with [Upgrades](#upgrades) before running any commands.
+
+**Before inviting employees or members**, decide who may reach the web app and backend. For a restricted market, enforce that boundary at both services and test access from outside it. Check candidate registration at `/signin` and anonymous job pages at `/public/jobs`. Staff SSO and invitations govern staff access only. Keep internet listing off for internal openings. Publishing a job to the market is enough for candidates to find it.
+
+## Quickstart
+
+The commands below take the newest release, and this page describes that release.
+
+**Source and Compose files.** With Git 2.18 or later, ask GitHub for the newest release tag and keep it in a shell variable for the commands that follow.
+
+```bash
+release_tag="$(git ls-remote --tags --refs --sort=-v:refname \
+  https://github.com/matchwire/matchwire.git 'v[0-9]*' \
+  | head -n 1 | cut -d / -f 3)"
+echo "$release_tag"
+```
+
+The last line prints the tag. If it prints an empty line, Git read no release tag. If Git reports an error or prints no tag, stop here and check the releases page of `matchwire/matchwire` on GitHub. To see the product before you install it, [follow a fictional application](/docs/why-matchwire). If your operator names another release, set `release_tag` to its tag and follow the guide of that release, which is in its source under `apps/docs/content/docs/`.
+
+**App images.** Matchwire publishes no container images. You build web and backend from the checkout, so check [what the build needs](#open-a-market) first. The trial needs neither image.
+
+**Libraries.** Community builds use the packages in the workspace. The project’s npm packages are in a private registry, so run matchwire from source.
+
+For authorization errors check package read access. Installing a library cannot start a market.
+
+### Try locally
+
+Use a private machine and an empty shell environment for the app, and complete the [source check](#quickstart) in that shell. Use Docker with Compose, just and an activated mise. Trust the checkout only after reviewing `mise.toml`. Reserve ports 5432 and 5173. Leave model keys unset. Use an unused project name and stop on any error.
+
+```bash
+git clone --branch "$release_tag" --single-branch \
+  https://github.com/matchwire/matchwire.git trial
+cd trial
+mise install
+just install
+export COMPOSE_PROJECT_NAME=mw_trial
+just up --wait db
+docker compose exec -T db createdb -U matchwire mw_readme_demo
+```
+
+If `createdb` reports an existing database, stop. Choose a fresh name and change it in both commands. From the same repository root, keep this URL exported through startup.
+
+```bash
+export DATABASE_URL=postgresql://matchwire:matchwire@127.0.0.1:5432/mw_readme_demo
+pnpm turbo run build --filter=@matchwire/web^...
+pnpm db:migrate
+pnpm --filter @matchwire/db import-occupations
+pnpm --filter @matchwire/db seed-acceptance
+pnpm --filter @matchwire/web dev --host 127.0.0.1
+```
+
+Open the local URL printed by the web server. Use the passwords printed by the seed. At `/signin` open the profile of `miura@example.com`. At `/org/signin` use `hoshino@aoba-keiso.example.jp` to open a job under Job postings. Keep these accounts private to the trial.
+
+Stop with Ctrl+C. Run the following from the trial root, then close that shell. Compose retains the volume. Never reuse it for real people.
+
+```bash
+docker compose --profile infra down
+unset DATABASE_URL COMPOSE_PROJECT_NAME
+```
+
+### Open a market
+
+Repeat the [source check](#quickstart) from a clean shell. Use a separate checkout, Docker with Compose, OpenSSL and jq. Reserve 3000 and 8080 for the TLS proxy to reach web and backend. Stop development servers that occupy those ports. Restrict direct access to the proxy. Both Compose files default to project `matchwire` and can share its database volume. Pick a new project and keep its name for every command in `docker/`. Stop if the volume already exists. Never seed this database.
+
+```bash
+unset DATABASE_URL MW_IMAGE_TAG POSTGRES_PASSWORD
+git clone --branch "$release_tag" --single-branch \
+  https://github.com/matchwire/matchwire.git market
+cd market/docker
+export COMPOSE_PROJECT_NAME=mw_market
+docker volume ls --filter name="${COMPOSE_PROJECT_NAME}_db-data"
+umask 077
+cp .env.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+In `docker/.env` set `POSTGRES_PASSWORD`, `MW_AUTH_SECRET_CANDIDATE` and `MW_AUTH_SECRET_STAFF` to the three different results, in order. Compose rejects either missing authentication secret. Leave `DATABASE_URL` unset in both places. Replace the following examples with the public HTTPS origins you serve.
+
+```dotenv
+BETTER_AUTH_URL=https://jobs.example.org
+MW_PUBLIC_WEB_URL=https://jobs.example.org
+MW_PUBLIC_BACKEND_URL=https://api.example.org
+```
+
+Check the resolved images and all four database connections without displaying secrets. Require `true` for the bundled database. The web and backend tags must match the checkout. Leave `MW_IMAGE_TAG` unset for the shipped defaults or set it to that same tag.
+
+```bash
+docker compose config --images
+docker compose config --format json | jq -e '
+  .services | [.web, .backend, .worker, .migrate]
+  | all(.environment.DATABASE_URL
+    | test("^postgresql://matchwire:[0-9a-f]{64}@db:5432/matchwire$"))'
+```
+
+Build both images from this checkout. Backend, worker and migrate share one. Replace the origin below too. The form check reads the host at build time, so behind a TLS proxy runtime settings alone leave sign-in submissions blocked. Build again if the origin changes.
+
+```bash
+docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org
+```
+
+On 25 December 2026, building both without a cache on an Apple silicon Mac (Docker Desktop, linux/arm64, 10 CPUs, busy with other work) took 17 minutes and used up to 4.7 GB of memory at once. The two images took 5.6 GB of disk and the build cache 12.6 GB. Your figures depend on the machine, the network and the release.
+
+Exit code 137 usually means that the build ran out of memory. Give Docker more memory or build one image at a time. Web alone used up to 3.7 GB and backend alone 4.2 GB.
+
+```bash
+docker compose build migrate
+docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org web
+```
+
+If the machine is still too small, build from the same checkout on a larger one with the same processor architecture. Copy the two app images named by `docker compose config --images` with `docker save` and `docker load`.
+
+Start the bundled database first so the app services can use only local images.
+
+```bash
+docker compose up -d --wait db
+docker compose up -d --no-build --pull never
+docker compose ps -a migrate
+```
+
+Continue to [bootstrap](#bootstrap) only when `migrate` shows `Exited (0)`. On failure read `docker compose logs migrate` and correct the cause first.
+
+| Service   | Port | Image                                                     |
+| --------- | ---- | --------------------------------------------------------- |
+| `web`     | 3000 | the web image                                             |
+| `backend` | 8080 | the backend image (`/mcp`)                                |
+| `worker`  | —    | the backend image (`dist/worker.js`)                      |
+| `migrate` | —    | the backend image (one-shot, exits 0)                     |
+| `db`      | —    | `paradedb/paradedb` (Postgres + pgvector + `pg_search`)   |
+
+## Migrations
+
+For an existing market, follow [Upgrades](#upgrades) before migrating. On first startup, Compose runs the one-shot `migrate` service before starting the apps.
+
+The optional BM25 index requires ParadeDB's `pg_search`. This example targets only the bundled database. For an external database, have its administrator apply the index there.
+
+```bash
+docker compose exec -T db psql -U matchwire -d matchwire \
+  < ../packages/db/paradedb/0001_bm25_index.sql
+```
+
+## Bootstrap
+
+After migration, wait for the worker to initialize the queue before creating the first employer. From `docker/`, check that this command succeeds. An empty queue is fine. If it fails, check `docker compose logs worker` and retry the check.
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+Replace the email and company name. Create the first employer and staff administrator. Save the initial password shown once. Import the occupations separately.
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/db bootstrap-admin -- \
+  --email you@example.com --org-name "Acme Inc"
+docker compose exec backend pnpm --filter @matchwire/db import-occupations
+```
+
+Sign in at `/org/signin` on your web origin, change the password and register TOTP for two-factor authentication. Candidates register separately at `/signin`.
+
+Without a model key, pick occupations by exact display name. For paid embeddings, set `OPENAI_API_KEY` in `.env`, recreate the apps with `docker compose up -d --no-build --pull never` and run the following. Search and matching need the worker to index profiles and jobs. Claude imports and drafts need `ANTHROPIC_API_KEY`.
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/rag embed-occupations
+```
+
+Before invitations, substitute your origins and check the web database probe and backend liveness. Check the worker is running and processing queued jobs in its logs and queue status. Neither HTTP response proves that work is moving.
+
+Without `OPENAI_API_KEY`, the worker can process other jobs while indexing retries with `key_missing`.
+
+```bash
+curl -fsS https://jobs.example.org/api/health
+curl -fsS https://api.example.org/health
+docker compose ps worker
+docker compose logs --tail=50 worker
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+[Rehearse a restore](#upgrades) before inviting people. Give participants the [role guide for their release](/docs/getting-started).
+
+One optional follow-up:
+
+The community edition issues no **API key**. An AI agent connects
+to MCP over the OAuth flow ([connection manual](/docs/connect)). When a
+Bearer key is needed, load the EE module as described under "Edition" in
+`.env.example` (`MW_EE_MODULE`). Staff settings then let you issue a key.
+You see it once. Only its SHA-256 hash is stored.
+
+Send such a key as `Authorization: Bearer <secret>` against
+`http://localhost:8080/mcp` (MCP), or export it as `MW_API_KEY` for the stdio
+MCP entrypoint.
+
+`MW_API_KEY` also takes an OAuth access token, of a candidate account or of a
+staff account. No screen and no command of matchwire shows an OAuth access
+token. Only an OAuth client receives one, at the end of the OAuth
+authorization code flow. It lasts 3,600 seconds unless
+`MW_MCP_OAUTH_ACCESS_TOKEN_TTL_S` sets another lifetime. The stdio server
+checks the key or token at startup and before each request. It does not
+renew tokens. If the credential expires or someone revokes it, the server
+refuses the next request and closes the connection. It also closes the
+connection if the check fails or the caller or permissions change.
+Restart the server with a valid credential in `MW_API_KEY`. An expired or
+revoked credential prevents startup. The section "Edition-issued keys and
+stdio" of `packages/mcp/README.md` in the repository names the two addresses
+where the authorization servers publish their endpoints, and the message of a
+failed start.
+
+## Authentication
+
+Two separate better-auth realms handle sign-in (ADR-0098). Candidates
+can sign up at `/signin`. By default, staff join an existing company by
+invitation. They sign in at `/org/signin`. Staff sessions last at most
+12 hours. Employer pages require a staff session. A signed-in candidate hitting `/candidates` is redirected to
+the staff sign-in. A candidate session grants no staff access.
+
+**SMTP is optional.** Email and password sign-in works without SMTP. Setting
+`MW_SMTP_URL` + `MW_SMTP_FROM` activates the mail-dependent flows:
+
+| Feature                                      | SMTP unset                                                                                                   | SMTP set                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Candidate email+password sign-up/in          | ✓                                                                                                            | ✓ (sign-up requires email verification) |
+| Candidate magic-link sign-in                 | Endpoint disabled                                                                                             | ✓                                       |
+| Password reset (`/reset-password`)           | Endpoint disabled                                                                                             | ✓                                       |
+| Same-email OAuth auto-link (Google/LinkedIn) | Unavailable. Password users stay unverified, so OAuth with the same email always fails with `account_not_linked`. | ✓ (once the address is verified)        |
+| Staff invitations                            | ✓ one-time URL in the admin UI                                                                               | ✓ URL + invitation mail                 |
+| Staff TOTP two-factor / passkeys             | ✓                                                                                                            | ✓                                       |
+
+Behind a TLS-terminating proxy, also set `BETTER_AUTH_URL` to the public
+origin so emailed links, OAuth redirects, and passkey origins resolve
+correctly.
+
+**The visitor's address behind a proxy.** The limits on the API and on
+organization signup count requests by the visitor's address, and
+`MW_TRUST_PROXY` says where the app finds that address. Leave it unset when
+one proxy stands in front and appends the visitor's address to
+`X-Forwarded-For`. Set the number of proxies when there are more. Set `0` when
+visitors reach the published ports directly, because without a proxy a visitor
+can write that header. The limits on sign-in read the same
+setting, the value `x-real-ip` serves a proxy that writes the address to
+`X-Real-IP`, and a value that the app cannot read stops the web app and the
+backend as they start.
+
+**Organization self-signup.** To let a person register a new company without
+an invitation, set `MW_ORG_SELF_SIGNUP=true` and both SMTP variables. The page
+`/org/signup` then takes the company name, the person's name and an email
+address, and the app mails a verification link to that address. `/org/signin`
+shows a link to the page. With any other value, or without SMTP, `/org/signup`
+answers 404 and `/org/signin` shows no such link.
+
+**Sign-in with Google, LinkedIn or Facebook.** Candidates can sign in with a
+provider once you bring your own OAuth client for it. In the provider's
+console, register the callback address
+`<BETTER_AUTH_URL>/api/auth/callback/<provider>`, where `<provider>` is
+`google`, `linkedin` or `facebook`. Then set that provider's pair:
+
+```dotenv
+MW_OAUTH_GOOGLE_CLIENT_ID=
+MW_OAUTH_GOOGLE_CLIENT_SECRET=
+MW_OAUTH_LINKEDIN_CLIENT_ID=
+MW_OAUTH_LINKEDIN_CLIENT_SECRET=
+MW_OAUTH_FACEBOOK_CLIENT_ID=
+MW_OAUTH_FACEBOOK_CLIENT_SECRET=
+```
+
+A provider's button appears on `/signin` only while both halves of its pair
+are set. Staff sign-in at `/org/signin` has no such buttons.
+
+**Two-factor enforcement**: an org admin can require TOTP for all staff
+(Organization settings → Authentication → Require two-factor authentication). Staff without a registered TOTP are then held
+on a dedicated onboarding screen until they finish, including the admin
+who flipped the switch. An admin held there can also waive the requirement
+from that screen, so flipping the switch before registering your own TOTP
+is recoverable.
+
+**Lost passwords without SMTP** (no self-service reset): the operator deletes
+the credential row and the person re-onboards. Profile data is anchored on
+the person and survives.
+
+```bash
+# Candidate: delete the auth account; they sign up again with the same email.
+docker compose exec db psql -U matchwire -d matchwire \
+  -c "delete from candidate_auth_users where email = 'person@example.com'"
+
+# Staff: delete the staff account, then send a fresh invitation from
+# /org/members (their membership and role are untouched).
+docker compose exec db psql -U matchwire -d matchwire \
+  -c "delete from staff_auth_users where email = 'person@example.com'"
+```
+
+## Legal documents
+
+You can ask every person to accept your terms of service and your privacy
+policy. Each document is a pair of variables: its address and a version that
+you choose.
+
+```dotenv
+MW_LEGAL_TERMS_URL=https://example.org/terms
+MW_LEGAL_TERMS_VERSION=2026-09-01
+MW_LEGAL_PRIVACY_URL=https://example.org/privacy
+MW_LEGAL_PRIVACY_VERSION=2026-09-01
+```
+
+A document exists only while both halves of its pair are set and the address
+is an `http` or `https` URL. The app then asks each candidate and each staff
+member for consent to the document before they use the app, and it records
+the acceptance. With no pair set, the app asks nobody and records nothing.
+
+The version is any text. The app only checks whether it equals the version
+that a person accepted. **Changing a version does not by itself ask for
+consent again.** A person who accepted an earlier version sees a notice of the
+change after sign-in and confirms it, and the app records that confirmation. A
+person who never accepted the document is always asked for consent.
+
+Five optional variables shape the page that a person sees after a change.
+
+| Variable | Effect |
+| --- | --- |
+| `MW_LEGAL_TERMS_RECONSENT`, `MW_LEGAL_PRIVACY_RECONSENT` | Only the exact value `true` asks the people who accepted an earlier version of that document for consent again, in place of the notice. When the page shows both documents and one of them asks for consent, the person consents to both. |
+| `MW_LEGAL_TERMS_EFFECTIVE_DATE`, `MW_LEGAL_PRIVACY_EFFECTIVE_DATE` | Text shown as written beside that document. The app never compares it with the clock. |
+| `MW_LEGAL_REVISION_SUMMARY` | Your summary of the change, shown as written. Write it in the language of your users, because the app does not translate it. |
+
+A first consent shows neither the dates nor the summary. After you edit
+`.env`, recreate the services with `docker compose up -d --no-build --pull never`.
+
+## Notifications
+
+Candidates can receive notifications outside the app about mutual interest,
+interview schedule changes, selection stages and interview outcomes. They can
+also receive a message digest every 15 minutes. Candidates choose which
+notifications to receive on the notifications tab in settings. Both channels are **optional** and degrade silently when
+unconfigured. An unconfigured email channel shows its column
+as honestly disabled; an unconfigured push channel is simply absent from the
+notifications tab.
+
+**Email** rides the same SMTP configuration as auth mail: set
+`MW_SMTP_URL` + `MW_SMTP_FROM`. Optionally set `MW_PUBLIC_WEB_URL` (the
+public web origin) so notification mails carry a landing link. Without it
+the mails simply have no link line.
+
+**Web Push** needs a VAPID key pair. Generate one and inject all three
+variables into the web AND worker services:
+
+```bash
+pnpm dlx web-push generate-vapid-keys
+# MW_VAPID_PUBLIC_KEY=...
+# MW_VAPID_PRIVATE_KEY=...
+# MW_VAPID_SUBJECT=mailto:ops@example.com
+```
+
+While the three variables are unset, the settings panel does not render the
+push column at all. The notifications table shows the email column only.
+
+Subscribing is always an explicit per-browser action on the settings panel
+(the app never auto-prompts for notification permission). Expired
+subscriptions (push service answers 410/404) are disabled automatically and
+recover when the person re-subscribes from that browser.
+
+**iOS honesty note**: Web Push on iOS requires iOS 16.4+ AND the app
+installed to the home screen (a standalone PWA). Safari tabs do not
+receive pushes. The settings panel says so; there is no workaround.
+
+## Background worker
+
+The worker service runs background jobs (search reindexing,
+imports, notification fan-out, cron scans) with an explicit
+concurrency of **5** by default. Tune it with `MW_WORKER_CONCURRENCY`
+(optional, integer 1–10): lower it on small databases, raise it toward 10 if
+jobs queue up. The range is bounded by the default connection pools (10
+each); invalid values make the worker fail at startup instead of silently
+falling back.
+
+## Upgrades
+
+**Stop if you use `pgvector/pgvector`.** Moving to ParadeDB needs a separate migration plan. Keep the original volume intact and consult your database administrator.
+
+`docker compose down` keeps the `db-data` volume. **Never add `-v` during an upgrade or recovery.** It deletes the volume and all database files on it.
+
+### Check both releases and stores
+
+Record the running version and image IDs. Confirm access to the exact target checkout. Review the migration requirements and PostgreSQL compatibility, including `vector`, `pg_trgm` and every installed extension. Only the optional BM25 index needs `pg_search`. Stop if compatibility is unclear.
+
+Keep the existing Compose project and configuration, including both authentication secrets. Remove any `MW_IMAGE_TAG` that names the old release from `.env` and the shell. In the target checkout's `docker/`, check that `docker compose config --images` shows the target release for the app images. Then [build both images](#open-a-market) with your public origin before stopping the market. The images of the running release stay in place. The market keeps using memory during the build. Skip the initial startup commands.
+
+In a private console, check the effective settings now and for the next start, including shell overrides of `.env`. Repeat before each operation.
+
+- Confirm the server, port, database and role for `web`, `backend`, `worker` and `migrate`. With `DATABASE_URL` unset or empty, all four use `matchwire` on `db:5432` (volume `db-data`). A nonempty URL selects that database even if Compose also starts `db`. Back up the actual target.
+- Check the private bucket and endpoint on the first three services if files are stored. Stop on any mismatch or unknown target. Keep settings, secrets and signed URLs out of logs.
+
+### Rehearse with fictional data
+
+Prepare two disposable environments on the running release. Before startup, deny access to the host and external services. Allow only local drill traffic. Verify the routes. Use separate projects, clean shells, new volumes, fresh credentials and empty private buckets with explicit local `S3_ENDPOINT` values. Omit provider keys and delivery settings. Keep workers off. Stop if isolation is uncertain.
+
+1. Migrate the source. Give one of two fictional candidates a small private file. Record its owner, document ID, object key, byte length and SHA-256. Run the access checks below.
+2. Capture the pair as described below. Keep destination apps stopped. Restore roles and extension support, then load the snapshot into an empty database. For a `pg_dump -Fc` archive, create the database from `template0` and use `pg_restore --exit-on-error`. Restore objects under the same keys. Compare owners, grants, extensions and bucket policy.
+3. Run the migration command below with the **same release**. Require exit 0, no pending changes and identical history. Trace the file record to its owner and key. Repeat the access checks. Stop on any error or unexplained difference.
+
+**Check access.** In separate signed-in sessions on the isolated web service, open `/profile/materials/<document-id>/file` with the recorded ID. Follow the owner's redirect and compare the downloaded length and SHA-256. The other candidate must get 404 without a URL. An unsigned request to the private object must fail. Repeat on a separate copy missing the object. Signing may succeed, but downloading must fail. Discard only drill resources.
+
+### Capture the pair and migrate
+
+For the real upgrade, close traffic and block writes and uploads. Stop web, backend and other producers. Let active jobs finish and stop workers gracefully. Check for writers, uploads and outstanding locks. Record queued, delayed and failed work and completed deliveries. Stop if you cannot confirm a quiet point.
+
+With writes paused, take a consistent database snapshot and copy every referenced object with its key, version and metadata. Record the time, release, digests, roles, grants, bucket policy, extension versions and migration history with the pair. Protect backups and decryption keys separately. Check the core history with this query.
+
+```sql
+SELECT created_at, hash FROM drizzle.__drizzle_migrations ORDER BY created_at;
+```
+
+Only after verifying the pair and targets, run the target release's migration from `docker/` with its database ready.
+
+```bash
+docker compose run --rm --no-deps --pull never migrate
+```
+
+Require exit 0 and the expected history before starting only web and backend. Keep public traffic closed.
+
+```bash
+docker compose up -d --no-deps --no-build --pull never web backend
+```
+
+### Decide whether to reopen
+
+Check web's database query at `/api/health`, backend liveness at `/health` and authorized and denied file access with approved test accounts. Verify the bytes. Keep workers stopped until these checks pass.
+
+**If a check fails or is inconclusive**, preserve the failed state. Changing `MW_IMAGE_TAG` cannot undo migrations. Use the previous release only with verified compatible data. If needed, restore the pre-upgrade pair to fresh targets and repeat the checks. Reconcile later writes, deletions, revoked access, jobs and external deliveries before switching back. If in doubt, keep traffic and workers stopped and involve the data owner.
+
+**After verification**, resume only one set of writers. Start its worker and compare logs and queue status over time. A healthy backend can have a stopped worker. Investigate stalled work before reopening traffic.
+
+```bash
+docker compose up -d --no-deps --no-build --pull never worker
+docker compose logs --tail=50 worker
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+## Managed Postgres
+
+Set `DATABASE_URL` in `.env` to point every service (including `migrate`) at
+your own database. One caveat: plain Postgres + pgvector works; only the
+opt-in BM25 arm of hybrid search needs ParadeDB's `pg_search`.
+
+## Limitations (honest edition)
+
+- The stack terminates **plain HTTP**. Put a TLS reverse proxy in
+  front for anything non-local and set `BETTER_AUTH_URL` to the public
+  origin. Application auth itself is real (two-realm better-auth, ADR-0098),
+  including organization-IdP SSO login over OIDC and SAML.
+- **Community edition**: billing, SSO enforcement, SCIM provisioning,
+  market data, the issuing of API keys and personal tokens (Bearer keys),
+  the REST API with its OpenAPI document (`/v1/search`, `/v1/matches`,
+  `/openapi.json`), and a job's outbound webhooks (the ATS integration)
+  are Enterprise Edition features and are not part of the community
+  edition; there is no SaaS control plane.
+- **Bring your own model keys**: matching/search embeddings need
+  `OPENAI_API_KEY`; the Claude-backed features (import structuring, text
+  rewriting, job-brief assistance, natural-language search interpretation,
+  private-condition classification, and private summaries
+  and drafts) need `ANTHROPIC_API_KEY`. Without them the
+  stack runs, but those features stay dormant.
+- Observability (Langfuse), object storage (S3) and Upstash Redis are
+  env-pointed opt-ins, not bundled services. Without Redis, the limits on the
+  API, on sign-in and on organization signup still count, in the memory of
+  each process, and the web app's limits on its own features (imports, text
+  rewriting and the like) count nothing. Redis shares the counts across
+  processes and turns those feature limits on. Without
+  object storage the stack runs and imports from a URL, pasted text or a JSON
+  Resume file still work, but document files (PDF / Word / text) on the import
+  fields, profile photos and answering a sharing request with a file stay
+  dormant.
+- Import source connectors (Google Drive / Notion) are an env-pointed opt-in
+  too: register your own OAuth clients and set the `MW_CONNECTOR_*` pairs
+  (redirect URI `https://<host>/org/connections/<provider>/callback`); unset
+  means the picker lane stays hidden. A connection is organization-wide.
+  Every member holding the org's job-editing permission can search whatever
+  the connected account can read, so connect a recruiting-dedicated account
+  or shared drive rather than a personal one.
+- The calendar overlay (Google Calendar, free/busy only) is its own opt-in:
+  register a separate OAuth client requesting only the `calendar.freebusy`
+  scope and set
+  `MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_ID`/`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_SECRET`.
+  Connections are person-scoped and both sides use the one client. Register
+  BOTH redirect URIs on it:
+  `https://<host>/settings/connections/google-calendar/callback` (candidates)
+  and `https://<host>/org/settings/connections/google-calendar/callback`
+  (company staff); unset keeps the calendar lane hidden on both sides. Under
+  a managed Google Workspace that restricts third-party apps, your IT admin
+  must allow this deployment's client before members can connect.
+
+## Local development
+
+Contributors run the app natively for hot module replacement (HMR) as described in ADR-0055.
+
+```bash
+just install # deps + .env seeded from .env.example (dev servers auto-load it)
+just up      # long-lived infra: ParadeDB Postgres + Langfuse (+ClickHouse) + Redis (Valkey) + object storage
+just dev     # DB migrations auto-applied, then app natively with HMR (or: pnpm dev)
+```
+
+See the repository `README` and the Architecture Decision Records under
+`docs/decisions/` for the full picture.

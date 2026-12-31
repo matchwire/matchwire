@@ -1,0 +1,354 @@
+import hans from "../../../web/app/locales/zh-Hans/jobs.json" with { type: "json" };
+import hant from "../../../web/app/locales/zh-Hant/jobs.json" with { type: "json" };
+import { expect, test } from "@playwright/test";
+import { openStableTarget } from "../../helpers/axe-stable-target";
+import { E2E_PORT } from "../../helpers/db";
+import { pinLocale } from "../../helpers/entrance-catalog";
+import {
+  BOX_CONTENT_STOP_EXEMPTIONS,
+  type BoxContents,
+  collectBoxContents,
+  collectPageMetrics,
+  collectPlantedSurroundings,
+  collectReflowGeometry,
+  collectSwitchTable,
+  contentWiderThanBox,
+  elementsPastRightEdge,
+  fineUndersizedTargets,
+  ONE_LINE_BUTTON_ROWS,
+  type OneLineButtonReading,
+  oneLineButtonProblems,
+  overlappingVisibleTargets,
+  pageOverflowPx,
+  PLANTED_WORD,
+  PLANTED_WORD_ROWS,
+  PLANTED_WORD_VIEWPORT,
+  PLANTED_WORD_WIDE_VIEWPORT,
+  plantedBesideProblems,
+  plantedWordProblems,
+  plantUnbrokenWord,
+  bandWidthTableProblems,
+  collectMediaSwitchWidths,
+  collectOneLineButtons,
+  REFLOW_BAND_RANGE,
+  REFLOW_BAND_STOP_HEIGHT,
+  REFLOW_BAND_WIDTHS,
+  REFLOW_STOP_EXEMPTIONS,
+  REFLOW_VIEWPORTS,
+  type ReflowGeometry,
+  type ReflowStop,
+  reflowStopExemption,
+  staleReflowStopExemptions,
+  SWITCH_TABLE_ROWS,
+  type SwitchTableReading,
+  switchTableProblems,
+  TEXT_SPACING_CSS,
+} from "../../helpers/reflow-geometry";
+import {
+  EDGE_BAND_TOLERANCE_PX,
+  FINE_TARGET_EXEMPTIONS,
+  FINE_TARGET_MIN_PX,
+  PRESSABLE_TARGET_SELECTOR,
+  REPAIRED_TARGET_SELECTORS,
+  reExemptedTargets,
+  staleExemptionsOnFace,
+} from "../../helpers/target-size";
+import {
+  collectSelectTexts,
+  type SelectTextReading,
+  selectTextProblems,
+} from "../../helpers/typed-value-fold";
+import {
+  themeForProject,
+  viewportForProject,
+  VRT_STABLE_REALMS,
+  VRT_STABLE_SCAN_TARGETS,
+  type VrtStableRealm,
+} from "../../helpers/vrt-inventory";
+import { vrtProjectUse } from "../../helpers/vrt-projects";
+
+const LOCALES = ["ja", "zh-Hans", "zh-Hant", "en"] as const;
+const COLLECTOR_INPUT = {
+  pressable: PRESSABLE_TARGET_SELECTOR,
+  exemptions: FINE_TARGET_EXEMPTIONS.map((row) => row.selector),
+  repaired: REPAIRED_TARGET_SELECTORS.join(", "),
+  bandTolerance: EDGE_BAND_TOLERANCE_PX,
+};
+
+interface Measurement {
+  readonly locale: (typeof LOCALES)[number];
+  readonly width: number;
+  readonly spacing: "plain" | "wide";
+  readonly geometry: ReflowGeometry;
+  readonly contents: BoxContents;
+  readonly selects: SelectTextReading[];
+  /** Read only on a face `SWITCH_TABLE_ROWS` names. */
+  readonly switchTable: SwitchTableReading | undefined;
+  /** Read only on a face `ONE_LINE_BUTTON_ROWS` names: one list a row. */
+  readonly oneLineButtons: OneLineButtonReading[][] | undefined;
+}
+
+for (const realm of Object.keys(VRT_STABLE_REALMS) as VrtStableRealm[]) {
+  test.describe(realm, () => {
+    for (const target of VRT_STABLE_SCAN_TARGETS.filter((entry) => entry.realm === realm)) {
+      test(`${target.id} fits horizontally with 24px targets at 320–1440 in ja/en with wider letter spacing`, async ({
+        browser,
+      }, testInfo) => {
+        const theme = themeForProject(testInfo.project.name);
+        const viewport = viewportForProject(testInfo.project.name);
+        test.skip(
+          theme === "dark",
+          "Only light projects measure geometry because theme has no effect",
+        );
+        test.skip(
+          viewport !== "desktop",
+          "The desktop project measures all four widths in sequence",
+        );
+        test.setTimeout(120_000);
+        const context = await browser.newContext({
+          ...vrtProjectUse({ viewport, theme }),
+          storageState: VRT_STABLE_REALMS[realm].storageState,
+          baseURL: `http://localhost:${E2E_PORT}`,
+          locale: "ja-JP",
+          timezoneId: "Asia/Tokyo",
+        });
+        const page = await context.newPage();
+        const measurements: Measurement[] = [];
+        const switchRow = SWITCH_TABLE_ROWS.find((row) => row.face === target.id);
+        const buttonRows = ONE_LINE_BUTTON_ROWS.filter((row) => row.face === target.id);
+        try {
+          const locales = target.id === "staff-jobs-open" ? LOCALES : (["ja", "en"] as const);
+          for (const locale of locales) {
+            const chinese = locale === "zh-Hans" || locale === "zh-Hant";
+
+            await pinLocale(context, `http://localhost:${E2E_PORT}`, locale);
+            await openStableTarget(page, theme, target);
+            await expect(page.locator("html")).toHaveAttribute("lang", locale);
+            if (chinese) {
+              const labels = locale === "zh-Hans" ? hans.list : hant.list;
+              for (const [tab, label] of [
+                ["open", labels.tabOpen],
+                ["draft", labels.tabDraft],
+                ["closed", labels.tabClosed],
+              ] as const) {
+                await expect(page.getByTestId(`jobs-tab-${tab}`)).toContainText(label);
+              }
+            }
+            for (const spacing of ["plain", "wide"] as const) {
+              if (spacing === "wide") await page.addStyleTag({ content: TEXT_SPACING_CSS });
+              // REFLOW_BAND_WIDTHS covers layout changes between the fixed viewports.
+              // Reuse the open page so a fresh load cannot hide a resize failure.
+              const bandStops =
+                locale === "en" && spacing === "wide"
+                  ? REFLOW_BAND_WIDTHS.map((width) => ({ width, height: REFLOW_BAND_STOP_HEIGHT }))
+                  : [];
+              const sizes = chinese ? [REFLOW_VIEWPORTS[0]] : [...REFLOW_VIEWPORTS, ...bandStops];
+              for (const size of sizes) {
+                await page.setViewportSize(size);
+                await page.evaluate(() => document.fonts.ready.then(() => undefined));
+                const geometry = await page.evaluate(collectReflowGeometry, COLLECTOR_INPUT);
+                const contents = await page.evaluate(collectBoxContents, ["body"]);
+                const switchTable =
+                  switchRow === undefined
+                    ? undefined
+                    : await page.evaluate(collectSwitchTable, switchRow.testId);
+                const oneLineButtons =
+                  buttonRows.length === 0
+                    ? undefined
+                    : await page.evaluate(collectOneLineButtons, buttonRows);
+                // Last at the stop: the reading shows each long option in its select and puts the chosen one back.
+                const selects = await page.evaluate(collectSelectTexts, ["body"]);
+                measurements.push({
+                  locale,
+                  width: size.width,
+                  spacing,
+                  geometry,
+                  contents,
+                  switchTable,
+                  oneLineButtons,
+                  selects,
+                });
+              }
+            }
+            // The band-width table answers to the stylesheet: one face reads
+            // the switching widths off the page it has open.
+            if (locale === "ja" && target.id === VRT_STABLE_SCAN_TARGETS[0]?.id) {
+              const reading = await page.evaluate(collectMediaSwitchWidths, {
+                ...REFLOW_BAND_RANGE,
+                height: REFLOW_BAND_STOP_HEIGHT,
+              });
+              await testInfo.attach("media-switch-widths.json", {
+                body: JSON.stringify(reading, null, 2),
+                contentType: "application/json",
+              });
+              expect
+                .soft(
+                  bandWidthTableProblems(reading),
+                  "REFLOW_BAND_WIDTHS against the widths the stylesheet switches at",
+                )
+                .toEqual([]);
+            }
+          }
+          // The planted word: the page is still open in en with the override.
+          const planted = PLANTED_WORD_ROWS.filter((row) => row.face === target.id);
+          if (planted.length > 0) {
+            await page.setViewportSize(PLANTED_WORD_VIEWPORT);
+            await page.evaluate(() => document.fonts.ready.then(() => undefined));
+            const lines = await page.evaluate(plantUnbrokenWord, {
+              rows: planted.map((row) => ({ testId: row.testId, prefix: row.prefix })),
+              word: PLANTED_WORD,
+            });
+            expect
+              .soft(
+                plantedWordProblems(planted, lines),
+                `${target.id} en ${PLANTED_WORD_VIEWPORT.width}px +spacing, planted word: rows that did not hold`,
+              )
+              .toEqual([]);
+            // A face with a `wide` row is read at the desktop width too, the words still planted.
+            const widths = planted.some((row) => row.wide === true)
+              ? [PLANTED_WORD_VIEWPORT, PLANTED_WORD_WIDE_VIEWPORT]
+              : [PLANTED_WORD_VIEWPORT];
+            for (const size of widths) {
+              await page.setViewportSize(size);
+              await page.evaluate(() => document.fonts.ready.then(() => undefined));
+              const at = `${target.id} en ${size.width}px +spacing, planted word`;
+              const contents = await page.evaluate(collectBoxContents, ["body"]);
+              expect
+                .soft(contentWiderThanBox(contents.wider), `${at}: content wider than its box`)
+                .toEqual([]);
+              expect
+                .soft(
+                  pageOverflowPx(await page.evaluate(collectPageMetrics)),
+                  `${at}: page overflow px (scrollWidth - offsetWidth)`,
+                )
+                .toBeLessThanOrEqual(1);
+              // A row that names its vessel: inside it, clear of its neighbours, not cut.
+              const beside = planted.flatMap((row) =>
+                row.beside !== undefined && (size === PLANTED_WORD_VIEWPORT || row.wide === true)
+                  ? [{ ...row, beside: row.beside }]
+                  : [],
+              );
+              if (beside.length > 0) {
+                const surroundings = await page.evaluate(collectPlantedSurroundings, {
+                  rows: beside.map((row) => ({
+                    testId: row.testId,
+                    prefix: row.prefix,
+                    beside: row.beside,
+                  })),
+                  word: PLANTED_WORD,
+                });
+                expect
+                  .soft(
+                    plantedBesideProblems(beside, surroundings),
+                    `${at}: a named element outside its vessel, over a neighbour or cut`,
+                  )
+                  .toEqual([]);
+              }
+            }
+          }
+          await testInfo.attach(`${target.id}-reflow.json`, {
+            body: JSON.stringify(measurements, null, 2),
+            contentType: "application/json",
+          });
+          const redStops: ReflowStop[] = [];
+          const widerStops: ReflowStop[] = [];
+          for (const {
+            locale,
+            width,
+            spacing,
+            geometry,
+            contents,
+            switchTable,
+            oneLineButtons,
+            selects,
+          } of measurements) {
+            const at = `${target.id} ${locale} ${width}px ${spacing === "wide" ? "+spacing" : ""}`;
+            const stop: ReflowStop = { face: target.id, locale, width, spacing };
+            const overflow = pageOverflowPx(geometry.page);
+            const pastEdge = elementsPastRightEdge(geometry.edge, geometry.page);
+            if (overflow > 1 || pastEdge.length > 0) redStops.push(stop);
+            // A stop an exemption row owns keeps its two overflow readings off
+            // the verdict; the row goes stale the moment the stop turns green.
+            const exemption = reflowStopExemption(REFLOW_STOP_EXEMPTIONS, stop);
+            if (exemption === undefined) {
+              expect
+                .soft(overflow, `${at}: page overflow px (scrollWidth - offsetWidth)`)
+                .toBeLessThanOrEqual(1);
+              expect.soft(pastEdge, `${at}: visible elements past the right edge`).toEqual([]);
+            }
+            expect
+              .soft(
+                fineUndersizedTargets(geometry.targets, FINE_TARGET_MIN_PX),
+                `${at}: fine targets under ${FINE_TARGET_MIN_PX}px without the spacing exception`,
+              )
+              .toEqual([]);
+            expect
+              .soft(
+                overlappingVisibleTargets(geometry.targets),
+                `${at}: visible hit boxes that cross`,
+              )
+              .toEqual([]);
+            expect
+              .soft(
+                reExemptedTargets(geometry.targets, FINE_TARGET_EXEMPTIONS),
+                `${at}: exempt targets that are repaired kinds`,
+              )
+              .toEqual([]);
+            if (switchRow !== undefined && switchTable !== undefined) {
+              expect
+                .soft(
+                  switchTableProblems(switchRow, switchTable),
+                  `${at}: a table of switches wider than its box, or a switch off its line`,
+                )
+                .toEqual([]);
+            }
+            for (const [index, row] of buttonRows.entries()) {
+              expect
+                .soft(
+                  oneLineButtonProblems(row, oneLineButtons?.[index] ?? []),
+                  `${at}: a short button off one line, or off its place in a row that wraps`,
+                )
+                .toEqual([]);
+            }
+            expect
+              .soft(
+                selectTextProblems(selects),
+                `${at}: a closed select that does not draw an option whole`,
+              )
+              .toEqual([]);
+            // Reading 5 has its own stop table: a row keeps this one reading
+            // off the verdict, and readings 1 to 4 above are judged regardless.
+            const wider = contentWiderThanBox(contents.wider);
+            if (wider.length > 0) widerStops.push(stop);
+            if (reflowStopExemption(BOX_CONTENT_STOP_EXEMPTIONS, stop) === undefined) {
+              expect.soft(wider, `${at}: content wider than its box`).toEqual([]);
+            }
+          }
+          expect
+            .soft(
+              staleReflowStopExemptions(target.id, widerStops, BOX_CONTENT_STOP_EXEMPTIONS),
+              `${target.id}: stale box-content stop exemption rows on this face`,
+            )
+            .toEqual([]);
+          expect
+            .soft(
+              staleReflowStopExemptions(target.id, redStops, REFLOW_STOP_EXEMPTIONS),
+              `${target.id}: stale reflow stop exemption rows on this face`,
+            )
+            .toEqual([]);
+          // A row declared on this face must match at some stop of the walk;
+          // one that matches nowhere is stale.
+          const matchedAnywhere = measurements.flatMap((entry) => entry.geometry.targets);
+          expect
+            .soft(
+              staleExemptionsOnFace(target.id, matchedAnywhere, FINE_TARGET_EXEMPTIONS),
+              `${target.id}: stale fine exemption rows on this face`,
+            )
+            .toEqual([]);
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  });
+}

@@ -1,0 +1,202 @@
+{
+  "name": "transition_candidacy",
+  "title": "Change the selection stage",
+  "description": "Advance or decline a candidate and notify the candidate. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes. No backward or terminal changes. Only candidates withdraw. Use convert_candidacy to convert. Required screening aspects must be answered on the web. Moving to offered requests a hidden name. Wait for disclosure before accepted and never retry identity_closed on the person's behalf. Declining records no reason and allows future matches. To decline before scheduling, use agreementId for terms the candidate accepted or jobId and personId for mutual interest instead of candidacyId.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "candidacyId": {
+        "description": "Selection ID from list_pipeline_candidacies candidacies[].candidacyId. Supply one of candidacyId, agreementId or jobId.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "agreementId": {
+        "description": "Agreement ID from get_employer_thread thread.agreement.id after the candidate chose to proceed. Only for declined. Omit candidacyId and jobId.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "jobId": {
+        "description": "Job ID from list_job_pipelines pipelines[].jobId for a mutual match. Use with personId and declined only. Omit candidacyId and agreementId.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "personId": {
+        "description": "Candidate ID from list_employer_threads threads[].candidatePersonId for the mutual match. Include only with jobId.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "to": {
+        "type": "string",
+        "enum": [
+          "screening_passed",
+          "interviewing",
+          "offered",
+          "accepted",
+          "declined"
+        ],
+        "description": "The target state — employer edges only: forward moves plus declined. withdrawn/converted are not reachable from this surface."
+      }
+    },
+    "required": [
+      "to"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "candidacy": {
+        "type": "object",
+        "properties": {
+          "candidacyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Selection ID for viewing or updating this selection."
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Job ID for this selection, null for agreed terms."
+          },
+          "agreementId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agreement ID for selection on agreed terms. Exactly one of agreementId and jobId is set."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "profileVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Profile version when selection began, null if there was no version yet."
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the selection record opened (applied), ISO 8601 datetime (UTC)."
+          },
+          "stateChangedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the current state was entered, ISO 8601 datetime (UTC)."
+          }
+        },
+        "required": [
+          "candidacyId",
+          "jobId",
+          "agreementId",
+          "state",
+          "profileVersion",
+          "appliedAt",
+          "stateChangedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Selection after withdrawal, including the stage and the job or agreed terms."
+      },
+      "transition": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "screening_passed",
+              "interviewing",
+              "offered",
+              "accepted",
+              "converted",
+              "withdrawn",
+              "declined"
+            ],
+            "description": "Selection stage. The stages run from applied through screening_passed, interviewing, offered and accepted to converted. Candidates can end selection with withdrawn and companies with declined."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the transition happened, ISO 8601 datetime (UTC)."
+          },
+          "actorToken": {
+            "description": "Opaque reference to the person who made this change, if known.",
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "occurredAt"
+        ],
+        "additionalProperties": false,
+        "description": "Selection change and a reference to who made it."
+      },
+      "outcomeRecorded": {
+        "type": "boolean",
+        "description": "True when the company accepted or declined, recording a result. Other advances return false."
+      }
+    },
+    "required": [
+      "candidacy",
+      "transition",
+      "outcomeRecorded"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

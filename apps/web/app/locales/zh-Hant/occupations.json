@@ -1,0 +1,10 @@
+{
+  "acceptSuggestion": "加入{label}",
+  "addVerbatim": "以原文加入「{text}」",
+  "chipsLabel": "已選擇的職類",
+  "empty": "不限定職類",
+  "noMatches": "沒有符合的職類",
+  "placeholder": "搜尋職類（例如：SRE、會計、設計師）",
+  "remove": "移除{label}",
+  "searchLabel": "搜尋期望職類"
+}

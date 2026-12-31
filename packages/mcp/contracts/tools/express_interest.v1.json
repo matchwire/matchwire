@@ -1,0 +1,257 @@
+{
+  "name": "express_interest",
+  "title": "Apply for a job or withdraw, or decline a candidate's interest",
+  "description": "Apply for a job as the candidate or record either side's response. On a person's connection, first check get_disclosure_policies, get_disclosure_ledger and list_material_disclosures. Explain what the company can read and that these checks omit contacts it already has. Applying first reveals no new name, contacts or documents, but the company can read the optional note immediately. On a person's connection, use the person's words or a draft from get_patrol_digest or get_interest_note_draft. A proposal and application in either order make interest mutual immediately, notify both sides and open or retarget the chat. Name and full profile open by default. Settings may open contacts or documents, as may earlier document grants. Contact grants are final and document copies cannot be recalled. Neither side can undo mutual interest. On a company's connection, use transition_candidacy with jobId to pass then, or propose_jobs to propose. With an employer credential the call passes only while the job is published. On a person's connection, interested requires open recruitment regardless of external listing dates or withdrawal. It settles a match card and withdrawn reopens it. On a person's connection, use pass_match_card to pass and answer_proposal for terms independent of a posting. On a person's connection, to apply from a frame card, use person_to_job and interested with frameJobs[].jobId as jobId and ref as frameAxis. This also sets the card aside. Otherwise omit frameAxis.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "actorPersonId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "A personal connection supplies your ID. For a company key, ask your company for the acting member ID. No tool lists all members. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "person_to_job",
+          "job_to_person"
+        ],
+        "description": "Interest direction: \"person_to_job\" (candidate → job) or \"job_to_person\" (a job's team → candidate)."
+      },
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "On a candidate connection, use list_jobs_in_frame rows[].jobId or a match ref in get_patrol_digest. On a company connection, use list_job_pipelines pipelines[].jobId."
+      },
+      "personToken": {
+        "description": "On a company connection, supply list_job_interests interests[].personToken. On a candidate connection, omit this. The connection identifies the candidate.",
+        "type": "string",
+        "format": "uuid"
+      },
+      "frameAxis": {
+        "description": "Only for a candidate applying from a frame card.",
+        "type": "string",
+        "enum": [
+          "occupation",
+          "location",
+          "salary",
+          "workstyle"
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "interested",
+          "offered",
+          "passed",
+          "not_interested",
+          "withdrawn",
+          "declined"
+        ],
+        "description": "Use interested to apply or answer Interested. Other responses are not_interested, withdrawn and declined. The latest response counts. offered and passed are refused. Companies propose with propose_jobs. Candidates pass with pass_match_card. Use annotate_interest for a private Save or Unsave."
+      },
+      "rationale": {
+        "description": "Optional short reason on withdrawn / declined only — never surfaces to the counterpart; include no PII about others.",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "note": {
+        "description": "Optional note to the company, on person_to_job × interested only (note_not_allowed elsewhere). The company reads it before mutual interest; when the pair becomes mutual it becomes the person's first message in the chat. On a person's connection, send the person's own words or the draft get_interest_note_draft returns for the job (the match card's, or the one kept for a job the person found), as the person would write it.",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "direction",
+      "jobId",
+      "kind"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "object",
+        "properties": {
+          "personToJob": {
+            "type": "object",
+            "properties": {
+              "strong": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "interested",
+                      "offered",
+                      "passed",
+                      "not_interested",
+                      "withdrawn",
+                      "declined"
+                    ],
+                    "description": "Latest response that affects interest or a proposal."
+                  },
+                  "eventId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Event ID for the most recent action of this type."
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                    "description": "Time of this action (ISO 8601, UTC)."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "eventId",
+                  "occurredAt"
+                ],
+                "additionalProperties": false
+              },
+              "weak": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "saved",
+                      "dismissed"
+                    ],
+                    "description": "Latest private Save or Unsave. It never changes interest and the other party cannot see it."
+                  },
+                  "eventId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Event ID for the most recent action of this type."
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                    "description": "Time of this action (ISO 8601, UTC)."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "eventId",
+                  "occurredAt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "The candidate side (direction person_to_job)."
+          },
+          "jobToPerson": {
+            "type": "object",
+            "properties": {
+              "strong": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "interested",
+                      "offered",
+                      "passed",
+                      "not_interested",
+                      "withdrawn",
+                      "declined"
+                    ],
+                    "description": "Latest response that affects interest or a proposal."
+                  },
+                  "eventId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Event ID for the most recent action of this type."
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                    "description": "Time of this action (ISO 8601, UTC)."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "eventId",
+                  "occurredAt"
+                ],
+                "additionalProperties": false
+              },
+              "weak": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "saved",
+                      "dismissed"
+                    ],
+                    "description": "Latest private Save or Unsave. It never changes interest and the other party cannot see it."
+                  },
+                  "eventId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Event ID for the most recent action of this type."
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                    "description": "Time of this action (ISO 8601, UTC)."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "eventId",
+                  "occurredAt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "The employer side (direction job_to_person)."
+          },
+          "mutual": {
+            "type": "boolean",
+            "description": "true when the candidate says interested and the company has proposed the job (offered)."
+          }
+        },
+        "required": [
+          "personToJob",
+          "jobToPerson",
+          "mutual"
+        ],
+        "additionalProperties": false,
+        "description": "Current actions and mutual interest for one candidate and job."
+      },
+      "mutual": {
+        "type": "boolean",
+        "description": "True when the candidate's interest and the company's proposal are both current, as in state.mutual."
+      },
+      "notificationsPublished": {
+        "type": "boolean",
+        "description": "False if notification failed. The change in interest was saved."
+      }
+    },
+    "required": [
+      "state",
+      "mutual",
+      "notificationsPublished"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

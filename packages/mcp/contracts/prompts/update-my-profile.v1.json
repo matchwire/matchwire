@@ -1,0 +1,12 @@
+{
+  "name": "update-my-profile",
+  "title": "Update my profile: fold new facts into my profile",
+  "description": "Read the current profile, identify changes from what we discussed (or the optional material), and save it within the profile scope this connection was granted.",
+  "arguments": [
+    {
+      "name": "material",
+      "description": "Optional notes, resume text, or facts to fold into the profile. If omitted, use what we discussed.",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,842 @@
+{
+  "brief": {
+    "checkEmployerNameLink": "会社の情報で書く",
+    "checkReady": "必要な項目がすべてそろいました。公開できます。",
+    "checkRemaining": "残り{n}項目。すべて✓になると公開できます。",
+    "closed": {
+      "backToJob": "求人のページへ",
+      "heading": "この求人は{state}して閉じています。",
+      "note": "閉じた求人の募集の内容は手直しできません。"
+    },
+    "delegation": {
+      "active": "委任中（公開中）",
+      "heading": "任せ方",
+      "inactive": "公開すると始まります",
+      "operations": "選考の操作と求人の手直し"
+    },
+    "fit": {
+      "count": "{n}人(いま)",
+      "facetLocation": "勤務地",
+      "facetSalary": "年収",
+      "facetSkills": "必須スキル",
+      "heading": "この条件に合う候補者",
+      "loading": "—",
+      "note": "{facets}で数えています。",
+      "noteUnfiltered": "条件が未入力のため、全候補者を数えています。"
+    },
+    "import": {
+      "dropzoneHint": "求人票・職務記述書など（PDF・Word・テキスト）",
+      "sourceLine": "出典: {source}",
+      "urlPlaceholder": "既存の掲載や社内資料のURL"
+    },
+    "listSeparator": "・",
+    "metaTitle": "募集の内容 — matchwire",
+    "officeFrequencyHint": "実際の出社頻度を範囲で指定します。",
+    "officeFrequencyLabel": "出社の頻度",
+    "officeInLabel": "出社は{range}",
+    "orgDefaults": {
+      "adopt": "反映して新しい版にする",
+      "adopted": "反映しました。判定をやり直します。",
+      "adoptedPinOnly": "反映しました。この求人に適用する内容は変わりません。",
+      "currentLabel": "現行",
+      "head": "全社既定が変わりました。反映するまで、この求人には以前の既定が効き続けます。",
+      "impact": "照合中の候補者{total}人が新しい既定で再判定されます。現在は前向き{positive}人・五分{even}人・弱め{weak}人です。",
+      "inheritLine": "全社の既定{n}行を継承中（上書き{m}）",
+      "kind": {
+        "added": "追加された行",
+        "removed": "削除された行",
+        "revised": "文言が変わった行"
+      },
+      "moved": "全社既定の状態が変わりました。ページを再読み込みしてください。",
+      "nextLabel": "新",
+      "panelTitle": "全社既定の再確認",
+      "unaffected": "この求人では上書き済みのため変更なし"
+    },
+    "people": {
+      "add": "追加",
+      "addLabel": "{label}に追加",
+      "assigneeOnly": "この求人は担当者のみに表示",
+      "assigneeOnlyDisabledReason": "担当に含まれていないため変更できません",
+      "assigneeOnlyNote": "有効にすると、担当者以外のスタッフには一覧・件数・通知を含め存在ごと見えなくなります。",
+      "error": {
+        "assigneeOnlyNoActiveOwner": "有効にするには、現役メンバーの責任者が1人以上必要です",
+        "notFullStaff": "担当・面接する人に評価専用のメンバーは選べません",
+        "notOrgMember": "この組織のメンバーだけを選べます",
+        "ownersRequired": "担当は最低1人必要です"
+      },
+      "heading": "この求人の人",
+      "interviewers": "面接する人",
+      "interviewersHint": "カレンダーの空き時間を面接枠の提案に使います。",
+      "lead": "判断が誰の番かは、ここから決まります。",
+      "owners": "求人の担当者",
+      "ownersHint": "この求人の判断が届きます。複数選べます。",
+      "remove": "{name}を外す"
+    },
+    "preview": {
+      "aboutCompany": "会社について — {name}",
+      "back": "編集に戻る",
+      "blank": "未入力",
+      "breakMinutes": "休憩{minutes}分",
+      "contact": "問い合わせ先",
+      "heading": "公開される姿",
+      "inBody": "(本文のとおり)",
+      "insuranceNone": "該当なし",
+      "legalHeading": "労働条件(職業安定法5条の3)",
+      "noDescription": "業務内容はまだ書かれていません。",
+      "noOrganization": "(募集者名は未入力)",
+      "open": "求人票の形で見る",
+      "overtime": "時間外労働あり",
+      "skillsPreferred": "歓迎: {skills}",
+      "skillsRequired": "必須: {skills}",
+      "untitled": "(タイトル未入力)"
+    },
+    "publish": {
+      "heading": "公開",
+      "publishedNote": "手直しは保存の時点で公開に反映されます。",
+      "publishedToast": "公開しました。候補者の代理人AIが検討を始めます。",
+      "publishNow": "公開する",
+      "question": "『{title}』を公開します。求人票が候補者に見えるようになり、候補者の代理人AIが検討を始めます。",
+      "unmet": "未入力: {items}",
+      "unpublishedToast": "公開を停止しました。",
+      "unpublishQuestion": "『{title}』の公開を停止します。候補者の検索とマッチングから外れ、候補者の画面では「掲載終了」になります。進行中の選考とメッセージは続きます。"
+    },
+    "revision": {
+      "approve": "承認して新しい版にする",
+      "approved": "承認しました。",
+      "currentLabel": "現在:",
+      "dismiss": "却下",
+      "dismissCancel": "やめる",
+      "dismissConfirm": "却下する",
+      "dismissQuestion": "この提案を却下しますか？",
+      "evidenceDecline": {
+        "company_unfit": "見送り（相性）",
+        "requirements_unmet": "見送り（要件）",
+        "timing_not_now": "見送り（タイミング）"
+      },
+      "evidenceEvaluation": "評価{grade}",
+      "evidenceEvaluationUngraded": "評価（評点なし）",
+      "evidenceMissing": "削除済みの記録{n}件",
+      "evidenceSummary": "見送り{declines}件・評価{evaluations}件が背景",
+      "impact": "照合中の候補者{total}人が新基準で再判定されます。現在は前向き{positive}人・五分{even}人・弱め{weak}人です。",
+      "itemsEmpty": "適用する項目を選んでください。",
+      "kind": {
+        "decline_rephrase": "見送る条件の表現修正",
+        "meet_add": "会う基準への追記",
+        "question_add": "確認質問の追加"
+      },
+      "moved": "ブリーフが更新されたため、次回の自動更新で提案を作り直します。",
+      "panelTitle": "ブリーフ改訂の提案",
+      "proposedLabel": "提案:"
+    },
+    "salaryManYen": "年収をJPYで書くときは、下限・上限のどちらかが必須です。金額は万円で入力します。",
+    "section": {
+      "skills": "スキル"
+    },
+    "sections": {
+      "benefits": "待遇と制度",
+      "business": "事業とプロダクト",
+      "process": "選考の進み方",
+      "team": "チームについて"
+    },
+    "tell": {
+      "afterPublish": "公開のあとで書けます",
+      "empty": "まだ空",
+      "filled": "{n}/4欄",
+      "label": "伝えること",
+      "note": "会う基準、見送る条件、年収の裁量、特に語ることを候補者の検討に使います。これらの内容は公開されません。",
+      "readEdit": "読む・直す",
+      "write": "伝える"
+    }
+  },
+  "conditions": {
+    "add": "追加",
+    "description": "候補者には表示されません。",
+    "error": {
+      "classificationFailed": "登録できませんでした。時間をおいてもう一度お試しください。",
+      "emptyInput": "条件を入力してください。",
+      "rowsLimit": "これ以上は追加できません。",
+      "textTooLong": "1件の条件が長すぎます。句点で区切って短くしてください。"
+    },
+    "excludedTag": "自動処理の対象外",
+    "heading": "求人の条件",
+    "inputLabel": "条件を追加",
+    "lint": {
+      "blockedByClassifier": "人の属性に関する内容が含まれるため保存できません。応募者本人の適性・能力・経験・労働条件に言い換えてください",
+      "item": "「{expression}」"
+    },
+    "note": {
+      "ambiguous": "値を特定できないため、いまは自動処理に使えません。「実務経験3年以上なら可」のように数字や項目を具体的に書くと、自動処理できる場合があります。",
+      "protected": "人の属性に関する内容のため、条件としては扱えません。",
+      "subjective": "好みの評価のため、自動処理には使えません。",
+      "unsupported": "未対応の項目があるため、いまは自動処理に使えません。"
+    },
+    "placeholder": "フルリモート希望の方は対象外",
+    "summaryOver": "{over}文字超えています",
+    "summaryRemaining": "残り{remaining}文字",
+    "switchLabel": "自動処理を使う",
+    "toast": {
+      "deleted": "「{label}」を削除しました",
+      "deleteFailed": "削除できませんでした。ページを再読み込みしてください。",
+      "saved": "保存しました。",
+      "undoFailed": "元に戻せませんでした。ページを再読み込みしてください。",
+      "undone": "元に戻しました"
+    }
+  },
+  "edit": {
+    "conflict": "この求人は別の場所で変更されました。ページを再読み込みしてやり直してください。",
+    "draftInUse": "この下書きは取り消せません。作ったあとに保存されたか、公開されたか、候補者との関係ができています。",
+    "jsonldLink": "求人票のデータを確認",
+    "occupationsHint": "職種を付けると候補者の件数・市場に載ります。",
+    "publishBlocked": "公開できません。未入力の必須項目は{items}です。",
+    "publishHeading": "公開チェックリスト（職業安定法5条の3）",
+    "publishItem": {
+      "contract_period": "契約期間（有期の場合は更新基準）",
+      "employer_name": "募集者の氏名・名称",
+      "job_location_code": "勤務地（国または地域）",
+      "place_of_work": "就業場所（雇入れ直後）",
+      "place_of_work_change_scope": "就業場所の変更の範囲",
+      "probation": "試用期間（ありの場合は期間・条件）",
+      "smoking_policy": "受動喫煙防止措置",
+      "social_insurance": "適用保険（該当なしも明示）",
+      "wage": "賃金（年収の下限または上限）",
+      "work_content": "業務内容",
+      "work_scope_change": "業務の変更の範囲",
+      "working_hours": "就業時間・休憩・休日"
+    },
+    "unpublish": "公開を停止する"
+  },
+  "editor": {
+    "applicantLocation": {
+      "anywhere": "制限なしで、どこからでも応募可",
+      "countries": "国を指定する"
+    },
+    "contact": {
+      "hint": "求人の一部として公開され、応募前の問い合わせ先になります。面談が確定すると、候補者のチャットにも当日の連絡先として表示されます。"
+    },
+    "contract": {
+      "fixed_term": "有期",
+      "indefinite": "期間の定めなし"
+    },
+    "currencyOption": "{code}（{name}）",
+    "error": {
+      "invalid": "この内容では保存できません。入力を確かめてください。",
+      "length": "この項目は{max}文字以内で入力してください。",
+      "required": "入力してください。"
+    },
+    "field": {
+      "applicantLocation": "応募可能地域",
+      "breakMinutes": "休憩（分）",
+      "contactEmail": "メールアドレス",
+      "contactNote": "担当・受付時間など",
+      "contactPhone": "電話番号",
+      "contractEndDate": "契約終了日 (YYYY-MM-DD)",
+      "contractType": "契約期間",
+      "description": "業務内容",
+      "employmentType": "雇用形態",
+      "hiringOrganizationAddress": "募集主の住所",
+      "holidays": "休日",
+      "jobLocation": "勤務地（複数選択可）",
+      "occupations": "職種",
+      "placeOfWork": "就業場所（雇入れ直後）",
+      "placeOfWorkChangeScope": "就業場所の変更の範囲",
+      "probation": "試用期間",
+      "probationDetail": "試用期間の期間・条件",
+      "renewalCriteria": "更新基準",
+      "salaryCurrency": "通貨",
+      "salaryMax": "上限",
+      "salaryMin": "下限",
+      "salaryUnit": "単位",
+      "sideJobAcceptance": "副業の受け入れ",
+      "skillsPreferred": "歓迎スキル",
+      "skillsRequired": "必須スキル",
+      "smokingMeasures": "受動喫煙防止措置",
+      "smokingNote": "受動喫煙防止措置の補足",
+      "title": "求人タイトル",
+      "workEnd": "終業 (HH:MM)",
+      "workScopeChange": "業務の変更の範囲",
+      "workStart": "始業 (HH:MM)"
+    },
+    "hasWorkingHours": "就業時間を入力する",
+    "hiringOrganization": {
+      "addressHint": "住所を入力すると、インターネットへの掲載を選べます。",
+      "addressPlaceholder": "都道府県・市区町村・番地・建物名",
+      "nameHint": "募集者名は組織の名前が入ります。"
+    },
+    "insurance": {
+      "employees_pension": "厚生年金",
+      "employment_insurance": "雇用保険",
+      "health_insurance": "健康保険",
+      "workers_compensation": "労災保険"
+    },
+    "insuranceNone": "該当なし",
+    "insuranceNoneHint": "チェックすると、適用される保険がないと明示できます。空欄とは異なります。",
+    "materials": {
+      "add": "書類を追加",
+      "detail": "資料名・補足",
+      "kind": {
+        "label": "種別",
+        "other": "その他",
+        "portfolio": "ポートフォリオ",
+        "resume": "レジュメ",
+        "work_history": "職務経歴書"
+      },
+      "necessity": {
+        "label": "必須・任意",
+        "optional": "任意",
+        "required": "必須"
+      },
+      "remove": "削除",
+      "stage": {
+        "interview_passed": "面接通過後",
+        "label": "求める段階",
+        "match": "両想い後",
+        "scheduling": "日程調整開始後"
+      }
+    },
+    "occupationsCeilingNote": "これ以上は追加できません。追加するには、いずれかを外してください。",
+    "occupationSuggestionsLabel": "タイトルからの候補",
+    "overtime": "所定時間外労働あり",
+    "probation": {
+      "exists": "あり",
+      "none": "なし"
+    },
+    "remote": {
+      "full": "フルリモート",
+      "hybrid": "一部リモート",
+      "none": "出社"
+    },
+    "requirements": {
+      "certification": {
+        "createOption": "「{name}」を新規登録",
+        "label": "資格要件",
+        "remove": "{name}を外す"
+      },
+      "education": {
+        "label": "学歴要件"
+      },
+      "educationLevel": {
+        "associate": "短大・専門卒以上",
+        "bachelor": "大卒以上",
+        "doctorate": "博士以上",
+        "high_school": "高校卒以上",
+        "master": "修士以上",
+        "none": "不問"
+      },
+      "educationLevelHint": {
+        "associate": "短期大学・専門学校・高専の卒業以上",
+        "bachelor": "四年制大学の卒業以上",
+        "doctorate": "博士号の取得以上",
+        "high_school": "高等学校の卒業以上",
+        "master": "修士号の取得以上",
+        "none": "求めないことを求人に書く。未設定なら何も書かれない"
+      },
+      "language": {
+        "add": "言語を追加",
+        "duplicate": "この言語は既に追加されています",
+        "label": "言語要件",
+        "languageLabel": "言語",
+        "levelLabel": "最低レベル",
+        "remove": "削除"
+      },
+      "languageLevel": {
+        "basic": "基礎会話",
+        "business": "ビジネス会話",
+        "conversational": "日常会話",
+        "fluent": "流暢",
+        "none": "不問"
+      },
+      "languageLevelHint": {
+        "basic": "簡単なやりとりができれば良い",
+        "business": "仕事の場面で支障がないこと",
+        "conversational": "日常のやりとりができれば良い",
+        "fluent": "場面を選ばずほぼ何でも使えること",
+        "none": "求めないことを求人に書く。行を削除すると何も書かれない"
+      }
+    },
+    "salaryUnit": {
+      "HOUR": "時給",
+      "MONTH": "月給",
+      "YEAR": "年収"
+    },
+    "save": "保存する",
+    "saved": "保存しました。",
+    "section": {
+      "basics": "基本情報",
+      "contact": "問い合わせ先",
+      "hiringOrganization": "募集主",
+      "insurance": "適用保険",
+      "laborConditions": "労働条件",
+      "location": "勤務地",
+      "materials": "提出書類",
+      "requirements": "応募要件",
+      "salary": "給与"
+    },
+    "sideJobAcceptance": {
+      "accept": "受け入れる",
+      "decline": "受け入れない",
+      "detailLabel": "副業受け入れの条件",
+      "detailPlaceholder": "週稼働の上限や会議時間帯など、条件があれば記入",
+      "ok": "副業可"
+    },
+    "skills": {
+      "createOption": "「{name}」を新規登録",
+      "input": "{label}を追加",
+      "remove": "{name}を外す"
+    },
+    "smoking": {
+      "designated_smoking_area": "喫煙専用室等あり",
+      "no_smoking_indoors": "屋内禁煙",
+      "other": "その他",
+      "smoking_allowed": "喫煙可"
+    },
+    "unset": "未設定"
+  },
+  "employmentType": {
+    "CONTRACTOR": "業務委託",
+    "FULL_TIME": "正社員（フルタイム）",
+    "INTERN": "インターン",
+    "PART_TIME": "パートタイム",
+    "TEMPORARY": "臨時"
+  },
+  "externalPublication": {
+    "addressLink": "募集主の住所を入力する",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "description": "検索エンジンや公開URLから、登録していない人にも求人が届きます。",
+    "error": {
+      "authority_refused": "この操作を行う権限がありません。サインインし直してください。",
+      "invalid_instant": "元の掲載日は今日以前、募集期限は今日以降の日付にしてください。",
+      "job_not_published": "市場に公開すると掲載できます。",
+      "original_date_changed": "元の掲載日は変更できません。ページを再読み込みしてやり直してください。",
+      "version_ceiling": "この許可はこれ以上変更できません。"
+    },
+    "expired": "募集期限を過ぎました。期限を更新して再び掲載できます。",
+    "heading": "インターネットへの掲載",
+    "item": {
+      "employer_address": "募集主の住所",
+      "employer_contact": "問い合わせ先",
+      "employer_name": "募集者の氏名・名称",
+      "japan_work_location": "日本国内の勤務地",
+      "place_of_work": "就業場所",
+      "wage": "賃金",
+      "work_content": "業務内容"
+    },
+    "marketUnpublished": "市場に公開すると掲載できます。",
+    "missingIntro": "掲載には次の項目が必要です。",
+    "openPublic": "公開URLを開く",
+    "originalPublishedAt": "元の掲載日",
+    "originalPublishedAtRequired": "元の掲載日を入力してください。",
+    "originalPublishedAtStored": "元の掲載日: {date}",
+    "preview": "公開される姿を見る",
+    "publicUrl": "公開URL",
+    "publish": "インターネットに掲載する",
+    "status": {
+      "listed": "○ 掲載中",
+      "paused": "− 掲載休止中",
+      "unlisted": "− 未掲載"
+    },
+    "toast": {
+      "granted": "インターネットに掲載しました。",
+      "withdrawn": "掲載を取り消しました。市場での公開は続いています。"
+    },
+    "validThrough": "募集期限",
+    "validThroughRequired": "募集期限を入力してください。",
+    "validThroughStored": "募集期限: {date}",
+    "withdraw": "掲載を取り消す",
+    "withdrawQuestion": "インターネットへの掲載を取り消します。市場での公開は続きます。取り消しても、検索エンジンや外部サイトの控えはすぐには消えません。"
+  },
+  "facts": {
+    "gone": "求人票の掲載は終了しました。条件の要点はやり取りとその記録に残っています。",
+    "titleWithCompany": "{title} — {companyName}",
+    "unpublished": "掲載終了"
+  },
+  "list": {
+    "converted": "{stage}{n}名({date}入社)",
+    "convertedNoDate": "{stage}{n}名",
+    "count": "{n}本",
+    "create": "新しい求人",
+    "empty": "求人はまだありません。",
+    "emptyClosed": "終了した求人はありません。",
+    "emptyCreateLink": "求人を作成する",
+    "emptyDraft": "下書きはありません。",
+    "emptyOpen": "公開中の求人はありません。",
+    "lastMove": "最終の動き: {date}",
+    "lastMoveNone": "—",
+    "matchInterested": "興味あり",
+    "matchReplies": "返事",
+    "matchReviewed": "今週の検討",
+    "metaTitle": "求人 — matchwire",
+    "metricNone": "—",
+    "mineToggle": "自分の担当",
+    "missingNotice": "その求人は見つかりませんでした。リンクが古いか、担当外の求人です。",
+    "ownerAll": "すべての担当",
+    "ownerEmpty": "この担当の求人はありません。",
+    "ownerSelectLabel": "担当で絞り込む",
+    "ownerShowAll": "絞り込みを解除",
+    "ownersLabel": "担当:",
+    "pipelineActive": "選考中: {parts}",
+    "pipelineNone": "選考中はいません",
+    "pipelinePart": "{stage}{n}",
+    "pipelineSeparator": "・",
+    "postingEnded": "掲載終了",
+    "tabClosed": "終了",
+    "tabDraft": "下書き",
+    "tabOpen": "公開中",
+    "tabsLabel": "求人の状態",
+    "title": "求人",
+    "weekNote": "月曜日からページを開いた時点までの人数です。今週の検討は求人と初めてマッチした候補者、興味ありは初めて提案した候補者、返事は初めて返事をくれた候補者を数えます。今週の検討の横線は、まだマッチがないことを示します。"
+  },
+  "new": {
+    "duplicate": {
+      "copyTitle": "{title}のコピー",
+      "createdToast": "『{title}』を下書きとして作りました。",
+      "discardedToast": "下書きを取り消しました。",
+      "lead": "求人票、担当者、ブリーフを新しい下書きにコピーします。今回の資料はブリーフに追加できます。",
+      "sourceLabel": "元にする求人",
+      "sourcePlaceholder": "選んでください",
+      "submit": "複製して下書きを作る",
+      "title": "既存の求人から始める"
+    },
+    "importPlaceholderDescription": "取り込んだ内容からここに書き起こします。",
+    "importPlaceholderTitle": "無題の求人",
+    "lead": "まずタイトルと業務内容だけで下書きを作成できます。労働条件などの詳細は次の画面で入力します。",
+    "metaTitle": "新しい求人 — matchwire",
+    "submit": "下書きを作成する",
+    "title": "新しい求人"
+  },
+  "pipelineTab": {
+    "metaTitle": "選考 — matchwire"
+  },
+  "public": {
+    "chrome": {
+      "signIn": "ログイン"
+    },
+    "cta": "この求人を検討する",
+    "face": {
+      "body": "現在、この求人に興味ありを伝えることはできません。",
+      "browse": "ほかの求人を探す",
+      "closed": {
+        "title": "この求人の募集は終了しました"
+      },
+      "find": "求人を探す",
+      "meta": "{title} · {organizationName}",
+      "paused": {
+        "title": "この求人は現在、募集を停止しています"
+      }
+    },
+    "index": {
+      "description": "企業がインターネットへの掲載を選んだ、今募集中の求人の一覧です。",
+      "empty": {
+        "body": "企業がインターネットへの掲載を選んだ求人が、ここに並びます。",
+        "title": "現在、掲載中の求人はありません"
+      },
+      "metaTitle": "掲載中の求人 — matchwire",
+      "title": "掲載中の求人"
+    },
+    "notFound": {
+      "body": "URLをご確認ください。ページが移動または削除された可能性があります。",
+      "title": "このページは見つかりませんでした"
+    },
+    "rail": {
+      "existing": "アカウントをお持ちの方",
+      "free": "候補者の利用は無料です。",
+      "heading": "この仕事を、次の一歩に。",
+      "lead": "言いにくい条件の交渉も、面談までのやりとりも、代理人AIに。どこまで任せるかは、自分で決められます。"
+    },
+    "validity": {
+      "originalPublishedAt": "掲載日",
+      "postingUpdatedAt": "更新日",
+      "validThrough": "募集期限"
+    }
+  },
+  "publicPreview": {
+    "back": "募集内容へ戻る",
+    "certifications": "資格: {names}",
+    "conditions": "募集条件",
+    "experienceYears": "実務経験{years}年以上",
+    "footer": "このページの情報は募集企業が掲載しています。",
+    "heading": "公開される姿",
+    "metaTitle": "公開される姿 — matchwire",
+    "missing": "{items}を入力すると掲載できます。",
+    "requirements": "応募要件"
+  },
+  "reference": {
+    "briefScope": "候補者には見えない非公開のメモ",
+    "empty": "未記入",
+    "notFound": "求人が見つかりません。",
+    "open": "求人を横に開く",
+    "postingScope": "候補者に公開されている内容",
+    "source": "原文",
+    "title": "求人"
+  },
+  "room": {
+    "agent": {
+      "heading": "matchwireの仕事(今週)",
+      "inbox": "メッセージを開く"
+    },
+    "closed": {
+      "agentNote": "{state}した求人ではマッチングは動きません。",
+      "heading": "この求人は{state}しました",
+      "republish": "再公開して募集を再開する",
+      "republishError": "再公開できませんでした。募集の内容のページから公開チェックを確認してください。"
+    },
+    "decisions": {
+      "count": "{n}件",
+      "empty": "いま決めることはありません。",
+      "emptyNote": "判断が届くとここに並びます。",
+      "heading": "この求人の判断",
+      "person": "{name}さん",
+      "turnOf": "{names}の番"
+    },
+    "ended": {
+      "date": "終了: {date}",
+      "heading": "終わった件({n})"
+    },
+    "exclusions": {
+      "activeCandidacyElsewhere": "ほかの求人で選考中",
+      "closedOrgMember": "転職意欲を公開していない組織メンバー",
+      "declined": "見送りを登録済み",
+      "heading": "除外中: {total}人",
+      "jobRuleHit": "求人の条件で除外",
+      "noDesiredLocations": "希望勤務地が未設定",
+      "noProfileMaterial": "職歴も学歴も未登録",
+      "reasonCount": "{reason}: {total}人",
+      "self": "自分自身"
+    },
+    "matches": {
+      "anonymousName": "匿名の候補者{handle}",
+      "empty": "この求人にご提案できる候補者はまだいません。",
+      "note": "職歴と求人の内容への照合が強い順。条件の絞り込みとは別の読みです。"
+    },
+    "metaTitle": "求人の概要 — matchwire",
+    "mutualBand": {
+      "conversationDoor": "チャットへ",
+      "date": "成立: {date}",
+      "heading": "声を待つ両想い{n}件"
+    },
+    "people": {
+      "count": "{n}人",
+      "heading": "この求人の相手",
+      "mutual": "{title} — 両想い",
+      "noProposal": "提案なし",
+      "originInterested": "検索から興味あり・{date}",
+      "originMatched": "マッチング・{date}",
+      "passed": "{title}は見送り。もう一度提案できます。",
+      "termsTitle": "求人によらない条件で",
+      "waiting": "{title} — 答え待ち"
+    },
+    "pipeline": {
+      "decisiveNote": "決め手: {note}",
+      "empty": "選考中の候補者はいません。",
+      "emptyNote": "両想いや応募が成立すると、ここに並びます。",
+      "evalAnswer": "面談の評価「{aspect}」: {answer}",
+      "heading": "選考の現在",
+      "stage": "{stage} {n}件"
+    },
+    "pipelineSummary": {
+      "count": "{n}人",
+      "door": "選考タブでくわしく"
+    },
+    "preparing": {
+      "checkRemaining": "職業安定法5条の3の公開チェック、残り{n}項目: {items}",
+      "continue": "続きを書く",
+      "draftNote": "この求人はまだ公開されていません。マッチングも動いていません。",
+      "heading": "準備中"
+    },
+    "rail": {
+      "market": {
+        "heading": "市場のいま",
+        "line": "この条件に合う候補者はいま{n}人。",
+        "new7d": "(この7日で+{n}人)",
+        "report": "レポートでくわしく"
+      }
+    },
+    "returnNote": {
+      "changes": {
+        "job_changed": "求人内容の変更により再登場",
+        "profile_changed": "プロフィール更新により再登場",
+        "released": "担当者の解除により再登場"
+      },
+      "line": "前回「{reason}」で見送り・{change}",
+      "timing": "指定していた時期になりました。再会のご提案です。前回は「今はタイミングではない」でした。"
+    }
+  },
+  "salary": {
+    "amount": "{amount}万円",
+    "amountYen": "{amount}円",
+    "hourly": "時給{band}",
+    "monthly": "月給{band}",
+    "range": "{min}〜{max}",
+    "rangeFrom": "{min}〜",
+    "rangeUpTo": "〜{max}"
+  },
+  "settingsTab": {
+    "docEval": {
+      "empty": "書類選考の観点はまだありません。足すと、書類の判断と評価の画面に並びます。",
+      "heading": "書類選考の観点",
+      "placeholder": "例: 分散システムの運用経験は読み取れますか",
+      "sub": "書類で決める人と、書類の評価を頼まれた人が答えます。総合(S/A/B/なし)とひとことは、すべての求人で共通です。"
+    },
+    "evalForm": {
+      "addAspect": "+ 観点を追加",
+      "added": "観点「{aspect}」を足しました。",
+      "cancel": "キャンセル",
+      "deleteAspect": "この観点を削除",
+      "deleted": "観点「{aspect}」を削除しました。",
+      "duplicate": "「{aspect}」は、もう観点にあります。",
+      "freeText": "自由記述",
+      "full": "観点は{max}件までです。",
+      "moved": "観点「{aspect}」を{n}番目に移動しました。",
+      "optionAdd": "選択肢を追加",
+      "optionAddFirst": "選択肢を追加(2つ以上・5つまで)",
+      "optionDelete": "削除",
+      "optionDuplicate": "「{option}」は、もう選択肢にあります。",
+      "optionLabel": "選択肢{n}",
+      "optionMoved": "選択肢「{option}」を{n}番目に移動しました。",
+      "optionRemove": "選択肢{n}を削除",
+      "optionsMax": "選択肢は5つまでです。",
+      "optionsMin": "選択肢を2つ以上入れてください。",
+      "questionLabel": "観点の問い",
+      "questionRequired": "観点の問いを入れてください。",
+      "reorderAspect": "観点「{aspect}」をドラッグか矢印キーで並べ替え",
+      "reorderOption": "選択肢{n}をドラッグか矢印キーで並べ替え",
+      "rowEdit": "観点「{aspect}」を編集",
+      "save": "保存する",
+      "typeChoice": "選択肢から1つ",
+      "typeLabel": "答え方",
+      "typeMulti": "あてはまるもの全部",
+      "typeText": "自由記述",
+      "updated": "観点「{aspect}」を直しました。"
+    },
+    "interviewEval": {
+      "empty": "面談の観点はまだありません。足すと、評価の画面に並びます。",
+      "heading": "面談の観点",
+      "placeholder": "例: オンコール輪番に入れそうですか",
+      "sub": "面談の出席者が面談のあとに答えます。回答は面談後の判断の突合表に並びます。総合(S/A/B/なし)とひとことは、すべての求人で共通です。"
+    },
+    "metaTitle": "求人の設定 — matchwire",
+    "navLabel": "求人の設定の目次",
+    "panels": {
+      "docEval": "書類選考の観点",
+      "interviewEval": "面談の観点",
+      "seat": "選考の受付"
+    },
+    "seatDone": "{state}にしました。",
+    "seatHeading": "選考の受付",
+    "seatQuestion": {
+      "closed": "『{title}』をクローズにします。候補者の画面では「募集は終了しました」になり、新しい選考は受け付けません。進行中の選考はそのまま進み、求人票の編集はできなくなります。",
+      "filled": "『{title}』を充足にします。候補者の画面では「募集は終了しました」になり、新しい選考は受け付けません。進行中の選考はそのまま進み、求人票の編集はできなくなります。",
+      "on_hold": "『{title}』の受付を一時停止にします。候補者の画面では「募集を停止しています」になり、新しい選考は受け付けません。進行中の選考はそのまま進み、いつでも再開できます。"
+    },
+    "seatState": "現在: {state}",
+    "seatTo": "{state}にする"
+  },
+  "status": {
+    "assigneeOnly": "担当者のみ",
+    "assigneeOrphaned": "担当不在",
+    "draft": "下書き",
+    "published": "公開中"
+  },
+  "tabsHead": {
+    "brief": "募集内容",
+    "navLabel": "この求人のページ",
+    "overview": "概要",
+    "pipeline": "選考",
+    "settings": "設定",
+    "tell": "伝えること"
+  },
+  "tell": {
+    "closed": {
+      "note": "閉じた求人に伝えることは書けません。"
+    },
+    "conflict": "求人の伝えることは別の場所で変更されました。ページを再読み込みしてやり直してください。",
+    "draft": {
+      "accept": "そのまま反映",
+      "acceptedToast": "見送る条件に反映しました。保存すると次の検討から使われます。",
+      "dismiss": "入れない",
+      "kicker": "matchwireの下書き — 見送る条件への書き足し",
+      "recordsLink": "選考の記録を見る",
+      "source": "出所: {from}〜{to}の見送り{n}件の記録"
+    },
+    "essentials": {
+      "briefLink": "募集内容を見る",
+      "heading": "募集の要点",
+      "location": "勤務地・働き方",
+      "note": "ここに書く基準は、この募集内容の検討に効きます。",
+      "occupation": "職種",
+      "salary": "年収",
+      "skills": "必須スキル"
+    },
+    "field": {
+      "declineCriteria": {
+        "label": "見送る条件",
+        "placeholder": "例: SREを監視ツールの運用と同義に考えている場合は見送り"
+      },
+      "meetCriteria": {
+        "hint": "どんな人なら会うと決めるかを書きます。",
+        "label": "会う基準",
+        "placeholder": "例: 分散システムの運用経験。障害対応を自分の言葉で語れること"
+      },
+      "salaryLatitude": {
+        "hint": "実際にいくらまで出せるかを、同僚に引き継ぐときの言葉で書きます。",
+        "label": "年収の裁量",
+        "placeholder": "例: 950万円までは出せる。実績が厚ければ上限も相談"
+      },
+      "talkingPoints": {
+        "label": "この求人で特に語ること",
+        "placeholder": "例: オンコールの設計は入社後に自分の手で変えられる"
+      }
+    },
+    "guide": {
+      "failed": "ガイドを生成できませんでした。ブリーフは保存済みのままです",
+      "point": {
+        "declineSafe": "見送る条件に使ってはいけない基準が混じっていないか",
+        "meetConcrete": "会う理由が具体的か",
+        "salaryConsistent": "年収の本音が公開レンジと矛盾しないか",
+        "talkingGrounded": "語ることに根拠があるか",
+        "unknownsListed": "面談で確かめたい未知が書かれているか"
+      },
+      "rateLimited": "ガイドの実行が続きすぎています。しばらくおいてからやり直してください",
+      "rerun": "もう一度みる",
+      "running": "保存したブリーフを読んでいます…",
+      "status": {
+        "attention": "見直す価値あり",
+        "ok": "OK",
+        "unknown": "判定不能"
+      },
+      "title": "充足ガイド",
+      "unavailable": "ガイドを表示できません。理由: {reason}"
+    },
+    "lead": "入力した内容は候補者の検討に使います。候補者には公開されません。",
+    "lint": {
+      "blocked": "使ってはいけない基準が含まれるため保存できません。該当する表現は{violations}です。応募者本人の適性・能力・経験・労働条件に言い換えてください。",
+      "field": {
+        "declineCriteria": "見送る条件",
+        "meetCriteria": "会う基準",
+        "salaryLatitude": "年収の裁量",
+        "talkingPoints": "特に語ること"
+      },
+      "item": "{field}:「{expression}」",
+      "joiner": "、"
+    },
+    "metaTitle": "伝えること — matchwire",
+    "org": {
+      "cancel": "キャンセル",
+      "editDefaultsLink": "会社の既定を編集",
+      "errorRequired": "内容を入力してください。",
+      "inheritedLabel": "全社の既定",
+      "overriddenChip": "上書き中",
+      "override": "上書き",
+      "recheckLink": "作業場で確認",
+      "recheckNote": "全社既定が変わりました。",
+      "revert": "継承へ戻す",
+      "rowGone": "対象の行が見つかりません。ページを再読み込みしてください。",
+      "saveOverride": "上書きを保存",
+      "sectionNote": "全社の既定から継承した行です。この求人だけ変えるには上書き、全社ごと変えるには会社の既定を編集します。",
+      "suppress": "この求人では適用しない",
+      "suppressedNote": "この求人では適用しませんが、全社側には残ります"
+    },
+    "save": "保存する",
+    "saved": "保存しました。"
+  }
+}

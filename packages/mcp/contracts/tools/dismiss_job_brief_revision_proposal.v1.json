@@ -1,0 +1,64 @@
+{
+  "name": "dismiss_job_brief_revision_proposal",
+  "title": "Dismiss a job's brief-revision proposal",
+  "description": "Dismiss the job's pending brief-revision proposal: the brief stays as it is, the proposal is recorded as dismissed, and the evidence it was drawn from does not raise the same proposal again. No notification is sent. Refuses not_found for a proposal that is not this job's pending one.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "actorPersonId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "With a company key, ask the company for the acting member ID. No tool lists all members. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "proposalId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proposal ID from get_job_brief_revision_proposal proposal.proposalId."
+      }
+    },
+    "required": [
+      "jobId",
+      "proposalId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the job this result concerns."
+      },
+      "proposalId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the revision proposal you decided."
+      },
+      "decidedAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+        "description": "When the dismissal was recorded (ISO 8601, UTC)."
+      }
+    },
+    "required": [
+      "jobId",
+      "proposalId",
+      "decidedAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

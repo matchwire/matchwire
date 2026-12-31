@@ -1,0 +1,101 @@
+name: supply-chain
+
+# SBOM + dependency vulnerability scan (ADR-0040). Syft generates a
+# CycloneDX SBOM of the workspace; Grype scans it and FAILS the build on any
+# High+ finding that has a published fix and is not in the `.grype.yaml`
+# suppression ledger (fix-less findings stay visible in the table but don't
+# fail). A newly disclosed CVE can red an unrelated PR — that is by design.
+# To unblock (the reasons and measurements are in ADR-0040):
+#   1. The version the table prints is the one a manifest's own entry (in a
+#      `package.json`, a `pnpm-workspace.yaml` catalog or its `overrides`)
+#      resolves to: Renovate's vulnerability pull request carries the bump.
+#      Look at that one; when there is none, or it is red, make the same bump
+#      on an ordinary branch. When a manifest names the package but its own
+#      entry already resolves to a fixed version, the flagged copy is
+#      transitive and that pull request is not the repair: go to step 3.
+#      Step 2's command would route that manifest's entry through the catalog
+#      (ADR-0228); for vite it also left the copy in place (ADR-0040).
+#   2. No manifest names it (a transitive dependency, lockfile only): Renovate
+#      opens nothing. On an ordinary branch, never a `renovate/*` one, run
+#        pnpm update -r --depth 99 <name>… --lockfile-only
+#      and commit `pnpm-lock.yaml` alone. No spec is needed for that diff.
+#   3. The old version is still in the lockfile after step 2, or step 1 sent
+#      you here: add a floor scoped to the parent that holds the old copy to
+#      `overrides` in `pnpm-workspace.yaml`, like the floors already there,
+#      and regenerate the lockfile with `pnpm install --lockfile-only`. (A fix
+#      under a day old may also stay behind step 2, unmeasured: try step 2
+#      again a day later before the floor.)
+#   4. The bump reddens typecheck or a test: add a `.grype.yaml` entry with a
+#      reason, a follow-up issue and the date.
+# Trivy is deliberately not used (2026 supply-chain compromise — see ADR-0040).
+#
+# Each tool's download gets ONE second attempt: an install-only step
+# runs first and may fail; only then the job waits 60 seconds, and the real
+# step fetches the tool itself. github.com's 5xx on the installers reddened
+# this lane on at least four days between September and November 2026. A
+# finding is never retried.
+#
+# Reusable: another repository runs this job with
+# `uses: matchwire/matchwire/.github/workflows/supply-chain.yml@<sha> # vX.Y.Z`;
+# the SBOM is of the caller's checkout and the `.grype.yaml` suppression
+# ledger read is the caller's.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call: {}
+
+# `github.workflow` is the CALLER's workflow name in a called run;
+# the lane's own name keeps the group apart from the other lanes one caller
+# invokes.
+concurrency:
+  group: ${{ github.workflow }}-supply-chain-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sbom-scan:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Same SHA as the step that uses the tool: the tool cache is keyed by the
+      # version the action pins, so a drift only makes the real step fetch again.
+      - name: Install Syft (first attempt)
+        id: install-syft
+        continue-on-error: true
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      - name: Wait before the second Syft attempt
+        if: steps.install-syft.outcome == 'failure'
+        run: sleep 60
+      - name: Generate SBOM (Syft, CycloneDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          artifact-name: sbom.cdx.json
+          # The SBOM is fully reproducible from any commit (checkout + Syft)
+          # and Grype consumes it in-job; archiving every run burned a third
+          # of the org's Actions storage quota for artifacts nobody read.
+          upload-artifact: false
+      - name: Install Grype (first attempt)
+        id: install-grype
+        continue-on-error: true
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      - name: Wait before the second Grype attempt
+        if: steps.install-grype.outcome == 'failure'
+        run: sleep 60
+      - name: Scan SBOM (Grype)
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          sbom: sbom.cdx.json
+          severity-cutoff: high
+          fail-build: true
+          only-fixed: true
+          output-format: table

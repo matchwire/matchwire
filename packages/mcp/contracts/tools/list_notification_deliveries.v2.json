@@ -1,0 +1,210 @@
+{
+  "name": "list_notification_deliveries",
+  "title": "List notification deliveries",
+  "description": "Poll notifications by kind or since a time, newest first. Only supported kinds appear. kindMeaning explains in English what happened at the time of the notice. For current details, use the opaque ref to read the subject separately. On a company's connection, use get_pipeline_candidacy, get_employer_thread or get_job_posting for records the connected staff member can see in that company. An unbound key reads as nobody. On a person's connection, use get_selection, get_conversation or get_published_job_posting. Candidates see only their candidate notices across companies. addressedTo identifies the recipient (candidate or staff), never the sender. Older notices without a recorded role have null and stay off the candidate list. A null nextCursor marks the last page.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "description": "Page size, 1..50 (default 20).",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "cursor": {
+        "description": "Opaque continuation token — the previous page's nextCursor. Omit for the first page.",
+        "type": "string",
+        "minLength": 1
+      },
+      "kind": {
+        "description": "Restrict to one notification kind.",
+        "type": "string",
+        "enum": [
+          "new_candidate",
+          "profile_view",
+          "recommendation",
+          "message_received",
+          "proposal_received",
+          "mutual_interest",
+          "interview_schedule_updated",
+          "candidacy_stage_changed",
+          "job_published",
+          "webhook_endpoint_disabled",
+          "evaluation_requested",
+          "evaluation_reminder",
+          "candidacy_advance_pending",
+          "interview_slot_responded",
+          "counter_request_received",
+          "counter_request_resolved",
+          "interview_completed",
+          "interview_result_recorded",
+          "interview_reminder",
+          "interview_debrief_reminder",
+          "interview_slot_response_nudge",
+          "interview_slot_confirmation_nudge",
+          "material_disclosure_opened",
+          "material_request_received",
+          "material_request_answered",
+          "material_request_resolved",
+          "agreement_recorded",
+          "agreement_answered",
+          "proposal_requested",
+          "interview_cancelled"
+        ]
+      },
+      "since": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Only deliveries with occurredAt at or after this instant — ISO 8601, Z or ±hh:mm offset accepted, compared as the denoted UTC instant."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "deliveries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID of this notification delivery."
+            },
+            "kind": {
+              "description": "Stable key for filtering notifications. See kindMeaning for the event.",
+              "type": "string",
+              "enum": [
+                "new_candidate",
+                "profile_view",
+                "recommendation",
+                "message_received",
+                "proposal_received",
+                "mutual_interest",
+                "interview_schedule_updated",
+                "candidacy_stage_changed",
+                "job_published",
+                "webhook_endpoint_disabled",
+                "evaluation_requested",
+                "evaluation_reminder",
+                "candidacy_advance_pending",
+                "interview_slot_responded",
+                "counter_request_received",
+                "counter_request_resolved",
+                "interview_completed",
+                "interview_result_recorded",
+                "interview_reminder",
+                "interview_debrief_reminder",
+                "interview_slot_response_nudge",
+                "interview_slot_confirmation_nudge",
+                "material_disclosure_opened",
+                "material_request_received",
+                "material_request_answered",
+                "material_request_resolved",
+                "agreement_recorded",
+                "agreement_answered",
+                "proposal_requested",
+                "interview_cancelled"
+              ]
+            },
+            "kindMeaning": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "What happened at the time of the notice, in English."
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "in_app",
+                "webhook",
+                "email",
+                "push",
+                "person_webhook",
+                "sms"
+              ],
+              "description": "Delivery channel. in_app is the inbox, webhook a company endpoint, person_webhook a personal endpoint, email the verified sign-in address, push a registered browser and sms the verified phone number for interview reminders."
+            },
+            "addressedTo": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "candidate",
+                    "staff"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Intended recipient. candidate means the person concerned. staff means a member of the company, such as an owner, assignee or evaluator. Null means the recipient's role is unknown."
+            },
+            "subjectKind": {
+              "type": "string",
+              "enum": [
+                "person",
+                "job",
+                "organization",
+                "candidacy",
+                "thread",
+                "webhook_endpoint",
+                "agreement"
+              ],
+              "description": "What the notice concerns. person refers to a candidate, job to a posting, organization to a company, \"candidacy\" to a selection, thread to a chat, webhook_endpoint to a webhook and agreement to terms agreed independently of a job."
+            },
+            "subjectRef": {
+              "type": "string",
+              "description": "Reference for the subjectKind above. The person reference is a token, distinct from a person ID. Read current details with the appropriate account."
+            },
+            "dedupeKey": {
+              "description": "Key used to prevent duplicate deliveries, null if none.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+              "description": "When the triggering event happened (ISO 8601, UTC)."
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "kindMeaning",
+            "channel",
+            "addressedTo",
+            "subjectKind",
+            "subjectRef",
+            "dedupeKey",
+            "occurredAt"
+          ],
+          "additionalProperties": false,
+          "description": "Delivery details without message content. Read the subject separately with your current permissions."
+        },
+        "description": "Notification deliveries, newest first."
+      },
+      "nextCursor": {
+        "description": "Pass as the next call's cursor to continue; null on the final page.",
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "deliveries",
+      "nextCursor"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

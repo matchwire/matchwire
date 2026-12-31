@@ -1,0 +1,25 @@
+{
+  "conditionsFooter": {
+    "next": "以這些設定開始",
+    "note": "之後可以隨時編輯。",
+    "skip": "之後再設定",
+    "skipNote": "選擇工作地點後即可選擇「以這些設定開始」。"
+  },
+  "footer": {
+    "continue": "繼續",
+    "home": "前往首頁"
+  },
+  "header": {
+    "intentInactive": "提高意願後，配對就會開始。",
+    "title": "準備完成"
+  },
+  "meta": {
+    "title": "準備完成 — matchwire"
+  },
+  "profileFooter": {
+    "materialPresent": "之後可以隨時編輯。",
+    "next": "下一步",
+    "skip": "之後再填",
+    "skipNote": "填寫工作經歷或教育經歷後即可選擇「下一步」。"
+  }
+}

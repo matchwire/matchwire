@@ -1,0 +1,110 @@
+{
+  "calendar": {
+    "connectAnother": "＋ 连接其他Google账号",
+    "connected": "已连接Google日历。",
+    "connectFirst": "连接Google日历",
+    "disconnect": "断开连接",
+    "disconnected": "已断开连接。",
+    "errors": {
+      "denied": "连接已取消。",
+      "exchange": "连接失败。请稍后再试。",
+      "policy": "连接此Google账号需要公司管理员的许可。"
+    },
+    "heading": "日历",
+    "invalidNote": "连接已失效。重新连接后即可恢复显示。",
+    "reconnect": "重新连接",
+    "rowNote": "仅读取日程的空闲状态。",
+    "rowTitle": "Google日历 — {email}",
+    "unavailableDescription": "此环境尚未配置日历集成。可用后可在此连接。",
+    "unavailableTitle": "日历集成不可用"
+  },
+  "connect": {
+    "authFlow": "首次连接时，浏览器会打开授权页面。",
+    "copied": "已复制",
+    "copy": "复制",
+    "firstWord": "帮我做好使用matchwire的准备。告诉我目前的状况和还缺什么，并设置定期检查",
+    "firstWordHeading": "你的第一句话直接粘贴即可",
+    "firstWordHint": "这句话请AI读取目前的状况，指出还缺什么，并设置定期检查。",
+    "firstWordNote": "即使不连接，所有决定和报告仍会发送到这里。",
+    "heading": "通过你常用的AI使用",
+    "manualMore": "查看连接和撤销授权的步骤",
+    "productsHeading": "各客户端的操作步骤",
+    "steps": {
+      "claude": {
+        "four": "使用“第一句话”确认连接。其中请求的定期检查需要付费的Claude方案。",
+        "one": "在claude.ai的连接器页面添加自定义连接器。使用Team或Enterprise方案时，需由组织的所有者先添加，之后你再连接该连接器。",
+        "three": "请在浏览器中核对账号和权限后再授权。招聘方还需核对组织。",
+        "two": "输入上方的连接URL并添加。"
+      },
+      "codex": {
+        "four": "使用“第一句话”确认连接。尚未确认ChatGPT或Codex的定时任务能否使用此服务器，因此定期检查可能无法运行。",
+        "one": "在ChatGPT桌面版（不是网页版ChatGPT）的设置中打开MCP服务器，选择添加服务器。选择Streamable HTTP并输入上方的连接URL。保存后重启ChatGPT，选择Authenticate。",
+        "three": "请在浏览器中核对账号和权限后再授权。招聘方还需核对组织。",
+        "two": "如果使用Codex CLI或IDE扩展，请将以下配置添加到~/.codex/config.toml。重新加载Codex，如需授权，请运行codex mcp login matchwire。"
+      }
+    },
+    "tab": {
+      "claude": "Claude",
+      "codex": "ChatGPT / Codex"
+    },
+    "urlHeading": "连接URL",
+    "urlIntro": "在你的AI客户端中设置此连接URL。",
+    "urlPending": "请向服务运营方询问连接URL。"
+  },
+  "endpoints": {
+    "delete": "删除",
+    "deleteConfirm": "删除",
+    "deleteQuestion": "要删除推送地址“{url}”吗？系统将停止向它推送，其推送记录也会被删除。",
+    "deleteSuccess": "推送地址已删除。",
+    "heading": "推送地址",
+    "note": "推送地址是matchwire之外接收您通知事件的地址。在您删除它或撤销注册它的应用之前，它会一直接收。",
+    "registeredBy": "由{app}于{date}注册",
+    "registeredUnrecorded": "{date}注册。系统没有记录是哪个应用注册的，因此撤销应用不会删除它。",
+    "state": {
+      "paused": "已暂停",
+      "receiving": "接收中",
+      "stopped": "多次失败后已停止"
+    }
+  },
+  "invalidSubmission": "无法处理该请求。",
+  "ledger": {
+    "clientsHeading": "已连接的AI",
+    "clientsNote": "只有您本人能同意服务条款或删除账户。撤销后，系统会清除您对此应用的授权记录。该应用无法再通过此账户的任何登录会话读取信息、执行操作或续期。过去的操作和已分享的信息无法撤回。",
+    "clientsNoteWithEndpoints": "只有您本人能同意服务条款或删除账户。撤销后，系统会清除您对此应用的授权记录。该应用无法再通过此账户的任何登录会话读取信息、执行操作或续期。过去的操作和已分享的信息无法撤回。撤销后，该应用注册的推送地址也会被删除。",
+    "connectedOn": "{date}连接",
+    "dormantNote": "求职意愿休止期间，此设置处于休眠。",
+    "granted": "已授予的权限",
+    "heading": "交给AI协调员处理的事",
+    "savedToast": "已保存。",
+    "unavailable": "此连接目前不可用，仍可撤销。",
+    "usable": "目前可用于指派给您的评估的权限"
+  },
+  "oauthClientFallback": "已连接的应用",
+  "revoke": "撤销",
+  "revokeConfirm": "确认撤销",
+  "revokeConfirmQuestion": "要在此账户的所有登录会话中撤销与“{name}”的连接吗？过去的操作和已分享的信息无法撤回。",
+  "revokeConfirmQuestionWithEndpoints": "要在此账户的所有登录会话中撤销与“{name}”的连接吗？过去的操作和已分享的信息无法撤回。该应用注册的{endpoints}个推送地址也会被删除。",
+  "revokeSuccess": "连接已撤销。",
+  "revokeSuccessWithEndpoints": "连接已撤销。已删除{endpoints}个推送地址。",
+  "sources": {
+    "connect": "连接",
+    "connectedBanner": "已连接到{provider}。",
+    "disconnect": "断开连接",
+    "disconnectConfirm": "断开连接",
+    "disconnectConfirmQuestion": "要断开与{provider}的连接吗？导入将无法再使用它。",
+    "disconnectedBanner": "已断开连接。",
+    "errors": {
+      "denied": "提供方未允许此连接。",
+      "exchange": "无法完成连接。请稍后再试。"
+    },
+    "heading": "外部来源",
+    "invalidNote": "连接已失效。重新连接即可恢复。",
+    "notConnected": "未连接。",
+    "provider": {
+      "google_drive": "Google Drive",
+      "notion": "Notion"
+    },
+    "reconnect": "重新连接",
+    "sharedNote": "此连接将在组织内共享。"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$id": "https://matchwire.dev/schema/company-profile/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 1 (pattern \"1.<minor>.<patch>\", e.g. \"1.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "intro": {
+      "description": "Company intro: ONE Markdown block — facts and links alone do not convey what the company is like. Read by (1) candidates in the posting's About-the-company block and (3) agents as their material when speaking about the company. The suggested section headings live in COMPANY_MD_SECTIONS — a suggestion for authors, never a required structure.",
+      "type": "string",
+      "maxLength": 20000,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "facts": {
+      "description": "Company facts: ordered free rows, one line each, with optional provenance. Present means non-empty — an empty list is spelled by omitting the field (the nonempty-optional posture).",
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "What the row states (trimmed, non-empty). Rows are free — add, edit, delete at will; the default vocabulary is founded / headcount / locations / business domains, but nothing is a fixed key."
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "The stated value, exactly as the company words it (trimmed, non-empty)."
+          },
+          "source": {
+            "description": "Where the row came from, as free text (e.g. the company site, a recruiting deck). The import tray reads this for its provenance chips; a structured shape arrives additively together with that tray's design.",
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One company fact row: label + value, with optional free-text provenance."
+      }
+    },
+    "links": {
+      "description": "Company links: ordered public URLs. Present means non-empty — an empty list is spelled by omitting the field (the nonempty-optional posture).",
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Display label for the link (trimmed, non-empty)."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public URL where an agent can look the company up."
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "additionalProperties": false,
+        "description": "One public company link: label + URL, in the order stated."
+      }
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ],
+  "additionalProperties": false,
+  "description": "Canonical matchwire company profile (strict at every nesting level; unknown keys rejected). Versioned via schemaVersion. Holds only what stays constant across the organization's postings: intro / facts / links. The organization's legal title lives on the organizations row and is deliberately not part of this contract."
+}

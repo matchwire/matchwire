@@ -1,0 +1,12 @@
+# actionlint configuration (docs/decisions/0060), consumed by the Workflow lint gate.
+self-hosted-runner:
+  # Blacksmith-hosted runner labels used by every workflow in this repo.
+  labels:
+    - blacksmith-2vcpu-ubuntu-2404
+    - blacksmith-4vcpu-ubuntu-2404
+paths:
+  # actionlint 1.7.12 reports `$/<path>` as an action without a ref. Delete this
+  # entry with the actionlint update that accepts the form.
+  .github/workflows/{claude-review,merge-hold,pr-title,renovate-liveness}.yml:
+    ignore:
+      - 'specifying action "\$/\.github/actions/(commitlint|harness)-source" in invalid format because ref is missing'

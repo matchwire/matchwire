@@ -1,0 +1,57 @@
+{
+  "name": "delete_availability",
+  "title": "Delete an availability slot",
+  "description": "Permanently remove one of your times. No copy is kept. Missing times and times belonging to someone else give the same not-found response. Availability slots are the person's own free-time windows: real date-time intervals, one organization-wide list per person, used ONLY to narrow proposed interview slots. Their contents are never disclosed to the other side (a candidate's slots are invisible to companies, an interviewer's slots are invisible to candidates). Check the person's calendar on your side before writing; matchwire never reads their calendar. Before saving or deleting, call list_availability to check ongoing and upcoming slots.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "slotId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Availability ID from list_availability slots[].id."
+      }
+    },
+    "required": [
+      "slotId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "slotId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the removed time."
+      },
+      "deleted": {
+        "type": "boolean",
+        "const": true,
+        "description": "The time was removed."
+      }
+    },
+    "required": [
+      "personId",
+      "slotId",
+      "deleted"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

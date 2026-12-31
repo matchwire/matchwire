@@ -1,0 +1,203 @@
+{
+  "action": {
+    "advanceTo": "{state}にする",
+    "advanceToOffer": "内定へ",
+    "confirmSlot": "{slot}で確定",
+    "decline": "見送り",
+    "declineCancel": "キャンセル",
+    "declineConfirm": "見送りを確定する",
+    "markPass": "通過にする",
+    "open": {
+      "advance": "候補者の情報を開く",
+      "evaluate": "くわしい情報を開く",
+      "matched": "候補者の情報を開く",
+      "reply": "チャットを開く",
+      "schedule": "カレンダーを開く"
+    },
+    "pass": "見送る",
+    "propose": "提案する",
+    "proposeSlots": "候補日を出す",
+    "recordDecision": "決定を記録",
+    "recordHire": "成約を記録",
+    "recordHireConfirm": "成約を確定する",
+    "reproposeSlot": "枠を出し直す",
+    "seeEvaluationsAndDecide": "評価を見て決める",
+    "send": "送信",
+    "writeEvaluation": "評価を書く"
+  },
+  "boardGroup": {
+    "attention": "対応待ち",
+    "moving": "進行中",
+    "preparing": "準備中"
+  },
+  "calendar": {
+    "agreed": "候補者が合意した枠: {slots}",
+    "note": "空きの登録や編集はカレンダーのページで行います。",
+    "slotJoin": "・",
+    "title": "カレンダー"
+  },
+  "card": {
+    "advanceAcceptedBrief": "決定から{days}日たっています。成約と入社日を記録してください。",
+    "advanceBrief": "{from} → {next}の判断",
+    "advanceOfferedBrief": "内定から{days}日たっています。候補者の決定を記録するか、見送りを記録してください。",
+    "advanceReadingEven": "五分",
+    "advanceReadingPositive": "前向き",
+    "advanceReadingWeak": "弱め",
+    "advanceVerdictLine": "この人の希望と求人の条件を照合すると、{parts}。見立ては{reading}。",
+    "advanceVerdictPart": "{item}は{verdict}",
+    "advanceVerdictSeparator": "・",
+    "answerAndDecide": "観点に答えて決める",
+    "arrivedToday": "今日届きました",
+    "candidateIntentContinue": "継続希望（{date}）",
+    "candidateIntentPending": "未入力",
+    "docAspectsNote": "この求人の書類選考には、記録する観点が{total}件あります",
+    "evaluateProgress": "{itemCount}人中{evaluatedCount}人を評価済み",
+    "evaluationProgress": "面談の評価: {evaluated}/{total}人から回収済み",
+    "fitLine": "求人との適合は、合う根拠{supports}・確認{unknown}。見立ては{reading}。",
+    "interestArrived": "興味ありが届きました・{date}",
+    "noSchedule": "{name}さんとの面談の日程がありません。新しい候補日を出すか、見送るかを決めます。",
+    "noScheduleByCandidate": "{slot}の面談は{name}さんが{date}に取り消しました",
+    "noScheduleByStaff": "{slot}の面談は{actor}さんが{date}に取り消しました",
+    "noScheduleNoActor": "{slot}の面談を{date}に取り消しました",
+    "noScheduleNote": "{name}さんの都合のいい時間帯: 「{note}」",
+    "notMine": "この判断に回答できるのは、依頼を受けた人だけです。",
+    "pickerLoading": "提案する求人を読み込んでいます。",
+    "verdictAbsentJobGone": "求人が公開されていないため、照合はありません。",
+    "waitingDaysLine": "{days}日待っています",
+    "waitingSinceYesterday": "昨日から待っています"
+  },
+  "chat": {
+    "title": "{name}さんとのチャット",
+    "titleNoName": "チャット"
+  },
+  "decided": {
+    "advance": "{state}にしました",
+    "decline": "見送りを記録しました",
+    "hire": "成約を記録しました",
+    "matchedPass": "{name}さんを見送ったと記録しました",
+    "reply": "返信を送りました",
+    "scheduleConfirm": "{slot}で確定しました",
+    "scheduleRepropose": "枠の出し直しを記録しました",
+    "scheduleReproposeNote": "候補者に日程の更新が届きます。決めたことは履歴に残ります。",
+    "verdictPassed": "面接の通過を記録しました。"
+  },
+  "declineReason": {
+    "kindLabel": "見送りの理由",
+    "kinds": {
+      "company_unfit": "会社として合わない",
+      "match_passed": "マッチした候補者を見送り",
+      "requirements_unmet": "この求人の要件に合わない",
+      "timing_not_now": "今はタイミングではない"
+    },
+    "noteHint": "候補者には表示されない社内向けメモです。判断の根拠を具体的に残してください。",
+    "noteLabel": "理由メモ(任意)",
+    "noteLabelRequired": "理由メモ(必須)",
+    "notePlaceholder": "社内向けの判断メモ。候補者には一切表示されません。",
+    "noteRequired": "「会社として合わない」には理由メモが必須です。",
+    "preset1y": "1年後",
+    "preset6m": "半年後",
+    "required": "見送りの理由を選んでください。",
+    "resumeAtLabel": "再提案してよい時期",
+    "resumeAtRequired": "再提案の時期を指定してください。"
+  },
+  "detail": {
+    "addresseeJoin": "・",
+    "addresseeName": "{name}さん",
+    "advanceContext": "現在の状態: {state}。次に進めるか、見送りかの判断です。",
+    "advanceHeading": "経過",
+    "advanceNote": "見送りは相手に理由の原文ごとは伝わりません。決めると選考の記録に残ります。",
+    "decidingNoteLabel": "決め手",
+    "decisionHeading": "判断",
+    "docAspectsKicker": "書類選考の観点",
+    "docMemoKicker": "書類のときのメモ",
+    "docNotesKicker": "あわせて記録すること（任意）",
+    "docRecordKicker": "決めたときの記録",
+    "evaluationCollecting": "{name}さんに評価を依頼中で、依頼から{days}日です。",
+    "evaluationCollectingReminded": "{name}さんに評価を依頼中で、依頼から{days}日、リマインドは{reminded}です。",
+    "evaluationCommentLabel": "ひとこと",
+    "evaluationsEmpty": "評価はまだ集まっていません。",
+    "handoffNoteLabel": "面談で確かめたいこと",
+    "heading": "判断の詳細",
+    "interviewEvaluationsHeading": "面談の評価",
+    "interviewPassNote": "通過にしても選考の段は面接中のまま。内定などの節目は選考の詳細から報告します。",
+    "metaTitle": "決めることの詳細 — matchwire",
+    "notFound": "この判断は見つかりませんでした。",
+    "notMine": "この判断は{names}の担当です。回答する操作は担当者の画面にだけ表示されます。",
+    "openCandidacyRoom": "選考の詳細を開く",
+    "openCandidateRoom": "候補者詳細ページを開く",
+    "ownEvaluationPending": "あなたの評価がまだです。",
+    "recordPrivacyNote": "記録はチームだけが読めます。候補者には届きません。",
+    "recordStageDoc": "書類選考のとき",
+    "recordStageInterview": "面談のあと",
+    "remindedDaysAgo": "{days}日前",
+    "remindedToday": "今日",
+    "remindedYesterday": "昨日",
+    "scheduleContext": "候補者が次の枠に合意しています。",
+    "scheduleHeading": "面談日程の経過",
+    "scheduleNote": "面接する人の空きは、カレンダーから登録できます。",
+    "youLabel": "あなた"
+  },
+  "evidence": {
+    "showAll": "すべて表示",
+    "showAllCount": "(+{n})",
+    "skillsHeading": "スキル",
+    "toggle": "根拠を見る",
+    "workHeading": "経歴"
+  },
+  "kind": {
+    "advance": "選考",
+    "evaluate": "評価",
+    "matched": "マッチした候補者",
+    "reply": "返信",
+    "schedule": "日程"
+  },
+  "log": {
+    "decidedBy": "{name}さん",
+    "emptyTitle": "履歴はまだありません。",
+    "scheduleCancelConfirm": "取り消す",
+    "scheduleCancelDismiss": "やめる",
+    "scheduleCancelQuestion": "{slot}の{name}さんとの面談を取り消します。取り消しは候補者に伝わり、元に戻せません。次の日程は、あらためて候補日を提案します。",
+    "scheduleStarted": "面談の時間になりました。変更や取り消しはできません。",
+    "scheduleUndo": "日程確定を取り消す"
+  },
+  "metaTitle": "決めること — matchwire",
+  "queue": {
+    "emptyAction": "求人を見る",
+    "emptyNote": "判断が届くとここに並びます。",
+    "emptyTitle": "いま決めることはありません。",
+    "evaluatorEmptyAction": "評価依頼を見る",
+    "evaluatorEmptyNote": "評価依頼が届くとここに並びます。",
+    "verdictSkips": "照合なし{total}件。意欲非公開または求人非公開のためです。"
+  },
+  "rail": {
+    "empty": "まだありません",
+    "heading": "履歴(直近)",
+    "note": "決めたことは即時に確定します。",
+    "seeAll": "すべて見る",
+    "undoNote": "日程の確定は、記録の行から取り消せます。"
+  },
+  "record": {
+    "cancelled": "面談を取り消し",
+    "confirmed": "日程確定",
+    "reproposed": "枠の出し直しを依頼"
+  },
+  "refusal": {
+    "noOpenCard": "この候補者と求人の組み合わせには、もう回答できません。"
+  },
+  "reply": {
+    "label": "返信"
+  },
+  "tab": {
+    "kindEmpty": "この種類の決めることは、いまありません。",
+    "log": "履歴"
+  },
+  "title": "決めること",
+  "toast": {
+    "interviewCancelled": "面談を取り消しました。",
+    "recordNote": "決めたことは履歴に残ります。",
+    "scheduleUndone": "確定を取り消しました。",
+    "scheduleUndoneNote": "この枠はキャンセルになりました。候補者には面談の取り消しをお知らせします。次の日程は、あらためて面談枠を提案してください。",
+    "undone": "取り消しました。",
+    "undoneNote": "判断は自分の番に戻ります。"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "unpublish_job_posting",
+  "title": "Unpublish a job posting",
+  "description": "Take a job posting offline. The posting stays editable as a draft and leaves matching as the search index updates. A draft stays unchanged. Use the version returned by get_job_posting / list_job_postings as expectedVersion. A stale value refuses with a version conflict naming the expected and latest versions; re-read and retry.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The version you loaded — unpublish does NOT increment it."
+      }
+    },
+    "required": [
+      "jobId",
+      "expectedVersion"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the job this result concerns."
+      },
+      "publishedAt": {
+        "type": "null",
+        "description": "Always null — the posting is a draft again."
+      }
+    },
+    "required": [
+      "jobId",
+      "publishedAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

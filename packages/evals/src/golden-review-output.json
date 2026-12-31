@@ -1,0 +1,54 @@
+{
+  "reach": "Synthetic structured-output and attempt-selection cases; no case is native review evidence or a model-quality measurement.",
+  "cases": [
+    {
+      "name": "no blockers",
+      "outcome": "success",
+      "output": {
+        "verdict": "PASS",
+        "summary": "✅ Claude review: no blockers — the captured diff meets the rubric."
+      },
+      "accepted": true
+    },
+    {
+      "name": "blocking finding",
+      "outcome": "success",
+      "output": {
+        "verdict": "CHANGES_REQUESTED",
+        "summary": "⚠️ Claude review: 1 issue(s) — a credential-bearing command executes PR source."
+      },
+      "accepted": true
+    },
+    {
+      "name": "failed action with apparent pass",
+      "outcome": "failure",
+      "output": {
+        "verdict": "PASS",
+        "summary": "✅ Claude review: no blockers"
+      },
+      "accepted": false
+    },
+    {
+      "name": "formal approval is not a verdict",
+      "outcome": "success",
+      "output": { "verdict": "APPROVE", "summary": "approve" },
+      "accepted": false
+    },
+    {
+      "name": "model-supplied identity",
+      "outcome": "success",
+      "output": {
+        "verdict": "PASS",
+        "summary": "ok",
+        "head": "model-selected-head"
+      },
+      "accepted": false
+    },
+    {
+      "name": "missing summary",
+      "outcome": "success",
+      "output": { "verdict": "PASS" },
+      "accepted": false
+    }
+  ]
+}

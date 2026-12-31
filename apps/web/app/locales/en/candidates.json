@@ -1,0 +1,286 @@
+{
+  "candidateDetail": {
+    "anonymousName": "Anonymous candidate {handle}",
+    "anonymousNote": "Name, title, and summary are private. They are disclosed as the selection progresses, at the stage the person has set.",
+    "backToPools": "Back to On hand",
+    "commentHint": "The requester reads your reason for this decision.",
+    "commentLabel": "One-line comment",
+    "commentTooLong": "Keep the comment to 300 characters or fewer.",
+    "dispute": "Dispute",
+    "evaluationHeading": "Team evaluations",
+    "evaluationVisibilityNote": "Not visible to the candidate.",
+    "evaluatorGone": "Former member",
+    "gradeA": "A (want to meet)",
+    "gradeB": "B (depends on terms)",
+    "gradeLegend": "Grade",
+    "gradeNone": "None",
+    "gradeS": "S (definitely want to meet)",
+    "materials": {
+      "download": "Download",
+      "heading": "Their materials",
+      "importedAt": "Imported {date}",
+      "kind": {
+        "file_document": "Document",
+        "file_json_resume": "JSON Resume",
+        "pasted_text": "Pasted text"
+      },
+      "note": "Materials the candidate opened to your organization. Views and downloads are recorded in the candidate's history.",
+      "open": "Open"
+    },
+    "metaTitle": "{name} — matchwire",
+    "noClaims": "There are no items to verify.",
+    "noSkills": "No skills are registered.",
+    "noSummary": "No summary is registered.",
+    "notFound": "The candidate was not found.",
+    "notFoundBody": "The link may be out of date, or the candidate is no longer on hand.",
+    "notFoundTitle": "Candidate not found",
+    "noWork": "No work history is registered.",
+    "profileHeading": "Profile",
+    "quickEvaluationKicker": "Quick evaluation",
+    "requestEvaluationsEmpty": "No evaluations have been saved on requests yet.",
+    "requestEvaluationsKicker": "Evaluations saved on requests",
+    "skillKeywords": "({keywords})",
+    "skillsHeading": "Skills",
+    "verificationHeading": "Verification (internal HR cross-check)",
+    "verify": "Verify",
+    "workEntry": "{position} @ {company}",
+    "workHeading": "Work history"
+  },
+  "card": {
+    "desiredLocationsPart": " / Desired locations: {locations}",
+    "desiredSalaryPart": " / Desired salary: {salary}",
+    "evaluationGrade": "Grade: {grade}",
+    "intent": "Job-change intent: {mobility}",
+    "intentSideJobPart": " / {sideJob}",
+    "staffBadge": "Staff"
+  },
+  "criteria": {
+    "basis": "Basis: brief v{briefVersion}, profile {profileVersion}, {generatedAt}",
+    "noBrief": "There are no criteria, because the job brief has no meet/decline text yet.",
+    "noBriefDoor": "Write the brief",
+    "pending": "The judgment is being prepared. It will appear after the next sweep.",
+    "profileVersionN": "v{version}",
+    "profileVersionNone": "no version",
+    "verdict": {
+      "against": "Concern",
+      "supports": "Supports",
+      "unknown": "To confirm"
+    }
+  },
+  "discover": {
+    "addedToPoolToast": "Added to {pool}: {name}",
+    "addToPool": "Add to pool",
+    "selectPoolRequired": "Select a pool to add to."
+  },
+  "evaluationRefusal": {
+    "fallback": "The evaluation could not be saved.",
+    "person_not_found": "This candidate was not found."
+  },
+  "matchBand": {
+    "conditionsCounts": "{total} to confirm",
+    "conditionsLabel": "Alignment with the candidate's conditions",
+    "fitCounts": "{supports} supporting, {unknown} to confirm",
+    "fitLabel": "Fit with the job",
+    "inferredMarker": "Inferred: ",
+    "reading": {
+      "even": "even",
+      "positive": "promising",
+      "weak": "weak"
+    },
+    "scope": "Compared only against conditions the person declared. Some may be unconfirmed."
+  },
+  "matchScoreBand": {
+    "high": "Match: high",
+    "low": "Match: low",
+    "mid": "Match: mid"
+  },
+  "poolDetail": {
+    "addedAt": "Added {date}",
+    "bulkCardHeading": "Request evaluations in bulk — {selected} selected",
+    "bulkClearSelection": "Clear selection",
+    "bulkHint": "Select rows to ask for evaluations together.",
+    "bulkMax": "You can ask about up to {max} people at once.",
+    "bulkNoJob": "No job to ask evaluations for yet.",
+    "bulkRequest": "Request evaluations in bulk",
+    "bulkSelected": "{selected} selected",
+    "factsHeading": "This list",
+    "gradeAs": "Grade {grade}",
+    "gradeClear": "Clear grade",
+    "memberCount": "{members, plural, one {# member} other {# members}}",
+    "membersEmpty": "No one here yet.",
+    "membersHeading": "Members",
+    "metaTitle": "{poolName} — matchwire",
+    "notFound": "The pool was not found.",
+    "privacyNote": "Adding someone is never visible to them. It stays only in your own records.",
+    "removedToast": "Removed: {name}",
+    "removeMember": "Remove",
+    "selectMember": "Select {name}"
+  },
+  "poolKind": {
+    "talentPool": "Talent pool",
+    "target": "Target list",
+    "targetWithJob": "Target list ({jobTitle})",
+    "watchlist": "Interests"
+  },
+  "poolRefusal": {
+    "duplicate_pool_name": "A pool with the same name already exists. Choose a different name.",
+    "fallback": "The operation could not be completed.",
+    "job_not_found": "This job posting was not found.",
+    "person_not_found": "This candidate was not found.",
+    "pool_not_found": "This pool was not found.",
+    "watchlist_immutable": "The interest list can't be changed or deleted."
+  },
+  "pools": {
+    "aggregates": "{members} in all, {unevaluated} not evaluated, {evaluated} evaluated",
+    "createdToast": "Created: {name}",
+    "createHeading": "Create a pool",
+    "deletedToast": "Deleted: {name}",
+    "deleteQuestion": "This deletes “{name}”. {members, plural, one {Its # member leaves} other {Its # members leave}} this pool, and their evaluations stay on record. This cannot be undone.",
+    "deleteQuestionEmpty": "This deletes “{name}”. This cannot be undone.",
+    "empty": "No pools yet. You can create one with the form below.",
+    "jobAnchorLabel": "Job posting to link as a target list (optional)",
+    "jobAnchorNone": "Don't link (talent pool)",
+    "metaTitle": "On hand — matchwire",
+    "nameLabel": "Pool name",
+    "nameRequired": "Enter a pool name.",
+    "sub": "People you keep on hand, and per-job target lists. Matches and pools are where you meet people.",
+    "title": "On hand",
+    "watchlistEmpty": "Nobody yet. Use “Keep on hand” on a candidate detail page to keep people here.",
+    "watchlistRow": "People on hand"
+  },
+  "room": {
+    "concurrentNote": "In an active selection for {title}",
+    "conditionsHeading": "Registered conditions",
+    "conditionState": {
+      "applies": "Applies",
+      "doesNotApply": "Does not apply",
+      "notAutomated": "Not automated",
+      "paused": "Paused",
+      "unknown": "Unknown"
+    },
+    "declineElsewhereNote": "Previously passed on {title}",
+    "declineRegistered": "Registered by {name} on {date}",
+    "declineRegistrantUnknown": "no record",
+    "declineRelease": "Release",
+    "declineReleaseCancel": "Cancel",
+    "declineReleaseConfirm": "Confirm the release",
+    "declineReleaseNotFound": "This pass is already released.",
+    "declineReleaseQuestion": "Release this pass? The pair re-enters matching from the next serve.",
+    "declineResumeAt": "OK to propose again from {date}",
+    "declinesHeading": "Registered passes",
+    "desiredEmployment": "Desired employment types",
+    "fullRemoteSuffix": " (fully remote)",
+    "handsHeading": "On hand",
+    "jobAnywhere": "Anywhere (fully remote)",
+    "jobPrompt": "Which job are you viewing them for?",
+    "jobPromptEmpty": "No jobs hold a match with this person yet. Once they are proposed as a match for one of your jobs, or they tell you they're interested, those jobs appear here.",
+    "jobPromptLabel": "Choose a job",
+    "jobPromptNote": "Only jobs proposed as a match with this person, or jobs where they told you they're interested, are listed. Choosing one shows the fit against that job's conditions and the hand for telling them you're interested.",
+    "jobPromptPlaceholder": "Choose a job…",
+    "jobUnclassified": "Unclassified",
+    "jobUndisclosed": "Undisclosed",
+    "matchClosed": "Motivation and work-style preferences appear only for candidates who have made their openness public.",
+    "matchHeader": {
+      "job": "Job's condition",
+      "mine": "Their preference"
+    },
+    "matchHeading": "Fit with the job's conditions — {title}",
+    "matchItem": {
+      "employment": "Employment type",
+      "location": "Location",
+      "occupation": "Occupation",
+      "salary": "Annual salary",
+      "workstyle": "Office frequency"
+    },
+    "noPreference": "No preference stated",
+    "officeAccept": "Accepts: {range}",
+    "officeActual": "Actual: {range}",
+    "preferencesHeading": "Motivation and preferences",
+    "prefLocations": "Desired locations",
+    "prefMobility": "Openness to change",
+    "prefOccupations": "Desired occupations",
+    "prefOffice": "Office frequency",
+    "prefSalary": "Desired salary",
+    "propose": {
+      "cannot": "Cannot propose",
+      "close": "Close",
+      "consequence": "No message rides along. Only the proposal reaches them, and they answer each row in Decisions with interested or pass.",
+      "fitAxisSeparator": ", ",
+      "fitInside": "Fit: matches their preferences",
+      "fitOutside": "Fit: {axes} mismatch, the rest match",
+      "heading": "Proposal",
+      "headlineInterested": "Interested in {title} from search · {date}",
+      "headlineMatched": "Matched for {title} · {date}",
+      "matchedJobChip": "Matched job",
+      "mutual": "Mutual interest {date}",
+      "none": "You can propose only to a candidate who is matched to one of the company's jobs, or who told you they're interested from search. No job holds a match with this person yet.",
+      "noteFromCandidate": "From the candidate: {note}",
+      "openChat": "Open the chat",
+      "originInterested": "Interested from search · {date}",
+      "originMatched": "Matched · {date}",
+      "passed": "Passed {date}. You can propose again.",
+      "submit": "Propose the {n} selected",
+      "submitEmpty": "Choose jobs to propose",
+      "termsBrief": "Tells them you would like to talk terms in the chat, independent of any job posting. If they are interested, the chat opens with “Agreed terms” as its topic from the start.",
+      "termsTitle": "Terms independent of any job posting",
+      "toast": "Proposed: {titles}. It reaches {name}'s Decisions.",
+      "toastMutual": "Proposed: {titles}. The interest is now mutual.",
+      "waiting": "Proposed {date}. Awaiting their answer."
+    },
+    "railLabel": "Fit and actions",
+    "verdict": {
+      "inside": "Match",
+      "match": "Match",
+      "noCondition": "No condition",
+      "noOverlap": "No overlap",
+      "noRowForCurrency": "Different currency, not compared",
+      "notDeclared": "Not declared",
+      "outside": "Mismatch",
+      "overlap": "Overlaps"
+    }
+  },
+  "trust": {
+    "disputed": "Needs review",
+    "expired": "Expired",
+    "self_reported": "Self-reported",
+    "verified": "Verified",
+    "verifiedTitle": "{method} / {date}"
+  },
+  "verificationClaim": {
+    "awards": "Award: {title}",
+    "certificates": "Certification: {name}",
+    "currentSalary": "Current salary",
+    "education": "Education: {institution}",
+    "languages": "Language: {language}",
+    "skills": "Skill: {name}",
+    "work": "Work history: {position} at {employer}"
+  },
+  "verificationMethod": {
+    "document_review": "Document review",
+    "issuer_authoritative": "Internal HR cross-check",
+    "vc_reference": "VC reference"
+  },
+  "verificationRefusal": {
+    "claim_not_found": "The item was not found. The profile may have changed.",
+    "not_org_member": "Only organization members can record verifications.",
+    "person_not_found": "The candidate was not found.",
+    "self_verification": "Verification by the person themselves can't be recorded."
+  },
+  "watchlist": {
+    "add": "Keep on hand",
+    "addedToast": "Kept on hand: {name}",
+    "consequence": "This stays in your team's records only. The candidate is never told.",
+    "remove": "Remove from hand",
+    "removedToast": "Removed from hand: {name}"
+  },
+  "workState": {
+    "considering": "Considering",
+    "decision_pending": "Awaiting decision",
+    "evaluated": "Evaluated",
+    "in_contact": "In contact",
+    "unevaluated": "Not evaluated"
+  },
+  "workStateFilter": {
+    "all": "All"
+  }
+}

@@ -1,0 +1,2400 @@
+{
+  "note": "Real GitHub API answers for matchwire/matchwire, read 2026-11-25 and projected onto the fields main-reds.mjs reads: every schedule run on main created 2026-10-11T00:00:00Z..2026-10-25T00:00:00Z, and the jobs (filter=latest) of the 45 runs that completed without ending green. Each jobs answer is trimmed: it keeps only the jobs that ended failure, timed_out or cancelled, and the jobs named check or db-int whatever they ended; each job kept keeps only its steps that ended failure, timed_out or cancelled, in their order; and its total_count is the number of jobs kept, not GitHub's.",
+  "runs": {
+    "total_count": 156,
+    "workflow_runs": [
+      {
+        "id": 40142466298,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T23:22:24Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40133144783,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T21:11:50Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40121695565,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T18:39:23Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40108917813,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T15:52:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40100696056,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-24T14:02:03Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 40092164413,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T12:00:38Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40085341331,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-24T10:17:46Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 40076717179,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-24T08:06:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40074594111,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-24T07:33:15Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 40073013343,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T07:09:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40065816194,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-24T05:19:43Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40052068851,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-24T01:56:55Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40040108624,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-23T23:30:53Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 40020674009,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-23T20:37:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39995633692,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-23T17:30:31Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39975977609,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-23T15:10:24Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39955968411,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-23T12:47:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39943137481,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-23T11:01:10Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39925190731,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-23T08:30:59Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39920694541,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-23T07:52:25Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39917596428,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-23T07:25:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39907142933,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-23T05:41:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39887176509,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-23T02:00:26Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39873331985,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-22T23:40:28Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39851801215,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-22T20:46:57Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39823264158,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-22T17:30:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39803937849,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-22T15:20:41Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39777956779,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-22T12:23:34Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39768541386,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-22T11:10:06Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39748827732,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-22T08:35:05Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39743666303,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-22T07:53:11Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39734777205,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-22T06:34:22Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39729556628,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-22T05:42:30Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39706675637,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-22T01:36:38Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39691686801,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-21T23:10:44Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39666223853,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-21T19:58:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39629623520,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-21T15:52:31Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39624681562,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-21T15:20:09Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39590001329,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-21T11:10:38Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39587467262,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-21T10:50:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39570103437,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-21T08:32:56Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39565561828,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-21T07:56:33Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39551779543,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-21T05:49:55Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39550860303,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-21T05:40:14Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39524204567,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-21T00:55:09Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39508857491,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-20T22:32:26Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39482916599,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-20T19:22:34Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39446069534,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-20T15:11:06Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39445854532,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-20T15:09:42Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39411393751,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-20T10:56:00Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39406416645,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-20T10:13:34Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39393887575,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-20T08:30:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39389448831,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-20T07:52:42Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39375933832,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-20T05:38:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39374290689,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-20T05:19:39Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39348780887,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-20T00:37:55Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39327979694,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-19T21:30:08Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39290524000,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-19T17:01:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39290314536,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-19T16:59:54Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39249813844,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-19T12:09:04Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39235840188,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-19T10:13:00Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39227984946,
+        "path": ".github/workflows/codeql.yml",
+        "created_at": "2026-10-19T09:09:53Z",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1
+      },
+      {
+        "id": 39225660473,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-19T08:50:37Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39219922567,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-19T08:02:14Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39205653101,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-19T05:39:06Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39199733196,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-19T04:29:34Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39190725724,
+        "path": ".github/workflows/model-ledger.yml",
+        "created_at": "2026-10-19T02:35:57Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39178794070,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-19T00:00:00Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39169690206,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T21:51:44Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39159279282,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T19:33:04Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39149421627,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T17:24:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39134751760,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T14:09:53Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39134228374,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-18T14:02:48Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39120183449,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T10:40:31Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39119114764,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-18T10:24:20Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39109799597,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-18T08:00:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39107471885,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-18T07:23:22Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39101948166,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T05:50:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39100266611,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-18T05:21:26Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39084833263,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-18T01:00:01Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39077704713,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T23:06:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39069490206,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T21:05:53Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39059744658,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T18:48:51Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39049687472,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T16:30:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39037986617,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-17T13:47:04Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39035869120,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T13:16:14Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39023817503,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-17T10:09:25Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39022224527,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T09:43:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39014864878,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-17T07:46:05Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39012549673,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-17T07:09:01Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 39007182749,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T05:41:27Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 39005644709,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-17T05:16:18Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38990155954,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-17T01:16:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38979286156,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-16T23:03:02Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38964382591,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-16T20:44:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38943115681,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-16T17:53:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38919590036,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-16T14:54:34Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38910959884,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-16T13:50:21Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38889035640,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-16T10:42:50Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38876694587,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-16T08:53:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38871745981,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-16T08:08:46Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38867399093,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-16T07:28:06Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38855407516,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-16T05:22:09Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38847853833,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-16T03:54:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38826203155,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T23:52:52Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38811502034,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T21:39:16Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38785459408,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T18:25:12Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38757339563,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-15T15:06:09Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38750327216,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T14:19:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38723287596,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-15T10:52:05Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38712696367,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T09:24:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38704484680,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-15T08:16:26Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38700417863,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-15T07:41:11Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38687156220,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-15T05:30:34Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38681900178,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T04:31:21Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38657696962,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-15T00:02:36Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38640502461,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-14T21:28:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38610772105,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-14T17:55:26Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38587349075,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-14T15:12:51Z",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_attempt": 1
+      },
+      {
+        "id": 38567690480,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-14T12:56:22Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38554878510,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-14T11:11:54Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38536898612,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-14T08:41:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38531759951,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-14T07:57:22Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38527439686,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-14T07:18:10Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38518248378,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-14T05:44:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38498020227,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-14T01:52:13Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38481957034,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-13T23:04:33Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38447190991,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-13T18:29:40Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38440290715,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-13T17:38:31Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38406131642,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-13T13:35:00Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38391050064,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-13T11:33:33Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38384181646,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-13T10:33:32Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38378114094,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-13T09:41:25Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38361874315,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-13T07:18:51Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38343681317,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-13T03:51:35Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38322676770,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-12T23:32:32Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38300395656,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-12T19:51:21Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38280270367,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-12T16:51:15Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38262936489,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-12T14:26:32Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38240997006,
+        "path": ".github/workflows/codeql.yml",
+        "created_at": "2026-10-12T11:10:52Z",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1
+      },
+      {
+        "id": 38238470047,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-12T10:46:55Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38231333707,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-12T09:39:50Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38217038564,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-12T07:18:51Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38214796411,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-12T06:53:39Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38200149229,
+        "path": ".github/workflows/model-ledger.yml",
+        "created_at": "2026-10-12T03:32:27Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38190519907,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-12T01:05:19Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38178265182,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-11T21:54:20Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38162358987,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-11T18:05:38Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38155057171,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-11T16:20:37Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38142077401,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-11T13:09:48Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38138056443,
+        "path": ".github/workflows/renovate-liveness.yml",
+        "created_at": "2026-10-11T12:07:05Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38130287946,
+        "path": ".github/workflows/harness-tests.yml",
+        "created_at": "2026-10-11T09:58:47Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38127608625,
+        "path": ".github/workflows/eval.yml",
+        "created_at": "2026-10-11T09:13:39Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1
+      },
+      {
+        "id": 38119109655,
+        "path": ".github/workflows/renovate-ai-merge.yml",
+        "created_at": "2026-10-11T06:45:41Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38117681188,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-11T06:19:24Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      {
+        "id": 38098502805,
+        "path": ".github/workflows/automerge.yml",
+        "created_at": "2026-10-11T00:27:45Z",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      }
+    ]
+  },
+  "jobs": {
+    "40100696056": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 120892663823,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-24T14:04:59Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/40100696056/job/120892663823",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "40085341331": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 120847016099,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-24T10:17:53Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/40085341331/job/120847016099",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "40074594111": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 120815145682,
+          "name": "retrieval-live",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-24T07:33:23Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/40074594111/job/120815145682",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Golden retrieval with real embeddings (record-only)",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 120815145827,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-24T07:33:23Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/40074594111/job/120815145827",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            },
+            {
+              "number": 11,
+              "name": "Baseline delta check (per-lane regression vs committed ledger)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39975977609": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 120492980653,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-23T15:15:27Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39975977609/job/120492980653",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 120494897581,
+          "name": "Quality diagnosis start",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-23T15:19:18Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39975977609/job/120494897581",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-producer.ts prepare",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39943137481": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 120379197749,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-23T11:01:17Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39943137481/job/120379197749",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39920694541": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 120304922318,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-23T07:52:33Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39920694541/job/120304922318",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39803937849": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 119911990446,
+          "name": "Quality daily MCP",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-22T15:20:51Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39803937849/job/119911990446",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts start",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 119913079157,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-22T15:22:46Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39803937849/job/119913079157",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39768541386": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 119789978099,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-22T11:10:14Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39768541386/job/119789978099",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39743666303": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 119706743714,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-22T07:53:19Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39743666303/job/119706743714",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39624681562": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 119309562444,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-21T15:25:27Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39624681562/job/119309562444",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 119322529526,
+          "name": "Quality writer",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_attempt": 1,
+          "started_at": "2026-10-21T15:50:01Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39624681562/job/119322529526",
+          "steps": [
+            {
+              "number": 3,
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "cancelled"
+            }
+          ]
+        }
+      ]
+    },
+    "39590001329": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 119188289860,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-21T11:10:48Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39590001329/job/119188289860",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39565561828": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 119106867508,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-21T07:56:43Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39565561828/job/119106867508",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39445854532": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 118718601389,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-20T15:30:37Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39445854532/job/118718601389",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 118720437146,
+          "name": "Quality diagnosis start",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-20T15:33:57Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39445854532/job/118720437146",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-producer.ts prepare",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39411393751": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 118589751674,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-20T10:56:08Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39411393751/job/118589751674",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39389448831": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 118517145452,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-20T07:52:50Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39389448831/job/118517145452",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39290314536": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 118188977218,
+          "name": "Quality daily MCP",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-19T17:00:03Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39290314536/job/118188977218",
+          "steps": [
+            {
+              "number": 9,
+              "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 118189922495,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-19T17:01:53Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39290314536/job/118189922495",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            },
+            {
+              "number": 7,
+              "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39249813844": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 118050566629,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-19T12:09:13Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39249813844/job/118050566629",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39227984946": {
+      "total_count": 0,
+      "jobs": []
+    },
+    "39219922567": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 117952567202,
+          "name": "retrieval-live",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-19T08:02:22Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39219922567/job/117952567202",
+          "steps": [
+            {
+              "number": 9,
+              "name": "Upload the run ledger",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 117952567706,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-19T08:02:23Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39219922567/job/117952567706",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            },
+            {
+              "number": 12,
+              "name": "Upload the Promptfoo results",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39190725724": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 117862699674,
+          "name": "ledger",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-19T02:36:05Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39190725724/job/117862699674",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Sync ledger and open the triage PR on a diff",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39134228374": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 117695356360,
+          "name": "Quality daily MCP",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-18T14:02:56Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39134228374/job/117695356360",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts start",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 117695636080,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-18T14:04:11Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39134228374/job/117695636080",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            },
+            {
+              "number": 7,
+              "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39119114764": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 117650887644,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-18T10:24:28Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39119114764/job/117650887644",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39107471885": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 117616341649,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-18T07:23:29Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39107471885/job/117616341649",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39037986617": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 117412442590,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-17T13:51:36Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39037986617/job/117412442590",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 117413066135,
+          "name": "Quality diagnosis start",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-17T13:54:46Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39037986617/job/117413066135",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-producer.ts prepare",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 117413964131,
+          "name": "Quality writer",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-17T13:59:24Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39037986617/job/117413964131",
+          "steps": [
+            {
+              "number": 7,
+              "name": "Run args=(--inventory \"$RUNNER_TEMP/quality-writer/inventory.json\" --diagnoses \"$RUNNER_TEMP/quality-writer/diagnoses.json\" --store \"$RUNNER_TEMP/quality-writer\" --repo \"$GITHUB_REPOSITORY\")",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39023817503": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 117370750479,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-17T10:09:31Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39023817503/job/117370750479",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "39012549673": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 117337961586,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-17T07:09:08Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/39012549673/job/117337961586",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38919590036": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 117036674292,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-16T14:56:41Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38919590036/job/117036674292",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38889035640": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 116933759314,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-16T10:42:57Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38889035640/job/116933759314",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38867399093": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 116863285446,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-16T07:28:09Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38867399093/job/116863285446",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38757339563": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 116502385384,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-15T15:12:35Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38757339563/job/116502385384",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 116504187443,
+          "name": "Quality diagnosis start",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-15T15:16:03Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38757339563/job/116504187443",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-diagnosis-producer.ts prepare",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38723287596": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 116382885277,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-15T10:52:14Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38723287596/job/116382885277",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38700417863": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 116306975272,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-15T07:41:18Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38700417863/job/116306975272",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            },
+            {
+              "number": 11,
+              "name": "Baseline delta check (per-lane regression vs committed ledger)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38587349075": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 115936220633,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_attempt": 1,
+          "started_at": "2026-10-14T15:19:54Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38587349075/job/115936220633",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "cancelled"
+            }
+          ]
+        }
+      ]
+    },
+    "38554878510": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 115821429770,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-14T11:12:02Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38554878510/job/115821429770",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38531759951": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 115745044209,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-14T07:57:32Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38531759951/job/115745044209",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38440290715": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 115444794230,
+          "name": "Quality daily MCP",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-13T17:38:39Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38440290715/job/115444794230",
+          "steps": [
+            {
+              "number": 8,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts start",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 115446247042,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_attempt": 1,
+          "started_at": "2026-10-13T17:41:49Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38440290715/job/115446247042",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "cancelled"
+            }
+          ]
+        }
+      ]
+    },
+    "38406131642": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 115326101814,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-13T13:35:10Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38406131642/job/115326101814",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38378114094": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 115231492983,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-13T09:41:34Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38378114094/job/115231492983",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38300395656": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 114983564448,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-12T19:56:52Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38300395656/job/114983564448",
+          "steps": [
+            {
+              "number": 6,
+              "name": "Run pnpm --filter @matchwire/backend exec tsx src/testing/quality-daily-cli.ts collect",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38262936489": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 114857800432,
+          "name": "probe",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-12T14:26:35Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38262936489/job/114857800432",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Judge the Dependency Dashboard's freshness",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38240997006": {
+      "total_count": 0,
+      "jobs": []
+    },
+    "38231333707": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 114751270037,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-12T09:40:01Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38231333707/job/114751270037",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38200149229": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 114651528880,
+          "name": "ledger",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-12T03:32:35Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38200149229/job/114651528880",
+          "steps": [
+            {
+              "number": 5,
+              "name": "Sync ledger and open the triage PR on a diff",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "38155057171": {
+      "total_count": 3,
+      "jobs": [
+        {
+          "id": 114516212196,
+          "name": "Quality daily MCP",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-11T16:20:37Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38155057171/job/114516212196",
+          "steps": []
+        },
+        {
+          "id": 114516222506,
+          "name": "Quality daily collection",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-11T16:20:40Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38155057171/job/114516222506",
+          "steps": []
+        },
+        {
+          "id": 114516234460,
+          "name": "Quality writer",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-11T16:20:44Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38155057171/job/114516234460",
+          "steps": []
+        }
+      ]
+    },
+    "38127608625": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 114435127760,
+          "name": "eval",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-10-11T09:13:41Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/38127608625/job/114435127760",
+          "steps": [
+            {
+              "number": 10,
+              "name": "Promptfoo live eval (floor threshold)",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

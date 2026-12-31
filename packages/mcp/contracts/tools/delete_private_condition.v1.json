@@ -1,0 +1,45 @@
+{
+  "name": "delete_private_condition",
+  "title": "Delete a private condition",
+  "description": "Delete a private condition by ID from get_private_conditions. It disappears immediately. Saving the same text later classifies it again.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Condition ID from get_private_conditions conditions[].conditionId."
+      }
+    },
+    "required": [
+      "conditionId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "conditionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the deleted condition."
+      }
+    },
+    "required": [
+      "conditionId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  }
+}

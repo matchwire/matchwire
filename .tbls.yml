@@ -1,0 +1,300 @@
+# docs/db is generated from the migration chain — never hand-edited (ADR-0166).
+# Run `just db-docs`; CI's db-int job re-renders and fails on any drift.
+# The rendered title. Pinned, because the schema is read out of a throwaway
+# `mw_docs_<port>` database whose name is keyed per checkout — without this the
+# docs would say "mw_docs_19980" and every checkout would render a different
+# first line.
+name: matchwire
+docPath: docs/db
+
+format:
+  # No column-width padding. Padded Markdown tables re-flow every row whenever
+  # one cell grows, which would turn a one-column change into a whole-file diff
+  # in review; unpadded, a diff shows only what actually changed.
+  adjust: false
+
+er:
+  # Mermaid, not SVG: GitHub renders it inline, it diffs as text in review, and
+  # it keeps Graphviz off both the CI image and every contributor's machine.
+  format: mermaid
+  # Shape only — the prose stays out of the diagrams. Each column's comment
+  # would otherwise ride into its mermaid label, and a paragraph per column is
+  # the same unreadable picture `hideDef` below exists to prevent; the text is
+  # already on the page, in the table's own Columns rows.
+  comment: false
+  # Drop the FK definition from each edge label: on the whole-schema diagram the
+  # labels are unreadable at that scale, and every one of them is spelled out on
+  # the two table pages the edge connects.
+  hideDef: true
+
+exclude:
+  # drizzle's own migration bookkeeping — an artifact of the tool, not schema.
+  - drizzle.__drizzle_migrations
+  # Extension-owned objects that come with the ParadeDB image (PostGIS, pg_ivm,
+  # pg_stat_statements, ParadeDB's internals). They belong to the image, not to
+  # this repository, and would move under us on an image bump.
+  - tiger.*
+  - topology.*
+  - paradedb.*
+  - pdb.*
+  - pgivm.*
+  - public.spatial_ref_sys
+  - public.geography_columns
+  - public.geometry_columns
+  - public.pg_stat_statements
+  - public.pg_stat_statements_info
+  # Monthly partition children. Their names come from `now()` at migrate time
+  # (see 0069/0070/0071 and the capture:partition_maintenance cron), so keeping
+  # them would make the committed docs drift with the calendar and fail this
+  # gate on the first of every month. The partitioned parents stay documented;
+  # which months happen to exist is deployment state, not schema.
+  - public.impressions_*
+  - public.candidacy_transitions_*
+  - public.notification_deliveries_*
+
+# Read the schema through one lens at a time — every table in a single diagram
+# is a picture nobody reads. Each viewpoint renders its own ER diagram at
+# docs/db/viewpoint-<id>.md; the whole-schema diagram stays in docs/db/README.md.
+viewpoints:
+  - id: identity-and-access
+    name: Identity and access
+    desc: >
+      Who is signed in, which organization they act for, and what that lets them
+      do. Two separate auth stacks (staff and candidate) plus the machine seam:
+      API credentials carry the same organization + viewer identity.
+    groups:
+      - name: Staff auth
+        desc: better-auth tables for the employer-side console.
+        tables:
+          - public.staff_auth_users
+          - public.staff_auth_accounts
+          - public.staff_auth_sessions
+          - public.staff_auth_passkeys
+          - public.staff_auth_two_factors
+          - public.staff_auth_sso_providers
+          - public.staff_auth_verifications
+          - public.staff_auth_oauth_clients
+          - public.staff_auth_oauth_access_tokens
+          - public.staff_auth_oauth_consents
+          - public.staff_auth_oauth_refresh_tokens
+          - public.staff_auth_oauth_resources
+          - public.staff_auth_oauth_client_resources
+          - public.staff_auth_oauth_client_assertions
+      - name: Candidate auth
+        desc: >
+          The candidate-side stack, including its OAuth provider surface and
+          the in-flight phone verification ledger.
+        tables:
+          - public.candidate_auth_users
+          - public.candidate_auth_accounts
+          - public.candidate_auth_sessions
+          - public.candidate_auth_passkeys
+          - public.candidate_auth_two_factors
+          - public.candidate_auth_verifications
+          - public.candidate_auth_oauth_clients
+          - public.candidate_auth_oauth_access_tokens
+          - public.candidate_auth_oauth_consents
+          - public.candidate_auth_oauth_refresh_tokens
+          - public.candidate_auth_oauth_resources
+          - public.candidate_auth_oauth_client_resources
+          - public.candidate_auth_oauth_client_assertions
+          - public.phone_verification_requests
+      - name: Membership and roles
+        desc: Organization membership.
+        tables:
+          - public.organizations
+          - public.persons
+          - public.org_memberships
+          - public.org_staff_invitations
+          - public.org_signup_requests
+
+  - id: organizations-and-jobs
+    name: Organizations and jobs
+    desc: >
+      The employer side of the marketplace: the organization, the job it posts,
+      the brief behind that job, and the in-organization feed.
+    groups:
+      - name: Organization
+        desc: The employer entity and the org-level settings a job inherits.
+        tables:
+          - public.organizations
+          - public.organization_profiles
+          - public.organization_import_sources
+          - public.organization_source_connections
+          - public.organization_brief_defaults
+          - public.organization_brief_default_versions
+          - public.organization_known_names
+      - name: Jobs and briefs
+        desc: The posting and the versioned brief the agents negotiate from.
+        tables:
+          - public.jobs
+          - public.job_versions
+          - public.job_external_publications
+          - public.job_external_publication_changes
+          - public.job_publication_outbox
+          - public.job_publication_deliveries
+          - public.job_briefs
+          - public.job_conditions
+          - public.job_brief_versions
+          - public.job_brief_criteria
+          - public.job_brief_revision_proposals
+          - public.job_staff_assignments
+          - public.requisitions
+
+  - id: candidate-profile
+    name: Candidate profile
+    desc: >
+      The person and everything they own about themselves — versioned profile,
+      declared availability, calendar connections, verified claims, and the
+      restricted-schema table that holds protected attributes.
+    tables:
+      - public.persons
+      - public.profile_versions
+      - public.profile_import_sources
+      - public.candidate_private_conditions
+      - public.drafting_instructions
+      - public.condition_compile_residues
+      - public.person_calendar_connections
+      - public.availability_signals
+      - public.employments
+      - public.trusted_issuers
+      - public.verification_annotations
+      - restricted.protected_attributes
+
+  - id: matching-and-candidacy
+    name: Matching and candidacy
+    desc: >
+      From exposure to a decision: what was shown, what drew interest, and the
+      candidacy that carries a person through a job's pipeline.
+    groups:
+      - name: Exposure and interest
+        desc: What was shown to whom, and the signals that came back.
+        tables:
+          - public.impressions
+          - public.interests
+          - public.match_declines
+          - public.match_cards
+          - public.interest_note_drafts
+          - public.match_outcomes
+          - public.suggestion_dismissals
+          - public.frame_consultation_dismissals
+      - name: Candidacy
+        desc: One person's run through one job, and the artifacts it accretes.
+        tables:
+          - public.candidacies
+          - public.candidacy_transitions
+          - public.candidacy_decision_records
+          - public.candidate_job_assessments
+          - public.job_fit_reports
+          - public.candidate_refusals
+          - public.candidate_refusal_suggestion_dismissals
+          - public.employer_ask_responses
+      - name: Materials
+        desc: Employer asks for extra material, and the consent that releases it.
+        tables:
+          - public.material_requests
+          - public.material_consent_records
+
+  - id: conversation
+    name: Talent pools
+    desc: The pools an employer keeps.
+    tables:
+      - public.talent_pools
+      - public.talent_pool_members
+
+  - id: evaluation-and-interviews
+    name: Evaluation and interviews
+    desc: >
+      Asking a colleague to evaluate a candidate — against the job's own
+      evaluation form — and the scheduling seam that turns availability into a
+      confirmed interview.
+    tables:
+      - public.job_evaluation_forms
+      - public.evaluation_requests
+      - public.evaluation_request_items
+      - public.candidate_evaluations
+      - public.availability_slots
+      - public.interview_slots
+      - public.interview_confirmations
+
+  - id: messaging-and-notifications
+    name: Messaging and notifications
+    desc: >
+      Threads people read, and every channel the system reaches them through.
+    groups:
+      - name: Threads
+        desc: The conversation surface both sides read.
+        tables:
+          - public.threads
+          - public.thread_topics
+          - public.agreements
+          - public.proposal_requests
+          - public.thread_participants
+          - public.thread_workstates
+          - public.messages
+          - public.conversation_reply_drafts
+          - public.conversation_asked_facts
+      - name: Subscription and dispatch
+        desc: What a person subscribed to, and the deduplicated delivery log.
+        tables:
+          - public.notification_preferences
+          - public.notification_deliveries
+          - public.notification_dedupe
+      - name: Channels
+        desc: >
+          Per-channel delivery state — email, SMS, push, and the person's own
+          outbound webhooks.
+        tables:
+          - public.email_deliveries
+          - public.email_suppressions
+          - public.sms_deliveries
+          - public.sms_code_sends
+          - public.push_subscriptions
+          - public.push_deliveries
+          - public.person_webhook_endpoints
+          - public.person_webhook_deliveries
+
+  - id: consent-and-delegation
+    name: Consent, disclosure, delegation and ledgers
+    desc: >
+      The governance spine: what a person consented to, what was disclosed to
+      whom, what an agent did on its own, and the operating ledgers that bound
+      what the system spends on its behalf.
+    groups:
+      - name: Consent and disclosure
+        desc: The person's consent, disclosure and acceptance records.
+        tables:
+          - public.consent_records
+          - public.disclosure_policy_records
+          - public.contact_share_records
+          - public.legal_acceptances
+          - public.disclosure_events
+      - name: Delegation
+        desc: What the coordinator did on its own.
+        tables:
+          - public.candidate_standing_delegations
+          - public.delegation_consumptions
+          - public.agent_activity_events
+      - name: Ledgers
+        desc: >
+          Daily spend counters — the LLM attempts per lane, observed and never
+          a stop, and the SMS attempts per person, a per-person cap — what the
+          system spends without asking.
+        tables:
+          - public.llm_spend_ledger
+          - public.sms_spend_ledger
+
+  - id: search-and-vocabulary
+    name: Search index and vocabulary
+    desc: >
+      Retrieval-side state: per-section embeddings and the shared vocabularies
+      that typeaheads and normalization read.
+    tables:
+      - public.chunks
+      - public.match_rankings
+      - public.company_terms
+      - public.skill_terms
+      - public.cert_terms
+      - public.job_skill_terms
+      - public.occupations
+      - public.occupation_merges

@@ -1,0 +1,109 @@
+{
+  "$id": "https://matchwire.dev/schema/notification-event/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 1 (pattern \"1.<minor>.<patch>\", e.g. \"1.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "new_candidate",
+        "profile_view",
+        "scout_received",
+        "recommendation",
+        "approval_pending",
+        "message_received",
+        "interest_received",
+        "mutual_interest",
+        "interview_schedule_updated",
+        "candidacy_stage_changed",
+        "approval_decided",
+        "job_published",
+        "webhook_endpoint_disabled",
+        "evaluation_requested",
+        "candidacy_advance_pending",
+        "interview_slot_responded",
+        "counter_request_received",
+        "counter_request_resolved",
+        "interview_completed",
+        "interview_result_recorded",
+        "interview_reminder"
+      ],
+      "description": "Notification kind: \"new_candidate\" (新着候補), \"profile_view\" (あしあと), \"scout_received\" (受信スカウト), \"recommendation\" (レコメンド — DORMANT: capture vocabulary is additive-only, so the member stays; its fire point is owned by the recommendation MCP), \"approval_pending\" (承認待ち), \"message_received\" (新着メッセージ, additive extension), \"interest_received\" (気になる受信), \"mutual_interest\" (相互気になる — with the previous, additive extensions), \"interview_schedule_updated\" (面接日程の更新, additive extension), the lifecycle events: \"candidacy_stage_changed\" (選考ステージ遷移), \"approval_decided\" (承認決定), \"job_published\" (求人公開), the ops alert \"webhook_endpoint_disabled\" (webhook自動無効化), \"evaluation_requested\" (評価依頼受信, additive extension), the staff-facing decision events (additive extensions): \"candidacy_advance_pending\" (選考判断待ち — 候補者が選考判断の供給集合に入った) and \"interview_slot_responded\" (候補者の面接枠応答), the counter-request pair (additive extensions): \"counter_request_received\" (条件の相談受信 — employer側) and \"counter_request_resolved\" (条件の相談への回答 — 候補者側), the interview-result pair (additive extensions): \"interview_completed\" (面接実施 — 両側の結果入力決断の到着) and \"interview_result_recorded\" (相手方の陽性結果入力 — continue/passedのみ、陰性は既存遷移通知に乗る、ADR-0084), or \"interview_reminder\" (確定した面接枠の事前リマインド — 周期走査が両側の出席者へ時点ごとに一度だけ発火する, additive extension)."
+    },
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The RECIPIENT's organization (organizations.id) — the organization the delivery lands in."
+    },
+    "recipientToken": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The recipient's opaque subject_token (never a person FK — erasure posture)."
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "job",
+            "organization",
+            "candidacy",
+            "thread",
+            "webhook_endpoint"
+          ],
+          "description": "Notification subject kind: \"person\", \"job\", \"organization\", \"candidacy\", \"thread\", or \"webhook_endpoint\" — what the notification is about."
+        },
+        "ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "What the notification is about: a person's opaque subject_token, a job id, an organization id, a candidacy id, or a thread id (mirrors impressions.item_ref)."
+        },
+        "ownerTenantId": {
+          "description": "The organization that owns the subject person record — required iff kind is person (the disclosure gate needs it); forbidden otherwise.",
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "description": "The subject of a notification: what it is about, by opaque reference only."
+    },
+    "setHash": {
+      "description": "Links this delivery to the impressions batch it exposes (impressions.set_hash) — deliveries are impressions' sibling, joined by batch.",
+      "type": "string",
+      "minLength": 1
+    },
+    "dedupeKey": {
+      "description": "Idempotency key: a delivery with the same (organization, recipient, kind, dedupeKey) is published at most once — safe for job retries.",
+      "type": "string",
+      "minLength": 1
+    },
+    "occurredAt": {
+      "description": "When the triggering event happened."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "tenantId",
+    "recipientToken",
+    "subject",
+    "occurredAt"
+  ],
+  "additionalProperties": false,
+  "description": "A notification event (the seam's input contract): strict, versioned, PII-free — refs and tokens only; content is resolved at read time through the disclosure gate."
+}

@@ -1,0 +1,842 @@
+{
+  "brief": {
+    "checkEmployerNameLink": "Write it from your company info",
+    "checkReady": "Every required item is in place. Ready to publish.",
+    "checkRemaining": "{n} items remaining. You can publish once every item is ✓.",
+    "closed": {
+      "backToJob": "Back to the job page",
+      "heading": "This job is {state} and closed.",
+      "note": "A closed job's posting content cannot be edited."
+    },
+    "delegation": {
+      "active": "Delegated (published)",
+      "heading": "Delegation",
+      "inactive": "Starts when you publish",
+      "operations": "Pipeline operations and posting edits"
+    },
+    "fit": {
+      "count": "{n} (now)",
+      "facetLocation": "work location",
+      "facetSalary": "salary",
+      "facetSkills": "required skills",
+      "heading": "Candidates matching these conditions",
+      "loading": "—",
+      "note": "Counted by {facets}.",
+      "noteUnfiltered": "No conditions are entered yet, so all candidates are counted."
+    },
+    "import": {
+      "dropzoneHint": "Job posting or job description (PDF / Word / text)",
+      "sourceLine": "Source: {source}",
+      "urlPlaceholder": "URL of an existing listing or internal document"
+    },
+    "listSeparator": " / ",
+    "metaTitle": "Posting content — matchwire",
+    "officeFrequencyHint": "Enter the actual range of office attendance.",
+    "officeFrequencyLabel": "Office frequency",
+    "officeInLabel": "In office {range}",
+    "orgDefaults": {
+      "adopt": "Adopt as a new version",
+      "adopted": "Adopted. Re-judging starts.",
+      "adoptedPinOnly": "Adopted. Nothing changes for this job.",
+      "currentLabel": "Current",
+      "head": "The company defaults changed. Until you adopt them, this job keeps composing with the previous defaults.",
+      "impact": "{total} candidates under review will be re-judged with the new defaults. Now {positive} are positive, {even} even and {weak} weak.",
+      "inheritLine": "Inheriting {n} company default lines ({m} overridden)",
+      "kind": {
+        "added": "Added line",
+        "removed": "Removed line",
+        "revised": "Reworded line"
+      },
+      "moved": "The company defaults moved on. Reload the page.",
+      "nextLabel": "New",
+      "panelTitle": "Company defaults recheck",
+      "unaffected": "This job overrides the line, so its effect does not change"
+    },
+    "people": {
+      "add": "Add",
+      "addLabel": "Add to {label}",
+      "assigneeOnly": "Show this job to assignees only",
+      "assigneeOnlyDisabledReason": "You cannot change this because you are not one of the assignees",
+      "assigneeOnlyNote": "When enabled, staff outside the assignees cannot see this job at all, including in lists, counts, and notifications.",
+      "error": {
+        "assigneeOnlyNoActiveOwner": "Enabling this requires at least one owner who is an active member",
+        "notFullStaff": "Evaluator-only members cannot be owners or interviewers",
+        "notOrgMember": "Only members of this organization can be selected",
+        "ownersRequired": "At least one owner is required"
+      },
+      "heading": "People on this job",
+      "interviewers": "Interviewers",
+      "interviewersHint": "Open times on their calendars are used to suggest interview slots.",
+      "lead": "Whose turn each decision is starts here.",
+      "owners": "Owners",
+      "ownersHint": "You can choose multiple owners. They receive decisions for this job.",
+      "remove": "Remove {name}"
+    },
+    "preview": {
+      "aboutCompany": "About the company — {name}",
+      "back": "Back to editing",
+      "blank": "Not entered",
+      "breakMinutes": "{minutes}-minute break",
+      "contact": "Contact",
+      "heading": "How it will appear",
+      "inBody": "(as written in the body)",
+      "insuranceNone": "None apply",
+      "legalHeading": "Working conditions (Employment Security Act Art. 5-3)",
+      "noDescription": "The description has not been written yet.",
+      "noOrganization": "(employer name not set)",
+      "open": "View as a job posting",
+      "overtime": "Overtime work applies",
+      "skillsPreferred": "Preferred: {skills}",
+      "skillsRequired": "Required: {skills}",
+      "untitled": "(untitled)"
+    },
+    "publish": {
+      "heading": "Publish",
+      "publishedNote": "Edits go live the moment you save.",
+      "publishedToast": "Published. Each candidate's agent starts considering it.",
+      "publishNow": "Publish",
+      "question": "This publishes “{title}”. The posting becomes visible to candidates, and each candidate's agent starts considering it.",
+      "unmet": "Missing: {items}",
+      "unpublishedToast": "Unpublished.",
+      "unpublishQuestion": "This unpublishes “{title}”. It leaves candidates’ search and matching and shows as “No longer published” on their screens. Candidacies in progress and messages continue."
+    },
+    "revision": {
+      "approve": "Approve as a new version",
+      "approved": "Approved.",
+      "currentLabel": "Current:",
+      "dismiss": "Dismiss",
+      "dismissCancel": "Keep it",
+      "dismissConfirm": "Dismiss it",
+      "dismissQuestion": "Dismiss this proposal?",
+      "evidenceDecline": {
+        "company_unfit": "Decline (fit)",
+        "requirements_unmet": "Decline (requirements)",
+        "timing_not_now": "Decline (timing)"
+      },
+      "evidenceEvaluation": "Evaluation {grade}",
+      "evidenceEvaluationUngraded": "Evaluation (ungraded)",
+      "evidenceMissing": "{n, plural, one {# deleted record} other {# deleted records}}",
+      "evidenceSummary": "Backed by {declines, plural, one {# decline} other {# declines}} and {evaluations, plural, one {# evaluation} other {# evaluations}}",
+      "impact": "{total} matched candidates will be re-judged against the new criteria. Currently {positive} are positive, {even} even and {weak} weak.",
+      "itemsEmpty": "Select at least one item to apply.",
+      "kind": {
+        "decline_rephrase": "Rewording of a decline condition",
+        "meet_add": "Addition to whom to meet",
+        "question_add": "New interview question"
+      },
+      "moved": "The brief was updated, so the next scan will rebuild this proposal.",
+      "panelTitle": "Brief revision proposal",
+      "proposedLabel": "Proposed:"
+    },
+    "salaryManYen": "For an annual salary in JPY, at least one of min/max is required. Enter amounts in units of 10,000 yen.",
+    "section": {
+      "skills": "Skills"
+    },
+    "sections": {
+      "benefits": "Compensation and benefits",
+      "business": "Business and product",
+      "process": "Hiring process",
+      "team": "About the team"
+    },
+    "tell": {
+      "afterPublish": "Available after publishing",
+      "empty": "Still empty",
+      "filled": "{n}/4 fields",
+      "label": "Brief",
+      "note": "Meeting bar, decline criteria, salary latitude, talking points. These are never published, and screening, assessment and vetting get concrete in these words.",
+      "readEdit": "Read / edit",
+      "write": "Tell"
+    }
+  },
+  "conditions": {
+    "add": "Add",
+    "description": "Never shown to candidates.",
+    "error": {
+      "classificationFailed": "Could not be added. Please try again in a moment.",
+      "emptyInput": "Enter a condition.",
+      "rowsLimit": "No more conditions can be added.",
+      "textTooLong": "One condition is too long. Split it into shorter sentences."
+    },
+    "excludedTag": "Not automated",
+    "heading": "Job conditions",
+    "inputLabel": "Add a condition",
+    "lint": {
+      "blockedByClassifier": "This cannot be saved because it concerns personal attributes. Rephrase in terms of the applicant's own aptitude, ability, experience, and working conditions.",
+      "item": "“{expression}”"
+    },
+    "note": {
+      "ambiguous": "Not usable for automation yet, because no concrete value could be pinned. Writing specific numbers or items, such as \"3 years or more is fine\", may make it automatable.",
+      "protected": "This concerns personal attributes, so it cannot be treated as a condition.",
+      "subjective": "This is a matter of taste, so it cannot be automated.",
+      "unsupported": "Not usable for automation yet, because it needs items we do not support."
+    },
+    "placeholder": "Candidates who want fully remote work are out of scope",
+    "summaryOver": "{over} characters over",
+    "summaryRemaining": "{remaining} characters left",
+    "switchLabel": "Use automation",
+    "toast": {
+      "deleted": "Deleted: {label}",
+      "deleteFailed": "Could not delete. Reload the page.",
+      "saved": "Saved.",
+      "undoFailed": "Could not undo. Reload the page.",
+      "undone": "Undone"
+    }
+  },
+  "edit": {
+    "conflict": "This job posting was changed somewhere else. Reload the page and try again.",
+    "draftInUse": "This draft cannot be discarded. It was saved after it was made, published, or already has a candidate relationship.",
+    "jsonldLink": "View posting data",
+    "occupationsHint": "Adding occupations puts this posting on candidates' counts and market views.",
+    "publishBlocked": "Cannot publish, because required items are missing: {items}",
+    "publishHeading": "Publish checklist (Employment Security Act Art. 5-3)",
+    "publishItem": {
+      "contract_period": "Contract period (renewal criteria if fixed-term)",
+      "employer_name": "Employer name",
+      "job_location_code": "Work location (country or region)",
+      "place_of_work": "Place of work (immediately after hiring)",
+      "place_of_work_change_scope": "Scope of changes to the place of work",
+      "probation": "Probation (period and conditions if any)",
+      "smoking_policy": "Passive-smoking prevention measures",
+      "social_insurance": "Applicable insurance, stated explicitly even if none",
+      "wage": "Wages (annual salary minimum or maximum)",
+      "work_content": "Job description",
+      "work_scope_change": "Scope of changes to duties",
+      "working_hours": "Working hours, breaks, and days off"
+    },
+    "unpublish": "Unpublish"
+  },
+  "editor": {
+    "applicantLocation": {
+      "anywhere": "No restriction, so applicants can apply from anywhere",
+      "countries": "Specific countries"
+    },
+    "contact": {
+      "hint": "Published as part of the posting as the contact for enquiries before applying. Once an interview is confirmed, it also appears in the candidate's chat as the day-of contact."
+    },
+    "contract": {
+      "fixed_term": "Fixed-term",
+      "indefinite": "Indefinite"
+    },
+    "currencyOption": "{code} ({name})",
+    "error": {
+      "invalid": "This value can't be saved. Check the input.",
+      "length": "Keep this field within {max} characters.",
+      "required": "Please fill in this field."
+    },
+    "field": {
+      "applicantLocation": "Applicant location",
+      "breakMinutes": "Break (minutes)",
+      "contactEmail": "Email address",
+      "contactNote": "Contact person, hours, etc.",
+      "contactPhone": "Phone number",
+      "contractEndDate": "Contract end date (YYYY-MM-DD)",
+      "contractType": "Contract period",
+      "description": "Job description",
+      "employmentType": "Employment type",
+      "hiringOrganizationAddress": "Recruiting entity's address",
+      "holidays": "Days off",
+      "jobLocation": "Work locations (multiple allowed)",
+      "occupations": "Occupations",
+      "placeOfWork": "Place of work (immediately after hiring)",
+      "placeOfWorkChangeScope": "Scope of changes to the place of work",
+      "probation": "Probation",
+      "probationDetail": "Probation period and conditions",
+      "renewalCriteria": "Renewal criteria",
+      "salaryCurrency": "Currency",
+      "salaryMax": "Max",
+      "salaryMin": "Min",
+      "salaryUnit": "Pay period",
+      "sideJobAcceptance": "Side-job acceptance",
+      "skillsPreferred": "Preferred skills",
+      "skillsRequired": "Required skills",
+      "smokingMeasures": "Passive-smoking prevention measures",
+      "smokingNote": "Notes on passive-smoking measures",
+      "title": "Job title",
+      "workEnd": "End time (HH:MM)",
+      "workScopeChange": "Scope of changes to duties",
+      "workStart": "Start time (HH:MM)"
+    },
+    "hasWorkingHours": "Enter working hours",
+    "hiringOrganization": {
+      "addressHint": "Enter the address to choose the internet listing.",
+      "addressPlaceholder": "Prefecture, city, street, building",
+      "nameHint": "The recruiting entity's name is the organization's name."
+    },
+    "insurance": {
+      "employees_pension": "Employees' pension",
+      "employment_insurance": "Employment insurance",
+      "health_insurance": "Health insurance",
+      "workers_compensation": "Workers' compensation"
+    },
+    "insuranceNone": "None apply",
+    "insuranceNoneHint": "Check this to confirm that no insurance applies. Leaving it blank gives no answer.",
+    "materials": {
+      "add": "Add a document",
+      "detail": "Name / note",
+      "kind": {
+        "label": "Kind",
+        "other": "Other",
+        "portfolio": "Portfolio",
+        "resume": "Resume",
+        "work_history": "Work history"
+      },
+      "necessity": {
+        "label": "Required / optional",
+        "optional": "Optional",
+        "required": "Required"
+      },
+      "remove": "Remove",
+      "stage": {
+        "interview_passed": "After a passed interview",
+        "label": "Requested stage",
+        "match": "After mutual interest",
+        "scheduling": "Once scheduling starts"
+      }
+    },
+    "occupationsCeilingNote": "No more can be added. To add another, remove one first.",
+    "occupationSuggestionsLabel": "Suggested from the title",
+    "overtime": "Overtime work applies",
+    "probation": {
+      "exists": "Yes",
+      "none": "No"
+    },
+    "remote": {
+      "full": "Fully remote",
+      "hybrid": "Hybrid",
+      "none": "On-site"
+    },
+    "requirements": {
+      "certification": {
+        "createOption": "Register “{name}” as new",
+        "label": "Certification requirements",
+        "remove": "Remove {name}"
+      },
+      "education": {
+        "label": "Education requirement"
+      },
+      "educationLevel": {
+        "associate": "Associate or above",
+        "bachelor": "Bachelor's or above",
+        "doctorate": "Doctorate or above",
+        "high_school": "High school or above",
+        "master": "Master's or above",
+        "none": "Not required"
+      },
+      "educationLevelHint": {
+        "associate": "junior college, technical college, or vocational school or above",
+        "bachelor": "four-year university degree or above",
+        "doctorate": "doctoral degree",
+        "high_school": "high school diploma or above",
+        "master": "master's degree or above",
+        "none": "explicitly no requirement; if left unset, nothing is disclosed"
+      },
+      "language": {
+        "add": "Add a language",
+        "duplicate": "This language is already listed",
+        "label": "Language requirements",
+        "languageLabel": "Language",
+        "levelLabel": "Minimum level",
+        "remove": "Remove"
+      },
+      "languageLevel": {
+        "basic": "Basic conversation",
+        "business": "Business",
+        "conversational": "Daily conversation",
+        "fluent": "Fluent",
+        "none": "Not required"
+      },
+      "languageLevelHint": {
+        "basic": "simple exchanges are enough",
+        "business": "handles work situations comfortably",
+        "conversational": "everyday conversation is enough",
+        "fluent": "handles almost anything in any setting",
+        "none": "explicitly no requirement; if the row is removed, nothing is disclosed"
+      }
+    },
+    "salaryUnit": {
+      "HOUR": "Hourly",
+      "MONTH": "Monthly",
+      "YEAR": "Annual"
+    },
+    "save": "Save",
+    "saved": "Saved.",
+    "section": {
+      "basics": "Basics",
+      "contact": "Contact",
+      "hiringOrganization": "Recruiting entity",
+      "insurance": "Applicable insurance",
+      "laborConditions": "Working conditions",
+      "location": "Location",
+      "materials": "Submission materials",
+      "requirements": "Application requirements",
+      "salary": "Salary"
+    },
+    "sideJobAcceptance": {
+      "accept": "Accepts side workers",
+      "decline": "Does not accept",
+      "detailLabel": "Side-job acceptance conditions",
+      "detailPlaceholder": "Conditions, if any (weekly-hour cap, meeting windows, …)",
+      "ok": "Side jobs OK"
+    },
+    "skills": {
+      "createOption": "Register “{name}” as new",
+      "input": "Add {label}",
+      "remove": "Remove {name}"
+    },
+    "smoking": {
+      "designated_smoking_area": "Designated smoking room available",
+      "no_smoking_indoors": "No smoking indoors",
+      "other": "Other",
+      "smoking_allowed": "Smoking allowed"
+    },
+    "unset": "Not set"
+  },
+  "employmentType": {
+    "CONTRACTOR": "Contractor",
+    "FULL_TIME": "Full-time employee",
+    "INTERN": "Intern",
+    "PART_TIME": "Part-time",
+    "TEMPORARY": "Temporary"
+  },
+  "externalPublication": {
+    "addressLink": "Enter the recruiting entity's address",
+    "copied": "Copied",
+    "copy": "Copy",
+    "description": "Search engines and the public URL bring the posting to people who have not registered.",
+    "error": {
+      "authority_refused": "You are not authorized for this action. Sign in again.",
+      "invalid_instant": "The original listing date must be today or earlier and the application deadline today or later.",
+      "job_not_published": "Publish to the market to list it.",
+      "original_date_changed": "The original listing date cannot change. Reload the page and try again.",
+      "version_ceiling": "This permission can no longer be changed."
+    },
+    "expired": "The application deadline has passed. Update the deadline to list it again.",
+    "heading": "Internet listing",
+    "item": {
+      "employer_address": "Recruiting entity's address",
+      "employer_contact": "Contact",
+      "employer_name": "Recruiting entity's name",
+      "japan_work_location": "Work location in Japan",
+      "place_of_work": "Place of work",
+      "wage": "Wage",
+      "work_content": "Work content"
+    },
+    "marketUnpublished": "Publish to the market to list it.",
+    "missingIntro": "The listing needs the following items.",
+    "openPublic": "Open the public URL",
+    "originalPublishedAt": "Original listing date",
+    "originalPublishedAtRequired": "Enter the original listing date.",
+    "originalPublishedAtStored": "Original listing date: {date}",
+    "preview": "See the public page",
+    "publicUrl": "Public URL",
+    "publish": "List on the internet",
+    "status": {
+      "listed": "○ Listed",
+      "paused": "− Listing paused",
+      "unlisted": "− Not listed"
+    },
+    "toast": {
+      "granted": "Listed on the internet.",
+      "withdrawn": "The listing was withdrawn. The market publication continues."
+    },
+    "validThrough": "Application deadline",
+    "validThroughRequired": "Enter the application deadline.",
+    "validThroughStored": "Application deadline: {date}",
+    "withdraw": "Withdraw the listing",
+    "withdrawQuestion": "This withdraws the internet listing. The market publication continues. Copies held by search engines and external sites are not removed at once."
+  },
+  "facts": {
+    "gone": "The original posting is no longer published. The key terms remain in the exchange and this ledger.",
+    "titleWithCompany": "{title} — {companyName}",
+    "unpublished": "No longer published"
+  },
+  "list": {
+    "converted": "{stage} {n} (starting {date})",
+    "convertedNoDate": "{stage} {n}",
+    "count": "{n} jobs",
+    "create": "New job",
+    "empty": "No jobs yet.",
+    "emptyClosed": "No ended jobs.",
+    "emptyCreateLink": "Create a job posting",
+    "emptyDraft": "No drafts.",
+    "emptyOpen": "No published jobs.",
+    "lastMove": "Last activity: {date}",
+    "lastMoveNone": "—",
+    "matchInterested": "Interested",
+    "matchReplies": "Replies",
+    "matchReviewed": "Considered this week",
+    "metaTitle": "Jobs — matchwire",
+    "metricNone": "—",
+    "mineToggle": "Owned by me",
+    "missingNotice": "That job was not found. The link may be out of date, or the job is not one you can open.",
+    "ownerAll": "All owners",
+    "ownerEmpty": "No jobs for this owner.",
+    "ownerSelectLabel": "Filter by owner",
+    "ownerShowAll": "Clear the filter",
+    "ownersLabel": "Owners:",
+    "pipelineActive": "In selection: {parts}",
+    "pipelineNone": "No one in selection",
+    "pipelinePart": "{stage} {n}",
+    "pipelineSeparator": " · ",
+    "postingEnded": "No longer posted",
+    "tabClosed": "Ended",
+    "tabDraft": "Drafts",
+    "tabOpen": "Published",
+    "tabsLabel": "Job status",
+    "title": "Jobs",
+    "weekNote": "These numbers run from Monday to when you opened this page. “Considered this week” counts candidates matched with the job for the first time, “Interested” counts candidates you first proposed it to, and “Replies” counts candidates who first replied. A dash for “Considered this week” means no match yet."
+  },
+  "new": {
+    "duplicate": {
+      "copyTitle": "Copy of {title}",
+      "createdToast": "Created “{title}” as a draft.",
+      "discardedToast": "Draft discarded.",
+      "lead": "Copy the posting, people, and private brief into a new draft, then add today's material on its brief.",
+      "sourceLabel": "Job to copy",
+      "sourcePlaceholder": "Choose a job",
+      "submit": "Duplicate into a draft",
+      "title": "Start from an existing job"
+    },
+    "importPlaceholderDescription": "To be written from the imported content.",
+    "importPlaceholderTitle": "Untitled job",
+    "lead": "You can create a draft with just a title and job description. Details such as working conditions come on the next screen.",
+    "metaTitle": "New job — matchwire",
+    "submit": "Create the draft",
+    "title": "New job"
+  },
+  "pipelineTab": {
+    "metaTitle": "Pipeline — matchwire"
+  },
+  "public": {
+    "chrome": {
+      "signIn": "Sign in"
+    },
+    "cta": "Consider this job",
+    "face": {
+      "body": "You cannot express interest in this job at the moment.",
+      "browse": "Find other jobs",
+      "closed": {
+        "title": "Recruitment for this job has ended"
+      },
+      "find": "Find jobs",
+      "meta": "{title} · {organizationName}",
+      "paused": {
+        "title": "This job is not recruiting right now"
+      }
+    },
+    "index": {
+      "description": "The jobs now recruiting that companies chose to list on the internet.",
+      "empty": {
+        "body": "Jobs that companies choose to list on the internet appear here.",
+        "title": "No jobs are listed right now"
+      },
+      "metaTitle": "Jobs currently listed — matchwire",
+      "title": "Jobs currently listed"
+    },
+    "notFound": {
+      "body": "Check the URL. The page may have moved or been removed.",
+      "title": "This page could not be found"
+    },
+    "rail": {
+      "existing": "Already have an account?",
+      "free": "Free for candidates.",
+      "heading": "Make this job your next step.",
+      "lead": "Leave the hard-to-say negotiations and the back-and-forth up to the interview to your own AI, and decide for yourself how much to hand over."
+    },
+    "validity": {
+      "originalPublishedAt": "Listed",
+      "postingUpdatedAt": "Updated",
+      "validThrough": "Deadline"
+    }
+  },
+  "publicPreview": {
+    "back": "Back to the job brief",
+    "certifications": "Certifications: {names}",
+    "conditions": "Conditions",
+    "experienceYears": "{years}+ years of experience",
+    "footer": "The information on this page is listed by the recruiting company.",
+    "heading": "Public page preview",
+    "metaTitle": "Public page preview — matchwire",
+    "missing": "Enter {items} to list it.",
+    "requirements": "Requirements"
+  },
+  "reference": {
+    "briefScope": "Brief notes that candidates never see",
+    "empty": "Not written yet",
+    "notFound": "The job was not found.",
+    "open": "Open the job alongside",
+    "postingScope": "What candidates see",
+    "source": "Source",
+    "title": "Job"
+  },
+  "room": {
+    "agent": {
+      "heading": "matchwire's work (this week)",
+      "inbox": "Open messages"
+    },
+    "closed": {
+      "agentNote": "Matching does not run on a {state} job.",
+      "heading": "This job is {state}",
+      "republish": "Republish and reopen hiring",
+      "republishError": "Could not republish. Check the publish checklist on the posting content page."
+    },
+    "decisions": {
+      "count": "{n}",
+      "empty": "Nothing to decide right now.",
+      "emptyNote": "Decisions that are yours to make will line up here.",
+      "heading": "Awaiting decision",
+      "person": "{name}",
+      "turnOf": "{names}'s turn"
+    },
+    "ended": {
+      "date": "Ended {date}",
+      "heading": "Ended ({n})"
+    },
+    "exclusions": {
+      "activeCandidacyElsewhere": "In an active process on another seat",
+      "closedOrgMember": "Organization members not open to work",
+      "declined": "Declined with a recorded reason",
+      "heading": "Withheld: {total}",
+      "jobRuleHit": "Excluded by the job's conditions",
+      "noDesiredLocations": "No desired work location set yet",
+      "noProfileMaterial": "No structured profile content yet",
+      "reasonCount": "{reason}: {total}",
+      "self": "Yourself"
+    },
+    "matches": {
+      "anonymousName": "Anonymous candidate {handle}",
+      "empty": "No candidates to propose for this job yet.",
+      "note": "Ranked by how strongly work history matches the job. This is a separate read from the condition filter."
+    },
+    "metaTitle": "Job overview — matchwire",
+    "mutualBand": {
+      "conversationDoor": "Open the chat",
+      "date": "Mutual since {date}",
+      "heading": "Mutual interest waiting for a first voice ({n})"
+    },
+    "people": {
+      "count": "{n} people",
+      "heading": "People for this job",
+      "mutual": "{title} — mutual interest",
+      "noProposal": "No proposal yet",
+      "originInterested": "Interested from search · {date}",
+      "originMatched": "Matched · {date}",
+      "passed": "{title} was passed. You can propose again.",
+      "termsTitle": "Terms independent of any job posting",
+      "waiting": "{title} — awaiting their answer"
+    },
+    "pipeline": {
+      "decisiveNote": "Deciding factor: {note}",
+      "empty": "No candidates in the pipeline.",
+      "emptyNote": "When a mutual interest or an application starts, candidates line up here.",
+      "evalAnswer": "Interview evaluation “{aspect}”: {answer}",
+      "heading": "Pipeline now",
+      "stage": "{stage} ({n})"
+    },
+    "pipelineSummary": {
+      "count": "{n}",
+      "door": "See the pipeline tab"
+    },
+    "preparing": {
+      "checkRemaining": "{n, plural, one {# item remains} other {# items remain}} in the publish check under Employment Security Act Art. 5-3: {items}",
+      "continue": "Continue writing",
+      "draftNote": "This job is not published yet. Matching is not running either.",
+      "heading": "Preparing"
+    },
+    "rail": {
+      "market": {
+        "heading": "The market now",
+        "line": "{n} candidates match these conditions right now.",
+        "new7d": "(+{n} in the last 7 days)",
+        "report": "More in reports"
+      }
+    },
+    "returnNote": {
+      "changes": {
+        "job_changed": "re-entered after the job changed",
+        "profile_changed": "re-entered after a profile update",
+        "released": "re-entered after a staff release"
+      },
+      "line": "Previously passed ({reason}) and {change}",
+      "timing": "The chosen date has arrived. This is a reunion proposal. Previously it was “not the right timing”."
+    }
+  },
+  "salary": {
+    "amount": "¥{amount}",
+    "amountYen": "{amount} yen",
+    "hourly": "Hourly {band}",
+    "monthly": "Monthly {band}",
+    "range": "{min}–{max}",
+    "rangeFrom": "from {min}",
+    "rangeUpTo": "up to {max}"
+  },
+  "settingsTab": {
+    "docEval": {
+      "empty": "No document screening aspects yet. Add one and it appears on the document decision and evaluation screens.",
+      "heading": "Document screening aspects",
+      "placeholder": "e.g. Can you read distributed-systems operations experience?",
+      "sub": "Answered by whoever decides on documents and whoever is asked to evaluate them. The overall grade (S/A/B/none) and the one-line comment are shared by every job."
+    },
+    "evalForm": {
+      "addAspect": "+ Add an aspect",
+      "added": "Added the aspect “{aspect}”.",
+      "cancel": "Cancel",
+      "deleteAspect": "Delete this aspect",
+      "deleted": "Deleted the aspect “{aspect}”.",
+      "duplicate": "“{aspect}” is already an aspect.",
+      "freeText": "Free text",
+      "full": "Up to {max} aspects.",
+      "moved": "Moved the aspect “{aspect}” to position {n}.",
+      "optionAdd": "Add an option",
+      "optionAddFirst": "Add an option (2 to 5)",
+      "optionDelete": "Delete",
+      "optionDuplicate": "“{option}” is already an option.",
+      "optionLabel": "Option {n}",
+      "optionMoved": "Moved the option “{option}” to position {n}.",
+      "optionRemove": "Delete option {n}",
+      "optionsMax": "Up to 5 options.",
+      "optionsMin": "Enter at least 2 options.",
+      "questionLabel": "Aspect question",
+      "questionRequired": "Enter the aspect's question.",
+      "reorderAspect": "Reorder the aspect “{aspect}” by dragging or with the arrow keys",
+      "reorderOption": "Reorder option {n} by dragging or with the arrow keys",
+      "rowEdit": "Edit the aspect “{aspect}”",
+      "save": "Save",
+      "typeChoice": "Pick one option",
+      "typeLabel": "How to answer",
+      "typeMulti": "All that apply",
+      "typeText": "Free text",
+      "updated": "Updated the aspect “{aspect}”."
+    },
+    "interviewEval": {
+      "empty": "No interview aspects yet. Add one and it appears on the evaluation screen.",
+      "heading": "Interview aspects",
+      "placeholder": "e.g. Could they join the on-call rotation?",
+      "sub": "Answered by the interview's attendees after the interview. Answers line up on the post-interview decision's comparison table. The overall grade (S/A/B/none) and the one-line comment are shared by every job."
+    },
+    "metaTitle": "Job settings — matchwire",
+    "navLabel": "Job settings contents",
+    "panels": {
+      "docEval": "Document screening aspects",
+      "interviewEval": "Interview aspects",
+      "seat": "Requisition seat"
+    },
+    "seatDone": "Set to {state}.",
+    "seatHeading": "Requisition seat",
+    "seatQuestion": {
+      "closed": "This closes “{title}”. Candidates see “Recruitment for this job has ended”, and no new candidacies are accepted. Candidacies in progress continue; the posting can no longer be edited.",
+      "filled": "This sets “{title}” to filled. Candidates see “Recruitment for this job has ended”, and no new candidacies are accepted. Candidacies in progress continue; the posting can no longer be edited.",
+      "on_hold": "This puts “{title}” on hold. Candidates see “This job is not recruiting right now”, and no new candidacies are accepted. Candidacies in progress continue, and you can reopen at any time."
+    },
+    "seatState": "Current: {state}",
+    "seatTo": "Set to {state}"
+  },
+  "status": {
+    "assigneeOnly": "Assignees only",
+    "assigneeOrphaned": "No active assignee",
+    "draft": "Draft",
+    "published": "Published"
+  },
+  "tabsHead": {
+    "brief": "Posting",
+    "navLabel": "This job's pages",
+    "overview": "Overview",
+    "pipeline": "Pipeline",
+    "settings": "Settings",
+    "tell": "Brief"
+  },
+  "tell": {
+    "closed": {
+      "note": "You cannot write notes for a closed job."
+    },
+    "conflict": "This job's brief was changed somewhere else. Reload the page and try again.",
+    "draft": {
+      "accept": "Apply as is",
+      "acceptedToast": "Added to the decline criteria. It takes effect from the next screening once saved.",
+      "dismiss": "Leave it out",
+      "kicker": "A draft from matchwire — an addition to the decline criteria",
+      "recordsLink": "See the selection records",
+      "source": "Source: {n} decline records from {from} to {to}"
+    },
+    "essentials": {
+      "briefLink": "View the posting",
+      "heading": "Posting essentials",
+      "location": "Location / workstyle",
+      "note": "What you write here shapes how candidates are considered for this posting.",
+      "occupation": "Occupation",
+      "salary": "Salary",
+      "skills": "Required skills"
+    },
+    "field": {
+      "declineCriteria": {
+        "label": "Decline criteria",
+        "placeholder": "e.g. Decline if they equate SRE with operating monitoring tools"
+      },
+      "meetCriteria": {
+        "hint": "Describe what makes you decide to meet someone.",
+        "label": "Meeting bar",
+        "placeholder": "e.g. Hands-on experience operating distributed systems, and able to talk through incidents in their own words"
+      },
+      "salaryLatitude": {
+        "hint": "Explain how much you can actually pay as you would when handing the job over to a colleague.",
+        "label": "Salary latitude",
+        "placeholder": "e.g. Up to 9.5M JPY; with a strong track record the ceiling is negotiable"
+      },
+      "talkingPoints": {
+        "label": "What to emphasise about this job",
+        "placeholder": "e.g. You can reshape the on-call design yourself after joining"
+      }
+    },
+    "guide": {
+      "failed": "The guide could not be generated. Your brief is saved as is",
+      "point": {
+        "declineSafe": "Decline criteria stay lawful",
+        "meetConcrete": "Concrete reasons to meet",
+        "salaryConsistent": "Real salary vs published range",
+        "talkingGrounded": "Talking points have grounding",
+        "unknownsListed": "Unknowns to confirm in interviews"
+      },
+      "rateLimited": "Too many guide runs. Please wait a moment and try again",
+      "rerun": "Run again",
+      "running": "Reading the saved brief…",
+      "status": {
+        "attention": "Worth a look",
+        "ok": "OK",
+        "unknown": "Not judgeable"
+      },
+      "title": "Sufficiency guide",
+      "unavailable": "The guide is unavailable. Reason: {reason}"
+    },
+    "lead": "Never shown to candidates. The more you write, the more concrete the screening, assessment, and vetting become.",
+    "lint": {
+      "blocked": "This cannot be saved because it contains criteria that must not be used: {violations}. Rephrase in terms of the applicant's own aptitude, ability, experience, and working conditions.",
+      "field": {
+        "declineCriteria": "decline criteria",
+        "meetCriteria": "meeting bar",
+        "salaryLatitude": "salary latitude",
+        "talkingPoints": "talking points"
+      },
+      "item": "{field}: “{expression}”",
+      "joiner": ", "
+    },
+    "metaTitle": "Brief — matchwire",
+    "org": {
+      "cancel": "Cancel",
+      "editDefaultsLink": "Edit the company defaults",
+      "errorRequired": "Enter the text.",
+      "inheritedLabel": "Company default",
+      "overriddenChip": "Overridden",
+      "override": "Override",
+      "recheckLink": "Review in the workspace",
+      "recheckNote": "The company defaults changed.",
+      "revert": "Back to inherited",
+      "rowGone": "That row no longer exists. Reload the page.",
+      "saveOverride": "Save the override",
+      "sectionNote": "These lines are inherited from the company defaults. Override to change them for this job only; edit the company defaults to change them everywhere.",
+      "suppress": "Don't apply to this job",
+      "suppressedNote": "Not applied to this job, but the company side keeps the line"
+    },
+    "save": "Save",
+    "saved": "Saved."
+  }
+}

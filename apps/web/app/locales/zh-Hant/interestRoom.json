@@ -1,0 +1,84 @@
+{
+  "counterpartErased": "已離開的使用者",
+  "refusal": {
+    "conversation_not_found": "找不到此聊天。",
+    "job_not_published": "職缺停止刊登後，您無法接受或婉拒該職缺。",
+    "thread_closed": "此聊天已關閉，無法回覆。"
+  },
+  "thread": {
+    "agreementNote": "對方記錄了一項約定。你可以在待決事項中回答。",
+    "agreementOpen": "開啟待決事項",
+    "closedNote": "此聊天已關閉，仍可查看紀錄。",
+    "decidedLog": "查看歷史",
+    "decidedNote": "已決定：{verb}",
+    "draftEmpty": "無法產生草稿。",
+    "draftMade": "已產生草稿。",
+    "draftRefused": "沒有需要回覆的對方訊息，因此未產生草稿。",
+    "makeDraft": "產生草稿",
+    "makeDraftAria": "讓matchwire為你草擬回覆",
+    "messageMeta": "（{dateTime}）",
+    "messagesHeading": "聊天",
+    "metaTitle": "聊天 — matchwire",
+    "mutual": "雙方都有興趣",
+    "notFound": "找不到此聊天。",
+    "passedNote": "您已於{date}婉拒。此聊天會保留為紀錄。",
+    "rail": {
+      "agreedTermsHeading": "話題 — 約定的條件",
+      "agreementLine": "{date} 約定。此約定不依賴任何職缺的條件。",
+      "endTermsQuestion": "這將結束您與{companyName}依{date}約定的條件所進行的流程，且無法復原。",
+      "jobHeading": "話題職缺重點",
+      "noPosting": "此聊天沒有職缺內容紀錄。",
+      "otherJobHeading": "另一個職缺",
+      "requested": "已請求提議 · {date}",
+      "requestProposal": "希望提議另一個職缺",
+      "ringHeading": "此聊天的相關項目",
+      "viewPosting": "查看職缺內容"
+    },
+    "replyLabel": "回覆",
+    "replyNote": "您的回覆會原樣傳送給對方，並保留在此聊天中。",
+    "replyPlaceholder": "輸入給對方的回覆",
+    "replyRequired": "請輸入訊息。",
+    "replySending": "正在傳送回覆。",
+    "replySentNote": "回覆已傳送。",
+    "replySubmit": "傳送回覆",
+    "replyTooLong": "訊息請控制在{max}字以內。",
+    "replyUnavailable": "無法傳送回覆。訊息內容已保留，請檢查網路連線後重試。",
+    "requestRefused": {
+      "already_requested": "已請求提議另一個職缺，將在對方下一次提議後關閉。",
+      "no_open_thread": "此請求需要未關閉的聊天。"
+    },
+    "requestToast": "已請求{company}提議另一個職缺。",
+    "ring": {
+      "continue": "繼續或辭退的決定已送達",
+      "engagement": "開啟進行中的互動",
+      "engagementEnded": "開啟已結束事項的台帳",
+      "log": "查看歷史",
+      "slot": "時段決定已送達"
+    },
+    "shareEnds": "姓名和資料的共享與此聊天將於{date}結束。",
+    "sys": {
+      "agreedTermsOpened": "您對不依賴職缺的條件提議有興趣，雙方都有興趣。此聊天從一開始就以「約定的條件」為話題。該約定不依賴任何職缺的條件。",
+      "agreementReached": "你回答依此約定推進。話題變為「約定的條件」。此約定不依賴任何職缺的條件。",
+      "arrival": "聊天已開始",
+      "considered": "已納入評估",
+      "frameMatched": "已依您登記的條件完成比對",
+      "mutualOpened": "雙方都有興趣，聊天已開啟",
+      "proposalRequested": "你請求了另一個職缺的提議。對方已收到。",
+      "proposed": "對方提案了{titles}。已送達待決事項。",
+      "proposedRing": "開啟待決事項",
+      "proposedTerms": "不依賴職缺的條件",
+      "topicChanged": "對{title}有興趣，雙方都有興趣。話題已改為{title}。"
+    },
+    "topic": {
+      "current": "話題：{title}",
+      "earlier": "先前：{titles}",
+      "joiner": "、"
+    },
+    "topicAgreedTerms": "約定的條件"
+  },
+  "triage": {
+    "accepted": "有興趣",
+    "none": "尚未處理",
+    "passed": "已婉拒・沒有興趣"
+  }
+}

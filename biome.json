@@ -1,0 +1,161 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.1/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/dist-types",
+      "!**/.next",
+      "!**/.source",
+      "!**/.turbo",
+      "!**/coverage",
+      "!**/next-env.d.ts",
+      "!pnpm-lock.yaml",
+      "!docs/db",
+      "!packages/schema/contracts",
+      "!packages/mcp/contracts/tools",
+      "!packages/schema/src/vendor",
+      "!.claude/settings.json",
+      "!.claude/apm-hooks.json",
+      "!.claude/hooks/harness",
+      "!.codex/hooks.json",
+      "!.codex/apm-hooks.json",
+      "!.codex/hooks/harness"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noCommaOperator": "error",
+        "noUselessFragments": "error",
+        "noUselessTernary": "error",
+        "useArrowFunction": "error",
+        "useLiteralKeys": "error",
+        "useOptionalChain": "error"
+      },
+      "correctness": {
+        "noUnusedFunctionParameters": "error"
+      },
+      "style": {
+        "noDescendingSpecificity": "error",
+        "noNonNullAssertion": "error",
+        "useTemplate": "error"
+      },
+      "suspicious": {
+        "noDocumentCookie": "error",
+        "noExplicitAny": "error",
+        "noTemplateCurlyInString": "error"
+      }
+    },
+    "domains": {
+      "react": "recommended"
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "plugins": [
+    {
+      "path": "./biome-plugins/no-raw-color-css.grit",
+      "includes": ["**/apps/web/app/**/*.css"]
+    }
+  ],
+  "overrides": [
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noTemplateCurlyInString": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["docs/**/*.html"],
+      "linter": { "enabled": false }
+    },
+    {
+      "includes": ["scripts/**", "packages/harness/src/**", "harness/.apm/hooks/scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUndeclaredEnvVars": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useExhaustiveDependencies": "warn",
+            "useHookAtTopLevel": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/**/*.{ts,tsx,mts,cts}", "packages/**/*.{ts,tsx,mts,cts}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@matchwire/ee",
+                      "@matchwire/ee/**",
+                      "**/packages/ee",
+                      "**/packages/ee/**",
+                      "**/ee",
+                      "**/ee/**"
+                    ],
+                    "message": "AGPL core must not import packages/ee (commercial, separately licensed). Connect via an interface/DI/flag seam. See docs/decisions/0037."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

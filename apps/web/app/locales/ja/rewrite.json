@@ -1,0 +1,36 @@
+{
+  "applied": "文章を整えました",
+  "ariaLabel": "matchwireに文章を整えてもらう",
+  "button": "整える",
+  "factAsk": {
+    "add": "この事実を足す",
+    "addLabel": "あるなら、その場で1行",
+    "fallbackQuestion": "その内容は、元の本文にはありません。足せる事実はありますか？",
+    "later": "あとで",
+    "placeholder": "例: p99レイテンシを42%改善・月間3.2億リクエスト"
+  },
+  "failed": "文章を整えられませんでした。しばらくしてからもう一度お試しください。",
+  "instruction": {
+    "emptyHint": "指示がないと変わりません",
+    "label": "指示を添えて書き直させる",
+    "placeholder": "例: 成果を先に、簡潔に",
+    "run": "書き直させる"
+  },
+  "noChange": "整えるところは見つかりませんでした。",
+  "panel": {
+    "cancel": "やめる",
+    "draftLead": "書き直し案: {text}",
+    "draftNote": "指示「{instruction}」で書き直した下書きです。反映するまで元の文はそのままです",
+    "open": "書き直させる",
+    "run": "書き直しを頼む",
+    "target": "書き直す職歴"
+  },
+  "presets": {
+    "addNumbers": "数字を足したい",
+    "concise": "簡潔に",
+    "groupLabel": "定型の指示",
+    "joiner": "、",
+    "resultsFirst": "成果を先頭に"
+  },
+  "rateLimited": "回数が多すぎます。少し待ってからもう一度お試しください。"
+}

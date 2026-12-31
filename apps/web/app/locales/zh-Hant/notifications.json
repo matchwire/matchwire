@@ -1,0 +1,57 @@
+{
+  "channelUnavailable": "無法使用",
+  "digestNote": "每15分鐘彙整傳送一次",
+  "emailNotConfigured": "尚未設定外寄郵件（SMTP），因此電子郵件通知目前無法使用。伺服器管理員完成設定後就會啟用。",
+  "heading": "通知設定",
+  "kinds": {
+    "agreement_answered": "應徵者回答約定時",
+    "agreement_recorded": "公司記錄約定時",
+    "candidacy_advance_pending": "需要甄選判斷時",
+    "candidacy_stage_changed": "甄選進入下一階段時",
+    "evaluation_requested": "被請求評估時",
+    "interview_completed": "面試舉行之後",
+    "interview_reminder": "已確定的面試臨近時",
+    "interview_schedule_updated": "面試日程變更時",
+    "interview_slot_response_nudge": "未回覆的面試候選時段臨近時",
+    "message_received": "新訊息",
+    "mutual_interest": "雙方確認都有興趣時",
+    "proposal_received": "收到職缺提議時",
+    "proposal_requested": "應徵者請求提議另一個職缺時"
+  },
+  "push": {
+    "browsers": {
+      "disabled": "已失效（已過期）",
+      "heading": "接收通知的瀏覽器",
+      "lastDelivered": "最近送達：{date}",
+      "remove": "移除",
+      "unknownAgent": "未知瀏覽器"
+    },
+    "heading": "推播通知",
+    "notConfigured": "此環境無法使用推播通知。你仍可設定郵件通知。",
+    "state": {
+      "checking": "正在檢查此瀏覽器…",
+      "denied": "此瀏覽器已封鎖通知。請在瀏覽器設定中允許通知，才能收到推播。",
+      "error": "無法登錄訂閱。請再試一次。",
+      "iosHomeScreenRequired": "在iPhone / iPad上，請從主畫面開啟已加入的Web應用程式以使用推播通知。",
+      "unsupported": "此瀏覽器不支援推播通知。"
+    },
+    "subscribe": "在此瀏覽器接收",
+    "unsubscribe": "停止接收"
+  },
+  "savedToast": "已儲存。",
+  "smsAfterContactUse": "登記為聯絡號碼後",
+  "smsAfterVerification": "驗證號碼後",
+  "state": {
+    "off": "關閉",
+    "on": "開啟"
+  },
+  "table": {
+    "email": "電子郵件",
+    "kind": "通知類型",
+    "push": "推播",
+    "sms": "簡訊"
+  },
+  "toggleEmail": "切換「{kind}」的電子郵件通知",
+  "togglePush": "切換「{kind}」的推播通知",
+  "toggleSms": "切換「{kind}」的簡訊通知"
+}

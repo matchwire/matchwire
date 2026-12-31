@@ -1,0 +1,36 @@
+name: Install the pinned CJK fonts
+description: >-
+  The `fonts-noto-cjk` package `VRT_FONT_CONTRACT` pins, and `fonts-wqy-zenhei`,
+  the CJK font Chromium falls back to inside monospace text and, outside the VRT
+  fontconfig, in the sans-serif stack. Each comes from the cache, or from the
+  Ubuntu pool when the cached file does not match the checksum below, and both
+  are installed only once they match (ADR-0040).
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ~/.cache/noto-cjk-font
+        key: cjk-fonts-noto-cjk-20230817+repack1-3-wqy-zenhei-0.9.45-8
+    - shell: bash
+      env:
+        POOL: https://archive.ubuntu.com/ubuntu/pool
+        PACKAGES: |
+          main/f/fonts-noto-cjk/fonts-noto-cjk_20230817+repack1-3_all.deb 7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c
+          universe/f/fonts-wqy-zenhei/fonts-wqy-zenhei_0.9.45-8_all.deb 496969d65dc5664a3291e678d5cbef6815dc308ee5bf37b656c00af2cb490410
+      run: |
+        set -euo pipefail
+        dir="$HOME/.cache/noto-cjk-font"
+        mkdir -p "$dir"
+        debs=()
+        while read -r path sha256; do
+          [ -n "$path" ] || continue
+          deb="$dir/${path##*/}"
+          if ! echo "$sha256  $deb" | sha256sum -c -; then
+            rm -rf "$deb"
+            curl -fsSL --retry 2 --retry-all-errors --connect-timeout 20 --max-time 120 -o "$deb" "$POOL/$path"
+            echo "$sha256  $deb" | sha256sum -c -
+          fi
+          debs+=("$deb")
+        done <<< "$PACKAGES"
+        sudo dpkg -i "${debs[@]}"

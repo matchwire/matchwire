@@ -1,0 +1,49 @@
+name: Give up durability on a throwaway CI database
+description: >-
+  Switch off fsync, synchronous_commit and full_page_writes on a job's own
+  Postgres service container once, and read them back once (ADR-0056). A
+  setting that did not take is a warning: the suites judge the same without
+  it, only slower. Only for a database the job creates and discards.
+inputs:
+  container:
+    description: The service container's id (`job.services.<name>.id`).
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        # Through env, never expanded into the script text (zizmor
+        # template-injection).
+        DB_CONTAINER: ${{ inputs.container }}
+      run: |
+        set -euo pipefail
+        # An empty id is a wiring mistake, not a slow database: red.
+        : "${DB_CONTAINER:?the service container id is empty}"
+        # The container's own psql, role and database: the runner is not
+        # assumed to carry a client, and the names are read where they are set.
+        sql() {
+          docker exec "$DB_CONTAINER" sh -c \
+            'psql -v ON_ERROR_STOP=1 -AtX -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"' sh "$1"
+        }
+        # One statement per call: ALTER SYSTEM refuses a transaction block.
+        apply() {
+          sql 'ALTER SYSTEM SET fsync = off' \
+            && sql 'ALTER SYSTEM SET synchronous_commit = off' \
+            && sql 'ALTER SYSTEM SET full_page_writes = off' \
+            && sql 'SELECT pg_reload_conf()'
+        }
+        state() {
+          printf 'fsync=%s synchronous_commit=%s full_page_writes=%s' \
+            "$(sql 'SHOW fsync')" "$(sql 'SHOW synchronous_commit')" "$(sql 'SHOW full_page_writes')"
+        }
+        wanted='fsync=off synchronous_commit=off full_page_writes=off'
+        # One attempt and one read. A statement can land while the image's
+        # first boot restarts the server, but the settings only make the
+        # suites faster, so a setting that did not take is a warning, not a red.
+        seen=''
+        if apply > /dev/null && seen=$(state) && [ "$seen" = "$wanted" ]; then
+          echo "ephemeral-db: $seen"
+        else
+          echo "::warning::ephemeral-db: the database did not report ${wanted} (read: ${seen:-none}); the suites run, only slower"
+        fi

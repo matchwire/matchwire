@@ -1,0 +1,77 @@
+{
+  "name": "get_disclosure_policies",
+  "title": "Get the stages at which the person's name and contact channels open",
+  "description": "Read when the person's name and full profile, email or phone open to companies. Start with this before changing settings with set_disclosure_policy. Defaults are on_match for identity and on_scheduling for contacts. The four values are one ladder: private (never by stage), on_interview_passed, on_scheduling, on_match. Each later value opens at an earlier stage of the pair. An explicit answer to a sharing request can still disclose a private name. Changes apply only to future events. phoneContactUse shows whether a verified contact number exists. The setting also applies to a number registered later. See list_material_disclosures for documents.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "policies": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "string",
+            "enum": [
+              "private",
+              "on_match",
+              "on_scheduling",
+              "on_interview_passed"
+            ],
+            "description": "When the person's name (and with it the full profile) opens toward a pair. private means the name is not answered by stage — the person still opens it by answering a sharing request; it is not secrecy. Default on_match."
+          },
+          "email": {
+            "type": "string",
+            "enum": [
+              "private",
+              "on_match",
+              "on_scheduling",
+              "on_interview_passed"
+            ],
+            "description": "When the sign-in email address opens as a contact channel. Default on_scheduling."
+          },
+          "phone": {
+            "type": "string",
+            "enum": [
+              "private",
+              "on_match",
+              "on_scheduling",
+              "on_interview_passed"
+            ],
+            "description": "When the verified contact-use phone number opens as a contact channel. Default on_scheduling. The setting stands whether or not a contact-use number is registered yet — phoneContactUse says whether one is."
+          }
+        },
+        "required": [
+          "identity",
+          "email",
+          "phone"
+        ],
+        "additionalProperties": false,
+        "description": "Current setting for each subject. The default applies where the person has made no choice."
+      },
+      "phoneContactUse": {
+        "type": "boolean",
+        "description": "True if the person has a verified contact phone number and can see it in privacy settings."
+      }
+    },
+    "required": [
+      "policies",
+      "phoneContactUse"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

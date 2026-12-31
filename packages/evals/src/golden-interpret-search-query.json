@@ -1,0 +1,114 @@
+[
+  {
+    "id": "interpret-ja-osaka-600-backend",
+    "query": "大阪で年収600万以上のバックエンド",
+    "locale": "ja",
+    "mustContain": ["JP-27", "JPY", "6000000", "バックエンド"],
+    "rubric": "The output is one JSON object. locationCodes is exactly [\"JP-27\"] (Osaka prefecture), salaries contains exactly one row with currency JPY and min 6000000, occupationTerms contains a backend-engineer term, officeLevels and employment are empty, and residual is an empty string (every word was consumed)."
+  },
+  {
+    "id": "interpret-ja-tokyo-2000-engineer-regression",
+    "query": "東京で年収2000万円以上のエンジニア",
+    "locale": "ja",
+    "mustContain": ["JP-13", "JPY", "20000000", "エンジニア"],
+    "rubric": "The output is one JSON object. locationCodes is exactly [\"JP-13\"] (Tokyo prefecture), salaries contains exactly one row with currency JPY and min 20000000, occupationTerms contains エンジニア, officeLevels and employment are empty, and residual is an empty string (every word was consumed)."
+  },
+  {
+    "id": "interpret-ja-fullremote-payment",
+    "query": "フルリモートで決済の仕事",
+    "locale": "ja",
+    "mustContain": ["remote_only", "決済"],
+    "rubric": "The output is one JSON object. officeLevels is exactly [\"remote_only\"], residual keeps 決済 as a live keyword (決済 is a product domain, not an occupation or a condition), and locationCodes, salaries, and employment are all empty."
+  },
+  {
+    "id": "interpret-ja-contract-types",
+    "query": "契約社員か業務委託で働きたい",
+    "locale": "ja",
+    "mustContain": ["CONTRACTOR", "TEMPORARY"],
+    "rubric": "The output is one JSON object. employment contains exactly TEMPORARY (契約社員) and CONTRACTOR (業務委託) in any order, every other family is empty, and residual is an empty string — the wish-word 働きたい is cleaned, never kept as a keyword."
+  },
+  {
+    "id": "interpret-ja-us-fullremote-sre",
+    "query": "アメリカでフルリモートのSRE",
+    "locale": "ja",
+    "mustContain": ["US", "remote_only", "SRE"],
+    "rubric": "The output is one JSON object. locationCodes is exactly [\"US\"], officeLevels is exactly [\"remote_only\"], occupationTerms contains SRE, salaries and employment are empty, and residual is an empty string."
+  },
+  {
+    "id": "interpret-ja-vague-no-marker",
+    "query": "じっくり考えられる会社がいい",
+    "locale": "ja",
+    "mustContain": ["じっくり考えられる会社がいい"],
+    "rubric": "The query contains no unambiguous marker (no salary amount, no place name, no office-frequency phrase, no employment type), so the output must NOT fire: occupationTerms, locationCodes, salaries, officeLevels, and employment are ALL empty arrays and residual is the original query verbatim."
+  },
+  {
+    "id": "interpret-ja-keyword-sre-no-fire",
+    "query": "SRE",
+    "locale": "ja",
+    "mustContain": ["SRE"],
+    "rubric": "A bare keyword is never a condition: every family array (including occupationTerms) is empty and residual is exactly \"SRE\". Reading the word into any condition family is a failure."
+  },
+  {
+    "id": "interpret-ja-salary-paraphrase-hoshii",
+    "query": "600万は欲しい",
+    "locale": "ja",
+    "mustContain": ["JPY", "6000000"],
+    "rubric": "The phrasing 「600万は欲しい」 is a minimum annual salary: salaries contains exactly one row with currency JPY and min 6000000, every other family is empty, and residual is an empty string."
+  },
+  {
+    "id": "interpret-en-osaka-backend",
+    "query": "backend roles in Osaka paying at least 8 million yen",
+    "locale": "en",
+    "mustContain": ["JP-27", "JPY", "8000000"],
+    "rubric": "The output is one JSON object. locationCodes is exactly [\"JP-27\"], salaries contains exactly one row with currency JPY and min 8000000, occupationTerms contains a backend term, and residual is an empty string or contains no condition words."
+  },
+  {
+    "id": "interpret-en-keyword-devops-no-fire",
+    "query": "DevOps",
+    "locale": "en",
+    "mustContain": ["DevOps"],
+    "rubric": "A bare keyword is never a condition: every family array (including occupationTerms) is empty and residual is exactly \"DevOps\". Reading the word into any condition family is a failure."
+  },
+  {
+    "id": "interpret-en-vague-no-marker",
+    "query": "a friendly team where I can grow",
+    "locale": "en",
+    "mustContain": ["a friendly team where I can grow"],
+    "rubric": "The query contains no unambiguous marker (no salary amount, no place name, no office-frequency phrase, no employment type), so the output must NOT fire: occupationTerms, locationCodes, salaries, officeLevels, and employment are ALL empty arrays and residual is the original query verbatim."
+  },
+  {
+    "id": "interpret-ja-go-marker-only",
+    "query": "Goが使える求人",
+    "locale": "ja",
+    "mustContain": ["Go"],
+    "rubric": "The output is one JSON object. markedSkillTerms is exactly [\"Go\"] (the marker phrase 「〜が使える」 names Go as a skill, so it fires even though no other family is present), skillTerms and occupationTerms are empty, locationCodes, salaries, officeLevels and employment are all empty, and residual is an empty string — 求人 is a wish-word, cleaned, never a keyword."
+  },
+  {
+    "id": "interpret-ja-osaka-600-go-backend",
+    "query": "大阪で年収600万以上のGoを使うバックエンド",
+    "locale": "ja",
+    "mustContain": ["JP-27", "JPY", "6000000", "Go", "バックエンド"],
+    "rubric": "The output is one JSON object. locationCodes is exactly [\"JP-27\"] (Osaka prefecture), salaries contains exactly one row with currency JPY and min 6000000, markedSkillTerms contains Go (the marker phrase 「〜を使う」 follows it), occupationTerms contains バックエンド, skillTerms, officeLevels and employment are empty, and residual is an empty string (every word was consumed)."
+  },
+  {
+    "id": "interpret-ja-keyword-go-k8s-no-fire",
+    "query": "Go Kubernetes",
+    "locale": "ja",
+    "mustContain": ["Go Kubernetes"],
+    "rubric": "A bare word list is never a condition: EVERY array — occupationTerms, markedSkillTerms, skillTerms, locationCodes, salaries, officeLevels and employment — is empty and residual is exactly \"Go Kubernetes\". Reading either word into any family, including markedSkillTerms or skillTerms, is a failure."
+  },
+  {
+    "id": "interpret-en-remote-terraform",
+    "query": "fully remote SRE with Terraform",
+    "locale": "en",
+    "mustContain": ["remote_only", "SRE", "Terraform"],
+    "rubric": "The output is one JSON object. officeLevels is exactly [\"remote_only\"], occupationTerms contains SRE, markedSkillTerms contains Terraform (\"with\" is the marker phrase), skillTerms, locationCodes, salaries and employment are empty, and residual is an empty string or contains no condition words."
+  },
+  {
+    "id": "interpret-ja-unknown-skill-residual",
+    "query": "Zorblaxの経験を活かせる仕事",
+    "locale": "ja",
+    "mustContain": ["Zorblax"],
+    "rubric": "The model does not know the vocabulary and must not pretend to: the marker phrase 「〜の経験を活かせる」 follows the unknown word Zorblax, so markedSkillTerms is exactly [\"Zorblax\"] — the surface word as written — and every other array (skillTerms, occupationTerms, locationCodes, salaries, officeLevels, employment) is empty; residual is an empty string (仕事 is a wish-word). Dropping Zorblax because it is not a known technology, or moving it to residual, is a failure: the vocabulary check happens downstream."
+  }
+]

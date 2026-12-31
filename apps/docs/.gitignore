@@ -1,0 +1,11 @@
+# Aggregated from packages/mcp/contracts/tools by scripts/sync-mcp-tools.mjs
+# The snapshots are the committed source of truth; these are generated.
+/mcp-tools.json
+/public/mcp-tools.json
+
+# Synced from packages/schema/contracts by scripts/sync-contracts.mjs.
+# The schema snapshots are the committed source of truth; this copy is generated.
+/contracts/
+
+# Written by scripts/third-party-notices.mts, the last step of the build.
+/public/third-party-notices.txt

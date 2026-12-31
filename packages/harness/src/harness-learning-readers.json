@@ -1,0 +1,12 @@
+{
+  "repository": "yujiosaka/compound-engineering-plugin",
+  "commit": "63bb42169dd282b2eddfb41338752ff6af1dd534",
+  "base": "57e409e5c8c2c472106bd7d87ac72b724b70826b",
+  "files": {
+    "skills/ce-compound/scripts/session-history/discover-sessions.sh": "3ad03be3d098ab71caf847603872afb03e1b4a6542dc4ea22f85686c12bcdf44",
+    "skills/ce-compound/scripts/session-history/extract-metadata.py": "8c48fffceb088ad2db8b2c76be192df4f85a822e6b8e881f9b0b7bed4c597885",
+    "skills/ce-compound/scripts/session-history/extract-skeleton.py": "5f10e05adc0f1cd9af542c56985c48fb59041b9fcc5ba88d40d6f553956b382d",
+    "skills/ce-compound/scripts/session-history/extract-errors.py": "cedd94569f283853cdbac1d10224c9f2f2d1cf4d335ce624a3d3050f3a821bcd",
+    "LICENSE": "61d89de7646effdaba2d0a4ab7bd0eba60b4094b83efe5bc73c7940e43e93fc6"
+  }
+}

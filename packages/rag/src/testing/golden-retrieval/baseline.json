@@ -1,0 +1,449 @@
+{
+  "hybrid": {
+    "rankerVersion": "match:reciprocal-rrf:2",
+    "perCase": [
+      {
+        "caseId": "golden-p-frontend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-backend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-data",
+        "hitRate": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-mobile",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-sre",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-ml",
+        "hitRate": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 0.932521
+      },
+      {
+        "caseId": "golden-p-qa",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-security",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-frontend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-backend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-data",
+        "hitRate": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-mobile",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-sre",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-ml",
+        "hitRate": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-qa",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-security",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-ml",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-shikaku",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-company",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-ml-rev",
+        "hitRate": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-shikaku-rev",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-company-rev",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-ml-min",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-shikaku-min",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-recip-two-sided-fwd",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-recip-two-sided-rev",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      }
+    ]
+  },
+  "denseOnly": {
+    "rankerVersion": "match:reciprocal-rrf-dense:2",
+    "perCase": [
+      {
+        "caseId": "golden-p-frontend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-backend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-data",
+        "hitRate": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-mobile",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-sre",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-ml",
+        "hitRate": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-qa",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-p-security",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-frontend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-backend",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-data",
+        "hitRate": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-mobile",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-sre",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-ml",
+        "hitRate": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-qa",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-j-security",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-ml",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-shikaku",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-company",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-ml-rev",
+        "hitRate": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-shikaku-rev",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-company-rev",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-ml-min",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-ja-shikaku-min",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-recip-two-sided-fwd",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-recip-two-sided-rev",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      }
+    ]
+  },
+  "similar": {
+    "rankerVersion": "candidate-similar:content-rrf-dense:1",
+    "perCase": [
+      {
+        "caseId": "golden-s-data",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      },
+      {
+        "caseId": "golden-s-ml",
+        "hitRate": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "reciprocalRank": 1,
+        "ndcg": 1
+      }
+    ]
+  }
+}

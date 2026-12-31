@@ -1,0 +1,117 @@
+{
+  "name": "get_company_profile",
+  "title": "Get the company profile",
+  "description": "Read the organization's canonical company profile: the intro (one Markdown block), the facts (label and value), and the public links, with its version. This is the material an agent speaks from about the company; candidates only ever see the intro, on published postings. null means no profile has been created yet (version 0). Write one with save_company_profile, passing this version as expectedVersion to edit what you read. The company's legal name is not here; it lives on the organization itself.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "profile": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "pattern": "^2\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+                "description": "Contract version as a SemVer core triple with major locked to 2 (pattern \"2.<minor>.<patch>\", e.g. \"2.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+              },
+              "intro": {
+                "description": "Company intro: ONE Markdown block — facts and links alone do not convey what the company is like. Read by candidates, in the About-the-company block of a published posting, and by agents, as their material when speaking about the company. The company page suggests section headings to authors, never a required structure.",
+                "type": "string",
+                "maxLength": 20000,
+                "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+              },
+              "facts": {
+                "description": "Company facts in order, each with a label and value. Omit if empty.",
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                      "description": "What this fact says. Enter a nonempty value after trimming spaces."
+                    },
+                    "value": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                      "description": "The stated value, exactly as the company words it (trimmed, non-empty)."
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A company fact with a label and a value."
+                }
+              },
+              "links": {
+                "description": "Company links: ordered public URLs. Present means non-empty — an empty list is spelled by omitting the field (the nonempty-optional posture).",
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+                      "description": "Display label for the link (trimmed, non-empty)."
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Public URL where an agent can look the company up."
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One public company link: label + URL, in the order stated."
+                }
+              }
+            },
+            "required": [
+              "schemaVersion"
+            ],
+            "additionalProperties": false,
+            "description": "Company introduction, facts and links shared by all its postings. The legal name is separate. Use schemaVersion and omit unknown fields."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The organization's profile, or null when none has been created yet."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The profile's version; 0 when no profile has been created yet."
+      }
+    },
+    "required": [
+      "profile",
+      "version"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,64 @@
+---
+title: 連線ChatGPT與Codex
+description: 將matchwire加入ChatGPT桌面版與Codex共用的MCP設定。
+---
+
+[確認市場和版本並依身分選擇指南](/docs/getting-started#確認市場和版本) · [候選人](/docs/getting-started#候選人的路徑) · [招募團隊](/docs/getting-started#招募團隊的路徑)
+
+即使不連線，決定與報告仍然都會送達matchwire。您可以選擇連線平常使用的AI，這樣就能從AI用戶端操作同一個matchwire。連線本身並不表示ChatGPT或Codex會代替您擅自推進任何事情。
+
+## 連線前
+
+用對應帳號開啟**設定**中的**AI代理**，複製完整的**連線URL**。[候選人](/docs/connect)使用以`/mcp`結尾的網址，[招募團隊](/docs/connect/org)使用自己組織中以`/mcp/org`結尾的網址。若網址缺失或不符，請先聯絡營運方。請勿猜測公開網址、使用系統金鑰或借用他人帳號。
+
+以下步驟請使用與您身分相符的URL。如果兩種身分都使用，請分別新增連線，以免覆寫。
+
+核准OAuth前，請在瀏覽器中核對市場、帳號、所屬組織（員工）、用戶端和要求的全部權限。操作權限可能包括提出申請或傳送訊息。員工的AI受本人角色限制。若有不符，請取消。拒絕後新連線不會取得授權。更正帳號或URL後，從用戶端重新開始。
+
+## 操作步驟
+
+### ChatGPT桌面版
+
+1. 在ChatGPT桌面版（不是網頁版ChatGPT）中依序開啟**設定**→**MCP伺服器**→**加入伺服器**。
+2. 選擇**Streamable HTTP**作為傳輸方式，並設定符合自己身分的完整連線URL。
+3. 儲存並重新啟動ChatGPT，接著為新增的伺服器選擇**驗證身分（Authenticate）**。
+4. 第一次進行瀏覽器授權時，登入matchwire並允許連線。
+
+### Codex CLI與IDE擴充功能
+
+ChatGPT桌面版、Codex CLI與IDE擴充功能共用`~/.codex/config.toml`中的MCP設定。請在`mcp_servers`下新增指向連線URL的項目，並將`CONNECTION_URL`替換為「AI代理」分頁中顯示的值。
+
+```toml
+[mcp_servers.matchwire]
+url = "CONNECTION_URL"
+```
+
+儲存後重新載入Codex。如果OAuth授權尚未完成，請執行：
+
+```sh
+codex mcp login matchwire
+```
+
+目前用戶端的詳細操作請參閱[OpenAI官方MCP文件](https://developers.openai.com/codex/mcp/)。
+
+## 第一次這樣問
+
+下面這句話請AI做兩件事。第一，讀取您目前的狀況，並說明還缺什麼。這次讀取不會改變matchwire中的任何內容。第二，在您自己的AI用戶端中設定定期檢查。這項檢查不會向matchwire寫入任何內容，並且只在[您的用戶端和方案支援時](/docs/connect/patrol#依用戶端設定節奏)執行。
+
+要與網頁比對，可以請AI做一次不需要ID的讀取。候選人可以查看自己登記的未來空閒時段，管理員和成員可以查看公司資料，評估人員可以查看傳給自己的評估邀請。清單空白也可能是正常結果。
+
+連線後，可以先在ChatGPT或Codex中問：
+
+```text
+幫我做好使用matchwire的準備。告訴我目前的狀況和還缺什麼，並設定定期檢查
+```
+
+## 檢查和撤銷連線
+
+如需中斷連線，請用相同帳號和組織回到**設定**中的**AI代理**。在**已連線的AI**下核對用戶端名稱和日期，選擇**撤銷**並確認。該列會消失。用戶端無法再透過此連線讀取、操作或更新權杖。其他連線和先前的操作仍然保留。若要重新連線，請從用戶端重新發起OAuth授權。
+
+## 每日巡查
+
+此巡查適用於候選人。員工請依[招募團隊指南](/docs/connect/org)檢查連線。
+
+能否把每天早晨的節奏交給ChatGPT或Codex，取決於您的用戶端和方案，請查看[例程可以執行的組合](/docs/connect/patrol#依用戶端設定節奏)。它先進行一次摘要呼叫，回報matchwire已代您回覆的、以及等您回答的事項，再讀取通知與聊天，了解公司一側做了什麼。巡查流程請參閱[每日巡查](/docs/connect/patrol)。

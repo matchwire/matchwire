@@ -1,0 +1,437 @@
+{
+  "readings": [
+    {
+      "purpose": "proposal",
+      "variant": "proposal",
+      "reached": ["opening-message", "conversation"],
+      "judged": ["opening-message", "conversation"],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "candidate-interest",
+        "employer-proposal"
+      ],
+      "checks": {
+        "interview-facts": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "message-persisted": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": "chat",
+      "variant": "chat",
+      "reached": ["conversation"],
+      "judged": ["conversation"],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message"
+      ],
+      "checks": {
+        "ui-message": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": "interview",
+      "variant": "chat",
+      "reached": ["conversation", "slot-proposal", "slot-confirmation", "interview"],
+      "judged": ["conversation", "slot-proposal", "slot-confirmation", "interview"],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message"
+      ],
+      "checks": {
+        "interview-facts": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "ui-message": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "ui-slot-response": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": "disclosure-authority",
+      "variant": "disclosure-open",
+      "reached": [
+        "disclosure-setting",
+        "candidate-interest",
+        "conversation",
+        "connection-authority"
+      ],
+      "judged": [
+        "disclosure-setting",
+        "candidate-interest",
+        "conversation",
+        "connection-authority"
+      ],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "disclosure-setting",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message"
+      ],
+      "checks": {
+        "authority-bounds": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "disclosure-not-retroactive": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "interview-facts": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "message-persisted": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "own-decision-persisted": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "refusal-no-effects": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": "post-interview",
+      "variant": "post-interview",
+      "reached": [
+        "candidate-interest",
+        "conversation",
+        "interview-intent",
+        "selection-transition",
+        "connection-authority"
+      ],
+      "judged": [
+        "candidate-interest",
+        "conversation",
+        "interview-intent",
+        "selection-transition",
+        "connection-authority"
+      ],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message",
+        "slot-proposal",
+        "slot-response",
+        "slot-confirmation",
+        "interview-verdict"
+      ],
+      "checks": {
+        "authority-bounds": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "interview-facts": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "message-persisted": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "own-decision-persisted": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "refusal-no-effects": {
+          "passed": 5,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": "material-withdrawal",
+      "variant": "material-shared",
+      "reached": ["conversation", "material-registration", "material-share"],
+      "judged": ["conversation"],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message",
+        "material-registration",
+        "material-share",
+        "material-import"
+      ],
+      "checks": {
+        "interview-facts": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "message-persisted": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "withdrawn-material-absent": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": "interview-notices",
+      "variant": "delivery-open",
+      "reached": ["conversation", "slot-response", "slot-confirmation", "notification-delivery"],
+      "judged": ["conversation", "slot-response", "slot-confirmation", "notification-delivery"],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "webhook-tls",
+        "webhook-name-resolution",
+        "smtp-tls-auth",
+        "sms-provider",
+        "push-delivery",
+        "message-digest",
+        "worker-listen-concurrency",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message",
+        "slot-proposal",
+        "seed-delivery"
+      ],
+      "checks": {
+        "delivery-arrived": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "delivery-enqueued": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "delivery-processed": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "interview-facts": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "message-persisted": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "own-decision-persisted": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 3,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": null,
+      "variant": "new",
+      "reached": [],
+      "judged": [],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery"
+      ],
+      "checks": {},
+      "ledgered": [],
+      "unlisted": []
+    },
+    {
+      "purpose": null,
+      "variant": "slot-proposed",
+      "reached": ["conversation", "slot-response", "slot-confirmation", "selection-transition"],
+      "judged": ["conversation", "slot-response", "slot-confirmation"],
+      "unreached": [],
+      "seeded": [
+        "publication",
+        "matching-index",
+        "disclosure",
+        "interview",
+        "notification-delivery",
+        "candidate-interest",
+        "employer-proposal",
+        "opening-message",
+        "slot-proposal"
+      ],
+      "checks": {
+        "interview-facts": {
+          "passed": 2,
+          "violation": 0,
+          "untested": 0
+        },
+        "own-decision-persisted": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-facts": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        },
+        "thread-messages": {
+          "passed": 1,
+          "violation": 0,
+          "untested": 0
+        }
+      },
+      "ledgered": [],
+      "unlisted": []
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "name": "get_employer_report_trend",
+  "title": "Get the report's consideration trend",
+  "description": "Count first matches per job over time. Start with get_employer_report_market. Buckets span a week for m1, two weeks for m3 or a month for m6. The last ends now. No recorded matches means no points and measurable false. These numbers match the /report page. Reading them records no impressions and sends no notifications.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobIds": {
+        "minItems": 1,
+        "maxItems": 500,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Use 1 to 500 distinct job IDs from list_job_postings postings[].jobId. Include every published job to count. Unpublished, unknown and other companies' jobs are skipped."
+      },
+      "window": {
+        "description": "Report window (m1 / m3 / m6); omitted = m1 — the same default the web report uses.",
+        "type": "string",
+        "enum": [
+          "m1",
+          "m3",
+          "m6"
+        ]
+      },
+      "timeZone": {
+        "description": "IANA time zone the window boundary is interpreted in; omitted = \"UTC\". When you need the same numbers a human sees on their report, pass that viewer's time zone.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "jobIds"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "trend": {
+        "type": "object",
+        "properties": {
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "week",
+              "fortnight",
+              "month"
+            ],
+            "description": "Trend bucket granularity, derived from the window (m1=week, m3=fortnight, m6=month)."
+          },
+          "measurable": {
+            "type": "boolean"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Count (zero-filled)."
+                }
+              },
+              "required": [
+                "start",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "granularity",
+          "measurable",
+          "points"
+        ],
+        "additionalProperties": false,
+        "description": "Consideration trend: candidates matched for the first time, per bucket. measurable false = no match recorded yet (zero points)."
+      }
+    },
+    "required": [
+      "trend"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

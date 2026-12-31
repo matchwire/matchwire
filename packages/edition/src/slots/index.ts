@@ -1,0 +1,206 @@
+/**
+ * The slot declarations, one file per kind, the host services a module
+ * receives beside the registry (./host.ts — not a slot), and the entry types of
+ * what a module adds to the web build: its routes (./web-routes.ts), its
+ * catalog namespaces (./web-catalogs.ts), its fragments, with the points
+ * the core declares for them (./web-fragments.ts), its navigation items,
+ * with the seats the core declares for them (./web-nav.ts), and its tabs,
+ * with the seats the core declares for them (./web-tabs.ts) — not slots either. A slot is declared in
+ * the same change as the composition point that reads it. The placement table
+ * and the vocabulary rule for everything declared here live in ../../README.md.
+ */
+export { type ApiScopeContribution, apiScopeBundleSlot } from "./api-scopes";
+export {
+  BearerKeyAnswerError,
+  type BearerKeyExtension,
+  type BearerKeyPublicationAuthority,
+  type BearerKeyPublicationQuestion,
+  type BearerKeyQuestion,
+  type BearerKeyResolution,
+  bearerKeyExtensionSlot,
+  confirmBearerKeyPublicationAuthority,
+  resolveBearerKey,
+} from "./bearer-key";
+export {
+  type AnonymousProfileReturn,
+  announceAnonymousProfileReturn,
+  anonymousProfileReturnSlot,
+  beginMcpOperation,
+  type McpActivity,
+  type McpPrincipal,
+  mcpActivitySlot,
+  type AccountCommit,
+  accountAfterCommitSlot,
+  type AfterCommitHook,
+  type AfterCommitHookFailure,
+  type BeforeWriteHook,
+  type CandidateAccountClose,
+  candidateAccountCloseBeforeSweepSlot,
+  type CandidateProfileCommit,
+  candidateProfileAfterCommitSlot,
+  type JobListingCommit,
+  jobListingAfterCommitSlot,
+  type JobPostingCommit,
+  jobPostingAfterCommitSlot,
+  orgAuthBeforeProviderDeleteSlot,
+  type OrgSignupIssuance,
+  orgSignupAfterIssuanceSlot,
+  type PairMilestone,
+  pairMilestoneAfterCommitSlot,
+  type PersonErasure,
+  personErasureBeforeSweepSlot,
+  runAfterCommitHooks,
+  runBeforeWriteHooks,
+  type SelectionCommit,
+  selectionAfterCommitSlot,
+  type StaffSsoProviderDeleteInput,
+  type WriteVerdict,
+} from "./hooks";
+export {
+  createHostServices,
+  type HostServices,
+} from "./host";
+export { type HttpRouteAccess, type HttpRouteContribution, httpRouteBundleSlot } from "./http";
+export { type WorkerTaskContribution, workerTaskBundleSlot } from "./jobs";
+export { type McpToolContribution, mcpToolBundleSlot } from "./mcp";
+export {
+  type EditionMetadata,
+  editionMetadataSlot,
+  type MigrationJournal,
+  migrationJournalSlot,
+} from "./metadata";
+export {
+  type NotificationChannelContribution,
+  notificationChannelBundleSlot,
+} from "./notification-channels";
+export {
+  type NotificationKindContribution,
+  notificationKindBundleSlot,
+} from "./notification-kinds";
+export {
+  acceptsNewRelationship,
+  acceptsNewRelationshipForJobs,
+  type OrganizationRelationshipGate,
+  organizationRelationshipGateSlot,
+  type RelationshipAnswer,
+  type RelationshipQuestion,
+  type RelationshipQuestionForJobs,
+  type RelationshipRefusal,
+  type RelationshipRefusalOfChosenJobs,
+} from "./relationship-gate";
+export { declareExtensionSlot, type ExtensionBundleSlot, type ExtensionSlot } from "./slot";
+export {
+  allowsNonSsoStaffSession,
+  type StaffNonSsoSessionAnswer,
+  type StaffNonSsoSessionGate,
+  type StaffNonSsoSessionQuestion,
+  staffNonSsoSessionGateSlot,
+} from "./staff-session-gate";
+export {
+  findRouteIntent,
+  type OrgAuthIntentArgs,
+  type OrgAuthIntentResult,
+  orgAuthIntentSlot,
+  type OrgMembersIntentArgs,
+  type OrgMembersIntentResult,
+  orgMembersIntentSlot,
+  type OrgSigninIntentArgs,
+  type OrgSigninIntentResult,
+  orgSigninIntentSlot,
+  type ReportIntentArgs,
+  type ReportIntentResult,
+  reportIntentSlot,
+  type RouteIntent,
+  type RouteIntentResult,
+} from "./web";
+export type { WebCatalogContribution } from "./web-catalogs";
+export {
+  candidateDetailPausedPoint,
+  declareWebFragmentPoint,
+  declareWebTextPoint,
+  decisionsMatchedPausedPoint,
+  homeMatchedPausedPoint,
+  type HomeStatusStripData,
+  type HomeStatusStripLoadArgs,
+  homeStatusStripPoint,
+  jobRoomJobRefusedPoint,
+  jobRoomMatchesPausedPoint,
+  listDetailPanelPausedPoint,
+  type MessageThreadSlotsAsideData,
+  type MessageThreadSlotsAsideLoadArgs,
+  messageThreadSlotsAsidePoint,
+  type OrgAuthPoliciesData,
+  type OrgAuthPoliciesLoadArgs,
+  type OrgAuthPoliciesProps,
+  orgAuthPoliciesPoint,
+  type OrgAuthProvisioningData,
+  type OrgAuthProvisioningLoadArgs,
+  type OrgAuthProvisioningProps,
+  orgAuthProvisioningPoint,
+  type OrgAuthRefusalTextArgs,
+  orgAuthRefusalTextPoint,
+  type OrgMembersRowMenuData,
+  type OrgMembersRowMenuLoadArgs,
+  type OrgMembersRowMenuProps,
+  orgMembersRowMenuPoint,
+  type OrgSigninIdentifyRecoveryProps,
+  orgSigninIdentifyRecoveryPoint,
+  type OrgSigninPasskeyRefusalProps,
+  orgSigninPasskeyRefusalPoint,
+  type OrgSigninRefusalTextArgs,
+  orgSigninRefusalTextPoint,
+  orgSigninSsoErrorHintPoint,
+  type OrgSigninSsoStartRefusalTextArgs,
+  orgSigninSsoStartRefusalTextPoint,
+  type PausedNoteProps,
+  type ProposalRefusalTextArgs,
+  proposalRefusalTextPoint,
+  type OnboardingStepEvent,
+  onboardingStepsPoint,
+  type PublicEntryEvent,
+  type PublicJobReturnEvent,
+  publicEntryPoint,
+  publicJobReturnPoint,
+  authEntryPoint,
+  documentEndPoint,
+  policyLinksEndPoint,
+  accountMenuLinksPoint,
+  type ReportMarketAsideData,
+  type ReportMarketAsideLoadArgs,
+  type ReportMarketAsideProps,
+  reportMarketAsidePoint,
+  type ReportsMarketAsideData,
+  type ReportsMarketAsideLoadArgs,
+  type ReportsMarketAsideProps,
+  type SettingsAiKeysLoadArgs,
+  settingsAiKeysPoint,
+  reportsMarketAsidePoint,
+  styleguideSectionsPoint,
+  WEB_FRAGMENT_POINT_ID_FORM,
+  type WebFragmentContribution,
+  type WebFragmentLoad,
+  type WebFragmentPoint,
+  type WebFragmentPointDeclaration,
+  type WebFragmentProps,
+  type WebFragmentText,
+  type WebLoadedFragmentPoint,
+  type WebTextPoint,
+  webFragmentPoints,
+} from "./web-fragments";
+export {
+  orgSettingsNavSeat,
+  type WebNavItemContribution,
+  type WebNavItemViewer,
+  type WebNavItemVisible,
+  type WebNavSeatDeclaration,
+  webNavSeats,
+} from "./web-nav";
+export type { WebRouteContribution } from "./web-routes";
+export {
+  jobSettingsPanelSeat,
+  staffSettingsTabSeat,
+  WEB_TAB_ID_FORM,
+  type WebTabContribution,
+  type WebTabSeatDeclaration,
+  webTabSeats,
+} from "./web-tabs";

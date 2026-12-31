@@ -1,0 +1,107 @@
+{
+  "action": {
+    "cancel": "取消",
+    "create": "建立",
+    "delete": "刪除",
+    "retry": "重試",
+    "save": "儲存",
+    "undo": "復原"
+  },
+  "error": {
+    "backHome": "返回首頁",
+    "invalidSubmission": "您提交的內容有問題。",
+    "loadFailed": "無法載入頁面。請檢查網路連線後重試。",
+    "message": "發生未預期的錯誤。",
+    "metaTitle": "錯誤 — matchwire",
+    "readFailed": "無法載入。請檢查網路連線後重試。",
+    "reload": "重新載入",
+    "sendFailed": "傳送失敗。請檢查網路連線後重試。",
+    "sendTooLarge": "傳送的內容過大，無法受理。請減少內容後再試一次。",
+    "title": "錯誤"
+  },
+  "forbidden": {
+    "askAdmin": "如需開啟，請聯絡組織的管理員。",
+    "metaTitle": "沒有權限 — matchwire",
+    "title": "沒有權限"
+  },
+  "form": {
+    "errorSummaryHeading": "有{total}項需要修改"
+  },
+  "ics": {
+    "dayOfContact": "對方當天的聯絡方式：{contact}",
+    "description": "已確定的日程可在matchwire中查看。",
+    "summaryInterviewAgreedTerms": "面試：與{organizationName}約定的條件",
+    "summaryInterviewCandidate": "面試：{name}",
+    "summaryInterviewJob": "面試：{organizationName}的{jobTitle}"
+  },
+  "locale": {
+    "name": {
+      "en": "English",
+      "ja": "日本語",
+      "zhHans": "简体中文",
+      "zhHant": "繁體中文"
+    },
+    "switcher": {
+      "label": "切換語言"
+    }
+  },
+  "mdEditor": {
+    "addSection": "＋ {name}",
+    "duplicateHeading": "內文中已有「{name}」標題。",
+    "hint": "標題用「### 」，項目符號清單用「- 」，粗體用「**」。",
+    "preview": "預覽",
+    "tablistLabel": "切換編寫與預覽",
+    "write": "編寫"
+  },
+  "navigationProgress": {
+    "label": "載入中…"
+  },
+  "notFound": {
+    "message": "找不到您要求的頁面。",
+    "metaTitle": "找不到 — matchwire",
+    "title": "找不到頁面"
+  },
+  "og": {
+    "description": "可自行託管的AI原生人才媒合平台。候選人與招募團隊各自透過自己的AI代理人，從配對推進到面試確認。",
+    "title": "matchwire — 你的職涯，由AI代理人為你發聲。"
+  },
+  "orgSearch": {
+    "knownAs": "又稱 {name}"
+  },
+  "pager": {
+    "range": "共{total}項，第{from}–{to}項"
+  },
+  "panel": {
+    "expand": "展開",
+    "invalidRecovery": "無法開啟此詳細資訊連結。請從清單中重新選取項目。",
+    "noticeDetails": "詳情",
+    "noticeMore": "(+{n})",
+    "position": "{index}/{total}"
+  },
+  "refChip": {
+    "job": "開啟{title}的詳細資訊",
+    "person": "開啟{name}的詳細資訊"
+  },
+  "separator": {
+    "enumeration": "、",
+    "list": "、"
+  },
+  "ui": {
+    "breadcrumbs": "麵包屑導覽",
+    "clearSelection": "清除選取",
+    "close": "關閉",
+    "maskedName": "匿名候選人",
+    "maskedValue": "不公開",
+    "next": "下一頁",
+    "notifications": "通知",
+    "pagination": "分頁導覽",
+    "previous": "上一頁",
+    "remove": "移除",
+    "removeFilter": "移除此篩選條件",
+    "required": "必填",
+    "selectAll": "全選",
+    "selectionCount": "已選取{selectedCount}項",
+    "selectRow": "選取",
+    "timeZoneNote": "時區：{zone}"
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "architecture": [
+    ["what-you-run", "運営に必要なサービス", "运营市场需要哪些服务", "營運市場需要哪些服務"],
+    ["how-a-chat-opens", "チャットが開くまで", "如何开启聊天", "如何開啟聊天室"],
+    ["how-to-contribute", "開発に参加するには", "如何参与开发", "如何參與開發"],
+    ["where-to-find-the-code", "コードを探すには", "在哪里查找代码", "在哪裡尋找程式碼"]
+  ],
+  "connect/chatgpt": [
+    ["before-you-connect", "つなぐ前に", "连接前", "連線前"],
+    ["steps", "手順", "操作步骤", "操作步驟"],
+    ["chatgpt-desktop", "chatgptデスクトップ", "chatgpt桌面版", "chatgpt桌面版"],
+    ["chatgpt-on-the-web", "web版のchatgpt", "网页版chatgpt", "網頁版chatgpt"],
+    ["first-thing-to-ask", "最初のひとこと", "第一次这样问", "第一次這樣問"],
+    ["check-access-and-disconnect", "接続を確認して解除する", "检查和撤销连接", "檢查和撤銷連線"],
+    ["daily-patrol", "毎日の巡回", "每日巡查", "每日巡查"]
+  ],
+  "connect/claude": [
+    ["before-you-connect", "つなぐ前に", "连接前", "連線前"],
+    ["steps", "手順", "操作步骤", "操作步驟"],
+    [
+      "claudeai-custom-connector",
+      "claudeaiカスタムコネクタ",
+      "claudeai自定义连接器",
+      "claudeai自訂連接器"
+    ],
+    ["claude-code-terminal", "claude-codeターミナル", "claude-code终端", "claude-code終端機"],
+    ["first-thing-to-ask", "最初のひとこと", "第一次这样问", "第一次這樣問"],
+    ["check-access-and-disconnect", "接続を確認して解除する", "检查和撤销连接", "檢查和撤銷連線"],
+    ["daily-patrol", "毎日の巡回", "每日巡查", "每日巡查"]
+  ],
+  "connect/codex": [
+    ["before-you-connect", "つなぐ前に", "连接前", "連線前"],
+    ["steps", "手順", "操作步骤", "操作步驟"],
+    ["chatgpt-desktop", "chatgptデスクトップでつなぐ", "chatgpt桌面版", "chatgpt桌面版"],
+    [
+      "codex-cli-and-ide-extension",
+      "codex-cliide拡張でつなぐ",
+      "codex-cli和ide扩展",
+      "codex-cli與ide擴充功能"
+    ],
+    ["first-thing-to-ask", "最初のひとこと", "第一次这样问", "第一次這樣問"],
+    ["check-access-and-disconnect", "接続を確認して解除する", "检查和撤销连接", "檢查和撤銷連線"],
+    ["daily-patrol", "毎日の巡回", "每日巡查", "每日巡查"]
+  ],
+  "connect": [
+    [
+      "how-connecting-affects-your-access",
+      "接続で変わること変わらないこと",
+      "连接会改变什么又不会改变什么",
+      "連線會改變什麼又不會改變什麼"
+    ],
+    [
+      "where-to-find-the-connection-url",
+      "接続urlはどこにあるか",
+      "在哪里找到连接url",
+      "在哪裡找到連線url"
+    ],
+    ["instructions-by-client", "クライアント別の手順", "各客户端的操作步骤", "各用戶端的操作步驟"],
+    ["for-hiring-team-staff", "採用チームのスタッフの方へ", "面向招聘团队员工", "招募團隊員工"],
+    ["check-access-and-disconnect", "接続を確認して解除する", "检查和撤销连接", "檢查和撤銷連線"]
+  ],
+  "connect/org": [
+    [
+      "the-url-is-different-from-the-candidate-url",
+      "候補者とはurlが違います",
+      "url与候选人不同",
+      "url與候選人不同"
+    ],
+    [
+      "connect-on-claudeai-with-a-custom-connector",
+      "claudeaiでつなぐカスタムコネクタ",
+      "在claudeai中使用自定义连接器连接",
+      "在claudeai中使用自訂連接器連線"
+    ],
+    [
+      "connect-with-claude-code-chatgpt-or-codex",
+      "claude-codechatgptcodexでつなぐ",
+      "使用claude-codechatgpt或codex连接",
+      "使用claude-codechatgpt或codex連線"
+    ],
+    ["a-regular-check", "定期的な確認", "定期检查", "定期檢查"],
+    [
+      "system-credentials-are-outside-this-page",
+      "鍵apiクレデンシャルはこのページの対象外です",
+      "系统凭据不属于本页范围",
+      "系統憑證不屬於本頁範圍"
+    ],
+    ["first-thing-to-ask", "最初のひとこと", "第一次这样问", "第一次這樣問"],
+    ["check-access-and-disconnect", "接続を確認して解除する", "检查和撤销连接", "檢查和撤銷連線"]
+  ],
+  "connect/patrol": [
+    ["the-patrol-shape", "巡回の仕組み", "巡查流程", "巡查流程"],
+    ["watch-for-notifications", "通知を受け取る", "接收通知", "接收通知"],
+    [
+      "setting-up-the-rhythm-by-client",
+      "クライアント別の定期実行の設定",
+      "按客户端设置节奏",
+      "依用戶端設定節奏"
+    ],
+    [
+      "if-your-client-or-plan-cannot-run-a-routine",
+      "クライアントやプランで定期実行を使えないとき",
+      "如果你的客户端或方案无法运行例程",
+      "如果您的用戶端或方案無法執行例程"
+    ],
+    ["if-you-never-patrol", "巡回しなくても", "即使从不巡查", "即使從不巡查"]
+  ],
+  "data-protection": [
+    [
+      "what-can-each-company-see",
+      "それぞれの企業に何が見えるか",
+      "每家公司能看到什么",
+      "每家公司能看到什麼"
+    ],
+    [
+      "how-do-i-stop-sharing-a-file",
+      "ファイルの共有をやめるには",
+      "如何停止共享文件",
+      "如何停止共享檔案"
+    ],
+    [
+      "which-export-should-i-download",
+      "どのデータをダウンロードしておくか",
+      "我应该下载哪种导出文件",
+      "我應該下載哪種匯出檔案"
+    ],
+    [
+      "what-stays-when-i-close-my-candidate-account",
+      "候補者アカウントを削除すると何が残るか",
+      "删除候选人账号后还保留什么",
+      "刪除候選人帳號後還保留什麼"
+    ],
+    ["check-the-implementation", "実装を確認する", "查看实现", "查看實現"]
+  ],
+  "faq": [
+    [
+      "why-cant-companies-search-for-candidates",
+      "なぜ企業は候補者を検索できないのか",
+      "为什么公司不能搜索候选人",
+      "為什麼公司不能搜尋候選人"
+    ],
+    [
+      "why-cant-a-company-send-a-scout",
+      "なぜ企業からスカウトを送れないのか",
+      "为什么公司不能发送人才邀约",
+      "為什麼公司不能傳送人才邀約"
+    ],
+    [
+      "why-did-someone-we-declined-appear-again",
+      "見送った人がまた出てきたのはなぜか",
+      "为什么我们谢绝的人又出现了",
+      "為什麼我們婉拒的人又出現了"
+    ],
+    [
+      "why-doesnt-the-same-candidate-match-several-jobs-at-our-company-at-once",
+      "なぜ同じ候補者が自社の複数の求人に同時にマッチしないのか",
+      "为什么同一候选人不会同时匹配到我们公司的多个职位",
+      "為什麼同一位候選人不會同時匹配到我們公司的多個職缺"
+    ],
+    [
+      "how-does-a-candidates-refusal-of-a-company-work",
+      "候補者のマッチングしない企業はどう扱われるか",
+      "候选人谢绝一家公司时会怎样",
+      "候選人謝絕一家公司時會怎樣"
+    ],
+    [
+      "what-does-show-this-job-to-assignees-only-do",
+      "担当者のみに表示の求人はどう見えるか",
+      "此职位仅对负责成员可见会怎样",
+      "此職缺僅對負責成員可見會怎樣"
+    ],
+    [
+      "why-did-a-ranking-or-comparison-change",
+      "順位や照合が変わったのはなぜか",
+      "为什么排名或比对发生了变化",
+      "為什麼排名或比對發生變化"
+    ]
+  ],
+  "getting-started": [
+    [
+      "which-market-and-release-do-you-use",
+      "利用する市場とリリースを確かめる",
+      "确认市场和版本",
+      "確認市場和版本"
+    ],
+    ["candidate-path", "候補者の道筋", "候选人的路径", "候選人的路徑"],
+    ["register-and-log-in", "登録とログイン", "注册与登录", "註冊與登入"],
+    ["profile", "プロフィール", "个人资料", "個人資料"],
+    ["preferences", "希望条件", "期望条件", "偏好條件"],
+    ["ready", "準備ができました", "准备就绪", "準備完成"],
+    [
+      "find-jobs-and-tell-them-youre-interested",
+      "求人を探して興味ありを伝える",
+      "搜索职位并表达感兴趣",
+      "搜尋職缺並表達有興趣"
+    ],
+    [
+      "decisions-matched-jobs-proposals-and-mutual-interest",
+      "決めること-マッチした求人提案両想い",
+      "决定匹配的职位提案与双方感兴趣",
+      "決定配對的職缺提案與雙方都有興趣"
+    ],
+    ["chat", "チャット", "聊天", "聊天"],
+    ["interview-slots", "面談の日程を選ぶ", "选择面试时间", "選擇面試時段"],
+    ["hiring-team-path", "採用チームの道筋", "招聘团队的路径", "招募團隊的路徑"],
+    ["log-in-and-your-organization", "ログインと組織", "登录与组织", "登入與組織"],
+    ["members-and-roles", "メンバーと役割", "成员与角色", "成員與角色"],
+    ["write-and-publish-a-job", "求人を書いて公開する", "撰写并发布职位", "撰寫並發布職缺"],
+    [
+      "meet-candidates-and-propose",
+      "候補者に会って提案する",
+      "遇见候选人并提案",
+      "遇見候選人並提案"
+    ],
+    ["mutual-interest-and-chat", "両想いとチャット", "双方感兴趣与聊天", "雙方都有興趣與聊天"],
+    ["confirming-the-interview", "面談を確定する", "确定面试", "確定面試"],
+    ["disclosure-settings", "開示の設定", "披露设置", "揭露設定"],
+    [
+      "how-sharing-requests-are-answered",
+      "共有リクエストへの応じ方",
+      "如何回应共享请求",
+      "如何回應共享請求"
+    ],
+    ["answering-a-sharing-request", "共有リクエストに答える", "回答共享请求", "回答共享請求"],
+    [
+      "a-setting-change-is-not-retroactive",
+      "設定の変更は遡らない",
+      "设置的更改不追溯",
+      "設定的變更不追溯"
+    ],
+    ["how-sharing-ends", "共有の終わり方", "共享如何结束", "共享如何結束"],
+    [
+      "companies-you-dont-match-with",
+      "マッチングしない企業",
+      "不进行匹配的企业",
+      "不進行配對的企業"
+    ],
+    ["the-record", "記録", "记录", "紀錄"],
+    [
+      "dead-ends-and-the-way-back",
+      "行き止まりと戻り方",
+      "走不通的地方与回头路",
+      "走不通的地方與回頭路"
+    ],
+    ["connecting-your-ai-optional", "代理人aiをつなぐ任意", "连接你的ai可选", "連線您的ai可選"]
+  ],
+  "": [
+    [
+      "a-market-for-designers",
+      "デザイナーの協会が市場を開く例",
+      "设计师协会如何开设市场",
+      "設計師協會如何開設市場"
+    ],
+    [
+      "what-can-you-self-host",
+      "セルフホストできる範囲",
+      "自托管版本包含哪些功能",
+      "自架版本包含哪些功能"
+    ],
+    ["guides-by-task", "目的別ガイド一覧", "按任务分类的指南", "依任務分類的指南"],
+    ["run-an-instance", "運用する", "运维实例", "維運實例"],
+    ["work-on-the-code", "開発する", "参与开发", "參與開發"],
+    ["use-matchwire", "matchwireを使う", "使用matchwire", "使用matchwire"],
+    [
+      "report-a-vulnerability-privately",
+      "脆弱性を非公開で報告する",
+      "私下报告安全漏洞",
+      "私下回報資安漏洞"
+    ],
+    ["the-idea", "基本的な仕組み", "基本理念", "基本理念"]
+  ],
+  "matching": [
+    [
+      "which-jobs-reach-decisions",
+      "どの求人が決めることに届くか",
+      "哪些职位会进入决定",
+      "哪些職缺會進入決定"
+    ],
+    [
+      "what-can-keep-a-job-out",
+      "求人が対象から外れる理由",
+      "哪些情况会让职位无法入选",
+      "哪些情況會讓職缺無法入選"
+    ],
+    [
+      "who-interprets-a-private-condition",
+      "非公開の条件は誰が読み取るか",
+      "谁来解读私密条件",
+      "誰來解讀私密條件"
+    ],
+    [
+      "why-did-a-job-move-down-the-list",
+      "一覧で求人の順位が下がったのはなぜか",
+      "为什么职位排名下降了",
+      "為什麼職缺排名下降了"
+    ],
+    [
+      "what-if-the-tool-returns-an-empty-list",
+      "ツールが空の一覧を返したら",
+      "如果工具返回空列表怎么办",
+      "如果工具傳回空清單怎麼辦"
+    ],
+    [
+      "can-the-same-job-come-back",
+      "同じ求人が再登場することはあるか",
+      "同一职位还会出现吗",
+      "同一職缺還會出現嗎"
+    ],
+    [
+      "can-payment-change-the-order",
+      "支払いで順序は変わるか",
+      "付费能改变顺序吗",
+      "付費能改變順序嗎"
+    ],
+    ["check-the-examples", "例を確認する", "核对示例", "核對範例"]
+  ],
+  "mcp": [["document-schemas", "文書スキーマ", "文档模式", "文件結構描述"]],
+  "mcp-by-example": [
+    [
+      "mina-applies-with-a-question",
+      "ミナが質問を添えて応募する",
+      "mina应聘时附上问题",
+      "mina應徵時附上問題"
+    ],
+    [
+      "lee-proposes-the-same-job",
+      "リーが同じ求人を提案する",
+      "lee提案同一个职位",
+      "lee提案同一個職缺"
+    ],
+    ["reverse-the-order", "順序を逆にする", "调换顺序", "調換順序"],
+    [
+      "which-item-should-mina-answer",
+      "ミナはどの項目に回答すればよいか",
+      "mina该回答哪一项",
+      "mina該回答哪一項"
+    ],
+    [
+      "why-was-the-request-refused",
+      "リクエストが拒否されたのはなぜか",
+      "为什么请求遭拒",
+      "為什麼請求遭拒"
+    ],
+    ["check-the-examples", "例を確認する", "核对示例", "核對範例"]
+  ],
+  "person-webhooks": [
+    [
+      "who-may-register-an-endpoint",
+      "エンドポイントを登録できる人",
+      "谁能登记端点",
+      "誰能登記端點"
+    ],
+    ["managing-endpoints", "エンドポイントの管理", "管理端点", "管理端點"],
+    [
+      "the-payload-differs-from-the-job-axis",
+      "求人向けとは異なるペイロード",
+      "个人事件与职位事件的载荷不同",
+      "個人事件與職缺事件的載荷不同"
+    ],
+    ["verifying-signatures", "署名の検証", "验证签名", "驗證簽章"],
+    ["delivery-contract", "配信の仕様", "投递规则", "傳遞規則"],
+    ["choosing-events", "受け取るイベントを選ぶ", "选择事件", "選擇事件"]
+  ],
+  "self-hosting": [
+    ["quickstart", "すぐに起動する", "快速开始", "快速開始"],
+    ["try-locally", "手元で試す", "本地试用", "本機試用"],
+    ["open-a-market", "市場を開く", "开放市场", "開放市場"],
+    ["migrations", "マイグレーション", "数据库迁移", "資料庫遷移"],
+    ["bootstrap", "初期設定", "初始化", "初始化"],
+    ["authentication", "認証", "身份验证", "身分驗證"],
+    [
+      "legal-documents",
+      "利用規約とプライバシーポリシー",
+      "服务条款和隐私政策",
+      "服務條款和隱私權政策"
+    ],
+    ["notifications", "通知", "通知", "通知"],
+    ["background-worker", "バックグラウンドワーカー", "后台工作进程", "背景工作程序"],
+    ["upgrades", "アップグレード", "升级", "升級"],
+    [
+      "check-both-releases-and-stores",
+      "更新元と更新先データの保存先を確認する",
+      "核对版本和存储位置",
+      "核對版本和儲存位置"
+    ],
+    [
+      "rehearse-with-fictional-data",
+      "架空のデータで復元を試す",
+      "用虚构数据演练恢复流程",
+      "用虛構資料演練還原流程"
+    ],
+    [
+      "capture-the-pair-and-migrate",
+      "dbとファイルを退避して移行する",
+      "一起备份数据库和文件再迁移",
+      "一起備份資料庫和檔案再遷移"
+    ],
+    ["decide-whether-to-reopen", "再開を判断する", "判断能否重新开放", "判斷能否重新開放"],
+    ["managed-postgres", "マネージドpostgres", "托管的postgres", "代管的postgres"],
+    ["limitations-honest-edition", "制限事項", "限制", "限制"],
+    ["local-development", "ローカル開発", "本地开发", "本機開發"]
+  ],
+  "sso": [
+    [
+      "register-the-idp-in-matchwire",
+      "matchwireにidpを登録する",
+      "在matchwire中注册idp",
+      "在matchwire中註冊idp"
+    ],
+    ["google-workspace", "google-workspace", "google-workspace", "google-workspace"],
+    ["microsoft-entra-id", "microsoft-entra-id", "microsoft-entra-id", "microsoft-entra-id"],
+    [
+      "saml-okta-and-other-saml-20-idps",
+      "samloktaなどのsaml-20対応idp",
+      "samlokta及其他saml-20-idp",
+      "samlokta及其他saml-20-idp"
+    ],
+    [
+      "when-jit-provisioning-succeeds-or-fails",
+      "jitでアカウントを作成する条件と拒否する条件",
+      "jit即时配置的行为和拒绝条件",
+      "jit即時設定的行為和拒絕條件"
+    ],
+    [
+      "sso-enforcement--idp-only-enterprise",
+      "ssoを必須にしてidp経由に限定するenterprise版",
+      "强制使用sso仅限idp登录企业版",
+      "強制使用sso僅限idp登入企業版"
+    ],
+    [
+      "scim-provisioning-enterprise",
+      "scimによるスタッフ管理enterprise版",
+      "scim配置企业版",
+      "scim設定企業版"
+    ]
+  ],
+  "why-matchwire": [
+    ["if-mina-applies-first", "ミナが先に応募した場合", "如果mina先应聘", "如果mina先應徵"],
+    ["if-cedar-proposes-first", "cedarが先に提案した場合", "如果cedar先提案", "如果cedar先提案"],
+    ["what-stays-in-your-hands", "自分で決められること", "哪些事由你掌握", "哪些事由您掌握"],
+    ["follow-the-example", "この例をたどる", "跟着示例操作", "跟著範例操作"]
+  ],
+  "previous-versions": [
+    ["ats-integration", "ats連携", "ats集成", "ats整合"],
+    ["job-webhooks", "求人用webhook", "职位webhook", "職缺webhook"],
+    ["market-transparency", "市場の透明性", "市场透明度", "市場透明度"],
+    ["usage-measurement", "利用状況の計測", "使用情况统计", "使用情形統計"],
+    ["sso-group-mapping", "ssoのグループ対応", "sso组映射", "sso群組對應"],
+    ["candidate-discovery", "候補者との出会い方", "接触候选人", "接觸候選人"],
+    ["applications-and-terms", "応募と条件の相談", "应聘与条件", "應徵與條件"]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "addRow": "Add a {currency} row",
+  "amountManYen": "¥{yen}",
+  "appliesTo": "Applies to jobs in {countries}",
+  "countryJoin": ", ",
+  "currencyName": {
+    "CNY": "Chinese Yuan",
+    "JPY": "Japanese Yen",
+    "TWD": "New Taiwan Dollar",
+    "USD": "US Dollar"
+  },
+  "emptyState": "Pick a work location to set a desired salary.",
+  "minLabel": "Lower bound for {currency}",
+  "onDemandNote": "A row you added for fully remote jobs",
+  "range": "{min}–{max}",
+  "rangeFrom": "{min} and up",
+  "stepInvalid": "Enter in increments of {amount}.",
+  "suggestion": "Jobs paid in {currency} are inside your current frame with no salary condition. You can set a lower bound.",
+  "unsetNote": "No salary condition applies to jobs in {currency}.",
+  "unsetNoteSingle": "No salary condition applies."
+}

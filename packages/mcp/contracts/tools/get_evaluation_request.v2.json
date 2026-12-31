@@ -1,0 +1,459 @@
+{
+  "name": "get_evaluation_request",
+  "title": "Get one evaluation request",
+  "description": "Read an evaluation request, saved evaluations and the current form. Only the requester, evaluator and admins have access. Use get_evaluation_request_candidate for candidate details. Answer current aspects in order with save_evaluation_request_item. Manual requests use document screening and interview requests use the interview form. Saved answers keep the old form. Agreed terms take only grade and note. Reading the request records no candidate impression.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Request ID from list_evaluation_requests requests[].id."
+      },
+      "viewerPersonId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "With a company key, ask the company for the acting member ID. No tool lists all members. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "required": [
+      "requestId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Request ID for reading or answering this evaluation request."
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Job ID for this evaluation, null for interviews on agreed terms."
+          },
+          "agreementId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agreement ID for an interview on agreed terms. Such requests have no job or evaluation criteria."
+          },
+          "requesterPersonId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ID of the staff member who asked, null for a request created automatically."
+          },
+          "evaluatorPersonId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the evaluator asked to review the candidates."
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "interview"
+            ],
+            "description": "How the request was filed: manual (a staff member) | interview (the post-interview workflow)."
+          },
+          "interviewSlotId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Interview slot ID that prompted the evaluation request, otherwise null."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "completed",
+              "canceled"
+            ],
+            "description": "Current evaluation request status: open, completed or canceled."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+            "description": "When the request was filed (ISO 8601, UTC)."
+          },
+          "canceledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the request was canceled, or null while it stands."
+          },
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "personId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Candidate ID for this request. Use it to read or save this evaluation."
+                },
+                "evaluated": {
+                  "type": "boolean",
+                  "description": "Whether the evaluator has saved an evaluation for this candidate on this request."
+                },
+                "evaluation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "grade": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "S",
+                                "A",
+                                "B"
+                              ],
+                              "description": "Candidate evaluation grade: S | A | B (S = most want to meet). No C grade — declined owns rejection."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The overall grade (S | A | B), or null."
+                        },
+                        "aspectAnswers": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "aspect": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "The aspect text as it read when the evaluation was saved (a snapshot)."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "const": "choice"
+                                  },
+                                  "answer": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 30,
+                                    "description": "The selected option's text, exactly as the form spells it."
+                                  }
+                                },
+                                "required": [
+                                  "aspect",
+                                  "type",
+                                  "answer"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "aspect": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "The aspect text as it read when the evaluation was saved (a snapshot)."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "const": "multi"
+                                  },
+                                  "answer": {
+                                    "minItems": 1,
+                                    "maxItems": 5,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 30
+                                    },
+                                    "description": "The selected options' texts, distinct, exactly as the form spells them."
+                                  }
+                                },
+                                "required": [
+                                  "aspect",
+                                  "type",
+                                  "answer"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "aspect": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 60,
+                                    "description": "The aspect text as it read when the evaluation was saved (a snapshot)."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "const": "text"
+                                  },
+                                  "answer": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300,
+                                    "description": "The free-text answer, trimmed, non-empty, ≤ 300 chars."
+                                  }
+                                },
+                                "required": [
+                                  "aspect",
+                                  "type",
+                                  "answer"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ],
+                            "description": "One saved aspect answer — the aspect text snapshot, its type, and the typed answer. Unanswered aspects have no entry."
+                          },
+                          "description": "The aspects as ANSWERED at save time, in the form's order then — unanswered aspects have no entry."
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "description": "The comment — the reason behind the judgement, read by whoever asked. ≤ 300 chars."
+                        },
+                        "evaluatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
+                          "description": "When the evaluation was first saved (ISO 8601, UTC)."
+                        }
+                      },
+                      "required": [
+                        "grade",
+                        "aspectAnswers",
+                        "note",
+                        "evaluatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "description": "One evaluator's saved evaluation of one candidate on one request."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The saved evaluation, or null while the evaluator has not saved one."
+                }
+              },
+              "required": [
+                "personId",
+                "evaluated",
+                "evaluation"
+              ],
+              "additionalProperties": false,
+              "description": "One evaluation-request item: the candidate, the evaluated flag, and the saved evaluation."
+            },
+            "description": "The requested candidates with their derived evaluated flags."
+          }
+        },
+        "required": [
+          "id",
+          "jobId",
+          "agreementId",
+          "requesterPersonId",
+          "evaluatorPersonId",
+          "origin",
+          "interviewSlotId",
+          "status",
+          "createdAt",
+          "canceledAt",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "The request with the items' CURRENT evaluated flags."
+      },
+      "aspects": {
+        "maxItems": 10,
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "choice"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "The question the aspect asks."
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "options": {
+                  "minItems": 2,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 30
+                  },
+                  "description": "The options the designer wrote, in display order — distinct, 2–5, each ≤ 30 chars."
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "required",
+                "options"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "multi"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "The question the aspect asks."
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "options": {
+                  "minItems": 2,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 30
+                  },
+                  "description": "The options the designer wrote, in display order — distinct, 2–5, each ≤ 30 chars."
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "required",
+                "options"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "text"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "The question the aspect asks."
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "required"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "One evaluation aspect: choice (pick one option) | multi (all that apply) | text (free text)."
+        },
+        "description": "The request lane's CURRENT evaluation aspects in form order — the index space of save_evaluation_request_item's aspectAnswers; [] when the lane has no aspects."
+      },
+      "jobTitle": {
+        "description": "The title of the job the request is about; null on the agreed terms (agreementId names them) and when the job no longer exists.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "requesterName": {
+        "description": "The name of the staff member who filed the request; null on a request an interview filed (it has no requester) and when that person has left the organization.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "interviewStartsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the interview this request was filed for starts (ISO 8601, UTC); null on a request a staff member filed."
+      }
+    },
+    "required": [
+      "request",
+      "aspects",
+      "jobTitle",
+      "requesterName",
+      "interviewStartsAt"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

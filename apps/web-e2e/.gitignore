@@ -1,0 +1,15 @@
+node_modules
+test-results
+playwright-report
+blob-report
+artifacts
+.playwright
+# VRT staff storageState (global-setup.vrt.ts) — a live session cookie.
+.auth
+
+# VRT baselines are rendered only on Linux CI (ADR-0097); local
+# macOS/Windows renders are advisory and must never be committed.
+tests/vrt/__screenshots__/**/*-darwin*.png
+tests/vrt/__screenshots__/**/*-win32*.png
+voiceover/.runs
+real-ime/.runs

@@ -1,0 +1,13 @@
+{
+  "error.internal": "服务器自身出现故障，未能处理此请求。请重试；如果持续失败，请告知服务器的运营者。",
+  "reason.auth_unavailable": "服务器暂时无法验证凭据。请求本身没有问题，请稍后重试。",
+  "reason.insufficient_scope": "当前凭据缺少此调用所需的权限（{requiredScope}）。请带上该权限重新授权连接，或使用拥有该权限的密钥。",
+  "reason.malformed_body": "无法按所声明的压缩格式解压请求正文。请以未压缩的形式发送，或正确压缩后发送。",
+  "reason.malformed_json": "请求正文不是有效的JSON。请修正后重新发送。",
+  "reason.method_not_allowed": "此地址只接受{allow}请求。请用POST发送MCP消息。",
+  "reason.origin_not_allowed": "此服务器不接受来自该页面来源的请求。请使用MCP客户端连接，或请服务器的运营者允许该来源。",
+  "reason.payload_too_large": "请求正文超过了此服务器接受的大小。请减少单次请求发送的内容。",
+  "reason.rate_limited": "短时间内请求过多。请等待{retryAfterSeconds}秒后重试。",
+  "reason.unauthenticated": "此请求没有有效的凭据。请重新连接，或在Authorization标头中发送有效的访问令牌或密钥。",
+  "reason.unsupported_media_type": "此服务器无法读取请求正文的字符集或压缩格式。请以未压缩的UTF-8 JSON发送。"
+}

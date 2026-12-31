@@ -1,0 +1,22 @@
+{
+  "title": "文件",
+  "pages": [
+    "index",
+    "---評估與經營市場---",
+    "why-matchwire",
+    "faq",
+    "self-hosting",
+    "sso",
+    "---開發與整合---",
+    "architecture",
+    "mcp-by-example",
+    "mcp",
+    "person-webhooks",
+    "previous-versions",
+    "---使用現有市場---",
+    "getting-started",
+    "connect",
+    "data-protection",
+    "matching"
+  ]
+}

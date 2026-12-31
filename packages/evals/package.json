@@ -1,0 +1,46 @@
+{
+  "name": "@matchwire/evals",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval:ci": "pnpm dlx promptfoo@0.121.20 eval -c promptfooconfig.yaml --output \"${MW_PROMPTFOO_OUTPUT:-promptfoo-results.json}\"",
+    "eval:live": "tsx src/run-eval-live.ts",
+    "eval:floor": "tsx src/run-eval-floor.ts",
+    "eval:report": "tsx src/report-eval-scores.ts"
+  },
+  "dependencies": {
+    "@matchwire/agent": "workspace:*",
+    "@matchwire/prompts": "workspace:*",
+    "@matchwire/schema": "workspace:*",
+    "ai": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "ajv": "catalog:",
+    "jsonc-parser": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    "./quality-artifacts": "./src/quality-artifacts.ts",
+    "./quality-storage": "./src/quality-storage.ts",
+    "./quality-collection": "./src/quality-collection.ts",
+    "./quality-purposes": "./src/quality-purposes.ts",
+    "./quality-writer": "./src/quality-writer.ts",
+    "./quality-outcomes": "./src/quality-outcomes.ts",
+    "./quality-github-writer": "./src/quality-github-writer.ts",
+    "./quality-github-scope": "./src/quality-github-scope.ts",
+    "./quality-github-fixture": "./src/quality-github-fixture.ts",
+    "./quality-sweep-admission": "./src/quality-sweep-admission.ts",
+    "./quality-ui-golden": "./src/quality-ui-golden.ts",
+    "./quality-incremental": "./src/quality-incremental.ts",
+    "./quality-run-reader": "./src/quality-run-reader.ts",
+    "./quality-signals": "./src/quality-signals.ts",
+    "./quality-github-transport": "./src/quality-github-transport.ts"
+  }
+}

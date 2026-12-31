@@ -1,0 +1,22 @@
+{
+  "any": "こだわらない",
+  "groupLabel": "出社の頻度",
+  "level": {
+    "office_1_2_days": "出社は週1〜2日",
+    "office_3_4_days": "出社は週3〜4日",
+    "office_daily": "毎日出社でかまわない",
+    "office_daily_remote_ok": "毎日出社でかまわないが、家庭や体調などで在宅にできる環境は必要",
+    "office_monthly": "出社は月に数回まで",
+    "remote_only": "出社なし(フルリモート)"
+  },
+  "rangeLabel": "{min}〜{max}",
+  "short": {
+    "office_1_2_days": "週1〜2日",
+    "office_3_4_days": "週3〜4日",
+    "office_daily": "毎日出社",
+    "office_daily_remote_ok": "在宅の余地が必要な毎日出社",
+    "office_monthly": "月に数回",
+    "remote_only": "出社なし"
+  },
+  "stateLabel": "受け入れる範囲:"
+}

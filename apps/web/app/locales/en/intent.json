@@ -1,0 +1,47 @@
+{
+  "delegation": {
+    "auto": {
+      "off": "You answer",
+      "on": "Automatic"
+    },
+    "verbs": {
+      "slots": {
+        "label": "Answer interview slots automatically, within the availability you registered"
+      }
+    }
+  },
+  "interestVerb": {
+    "declined": "Passed",
+    "dismissed": "Removed from saved",
+    "interested": "Interested",
+    "not_interested": "Not interested",
+    "withdrawn": "Withdrawn"
+  },
+  "mobility": {
+    "actively_looking": "Actively looking",
+    "not_looking": "Not looking",
+    "open_to_move": "Open to good offers",
+    "unset": "Not set"
+  },
+  "refusal": {
+    "already_mutual": "Interest is mutual now, so it cannot be undone.",
+    "already_proposed": "This job is already proposed and awaiting their answer, or mutual.",
+    "already_proposed_terms": "Terms independent of any job posting are already proposed and awaiting their answer, or agreed and mutual.",
+    "cannot_propose": "Cannot propose.",
+    "fallback": "Could not be recorded. Reason: {reason}",
+    "job_not_accepting": "You cannot express interest in this job.",
+    "job_not_found": "This job could not be found.",
+    "job_not_published": "You cannot express intent on a job that has not been published yet.",
+    "kind_direction_mismatch": "This action cannot be performed.",
+    "no_open_proposal": "This proposal is not awaiting an answer.",
+    "occurred_at_out_of_order": "This intent expression cannot be recorded because it is out of chronological order.",
+    "pair_not_formed": "You can propose only to a candidate who is matched to one of the company's jobs, or who told you they're interested from search.",
+    "person_not_found": "This candidate could not be found.",
+    "rationale_not_allowed": "A reason can only be attached when withdrawing or passing.",
+    "refused_organization": "This company is on your “Companies you don't match with” list. Remove it from the list to tell them you're interested."
+  },
+  "sideJob": {
+    "not_open": "Not open to side work",
+    "open": "Open to side work"
+  }
+}

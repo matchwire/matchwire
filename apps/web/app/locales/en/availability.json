@@ -1,0 +1,86 @@
+{
+  "agentIntro": "Register your available times and interview slots are matched within them.",
+  "blocks": {
+    "confirmed": "Interview (confirmed)",
+    "confirmedShort": "Confirmed",
+    "proposed": "Interview (proposed)",
+    "proposedShort": "Proposed"
+  },
+  "card": {
+    "add": "Add",
+    "addCount": "Add {added} slots",
+    "anchorLocked": "The date's weekday cannot be removed",
+    "cancel": "Cancel",
+    "chipFourWeeks": "4 weeks out",
+    "chipTwoWeeks": "2 weeks out",
+    "dateLabel": "Date",
+    "endLabel": "End",
+    "repeat": "Repeat",
+    "repeatDays": "Repeat on",
+    "startLabel": "Start",
+    "title": "Add available hours",
+    "untilClamped": "The end date can be at most 12 weeks out.",
+    "untilLabel": "Until"
+  },
+  "errors": {
+    "invalidInput": "Enter a date plus start and end times.",
+    "invalidInterval": "The end time must be after the start time.",
+    "missingTime": "That time does not exist in this time zone on this date. Choose another time.",
+    "notFound": "The operation failed. Refresh the page and try again.",
+    "tooManyOccurrences": "Too many slots in one addition. Shorten the period."
+  },
+  "interviewPopover": {
+    "close": "Close",
+    "confirmedNote": "See the details under your interviews in progress.",
+    "confirmedTitle": "Interview (confirmed)",
+    "openRoom": "Open the exchange with the company",
+    "proposedNote": "A proposed slot from the company. Reply from the selection screen. This calendar only displays it.",
+    "proposedTitle": "Interview (proposed)"
+  },
+  "lead": {
+    "after": "of notice before an interview starts",
+    "before": "Accept only slots decided with at least",
+    "close": "Close",
+    "durationDays": "{duration, plural, one {# day} other {# days}}",
+    "durationHours": "{duration, plural, one {# hour} other {# hours}}",
+    "intro": "The hatched period is never used for interview candidates.",
+    "overlayTitle": "This period is not used for candidates. Press to change it.",
+    "title": "Short notice",
+    "unitDay": "days",
+    "unitHour": "hours"
+  },
+  "legend": {
+    "add": "Add available hours",
+    "busy": "Google events",
+    "confirmed": "Confirmed interview",
+    "lead": "Short notice",
+    "past": "Past times",
+    "proposed": "Proposed interview",
+    "slot": "Available hours"
+  },
+  "metaTitle": "Calendar — matchwire",
+  "scrollRegionLabel": "Calendar time grid",
+  "slotPopover": {
+    "close": "Close",
+    "delete": "Delete",
+    "title": "Available hours"
+  },
+  "title": "Calendar",
+  "toast": {
+    "added": "Added.",
+    "addedCount": "Added {added} slots.",
+    "alreadyCovered": "Those hours are already open.",
+    "deleted": "Deleted.",
+    "leadSaved": "Saved.",
+    "moved": "Changed."
+  },
+  "toolbar": {
+    "calendarConnected": "Google Calendar connected",
+    "calendarExpired": "A Google Calendar connection has expired",
+    "calendarReadFailed": "Could not load Google events",
+    "calendarSettings": "Settings",
+    "calendarUnconnected": "Google Calendar not connected",
+    "next": "Next",
+    "prev": "Previous"
+  }
+}

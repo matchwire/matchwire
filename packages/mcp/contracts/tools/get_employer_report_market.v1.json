@@ -1,0 +1,147 @@
+{
+  "name": "get_employer_report_market",
+  "title": "Get the report's market snapshot",
+  "description": "Count candidates within each selected published job's preferences now. Start with this for fit, new7d and salary bands. No comparable annual value gives null bands. Only two or more visible published jobs yield a distinct union. These numbers match the /report page. Reading them records no impressions and sends no notifications. Continue with get_employer_report_flow, get_employer_report_trend and get_employer_report_events.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobIds": {
+        "minItems": 1,
+        "maxItems": 500,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Use 1 to 500 distinct job IDs from list_job_postings postings[].jobId. Include every published job to count. Unpublished, unknown and other companies' jobs are skipped."
+      }
+    },
+    "required": [
+      "jobIds"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "market": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "jobId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Job ID for this part of the report."
+                },
+                "fit": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Count (zero-filled)."
+                },
+                "new7d": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Count (zero-filled)."
+                },
+                "bands": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "below": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Count (zero-filled)."
+                        },
+                        "within": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Count (zero-filled)."
+                        },
+                        "above": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Count (zero-filled)."
+                        }
+                      },
+                      "required": [
+                        "below",
+                        "within",
+                        "above"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Desired-salary band histogram relative to the posting's own offer range."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "jobId",
+                "fit",
+                "new7d",
+                "bands"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "union": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Count (zero-filled)."
+                  },
+                  "new7d": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Count (zero-filled)."
+                  }
+                },
+                "required": [
+                  "fit",
+                  "new7d"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "jobs",
+          "union"
+        ],
+        "additionalProperties": false,
+        "description": "The market now: per-posting frame counts plus the multi-job union unique count."
+      }
+    },
+    "required": [
+      "market"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

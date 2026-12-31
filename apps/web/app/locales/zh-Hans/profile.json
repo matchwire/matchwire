@@ -1,0 +1,307 @@
+{
+  "completeness": {
+    "section": {
+      "basics": "个人简介",
+      "certificates": "证书",
+      "desiredLocations": "期望工作地点",
+      "desiredSalary": "期望薪资",
+      "education": "教育经历",
+      "languages": "语言水平",
+      "mobility": "求职意愿",
+      "proficiency": "技能熟练度",
+      "skills": "技能",
+      "work": "工作经历"
+    }
+  },
+  "delete": {
+    "close": {
+      "confirmButton": "删除候选人账号",
+      "confirmQuestion": "这将删除{name}的候选人账号及上述数据。企业账号会保留。确定要继续吗？",
+      "consequence": {
+        "messages": "你以候选人身份发送的消息",
+        "settings": "期望条件、对代理的委托、已保存的搜索等候选人相关设置",
+        "signIn": "候选人账号的登录信息和登录会话、关联的社交登录、已连接的AI代理"
+      },
+      "remainsBody": "企业账号会保留，包括组织席位、登录信息和企业侧的聊天记录。姓名、邮箱地址、头像等本人信息也会保留。为满足法律合规要求而保留的同意、信息披露和选拔历史等记录也会保留，并仍与你本人关联。如需彻底删除个人数据，请先删除候选人账号，再在企业账号设置的“数据”标签页中进行。",
+      "startButton": "删除候选人账号"
+    },
+    "confirmButton": "永久删除",
+    "confirmQuestion": "这将永久删除{name}的账号及上述数据。确定要继续吗？",
+    "consequence": {
+      "accountLinks": "你的账号之间的关联",
+      "applications": "选拔流程和面试安排",
+      "memberships": "组织成员关系",
+      "messages": "你发送的消息",
+      "profile": "你的个人资料及其全部更新历史",
+      "restricted": "敏感个人数据",
+      "searchChunks": "搜索分块和嵌入数据。你将不再出现在搜索结果中。",
+      "settings": "通知偏好等各项设置"
+    },
+    "consequencesHeading": "将被删除的内容",
+    "immediate": "删除会立即执行且无法撤销。",
+    "lastAdminAfter": "中将管理员角色移交给其他成员，然后重试。",
+    "lastAdminBefore": "你是此组织的最后一名管理员，因此无法删除账号。请先在",
+    "lastAdminMembersLink": "成员管理",
+    "remainsBody": "为满足法律合规要求而保留的同意、信息披露和选拔历史等记录，将以无法再与你本人关联的匿名记录形式保留。删除时会销毁与你的关联，且无法恢复。",
+    "remainsHeading": "将被保留的内容",
+    "rowLabel": "删除账号",
+    "startButton": "删除你的账号"
+  },
+  "editor": {
+    "add": {
+      "awards": "添加奖项",
+      "certificates": "添加证书",
+      "education": "添加教育经历",
+      "first": "手动填写",
+      "languages": "添加语言",
+      "skills": "添加技能",
+      "work": "添加工作经历"
+    },
+    "certificates": {
+      "createOption": "将“{name}”登记为新证书"
+    },
+    "contacts": {
+      "emailLabel": "邮箱地址",
+      "phoneLabel": "电话号码",
+      "verified": "已验证"
+    },
+    "entry": {
+      "add": "添加",
+      "addOpen": "+ 添加",
+      "cancel": "取消",
+      "edit": "编辑",
+      "save": "保存"
+    },
+    "error": {
+      "duplicateCertificate": "此证书已添加。",
+      "duplicateSkill": "此技能已添加。",
+      "invalid": "无法保存此内容，请检查输入。",
+      "length": "此项请控制在{max}字以内。",
+      "nameRequired": "请填写姓名。",
+      "periodIncomplete": "请填写结束年月，或勾选目前在职／目前在读。",
+      "required": "请填写此项。",
+      "summaryHeading": "部分项目需要修改",
+      "summaryLength": "自我介绍请控制在{max}字以内。"
+    },
+    "extras": {
+      "addButton": "+ {label}",
+      "note": "奖项和链接可以在需要时添加。"
+    },
+    "field": {
+      "achievements": "成果",
+      "achievementsPlaceholder": "填写一行即可",
+      "area": "专业领域",
+      "areaPlaceholder": "例如：计算机科学",
+      "awardDate": "获奖年月",
+      "awarder": "授奖方",
+      "awardTitle": "奖项名称",
+      "certificateName": "证书名称",
+      "certificateYear": "获得年份",
+      "companyName": "公司名称",
+      "department": "部门、职责",
+      "departmentPlaceholder": "例如：开发部 支付团队",
+      "employmentType": "雇佣类型",
+      "extraPlaceholder": {
+        "projects": {
+          "title": "例如：餐厅预订应用"
+        },
+        "publications": {
+          "title": "例如：网页应用设计实战"
+        },
+        "volunteer": {
+          "title": "例如：少儿编程教室"
+        }
+      },
+      "extraTitle": "标题",
+      "institution": "学校名称",
+      "issuer": "颁发机构",
+      "label": "头衔",
+      "labelPlaceholder": "例如：全栈工程师",
+      "language": "语言",
+      "level": "水平",
+      "link": "链接",
+      "name": "姓名",
+      "position": "职位",
+      "proficiency": "熟练度",
+      "skillName": "技能名称",
+      "studyType": "学位或课程",
+      "summary": "个人简介"
+    },
+    "language": {
+      "fluencyHint": {
+        "basic": "能进行简单交流",
+        "business": "工作场合沟通无碍",
+        "daily": "能进行日常交流",
+        "fluent": "几乎任何场合都能应对",
+        "native": "作为母语使用"
+      }
+    },
+    "links": {
+      "add": "添加链接",
+      "duplicate": "此链接已添加。",
+      "empty": "可以添加博客、作品集等URL。",
+      "inputAria": "要添加的链接URL",
+      "invalid": "请以https://…格式输入URL。",
+      "placeholder": "https://portfolio.example.com/或你的博客URL"
+    },
+    "metaSeparator": " · ",
+    "period": {
+      "awardMonthAria": "获奖月份",
+      "awardYearAria": "获奖年份",
+      "currentEducation": "目前在读",
+      "currentWork": "目前在职",
+      "durationMonths": "{months}个月",
+      "durationUnderMonth": "不足1个月",
+      "durationYears": "{years}年",
+      "durationYearsMonths": "{years}年{months}个月",
+      "end": "结束",
+      "endMonthAria": "结束月份",
+      "endYearAria": "结束年份",
+      "monthPlaceholder": "月",
+      "present": "至今",
+      "range": "{start}–{end}",
+      "rangeSeparator": "–",
+      "start": "开始",
+      "startMonthAria": "开始月份",
+      "startYearAria": "开始年份",
+      "yearMonth": "{year}年{month}月",
+      "yearOnly": "{year}年",
+      "yearPlaceholder": "年"
+    },
+    "provenanceTitle": "此项目的来源（不可编辑）",
+    "save": "保存",
+    "saveState": {
+      "leaveConfirm": "你有未保存的更改。要离开此页面吗？"
+    },
+    "section": {
+      "awards": "奖项",
+      "basics": "基本信息和个人简介",
+      "certificates": "证书",
+      "education": "教育经历",
+      "languages": "语言能力",
+      "links": "链接",
+      "projects": "项目经历",
+      "publications": "出版物和演讲",
+      "skills": "技能",
+      "volunteer": "志愿者经历",
+      "work": "工作经历"
+    },
+    "skills": {
+      "bulkLabel": "搜索并添加技能",
+      "bulkPlaceholder": "搜索技能；粘贴逗号分隔列表可批量添加",
+      "createOption": "将“{name}”登记为新技能",
+      "editAria": "编辑{name}",
+      "removeAria": "移除{name}"
+    },
+    "status": {
+      "confirmed": "已应用",
+      "draft": "有待处理草稿",
+      "editing": "编辑中",
+      "empty": "尚无内容"
+    },
+    "studyType": {
+      "bachelor": "学士",
+      "doctorate": "博士",
+      "highSchool": "高中",
+      "kosen": "高等专门学校（KOSEN）",
+      "master": "硕士",
+      "vocational": "职业学校"
+    },
+    "summaryOver": "已超出{over}字",
+    "summaryRemaining": "还可输入{remaining}字",
+    "toast": {
+      "deleted": "已删除“{label}”",
+      "deleteFailed": "无法删除，请重新加载页面。",
+      "saved": "已保存",
+      "undoFailed": "无法撤销，请重新加载页面。",
+      "undone": "已撤销"
+    },
+    "unset": "未设置",
+    "work": {
+      "addRole": "添加在此公司的其他职位或部门",
+      "tenure": "{from}–{to}（任职{duration}）"
+    }
+  },
+  "employmentType": {
+    "contractor": "外包合作",
+    "fullTime": "全职员工",
+    "intern": "实习生",
+    "partTime": "兼职",
+    "temporary": "合同工"
+  },
+  "import": {
+    "dropzoneHint": "JSON Resume的resume.json，或简历文档（PDF、Word、文本）",
+    "dropzoneHintJsonOnly": "JSON Resume（resume.json）",
+    "formError": {
+      "blank_paste": "粘贴的文本为空",
+      "empty": "请先添加文件、URL或粘贴文本",
+      "rate_limited": "注册过于频繁。请稍等片刻后再试",
+      "too_many": "每次最多10个来源"
+    },
+    "pastePlaceholder": "请粘贴简历、自我介绍等手头资料的文本",
+    "progress": "正在读取…你可以离开此页面。完成后，草稿会出现在你的个人资料中。",
+    "review": {
+      "banner": "读取完成。共{drafts}份草稿。{conflictsPart}",
+      "bannerConflicts": "请确认与当前内容冲突的{conflicts}处。",
+      "conflictHead": "导入内容与当前内容不同。请选择要保留的内容。之后可以更改。",
+      "fieldFallback": "{field}",
+      "rewriteApplied": "重写后的草稿。在应用之前原文保持不变"
+    },
+    "urlPlaceholder": "公开个人主页或作品集的URL"
+  },
+  "materials": {
+    "confirm": {
+      "deleteAction": "删除",
+      "deleteQuestion": "要删除此材料吗？原件和尚未应用的草稿也会被删除。已应用到个人资料的内容将保留。",
+      "downloadNote": "企业已取得的副本和您的回应记录都会保留。在您重新授权前，自动共享也会停止。",
+      "downloadWarning": "已下载的文件无法收回。",
+      "piiWarning": "逐项共享设置无法作用于地址、照片、现任雇主等文件内容。原件将原样展示。",
+      "withdrawQuestion": "停止与“{organizationName}”共享吗？"
+    },
+    "deleteError": {
+      "object_delete_failed": "未能删除材料。请重试。",
+      "storage_unconfigured": "尚未配置文件存储，无法连同原件一起删除。"
+    },
+    "disclosureError": {
+      "grantee_not_found": "找不到该公司。",
+      "material_not_found": "找不到该材料。",
+      "not_self": "只有本人才能更改。",
+      "person_not_found": "无法确认账户。"
+    },
+    "download": "下载",
+    "importedAt": "{date}导入",
+    "jsonResumeKind": "JSON Resume",
+    "policy": {
+      "on_interview_passed": "面试通过后自动共享",
+      "on_match": "双方均感兴趣时自动共享",
+      "on_scheduling": "开始安排日程时自动共享"
+    },
+    "policyApply": "更改",
+    "policyAutomatic": "今后进入所选阶段或更晚的阶段时，即使没有请求，也会共享资料。企业须能看到含姓名的个人资料，且您未对该企业停止共享。联系方式单独设置。",
+    "policyChanges": "默认不自动共享。更改设置不会追溯到过去的阶段，也不会取消已有授权。您可以在个人资料中停止与某家企业共享。",
+    "policyLabel": "自动共享设置",
+    "policyOption": {
+      "private": "不自动共享"
+    },
+    "policyRequests": "即使未开启自动共享，您或您授权的AI也可选择符合要求的资料来回应请求。仅授权该企业，设置不变。企业还需能看到您的姓名才能阅读。已有阅读权限时，系统可自动回应请求。",
+    "privateChip": "未开启自动共享",
+    "sectionBadge": "{label} {entryCount}",
+    "sectionBadgeMore": "另{restCount}项",
+    "sharedChip": "已授权{shared}家企业",
+    "shareState": {
+      "granted": "已授权",
+      "withdrawn": "已停止"
+    },
+    "shareWithdraw": "停止共享",
+    "snapshotNote": "缩略图是导入时的快照；链接指向当前内容。",
+    "title": "材料",
+    "trustNote": "资料不用于匹配。系统默认不自动共享。请在隐私设置中查看目前哪些企业可以阅读各份资料。"
+  },
+  "overview": {
+    "metaTitle": "个人资料 — matchwire",
+    "title": "个人资料"
+  },
+  "save": {
+    "conflict": "此个人资料已在其他位置更新，已刷新为最新内容。请重试。"
+  }
+}

@@ -14,8 +14,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -216,3 +214,71 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Node / TypeScript (matchwire is TypeScript-first; see docs/decisions/0001)
+# ---------------------------------------------------------------------------
+node_modules/
+.pnpm-store/
+
+# Build outputs
+out/
+*.tsbuildinfo
+
+# Next.js
+.next/
+next-env.d.ts
+
+# Turborepo
+.turbo/
+
+# Test coverage
+coverage/
+
+# StrykerJS mutation-testing output (ADR-0045 nightly lane)
+**/reports/mutation/
+.stryker-tmp/
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Editor / OS
+.DS_Store
+*.pem
+
+# Claude Code (personal/local artifacts; shared config is .claude/settings.json)
+.claude/settings.local.json
+**/.claude/worktrees/
+
+# fumadocs-mdx generated sources
+.source/
+
+# Promptfoo gate output consumed by the Langfuse score write-back
+packages/evals/promptfoo-results.json
+
+# Live golden retrieval ledger entry — a per-run workflow artifact
+packages/rag/golden-live-results.json
+
+# Runtime verification evidence (ADR-0057) stays local
+/artifacts/
+
+# Loop harness: PROGRESS.md is the untracked per-machine ledger and
+# PROGRESS-archive.md its rotated-out history (ADR-0110)
+/PROGRESS.md
+/PROGRESS-archive.md
+
+# graphify knowledge graph output — per-machine artifact, never committed
+/graphify-out/
+
+# Private dev datasets (crawled market data) never enter the tree; see docs/development/README.md
+packages/db/data/dev-dataset*.json
+
+# `just ee-dev`'s packed EE tarball and marker for THIS checkout (`just ee-off` removes them)
+/.ee-dev/
+
+# `apm install`'s download cache (apm.yml; the deployed skills and hooks are committed)
+apm_modules/

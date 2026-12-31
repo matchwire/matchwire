@@ -1,0 +1,86 @@
+{
+  "agentIntro": "空いている日時を登録すれば、面談の日程はその中で調整されます。",
+  "blocks": {
+    "confirmed": "面接（確定）",
+    "confirmedShort": "確定",
+    "proposed": "面接（提案中）",
+    "proposedShort": "提案中"
+  },
+  "card": {
+    "add": "追加する",
+    "addCount": "{added}件を追加する",
+    "anchorLocked": "日付の曜日は外せません",
+    "cancel": "やめる",
+    "chipFourWeeks": "4週間後",
+    "chipTwoWeeks": "2週間後",
+    "dateLabel": "日付",
+    "endLabel": "終了",
+    "repeat": "繰り返す",
+    "repeatDays": "繰り返す曜日",
+    "startLabel": "開始",
+    "title": "空いている日時を追加する",
+    "untilClamped": "期限は最長12週間先までです。",
+    "untilLabel": "いつまで"
+  },
+  "errors": {
+    "invalidInput": "日付と開始・終了の時刻を入れてください。",
+    "invalidInterval": "終了は開始より後の時刻にしてください。",
+    "missingTime": "このタイムゾーンでは、指定した日にその時刻は存在しません。別の時刻を選んでください。",
+    "notFound": "操作できませんでした。ページを更新してもう一度お試しください。",
+    "tooManyOccurrences": "一度に追加できる件数を超えています。期間を短くしてください。"
+  },
+  "interviewPopover": {
+    "close": "閉じる",
+    "confirmedNote": "詳細は進行中の面接から確認できます。",
+    "confirmedTitle": "面接（確定）",
+    "openRoom": "会社とのやり取りを開く",
+    "proposedNote": "先方から届いている候補枠です。返事は選考の画面からできます。ここは表示だけです。",
+    "proposedTitle": "面接（提案中）"
+  },
+  "lead": {
+    "after": "前までに決まったものを受け付ける",
+    "before": "開始の",
+    "close": "閉じる",
+    "durationDays": "{duration}日",
+    "durationHours": "{duration}時間",
+    "intro": "網掛けの期間は面接の候補に使いません。",
+    "overlayTitle": "この期間は候補に使いません。押すと変更できます。",
+    "title": "直前の日程",
+    "unitDay": "日",
+    "unitHour": "時間"
+  },
+  "legend": {
+    "add": "空いている日時を追加",
+    "busy": "Googleの予定",
+    "confirmed": "確定した面接",
+    "lead": "直前の日程",
+    "past": "過去の日程",
+    "proposed": "提案中の面接",
+    "slot": "空いている日時"
+  },
+  "metaTitle": "カレンダー — matchwire",
+  "scrollRegionLabel": "カレンダーの時間帯",
+  "slotPopover": {
+    "close": "閉じる",
+    "delete": "削除する",
+    "title": "空いている日時"
+  },
+  "title": "カレンダー",
+  "toast": {
+    "added": "追加しました。",
+    "addedCount": "{added}件を追加しました。",
+    "alreadyCovered": "すでに空いている時間です。",
+    "deleted": "削除しました。",
+    "leadSaved": "保存しました。",
+    "moved": "変更しました。"
+  },
+  "toolbar": {
+    "calendarConnected": "Googleカレンダー接続中",
+    "calendarExpired": "接続が切れたGoogleカレンダーがあります",
+    "calendarReadFailed": "Googleの予定を読み込めませんでした",
+    "calendarSettings": "設定",
+    "calendarUnconnected": "Googleカレンダー未接続",
+    "next": "次へ",
+    "prev": "前へ"
+  }
+}

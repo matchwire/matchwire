@@ -1,0 +1,295 @@
+{
+  "note": "Real GitHub API answers for matchwire/matchwire, read 2026-11-26 and projected onto the fields main-reds.mjs reads: the runs on main a finished run started (event=workflow_run), created in 2026-11-18T15:00:00Z..2026-11-26T15:00:00Z, as the run list answers them filtered by conclusion (status=failure, status=timed_out, status=startup_failure), and the jobs (filter=latest) of the newest red run of each workflow that is read — automerge.yml, release.yml and renovate-ai-fix.yml. No jobs are kept for a claude-review.yml run. Each jobs answer is trimmed: it keeps only the jobs that ended failure, timed_out or cancelled, and the jobs named check or db-int whatever they ended; each job kept keeps only its steps that ended failure, timed_out or cancelled, in their order; and its total_count is the number of jobs kept, not GitHub's.",
+  "lists": {
+    "2026-11-18T15:00:00Z..2026-11-26T15:00:00Z": {
+      "failure": {
+        "total_count": 23,
+        "workflow_runs": [
+          {
+            "id": 45651563754,
+            "path": ".github/workflows/release.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-25T16:10:33Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45651563754"
+          },
+          {
+            "id": 45648869231,
+            "path": ".github/workflows/automerge.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-25T15:48:21Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45648869231"
+          },
+          {
+            "id": 45648852099,
+            "path": ".github/workflows/automerge.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-25T15:48:12Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45648852099"
+          },
+          {
+            "id": 45606288258,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-25T11:38:18Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45606288258"
+          },
+          {
+            "id": 45606201394,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-25T11:37:43Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45606201394"
+          },
+          {
+            "id": 45351718546,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-24T07:55:12Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45351718546"
+          },
+          {
+            "id": 45318830881,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-24T03:20:34Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45318830881"
+          },
+          {
+            "id": 45259081541,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T20:24:44Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45259081541"
+          },
+          {
+            "id": 45251888252,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T19:43:29Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45251888252"
+          },
+          {
+            "id": 45125596942,
+            "path": ".github/workflows/automerge.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T06:39:40Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45125596942"
+          },
+          {
+            "id": 45088293802,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-23T00:21:27Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45088293802"
+          },
+          {
+            "id": 45076188371,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T22:10:15Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45076188371"
+          },
+          {
+            "id": 45015787118,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-22T11:07:52Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/45015787118"
+          },
+          {
+            "id": 44949401260,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-21T21:02:11Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44949401260"
+          },
+          {
+            "id": 44856563730,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-21T02:33:39Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44856563730"
+          },
+          {
+            "id": 44815435754,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T20:53:42Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44815435754"
+          },
+          {
+            "id": 44808898600,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T20:10:13Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44808898600"
+          },
+          {
+            "id": 44808162094,
+            "path": ".github/workflows/renovate-ai-fix.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T20:05:26Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44808162094"
+          },
+          {
+            "id": 44648320532,
+            "path": ".github/workflows/automerge.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-20T00:45:03Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44648320532"
+          },
+          {
+            "id": 44603584877,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T19:57:02Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44603584877"
+          },
+          {
+            "id": 44463438830,
+            "path": ".github/workflows/automerge.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T05:11:32Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44463438830"
+          },
+          {
+            "id": 44463373963,
+            "path": ".github/workflows/automerge.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-19T05:10:59Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44463373963"
+          },
+          {
+            "id": 44340204291,
+            "path": ".github/workflows/claude-review.yml",
+            "head_branch": "main",
+            "created_at": "2026-11-18T15:50:14Z",
+            "status": "completed",
+            "conclusion": "failure",
+            "html_url": "https://github.com/matchwire/matchwire/actions/runs/44340204291"
+          }
+        ]
+      },
+      "timed_out": {
+        "total_count": 0,
+        "workflow_runs": []
+      },
+      "startup_failure": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    }
+  },
+  "jobs": {
+    "45648869231": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 139327915589,
+          "name": "automerge",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-25T15:49:31Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45648869231/job/139327915589",
+          "steps": [
+            {
+              "name": "Merge PRs approved by Claude review with green checks",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            }
+          ]
+        }
+      ]
+    },
+    "45606288258": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 139177880316,
+          "name": "draft",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-25T11:38:25Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45606288258/job/139177880316",
+          "steps": [
+            {
+              "name": "Draft a fix as the model author, or leave a needs-human comment saying why not",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            }
+          ]
+        }
+      ]
+    },
+    "45651563754": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 139337136915,
+          "name": "pull-request",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "started_at": "2026-11-25T16:10:40Z",
+          "html_url": "https://github.com/matchwire/matchwire/actions/runs/45651563754/job/139337136915",
+          "steps": [
+            {
+              "name": "Run googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

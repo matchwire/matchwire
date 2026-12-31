@@ -1,0 +1,94 @@
+{
+  "name": "get_job_people",
+  "title": "Get a job's people",
+  "description": "Read who is on a job: the owners (where this job's decisions land) and the interviewers (whose availability interview scheduling matches against), each with a display name. Use it to answer whose turn it is and where to route a question or a decision. This is a routing hint, never a permission: holding a role here grants nothing by itself. Assignments are edited on the web, not through this server.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Job ID from list_job_pipelines pipelines[].jobId."
+      }
+    },
+    "required": [
+      "jobId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "jobId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID of the job this result concerns."
+      },
+      "people": {
+        "type": "object",
+        "properties": {
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "personId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "ID of this owner or interviewer. Use it to identify the staff member."
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "personId",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Owners — name-ordered."
+          },
+          "interviewers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "personId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "ID of this owner or interviewer. Use it to identify the staff member."
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "personId",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Interviewers — name-ordered."
+          }
+        },
+        "required": [
+          "owners",
+          "interviewers"
+        ],
+        "additionalProperties": false,
+        "description": "Owners receive decisions about the job. Interviewers supply availability for scheduling. Assignment alone grants no permissions."
+      }
+    },
+    "required": [
+      "jobId",
+      "people"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

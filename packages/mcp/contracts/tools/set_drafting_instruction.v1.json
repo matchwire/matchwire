@@ -1,0 +1,80 @@
+{
+  "name": "set_drafting_instruction",
+  "title": "Set one drafting instruction",
+  "description": "Change the person's instructions for future application notes. Read get_drafting_instructions first. Use match for match cards and outreach for jobs the person finds. Use their own words for style and order. Supply null or the default text to restore the default. Drafts cannot disclose names, contacts or private conditions or invent facts. An existing card keeps its draft until the person clears the note and requests another on screen. Nothing is sent.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "moment": {
+        "type": "string",
+        "enum": [
+          "match",
+          "outreach"
+        ],
+        "description": "Which moment the instruction is for: match or outreach."
+      },
+      "instruction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The person's instruction, 1–1000 characters — or null to return the moment to the default."
+      }
+    },
+    "required": [
+      "moment",
+      "instruction"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "moment": {
+        "type": "string",
+        "enum": [
+          "match",
+          "outreach"
+        ]
+      },
+      "instruction": {
+        "type": "string",
+        "description": "The instruction in force after the call."
+      },
+      "isDefault": {
+        "type": "boolean",
+        "description": "True when the moment now reads matchwire's default."
+      }
+    },
+    "required": [
+      "personId",
+      "moment",
+      "instruction",
+      "isDefault"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

@@ -1,0 +1,3 @@
+name: matchwire-harness
+version: 0.0.0
+description: "matchwire harness: the agent skills and lifecycle hooks shared by the matchwire repositories. A consumer pins a release git tag with one dependency line, matchwire/matchwire/harness#vX.Y.Z; this version is fixed at 0.0.0 and names no release."

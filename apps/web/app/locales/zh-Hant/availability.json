@@ -1,0 +1,86 @@
+{
+  "agentIntro": "登記空閒時間後，面試日程會在這些時段內協調。",
+  "blocks": {
+    "confirmed": "面試（已確定）",
+    "confirmedShort": "已確定",
+    "proposed": "面試（提議中）",
+    "proposedShort": "提議中"
+  },
+  "card": {
+    "add": "新增",
+    "addCount": "新增{added}個時段",
+    "anchorLocked": "日期所在的星期無法取消",
+    "cancel": "取消",
+    "chipFourWeeks": "4週後",
+    "chipTwoWeeks": "2週後",
+    "dateLabel": "日期",
+    "endLabel": "結束",
+    "repeat": "重複",
+    "repeatDays": "重複的星期",
+    "startLabel": "開始",
+    "title": "新增空閒時段",
+    "untilClamped": "期限最長為12週後。",
+    "untilLabel": "截止日期"
+  },
+  "errors": {
+    "invalidInput": "請輸入日期以及開始、結束時間。",
+    "invalidInterval": "結束時間必須晚於開始時間。",
+    "missingTime": "在此時區，所選日期沒有這個時刻。請選擇其他時間。",
+    "notFound": "操作失敗。請重新整理頁面後再試。",
+    "tooManyOccurrences": "一次新增的時段過多，請縮短期間。"
+  },
+  "interviewPopover": {
+    "close": "關閉",
+    "confirmedNote": "詳情請在進行中的面試裡查看。",
+    "confirmedTitle": "面試（已確定）",
+    "openRoom": "開啟與公司的互動",
+    "proposedNote": "這是對方發來的候選時段。請在甄選頁面回覆，這裡僅作展示。",
+    "proposedTitle": "面試（提議中）"
+  },
+  "lead": {
+    "after": "之前定下的才接受",
+    "before": "只接受開始前",
+    "close": "關閉",
+    "durationDays": "{duration}天",
+    "durationHours": "{duration}小時",
+    "intro": "陰影期間不會用於面試候選。",
+    "overlayTitle": "該期間不用於候選。點按可更改。",
+    "title": "臨近日程",
+    "unitDay": "天",
+    "unitHour": "小時"
+  },
+  "legend": {
+    "add": "新增空閒時段",
+    "busy": "Google行程",
+    "confirmed": "已確定的面試",
+    "lead": "臨近日程",
+    "past": "過去的日程",
+    "proposed": "提議中的面試",
+    "slot": "空閒時段"
+  },
+  "metaTitle": "日曆 — matchwire",
+  "scrollRegionLabel": "日曆時間網格",
+  "slotPopover": {
+    "close": "關閉",
+    "delete": "刪除",
+    "title": "空閒時段"
+  },
+  "title": "日曆",
+  "toast": {
+    "added": "已新增。",
+    "addedCount": "已新增{added}個時段。",
+    "alreadyCovered": "該時段已經是空閒狀態。",
+    "deleted": "已刪除。",
+    "leadSaved": "已儲存。",
+    "moved": "已變更。"
+  },
+  "toolbar": {
+    "calendarConnected": "Google日曆已連接",
+    "calendarExpired": "有Google日曆的連接已失效",
+    "calendarReadFailed": "無法載入Google行程",
+    "calendarSettings": "設定",
+    "calendarUnconnected": "Google日曆未連接",
+    "next": "下一個",
+    "prev": "上一個"
+  }
+}

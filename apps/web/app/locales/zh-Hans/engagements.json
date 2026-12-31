@@ -1,0 +1,129 @@
+{
+  "board": {
+    "count": "{engagementCount}项",
+    "emptyAction": "寻找职位",
+    "emptyNote": "双方均表示感兴趣或选拔流程已开始的公司会显示在这里。",
+    "emptyTitle": "暂无内容。",
+    "ended": {
+      "heading": "已结束（{endedCount}）"
+    },
+    "groupCount": "{stageCount}项",
+    "heading": "进行中",
+    "next": "下一步：{actor}",
+    "updated": "更新：{date}"
+  },
+  "breadcrumbHome": "首页",
+  "ended": {
+    "backHome": "返回首页",
+    "banner": "此进程已结束。记录将保留。",
+    "contactsRemain": "这家公司中有权打开聊天或选拔记录的员工仍可查看您授权的最新联系方式，包括以后的更改。公司可能保留已保存的副本。",
+    "materialsRemain": "对方已下载的资料将保留在对方手中。",
+    "note": "已结束的关系可在报告和历史中回顾。",
+    "openRoom": "打开聊天",
+    "shareEnds": "姓名和资料的共享与此聊天将于{date}结束。"
+  },
+  "metaTitle": "进行中 — matchwire",
+  "nextActor": {
+    "their_agent": "对方的AI代理人",
+    "you": "你",
+    "your_agent": "你的AI代理人"
+  },
+  "nextBox": {
+    "decideLink": "在决定中回答",
+    "label": "接下来行动的是"
+  },
+  "nextWhat": {
+    "awaiting": {
+      "their_agent": "等待面试结果的通知",
+      "you": "面试已结束。有一条确认正等待你的回复",
+      "your_agent": "你的AI代理人正在确认下一步"
+    },
+    "awaitingOwnResult": "回答是否继续本次选拔",
+    "cancelledScheduling": "正在等待公司发来新的面试候选时段",
+    "interestScheduling": "双方均表示感兴趣，开始协调面试时间",
+    "meeting": {
+      "their_agent": "对方正在准备面试安排",
+      "you": "参加已确定的面试",
+      "your_agent": "你的AI代理人正在准备面试"
+    },
+    "scheduling": {
+      "their_agent": "正在协调面试时间，等待对方回复",
+      "you": "已收到面试时间的提议。选择合适的时段后由公司确定",
+      "your_agent": "你的AI代理人正在协调面试备选时段"
+    },
+    "screening": {
+      "their_agent": "等待简历筛选结果",
+      "you": "有一条关于选拔流程的确认正等待你的回复",
+      "your_agent": "你的AI代理人正在确认筛选进展"
+    }
+  },
+  "notFound": "未找到该进程。",
+  "rail": {
+    "addProfile": "补充你的个人资料",
+    "appliedAt": "选拔开始日期：{date}",
+    "appliedHeading": "你向公司传达的内容",
+    "availabilityNote": "已告知公司的时间段：「{note}」",
+    "availabilityNoteHelp": "写下的内容会原样送达公司，并登记为你的空闲时间。公司的下一次候选日程会按此筛选。",
+    "availabilityNoteLabel": "方便的时间段（可选）",
+    "availabilityNotePlaceholder": "例：工作日19点以后、周六上午",
+    "availabilityNotRegistered": "这些时间段未能登记为空闲时间。你的话已原样送达公司，可以在日历中登记。",
+    "availabilityRegistered": "已将这些时间段登记为你的空闲时间。公司下一次的候选日程将据此筛选。",
+    "cancelInterview": "取消面试",
+    "cancelInterviewConfirm": "取消",
+    "cancelInterviewDismiss": "不取消",
+    "cancelInterviewQuestion": "将取消{slot}与{companyName}的面试。取消会告知公司，且无法撤回。下一次的日程将由公司发来。",
+    "cancelledInterviewByThem": "{slot}的面试已由对方取消。下一次日程将由公司发来。",
+    "cancelledInterviewByYou": "你取消了{slot}的面试。下一次日程将由公司发来。",
+    "candoHeading": "你可以做的事",
+    "confirmedSlot": "已确定的日程：{slot}",
+    "confirmedSlotIcs": "添加到日历（.ics）",
+    "dayOfContact": "对方当天的联系方式：",
+    "interviewStarted": "已到面试时间，无法更改或取消。",
+    "jobHeading": "职位信息",
+    "registerCalendar": "在日历中登记",
+    "reviewCalendar": "在日历中查看",
+    "viewPosting": "查看职位信息",
+    "viewThread": "查看往来经过",
+    "withdraw": "退出",
+    "withdrawConfirm": "结束",
+    "withdrawQuestionCandidacy": "将结束与{companyName}的进程。此操作无法撤销。"
+  },
+  "resultPair": {
+    "decideLink": "在决定中回答",
+    "handoffNote": "之后的面试安排请通过聊天、邮件等与对方直接协调。录用意向、决定与成约的节点会记录在这里。",
+    "heading": "面试结果",
+    "pending": "未输入",
+    "them": "企业的输入",
+    "themPassed": "已通过（{date}）",
+    "you": "你的输入",
+    "youContinue": "继续（{date}）"
+  },
+  "timeline": {
+    "availabilityNote": "方便的时间段：{note}",
+    "heading": "经过",
+    "interest": {
+      "themDeclined": "对方选择了不推进",
+      "themNotInterested": "对方表示不感兴趣",
+      "themProposed": "对方提出了职位提议",
+      "youInterested": "你已表示感兴趣",
+      "youNotInterested": "你标记为不感兴趣",
+      "youWithdrawn": "你已撤回"
+    },
+    "message": "消息：{snippet}",
+    "slotAccepted": "你同意了{slot}的日程",
+    "slotCancelledByThem": "对方取消了{slot}的面试",
+    "slotCancelledByYou": "你取消了{slot}的面试",
+    "slotConfirmed": "{slot}的面试已确定",
+    "slotDeclined": "你表示{slot}时间不方便",
+    "slotProposed": "对方提出了{slot}作为面试候选日程",
+    "transition": "选拔状态变更为“{state}”"
+  },
+  "toast": {
+    "recordNote": "将保留在历史中。"
+  },
+  "via": {
+    "apply": "选拔已开始",
+    "conversation": "来自聊天",
+    "interest": "双向意向"
+  }
+}

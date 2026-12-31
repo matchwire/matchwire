@@ -1,0 +1,198 @@
+name: Auto-merge
+
+# Merges native stacks (see docs/decisions/0007 and 0150). A stack lands whole
+# once the Claude review has approved every layer (the `claude-approved` label,
+# ADR-0004) and the fail-closed check gate (automerge-gate.mjs,
+# @matchwire/harness) judges every layer's head SHA green. A pull request in no
+# stack is not this workflow's: GitHub's own auto-merge lands it, turned on by
+# claude-review.yml after the review. The branch ruleset (ADR-0078) backstops
+# both server-side. A "do-not-merge", "hold", or "wip" label on a layer holds it
+# and every layer above it, and turns merge-hold.yml's `do-not-merge` check red.
+#
+# Reusable: another repository sweeps its own stacks with
+# `uses: matchwire/matchwire/.github/workflows/automerge.yml@<sha> # vX.Y.Z`
+# from a job that it starts from its own `workflow_run` list, `schedule` and
+# `workflow_dispatch`, since a called file's own triggers do not apply. The
+# calling job grants `contents: write`, `pull-requests: write`, `checks: read`,
+# `statuses: read` and `actions: read`. Under `secrets:` it passes
+# `registry-token` for a lockfile that names private packages and
+# `RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}`; the job reads the release
+# App's ID (variable `RELEASE_APP_ID`) and key from the caller's `release`
+# environment, which admits only its default branch, and merges with a token
+# that it mints for that repository alone. `concurrency` stays in this file and
+# never in the caller, as claude-review.yml says. A called run installs the
+# caller's root project and runs the harness's bin; this repository's own run,
+# where `caller-tree` is unset, runs the source by path (ADR-0062).
+
+on:
+  workflow_run:
+    # Every workflow that runs on a PR head (ADR-0007): the gate judges every
+    # check run on a layer's head, required or not, so the last green
+    # transition can come from any of them, and a workflow missing here leaves a
+    # ready stack waiting for the sweep. Derive the list with
+    #   grep -lE '^\s*pull_request(_target)?:' .github/workflows/*.yml
+    # and take each file's `name:`; add the name in the same PR that adds
+    # such a workflow. `Eval` and `Harness tests` stay with no PR trigger: a
+    # run started by hand on a PR's branch leaves checks on the head like any
+    # other, and the `llm-eval` environment refuses such a run of `Eval`.
+    workflows:
+      [
+        "CI",
+        "CLA",
+        "Claude Review",
+        "CodeQL",
+        "DCO",
+        "docker image",
+        "E2E",
+        "Eval",
+        "Graphify",
+        "Harness tests",
+        "Merge hold",
+        "Mutation",
+        "PR title",
+        "publish packages",
+        "SAST",
+        "Secret scan",
+        "supply-chain",
+        "Workflow lint",
+      ]
+    types: [completed]
+  schedule:
+    # Backstop sweep (ADR-0007) for whatever the event triggers still miss.
+    # Its bound is the delivery interval GitHub actually grants, not the
+    # `*/10` below: over 2026-09-08..10 the schedule fired 7 times a day,
+    # two to five hours apart, so a missed trigger waits hours.
+    - cron: "*/10 * * * *"
+  # A run started by hand on main merges like any other. One started on any
+  # other branch is refused by the `release` environment below before its
+  # first step, and goes red.
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      caller-tree:
+        description: >-
+          Run from the calling repository's tree: mise-action, a lockfile
+          install and the harness package's bin instead of this repository's
+          setup and the packages/harness/src path. True is what every caller
+          wants; this repository's own runs leave it unset.
+        type: boolean
+        default: true
+    secrets:
+      registry-token:
+        description: >-
+          A read:packages token for GitHub Packages, for a caller whose
+          lockfile names private packages there.
+        required: false
+      RELEASE_APP_KEY:
+        description: >-
+          The release App's private key. A caller passes it by name and keeps
+          its value only in its release environment. When the caller does not
+          pass it, the key is empty, the run ends red and no stack merges.
+        required: false
+
+# One run at a time, and at most one waiting behind it (ADR-0007). Every run
+# judges every open stack, so the runs a busy hour starts in parallel — 300 in
+# 57 minutes, 34 at once, on 2026-11-16 — would all do the same work. A run that arrives while
+# one is in flight waits; a newer arrival replaces the one waiting, which
+# GitHub does for any group whatever `cancel-in-progress` says (ADR-0189). The
+# LAST arrival has nothing to replace it, so it always runs, after the run in
+# flight, and judges whatever the replaced runs would have — the last green
+# check is still followed by a run. `cancel-in-progress` is false because the
+# run in flight may be waiting on a stack merge it has submitted.
+#
+# The job carries no `if:` and no group — a run whose job is skipped would
+# still replace the waiting run, and the run it replaced could be the one the
+# last green check started.
+concurrency:
+  group: ${{ github.workflow }}-sweep
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+  actions: read # gate reads /actions/runs: supersession
+
+jobs:
+  automerge:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    # The release App's key is a secret of the `release` environment, which admits
+    # runs on main only (ADR-0007). `deployment: false` lends the job the
+    # environment's secrets without writing a deployment record on every run.
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Always run main's copy of the automerge scripts: this job holds the
+          # App's key and its token. `schedule` events carry no repository
+          # payload — fall back to main.
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        if: ${{ !inputs.caller-tree }}
+        with:
+          install: "false"
+      # The gate's GitHub reader imports http-parser-js, so the loop
+      # needs its package's runtime dependencies — and nothing else: the
+      # scripts this job runs import only what `@matchwire/harness` declares
+      # under `dependencies` (workflow-automerge.test.mjs walks them), so the
+      # install is that package's two, not the workspace's 230. No pnpm store
+      # cache in a job that holds the App's key, and no lifecycle scripts
+      # (as pr-title.yml).
+      - run: pnpm install --frozen-lockfile --ignore-scripts --prod --filter @matchwire/harness
+        if: ${{ !inputs.caller-tree }}
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+        if: ${{ inputs.caller-tree }}
+      # The caller's root project alone, frozen and without scripts, in a step
+      # that holds only the registry token: the harness, its bins and their
+      # dependencies, none of the caller's workspace packages.
+      - name: Install the caller's root project
+        if: ${{ inputs.caller-tree }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.registry-token }}
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            # The variable's NAME: pnpm expands it when it reads the file; the shell must not.
+            # shellcheck disable=SC2016
+            printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
+          fi
+          pnpm install --frozen-lockfile --ignore-scripts --workspace-root
+      # Without `owner` and `repositories` the token is for this repository alone.
+      # A `schedule` event names no repository, and an owner without one would
+      # ask for every repository of the installation. GitHub can ask for
+      # Workflows when a merge changes a workflow file, and Actions is for
+      # `gh run rerun`.
+      - name: Mint the release App's token for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # The input takes the App's ID as readily as its client ID.
+          client-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-actions: write
+      - name: Merge stacks approved by Claude review with green checks
+        env:
+          # Merge as the release App: a push made with GITHUB_TOKEN triggers no
+          # other workflow, so a merge made with it would start neither
+          # release.yml nor any other push-to-main workflow. Nothing stands in
+          # for the App's token: when it cannot be minted, the step above is red
+          # and this one does not run (ADR-0007).
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          # The gating READS run under GITHUB_TOKEN, never the App's token, which
+          # asks for no Checks permission. GITHUB_TOKEN carries the checks:read +
+          # statuses:read + actions:read permissions declared above.
+          GATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+          AUTOMERGE_LOOP: ${{ inputs.caller-tree && 'node_modules/.bin/mw-automerge-loop' || 'packages/harness/src/automerge-loop.mjs' }}
+        # Finding the stacks, starting the stack driver for each and
+        # accumulate-then-fail are the tested script (ADR-0007); this step is
+        # only its wiring.
+        run: '"$AUTOMERGE_LOOP"'

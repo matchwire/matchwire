@@ -1,0 +1,121 @@
+name: PR title
+
+# Judges the squash subject a pull request would put on `main` (its title
+# with ` (#<pr>)` appended) with the repository's own commitlint config:
+# `main` takes squash merges only, so the title is the subject that lands, and
+# release-please reads those subjects (docs/decisions/0005, 0041).
+# Another repository calls it with
+# `uses: matchwire/matchwire/.github/workflows/pr-title.yml@<sha> # vX.Y.Z`
+# and grants `contents: read` and `pull-requests: read`. Bots are not exempt:
+# their titles land on `main` too.
+#
+# A called run loads one file of the caller's tree, `commitlint.config.mjs`,
+# and judges the title with the commitlint of this repository at the commit of
+# this file, which the action `$/.github/actions/commitlint-source` installs
+# from this repository's lockfile. It installs nothing of the caller and names
+# no secret: the lockfile of a pull request is code that nobody has read yet,
+# and every step of a job can reach a secret that any step of it is handed
+# (docs/decisions/0209). So a caller's title is judged by this repository's
+# commitlint version and by the caller's own rules, which can extend only a
+# shared config that this repository's root project installs. This
+# repository's own run, where `caller-tree` is unset, installs its own
+# lockfile as before; the runner downloads the action's archive there too,
+# because it fetches the actions of a skipped step.
+on:
+  pull_request:
+    # `edited`: fixing the title with `gh pr edit --title` re-judges it.
+    # `synchronize`: the row exists on every head the automerge gate judges
+    # (docs/decisions/0007).
+    types: [opened, edited, reopened, synchronize]
+  workflow_call:
+    inputs:
+      caller-tree:
+        description: >-
+          Judge the calling repository's title: read its commitlint.config.mjs
+          and run the commitlint of this file's own commit. True is what every
+          caller wants; this repository's own runs leave it unset.
+        type: boolean
+        default: true
+    secrets:
+      registry-token:
+        description: >-
+          Unused. No job here installs the caller's lockfile. It stays declared
+          because GitHub refuses a call that passes a secret this file does not
+          declare.
+        required: false
+
+permissions:
+  contents: read
+  # Reads the title at run time. Read is all a fork PR's token has, so the
+  # check fails closed (docs/decisions/0007).
+  pull-requests: read
+
+# No `concurrency` group (docs/decisions/0189): one head often gets two runs,
+# and a cancelled row holds a Renovate merge. A red from just before a title fix
+# is forgiven by the later run the fix starts (docs/decisions/0007).
+
+jobs:
+  commitlint:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        if: ${{ !inputs.caller-tree }}
+        with:
+          install: "false"
+      # commitlint needs no build, and `prepare` (lefthook install) has no use in CI.
+      - if: ${{ !inputs.caller-tree }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      # The called form: this repository's toolchain and commitlint, outside
+      # the caller's tree.
+      - uses: $/.github/actions/commitlint-source
+        id: source
+        if: ${{ inputs.caller-tree }}
+      - name: The PR title must be a Conventional Commits header
+        # The title is read from the API, never from the frozen payload, so a
+        # re-run judges the current title. A failed read fails
+        # closed. Values reach the shell through env: a title is
+        # attacker-controlled text. The step calls the installed binary
+        # directly: pnpm, which could re-check the install and run it again
+        # with build scripts, does not run here. The called form runs it from
+        # this repository's tree and names the caller's config by path, so the
+        # config is the one file of the caller that is read, and a missing or
+        # unloadable one ends red (docs/decisions/0209).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          CALLER_TREE: ${{ inputs.caller-tree }}
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: |
+          set -euo pipefail
+          TITLE="$(gh api "repos/${REPO}/pulls/${NUMBER}" --jq .title)"
+          if [ -z "${TITLE}" ]; then
+            echo "::error::Could not read PR #${NUMBER}'s title from the API. This gate fails closed rather than pass a title it never saw."
+            exit 1
+          fi
+          subject="${TITLE} (#${NUMBER})"
+          echo "Squash subject this PR would put on main:"
+          echo "  ${subject}"
+          lint=(node_modules/.bin/commitlint)
+          if [ "$CALLER_TREE" = "true" ]; then
+            config="$GITHUB_WORKSPACE/commitlint.config.mjs"
+            if [ ! -f "$config" ]; then
+              echo "::error::This repository has no commitlint.config.mjs at its root, so there is no rule to judge the title by."
+              exit 1
+            fi
+            # mise picks Node by the working directory, and trusts by name a
+            # tree that lies outside the workspace.
+            cd "${SOURCE_ROOT:?the commitlint source step handed on no path}"
+            export MISE_TRUSTED_CONFIG_PATHS="$SOURCE_ROOT"
+            lint+=(--config "$config")
+          fi
+          if printf '%s\n' "$subject" | "${lint[@]}"; then
+            echo "The title is a valid Conventional Commits header."
+            exit 0
+          fi
+          echo "::error::PR title is not a Conventional Commits header. Fix it with a title of this form: gh pr edit ${NUMBER} --title 'docs: explain contributor setup'. This check appends ' (#${NUMBER})' itself, and the link to the issue stays in the description. The edit re-runs this check on the same head (matchwire/matchwire docs/decisions/0005)."
+          exit 1

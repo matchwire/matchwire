@@ -1,0 +1,75 @@
+{
+  "account": {
+    "fallback": "帳號",
+    "help": "說明",
+    "orgSettings": "組織設定",
+    "settings": "設定",
+    "signOut": "登出",
+    "support": "聯絡營運方",
+    "switchToCandidate": "切換至候選人帳號",
+    "switchToStaff": "切換至採用人員帳號"
+  },
+  "candidateNav": {
+    "availability": "日曆",
+    "conditions": "偏好條件",
+    "home": "首頁",
+    "privacy": "隱私",
+    "profile": "個人資料",
+    "reports": "報告",
+    "search": "搜尋"
+  },
+  "chrome": {
+    "brandHome": "matchwire首頁",
+    "drawerTitle": "選單",
+    "openMenu": "開啟選單",
+    "primaryNav": "全站導覽",
+    "sectionNav": "區段導覽",
+    "skipToContent": "跳至主要內容"
+  },
+  "language": {
+    "sectionLabel": "語言"
+  },
+  "navBadge": {
+    "label": "{badgeCount}項待處理"
+  },
+  "onboardingSteps": {
+    "conditions": "偏好條件",
+    "label": "開始使用步驟",
+    "profile": "個人資料",
+    "ready": "準備完成"
+  },
+  "staffNav": {
+    "calendar": "日曆",
+    "company": "公司",
+    "evaluationRequests": "評估邀請",
+    "evaluations": "評估",
+    "home": "首頁",
+    "jobList": "所有職缺",
+    "jobNew": "新增職缺",
+    "jobs": "職缺",
+    "messages": "訊息",
+    "pools": "手邊",
+    "reports": "報告"
+  },
+  "staffOnboardingSteps": {
+    "company": "公司資訊",
+    "connect": "連線",
+    "label": "開始使用步驟"
+  },
+  "switcher": {
+    "allJobsDoor": "查看全部職缺",
+    "noMatches": "沒有符合的職缺。",
+    "pendingEmpty": "沒有等待決定的職缺。",
+    "pendingHeading": "等待決定的職缺",
+    "placeholder": "以職缺名稱搜尋",
+    "title": "跳轉到職缺",
+    "trigger": "跳轉到職缺"
+  },
+  "theme": {
+    "auto": "自動",
+    "dark": "深色",
+    "light": "淺色",
+    "pillLabel": "主題：{mode}",
+    "sectionLabel": "主題"
+  }
+}

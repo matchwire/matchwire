@@ -1,0 +1,67 @@
+{
+  "chip": {
+    "declined": "Declined",
+    "requested": "Requested",
+    "scheduled": "Opens under their settings: {stage}",
+    "shared": "Shared"
+  },
+  "declaration": {
+    "autoOpenNote": "Under the candidate's settings, this is expected to open: {stage}",
+    "scheduledChip": "Request planned: {stage}"
+  },
+  "hand": {
+    "autoAnswered": "Already shared under the candidate’s settings",
+    "detailLabel": "Details (for “other”)",
+    "detailRequired": "Enter the detail.",
+    "error": {
+      "already_open": "A share request of this type is already awaiting confirmation",
+      "invalid": "Review the form and try again."
+    },
+    "heading": "Share requests",
+    "kindLabel": "Type",
+    "noteLabel": "Note (optional)",
+    "pendingChip": "Awaiting the candidate's confirmation",
+    "sent": "The share request was sent.",
+    "submit": "Send request",
+    "toggle": "Send a share request"
+  },
+  "materialKind": {
+    "email": "Email address",
+    "identity": "Name",
+    "other": "Other",
+    "phone": "Phone number",
+    "portfolio": "Portfolio",
+    "resume": "Resume",
+    "work_history": "Work history"
+  },
+  "room": {
+    "heading": "Sharing with this company",
+    "materialState": {
+      "granted": "Shared",
+      "none": "Not shared",
+      "withdrawn": "Stopped"
+    },
+    "note": "What you have shared with this company and its share requests appear here.",
+    "requestsHeading": "Share requests from this company",
+    "shared": "Shared the material.",
+    "shareNow": "Share now",
+    "shareNowQuestion": "Share with this company?"
+  },
+  "stage": {
+    "interview_passed": "After a passed interview",
+    "match": "After mutual interest",
+    "scheduling": "Once scheduling starts"
+  },
+  "state": {
+    "companyStageOrigin": "Share request sent at the stage your organization set",
+    "declaredStage": "Declared: {stage}",
+    "declined": "Declined",
+    "declinedNote": "Note from the candidate: {note}",
+    "fulfilled": "Shared",
+    "interviewOrigin": "Share request accompanying the interview confirmation",
+    "offerOrigin": "Share request accompanying the offer",
+    "open": "Awaiting confirmation",
+    "resolvedMaterial": "Shared material: {label}",
+    "resolvedMaterialDeleted": "Shared material: deleted"
+  }
+}

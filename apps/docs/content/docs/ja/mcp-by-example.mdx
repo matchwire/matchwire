@@ -1,0 +1,133 @@
+---
+title: MCPの利用例
+description: MCPで応募と提案を1件ずつ試し、同じリクエストでも拒否される理由を確認します。
+---
+
+[ミナとCedarが対話を始めるまで](/docs/why-matchwire)で見たように、ミナとリーはどちらが先に動いても同じチャットを始められます。それぞれのAIが送る2つのリクエストを、まずは上から、次に逆の順で読んでみてください。
+
+[市場とリリースを確認し](/docs/getting-started#利用する市場とリリースを確かめる)、運営者にエディションと稼働中のバックエンドの正確なリビジョンを聞きます。例とスナップショットは最新のCommunity版のものです。一覧は資料のビルド時点のものです。版が不明、混在、改変済み、または古い場合、運営者に該当する版の仕様を求めます。
+
+市場から接続URL全体をコピーします。[ミナの接続先](/docs/connect)は末尾が`/mcp`、[リーの接続先](/docs/connect/org)は`/mcp/org`です。リーのAIは本人の担当範囲でのみ操作できます。それぞれOAuthで自分のAIに権限を与えます。「設定」の「AIエージェント」では、許可した権限を確認し、接続を失効できます。**どちらの書き込みにも`intent:write`が必要です。** 以下のIDは架空のものです。JSONの例ではMCPの通信形式の外枠を省き、ツールの引数と応答の一部を示します。
+
+## ミナが質問を添えて応募する
+
+> Cedarのデザインの求人に応募して、「チームはどのくらいの頻度で客先を訪問しますか？」と聞いて。
+
+ミナのAIが`/mcp`で[`express_interest`](/docs/mcp#express_interest)を呼び出します。操作するのはミナ本人なので`personToken`は省きます。質問は任意です。
+
+```json
+{
+  "actorPersonId": "11111111-1111-4111-8111-111111111111",
+  "jobId": "22222222-2222-4222-8222-222222222222",
+  "direction": "person_to_job",
+  "kind": "interested",
+  "note": "チームはどのくらいの頻度で客先を訪問しますか？"
+}
+```
+
+ミナが**探す**でデザインの求人を見つけ、Cedarがまだ提案していない場合、結果には次の項目が含まれます。
+
+```json
+{ "mutual": false, "notificationsPublished": true }
+```
+
+リーはデザインの求人を閲覧できるため、応募と一緒に質問も読めます。まだ返信はできません。
+
+ミナのプロフィールは`profile:read`で[`get_candidate_profile`](/docs/mcp#get_candidate_profile)を呼んで読みます。変更したセクションだけを`profile:write`で[`update_candidate_profile`](/docs/mcp#update_candidate_profile)に渡します。[文書スキーマ](/docs/mcp#文書スキーマ)の`candidate-profile`のv4を参照してください。
+
+## リーが同じ求人を提案する
+
+> この応募者にデザインの求人を提案して。
+
+リーのAIが`/mcp/org`で[`propose_jobs`](/docs/mcp#propose_jobs)を呼び出します。操作するのはリーです。`personToken`はCedar側で応募者を識別するための、値から本人の情報を読み取れないトークンです。ミナ自身のIDとは異なります。リーはCedarの公開求人を指定します。メッセージは添えられません。
+
+```json
+{
+  "actorPersonId": "33333333-3333-4333-8333-333333333333",
+  "personToken": "44444444-4444-4444-8444-444444444444",
+  "jobIds": ["22222222-2222-4222-8222-222222222222"]
+}
+```
+
+ミナはすでに応募しているので、リーの呼び出しでチャットが開きます。結果には次の項目が含まれます。
+
+```json
+{
+  "jobs": [{ "state": "mutual" }],
+  "terms": null,
+  "threadId": "55555555-5555-4555-8555-555555555555"
+}
+```
+
+実際には求人ごとに`jobId`と`interestId`も返ります。ミナとリーのチャットではデザインの求人が話題になり、ミナの質問が先頭に表示されます。
+
+Cedarの求人は`posting:read`で[`get_job_posting`](/docs/mcp#get_job_posting)を呼んで読みます。`posting:write`で[`update_job_posting`](/docs/mcp#update_job_posting)に求人全体を渡して置き換えます。[文書スキーマ](/docs/mcp#文書スキーマ)の`job-posting`のv3を参照してください。
+
+## 順序を逆にする
+
+デザインの求人に[マッチ](/docs/matching)していて、応募も提案もチャットもまだない状態から始めます。
+
+1. **リーが先に提案します。** 「マッチしたこの候補者にデザインの求人を提案して」と頼みます。リーのAIは同じ引数で`propose_jobs`を呼び出します。今度は求人が`state: "waiting"`となり、`threadId`は`null`です。ミナには**決めること**のデザインの求人カードに提案が表示されます。このツールが新しい`threadId`を返すのは、その呼び出しでチャットが開いたときだけです。
+2. **ミナが答えます。** 自分のAIに同じ質問を添えて応募するよう頼みます。先ほどと同じ引数で`express_interest`を呼び出すと、今度は`mutual: true`が返ります。双方にミナの質問を先頭にしたチャットが開きます。このツールは`threadId`を返しません。
+
+順序にかかわらず、ミナとCedarのチャットは1本です。どちらの書き込みでも、`notificationsPublished: false`は通知が届いていない可能性を示します。書き込み自体は成立しています。
+
+## ミナはどの項目に回答すればよいか
+
+**決めること**には、提案された求人ごとにマッチのカードが1枚ずつ届きます。会社ごとに独立した項目が1件届くのは、求人によらない条件だけです。
+
+マッチした状態でリーが「デザインとリサーチを提案して、どちらの求人にもよらない条件で話すことも提案して」と頼んだとします。ミナがどちらにも応募していなければ、**求人カード2枚と条件の項目1件**が届きます。求人ごとに`express_interest`か`pass_match_card`を使えます。条件を見送っても、2枚のカードはどちらも回答待ちのままです。
+
+同じマッチからやり直します。リーが「求人によらない条件だけを提案して」と頼みます。リーのAIが`/mcp/org`で`intent:write`の権限を使って`propose_jobs`を呼び出します。
+
+```json
+{
+  "actorPersonId": "33333333-3333-4333-8333-333333333333",
+  "personToken": "44444444-4444-4444-8444-444444444444",
+  "terms": true
+}
+```
+
+結果には回答待ちの合意が含まれます。条件の文面は送られません。
+
+```json
+{
+  "jobs": [],
+  "terms": {
+    "agreementId": "66666666-6666-4666-8666-666666666666",
+    "state": "waiting"
+  },
+  "threadId": null
+}
+```
+
+`terms: true`がない場合、リーはCedarの公開求人を1件以上指定する必要があります。求人IDはすべて異なる必要があります。空の一覧だけを送っても入力検証に失敗し、提案は作られません。
+
+ミナが「Cedarの求人によらない条件に興味ありと答えて」と言います。ミナのAIは`get_proposal`から`proposal.terms.agreementId`を読み、`/mcp`で`intent:write`の権限を使って`answer_proposal`を呼び出します。このツールにはミナの`personId`とCedarの`organizationId`を渡します。
+
+```json
+{
+  "personId": "11111111-1111-4111-8111-111111111111",
+  "organizationId": "77777777-7777-4777-8777-777777777777",
+  "agreementId": "66666666-6666-4666-8666-666666666666",
+  "answer": "interested"
+}
+```
+
+結果には`mutual: true`と`threadId`が含まれます。双方の画面で話題は**合意した条件**となり、求人は紐付きません。
+
+## リクエストが拒否されたのはなぜか
+
+いずれの場合も双方が操作する前から始めます。
+
+- **ミナの接続に必要な権限がない場合**。`intent:read`だけで`/mcp`に同じ応募を送ってみます。サーバーはツールが動く前にリクエストを止めます。HTTP 403の応答には`error.code: "forbidden"`、`error.reason: "insufficient_scope"`、`error.details.requiredScope: "intent:write"`が含まれます。ミナは応募しておらず、リーに一言は届きません。チャットも開きません。
+- **リーの接続に権限はあるものの、マッチした求人が担当外の場合**。ミナがCedarでマッチしたのはリサーチだけで、その求人は別のスタッフだけが閲覧できるとします。リーはデザインを閲覧できます。ミナのトークンを渡しても、リーのAIが`/mcp/org`で`intent:write`を使って先ほどと同じく**デザイン**を提案すると、無関係の候補者の場合と同じようにツールは`pair_not_formed`を返して拒否します。`intent:read`で提案の選択肢を取得すると、`list_proposal_options`は`jobs: []`、`terms: null`、`nextCursor: null`を返します。リーには閲覧できないマッチについて何も分かりません。Cedarの提案は記録されず、ミナに新しいカードは届かず、チャットも開きません。
+
+## 例を確認する
+
+[一覧](/docs/mcp)でツール名を選ぶと入出力が開きます。[公開JSON](/mcp-tools.json)も参照できます。次の資料は英語で、対象は最新の版です。市場が別の版で動いている場合は、運営者に該当する版のファイルを求めます。
+
+- 誰が操作できるか（`docs/product-canon.md`）、[企業に見える情報](/docs/data-protection)。
+- **応募**。仕様（`packages/mcp/contracts/tools/express_interest.v1.json`）、処理（`packages/mcp/src/interest-tools.ts`）、テスト（`packages/mcp/src/interest-tools.integration.test.ts`）。
+- **提案**。仕様（`packages/mcp/contracts/tools/propose_jobs.v1.json`）、処理（`packages/mcp/src/proposal-tools.ts`）、求人カード・条件・担当範囲のテスト（`packages/mcp/src/proposal-tools.integration.test.ts`）。
+- **権限**。HTTPの応答（`apps/backend/src/app.ts`）、HTTPのテスト（`apps/backend/src/app.integration.test.ts`）、ツールの権限範囲（`packages/mcp/src/tool-scope.test.ts`）、認証情報の検査（`packages/mcp/src/credential-enforcement.integration.test.ts`）。

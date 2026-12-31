@@ -1,0 +1,75 @@
+{
+  "name": "get_drafting_instructions",
+  "title": "Get the person's drafting instructions",
+  "description": "Read how matchwire drafts application notes for the person. Start with this before set_drafting_instruction. The match instruction covers a match card in get_patrol_digest and outreach covers jobs the person finds. Read the draft with get_interest_note_draft. The person controls voice, length, order and formality. Drafts omit names, contact details and private conditions and invent no facts. A change affects the next draft only. Use null to restore the default.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "match": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "description": "The instruction in force for this moment."
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "True while the person has not rewritten this moment — the text is matchwire's default."
+          }
+        },
+        "required": [
+          "instruction",
+          "isDefault"
+        ],
+        "additionalProperties": false,
+        "description": "The instruction in force: the person's own text, or matchwire's default."
+      },
+      "outreach": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "description": "The instruction in force for this moment."
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "True while the person has not rewritten this moment — the text is matchwire's default."
+          }
+        },
+        "required": [
+          "instruction",
+          "isDefault"
+        ],
+        "additionalProperties": false,
+        "description": "The instruction in force: the person's own text, or matchwire's default."
+      }
+    },
+    "required": [
+      "personId",
+      "match",
+      "outreach"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

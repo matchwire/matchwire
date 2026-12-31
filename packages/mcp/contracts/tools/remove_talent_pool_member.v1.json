@@ -1,0 +1,46 @@
+{
+  "name": "remove_talent_pool_member",
+  "title": "Remove a talent-pool member",
+  "description": "Remove one candidate from a pool. IDEMPOTENT: an absent membership is the same success (no existence oracle). No notification, interest, or candidate-visible effect can result.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "poolId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Pool ID from list_talent_pools pools[].id."
+      },
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Member ID from list_talent_pool_members members[].personId."
+      }
+    },
+    "required": [
+      "poolId",
+      "personId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "removed": {
+        "type": "boolean",
+        "const": true,
+        "description": "Always true — removal is idempotent; absence was the same success."
+      }
+    },
+    "required": [
+      "removed"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

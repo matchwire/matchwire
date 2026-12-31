@@ -1,0 +1,379 @@
+---
+title: セルフホスティング
+description: Community版の入手条件、手元での試用、市場の開設、更新前の復元練習を案内します。
+---
+
+[手元で試す](#手元で試す)場合も[市場を開く](#市場を開く)場合も、Community版のソースが必要です。まず入手条件を確認します。
+
+すでに市場を運営している場合は、コマンドを実行する前に[アップグレード](#アップグレード)へ進んでください。
+
+**社内公募や会員限定の市場を開く前に**、Webアプリとバックエンドの両方でアクセスを制限し、対象外の人が利用できないことを確認してください。候補者登録の`/signin`と、ログインなしで閲覧できる求人一覧の`/public/jobs`も確認します。スタッフ向けのSSOや招待で制限できるのはスタッフのアクセスだけです。社内公募の求人は市場に公開し、インターネットには掲載しないでください。
+
+## すぐに起動する
+
+以下のコマンドは最新のリリースを取得し、このページはそのリリースについて説明します。
+
+**ソースとComposeファイル**。Git 2.18以降で、GitHubに最新のリリースのタグを問い合わせ、以降のコマンドで使うシェル変数に入れます。
+
+```bash
+release_tag="$(git ls-remote --tags --refs --sort=-v:refname \
+  https://github.com/matchwire/matchwire.git 'v[0-9]*' \
+  | head -n 1 | cut -d / -f 3)"
+echo "$release_tag"
+```
+
+最後の行がタグを表示します。空行が表示された場合、Gitはリリースのタグを読めていません。エラーになるかタグが出ない場合はここで止め、GitHubで`matchwire/matchwire`のリリース一覧を確認してください。導入の前に製品の流れを知りたい場合は、[架空の応募例](/docs/why-matchwire)を読めます。運営者が別のリリースを指定している場合は、`release_tag`にそのタグを設定し、そのリリースのガイドに従います。ガイドはそのリリースのソースの`apps/docs/content/docs/`にあります。
+
+**アプリのイメージ**。Matchwireはコンテナイメージを配布していません。Webとバックエンドは取得したソースからビルドするので、先に[ビルドに必要なもの](#市場を開く)を確認します。手元での試用にはどちらも不要です。
+
+**ライブラリ**。Community版のビルドにはワークスペース内のパッケージを使います。matchwireのnpmパッケージは非公開のレジストリにあるため、ソースから動かしてください。
+
+認証エラーなら読み取り権限を確認します。ライブラリだけでは市場を開けません。
+
+### 手元で試す
+
+外部に公開しない端末で、アプリの環境変数を引き継がないシェルを開き、そのシェルで[ソースを確認](#すぐに起動する)します。Compose付きのDockerとjustを用意し、miseを有効にします。`mise.toml`の内容を確認してから信頼します。ポート5432と5173を空けます。モデルのキーは設定せず、未使用のプロジェクト名を選びます。エラーが出たら止めます。
+
+```bash
+git clone --branch "$release_tag" --single-branch \
+  https://github.com/matchwire/matchwire.git trial
+cd trial
+mise install
+just install
+export COMPOSE_PROJECT_NAME=mw_trial
+just up --wait db
+docker compose exec -T db createdb -U matchwire mw_readme_demo
+```
+
+`createdb`で既存のデータベースが見つかったら先へ進まず、作成コマンドと次のURLの両方で新しい名前に変えます。同じリポジトリのルートで、起動まで同じURLを使います。
+
+```bash
+export DATABASE_URL=postgresql://matchwire:matchwire@127.0.0.1:5432/mw_readme_demo
+pnpm turbo run build --filter=@matchwire/web^...
+pnpm db:migrate
+pnpm --filter @matchwire/db import-occupations
+pnpm --filter @matchwire/db seed-acceptance
+pnpm --filter @matchwire/web dev --host 127.0.0.1
+```
+
+Webサーバーが表示するURLを開きます。パスワードはデータ投入時に表示されます。`/signin`で`miura@example.com`のプロフィールを確認します。`/org/signin`で`hoshino@aoba-keiso.example.jp`としてログインし、求人一覧から1件開きます。どちらも試用専用です。
+
+Ctrl+Cで止め、試用環境のルートで次を実行してシェルを閉じます。ボリュームは残ります。実際の市場には使わないでください。
+
+```bash
+docker compose --profile infra down
+unset DATABASE_URL COMPOSE_PROJECT_NAME
+```
+
+### 市場を開く
+
+新しいシェルで[ソースを確認](#すぐに起動する)し、試用とは別の場所に取得します。Compose付きのDocker、OpenSSL、jqが必要です。開発サーバーを止めて3000と8080を空け、TLSプロキシからだけWebとバックエンドの各ポートに接続できるようにします。どちらのComposeも既定のプロジェクト名は`matchwire`で、データベースのボリュームを共有し得ます。未使用の名前を選び、`docker/`での操作には毎回同じ名前を使います。既存のボリュームが表示されたら止めます。架空データは入れません。
+
+```bash
+unset DATABASE_URL MW_IMAGE_TAG POSTGRES_PASSWORD
+git clone --branch "$release_tag" --single-branch \
+  https://github.com/matchwire/matchwire.git market
+cd market/docker
+export COMPOSE_PROJECT_NAME=mw_market
+docker volume ls --filter name="${COMPOSE_PROJECT_NAME}_db-data"
+umask 077
+cp .env.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+`docker/.env`の`POSTGRES_PASSWORD`、`MW_AUTH_SECRET_CANDIDATE`、`MW_AUTH_SECRET_STAFF`に、生成した別々の値を順に設定します。後ろの2つはどちらが欠けてもComposeが起動を拒否します。`DATABASE_URL`はシェルにもファイルにも設定しません。次の例は実際に公開するHTTPSのオリジンに置き換えます。
+
+```dotenv
+BETTER_AUTH_URL=https://jobs.example.org
+MW_PUBLIC_WEB_URL=https://jobs.example.org
+MW_PUBLIC_BACKEND_URL=https://api.example.org
+```
+
+秘密情報を表示せずに、イメージと4サービスの接続先を確認します。内蔵データベースを使うこの例では`true`が必要です。Webとバックエンドのタグをソースと照合します。`MW_IMAGE_TAG`は未設定で同梱の既定値を使うか、同じタグを指定します。
+
+```bash
+docker compose config --images
+docker compose config --format json | jq -e '
+  .services | [.web, .backend, .worker, .migrate]
+  | all(.environment.DATABASE_URL
+    | test("^postgresql://matchwire:[0-9a-f]{64}@db:5432/matchwire$"))'
+```
+
+取得したソースから両方のイメージをビルドします。バックエンドのビルド結果はワーカーと移行にも使います。次のオリジンも置き換えてください。フォームが許可するホストはビルド時に決まるため、TLSプロキシを使う場合、実行時だけ設定してもログイン時に送信を拒否されます。オリジンを変えたらビルドし直します。
+
+```bash
+docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org
+```
+
+2026年12月25日にAppleシリコンのMac（Docker Desktop、linux/arm64、CPU 10個、ほかの作業と並行）で両方をキャッシュなしで同時にビルドしたところ、17分かかり、メモリを最大4.7GB使いました。ディスクは2つのイメージで5.6GB、ビルドキャッシュで12.6GBでした。実際の値はマシン、ネットワーク、版によって変わります。
+
+終了コード137は、多くの場合ビルド中のメモリ不足を示します。Dockerに割り当てるメモリを増やすか、1つずつビルドします。単独でのメモリ使用量は、Webが最大3.7GB、バックエンドが最大4.2GBでした。
+
+```bash
+docker compose build migrate
+docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org web
+```
+
+それでも足りない場合は、CPUアーキテクチャが同じでメモリの多い別のマシンで、同じソースからビルドします。`docker compose config --images`が示すアプリのイメージ2つを、`docker save`と`docker load`で移します。
+
+内蔵データベースを先に起動し、アプリには手元のイメージだけを使います。
+
+```bash
+docker compose up -d --wait db
+docker compose up -d --no-build --pull never
+docker compose ps -a migrate
+```
+
+`migrate`が`Exited (0)`になったら[初期設定](#初期設定)に進みます。失敗したら`docker compose logs migrate`で原因を調べて直します。
+
+| サービス | ポート | イメージ |
+| --- | --- | --- |
+| `web` | 3000 | Webのイメージ |
+| `backend` | 8080 | バックエンドのイメージ（`/mcp`） |
+| `worker` | — | バックエンドのイメージ（`dist/worker.js`） |
+| `migrate` | — | バックエンドのイメージ（1回だけ実行し、成功時は終了コード0） |
+| `db` | — | `paradedb/paradedb`（Postgres、pgvector、`pg_search`） |
+
+## マイグレーション
+
+運営中の市場では、移行の前に[アップグレード](#アップグレード)の手順を確認します。初回起動時は、アプリの起動前に`migrate`が一度だけ実行されます。
+
+任意のBM25インデックスにはParadeDBの`pg_search`が必要です。次の例は同梱のDB専用です。外部DBではその管理者に適用を依頼します。
+
+```bash
+docker compose exec -T db psql -U matchwire -d matchwire \
+  < ../packages/db/paradedb/0001_bm25_index.sql
+```
+
+## 初期設定
+
+移行が済んだら、最初の企業を作る前にワーカーがキューを用意するのを待ちます。`docker/`で次のコマンドが成功することを確認します。キューは空でも構いません。失敗したら`docker compose logs worker`を調べ、もう一度確認します。
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+メールアドレスと会社名を置き換え、最初の企業とスタッフ管理者を作ります。一度だけ表示される初期パスワードを控えます。職種は別途取り込みます。
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/db bootstrap-admin -- \
+  --email you@example.com --org-name "Acme Inc"
+docker compose exec backend pnpm --filter @matchwire/db import-occupations
+```
+
+公開したWebの`/org/signin`からログインし、初期パスワードを変更して2要素認証のTOTPを登録します。候補者は別途`/signin`から登録します。
+
+モデルのキーがない場合、職種は表示名の完全一致で選べます。有料の埋め込みを使う場合は`.env`に`OPENAI_API_KEY`を設定し、`docker compose up -d --no-build --pull never`でアプリを作り直してから次を実行します。検索とマッチングにはワーカーによるプロフィールと求人の索引作成も必要です。Claudeによる取り込み補助や下書きには`ANTHROPIC_API_KEY`を使います。
+
+```bash
+docker compose exec backend pnpm --filter @matchwire/rag embed-occupations
+```
+
+招待前に次のオリジンを置き換え、Webのデータベース接続とバックエンドの応答を確認します。ワーカーが稼働してジョブを処理しているかは、別途ログとキューの状態で確かめます。
+
+`OPENAI_API_KEY`がないと、ワーカーがほかのジョブを処理していても、索引作成は`key_missing`で再試行されます。
+
+```bash
+curl -fsS https://jobs.example.org/api/health
+curl -fsS https://api.example.org/health
+docker compose ps worker
+docker compose logs --tail=50 worker
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+[復元を試して](#アップグレード)から、参加者に[その版の利用ガイド](/docs/getting-started)を案内します。
+
+**APIキーの設定は任意です。** コミュニティ版ではAPIキーを発行しません。代理人AIはOAuthでMCPに接続します（[接続マニュアル](/docs/connect)）。Bearerキーが必要なら、EEモジュールを読み込んだEE版のスタッフ設定から発行できます。`.env.example`の「Edition」欄（`MW_EE_MODULE`）をご覧ください。キーの表示は1回だけで、保存されるのはSHA-256ハッシュだけです。
+
+MCPの接続先`http://localhost:8080/mcp`に`Authorization: Bearer <secret>`として送信するか、標準入出力（stdio）経由のMCPでは環境変数`MW_API_KEY`として設定します。
+
+`MW_API_KEY`には、候補者アカウントまたはスタッフアカウントのOAuthアクセストークンも設定できます。matchwireには、OAuthアクセストークンを表示する画面もコマンドもありません。OAuthアクセストークンを受け取るのはOAuthクライアントだけで、OAuthの認可コードフローの最後に受け取ります。OAuthアクセストークンは3,600秒のあいだ有効で、`MW_MCP_OAUTH_ACCESS_TOKEN_TTL_S`で別の長さに変更できます。stdio経由で接続すると、MCPサーバーは起動時と各リクエストの処理前にキーまたはトークンを確認します。トークンは自動更新しません。有効期限が切れたり、キーやトークンが取り消されたりすると、サーバーは次のリクエストを拒否して接続を閉じます。確認に失敗した場合や、利用者や権限が変わった場合も同様です。`MW_API_KEY`に有効なキーまたはトークンを設定し、サーバーを再起動してください。期限切れのものや取り消されたものでは起動できません。認可サーバーがエンドポイントを公開している2つのアドレスと、起動に失敗したときのメッセージは、リポジトリの`packages/mcp/README.md`の「Edition-issued keys and stdio」の節（英語）にあります。
+
+## 認証
+
+人の認証はbetter-authで2つの領域に分かれています（ADR-0098）。候補者は`/signin`で自由に登録できます。既定では、既存の企業にスタッフとして参加するには招待が必要です。スタッフは`/org/signin`からログインします。スタッフのセッションは最長12時間です。企業向け画面にはスタッフのセッションが必要で、候補者としてログインしたまま`/candidates`にアクセスするとスタッフのログイン画面に移ります。候補者のセッションではスタッフの画面を開けません。
+
+**SMTPの設定は任意です。** メールアドレスとパスワードだけでも利用できます。`MW_SMTP_URL`と`MW_SMTP_FROM`を設定すると、メールの送信が必要な機能が有効になります。
+
+| 機能 | SMTP未設定 | SMTP設定済み |
+| --- | --- | --- |
+| 候補者のメールアドレスとパスワードによる登録・ログイン | 利用可 | 利用可（登録時にメールアドレスの確認が必要） |
+| 候補者のメールリンクによるログイン | 不可（エンドポイント無効） | 利用可 |
+| パスワードの再設定（`/reset-password`） | 不可（エンドポイント無効） | 利用可 |
+| 同じメールアドレスのOAuthアカウントの自動連携（Google・LinkedIn） | 不可。パスワード利用者のメールアドレスが未確認のままなので、同じメールアドレスのOAuthは常に`account_not_linked`で拒否 | メールアドレス確認後に利用可 |
+| スタッフの招待 | 管理画面に1回限りのURLを表示 | URLの表示と招待メールの送信 |
+| スタッフのTOTPによる2要素認証・パスキー | 利用可 | 利用可 |
+
+プロキシでTLSを終端する場合は、`BETTER_AUTH_URL`にも公開オリジンを設定します。これでメール内のリンク、OAuthのリダイレクト、パスキーのオリジンが正しく解決されます。
+
+**プロキシの後ろでの接続元アドレス**。APIと組織の自己登録のレート制限は、接続元のアドレスごとに回数を数えます。そのアドレスをどこから読むかを`MW_TRUST_PROXY`で指定します。前段のプロキシが1つで、そのプロキシが接続元のアドレスを`X-Forwarded-For`の末尾に足す場合は、未設定のままにします。プロキシが複数ある場合は、その数を設定します。公開したポートに利用者が直接届く場合は`0`を設定します。プロキシがないと、利用者がこのヘッダーを自分で書けるからです。ログインのレート制限も同じ設定を読みます。接続元のアドレスを`X-Real-IP`に書くプロキシには、`x-real-ip`という値を使えます。アプリが読み取れない値を設定すると、Webアプリとバックエンドは起動時に停止します。
+
+**組織の自己登録**。招待なしで新しい企業を登録できるようにするには、`MW_ORG_SELF_SIGNUP=true`とSMTPの2つの変数を設定します。`/org/signup`のページで会社名、氏名、メールアドレスを受け付け、アプリがそのメールアドレスに確認用のリンクを送ります。`/org/signin`にはこのページへのリンクが出ます。値が`true`以外の場合やSMTPが未設定の場合、`/org/signup`は404を返し、`/org/signin`にリンクは出ません。
+
+**Google、LinkedIn、Facebookでのログイン**。プロバイダーごとに自分のOAuthクライアントを用意すると、候補者はそのプロバイダーでログインできます。プロバイダーの管理画面で、コールバックのアドレス`<BETTER_AUTH_URL>/api/auth/callback/<provider>`を登録します。`<provider>`は`google`、`linkedin`、`facebook`のいずれかです。次に、そのプロバイダーの変数を対で設定します。
+
+```dotenv
+MW_OAUTH_GOOGLE_CLIENT_ID=
+MW_OAUTH_GOOGLE_CLIENT_SECRET=
+MW_OAUTH_LINKEDIN_CLIENT_ID=
+MW_OAUTH_LINKEDIN_CLIENT_SECRET=
+MW_OAUTH_FACEBOOK_CLIENT_ID=
+MW_OAUTH_FACEBOOK_CLIENT_SECRET=
+```
+
+プロバイダーのボタンは、対の両方を設定している間だけ`/signin`に出ます。スタッフがログインする`/org/signin`には、このボタンはありません。
+
+**2要素認証を必須にする場合**。組織の管理者は「組織設定 → 認証 → 2要素認証を必須にする」で、全スタッフにTOTPを必須にできます。TOTP未登録のスタッフは登録を完了するまで専用の初期設定画面から先に進めません。設定を有効にした管理者本人も対象です。管理者はその画面から必須設定を解除できるため、自分のTOTPを登録する前に必須にしても復旧できます。
+
+**SMTP未設定でパスワードを紛失した場合**。本人はパスワードを再設定できません。運用者が認証情報の行を削除し、本人が初期設定をやり直します。プロフィールのデータは本人情報に紐付くので残ります。
+
+```bash
+# 候補者の場合は認証アカウントを削除し、本人が同じメールアドレスで再登録します。
+docker compose exec db psql -U matchwire -d matchwire \
+  -c "delete from candidate_auth_users where email = 'person@example.com'"
+
+# スタッフの場合はスタッフアカウントを削除し、/org/membersから改めて招待します。
+# 組織への所属と役割は変わりません。
+docker compose exec db psql -U matchwire -d matchwire \
+  -c "delete from staff_auth_users where email = 'person@example.com'"
+```
+
+## 利用規約とプライバシーポリシー
+
+すべての利用者に、利用規約とプライバシーポリシーへの同意を求めることができます。文書ごとに、アドレスと、運用者が決める版の2つの変数を対で設定します。
+
+```dotenv
+MW_LEGAL_TERMS_URL=https://example.org/terms
+MW_LEGAL_TERMS_VERSION=2026-09-01
+MW_LEGAL_PRIVACY_URL=https://example.org/privacy
+MW_LEGAL_PRIVACY_VERSION=2026-09-01
+```
+
+文書は、対の両方を設定していて、アドレスが`http`か`https`のURLである間だけ存在します。このときアプリは、候補者とスタッフの一人ひとりに、アプリを使う前に文書への同意を求め、同意を記録します。対を1つも設定していない場合、アプリは誰にも同意を求めず、何も記録しません。
+
+版にはどんな文字列でも使えます。アプリは、本人が同意した版と同じかどうかだけを調べます。**版を変えただけでは、同意を取り直しません**。以前の版に同意した人には、ログインの後に変更のお知らせが出ます。本人がそれを確認すると、アプリはその確認を記録します。その文書に一度も同意していない人には、必ず同意を求めます。
+
+変更の後に表示するページは、次の5つの任意の変数で変えられます。
+
+| 変数 | 効果 |
+| --- | --- |
+| `MW_LEGAL_TERMS_RECONSENT`、`MW_LEGAL_PRIVACY_RECONSENT` | 値がちょうど`true`のときだけ、その文書の以前の版に同意した人に、お知らせの代わりに同意を求め直します。ページに両方の文書が出ていて、片方が同意を求める場合、本人は両方に同意します。 |
+| `MW_LEGAL_TERMS_EFFECTIVE_DATE`、`MW_LEGAL_PRIVACY_EFFECTIVE_DATE` | 書いたとおりの文字列を、その文書の横に表示します。アプリがこの値を時計と比べることはありません。 |
+| `MW_LEGAL_REVISION_SUMMARY` | 運用者が書いた変更の要約を、書いたとおりに表示します。アプリは翻訳しないので、利用者の言語で書いてください。 |
+
+初めての同意では、日付も要約も表示しません。`.env`を編集したら、`docker compose up -d --no-build --pull never`でサービスを作り直します。
+
+## 通知
+
+候補者は両想い、面談日程の変更、選考段階の変更、面談結果、15分ごとのメッセージのまとめをアプリ外でも受け取れます。設定画面の「通知」タブで種類ごとに切り替えられます。どちらの通知方法も**任意**で、未設定ならエラーにならず、配信できない記録も作られません。メール未設定の場合はメール欄が無効と分かるように表示され、プッシュ通知未設定の場合は「通知」タブにその欄自体が表示されません。
+
+**メール**は認証用メールと同じSMTP設定を使います。`MW_SMTP_URL`と`MW_SMTP_FROM`を設定します。任意で`MW_PUBLIC_WEB_URL`にWebの公開オリジンを指定すると、通知メールに移動先のリンクが付きます。省略するとリンクの行がないメールになります。
+
+**Webプッシュ通知**にはVAPID鍵ペアが必要です。鍵を生成し、次の3つの変数を`web`と`worker`の両方に設定してください。
+
+```bash
+pnpm dlx web-push generate-vapid-keys
+# MW_VAPID_PUBLIC_KEY=...
+# MW_VAPID_PRIVATE_KEY=...
+# MW_VAPID_SUBJECT=mailto:ops@example.com
+```
+
+3つの変数が未設定の間は設定画面の通知の表にプッシュ通知の列は表示されず、メールの列だけが表示されます。
+
+購読はブラウザーごとに設定画面で明示的に申し込みます。アプリが自動的に通知の許可を求めることはありません。期限切れの購読（プッシュサービスの応答が410または404）は自動で無効になり、本人がそのブラウザーから再び購読すると復旧します。
+
+**iOSでの注意点**。Webプッシュ通知を使うには、iOS 16.4以降で、アプリをホーム画面に追加して単独で動くPWAとして使う必要があります。Safariのタブではプッシュ通知を受け取れません。設定画面にもこの制限が表示され、回避方法はありません。
+
+## バックグラウンドワーカー
+
+`worker`サービスは、検索インデックスの再構築、データの取り込み、複数の宛先への通知配信、cronによる定期走査などのジョブを、既定で**5件**まで同時に実行します。任意の環境変数`MW_WORKER_CONCURRENCY`に1〜10の整数を指定して調整できます。小規模なデータベースでは下げ、ジョブが滞留する場合は10に近づけます。上限は既定の接続プールの大きさ（各10接続）に合わせています。不正な値を設定すると、ワーカーは既定値に戻さず起動時にエラーで停止します。
+
+## アップグレード
+
+**旧構成の`pgvector/pgvector`を使っている場合はここで止めます。** ParadeDBへの移行には別の計画が必要です。元のボリュームを残し、DB管理者に相談してください。
+
+`docker compose down`では`db-data`ボリュームが残ります。**更新や復旧の際は`-v`を付けないでください。** ボリュームとその中のデータベースファイルがすべて削除されます。
+
+### 更新元と更新先、データの保存先を確認する
+
+稼働中のバージョンとイメージのIDを記録します。更新先のタグのソースを入手できることを確認します。移行要件とPostgreSQLの互換性を調べます。`vector`、`pg_trgm`、導入済みの拡張をすべて含めます。`pg_search`が必要なのは任意のBM25インデックスだけです。互換性が分からなければ中断します。
+
+Composeのプロジェクトと、認証用の秘密値2つを含む既存の設定を引き継ぎます。古い版を指す`MW_IMAGE_TAG`が`.env`やシェルに残っていれば消します。更新先の`docker/`で、`docker compose config --images`がアプリのイメージに更新先の版を示すことを確認します。市場を停止する前に、公開オリジンを指定して[両方のイメージをビルド](#市場を開く)します。稼働中の版のイメージは残ります。ビルド中も市場はメモリを使い続けます。初回の起動コマンドは実行しません。
+
+操作のたびに、非公開の端末で現在と次回起動時の実効設定を確認します。シェルの変数が`.env`を上書きすることがあります。
+
+- `web`、`backend`、`worker`、`migrate`の接続先サーバー、ポート、DB名、ロールを照合します。`DATABASE_URL`が未設定か空なら、4つとも`db:5432`の`matchwire`（ボリューム`db-data`）を使います。値があれば、同梱の`db`が動いていても接続先はそのURLです。実際に使うDBを退避します。
+- ファイルがある場合は最初の3サービスの非公開バケットとエンドポイントも確認します。保存先が不明な場合や食い違う場合は中断します。設定や秘密値、署名付きURLをログに残さないでください。
+
+### 架空のデータで復元を試す
+
+稼働中の版で使い捨ての環境を2つ用意します。起動前にホストや外部サービスへの通信を遮断し、練習に必要な環境内の通信だけが通ることを経路で確認します。環境ごとにプロジェクトを分け、空のシェル環境、新しいボリュームと認証情報、空の非公開バケットを使います。`S3_ENDPOINT`には各環境内の接続先を明示します。外部サービスの鍵や配信設定を入れず、ワーカーは停止したままにします。隔離を確認できなければ中断します。
+
+1. 復元元で移行を実行します。架空の候補者2人のうち1人に小さな非公開ファイルを持たせます。所有者、資料ID、オブジェクトキー、バイト数、SHA-256を記録し、下記の閲覧確認を行います。
+2. 次節の手順でDBとファイルを一緒に退避します。復元先ではアプリを停止したまま、ロールと拡張を用意し、空のDBに復元します。`pg_dump -Fc`で退避した場合は`template0`からDBを作り、`pg_restore --exit-on-error`を使います。ファイルは同じキーで戻します。所有者、権限、拡張、バケットのポリシーを照合します。
+3. **同じ版**で次節の移行コマンドを実行します。終了コードが0で、未適用分がなく、履歴が一致することを確認します。復元した資料のレコードから所有者とキーをたどり、閲覧確認を繰り返します。エラーや説明できない違いがあれば中断します。
+
+**閲覧確認**では、隔離したWebに2人が別々にログインし、資料IDを入れた`/profile/materials/<document-id>/file`を開きます。所有者は転送先からダウンロードし、バイト数とSHA-256を照合します。もう1人にはURLが渡らず404になること、オブジェクトへの署名なしのアクセスが失敗することを確認します。ファイルだけが欠けた別のコピーでも試します。署名できてもダウンロードは失敗するはずです。練習用に作ったものだけを片付けます。
+
+### DBとファイルを退避して移行する
+
+実際の更新では、外部からのアクセス、書き込み、アップロードを止めます。Web、バックエンドなどジョブを作る処理を止めます。実行中のジョブが完了してからワーカーを正常終了します。書き込みやアップロードの継続、ロックの残存を調べます。待機中、遅延、失敗の各ジョブと配信済みの内容を記録します。更新が止まったことを確認できなければ中断します。
+
+書き込みを止めたまま、整合性のあるDBのスナップショットを取得します。参照先の全オブジェクトをキー、バージョン、メタデータとともに保存します。時刻、稼働版、ダイジェスト、ロール、権限、バケットのポリシー、拡張のバージョン、移行履歴を添えます。バックアップと復号鍵は別々に保護します。本体の移行履歴は次のSQLで確認します。
+
+```sql
+SELECT created_at, hash FROM drizzle.__drizzle_migrations ORDER BY created_at;
+```
+
+退避した一式と接続先を確認し、DBが利用できる状態で更新先の`docker/`から移行します。
+
+```bash
+docker compose run --rm --no-deps --pull never migrate
+```
+
+終了コードが0で履歴が予定どおりなら、外部からのアクセスを止めたままWebとバックエンドだけを起動します。
+
+```bash
+docker compose up -d --no-deps --no-build --pull never web backend
+```
+
+### 再開を判断する
+
+Webの`/api/health`でDBへの問い合わせ、バックエンドの`/health`でプロセスの応答を確認します。許可を得た試験用アカウントでファイルの内容と閲覧の許可・拒否を確認します。合格するまでワーカーを止めておきます。
+
+**失敗した場合や判定できない場合**は、その状態を保存します。`MW_IMAGE_TAG`を戻しても移行は取り消せません。旧版に戻すには互換性を確認したデータが必要です。必要なら更新前の一式を新しい保存先に復元し、確認を繰り返します。切り戻す前に、その後の書き込み、削除、権限の取り消し、ジョブ、外部への配信結果を照合して差分を反映します。判断できないときは外部からのアクセスとワーカーを止めたままデータの責任者に相談します。
+
+**確認後**は書き込みを1系統だけで再開します。そのワーカーを起動し、時間を置いてログとキューの進み具合を確認します。バックエンドが応答してもワーカーは停止していることがあります。処理が進まなければ公開を再開する前に原因を調べます。
+
+```bash
+docker compose up -d --no-deps --no-build --pull never worker
+docker compose logs --tail=50 worker
+docker compose exec backend pnpm --filter @matchwire/jobs queue-status
+```
+
+## マネージドPostgres
+
+`.env`の`DATABASE_URL`を設定すると、`migrate`を含むすべてのサービスが指定したデータベースに接続します。通常のPostgresとpgvectorで動きますが、ハイブリッド検索で任意のBM25を使う場合だけはParadeDBの`pg_search`が必要です。
+
+## 制限事項
+
+- **平文のHTTP**。この構成はHTTPでリクエストを受け付けます。ローカル環境以外では前段にTLS対応のリバースプロキシを置き、`BETTER_AUTH_URL`に公開オリジンを設定してください。アプリ自体にはbetter-authによる2つの認証領域（ADR-0098）があり、OIDCとSAMLで組織のIdPを使うSSOにも対応します。
+- **コミュニティ版の範囲**。請求、SSOの必須化、SCIMによるプロビジョニング、市場データ、APIキーと個人トークン（Bearerキー）の発行、OpenAPI仕様書付きのREST API（`/v1/search`、`/v1/matches`、`/openapi.json`）、求人単位の送信Webhook（ATS連携）はEnterprise Editionの機能で、コミュニティ版には含まれません。SaaSの管理基盤もありません。
+- **モデル用のキーは自分で用意**。マッチングと検索の埋め込みには`OPENAI_API_KEY`、Claudeを使う機能（取り込みデータの構造化、文章の書き換え、求人の要点の整理支援、自然言語での検索の解釈、非公開の条件の分類、本人だけが見られる要約や下書き）には`ANTHROPIC_API_KEY`が必要です。なくても起動しますが、該当する機能は動きません。
+- 監視と分析（Langfuse）、オブジェクトストレージ（S3）、Upstash Redisは同梱していません。使う場合は環境変数で接続先を指定します。Redisがなくても、API、ログイン、組織の自己登録のレート制限は、プロセスごとのメモリーの中で回数を数え続けます。Webアプリ自身の機能（取り込みや文章の書き換えなど）のレート制限は、回数を数えません。Redisを設定すると、回数をプロセスの間で共有し、機能のレート制限も働きます。オブジェクトストレージがなくても起動し、URL、貼り付けたテキスト、JSON Resumeファイルから取り込めます。ただし、取り込み欄での文書ファイル（PDF・Word・テキスト）の利用、プロフィール写真、共有リクエストにファイルで答える機能は使えません。
+- 取り込み元のコネクター（Google Drive・Notion）も環境変数で任意に有効化します。自分のOAuthクライアントを登録し、`MW_CONNECTOR_*`の変数を対で設定します。リダイレクトURIは`https://<host>/org/connections/<provider>/callback`です。未設定の場合は選択欄が表示されません。接続は組織全体で共有され、求人の編集権限を持つメンバー全員が、接続したアカウントで読めるものをすべて検索できます。個人用のアカウントを避け、採用専用のアカウントか共有ドライブを接続してください。
+- カレンダーの重ね合わせ（Googleカレンダーの空き状況のみ）は別に有効化します。`calendar.freebusy`スコープだけを要求するOAuthクライアントを別途登録し、`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_ID`と`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_SECRET`を設定します。接続は個人単位ですが、候補者と企業のスタッフは同じクライアントを使います。候補者用の`https://<host>/settings/connections/google-calendar/callback`と企業スタッフ用の`https://<host>/org/settings/connections/google-calendar/callback`の両方をリダイレクトURIとして登録してください。未設定の場合は双方のカレンダー連携が非表示になります。外部アプリを制限しているGoogle Workspaceでは、メンバーが接続する前にIT管理者がこの環境のクライアントを許可する必要があります。
+
+## ローカル開発
+
+開発に参加するときは、変更を即座に反映できるようにアプリをホスト上で直接実行します（HMR、ADR-0055）。
+
+```bash
+just install # 依存関係を導入し、.env.exampleから.envを作成（開発サーバーが自動で読み込み）
+just up      # 常駐する基盤を起動。ParadeDB Postgres、Langfuse（ClickHouseを含む）、Redis（Valkey）、オブジェクトストレージ
+just dev     # DBマイグレーションを自動適用し、HMR付きでアプリを直接実行（pnpm devでも可）
+```
+
+全体像はリポジトリの`README`と`docs/decisions/`にある設計上の決定の記録（いずれもGitHub・英語）をご覧ください。

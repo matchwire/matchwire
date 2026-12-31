@@ -1,0 +1,22 @@
+{
+  "any": "不指定",
+  "groupLabel": "進辦公室頻率",
+  "level": {
+    "office_1_2_days": "每週進辦公室1–2天",
+    "office_3_4_days": "每週進辦公室3–4天",
+    "office_daily": "每天進辦公室也可以",
+    "office_daily_remote_ok": "每天進辦公室，但需要能在必要時居家工作",
+    "office_monthly": "每月最多進辦公室幾次",
+    "remote_only": "無須進辦公室（完全遠端）"
+  },
+  "rangeLabel": "{min}–{max}",
+  "short": {
+    "office_1_2_days": "每週1–2天",
+    "office_3_4_days": "每週3–4天",
+    "office_daily": "每天",
+    "office_daily_remote_ok": "每天，但需要居家工作的彈性",
+    "office_monthly": "每月幾次",
+    "remote_only": "無須進辦公室"
+  },
+  "stateLabel": "可接受範圍："
+}

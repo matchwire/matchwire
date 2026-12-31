@@ -1,0 +1,97 @@
+---
+title: 匹配如何运作
+description: 追踪三个职位从搜索到决定的过程，了解卡片为何消失、再次出现或从未送达。
+---
+
+[确认市场和版本并按身份选择指南](/docs/getting-started#确认市场和版本) · [候选人](/docs/getting-started#候选人的路径) · [招聘团队](/docs/getting-started#招聘团队的路径)
+
+Mina在**搜索**中能找到三个职位，只有两个出现在**决定**中。第三个去哪儿了？
+
+Mina正在积极求职，已填写工作经历和期望工作地点。Cedar发布了两个职位，分别是**设计**（现场办公）和**研究**（完全远程）。Pine发布了**写作**（完全远程）职位。三个职位都符合登记的条件，也都有空位接受新的匹配。Mina没有待处理的卡片，也没有正在进行的选拔。以下每个例子都从这里开始，只改变其中一个条件。
+
+## 哪些职位会进入决定？
+
+假设系统为Mina保存的排名依次是设计、研究、写作。每轮**每家公司只选一个职位**。
+
+| 已保存的排名 | 职位 | 结果 |
+| --- | --- | --- |
+| 1 | Cedar · 设计 | Mina收到职位卡片，Cedar的招聘团队同时收到Mina的卡片。 |
+| 2 | Cedar · 研究 | Cedar本轮已有一张卡片。研究职位虽然符合条件，本轮仍不会出现。 |
+| 3 | Pine · 写作 | Mina和Pine各收到一张卡片。 |
+
+Mina可以表达兴趣或跳过。各团队都能查看她的匿名个人资料，将她的期望条件与自己的职位进行比对，然后提案或略过。[公司能看到什么](/docs/data-protection)说明了公司何时能看到更多信息。
+
+默认每轮最多有**20个匹配**。未保存排名的职位排在已排名的职位之后，按记录匹配的时间从早到晚排列。如果Mina已经在参加Cedar的选拔，Cedar的两个职位都不会进入新的一轮。仅修改期望条件不会移除已送达的卡片。回答一张卡片也不会补上新的卡片。所有匹配卡片都处理完或到期后，才能开始下一轮。
+
+## 哪些情况会让职位无法入选？
+
+在下次选取**之前**，只做一项改动。
+
+- **Mina改为“暂无求职意愿”。** 她的兼职意愿是“不考虑兼职”，所以两个团队都不会再收到与她的新匹配。她仍然可以搜索职位。如果她的兼职意愿是“愿意考虑兼职”，她仍会留在匹配范围内，但仅限兼职：只有职位信息写明公司接受兼职的职位，才可能与她产生新的匹配。
+- **Mina将Cedar列为当前雇主。** 如果系统通过名称识别出Cedar，双方都不会收到彼此的新匹配。Mina仍可搜索职位并主动应聘。如果她主动将Cedar排除在匹配范围之外，则也无法应聘。
+- **Mina启用一条排除现场办公职位的私密规则。** 双方都不会再看到设计职位的匹配。现在研究职位可以代表Cedar与写作职位一同入选。Cedar始终看不到这条规则。如果团队尝试提案设计职位，只会看到**无法提案**，看不到原因。
+
+在搜索中找到职位不会触发卡片投递，也不会让员工知道Mina。她如果在找到的职位上选择**向对方表达感兴趣**，就代表应聘。团队的列表会区分她是自动匹配的，还是搜索后表达了兴趣。员工不能搜索Mina或擅自给她发消息。匹配后，他们可以先提案，但不能附带留言。当Mina表达了兴趣且公司提出了提案，不论先后顺序，双方之间都会开启一个聊天。
+
+### 谁来解读私密条件？
+
+Mina保存文字条件时，如果已登记的字段支持，matchwire会使用语言模型将它转换成规则。“我希望工作氛围友好”可以作为主观偏好保存，不生成规则。新条目中只要有一部分无法分类，整条内容就会保存失败。
+
+匹配时，系统通过固定的检查步骤把启用的规则与已登记的事实进行比对。模型不会选择职位或决定顺序。Mina和招聘团队自己判断条件是否合适。双方各自的AI也可以在授权范围内做出这些判断。
+
+## 为什么职位排名下降了？
+
+Mina连接的AI可以使用MCP工具`recommend_jobs`请求按排名排列的列表。该工具按内容排序，也可能返回不符合她期望条件的职位。这份列表不会告诉她收到了哪些卡片。
+
+保持入选资格不变。默认情况下，计算会综合两个方向的依据，即从Mina的个人资料到职位，以及从职位反过来到她的个人资料。假设写作的综合得分为**0.6**。设计最初两个方向的得分都是**0.8**，因此综合得分为**0.8**，排在写作前面。
+
+现在只将设计的反向得分降至**0.2**。它的调和平均数变为`2 × 0.8 × 0.2 / (0.8 + 0.2) = 0.32`。写作排到了前面。这些数字只用于说明计算方式，不能预测Mina获得面试的机会。
+
+### 如果工具返回空列表怎么办？
+
+查看空的`proposals`列表旁是否有`degradation.reason`。
+
+- `index_pending`表示索引尚未建立完成，例如Mina的个人资料或某个已发布的职位还在建立索引。请稍后重试。
+- `precompute_pending`表示索引已就绪，但排名仍在等待计算和保存。请稍后重试。
+- 如果没有`degradation`字段，可能只是没有可返回的内容。例如，Mina的个人资料已有索引，但还没有发布的职位。
+
+“决定”为空时不会显示这些工具信号。这两种空结果都不能说明团队略过了Mina。
+
+## 同一职位还会出现吗？
+
+以下情况都从设计职位的匹配开始。**任一方跳过匹配后，双方的“决定”都会移除该匹配。** 接下来会怎样取决于具体操作。
+
+| 变化 | 后续可能发生的事 |
+| --- | --- |
+| Mina跳过这个匹配。 | 以后选取时不再出现设计职位。Cedar仍可以提案该职位。 |
+| Cedar提案设计职位，Mina跳过提案。 | 跳过不会在历史记录中增加任何内容。Cedar可以再次提案。 |
+| Mina在**隐私**中谢绝Cedar。 | Cedar所有职位的匹配和提案都停止。Cedar不会收到通知。Mina可以解除谢绝。 |
+| 双方都不回答。 | 默认七天后卡片到期。设计职位可以进入其他轮次。 |
+| Cedar略过Mina的卡片。 | 仅对设计职位生效，直到员工解除。Mina不知道自己被略过，也看不到原因。 |
+
+团队也可以选择理由后谢绝。因时机不合适而谢绝，会在选定日期失效。因不符合要求而谢绝，可能在相关个人资料或职位详情改变后失效。公司范围内的谢绝一直有效，直到员工解除。这些理由始终保密。重新符合条件并不能保证再次收到卡片。
+
+## 付费能改变顺序吗？
+
+付费不会改变得分、匹配顺序、显示顺序或[信息披露](/docs/data-protection)。社区版不会因名额不足而暂停。
+
+如果你在`app.matchwire.ai`登录，请查看[官方帮助](https://matchwire.ai/zh-hans/help)。招聘团队可以查看[账单和名额](https://matchwire.ai/zh-hans/help/billing)。
+
+**社区版没有名额限制**。以下示例说明启用计费时的情况。假设Cedar关闭了自动补充。
+
+只要还有可用名额，Cedar就能照常建立新关系。名额为零时，新匹配停止。在双方均感兴趣之前，Cedar看到的是暂停提示，而非已有的卡片和收到的兴趣。员工不能提案，职位也停止接受新的兴趣。Mina看到职位已暂停，看不到计费方面的解释。公开的职位页面仍可保留在线。
+
+如果Mina和Cedar已经双方均感兴趣，就能继续聊天和安排面试。
+
+## 核对示例
+
+以下资料为英文。
+
+名额规则（英文）（`docs/decisions/0133-billing-never-affects-ranking-paid-state-cannot-buy-placement-and-the-matching-quota-constrains-volume-not-placement.md`）说明了暂停机制。下表中关于轮次和兴趣的测试模拟了公司拒绝建立新关系的情况，不计算余额。
+
+| 主题 | 实现 | 测试 |
+| --- | --- | --- |
+| 匹配和轮次（英文）（`docs/decisions/0235-matches-as-decisions-on-both-sides.md`） | 资格（英文）（`packages/db/src/match-eligibility.ts`）、选取（英文）（`packages/db/src/match-round.ts`） | 排除情况（英文）（`packages/db/src/match-eligibility.integration.test.ts`）、轮次和到期（英文）（`packages/db/src/match-round.integration.test.ts`） |
+| 私密条件（英文）（`docs/decisions/0167-private-conditions-compile-to-deterministic-rules-at-save-time.md`） | 分类（英文）（`packages/agent/src/classify-private-condition.ts`）、保存（英文）（`packages/db/src/private-conditions.ts`） | 分类失败（英文）（`packages/agent/src/classify-private-condition.test.ts`）、保存结果（英文）（`packages/db/src/private-conditions.integration.test.ts`） |
+| 双向排名（英文）（`docs/decisions/0129-matching-defaults-to-reciprocal-two-sided-combination-ranker-versions-compose-base-plus-stage-suffixes-and-serving-time-features-exclude-behavioral-signals.md`） | 得分（英文）（`packages/rag/src/match.ts`）、MCP结果（英文）（`packages/mcp/src/tools.ts`）、空结果（英文）（`packages/rag/src/degradation.ts`） | 计算（英文）（`packages/rag/src/match.test.ts`）、等待中和空结果（英文）（`packages/rag/src/degradation.integration.test.ts`） |
+| 回应 | 兴趣（英文）（`packages/db/src/interests.ts`）、员工操作（英文）（`packages/db/src/matched-candidates.ts`）、谢绝（英文）（`packages/db/src/match-declines.ts`） | 兴趣和提案（英文）（`packages/db/src/interests.integration.test.ts`）、员工略过（英文）（`packages/db/src/matched-candidates.integration.test.ts`）、再次出现（英文）（`packages/db/src/match-declines.integration.test.ts`） |

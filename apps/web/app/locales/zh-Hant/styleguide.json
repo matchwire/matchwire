@@ -1,0 +1,320 @@
+{
+  "action": {
+    "cancel": "取消",
+    "close": "關閉",
+    "confirm": "確認",
+    "decide": "做決定",
+    "delete": "刪除",
+    "notify": "顯示通知",
+    "save": "儲存"
+  },
+  "banner": {
+    "failed": "無法儲存。請稍後再試。",
+    "role": "請選擇職類。",
+    "sent": "已傳送訊息。",
+    "title": "請輸入標題。",
+    "variant": "行內操作結果（§4）。error表示有型別的拒絕或表單錯誤，success確認完成。整頁錯誤使用RouteErrorContent。"
+  },
+  "busy": {
+    "button": "Button busy設定aria-busy=true並顯示Spinner，與disabled無關。",
+    "heading": "行內進度（Button busy / Spinner）",
+    "idle": "閒置（無busy）",
+    "import": "正在匯入…",
+    "inline": "在按鈕外顯示行內進度時，將Spinner搭配容器的aria-busy使用。",
+    "rewrite": "正在改寫",
+    "save": "正在儲存"
+  },
+  "button": {
+    "intent": "intent=human-decision。只有決策卡片上用來做決定的主要按鈕使用琥珀色（§9-②）。",
+    "variant": "variant預設為outline"
+  },
+  "card": {
+    "candidate": "候選人概覽卡片",
+    "large": "padding=lg（24px）。瀏覽清單時使用這一級更寬的內距。",
+    "medium": "padding=md（20px）。卡片使用surface與radius-card，不加陰影。",
+    "updated": "3天前更新"
+  },
+  "chip": {
+    "applied": "已套用",
+    "confirmed": "confirmed以成功色框線與文字確認已生效的變更，無填色。",
+    "intent": "求職意願：高",
+    "management": "管理經驗",
+    "missing": "未填寫",
+    "primary": "第一級標籤顯示機會屬性，飽和度以淡色wire為上限。",
+    "quiet": "quiet以淡色框線和透明背景顯示次要事實或待定項目。",
+    "remote": "完全遠端",
+    "salary": "期望年薪800萬日圓",
+    "secondary": "第二級標籤以中性色顯示一般屬性。",
+    "verified": "已驗證"
+  },
+  "choice": {
+    "admin": "僅限管理員變更",
+    "chat": "接收聊天通知",
+    "organization": "整個組織",
+    "team": "僅限招募團隊",
+    "visibility": "公開範圍",
+    "weekly": "接收每週摘要"
+  },
+  "color": {
+    "amber": "兩個琥珀色權杖僅供人做決定時使用（§9）。原始碼檢查禁止在此直接引用，只能透過下方Button的intent=\"human-decision\"等元件屬性顯示。",
+    "background": "頁面背景",
+    "border": "標準框線",
+    "errorText": "錯誤文字（§4）",
+    "errorTint": "錯誤背景（§4）",
+    "faint": "小字、數量與圖例",
+    "foreground": "內文",
+    "heading": "色彩權杖",
+    "ink": "第二級標籤與中性背景",
+    "link": "小字與連結",
+    "muted": "輔助文字",
+    "onSolid": "實心按鈕文字",
+    "past": "行事曆中調暗過去日期的遮罩",
+    "second": "第二層背景",
+    "soft": "淡色框線與分隔線",
+    "solid": "實心按鈕背景",
+    "star": "收藏星形圖示（D-153）",
+    "strong": "強調選取項目與滑鼠移入時的背景",
+    "successText": "成功提示文字（§4）",
+    "successTint": "成功提示背景（§4）",
+    "surface": "卡片背景",
+    "tint": "第一級標籤與所選項目的背景",
+    "wire": "圖形、框線與大字"
+  },
+  "confirm": {
+    "armed": "armed時，variant=danger使用破壞性操作的確認框線（§4），焦點移至取消。",
+    "delete": "確認刪除",
+    "erase": "刪除帳號",
+    "idle": "idle狀態下第一次點選只會切換至armed，不會確認。觸發元件一律使用type=button。",
+    "question": "要撤回這次接洽嗎？",
+    "submit": "確認撤回",
+    "warning": "要永久刪除帳號嗎？此操作無法復原。",
+    "withdraw": "撤回"
+  },
+  "confirmPopover": {
+    "body": "第二步放置原因欄位與確認按鈕。",
+    "confirm": "確認不繼續",
+    "note": "關閉時僅顯示觸發元件。開啟後透過portal疊加顯示，不改變原有版面。",
+    "pass": "不繼續"
+  },
+  "dialog": {
+    "body": "內文區域。焦點在對話框內循環。",
+    "content": "內文在sm以下全螢幕顯示，從sm起位於寬896px、高度固定的置中卡片內。",
+    "danger": "使用danger Button分兩步確認破壞性操作。",
+    "delete": "刪除職缺",
+    "example": "在目前頁面查看職缺重點的對話框範例。",
+    "layout": "寬版對話框的尺寸固定，面板可捲動。",
+    "open": "開啟詳細資料",
+    "openSettings": "開啟設定",
+    "question": "要刪除此職缺嗎？",
+    "settings": "設定",
+    "settingsToast": "已在設定上方顯示通知",
+    "standard": "焦點停留在對話框內。按Esc、點選遮罩或×即可關閉。",
+    "toast": "已在對話框上方顯示通知",
+    "warning": "此操作無法復原。請先處理仍在甄選中的候選人。",
+    "wide": "寬版設定對話框在sm以下全螢幕顯示，從sm起寬896px，高度固定為44rem和100svh減去5rem中較小的值。容器無內距，呼叫端負責頁首、導覽與內部捲動。"
+  },
+  "disclosure": {
+    "body": "Radix Collapsible負責展開與收合這段行內文字。",
+    "closed": "已收合。觸發元件自動設定aria-expanded與aria-controls。",
+    "controlled": "如同job-room的EndedLens，以受控的open配合網址中的狀態。",
+    "ended": "已結束項目（展開）",
+    "open": "預設展開（defaultOpen）",
+    "summary": "展開判斷摘要"
+  },
+  "empty": {
+    "create": "建立搜尋條件",
+    "data": "尚無可顯示的資料",
+    "description": "裝飾圖形只使用現有權杖，意義由內文傳達。",
+    "first": "建立第一筆資料",
+    "framelessCard": "共享中的企業",
+    "framelessDescription": "卡片的邊緣已發揮邊框的作用，因此不畫虛線邊框。",
+    "framelessTitle": "還沒有共享中的企業",
+    "hint": "儲存常用搜尋條件，掌握新候選人資訊。",
+    "search": "尚未儲存搜尋條件",
+    "visual": "visual插槽中的裝飾圖形使用aria-hidden，意義由文字傳達。"
+  },
+  "field": {
+    "error": "請輸入數字。",
+    "hint": "對外公開的名稱",
+    "invalid": "八百萬日圓",
+    "salary": "期望年薪",
+    "title": "職缺名稱"
+  },
+  "filter": {
+    "active": "已套用的篩選條件。點選×即可移除。",
+    "employment": "聘僱類型：正職",
+    "empty": "無篩選條件",
+    "fixed": "省略onRemove時無法移除條件。",
+    "keyword": "關鍵字：支付平台",
+    "location": "工作地點：東京",
+    "reset": "重設",
+    "role": "職類：後端"
+  },
+  "funnel": {
+    "note": "五個階段相連。只有錄用決定階段使用琥珀色圓點（§9-①）。數字使用中性色，字級為26px。"
+  },
+  "header": {
+    "body": "…頁面內文…",
+    "edit": "編輯",
+    "full": "麵包屑導覽、說明與最右側的一個主要操作",
+    "jobs": "職缺",
+    "minimal": "最上層頁面省略麵包屑導覽。",
+    "search": "搜尋候選人",
+    "summary": "在同一頁面查看職缺詳情與招募流程。"
+  },
+  "input": {
+    "disabled": "無法編輯的值",
+    "draft": "職缺J-102的工作內容草稿。",
+    "search": "依關鍵字搜尋",
+    "standard": "標準輸入框與提示文字"
+  },
+  "job": {
+    "reference": "資深後端工程師（J-102）",
+    "title": "資深後端工程師"
+  },
+  "live": {
+    "note": "即時數量浮動顯示於畫面底部（§6-2）。",
+    "toggle": "顯示浮動計數",
+    "unit": "位候選人符合條件"
+  },
+  "mask": {
+    "identity": "候選人選擇不公開姓名與現職。",
+    "name": "kind=name遵循§7規範。遮蔽姓名並用一句話說明原因。",
+    "salary": "候選人選擇不公開目前年薪。"
+  },
+  "menu": {
+    "company": "範例股份有限公司",
+    "context": "組織標籤或使用者選單的快顯功能表",
+    "signOut": "登出",
+    "switch": "切換至候選人帳號"
+  },
+  "meter": {
+    "clamp": "限制範圍後的進度",
+    "progress": "進度{value}",
+    "range": "將value=120限制在0至100之間。"
+  },
+  "occupation": {
+    "options": "所選職類顯示為第一級標籤。建議載入完成後，可依原文新增未列出的詞，產生有編號的標籤。建議依語意相似度排序，僅顯示名稱。",
+    "selected": "網站可靠性工程師"
+  },
+  "office": {
+    "range": "從六種進辦公室頻率中選擇範圍。點選端點會選取中間所有選項，無法跳選。"
+  },
+  "page": {
+    "contents": "目錄",
+    "heading": "樣式指南",
+    "intro": "這裡展示基礎介面元件的所有變體。所有資料均為虛構。",
+    "metaTitle": "樣式指南 — matchwire"
+  },
+  "pagination": {
+    "buttons": "按鈕版（onPageChange，目前為第{page}頁）",
+    "candidate": "候選人頁面在Pagination上方顯示PaginationRange。",
+    "links": "連結版（hrefFor）"
+  },
+  "panel": {
+    "body": "內文區域。捲動時標題列固定在頂端。",
+    "confirm": "開啟巢狀ConfirmPopover",
+    "description": "在右側查看詳細資料，同時保留清單。",
+    "dismiss": "第一次按Esc只關閉這個彈出視窗，面板保持開啟。",
+    "dismissConfirm": "第一次按Esc只關閉這個確認視窗，面板保持開啟。",
+    "note": "右側寬面板顯示工作內容，頂端固定。每按一次Esc關閉一層。",
+    "open": "開啟詳細資料面板",
+    "popover": "開啟巢狀Popover",
+    "title": "候選人詳細資料",
+    "toast": "已在面板上方顯示通知"
+  },
+  "popover": {
+    "apply": "套用",
+    "choose": "選擇原因",
+    "note": "附小表單的非強制回應視窗固定在觸發元件旁。按Esc或點選外部即可關閉。",
+    "reason": "原因",
+    "skills": "需求不符",
+    "timing": "時間不合適"
+  },
+  "salary": {
+    "rows": "工作地點決定期望年薪的幣別。確認下限後新增一列。",
+    "single": "單一國家只對應一種幣別時，隱藏幣別代碼與適用說明。"
+  },
+  "select": {
+    "currency": "幣別（compact）",
+    "dollar": "USD 美元",
+    "error": "請選擇一項。",
+    "none": "尚未選取",
+    "order": "排序方式",
+    "recent": "最新優先",
+    "stage": "招募階段",
+    "yen": "JPY 日圓"
+  },
+  "sheet": {
+    "description": "依使用者體驗審查結果，在此顯示含區段標題的完整導覽樹。",
+    "navigation": "範例導覽",
+    "note": "行動版導覽側欄。按Esc或點選遮罩即可關閉。",
+    "open": "開啟側欄",
+    "pool": "人才庫",
+    "title": "選單",
+    "toast": "已在側欄上方顯示通知"
+  },
+  "stat": {
+    "change": "比上個月多3次",
+    "funnel": "漏斗 12→8→5→2→1",
+    "unread": "未讀聊天",
+    "views": "近30天的瀏覽紀錄"
+  },
+  "state": {
+    "active": "有效",
+    "candidacy": "應徵狀態見§5表格。名稱以candidacy-labels為準。",
+    "closed": "已結束",
+    "generic": "實作前先將其他狀態機對應至四種通用類型。",
+    "progress": "審核中",
+    "record": "已確認"
+  },
+  "table": {
+    "add": "加入人才庫",
+    "backend": "後端",
+    "candidate": "候選人",
+    "data": "資料平台",
+    "hidden": "候選人選擇不公開。",
+    "minato": "相澤湊",
+    "propose": "提議職缺",
+    "riku": "御堂陸",
+    "role": "職類",
+    "state": "狀態",
+    "tsumugi": "早瀨紡"
+  },
+  "tabs": {
+    "list": "{stage}的候選人清單（{total}人）"
+  },
+  "term": {
+    "search": "搜尋職類名稱（範例）",
+    "single": "單值搜尋下拉式方塊以輸入內容為值，選取建議只會確認文字。"
+  },
+  "theme": {
+    "auto": "自動",
+    "dark": "深色",
+    "light": "淺色",
+    "switch": "切換主題"
+  },
+  "toast": {
+    "draft": "已儲存草稿",
+    "failed": "無法儲存",
+    "replies": "回覆會送到收件匣。",
+    "retry": "請稍後再試。",
+    "sent": "已傳送訊息",
+    "variant": "success僅用於確認完成（§4）。通知不使用琥珀色。"
+  },
+  "type": {
+    "body": "內文，行高1.7",
+    "heading": "字級層次",
+    "legend": "圖例與單位",
+    "meta": "中繼資料、標籤與表格輔助文字",
+    "page": "粗體頁面標題",
+    "section": "雙方設定對話框中的區段標題、入口卡片標題及企業端的部分標題與數字。候選人頁面的區段標題不可使用此字級。",
+    "specimen": "比較各字級下日文漢字與假名的字形。",
+    "stat": "大型數字",
+    "sub": "註解與補充說明",
+    "title": "小標題、卡片標題與候選人頁面的粗體區段標題"
+  },
+  "verification": {
+    "status": "附驗證方式和日期的已驗證徽章是按鈕。點選可查看說明。"
+  }
+}

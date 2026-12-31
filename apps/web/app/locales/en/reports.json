@@ -1,0 +1,55 @@
+{
+  "events": {
+    "applied": "Moved into selection",
+    "empty": "Nothing happened in this period.",
+    "heading": "This period's events",
+    "interviewConfirmed": "Interview confirmed",
+    "more": "{moreCount} more. Each case's full history lives on its application timeline.",
+    "mutual": "Mutual interest established",
+    "transition": "Moved to “{state}”"
+  },
+  "highlight": {
+    "heading": "One case from this period",
+    "link": "See this selection timeline"
+  },
+  "market": {
+    "bandTile": "Jobs in your desired salary band ({currency})",
+    "bandTileSub": "Matched at {money} and up",
+    "currencyJoin": " · ",
+    "currencyMatched": "{currency} {jobCount} (matched at {money} and up)",
+    "currencyNoRow": "{currency} {jobCount} (no salary condition)",
+    "currencyPlain": "{currency} {jobCount}",
+    "footnote": "Counts are filtered by your current preferences.",
+    "heading": "The market — right now",
+    "matchingJobs": "Published jobs matching your current preferences",
+    "newLast7Days": "New in the last 7 days"
+  },
+  "metaTitle": "Reports — matchwire",
+  "move": {
+    "heading": "Your activity"
+  },
+  "stage": {
+    "applied": "Selection started",
+    "considered": "Entered consideration",
+    "frame_matched": "Conditions matched",
+    "interview_confirmed": "Interview confirmed",
+    "mutual": "Mutual interest"
+  },
+  "status": {
+    "pausedLink": "Change your mobility in Terms",
+    "pausedNote": "While both your mobility and side-job desire are off, matching pauses and this report is not updated. It resumes only when something moves.",
+    "pausedTitle": "Reports are paused",
+    "quietBreakdownNote": "Ongoing cases: {activeCount}. Waiting has no deadline. Each case's current state lives on Home.",
+    "quietHomeLink": "See where things stand on Home",
+    "quietMove": "No new consideration in this period",
+    "quietNoMaterialNote": "Add a summary, education, skills, work history, or any other profile detail and matching starts.",
+    "quietNote": "Each ongoing case's current state lives on Home. Waiting has no deadline."
+  },
+  "title": "Reports",
+  "window": {
+    "label": "Period",
+    "m1": "Last month",
+    "m3": "Last 3 months",
+    "m6": "Last 6 months"
+  }
+}

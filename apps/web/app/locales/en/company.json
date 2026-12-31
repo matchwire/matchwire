@@ -1,0 +1,110 @@
+{
+  "companyTell": {
+    "addLabel": "Add a default",
+    "addRow": "Add",
+    "category": {
+      "avoid": "Expressions we never use",
+      "decline": "Whom we commonly decline",
+      "meet": "Whom we commonly want to meet",
+      "salary": "Shared salary stance",
+      "talking": "How we talk"
+    },
+    "empty": "No defaults yet.",
+    "entryCount": "{n} company-wide defaults are inherited by every job brief.",
+    "entryCta": "Edit the company defaults",
+    "entryEmpty": "No defaults yet.",
+    "errorRequired": "Enter the text.",
+    "lead": "Defaults written here are inherited by every job's brief and can be overridden per job. A change takes effect on a job only when its owner adopts it.",
+    "lint": {
+      "blocked": "This cannot be saved because it contains criteria that must not be used: {violations}. Rephrase in terms of the applicant's own aptitude, ability, experience, and working conditions.",
+      "item": "{category}: “{expression}”",
+      "joiner": ", "
+    },
+    "metaTitle": "What to tell as a company — matchwire",
+    "placeholder": {
+      "avoid": "e.g. No comparisons that talk down other companies",
+      "decline": "e.g. Decline when compensation questions come before the work itself",
+      "meet": "e.g. Meet people who can explain their own decisions in their own words",
+      "salary": "e.g. Offer within the base range; spell out upside conditions per job",
+      "talking": "e.g. Start from the business context, not job titles"
+    },
+    "savedBehind": "Saved. {n} jobs now await reconfirmation.",
+    "savedClean": "Saved. No jobs await reconfirmation.",
+    "title": "What to tell as a company"
+  },
+  "errors": {
+    "conflict": "The company information was changed somewhere else. Reload the page and try again.",
+    "invalid": "Could not save. Check the input and try again.",
+    "rowGone": "That row no longer exists. Reload the page.",
+    "tellConflict": "What to tell as a company was changed somewhere else. Reload the page and try again."
+  },
+  "facts": {
+    "add": "Add a fact",
+    "addedNote": "Added.",
+    "deletedToast": "Deleted: {label}",
+    "errorDuplicate": "A row with the same item already exists.",
+    "errorRequired": "Enter both the item and its value.",
+    "heading": "Company facts",
+    "labelField": "Item",
+    "labelPlaceholder": "e.g. Founded",
+    "savedNote": "Saved.",
+    "sourceLine": "Source: {source}",
+    "valueField": "Value",
+    "valuePlaceholder": "e.g. 2013"
+  },
+  "form": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "save": "Save",
+    "writeByHand": "Write by hand"
+  },
+  "import": {
+    "banner": "Loading finished. {drafts, plural, one {# draft} other {# drafts}}.{conflictsPart}",
+    "bannerConflicts": " Check the {conflicts, plural, one {# clash} other {# clashes}} with your current content.",
+    "confirm": "Confirm this value",
+    "conflictHead": "The imported “{label}” differs from what you have now. Which one do you want? You can change it later.",
+    "dropzoneHint": "Company deck or recruiting materials (PDF / Word / text)",
+    "urlPlaceholder": "Company site, recruiting page, or blog URL"
+  },
+  "intro": {
+    "heading": "Company introduction",
+    "savedNote": "Saved.",
+    "sections": {
+      "about": "What the company is like",
+      "environment": "Working environment",
+      "values": "What we value"
+    }
+  },
+  "knownNames": {
+    "add": "Add name",
+    "addedNote": "Added.",
+    "alreadyNote": "Already registered.",
+    "errorLength": "That name is too long.",
+    "errorLimit": "You can register up to {max} names.",
+    "errorRequired": "Enter a name.",
+    "heading": "Names you go by",
+    "nameField": "Name",
+    "officialNote": "That is your official name, so there is nothing to add.",
+    "removedNote": "Removed."
+  },
+  "links": {
+    "add": "Add link",
+    "addedNote": "Added.",
+    "deletedNote": "Deleted.",
+    "empty": "Add URLs such as your company site, careers page, or blog.",
+    "errorDuplicate": "This link is already listed.",
+    "errorHttps": "Enter the URL in the https:// … form.",
+    "heading": "Links",
+    "urlField": "URL"
+  },
+  "name": {
+    "changeAtOrg": "Change it on the organization page",
+    "heading": "Company name",
+    "label": "Company name"
+  },
+  "page": {
+    "metaTitle": "Company — matchwire",
+    "title": "Company"
+  }
+}

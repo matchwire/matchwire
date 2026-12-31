@@ -1,0 +1,99 @@
+{
+  "$id": "https://matchwire.dev/schema/employment/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Contract version as a SemVer core triple with major locked to 1 (pattern \"1.<minor>.<patch>\", e.g. \"1.0.0\"). Minors are additive-only: they may only add optional fields. Other majors and non-SemVer strings are rejected."
+    },
+    "personId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The employed person (persons.id, never PII)."
+    },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "description": "The employing organization."
+    },
+    "requisitionId": {
+      "description": "The requisition the person filled, if any.",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "title": {
+      "description": "Role title (non-empty).",
+      "type": "string",
+      "minLength": 1
+    },
+    "employmentType": {
+      "type": "string",
+      "enum": [
+        "FULL_TIME",
+        "PART_TIME",
+        "CONTRACTOR",
+        "TEMPORARY",
+        "INTERN"
+      ],
+      "description": "Employment type (schema.org vocabulary): \"FULL_TIME\", \"PART_TIME\", \"CONTRACTOR\", \"TEMPORARY\", or \"INTERN\". Other values are rejected."
+    },
+    "startDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+      "description": "Tenure start, ISO 8601 date (YYYY-MM-DD)."
+    },
+    "endDate": {
+      "description": "Tenure end, ISO 8601 date (YYYY-MM-DD). Present iff state = \"ended\".",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "active",
+        "ended"
+      ],
+      "description": "Employment state: \"active\" (ongoing tenure) or \"ended\"."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "converted",
+        "imported"
+      ],
+      "description": "Employment record source: \"converted\" (created by a candidacy reaching conversion; candidacyId required) or \"imported\" (backfilled from outside the pipeline; candidacyId forbidden)."
+    },
+    "candidacyId": {
+      "description": "The candidacy that converted into this employment. Required iff source = \"converted\".",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "endReason": {
+      "type": "string",
+      "enum": [
+        "internal_move",
+        "resignation",
+        "termination"
+      ],
+      "description": "Why the employment ended: \"internal_move\" (the Change Job convention — a converted internal candidacy ended it), \"resignation\", or \"termination\"."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "personId",
+    "organizationId",
+    "startDate",
+    "state",
+    "source"
+  ],
+  "additionalProperties": false,
+  "description": "Canonical matchwire employment (strict at every nesting level; unknown keys rejected): the durable person-organization tenure record. Internal mobility = end the prior employment (endReason: internal_move) + start a new one, both driven by the one candidacy machine."
+}

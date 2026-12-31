@@ -1,0 +1,842 @@
+{
+  "brief": {
+    "checkEmployerNameLink": "從公司資料填寫",
+    "checkReady": "所有必填項目都已完成，可以發布。",
+    "checkRemaining": "還有{n}個項目。所有項目都顯示✓後即可發布。",
+    "closed": {
+      "backToJob": "返回職缺頁面",
+      "heading": "此職缺已{state}並關閉。",
+      "note": "已關閉職缺的職缺內容無法編輯。"
+    },
+    "delegation": {
+      "active": "已委派（發布中）",
+      "heading": "委派方式",
+      "inactive": "發布後開始",
+      "operations": "甄選流程操作與職缺編輯"
+    },
+    "fit": {
+      "count": "{n}位（目前）",
+      "facetLocation": "工作地點",
+      "facetSalary": "年薪",
+      "facetSkills": "必備技能",
+      "heading": "符合這些條件的候選人",
+      "loading": "—",
+      "note": "依{facets}計算。",
+      "noteUnfiltered": "尚未輸入條件，因此目前計算所有候選人。"
+    },
+    "import": {
+      "dropzoneHint": "職缺內容或職務說明（PDF、Word、文字）",
+      "sourceLine": "來源：{source}",
+      "urlPlaceholder": "現有刊登頁面或內部文件的URL"
+    },
+    "listSeparator": "・",
+    "metaTitle": "職缺內容 — matchwire",
+    "officeFrequencyHint": "請填寫實際範圍。",
+    "officeFrequencyLabel": "進辦公室頻率",
+    "officeInLabel": "進辦公室{range}",
+    "orgDefaults": {
+      "adopt": "採納為新版本",
+      "adopted": "已採納。將重新判定。",
+      "adoptedPinOnly": "已採納。此職缺的效果沒有變化。",
+      "currentLabel": "現行",
+      "head": "公司既定已變更。在採納之前，此職缺仍依先前的既定生效。",
+      "impact": "配對中的{total}位候選人將依新既定重新判定。目前為積極{positive}位・持平{even}位・偏弱{weak}位。",
+      "inheritLine": "正在繼承公司既定{n}行（覆寫{m}）",
+      "kind": {
+        "added": "新增的行",
+        "removed": "刪除的行",
+        "revised": "改寫的行"
+      },
+      "moved": "公司既定狀態已變化。請重新載入頁面。",
+      "nextLabel": "新",
+      "panelTitle": "公司既定的再確認",
+      "unaffected": "此職缺覆寫了該行，效果不會變化"
+    },
+    "people": {
+      "add": "新增",
+      "addLabel": "新增至{label}",
+      "assigneeOnly": "此職缺僅對負責成員可見",
+      "assigneeOnlyDisabledReason": "您不在負責成員中，因此無法變更",
+      "assigneeOnlyNote": "啟用後，負責成員以外的員工將完全看不到此職缺，包括列表、數量與通知。",
+      "error": {
+        "assigneeOnlyNoActiveOwner": "啟用前需要至少一名在職的負責人",
+        "notFullStaff": "僅限評估的成員不能擔任負責人或面試人員",
+        "notOrgMember": "只能選擇此組織的成員",
+        "ownersRequired": "至少需要一位負責人"
+      },
+      "heading": "此職缺的相關人員",
+      "interviewers": "面試人員",
+      "interviewersHint": "他們日曆中的可配合時段會用於提出面試時段。",
+      "lead": "每項決定輪到誰處理，會從這裡決定。",
+      "owners": "負責人",
+      "ownersHint": "可選擇多名負責人，他們會收到此職缺的相關決定。",
+      "remove": "移除{name}"
+    },
+    "preview": {
+      "aboutCompany": "關於公司 — {name}",
+      "back": "返回編輯",
+      "blank": "未填寫",
+      "breakMinutes": "休息{minutes}分鐘",
+      "contact": "洽詢聯絡方式",
+      "heading": "發布後的顯示方式",
+      "inBody": "（依內文所述）",
+      "insuranceNone": "皆不適用",
+      "legalHeading": "勞動條件（職業安定法第5條之3）",
+      "noDescription": "尚未填寫工作內容。",
+      "noOrganization": "（未設定招募單位名稱）",
+      "open": "以職缺頁面查看",
+      "overtime": "有加班",
+      "skillsPreferred": "加分：{skills}",
+      "skillsRequired": "必備：{skills}",
+      "untitled": "（未輸入名稱）"
+    },
+    "publish": {
+      "heading": "發布",
+      "publishedNote": "編輯內容會在儲存時立即發布。",
+      "publishedToast": "已發布。候選人的AI代理人會開始評估。",
+      "publishNow": "發布",
+      "question": "將發布「{title}」。職缺資訊將對候選人可見，候選人的AI代理人會開始評估。",
+      "unmet": "缺少：{items}",
+      "unpublishedToast": "已停止發布。",
+      "unpublishQuestion": "將停止發布「{title}」。該職缺會退出候選人的搜尋與配對，並在候選人畫面顯示為「已停止發布」。進行中的甄選和訊息會繼續。"
+    },
+    "revision": {
+      "approve": "核准並產生新版本",
+      "approved": "已核准。",
+      "currentLabel": "目前：",
+      "dismiss": "駁回",
+      "dismissCancel": "先不駁回",
+      "dismissConfirm": "駁回",
+      "dismissQuestion": "駁回這項提案嗎？",
+      "evidenceDecline": {
+        "company_unfit": "婉拒（契合度）",
+        "requirements_unmet": "婉拒（要求）",
+        "timing_not_now": "婉拒（時機）"
+      },
+      "evidenceEvaluation": "評價{grade}",
+      "evidenceEvaluationUngraded": "評價（未評分）",
+      "evidenceMissing": "已刪除的紀錄{n}筆",
+      "evidenceSummary": "依據：婉拒{declines}筆・評價{evaluations}筆",
+      "impact": "配對中的{total}位候選人將依新標準重新判定。目前為積極{positive}位・持平{even}位・偏弱{weak}位。",
+      "itemsEmpty": "請至少選擇一個要套用的項目。",
+      "kind": {
+        "decline_rephrase": "修改婉拒條件的措辭",
+        "meet_add": "追加會面標準",
+        "question_add": "新增確認問題"
+      },
+      "moved": "由於摘要已更新，下次掃描時將重新產生該提案。",
+      "panelTitle": "摘要修訂提案",
+      "proposedLabel": "提案："
+    },
+    "salaryManYen": "以JPY填寫年薪時，下限或上限至少需填一項。金額以萬日圓（10,000日圓）輸入。",
+    "section": {
+      "skills": "技能"
+    },
+    "sections": {
+      "benefits": "薪酬與福利制度",
+      "business": "業務與產品",
+      "process": "招募流程",
+      "team": "關於團隊"
+    },
+    "tell": {
+      "afterPublish": "發布後即可填寫",
+      "empty": "仍是空白",
+      "filled": "已填{n}/4個欄位",
+      "label": "說明",
+      "note": "見面標準、婉拒條件、薪資彈性與溝通重點。這些內容不會公開，能讓甄選、判斷與評核更具體。",
+      "readEdit": "查看・編輯",
+      "write": "填寫"
+    }
+  },
+  "conditions": {
+    "add": "新增",
+    "description": "不會向候選人顯示。",
+    "error": {
+      "classificationFailed": "無法新增。請稍後再試。",
+      "emptyInput": "請輸入條件。",
+      "rowsLimit": "無法再新增更多條件。",
+      "textTooLong": "有一條條件過長。請用句號拆分成更短的句子。"
+    },
+    "excludedTag": "不適用自動處理",
+    "heading": "職缺條件",
+    "inputLabel": "新增條件",
+    "lint": {
+      "blockedByClassifier": "包含涉及個人屬性的內容，無法儲存。請改寫為應徵者本人的適性、能力、經驗與勞動條件",
+      "item": "「{expression}」"
+    },
+    "note": {
+      "ambiguous": "由於無法確定具體數值，目前無法用於自動處理。寫明具體數字或項目後，有時即可自動處理，例如「實務經驗 3 年以上可」。",
+      "protected": "涉及個人屬性的內容，無法作為條件處理。",
+      "subjective": "屬於主觀喜好的評價，無法用於自動處理。",
+      "unsupported": "由於包含尚未支援的項目，目前無法用於自動處理。"
+    },
+    "placeholder": "希望完全遠端工作者不在對象範圍內",
+    "summaryOver": "已超出{over}字",
+    "summaryRemaining": "還可輸入{remaining}字",
+    "switchLabel": "使用自動處理",
+    "toast": {
+      "deleted": "已刪除「{label}」",
+      "deleteFailed": "無法刪除。請重新載入頁面。",
+      "saved": "已儲存。",
+      "undoFailed": "無法復原。請重新載入頁面。",
+      "undone": "已復原"
+    }
+  },
+  "edit": {
+    "conflict": "此職缺已在其他地方變更。請重新載入頁面後再試。",
+    "draftInUse": "無法取消此草稿。它在建立後已儲存、已發布，或已與候選人建立關係。",
+    "jsonldLink": "查看職缺資料",
+    "occupationsHint": "新增職類後，此職缺會列入候選人的數量統計與市場檢視。",
+    "publishBlocked": "無法發布。缺少的必填項目為{items}。",
+    "publishHeading": "發布檢查清單（職業安定法第5條之3）",
+    "publishItem": {
+      "contract_period": "契約期間及定期契約的續約標準",
+      "employer_name": "招募單位名稱",
+      "job_location_code": "工作地點（國家或地區）",
+      "place_of_work": "工作地點（聘僱後立即適用）",
+      "place_of_work_change_scope": "工作地點的變更範圍",
+      "probation": "試用期的有無、期間與條件",
+      "smoking_policy": "防止被動吸菸措施",
+      "social_insurance": "適用保險，即使皆不適用也須明確填寫",
+      "wage": "薪資（年薪下限或上限）",
+      "work_content": "工作內容",
+      "work_scope_change": "職務內容的變更範圍",
+      "working_hours": "工作時間、休息與休假日"
+    },
+    "unpublish": "停止發布"
+  },
+  "editor": {
+    "applicantLocation": {
+      "anywhere": "不限制，任何地區皆可應徵",
+      "countries": "指定國家"
+    },
+    "contact": {
+      "hint": "作為職缺資訊的一部分公開，用作應徵前的洽詢聯絡方式。面試確定後，也會在候選人的聊天中顯示為當天的聯絡方式。"
+    },
+    "contract": {
+      "fixed_term": "定期契約",
+      "indefinite": "無固定期限"
+    },
+    "currencyOption": "{code}（{name}）",
+    "error": {
+      "invalid": "無法儲存此內容，請檢查輸入。",
+      "length": "此欄位請控制在{max}字以內。",
+      "required": "請填寫此項。"
+    },
+    "field": {
+      "applicantLocation": "可應徵地區",
+      "breakMinutes": "休息（分鐘）",
+      "contactEmail": "電子郵件地址",
+      "contactNote": "負責人、受理時間等",
+      "contactPhone": "電話號碼",
+      "contractEndDate": "契約結束日期（YYYY-MM-DD）",
+      "contractType": "契約期間",
+      "description": "工作內容",
+      "employmentType": "聘僱類型",
+      "hiringOrganizationAddress": "招募主體的地址",
+      "holidays": "休假日",
+      "jobLocation": "工作地點（可多選）",
+      "occupations": "職類",
+      "placeOfWork": "工作地點（聘僱後立即適用）",
+      "placeOfWorkChangeScope": "工作地點的變更範圍",
+      "probation": "試用期",
+      "probationDetail": "試用期間與條件",
+      "renewalCriteria": "續約標準",
+      "salaryCurrency": "幣別",
+      "salaryMax": "上限",
+      "salaryMin": "下限",
+      "salaryUnit": "計薪週期",
+      "sideJobAcceptance": "接受兼職",
+      "skillsPreferred": "加分技能",
+      "skillsRequired": "必備技能",
+      "smokingMeasures": "防止被動吸菸措施",
+      "smokingNote": "防止被動吸菸措施補充說明",
+      "title": "職缺名稱",
+      "workEnd": "結束時間（HH:MM）",
+      "workScopeChange": "職務內容的變更範圍",
+      "workStart": "開始時間（HH:MM）"
+    },
+    "hasWorkingHours": "輸入工作時間",
+    "hiringOrganization": {
+      "addressHint": "輸入地址後即可選擇網際網路刊登。",
+      "addressPlaceholder": "都道府縣、市區町村、番地、建築名",
+      "nameHint": "招募主體的名稱為組織名稱。"
+    },
+    "insurance": {
+      "employees_pension": "厚生年金",
+      "employment_insurance": "就業保險",
+      "health_insurance": "健康保險",
+      "workers_compensation": "職災保險"
+    },
+    "insuranceNone": "皆不適用",
+    "insuranceNoneHint": "勾選表示沒有適用的保險，與留空不同。",
+    "materials": {
+      "add": "新增資料",
+      "detail": "名稱・補充",
+      "kind": {
+        "label": "類別",
+        "other": "其他",
+        "portfolio": "作品集",
+        "resume": "履歷",
+        "work_history": "職務經歷書"
+      },
+      "necessity": {
+        "label": "必須・可選",
+        "optional": "可選",
+        "required": "必須"
+      },
+      "remove": "刪除",
+      "stage": {
+        "interview_passed": "面試通過後",
+        "label": "請求階段",
+        "match": "雙方都有興趣後",
+        "scheduling": "開始安排日程後"
+      }
+    },
+    "occupationsCeilingNote": "無法再新增。若要新增其他項目，請先移除一項。",
+    "occupationSuggestionsLabel": "依職稱的候選",
+    "overtime": "有加班",
+    "probation": {
+      "exists": "有",
+      "none": "無"
+    },
+    "remote": {
+      "full": "完全遠端",
+      "hybrid": "混合辦公",
+      "none": "現場辦公"
+    },
+    "requirements": {
+      "certification": {
+        "createOption": "將「{name}」登錄為新證照",
+        "label": "證照要求",
+        "remove": "移除{name}"
+      },
+      "education": {
+        "label": "學歷要求"
+      },
+      "educationLevel": {
+        "associate": "專科及以上",
+        "bachelor": "大學及以上",
+        "doctorate": "博士及以上",
+        "high_school": "高中及以上",
+        "master": "碩士及以上",
+        "none": "不限"
+      },
+      "educationLevelHint": {
+        "associate": "短期大學、專門學校或高專畢業及以上",
+        "bachelor": "四年制大學畢業及以上",
+        "doctorate": "取得博士學位及以上",
+        "high_school": "高中畢業及以上",
+        "master": "取得碩士學位及以上",
+        "none": "明確不作要求。未設定則為不公開"
+      },
+      "language": {
+        "add": "新增語言",
+        "duplicate": "該語言已加入",
+        "label": "語言要求",
+        "languageLabel": "語言",
+        "levelLabel": "最低水準",
+        "remove": "刪除"
+      },
+      "languageLevel": {
+        "basic": "基礎會話",
+        "business": "商務溝通",
+        "conversational": "日常會話",
+        "fluent": "流利",
+        "none": "不限"
+      },
+      "languageLevelHint": {
+        "basic": "能進行簡單交流即可",
+        "business": "工作場合溝通無礙",
+        "conversational": "能進行日常會話即可",
+        "fluent": "幾乎任何場合都能應對",
+        "none": "明確不作要求。刪除該行則為不公開"
+      }
+    },
+    "salaryUnit": {
+      "HOUR": "時薪",
+      "MONTH": "月薪",
+      "YEAR": "年薪"
+    },
+    "save": "儲存",
+    "saved": "已儲存。",
+    "section": {
+      "basics": "基本資料",
+      "contact": "洽詢聯絡方式",
+      "hiringOrganization": "招募主體",
+      "insurance": "適用保險",
+      "laborConditions": "勞動條件",
+      "location": "工作地點",
+      "materials": "提交材料",
+      "requirements": "應徵要求",
+      "salary": "薪資"
+    },
+    "sideJobAcceptance": {
+      "accept": "接受",
+      "decline": "不接受",
+      "detailLabel": "接受兼職的條件",
+      "detailPlaceholder": "如有每週工時上限、會議時段等條件，請填寫",
+      "ok": "可兼職"
+    },
+    "skills": {
+      "createOption": "將「{name}」登錄為新技能",
+      "input": "新增{label}",
+      "remove": "移除{name}"
+    },
+    "smoking": {
+      "designated_smoking_area": "設有指定吸菸室",
+      "no_smoking_indoors": "室內禁菸",
+      "other": "其他",
+      "smoking_allowed": "允許吸菸"
+    },
+    "unset": "未設定"
+  },
+  "employmentType": {
+    "CONTRACTOR": "承攬工作",
+    "FULL_TIME": "正職員工",
+    "INTERN": "實習",
+    "PART_TIME": "兼職",
+    "TEMPORARY": "臨時人員"
+  },
+  "externalPublication": {
+    "addressLink": "輸入招募主體的地址",
+    "copied": "已複製",
+    "copy": "複製",
+    "description": "透過搜尋引擎和公開網址，未註冊的人也能看到該職缺。",
+    "error": {
+      "authority_refused": "您沒有執行此操作的權限。請重新登入。",
+      "invalid_instant": "原刊登日須為今天或更早，招募截止日須為今天或更晚。",
+      "job_not_published": "發布到市場後即可刊登。",
+      "original_date_changed": "原刊登日不能更改。請重新載入頁面後重試。",
+      "version_ceiling": "該許可已無法再更改。"
+    },
+    "expired": "招募截止日已過。更新截止日後可再次刊登。",
+    "heading": "網際網路刊登",
+    "item": {
+      "employer_address": "招募主體的地址",
+      "employer_contact": "聯絡方式",
+      "employer_name": "招募主體的名稱",
+      "japan_work_location": "位於日本國內的工作地點",
+      "place_of_work": "工作地點",
+      "wage": "工資",
+      "work_content": "工作內容"
+    },
+    "marketUnpublished": "發布到市場後即可刊登。",
+    "missingIntro": "刊登需要以下項目。",
+    "openPublic": "開啟公開網址",
+    "originalPublishedAt": "原刊登日",
+    "originalPublishedAtRequired": "請輸入原刊登日。",
+    "originalPublishedAtStored": "原刊登日：{date}",
+    "preview": "查看公開頁面",
+    "publicUrl": "公開網址",
+    "publish": "刊登到網際網路",
+    "status": {
+      "listed": "○ 刊登中",
+      "paused": "− 刊登已暫停",
+      "unlisted": "− 未刊登"
+    },
+    "toast": {
+      "granted": "已刊登到網際網路。",
+      "withdrawn": "已取消刊登。市場內的發布仍在繼續。"
+    },
+    "validThrough": "招募截止日",
+    "validThroughRequired": "請輸入招募截止日。",
+    "validThroughStored": "招募截止日：{date}",
+    "withdraw": "取消刊登",
+    "withdrawQuestion": "將取消網際網路刊登。市場內的發布會繼續。取消後，搜尋引擎和外部網站的副本不會立即消失。"
+  },
+  "facts": {
+    "gone": "原始職缺已停止發布。重要條件仍保留在互動紀錄與此台帳中。",
+    "titleWithCompany": "{title} — {companyName}",
+    "unpublished": "已停止發布"
+  },
+  "list": {
+    "converted": "{stage}{n}位（{date}入職）",
+    "convertedNoDate": "{stage}{n}位",
+    "count": "{n}個職缺",
+    "create": "新增職缺",
+    "empty": "目前沒有職缺。",
+    "emptyClosed": "沒有已結束的職缺。",
+    "emptyCreateLink": "建立職缺",
+    "emptyDraft": "沒有草稿。",
+    "emptyOpen": "沒有發布中的職缺。",
+    "lastMove": "上次活動：{date}",
+    "lastMoveNone": "—",
+    "matchInterested": "感興趣",
+    "matchReplies": "回覆",
+    "matchReviewed": "本週評估",
+    "metaTitle": "職缺 — matchwire",
+    "metricNone": "—",
+    "mineToggle": "我負責的",
+    "missingNotice": "找不到該職缺。連結可能已過期，或該職缺不在您的負責範圍內。",
+    "ownerAll": "全部負責人",
+    "ownerEmpty": "該負責人沒有職缺。",
+    "ownerSelectLabel": "依負責人篩選",
+    "ownerShowAll": "清除篩選",
+    "ownersLabel": "負責人：",
+    "pipelineActive": "甄選中：{parts}",
+    "pipelineNone": "目前沒有甄選中的候選人",
+    "pipelinePart": "{stage}{n}",
+    "pipelineSeparator": "、",
+    "postingEnded": "已停止刊登",
+    "tabClosed": "已結束",
+    "tabDraft": "草稿",
+    "tabOpen": "發布中",
+    "tabsLabel": "職缺狀態",
+    "title": "職缺",
+    "weekNote": "自週一起至開啟頁面時的人數。「本週評估」統計首次與職缺配對的候選人，「感興趣」統計首次收到貴公司提案的候選人，「回覆」統計首次回覆的候選人。「本週評估」為橫線時，表示尚無配對。"
+  },
+  "new": {
+    "duplicate": {
+      "copyTitle": "{title}（複本）",
+      "createdToast": "已將「{title}」建立為草稿。",
+      "discardedToast": "已取消草稿。",
+      "lead": "將職缺、負責人和內部簡報複製到新草稿，再於簡報頁補充本次資料。",
+      "sourceLabel": "要複製的職缺",
+      "sourcePlaceholder": "請選擇",
+      "submit": "複製為草稿",
+      "title": "從現有職缺開始"
+    },
+    "importPlaceholderDescription": "將依匯入內容撰寫於此。",
+    "importPlaceholderTitle": "未命名職缺",
+    "lead": "您可以只填職缺名稱與工作內容來建立草稿。勞動條件等詳細資訊可在下一個畫面填寫。",
+    "metaTitle": "新增職缺 — matchwire",
+    "submit": "建立草稿",
+    "title": "新增職缺"
+  },
+  "pipelineTab": {
+    "metaTitle": "甄選 — matchwire"
+  },
+  "public": {
+    "chrome": {
+      "signIn": "登入"
+    },
+    "cta": "考慮這份工作",
+    "face": {
+      "body": "目前無法對該職缺表達有興趣。",
+      "browse": "尋找其他職缺",
+      "closed": {
+        "title": "該職缺的招募已結束"
+      },
+      "find": "尋找職缺",
+      "meta": "{title} · {organizationName}",
+      "paused": {
+        "title": "該職缺目前暫停招募"
+      }
+    },
+    "index": {
+      "description": "企業選擇在網路上刊登、目前正在招募的職缺一覽。",
+      "empty": {
+        "body": "企業選擇在網路上刊登的職缺會顯示在這裡。",
+        "title": "目前沒有正在刊登的職缺"
+      },
+      "metaTitle": "正在刊登的職缺 — matchwire",
+      "title": "正在刊登的職缺"
+    },
+    "notFound": {
+      "body": "請確認網址。該頁面可能已移動或刪除。",
+      "title": "找不到此頁面"
+    },
+    "rail": {
+      "existing": "已有帳戶",
+      "free": "求職者可免費使用。",
+      "heading": "讓這份工作成為下一步。",
+      "lead": "難以啟齒的條件談判、面試前的往來溝通，都可交給AI代理人。交給它多少，由你自己決定。"
+    },
+    "validity": {
+      "originalPublishedAt": "刊登日",
+      "postingUpdatedAt": "更新日",
+      "validThrough": "招募截止"
+    }
+  },
+  "publicPreview": {
+    "back": "返回招募內容",
+    "certifications": "資格：{names}",
+    "conditions": "招募條件",
+    "experienceYears": "{years}年以上實務經驗",
+    "footer": "本頁資訊由招募企業刊登。",
+    "heading": "公開頁面預覽",
+    "metaTitle": "公開頁面預覽 — matchwire",
+    "missing": "輸入{items}後即可刊登。",
+    "requirements": "應徵要求"
+  },
+  "reference": {
+    "briefScope": "候選人不可見的非公開備註",
+    "empty": "未填寫",
+    "notFound": "找不到職缺。",
+    "open": "在旁邊打開職缺",
+    "postingScope": "向候選人公開的內容",
+    "source": "原文",
+    "title": "職缺"
+  },
+  "room": {
+    "agent": {
+      "heading": "matchwire 的工作（本週）",
+      "inbox": "開啟訊息"
+    },
+    "closed": {
+      "agentNote": "已{state}的職缺不會進行配對。",
+      "heading": "此職缺已{state}",
+      "republish": "重新發布並恢復招募",
+      "republishError": "無法重新發布。請在職缺內容頁面檢查發布清單。"
+    },
+    "decisions": {
+      "count": "{n}項",
+      "empty": "目前沒有需要決定的事項。",
+      "emptyNote": "輪到您處理的決定會依序顯示在這裡。",
+      "heading": "等待決定",
+      "person": "{name}",
+      "turnOf": "輪到{names}處理"
+    },
+    "ended": {
+      "date": "結束：{date}",
+      "heading": "已結束（{n}）"
+    },
+    "exclusions": {
+      "activeCandidacyElsewhere": "在其他職缺的甄選進行中",
+      "closedOrgMember": "未公開求職意向的組織成員",
+      "declined": "已登記婉拒",
+      "heading": "已排除：{total}人",
+      "jobRuleHit": "因職缺條件而排除",
+      "noDesiredLocations": "尚未設定期望工作地點",
+      "noProfileMaterial": "個人資料中尚無結構化內容",
+      "reasonCount": "{reason}：{total}人",
+      "self": "你本人"
+    },
+    "matches": {
+      "anonymousName": "匿名候選人 {handle}",
+      "empty": "目前沒有可為該職缺推薦的候選人。",
+      "note": "依工作經歷與職缺內容的契合度排序，與條件篩選是不同的讀取。"
+    },
+    "metaTitle": "職缺概覽 — matchwire",
+    "mutualBand": {
+      "conversationDoor": "進入聊天",
+      "date": "成立：{date}",
+      "heading": "雙方都有興趣，等待第一句話（{n}）"
+    },
+    "people": {
+      "count": "{n}人",
+      "heading": "該職缺的相關人選",
+      "mutual": "{title} — 雙方都有興趣",
+      "noProposal": "尚無提案",
+      "originInterested": "從搜尋表達有興趣・{date}",
+      "originMatched": "配對・{date}",
+      "passed": "{title}已跳過。可以再次提案。",
+      "termsTitle": "不依賴任何職缺的條件",
+      "waiting": "{title} — 等待回答"
+    },
+    "pipeline": {
+      "decisiveNote": "決定因素：{note}",
+      "empty": "目前沒有甄選中的候選人。",
+      "emptyNote": "雙方都有興趣或開始應徵後，候選人會顯示在這裡。",
+      "evalAnswer": "面試評價「{aspect}」：{answer}",
+      "heading": "目前甄選流程",
+      "stage": "{stage}（{n}）"
+    },
+    "pipelineSummary": {
+      "count": "{n}人",
+      "door": "詳見甄選分頁"
+    },
+    "preparing": {
+      "checkRemaining": "職業安定法第5條之3的發布檢查還有{n}項：{items}",
+      "continue": "繼續填寫",
+      "draftNote": "此職缺尚未發布，配對也還沒開始。",
+      "heading": "準備中"
+    },
+    "rail": {
+      "market": {
+        "heading": "目前市場狀況",
+        "line": "目前有{n}位候選人符合這些條件。",
+        "new7d": "（最近7天新增{n}位）",
+        "report": "在報告中查看更多資訊"
+      }
+    },
+    "returnNote": {
+      "changes": {
+        "job_changed": "因職缺內容變更而再次出現",
+        "profile_changed": "因個人資料更新而再次出現",
+        "released": "因負責人解除而再次出現"
+      },
+      "line": "此前因「{reason}」婉拒・{change}",
+      "timing": "指定的時間已到。這是再會提案。此前為「時機不合適」。"
+    }
+  },
+  "salary": {
+    "amount": "{amount}萬日圓",
+    "amountYen": "{amount}日圓",
+    "hourly": "時薪{band}",
+    "monthly": "月薪{band}",
+    "range": "{min}–{max}",
+    "rangeFrom": "{min}以上",
+    "rangeUpTo": "最高{max}"
+  },
+  "settingsTab": {
+    "docEval": {
+      "empty": "還沒有書面篩選的觀點。新增後會顯示在書面判斷和評價頁面。",
+      "heading": "書面篩選的觀點",
+      "placeholder": "例：能否從資料中讀出分散式系統的維運經驗",
+      "sub": "由書面階段做決定的人和受託評估書面資料的人回答。綜合評價（S/A/B/無）和一句話對所有職缺通用。"
+    },
+    "evalForm": {
+      "addAspect": "+ 新增觀點",
+      "added": "已新增觀點「{aspect}」。",
+      "cancel": "取消",
+      "deleteAspect": "刪除此觀點",
+      "deleted": "已刪除觀點「{aspect}」。",
+      "duplicate": "「{aspect}」已在觀點中。",
+      "freeText": "自由填寫",
+      "full": "觀點最多{max}個。",
+      "moved": "已將觀點「{aspect}」移到第{n}位。",
+      "optionAdd": "新增選項",
+      "optionAddFirst": "新增選項（2個以上、最多5個）",
+      "optionDelete": "刪除",
+      "optionDuplicate": "「{option}」已在選項中。",
+      "optionLabel": "選項{n}",
+      "optionMoved": "已將選項「{option}」移到第{n}位。",
+      "optionRemove": "刪除選項{n}",
+      "optionsMax": "選項最多5個。",
+      "optionsMin": "請輸入至少2個選項。",
+      "questionLabel": "觀點的問題",
+      "questionRequired": "請輸入觀點的問題。",
+      "reorderAspect": "透過拖曳或方向鍵調整觀點「{aspect}」的順序",
+      "reorderOption": "透過拖曳或方向鍵調整選項{n}的順序",
+      "rowEdit": "編輯觀點「{aspect}」",
+      "save": "儲存",
+      "typeChoice": "從選項中選一個",
+      "typeLabel": "回答方式",
+      "typeMulti": "選擇所有符合項",
+      "typeText": "自由填寫",
+      "updated": "已修改觀點「{aspect}」。"
+    },
+    "interviewEval": {
+      "empty": "還沒有面試的觀點。新增後會顯示在評價頁面。",
+      "heading": "面試的觀點",
+      "placeholder": "例：能否加入輪值排班",
+      "sub": "由面試出席者在面試後回答。回答會顯示在面試後判斷的對照表中。綜合評價（S/A/B/無）和一句話對所有職缺通用。"
+    },
+    "metaTitle": "職缺設定 — matchwire",
+    "navLabel": "職缺設定目錄",
+    "panels": {
+      "docEval": "書面篩選的觀點",
+      "interviewEval": "面試的觀點",
+      "seat": "招募受理"
+    },
+    "seatDone": "已設為{state}。",
+    "seatHeading": "招募受理",
+    "seatQuestion": {
+      "closed": "將把「{title}」設為已關閉。候選人畫面會顯示「該職缺的招募已結束」，不再接受新的甄選。進行中的甄選照常進行，職缺資訊將無法再編輯。",
+      "filled": "將把「{title}」設為已補足。候選人畫面會顯示「該職缺的招募已結束」，不再接受新的甄選。進行中的甄選照常進行，職缺資訊將無法再編輯。",
+      "on_hold": "將把「{title}」的招募設為暫停。候選人畫面會顯示「該職缺目前暫停招募」，不再接受新的甄選。進行中的甄選照常進行，隨時可以恢復。"
+    },
+    "seatState": "目前：{state}",
+    "seatTo": "設為{state}"
+  },
+  "status": {
+    "assigneeOnly": "僅限負責成員",
+    "assigneeOrphaned": "無在職負責成員",
+    "draft": "草稿",
+    "published": "已發布"
+  },
+  "tabsHead": {
+    "brief": "職缺內容",
+    "navLabel": "此職缺的頁面",
+    "overview": "概要",
+    "pipeline": "甄選",
+    "settings": "設定",
+    "tell": "說明"
+  },
+  "tell": {
+    "closed": {
+      "note": "無法為已關閉的職缺填寫備註。"
+    },
+    "conflict": "此職缺的說明已在其他地方變更。請重新載入頁面後再試。",
+    "draft": {
+      "accept": "直接採用",
+      "acceptedToast": "已加入婉拒條件。儲存後將從下次篩選開始生效。",
+      "dismiss": "不採用",
+      "kicker": "matchwire 的草稿 — 補寫到婉拒條件",
+      "recordsLink": "查看甄選紀錄",
+      "source": "來源：{from}–{to}的{n}件婉拒記錄"
+    },
+    "essentials": {
+      "briefLink": "查看職缺內容",
+      "heading": "職缺要點",
+      "location": "工作地點・工作方式",
+      "note": "在這裡寫下的標準，會用於此職缺的甄別考量。",
+      "occupation": "職類",
+      "salary": "年薪",
+      "skills": "必備技能"
+    },
+    "field": {
+      "declineCriteria": {
+        "label": "婉拒條件",
+        "placeholder": "例如：若對方將SRE等同於操作監控工具，則予以婉拒"
+      },
+      "meetCriteria": {
+        "hint": "什麼條件會讓您決定與對方見面。",
+        "label": "見面標準",
+        "placeholder": "例如：具備分散式系統的實際維運經驗，並能用自己的話說明事故處理過程"
+      },
+      "salaryLatitude": {
+        "hint": "實際可提供的薪資範圍，請用交接給同事時會使用的說法填寫。",
+        "label": "薪資彈性",
+        "placeholder": "例如：最高可到950萬日圓；若經歷出色，上限仍可討論"
+      },
+      "talkingPoints": {
+        "label": "此職缺需要特別強調的重點",
+        "placeholder": "例如：入職後可親自重新設計值班制度"
+      }
+    },
+    "guide": {
+      "failed": "無法產生指南。簡報已按原樣儲存",
+      "point": {
+        "declineSafe": "婉拒條件中是否混入不可使用的標準",
+        "meetConcrete": "會面理由是否具體",
+        "salaryConsistent": "真實薪資是否與公開範圍矛盾",
+        "talkingGrounded": "可談亮點是否有依據",
+        "unknownsListed": "是否寫下了面試中要確認的未知項"
+      },
+      "rateLimited": "指南執行過於頻繁。請稍候再試",
+      "rerun": "再看一次",
+      "running": "正在讀取已儲存的簡報…",
+      "status": {
+        "attention": "值得複查",
+        "ok": "OK",
+        "unknown": "無法判定"
+      },
+      "title": "完備度指南",
+      "unavailable": "無法顯示指南。原因：{reason}"
+    },
+    "lead": "不會向候選人公開。填寫得越完整，甄選、判斷與評核就越具體。",
+    "lint": {
+      "blocked": "包含不可使用的標準，無法儲存。相關表述為{violations}。請改寫為應徵者本人的適性、能力、經驗與勞動條件。",
+      "field": {
+        "declineCriteria": "婉拒條件",
+        "meetCriteria": "見面標準",
+        "salaryLatitude": "薪資彈性",
+        "talkingPoints": "溝通重點"
+      },
+      "item": "{field}：「{expression}」",
+      "joiner": "、"
+    },
+    "metaTitle": "說明 — matchwire",
+    "org": {
+      "cancel": "取消",
+      "editDefaultsLink": "編輯公司既定",
+      "errorRequired": "請輸入內容。",
+      "inheritedLabel": "公司既定",
+      "overriddenChip": "覆寫中",
+      "override": "覆寫",
+      "recheckLink": "在工作區確認",
+      "recheckNote": "公司既定已變更。",
+      "revert": "恢復繼承",
+      "rowGone": "找不到該行。請重新載入頁面。",
+      "saveOverride": "儲存覆寫",
+      "sectionNote": "這些行繼承自公司既定。只改此職缺請使用覆寫；要全公司變更請編輯公司既定。",
+      "suppress": "不套用於此職缺",
+      "suppressedNote": "此職缺不套用，但公司側仍保留該行"
+    },
+    "save": "儲存",
+    "saved": "已儲存。"
+  }
+}

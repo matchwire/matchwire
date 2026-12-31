@@ -1,0 +1,320 @@
+{
+  "action": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "decide": "Decide",
+    "delete": "Delete",
+    "notify": "Show notification",
+    "save": "Save"
+  },
+  "banner": {
+    "failed": "Could not save. Try again later.",
+    "role": "Choose an occupation.",
+    "sent": "Message sent.",
+    "title": "Enter a title.",
+    "variant": "Inline results (§4). Use error for typed rejections or form errors and success for completion. Use RouteErrorContent for full-page errors."
+  },
+  "busy": {
+    "button": "Button busy sets aria-busy=true and shows a Spinner independently of disabled.",
+    "heading": "Inline progress (Button busy / Spinner)",
+    "idle": "Idle without busy",
+    "import": "Importing…",
+    "inline": "For inline progress outside a button, pair Spinner with aria-busy on its container.",
+    "rewrite": "Rewriting",
+    "save": "Saving"
+  },
+  "button": {
+    "intent": "intent=human-decision. Only the primary decision button on a decision card uses amber (§9-②).",
+    "variant": "variant defaults to outline"
+  },
+  "card": {
+    "candidate": "Candidate overview card",
+    "large": "padding=lg (24px). Use this extra space to make lists easier to scan.",
+    "medium": "padding=md (20px). Cards use surface and radius-card with no shadow.",
+    "updated": "Updated 3 days ago"
+  },
+  "chip": {
+    "applied": "Applied",
+    "confirmed": "confirmed marks completed changes with a success border and text and no fill.",
+    "intent": "Job search: Active",
+    "management": "Management experience",
+    "missing": "Not entered",
+    "primary": "Tier 1 highlights opportunity attributes. Pale wire sets the saturation limit.",
+    "quiet": "quiet uses a subtle border and no fill for secondary facts or pending items.",
+    "remote": "Fully remote",
+    "salary": "Desired salary: ¥8 million a year",
+    "secondary": "Tier 2 uses neutral colors for general attributes.",
+    "verified": "Verified"
+  },
+  "choice": {
+    "admin": "Only admins can change this",
+    "chat": "Receive chat notifications",
+    "organization": "Entire organization",
+    "team": "Hiring team only",
+    "visibility": "Visibility",
+    "weekly": "Receive a weekly digest"
+  },
+  "color": {
+    "amber": "The two amber tokens are reserved for human decisions (§9). A source check bans direct references here. Only primitive props such as Button intent=\"human-decision\" below can display them.",
+    "background": "Page background",
+    "border": "Standard border",
+    "errorText": "Error text (§4)",
+    "errorTint": "Error background (§4)",
+    "faint": "Fine print, counts and legends",
+    "foreground": "Body text",
+    "heading": "Color tokens",
+    "ink": "Tier 2 chips and neutral surfaces",
+    "link": "Small text and links",
+    "muted": "Secondary text",
+    "onSolid": "Text on filled buttons",
+    "past": "Overlay that dims past dates in the calendar",
+    "second": "Second surface layer",
+    "soft": "Subtle borders and dividers",
+    "solid": "Filled button background",
+    "star": "Save star (D-153)",
+    "strong": "Highlighted selections and hover states",
+    "successText": "Success text (§4)",
+    "successTint": "Success background (§4)",
+    "surface": "Card surface",
+    "tint": "Tier 1 chips and selected surfaces",
+    "wire": "Shapes, borders and large text"
+  },
+  "confirm": {
+    "armed": "When armed, variant=danger uses the destructive action border (§4) and focuses Cancel.",
+    "delete": "Confirm deletion",
+    "erase": "Delete account",
+    "idle": "In idle the first click switches to armed without confirming. The trigger always uses type=button.",
+    "question": "Withdraw from this engagement?",
+    "submit": "Confirm withdrawal",
+    "warning": "Permanently delete your account? You cannot undo this.",
+    "withdraw": "Withdraw"
+  },
+  "confirmPopover": {
+    "body": "The second step holds a reason field and a confirmation button.",
+    "confirm": "Confirm pass",
+    "note": "Only the trigger shows when closed. Opening the portal leaves the host layout in place.",
+    "pass": "Pass"
+  },
+  "dialog": {
+    "body": "Dialog body. Focus cycles inside the dialog.",
+    "content": "The body fills screens below sm. From sm it sits in a centered 896px card with a fixed height.",
+    "danger": "Confirm destructive actions in two steps with a danger Button.",
+    "delete": "Delete job posting",
+    "example": "Review key job details without leaving the page.",
+    "layout": "The wide dialog has fixed dimensions. Its panel scrolls.",
+    "open": "Open details",
+    "openSettings": "Open settings",
+    "question": "Delete this job posting?",
+    "settings": "Settings",
+    "settingsToast": "Notification shown above settings",
+    "standard": "Focus stays inside. Press Esc or select the overlay or × to close.",
+    "toast": "Notification shown above the dialog",
+    "warning": "You cannot undo this. Take care of any candidates still in screening first.",
+    "wide": "The wide settings dialog fills small screens. From sm it is 896px wide with a fixed height of min(44rem,100svh-5rem). It has no padding. The caller provides the header, navigation and internal scrolling."
+  },
+  "disclosure": {
+    "body": "Radix Collapsible expands and collapses this inline content.",
+    "closed": "Closed. The trigger sets aria-expanded and aria-controls automatically.",
+    "controlled": "Use controlled open for state derived from the URL, as in EndedLens in job-room.",
+    "ended": "Ended items (expanded)",
+    "open": "Open with defaultOpen",
+    "summary": "Show assessment summary"
+  },
+  "empty": {
+    "create": "Create a search",
+    "data": "No data to show yet",
+    "description": "Draw decorations with existing tokens only. Explain their meaning in the text.",
+    "first": "Create the first entry",
+    "framelessCard": "Companies you share with",
+    "framelessDescription": "The card's edge acts as the frame, so no dashed frame is drawn.",
+    "framelessTitle": "You are not sharing with any company yet",
+    "hint": "Save frequent searches to keep up with new candidates.",
+    "search": "No saved searches yet",
+    "visual": "The visual slot uses an aria-hidden decoration. The text conveys the meaning."
+  },
+  "field": {
+    "error": "Enter a number.",
+    "hint": "This name is public",
+    "invalid": "Eight million yen",
+    "salary": "Desired annual salary",
+    "title": "Job title"
+  },
+  "filter": {
+    "active": "Active filters. Select × to remove one.",
+    "employment": "Employment: Permanent",
+    "empty": "No filters",
+    "fixed": "Omit onRemove to keep the filter in place.",
+    "keyword": "Keyword: Payments platform",
+    "location": "Location: Tokyo",
+    "reset": "Reset",
+    "role": "Occupation: Backend"
+  },
+  "funnel": {
+    "note": "Five linked stages. Only Accepted has an amber dot (§9-①). Numbers use neutral text at 26px."
+  },
+  "header": {
+    "body": "…Page body…",
+    "edit": "Edit",
+    "full": "Breadcrumbs, a description and one primary action on the right",
+    "jobs": "Job postings",
+    "minimal": "Omit breadcrumbs on top-level pages.",
+    "search": "Candidate search",
+    "summary": "Review the job posting and hiring pipeline on one screen."
+  },
+  "input": {
+    "disabled": "Read-only value",
+    "draft": "Draft job description for J-102.",
+    "search": "Search by keyword",
+    "standard": "Default with placeholder"
+  },
+  "job": {
+    "reference": "Senior backend engineer (J-102)",
+    "title": "Senior backend engineer"
+  },
+  "live": {
+    "note": "The live count floats at the bottom of the screen (§6-2).",
+    "toggle": "Show floating count",
+    "unit": " candidates match"
+  },
+  "mask": {
+    "identity": "The candidate chose to hide their name and current job.",
+    "name": "kind=name follows §7. Pair a masked name with a sentence explaining why.",
+    "salary": "The candidate chose to hide their current salary."
+  },
+  "menu": {
+    "company": "Example Inc.",
+    "context": "Context menu for the organization chip or user menu",
+    "signOut": "Sign out",
+    "switch": "Switch to candidate account"
+  },
+  "meter": {
+    "clamp": "Clamped progress",
+    "progress": "Progress {value}",
+    "range": "value=120 is clamped to the 0–100 range."
+  },
+  "occupation": {
+    "options": "Selected occupations use tier 1 chips. Once suggestions settle, add an unlisted term as written to create a numbered chip. Suggestions show names only, ordered by similarity in meaning.",
+    "selected": "Site reliability engineer"
+  },
+  "office": {
+    "range": "Choose a range across six office attendance levels. Selecting endpoints fills every level in between."
+  },
+  "page": {
+    "contents": "Contents",
+    "heading": "Style guide",
+    "intro": "All variants of the UI primitives. All examples use fictional data.",
+    "metaTitle": "Style guide — matchwire"
+  },
+  "pagination": {
+    "buttons": "Buttons with onPageChange. Current page: {page}",
+    "candidate": "Candidate pages show PaginationRange above Pagination.",
+    "links": "Links with hrefFor"
+  },
+  "panel": {
+    "body": "Panel body. The header stays at the top as you scroll.",
+    "confirm": "Open nested ConfirmPopover",
+    "description": "Review details on the right while keeping the list in view.",
+    "dismiss": "The first Esc closes only this popover. The panel stays open.",
+    "dismissConfirm": "The first Esc closes only this confirmation. The panel stays open.",
+    "note": "Wide right panel with a fixed header for work details. Esc closes one layer at a time.",
+    "open": "Open details panel",
+    "popover": "Open nested Popover",
+    "title": "Candidate details",
+    "toast": "Notification shown above the panel"
+  },
+  "popover": {
+    "apply": "Apply",
+    "choose": "Choose a reason",
+    "note": "Anchored nonmodal popover with a small form. Press Esc or click outside to close.",
+    "reason": "Reason",
+    "skills": "Requirements do not match",
+    "timing": "Timing does not work"
+  },
+  "salary": {
+    "rows": "Work locations determine the currencies for desired pay. Confirm a minimum to create a row.",
+    "single": "When one country gives a single currency, hide the currency code and applicability note."
+  },
+  "select": {
+    "currency": "Currency (compact)",
+    "dollar": "USD US dollar",
+    "error": "Choose an option.",
+    "none": "None selected",
+    "order": "Sort order",
+    "recent": "Newest first",
+    "stage": "Hiring stage",
+    "yen": "JPY Japanese yen"
+  },
+  "sheet": {
+    "description": "The UX review calls for the full navigation tree with section headings here.",
+    "navigation": "Demo navigation",
+    "note": "Mobile navigation drawer. Press Esc or select the overlay to close.",
+    "open": "Open drawer",
+    "pool": "Talent pool",
+    "title": "Menu",
+    "toast": "Notification shown above the drawer"
+  },
+  "stat": {
+    "change": "3 more than last month",
+    "funnel": "Funnel 12→8→5→2→1",
+    "unread": "Unread chats",
+    "views": "Profile views in 30 days"
+  },
+  "state": {
+    "active": "Active",
+    "candidacy": "Candidacy states follow §5. Use the labels from candidacy-labels.",
+    "closed": "Closed",
+    "generic": "Map other state machines to the four generic types before implementation.",
+    "progress": "Under review",
+    "record": "Confirmed"
+  },
+  "table": {
+    "add": "Add to pool",
+    "backend": "Backend",
+    "candidate": "Candidate",
+    "data": "Data platform",
+    "hidden": "Hidden by the candidate.",
+    "minato": "Minato Aizawa",
+    "propose": "Propose a job",
+    "riku": "Riku Mido",
+    "role": "Occupation",
+    "state": "Status",
+    "tsumugi": "Tsumugi Hayase"
+  },
+  "tabs": {
+    "list": "Candidate list for {stage} ({total})"
+  },
+  "term": {
+    "search": "Search occupations (demo)",
+    "single": "In single-value mode the search field holds the value. Picking a suggestion commits its text."
+  },
+  "theme": {
+    "auto": "Auto",
+    "dark": "Dark",
+    "light": "Light",
+    "switch": "Switch theme"
+  },
+  "toast": {
+    "draft": "Draft saved",
+    "failed": "Could not save",
+    "replies": "Replies go to your inbox.",
+    "retry": "Try again later.",
+    "sent": "Message sent",
+    "variant": "Use success only to confirm completion (§4). Toasts never use amber."
+  },
+  "type": {
+    "body": "Body text with 1.7 line spacing",
+    "heading": "Type scale",
+    "legend": "Legends and units",
+    "meta": "Metadata, chips and secondary table text",
+    "page": "Bold page headings",
+    "section": "Section headings in both settings dialogs, entrance card headings and some company headings and figures. Never use this size for section headings on candidate pages.",
+    "specimen": "Compare Japanese kanji and kana at each size.",
+    "stat": "Large numbers",
+    "sub": "Notes and extra information",
+    "title": "Subheadings, card titles and bold section headings on candidate pages"
+  },
+  "verification": {
+    "status": "A verified badge with a method and date is a button. Press it to see details."
+  }
+}

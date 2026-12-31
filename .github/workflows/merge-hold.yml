@@ -1,0 +1,201 @@
+name: Merge hold
+
+# The merge hold as checks a ruleset can require (ADR-0007, ADR-0004). The
+# `do-not-merge` job is red while a pull request carries a hold label
+# (`do-not-merge`, `hold` or `wip`, spelled in approval-convention.mjs) and
+# green otherwise; every label change starts a new run, and GitHub reads the
+# newest one. The `approval-status` job decides the `claude-approved` status in
+# the three cases the review does not judge: a base change, which voids the
+# approval taken on the old base; a Renovate update only Renovate wrote,
+# which the review never reviews and Renovate merges itself (ADR-0209); and a
+# release pull request that only the release App wrote and that moves only the
+# version (ADR-0041), where anything else from that App ends the job red. It
+# hands the status on as its output and writes none. The decisions are the
+# harness's `merge-hold.mjs`, and each job only calls it.
+# The `approval-app` job is the status's one writer: it writes the status
+# `approval-status` decided as the review approval App, so that a ruleset can
+# name the App as the status's source (ADR-0004). It reads the status from
+# `approval-status`'s output, names the `review-approval` environment that
+# holds the App's ID and key, and gives `GITHUB_TOKEN` no permission; it checks
+# nothing out, installs nothing and runs no harness tool. The environment
+# admits only the default branch, and a `pull_request_target` run's ref is the
+# default branch whatever the pull request's base, so the environment admits
+# the job on every pull request. It refuses a run that a branch starts itself,
+# such as a `push` or a `pull_request` run.
+#
+# `pull_request_target` is deliberate and safe here, as in cla.yml: the jobs
+# check out the default branch's tree, never the pull request, and read the
+# labels, the base change, the commit authors and a release's diff through the
+# API. No job here may be named `claude-approved`: a required check of that name
+# accepts a check run as readily as the status. Accepted in .github/zizmor.yml.
+#
+# No `concurrency`: Renovate merges only when every row on the head reads green
+# and a cancelled row does not, and label changes land on one head in bursts,
+# so a group that cut a run would leave a cancelled `do-not-merge` row that
+# keeps an update open (ADR-0189, the pr-title.yml case).
+#
+# Reusable: another repository runs the same jobs from its own
+# `pull_request_target` with the same activity types,
+# `uses: matchwire/matchwire/.github/workflows/merge-hold.yml@<sha> # vX.Y.Z`,
+# granting `contents: read` and `pull-requests: read`. Its row is then named
+# `<caller job> / do-not-merge`. A caller whose `review-approval` environment
+# holds the App's ID (variable `REVIEW_APPROVAL_APP_ID`) and key (secret
+# `REVIEW_APPROVAL_APP_KEY`) passes `approval-app: true` and, under `secrets:`,
+# `REVIEW_APPROVAL_APP_KEY: ${{ secrets.REVIEW_APPROVAL_APP_KEY }}`. Naming the
+# environment does not deliver the key: if the caller does not pass it, the key
+# is empty and the job ends red. The key never goes into a repository secret,
+# which a workflow on any branch can read. Any other caller leaves both unset,
+# the `approval-app` job is skipped, and no `claude-approved` status is
+# written for its pull requests. A caller whose `main` ruleset requires
+# `claude-approved` sets `approval-app` and names the App as the status's
+# source before it moves its pin to a release in which `approval-status`
+# writes no status with `GITHUB_TOKEN`, or drops the requirement; otherwise
+# none of its pull requests can merge. A called run reads the harness's sources
+# from this repository at the commit of this file, which the action
+# `$/.github/actions/harness-source` links into the caller's tree. It installs
+# nothing, so a caller whose lockfile cannot be parsed still gets its checks
+# (ADR-0250). This repository's own run, where `caller-tree` is unset, runs the
+# checked-out sources; the runner downloads the action's archive there too,
+# because it fetches the actions of a skipped step.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled, edited]
+  workflow_call:
+    inputs:
+      caller-tree:
+        description: >-
+          Run in the calling repository's tree: mise-action with the caller's
+          mise.toml, and the harness's sources from this file's own commit,
+          instead of this repository's setup and checked-out sources. True is
+          what every caller wants; this repository's own runs leave it unset.
+        type: boolean
+        default: true
+      approval-app:
+        description: >-
+          Write the claude-approved status as the review approval App, its one
+          writer; without it the run writes no such status. Set it to true
+          only when the calling repository's review-approval environment
+          holds the App's ID (variable REVIEW_APPROVAL_APP_ID) and key (secret
+          REVIEW_APPROVAL_APP_KEY), and pass that secret by name in the same
+          call, as the note at the top of this file shows.
+        type: boolean
+        default: false
+    secrets:
+      registry-token:
+        description: >-
+          Unused. No job here installs the caller's lockfile. It stays declared
+          because GitHub refuses a call that passes a secret this file does not
+          declare.
+        required: false
+      REVIEW_APPROVAL_APP_KEY:
+        description: >-
+          The review approval App's private key. A caller that sets
+          approval-app to true also passes this secret by name, and keeps its
+          value only in its review-approval environment. When the caller does
+          not pass it, the key is empty and the approval-app job ends red.
+        required: false
+
+permissions: {}
+
+jobs:
+  do-not-merge:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        if: ${{ !inputs.caller-tree }}
+        with:
+          install: "false"
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+        if: ${{ inputs.caller-tree }}
+      - uses: $/.github/actions/harness-source
+        if: ${{ inputs.caller-tree }}
+      - name: Red while a hold label is on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: packages/harness/src/merge-hold.mjs hold
+
+  approval-status:
+    # Only the events that can call for a status: a base change, or a move
+    # Renovate or the release App made. The tool decides the rest and hands on
+    # nothing otherwise.
+    if: github.event.changes.base || github.event.sender.login == 'renovate[bot]' || github.event.sender.login == 'matchwire-release[bot]'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      written-status: ${{ steps.write.outputs.written-status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        if: ${{ !inputs.caller-tree }}
+        with:
+          install: "false"
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+        if: ${{ inputs.caller-tree }}
+      - uses: $/.github/actions/harness-source
+        if: ${{ inputs.caller-tree }}
+      - name: Decide the claude-approved status this event calls for
+        id: write
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: packages/harness/src/merge-hold.mjs approval
+
+  approval-app:
+    needs: approval-status
+    # Only a status `approval-status` decided, and only for a caller that asked
+    # for it or this repository's own run (`caller-tree` unset).
+    if: >-
+      !cancelled() && needs.approval-status.result != 'cancelled' &&
+      needs.approval-status.outputs.written-status != '' &&
+      (inputs.approval-app || !inputs.caller-tree)
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    environment: review-approval
+    permissions: {}
+    steps:
+      - name: Mint the App's token for statuses on this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          # The input takes the App's ID as readily as its client ID.
+          client-id: ${{ vars.REVIEW_APPROVAL_APP_ID }}
+          private-key: ${{ secrets.REVIEW_APPROVAL_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-statuses: write
+      - name: Write the claude-approved status approval-status decided, as the App
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          WRITTEN: ${{ needs.approval-status.outputs.written-status }}
+        run: |
+          set -euo pipefail
+          # The status `approval-status` decided, as it handed it on; anything
+          # else writes nothing and ends red.
+          if ! jq -e --arg runs "https://github.com/$REPO/actions/runs/" '
+            (.sha | type == "string" and test("^[0-9a-f]{40}$")) and
+            (.state == "success" or .state == "failure") and
+            .context == "claude-approved" and
+            (.description | type == "string") and
+            (.target_url | type == "string" and startswith($runs))
+          ' <<<"$WRITTEN" > /dev/null; then
+            echo "::error::approval-status handed on no well-formed claude-approved status: $WRITTEN"
+            exit 1
+          fi
+          sha=$(jq -r .sha <<<"$WRITTEN")
+          jq '{state, context, description, target_url}' <<<"$WRITTEN" \
+            | gh api --method POST "repos/$REPO/statuses/$sha" --input - > /dev/null
+          echo "claude-approved $(jq -r .state <<<"$WRITTEN") on $sha, written as the review approval App."

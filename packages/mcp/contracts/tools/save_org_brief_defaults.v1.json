@@ -1,0 +1,121 @@
+{
+  "name": "save_org_brief_defaults",
+  "title": "Save the organization's brief defaults",
+  "description": "Replace the company's private brief defaults. Omitted defaults are deleted. Keep ids to preserve overrides and omit ids for new defaults. Unchanged text and order keep the version. Reread after defaults_moved. Avoid protected attributes and proxies. Describe aptitude, experience or working conditions. Jobs stay pinned until adopt_org_brief_defaults and jobsBehind counts affected visible jobs. Candidates never see the defaults.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "For an existing default, keep its ID from get_org_brief_defaults rows[].id. Omit for a new one.",
+              "type": "string",
+              "format": "uuid"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "meet",
+                "decline",
+                "salary",
+                "talking",
+                "avoid"
+              ],
+              "description": "The principle's category: meet — whom to meet; decline — whom to decline; salary — the shared salary stance; talking — how to speak about the company; avoid — expressions never to use."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "One principle in the company's own words (one sentence, up to 500 characters)."
+            }
+          },
+          "required": [
+            "category",
+            "text"
+          ]
+        },
+        "description": "Complete set of defaults in order, up to 50."
+      },
+      "expectedVersion": {
+        "description": "The version you read (get_org_brief_defaults); a different current version refuses defaults_moved. Optional — the save still refuses when the document moved between this tool's own read and its write.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "rows"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The document's version; 0 when the organization has never saved defaults."
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Default ID for keeping this entry or overriding it on a job."
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "meet",
+                "decline",
+                "salary",
+                "talking",
+                "avoid"
+              ],
+              "description": "The principle's category: meet — whom to meet; decline — whom to decline; salary — the shared salary stance; talking — how to speak about the company; avoid — expressions never to use."
+            },
+            "text": {
+              "type": "string",
+              "description": "The principle as stored."
+            }
+          },
+          "required": [
+            "id",
+            "category",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The saved document read back, with every id assigned."
+      },
+      "jobsBehind": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "How many jobs you can see now compose with an older version than this one — each adopts on its own."
+      }
+    },
+    "required": [
+      "version",
+      "rows",
+      "jobsBehind"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

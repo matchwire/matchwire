@@ -1,0 +1,57 @@
+{
+  "channelUnavailable": "不可用",
+  "digestNote": "每15分钟汇总发送一次",
+  "emailNotConfigured": "尚未配置外发邮件（SMTP），因此暂时无法使用邮件通知。服务器管理员完成配置后即可启用。",
+  "heading": "通知设置",
+  "kinds": {
+    "agreement_answered": "候选人回答约定时",
+    "agreement_recorded": "公司记录约定时",
+    "candidacy_advance_pending": "需要选拔判断时",
+    "candidacy_stage_changed": "应聘流程有进展时",
+    "evaluation_requested": "被请求评估时",
+    "interview_completed": "面试举行之后",
+    "interview_reminder": "已确定的面试临近时",
+    "interview_schedule_updated": "面试安排有变动时",
+    "interview_slot_response_nudge": "未回复的面试候选时段临近时",
+    "message_received": "收到新消息时",
+    "mutual_interest": "双方均表示感兴趣时",
+    "proposal_received": "收到职位提议时",
+    "proposal_requested": "候选人请求提议另一个职位时"
+  },
+  "push": {
+    "browsers": {
+      "disabled": "已停用（已过期）",
+      "heading": "接收通知的浏览器",
+      "lastDelivered": "最近送达：{date}",
+      "remove": "移除",
+      "unknownAgent": "未知浏览器"
+    },
+    "heading": "推送通知",
+    "notConfigured": "此环境无法使用推送通知。你仍可设置邮件通知。",
+    "state": {
+      "checking": "正在检查此浏览器…",
+      "denied": "此浏览器已阻止通知。请在浏览器设置中允许通知，以便接收推送。",
+      "error": "无法注册订阅。请重试。",
+      "iosHomeScreenRequired": "在iPhone / iPad上，请从主屏幕打开已添加的Web应用以使用推送通知。",
+      "unsupported": "此浏览器不支持推送通知。"
+    },
+    "subscribe": "在此浏览器中接收",
+    "unsubscribe": "停止接收"
+  },
+  "savedToast": "已保存。",
+  "smsAfterContactUse": "登记为联系号码后",
+  "smsAfterVerification": "验证号码后",
+  "state": {
+    "off": "关闭",
+    "on": "开启"
+  },
+  "table": {
+    "email": "邮件",
+    "kind": "通知类型",
+    "push": "推送",
+    "sms": "短信"
+  },
+  "toggleEmail": "切换“{kind}”的邮件通知",
+  "togglePush": "切换“{kind}”的推送通知",
+  "toggleSms": "切换“{kind}”的短信通知"
+}

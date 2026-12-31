@@ -1,0 +1,42 @@
+[
+  {
+    "carrier": "apps/web/app/locales/ja/engagements.json",
+    "key": "nextWhat.interestScheduling",
+    "token": "すり合わせ",
+    "sha256": "6318498e8a3b35619e7b6a0665e2117a0aca44a21f0154c23f3ca02b02c99771",
+    "subject": "the person and the company",
+    "reason": "Proposing and answering interview slots is the parties' act (docs/product-canon.md §7 Interview scheduling). The Japanese drops its subject; the actors are the person and the company."
+  },
+  {
+    "carrier": "apps/web/app/locales/ja/engagements.json",
+    "key": "nextWhat.scheduling.their_agent",
+    "token": "すり合わせ",
+    "sha256": "93b88386524a88ce1b128b55adf80630eb558fe492e2b5a6c009021b0665f46b",
+    "subject": "the person and the company",
+    "reason": "Proposing and answering interview slots is the parties' act (docs/product-canon.md §7 Interview scheduling). This status line waits for the other side's answer; the actors are the person and the company."
+  },
+  {
+    "carrier": "apps/web/app/locales/zh-Hans/jobs.json",
+    "key": "brief.tell.note",
+    "token": "协商",
+    "sha256": "fdc8b6e53dd34511da9e59937afd8feb9cbd8138dc779845963fdda9f3ae4d86",
+    "subject": "company staff",
+    "reason": "Explains the job's private brief. The salary latitude (薪资协商余地) is a field the company's recruiter fills in, not a claim that someone settles terms."
+  },
+  {
+    "carrier": "apps/web/app/locales/zh-Hans/jobs.json",
+    "key": "tell.field.salaryLatitude.placeholder",
+    "token": "协商",
+    "sha256": "70e1c33f015482b06af072bceb0633cbc3b99664e08f484eec5aa5423e60dc4a",
+    "subject": "company staff",
+    "reason": "The salary latitude field's placeholder. Only the company's recruiter can move the ceiling."
+  },
+  {
+    "carrier": "apps/web/app/locales/zh-Hans/jobs.json",
+    "key": "tell.lint.field.salaryLatitude",
+    "token": "协商",
+    "sha256": "4304508eccc84796df99e80a663fa5ff39d65f17b398ae71baac3c02d90fad15",
+    "subject": "company staff",
+    "reason": "The salary latitude field's label, used when the field is flagged as empty. The latitude is the company recruiter's."
+  }
+]

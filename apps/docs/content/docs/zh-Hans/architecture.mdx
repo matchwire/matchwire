@@ -1,0 +1,35 @@
+---
+title: 架构
+description: 了解通过网页或MCP应聘后系统如何开启聊天，以及参与开发需要满足哪些条件。
+---
+
+## 运营市场需要哪些服务
+
+Community版的市场有两个入口。用户可以直接使用网页应用。候选人和招聘人员也可以分别授权自己的AI客户端，各自连接到HTTP后端的MCP服务器。
+
+网页服务器和MCP服务器都调用`@matchwire/db`中的同一套业务逻辑，在处理请求时就把双方的决定写入PostgreSQL。对于可以稍后处理的任务，例如为职位建立搜索索引，系统会将任务保存在PostgreSQL的持久化队列中。独立运行的后台进程通过Graphile Worker取出并执行这些任务。
+
+## 如何开启聊天
+
+以[虚构的故事](/docs/why-matchwire)中的Mina和Cedar为例。
+
+1. Mina在网页应用中对Cedar的设计职位表示感兴趣。她也可以授权自己的AI通过MCP调用`express_interest`。两条路径都会调用`recordInterest`。
+2. Cedar的招聘团队可以看到Mina对这个职位感兴趣。团队还没有向她提议这个职位，所以聊天尚未开启。
+3. 团队向Mina提出这个职位的提案，双方都有了意愿。matchwire在同一笔事务中记录双方的共同意愿，并为Mina和Cedar开启聊天。
+
+匹配后，Cedar也可以先发出提案。这时，Mina回复感兴趣就会开启聊天。双方和各自授权的AI都可以在这里交流。如果双方又对另一个职位达成共识，该职位就会成为同一个聊天中的新话题。
+
+## 如何参与开发
+
+Community版的核心采用AGPL-3.0-or-later许可证。Enterprise软件包的源代码存放在私有仓库中。
+
+- 在分支上开发。每次提交都用`git commit -s`签署开发者来源证书（DCO），证明你有权提交这些更改。
+- 发起拉取请求。首次发起时，按提示签署一次贡献者许可协议（CLA）。你保留版权，并允许项目以商业许可证提供你的贡献。你的贡献也会继续以开源许可证提供。
+- 标题遵循Conventional Commits规范。审核获批且所有检查通过后，除非拉取请求处于暂缓合并状态，系统会将更改压缩为一次提交并合并。
+
+## 在哪里查找代码
+
+以下GitHub资料为英文。你可以在本站[对比两个MCP请求及其响应](/docs/mcp-by-example)。
+
+- 在README（`README.md#architecture`）中查看服务构成，在软件包索引（`packages/README.md`）中查找需要修改的部分。
+- 阅读架构决策记录（`docs/decisions`）、贡献步骤（`.github/CONTRIBUTING.md`）和CLA全文（`CLA.md`）。

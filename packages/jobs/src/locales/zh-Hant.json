@@ -1,0 +1,123 @@
+{
+  "staff": {
+    "mutual_interest": {
+      "subject": "雙方已互相感興趣",
+      "body": "你的團隊和應徵者都表達了興趣。請在應用程式中查看下一步。"
+    },
+    "interview_schedule_updated": {
+      "subject": "面試安排已更新",
+      "body": "你負責的甄選流程中的面試安排有變動。請在應用程式中查看最新資訊。"
+    },
+    "interview_reminder": {
+      "subject": "面試即將開始",
+      "body": "你將出席的已確定面試即將開始。請在應用程式中查看詳情。"
+    },
+    "interview_completed": {
+      "subject": "面試已舉行",
+      "body": "你負責的甄選流程中的面試已舉行。請在應用程式中記錄結果並決定下一步。"
+    },
+    "candidacy_advance_pending": {
+      "subject": "有待處理的甄選判斷",
+      "body": "有一項是否推進甄選的判斷正在等待處理。請在應用程式中查看並做出判斷。"
+    },
+    "evaluation_requested": {
+      "subject": "收到了評估請求",
+      "body": "你被請求評估應徵者。請在應用程式中查看並記錄評估。"
+    },
+    "evaluation_reminder": {
+      "subject": "評估尚未記錄",
+      "body": "你被請求的評估尚未記錄。請在應用程式中查看並記錄評估。"
+    },
+    "message_received": {
+      "subject": "你收到了新訊息",
+      "body": "{messageCount, plural, other {你收到了#則新訊息。請在應用程式中查看並回覆。}}"
+    },
+    "interview_slot_responded": {
+      "subject": "應徵者回覆了面試時段",
+      "body": "應徵者回覆了提議的面試時段。請在應用程式中查看回覆並確定日程。"
+    },
+    "interview_slot_confirmation_nudge": {
+      "subject": "已接受的面試時段正等待確定",
+      "body": "應徵者已接受的面試時段臨近開始，但尚未確定。請在失效前在應用程式中完成確定。"
+    },
+    "agreement_answered": {
+      "subject": "應徵者回答按不依賴職缺的條件推進",
+      "body": "應徵者回答將按不依賴任何職缺的條件推進。聊天的話題現已成為該約定條件。請在應用程式中查看下一步。"
+    },
+    "proposal_requested": {
+      "subject": "應徵者希望你提議另一個職缺",
+      "body": "應徵者請求你的公司提議另一個職缺。請開啟聊天，如有合適的職缺，請提出提議。"
+    },
+    "interview_cancelled": {
+      "subject": "面談已取消",
+      "body": "應徵者取消了已確定的面談。是提出新的候選日期還是放棄，已放入待決定事項。"
+    }
+  },
+  "candidate": {
+    "proposal_received": {
+      "subject": "有公司向您發來了提議",
+      "body": "{proposalCount, plural, other {有公司向您發來了#個提議，是職缺或不依賴任何職缺的條件。您可以對每一項回答「有興趣」或「跳過」。請在應用程式中查看。}}"
+    },
+    "agreement_recorded": {
+      "subject": "有公司記錄了與您的約定",
+      "body": "有公司記錄了您們就不依賴任何職缺的條件達成的約定。請在應用程式中回答是否按此約定推進。"
+    },
+    "mutual_interest": {
+      "subject": "雙方已互相感興趣",
+      "body": "你和一家公司都表達了興趣。請在應用程式中查看下一步。"
+    },
+    "interview_schedule_updated": {
+      "subject": "你的面試安排已更新",
+      "body": "甄選流程中的面試安排有變動。請在應用程式中查看最新資訊。"
+    },
+    "message_received": {
+      "subject": "你收到了新訊息",
+      "body": "{messageCount, plural, other {你收到了#則新訊息。請在應用程式中查看並回覆。}}"
+    },
+    "interview_completed": {
+      "subject": "面試感覺如何？",
+      "body": "甄選流程中的面試已舉行。面試的感受只有你自己知道。請在應用程式中決定是否繼續，並查看下一步。"
+    },
+    "interview_debrief_reminder": {
+      "subject": "面試之後，考慮得如何？",
+      "body": "最近一次面試後，是否繼續甄選的決定還未做出。面試的感受只有你自己知道。你可以隨時在應用程式中做出決定。"
+    },
+    "interview_reminder": {
+      "subject": "你的面試即將開始",
+      "body": "已確定的面試即將開始。請在應用程式中查看詳情。"
+    },
+    "interview_slot_response_nudge": {
+      "subject": "面試候選時段正等待你的回覆",
+      "body": "一個提議中的面試時段臨近開始，但仍未收到你的回覆。請在失效前在應用程式中接受或婉拒。"
+    },
+    "interview_cancelled": {
+      "subject": "面談已取消",
+      "body": "公司取消了甄選中已確定的面談。下一次日程將由公司發來。"
+    }
+  },
+  "stage": {
+    "offered": {
+      "subject": "你收到了錄用通知",
+      "body": "甄選已進入錄用階段。請在應用程式中查看內容並做出決定。"
+    },
+    "declined": {
+      "subject": "甄選結果通知",
+      "body": "此次甄選最終未能繼續推進。你可以在應用程式中查看詳細狀況。"
+    }
+  },
+  "start": "預定開始時間：{startsAt}",
+  "contact": "對方當天的聯絡方式：{contact}",
+  "preference": "您可以在應用程式的設定（通知）中變更通知的接收方式。",
+  "calendar": {
+    "summaryInterviewJob": "面試：{organizationName}的{jobTitle}",
+    "summaryInterviewAgreedTerms": "面試：與{organizationName}約定的條件",
+    "description": "已確定的日程可在matchwire中查看。",
+    "descriptionCancelled": "此面談已取消。下一次日程將由公司發來。"
+  },
+  "cancelled": {
+    "candidate": "{startsAt}與{organizationName}的面談，已由{organizationName}取消。下一次日程將由公司發來。",
+    "staff": "{startsAt}與{candidateName}的面談，已由{candidateName}取消。是提出新的候選日期還是放棄，已放入待決定事項。"
+  },
+  "availability": "{candidateName}方便的時間段：「{note}」",
+  "sms": "matchwire 面試提醒：預定開始時間 {startsAt}"
+}

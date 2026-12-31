@@ -1,0 +1,195 @@
+name: Eval
+
+# Two-tier output-quality eval (ADR-0019). The deterministic dataset tests run
+# on every PR via the main CI `check` job (fast, free). THIS workflow is the live
+# tier — Promptfoo against the golden dataset with LLM-as-judge — which is costly
+# and non-deterministic, so it runs on `main` only, nightly or started by hand.
+# A PR's author judges a changed lane locally with their own key
+# (`pnpm --filter @matchwire/evals eval:ci`), and may start this workflow on
+# `main` after the merge. Soft gate (ADR-0007): without ANTHROPIC_API_KEY every
+# step of the eval job is skipped and the job passes.
+#
+# The model and Langfuse keys are secrets of the `llm-eval` environment, which
+# admits runs on `main` only, so both jobs run in that environment
+# (`deployment: false`: no deployment record per run). GitHub refuses a run
+# started on any other ref before its first step. That red stays on the commit
+# however often the run is started again; a new commit leaves it behind.
+#
+# Every run judges every lane the same way (ADR-0019): every case passes its
+# rubric, and every lane `promptfoo/tests.mjs` builds cases for has results.
+
+on:
+  schedule:
+    - cron: "37 2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 30
+    environment:
+      name: llm-eval
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: guard
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No ANTHROPIC_API_KEY secret — skipping the live eval (soft gate)."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guard.outputs.run == 'true'
+        uses: ./.github/actions/setup
+      - if: steps.guard.outputs.run == 'true'
+        run: pnpm build
+      # Structured-output contract smoke: one real request per registered seam, `maxOutputTokens: 1`, so
+      # the provider compiles each tool grammar and we learn whether it ACCEPTS our schemas. Only the live
+      # eval below also sends them — every unit and integration test injects the seam — so a schema
+      # the provider refuses ("the compiled grammar is too large") fails 100% of production calls while
+      # the whole suite stays green. That is not hypothetical: one classification schema was refused that way in
+      # every environment. Runs before the live eval because it is near-free and explains its failures.
+      - if: steps.guard.outputs.run == 'true'
+        name: Structured-output contract smoke (does the provider accept our schemas?)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pnpm --filter @matchwire/agent smoke:live
+      # The floor (ADR-0019: every case passes its rubric, and every lane has
+      # results). Promptfoo no longer ends the step on a failed CASE (exit 100 →
+      # 0; a config error or crash still exits 1) — `eval:floor` reads the
+      # results and fails on any non-passing case or any lane without results,
+      # and prints which case failed on which assert and why. The env var lives
+      # here, not in the `eval:ci` script, so a local `eval:ci` keeps its exit code.
+      # `eval:live` is `eval:ci` behind this repository's own entrance: Promptfoo
+      # prints the whole response body of a call the provider refuses, so its
+      # output stays out of this log, and the provider's wording is renamed to a
+      # closed vocabulary before promptfoo-results.json exists at the path the
+      # upload below reads.
+      - if: ${{ !cancelled() && steps.guard.outputs.run == 'true' }}
+        name: Promptfoo live eval (floor threshold)
+        working-directory: packages/evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PROMPTFOO_FAILED_TEST_EXIT_CODE: "0"
+        run: |
+          pnpm eval:live
+          pnpm eval:floor
+      # The results, so a failed case can be read after the fact (the
+      # golden datasets are synthetic — no personal data). Langfuse holds the
+      # durable scores; this only needs to outlive an investigation.
+      - if: ${{ !cancelled() && steps.guard.outputs.run == 'true' }}
+        name: Upload the Promptfoo results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: promptfoo-results
+          path: packages/evals/promptfoo-results.json
+          retention-days: 14
+          if-no-files-found: warn
+      # Langfuse score write-back: the quality monitors alert on these
+      # aggregate scores. Runs even when a floor FAILED — a degraded score is
+      # exactly the signal. Soft gate: without the LANGFUSE_* secrets the
+      # reporter skips and exits 0.
+      - if: ${{ !cancelled() && steps.guard.outputs.run == 'true' }}
+        name: Report eval scores to Langfuse
+        working-directory: packages/evals
+        env:
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+        run: pnpm eval:report
+
+  # Real-embedding retrieval lane: scores the SAME golden cases as
+  # the deterministic PR gate (ADR-0104), through the same real match engine
+  # in both capability modes, but with the REAL embedding model injected at
+  # the seed-time `EmbedTexts` seam — the one quality axis the deterministic
+  # gate deliberately cannot see. Record-only in v1: the uploaded ledger is
+  # the output, no quality threshold; wiring faults (API errors, empty
+  # responses, missing itemRef) still fail the run. Unlike the eval job's
+  # soft gate above, a missing OPENAI_API_KEY FAILS this job — a silently
+  # green nightly would hide that nothing is measured.
+  retrieval-live:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 30
+    environment:
+      name: llm-eval
+      deployment: false
+    services:
+      db:
+        image: paradedb/paradedb:0.24.1-pg16@sha256:21518b4005ad4111bdd41a6687ef37ca2abc363d7af30e700900ad6b8cb33e1e
+        env:
+          POSTGRES_USER: matchwire
+          POSTGRES_PASSWORD: matchwire
+          POSTGRES_DB: matchwire
+        ports:
+          - 5432:5432
+        # Same healthcheck as ci.yml's db-int job (compose.yaml parity).
+        options: >-
+          --health-cmd "pg_isready -U matchwire -d matchwire"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Explicit, not the harness fallback: fail loudly if the service is
+      # unreachable rather than depend on a default that happens to match.
+      DATABASE_URL: postgresql://matchwire:matchwire@localhost:5432/matchwire
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: guard
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -n "${OPENAI_API_KEY:-}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No OPENAI_API_KEY secret — the retrieval live lane measured nothing. Set OPENAI_API_KEY in the llm-eval environment."
+            exit 1
+          fi
+      - if: steps.guard.outputs.run == 'true'
+        uses: ./.github/actions/setup
+      - if: steps.guard.outputs.run == 'true'
+        name: Build @matchwire/rag's workspace dependencies
+        run: pnpm turbo run build --filter=@matchwire/rag^...
+      - if: steps.guard.outputs.run == 'true'
+        name: Golden retrieval with real embeddings (record-only)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pnpm --filter @matchwire/rag golden:live
+      - if: steps.guard.outputs.run == 'true'
+        name: Upload the run ledger
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-live-results
+          path: packages/rag/golden-live-results.json
+          # This upload used to fall through to the repository default (90
+          # days) — the one lane that hoarded. The durable record is the
+          # Langfuse write-back below, so the raw ledger only needs to outlive
+          # a red nightly.
+          retention-days: 7
+      # Langfuse score write-back: the artifact above retires
+      # after a week — the permanent quality timeline is the `ci`-environment
+      # scores. Soft gate: without the LANGFUSE_* secrets the reporter skips and
+      # exits 0 — scoring success is owned by the golden:live step above, never
+      # by the alerting plane.
+      - if: steps.guard.outputs.run == 'true'
+        name: Report retrieval live scores to Langfuse
+        env:
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+        run: pnpm --filter @matchwire/rag golden:live:report

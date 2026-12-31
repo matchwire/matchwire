@@ -1,0 +1,94 @@
+# This tree's own rule (AGPL-3.0-or-later, the licence of @matchwire/harness),
+# not a copy: ADR-0039 says what an in-tree rule holds and how it is read.
+#
+# A React Router loader or action that hands its request or params to
+# redirect() in the same function. The copied express-open-redirect rules hold
+# Express's res.redirect(), so this rule does not. Only the flow inside one
+# function is followed; a value that leaves through another function comes
+# back clean only when that function is named below with the reason it can
+# only return a path on this origin (or, for the sign-in starts and the stored
+# files, a URL that a configured provider or the storage addresses). A Zod
+# parse is no sanitizer.
+rules:
+  - id: matchwire-entry-to-redirect
+    mode: taint
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A React Router loader or action passes its request or params to redirect() in the same
+      function. Validate the target with sanitizeRealmReturnTo or build it from a fixed path
+      (ADR-0039).
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  export async function $ENTRY(...) {...}
+              - pattern-inside: |
+                  export function $ENTRY(...) {...}
+          - metavariable-regex:
+              metavariable: $ENTRY
+              regex: ^(loader|action|clientLoader|clientAction)$
+          - pattern-either:
+              - pattern: request
+              - pattern: params
+              - pattern: $ARGS.request
+              - pattern: $ARGS.params
+    pattern-sanitizers:
+      - pattern-either:
+          # Both return a relative path that cannot start with `//` or `/\`, or a fallback.
+          - pattern: sanitizeReturnTo(...)
+          - pattern: sanitizeRealmReturnTo(...)
+          # apps/web/app/auth/return-to.server.ts: a fixed entrance path, with only a
+          # sanitizeRealmReturnTo result attached as returnTo.
+          - pattern: signInLocation(...)
+          # Same file: `/profile`, with a settings tab from a closed list and a
+          # sanitizeRealmReturnTo result.
+          - pattern: candidateOnboardingLocation(...)
+          # Same file: the caller's first-run step path; the request decides only the
+          # settings tab and a sanitizeRealmReturnTo result.
+          - pattern: staffFirstRunLocation(...)
+          # Same file: a sanitizeRealmReturnTo result or null.
+          - pattern: candidateOnboardingReturnTo(...)
+          - pattern: staffFirstRunReturnTo(...)
+          # apps/web/app/routes/org-onboarding.tsx: a sanitizeRealmReturnTo result or the staff home.
+          - pattern: destinationFrom(...)
+          # apps/web/app/routes/security-setup.tsx: a sanitizeRealmReturnTo result or the candidate home.
+          - pattern: nextDestination(...)
+          # apps/web/app/routes/home.tsx: `/signin` with two closed-list parameters.
+          - pattern: signInEntrance(...)
+          # apps/web/app/routes/application-detail.tsx: `/engagements/<id>`,
+          # `/conversations/<id>` or the decisions page, the ids read from the database.
+          - pattern: applicationSeatHref(...)
+          # apps/web/app/employer-report.server.ts: `/jobs/<id>/tell` or `/jobs/<id>`
+          # (the fixed prefix keeps the path on this origin), and `/messages/<id>` with
+          # the id read from the catalog.
+          - pattern: employerAskHaveHref(...)
+          - pattern: findEmployerAskThreadHref(...)
+          # apps/web/app/search-params.ts: the request's own pathname, which the router
+          # matched to the search page, with the query renamed.
+          - pattern: legacySearchRedirect(...)
+          # apps/web/app/lib/document-request.ts: the path argument with a query
+          # appended, so only a literal path or one of the two home constants is clean.
+          - patterns:
+              - pattern: withQuery($PATH, ...)
+              - metavariable-regex:
+                  metavariable: $PATH
+                  regex: ^("/[^/\\"][^"]*"|CANDIDATE_HOME_HREF|STAFF_HOME_HREF)$
+          # The input picks a stored file by id; the URL is a presigned GET that the
+          # storage configuration addresses (apps/web/app/import-tray.server.ts,
+          # apps/web/app/candidates.server.ts, apps/web/app/evaluation-requests.server.ts).
+          - pattern: resolveMaterialFileUrl(...)
+          - pattern: recordAndResolveRoomMaterialTarget(...)
+          - pattern: openEvaluationCandidateMaterial(...)
+          # The OAuth starts: the URL is the authorization endpoint of a configured
+          # provider (apps/web/app/auth/candidate-actions.server.ts) or of the IdP
+          # registered for the email's exact domain (apps/web/app/auth/staff-sso.server.ts).
+          - pattern: signInCandidateSocial(...)
+          - pattern: startStaffSsoSignIn(...)
+      # A template literal that starts with `/` and a fixed character other than `/`,
+      # `\` or an interpolation stays on this origin whatever it interpolates.
+      - pattern-regex: '`/[^/\\`$][^`]*`'
+    pattern-sinks:
+      - patterns:
+          - pattern: redirect($TARGET, ...)
+          - focus-metavariable: $TARGET

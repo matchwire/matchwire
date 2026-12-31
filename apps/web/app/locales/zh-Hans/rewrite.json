@@ -1,0 +1,36 @@
+{
+  "applied": "已润色文字",
+  "ariaLabel": "让 matchwire 为你润色这段文字",
+  "button": "润色",
+  "factAsk": {
+    "add": "补充这个事实",
+    "addLabel": "如果有，就在这里写一行",
+    "fallbackQuestion": "原文中没有这项内容。你是否可以补充相关事实？",
+    "later": "以后再说",
+    "placeholder": "例：p99 延迟降低 42%、每月 3.2 亿请求"
+  },
+  "failed": "无法润色文字。请稍后再试。",
+  "instruction": {
+    "emptyHint": "没有指示就不会改变",
+    "label": "附加指示重写",
+    "placeholder": "例：成果在前、简洁",
+    "run": "重写"
+  },
+  "noChange": "没有需要润色的地方。",
+  "panel": {
+    "cancel": "取消",
+    "draftLead": "重写草稿：{text}",
+    "draftNote": "按指示“{instruction}”重写的草稿。在你应用草稿前，原文保持不变",
+    "open": "重写",
+    "run": "请求重写",
+    "target": "要重写的工作经历"
+  },
+  "presets": {
+    "addNumbers": "想加数字",
+    "concise": "更简洁",
+    "groupLabel": "常用指示",
+    "joiner": "、",
+    "resultsFirst": "成果放在前面"
+  },
+  "rateLimited": "请求过于频繁。请稍等片刻后再试。"
+}

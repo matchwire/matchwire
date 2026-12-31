@@ -1,0 +1,102 @@
+{
+  "name": "save_intent",
+  "title": "Save intent fields",
+  "description": "Update the person's job search intention, sideJobDesire or availability. Read get_candidate_profile and pass its version as expectedVersion. Omitted fields stay unchanged. Each changed axis records a signal. openToWork follows mobility and is true from open_to_move up. A contradictory openToWork prevents the entire write.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "intent": {
+        "type": "object",
+        "properties": {
+          "mobility": {
+            "description": "Mobility: one of the ordered 3 levels (the intent UI writes only these).",
+            "type": "string",
+            "enum": [
+              "not_looking",
+              "open_to_move",
+              "actively_looking"
+            ]
+          },
+          "sideJobDesire": {
+            "type": "string",
+            "enum": [
+              "not_open",
+              "open"
+            ],
+            "description": "Side-job desire: \"open\" or \"not_open\". Orthogonal to mobility."
+          },
+          "openToWork": {
+            "description": "Omit openToWork. It follows mobility and is true for open_to_move or actively_looking. A conflicting value prevents the save.",
+            "type": "boolean"
+          },
+          "availability": {
+            "type": "object",
+            "properties": {
+              "earliestStartDate": {
+                "type": "string",
+                "pattern": "^[1-2]\\d{3}(-[0-1]\\d(-[0-3]\\d)?)?$",
+                "description": "Earliest start date as ISO 8601 with optional month/day, e.g. \"2026-10\" or \"2026-10-01\"."
+              },
+              "weeklyHours": {
+                "description": "Available hours per week as a positive integer.",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false,
+            "description": "Availability window: earliest start date and weekly available hours (both optional)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Intent fields to merge into the profile; absent keys stay unchanged."
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "Version from get_candidate_profile.version. After a conflict read the profile again before retrying."
+      }
+    },
+    "required": [
+      "intent",
+      "expectedVersion"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The newly appended profile version."
+      },
+      "emittedSignalKinds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Signals for changed preferences, one per change in the order recorded. Empty if none changed. Changes to openToWork or weeklyHours alone give no signal."
+      }
+    },
+    "required": [
+      "version",
+      "emittedSignalKinds"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

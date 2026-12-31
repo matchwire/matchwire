@@ -1,0 +1,21 @@
+{
+  "addRow": "{currency}の行を追加",
+  "amountManYen": "{amount}万円",
+  "appliesTo": "{countries}の求人に適用",
+  "countryJoin": "・",
+  "currencyName": {
+    "CNY": "中国人民元",
+    "JPY": "日本円",
+    "TWD": "新台湾ドル",
+    "USD": "米ドル"
+  },
+  "emptyState": "勤務地を選ぶと、希望年収を設定できます。",
+  "minLabel": "{currency}の年収下限",
+  "onDemandNote": "フルリモート求人向けに追加した行",
+  "range": "{min}〜{max}",
+  "rangeFrom": "{min}〜",
+  "stepInvalid": "{amount}単位で入力してください。",
+  "suggestion": "{currency}建ての求人が、年収条件なしでいまの枠に入っています。下限を設定できます。",
+  "unsetNote": "{currency}建ての求人に年収の条件はかかりません。",
+  "unsetNoteSingle": "年収の条件はかかりません。"
+}
