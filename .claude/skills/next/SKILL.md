@@ -23,8 +23,8 @@ which defines the scopes, states, blockers and trusted authors used below.
 ## 1. Read the candidates
 
 With no scope, list the open issues of this repository that carry `todo`.
-For a scope, resolve the URL first. Then list the open issues under that
-label, or read that one issue. Add the filings that the caller names for
+For a scope, resolve the URL first. Then list the open issues of that
+label or milestone, or read that one issue. Add the filings that the caller names for
 its own run (`loop-issues` §Where to file new issues).
 
 If the scope does not resolve, report that failure and stop. Never fall

@@ -9,20 +9,29 @@ rules below (ADR-0239).
 
 A scope is one of these URLs, on `github.com`, in that repository:
 
-| Scope | URL                                                 | How to read it                                |
-| ----- | --------------------------------------------------- | --------------------------------------------- |
-| Label | `https://github.com/<owner>/<repo>/labels/<name>`   | `gh api repos/<owner>/<repo>/labels/<name>`   |
-| Issue | `https://github.com/<owner>/<repo>/issues/<number>` | `gh api repos/<owner>/<repo>/issues/<number>` |
+| Scope     | URL                                                    | How to read it                                    |
+| --------- | ------------------------------------------------------ | ------------------------------------------------- |
+| Label     | `https://github.com/<owner>/<repo>/labels/<name>`      | `gh api repos/<owner>/<repo>/labels/<name>`       |
+| Milestone | `https://github.com/<owner>/<repo>/milestone/<number>` | `gh api repos/<owner>/<repo>/milestones/<number>` |
+| Issue     | `https://github.com/<owner>/<repo>/issues/<number>`    | `gh api repos/<owner>/<repo>/issues/<number>`     |
 
 Compare the numeric `id` of `gh api repos/<owner>/<repo>` with that of the
 repository in `origin`. Keep the label name percent-encoded in the request.
 An answer with a `pull_request` field is a PR, so reject it. On a missing
-label, a failed read or another repository, report that and stop. Never
-fall back to the whole repository.
+label or milestone, a failed read or another repository, report that and
+stop. Never fall back to the whole repository.
+
+A milestone whose `state` is `closed` is finished work. Report that and
+stop, even if it still holds open issues. Only the maintainer closes or
+reopens a milestone.
 
 List issues with `gh issue list --state open --label <name> --limit 1000
---json number,title,url,author,labels,createdAt`. If you get as many rows
-as the limit, raise it and read again.
+--json number,title,url,author,labels,createdAt`. For a milestone, replace
+`--label <name>` with `--milestone <number>`. If you get as many rows as
+the limit, raise it and read again.
+
+`sweep-quality-issues` takes only a label or an issue, because its labels
+say which kind of defect an issue is.
 
 A unit's **key** is `github:<repository id>:<issue id>:<number>` and its
 **branch** is `feature/gh-<repository id>-<number>`. Get both with
@@ -128,6 +137,10 @@ Follow `seed-issue` §New issues for the content. Write the body to a file
 and run `gh issue create --title '<title>' --body-file <file> --label <name>`,
 with one `--label` for each label. Todo adds `todo` and Backlog adds no
 state label. Use `agent-runtime` §Tracker writes for a lost answer.
+
+To file into a milestone, add `--milestone '<title>'` with the `title` that
+its read returned. This option takes no number and finds only open
+milestones. An issue is in at most one milestone.
 
 ## Finish a unit
 

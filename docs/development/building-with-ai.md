@@ -91,7 +91,9 @@ The examples show a name and its inputs. They are illustrations, and some
 would write issues or open a PR. The [contribution guide](../../.github/CONTRIBUTING.md#from-a-report-to-a-verified-fix)
 shows the same path without an agent. The [spec guide](../spec-driven-development.md#where-does-the-plan-live)
 says where a plan lives. Angle brackets stand for the whole URL of a GitHub
-issue or label in this repository.
+issue, label or milestone in this repository. `next`, `loop-issues`,
+`group-issues` and `file-main-reds` take a milestone URL wherever an example
+shows a label.
 
 **Explicit only** means that the skill sets `disable-model-invocation: true`
 and its linked Codex policy disables implicit invocation. A caller can name
@@ -178,7 +180,7 @@ the procedure requests.
 - [file-main-reds](../../harness/.apm/skills/file-main-reds/SKILL.md)
   ([Codex policy](../../harness/.apm/skills/file-main-reds/agents/openai.yaml))
   finds failures on `main` that no PR waits on. Claude's Skill tool can
-  start it only for the configured scheduled task. For another label,
+  start it only for the configured scheduled task. For another target,
   invoke the slash command directly in Claude or name the skill explicitly
   in Codex.
   `file-main-reds <label URL>` checks for existing issues, files

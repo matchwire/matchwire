@@ -75,9 +75,9 @@ A missing or stale record makes `renovate-liveness` fail.
 ### Maintainer: register the task in Claude
 
 Before rolling out a run that files or carries issues, check that the label
-in its prompt exists in this repository. `file-main-reds` and
+or open milestone in its prompt exists in this repository. `file-main-reds` and
 `loop-main-reds` use `main-red`. `loop-app-bugs` uses `bug`. With a missing
-label, the filing run reports it and files nothing. CI still checks each
+target, the filing run reports it and files nothing. CI still checks each
 run's start (ADR-0271).
 
 In a session opened in the main checkout, type `reconcile-schedules` under
@@ -93,8 +93,8 @@ It neither reads nor changes Codex automations.
 
 ## Name the label for bugs of the application
 
-A run scoped to one label also meets bugs of the application that are
-outside that label's purpose. `loop-issues` §Where to file new issues gives
+A scoped run also meets bugs of the application that are outside the
+purpose of its scope. `loop-issues` §Where to file new issues gives
 them the label in `filing.bugLabel` of the harness config. In this
 repository that is `bug`. While the value is `null`, the default, every
 filing goes where the scope sends it. The daily run `loop-app-bugs` carries

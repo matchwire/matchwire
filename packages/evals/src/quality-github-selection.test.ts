@@ -105,6 +105,7 @@ test.each([
   `${url}/issues/1?q=1`,
   `${url}/issues/1\n`,
   `${url}/labels/%`,
+  `${url}/milestone/1`,
   "https://github.com/test/repo",
 ])("invalid scope %s never selects", async (value) => {
   await expect(scopeFromUrl(service().transport, value)).rejects.toThrow();
