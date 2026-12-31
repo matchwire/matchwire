@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Group related issues for one PR
 
-Start with one label or issue URL. Return the parent and member numbers
+Start with one label, milestone or issue URL. Return the parent and member numbers
 and their states. Stop there. `loop-issues` owns selection, execution and completion
 (ADR-0054).
 
@@ -34,7 +34,7 @@ behind unrelated changes.
 ## 2. Plan each parent
 
 Reuse a suitable parent and keep its title. If you need a new parent,
-apply `seed-issue` §New issues before drafting it. Give it the scoped label.
+apply `seed-issue` §New issues before drafting it. Give it the scoped label or milestone.
 
 Describe the common outcome, link the sources and include every member's
 acceptance criteria and external blockers. Keep the highest member

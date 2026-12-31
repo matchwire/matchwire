@@ -18,7 +18,9 @@ async function admitted(): Promise<boolean> {
   if (
     name !== skill ||
     typeof args !== "string" ||
-    !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/labels\/[^\s/?#"'<>]+$/u.test(args) ||
+    !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/(?:labels\/[^\s/?#"'<>]+|milestone\/[1-9]\d*)$/u.test(
+      args,
+    ) ||
     !root ||
     !input.session_id ||
     !input.prompt_id ||

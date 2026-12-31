@@ -593,7 +593,7 @@ maintainer in person: neither automatic merge path takes it.
 change from the maintainer’s request through review and CI. Its
 [skill directory](building-with-ai.md#choose-a-skill) helps you choose a procedure for your own work.
 
-Use `next` with a GitHub label or issue URL to find ready work. To inspect
+Use `next` with a GitHub label, milestone or issue URL to find ready work. To inspect
 the work on one issue, run these commands in this checkout. The first
 prints the issue's key and branch and writes nothing.
 

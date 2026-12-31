@@ -26,7 +26,7 @@ The goal provides continuation. Keep any narrower goal and its human gates.
 
 ## Choose the scope
 
-### An existing label or issue
+### An existing label, milestone or issue
 
 Pass the scope URL to `next` to resolve. For a single issue, carry that
 issue and the Todo issues filed by this run (§Where to file new issues).
@@ -121,9 +121,10 @@ every child assignment.
 
 ### Choose the destination from the scope
 
-With a label scope, give the new issue the scoped label. With a single
-issue, file without a scope label and name that issue as related. File
-only in this repository. Apply `seed-issue` §New issues before drafting
+With a label scope, give the new issue the scoped label. With a milestone
+scope, file it into that milestone. With a single issue, file without a
+scope label or milestone and name that issue as related. File only in
+this repository. Apply `seed-issue` §New issues before drafting
 any follow-up or asking for a label for it.
 
 Retain the keys of this run's Todo filings in `agent-runtime`
@@ -148,18 +149,18 @@ assignment, such as a direct `unit` run, reads it the same way.
 Otherwise ask these questions for each filing, in this order:
 
 1. **Is the work part of the purpose of the scope?** The purpose is the
-   description of the scoped label, or the outcome that the single issue
-   asks for. If so, use the destination above.
+   description of the scoped label or milestone, or the outcome that the
+   single issue asks for. If so, use the destination above.
 2. **Does the application do something other than what a screen, a
    product document or a text for an AI client promises, and can you name
    that promise?** If so, file with the bug label. Say in the body which
    promise the behaviour breaks. Name the issue whose work found it as
-   related. Omit the scoped label and keep the `--file-as` state.
+   related. Omit the scoped label or milestone and keep the `--file-as` state.
 3. **Otherwise** use the destination above. A finding outside the scope
    is not a bug for that reason alone. A test, the harness, infrastructure,
    a dependency, the text of the public site and a question of policy
-   stay. So does a red job of `main`: `file-main-reds` files only under the
-   label of its argument.
+   stay. So does a red job of `main`: `file-main-reds` files only where its
+   argument says.
 
 If the unit cannot meet its acceptance criteria without the repair, make
 the repair in the unit and file nothing. Report a weakness that could be
@@ -188,7 +189,7 @@ every child assignment.
 Set aside filings from the draft or build child and those you make from
 the unit's report, including follow-ups and learning from `LOOP.md` step 5.
 The invocation overrides a destination in an issue body, including a
-`seed-project` audit. Omit the scoped label. Keep the `--file-as` state
+`seed-project` audit. Omit the scoped label or milestone. Keep the `--file-as` state
 and the usual related issues and blockers.
 
 **When do you need the label?** Only at the first filing. Wait until

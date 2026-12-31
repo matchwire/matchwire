@@ -8,8 +8,8 @@ issues
 
 ## Context
 
-The backlog loop (`LOOP.md`, ADR-0058) works a scope, which is one label or
-one issue of the repository (ADR-0239). It takes one unit per iteration, and
+The backlog loop (`LOOP.md`, ADR-0058) works a scope, which is one label,
+milestone or issue of the repository (ADR-0239). It takes one unit per iteration, and
 every part of the chain after the first issue exists is already mechanised.
 `next` selects by cleared blockers and build order, and `unit` drives a unit. A
 research-only unit ends in an audit report plus filed improvement issues, and
@@ -41,8 +41,8 @@ not depend on each other. Each carries the filing contract for the improvements
 that it will file: under the same label, related to the research issue, and
 blocked by the consolidation issue.
 
-**A project is a label.** The loop's scope is a label URL (ADR-0239), so the
-label is both the group and the scope, and nothing else has to be kept in step
+**A project is a label.** The loop takes a label URL as its scope (ADR-0239), so
+the label is both the group and the scope, and nothing else has to be kept in step
 with it. Its description states the purpose in one sentence, which
 `loop-issues` reads to decide whether a finding belongs there. The description
 is too short for an instruction, so the consolidation issue holds the
@@ -172,6 +172,9 @@ form “set blockedBy on consolidation issue 7” backwards.
 - **One audit unit for the whole instruction** — rejected: the 2026-07 sweep
   measured that a whole-codebase audit does not fit one reviewable unit, and
   a single audit cannot hand its perspectives to separate units.
+- **Seed the project as a milestone** — rejected: the label already gives the
+  loop one URL, and a second form would need a rule for choosing between them.
+  A maintainer who plans in milestones opens one and passes its URL.
 - **The seed labels the consolidation issue `needs-human`, so that every run
   waits for the maintainer there** — rejected. The concern was an unattended
   run that files tens of improvements and implements them all with no human

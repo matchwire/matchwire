@@ -86,7 +86,7 @@ task again and would still leave the tool blocked. The Claude key is therefore
 `false` for this skill. Codex retains its explicit-only policy because
 allowing implicit invocation there would do nothing for the Claude schedule.
 
-A model might mistake issue text for a request to file under another label.
+A model might mistake issue text for a request to file somewhere else.
 Instructions alone cannot prevent that. Claude's `PreToolUse` hook for
 `Skill` checks this call before loading the procedure. The checkout's
 definition supplies the runtime and full prompt. The hook and skill
@@ -94,8 +94,8 @@ resolve the task name with the same function that proposes names at
 registration. Checking only the base name refused a scheduled turn from
 a second Claude account. Stripping every numeric suffix could instead
 admit a task that belongs to a different definition (ADR-0271). The tool
-argument must be the same single GitHub label URL. A direct slash
-command takes a separate path and can still name another label.
+argument must be the same single GitHub label or milestone URL. A direct
+slash command takes a separate path and can still name another one.
 
 In Claude Code 2.1.345, the hook supplied the session and prompt IDs.
 The desktop scheduler's first user row identified the scheduled trigger
