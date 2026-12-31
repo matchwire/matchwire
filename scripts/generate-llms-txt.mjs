@@ -33,7 +33,7 @@ import { buildMcpPageModel } from "../apps/docs/lib/mcp-page-model.ts";
 // --- the constants the outputs are built from ---------------------------------
 
 // Keep this deterministic across local checks and CI.
-export const REPOSITORY_PUBLIC = false;
+export const REPOSITORY_PUBLIC = true;
 export const DOCS_ORIGIN = "https://matchwire.dev";
 export const APP_ORIGIN = "https://app.matchwire.ai";
 export const REPOSITORY_URL = "https://github.com/matchwire/matchwire";
