@@ -258,6 +258,13 @@ the merged release PR, and the next green CI run builds a release PR that lists
 everything since the last tag. The step goes when GitHub can no longer squash the
 release PR.
 
+This happened with 0.2.0 on 2027-01-01. The maintainer's agent merged #17 by hand after
+#4 had landed, and the step refused the tag. A check on GitHub that day found no
+`v0.2.0` tag, `v0.1.0` as the newest version release and no run of `publish.yml` for any
+tag but `v0.1.0`, so no package and no image has the version 0.2.0. #17 no longer carries
+the label. #19 reverts the release commit, and 0.2.0 is cut again from the next release
+PR. Nobody merges the App's release PR by hand.
+
 **The release PR's head is judged as a version change, and the heavy lanes do not run
 on it.** A release commit moves six files: `.release-please-manifest.json`,
 `CHANGELOG.md`, `docker/.env.example`, `docker/compose.yaml`, the root `package.json`
