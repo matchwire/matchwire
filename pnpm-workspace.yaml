@@ -50,7 +50,7 @@ catalog:
   "@types/web-push": ^3.6.4
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
-  ai: ^6.0.349
+  ai: ^6.0.350
   # React Router (apps/web's framework; the installed @matchwire/ee reads it
   # as a peer), one exact version for all four lines. The two
   # runtime adapters, express and node, pin their react-router peer to the
