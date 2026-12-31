@@ -36,7 +36,7 @@ Each installation runs one market. For an internal or members-only deployment, r
 
 For internal job postings, explain how to search and apply directly. When work history identifies a current employer, matchwire skips automatic matches with that employer in both directions. That rule alone does not block applications.
 
-Only operators setting up a market should follow installation steps. Contributors can use the source references. The source repository is private. You need access to follow repository paths or run commands that use the source.
+Only operators setting up a market should follow installation steps. Contributors can use the source references. The source repository is public at https://github.com/matchwire/matchwire.
 
 The static MCP reference describes the tools. A particular connection can use only the tools and permissions available to it.
 
@@ -44,7 +44,7 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 
 [Full README and English manuals](https://app.matchwire.ai/llms-full.txt) · [MCP tool schemas](https://matchwire.dev/mcp-tools.json)
 
-- [matchwire](https://app.matchwire.ai/llms-full.txt): Project overview and self-host quickstart (see the distribution section)
+- [matchwire](https://github.com/matchwire/matchwire/blob/main/README.md): Project overview and self-host quickstart
 - [Plan a market for employees or a community](https://matchwire.dev/docs): Learn what Community includes, how job visibility works and what to check before you invite participants. — ja: https://matchwire.dev/ja/docs, zh-Hans: https://matchwire.dev/zh-Hans/docs, zh-Hant: https://matchwire.dev/zh-Hant/docs
 - [Architecture](https://matchwire.dev/docs/architecture): Follow an application from the web or MCP to a shared chat and see what it takes to contribute. — ja: https://matchwire.dev/ja/docs/architecture, zh-Hans: https://matchwire.dev/zh-Hans/docs/architecture, zh-Hant: https://matchwire.dev/zh-Hant/docs/architecture
 - [How matchwire protects your data](https://matchwire.dev/docs/data-protection): See what each company can read, how to stop sharing a document and what to download before you close your candidate account. — ja: https://matchwire.dev/ja/docs/data-protection, zh-Hans: https://matchwire.dev/zh-Hans/docs/data-protection, zh-Hant: https://matchwire.dev/zh-Hant/docs/data-protection
@@ -55,7 +55,7 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 - [MCP tools](https://matchwire.dev/docs/mcp): Check Community tools, permissions and document schemas against your market’s release. — ja: https://matchwire.dev/ja/docs/mcp, zh-Hans: https://matchwire.dev/zh-Hans/docs/mcp, zh-Hant: https://matchwire.dev/zh-Hant/docs/mcp
 - [Person webhooks](https://matchwire.dev/docs/person-webhooks): Receive a candidate's own notification events as signed HTTPS POSTs. — ja: https://matchwire.dev/ja/docs/person-webhooks, zh-Hans: https://matchwire.dev/zh-Hans/docs/person-webhooks, zh-Hant: https://matchwire.dev/zh-Hant/docs/person-webhooks
 - [Previous versions](https://matchwire.dev/docs/previous-versions): Find out why a saved link has changed and which instructions apply to your market. — ja: https://matchwire.dev/ja/docs/previous-versions, zh-Hans: https://matchwire.dev/zh-Hans/docs/previous-versions, zh-Hant: https://matchwire.dev/zh-Hant/docs/previous-versions
-- [Self-hosting](https://matchwire.dev/docs/self-hosting): Check Community access, try a local account, open a market or rehearse recovery before an upgrade. — ja: https://matchwire.dev/ja/docs/self-hosting, zh-Hans: https://matchwire.dev/zh-Hans/docs/self-hosting, zh-Hant: https://matchwire.dev/zh-Hant/docs/self-hosting
+- [Self-hosting](https://matchwire.dev/docs/self-hosting): Get the Community source, try a local account, open a market or rehearse recovery before an upgrade. — ja: https://matchwire.dev/ja/docs/self-hosting, zh-Hans: https://matchwire.dev/zh-Hans/docs/self-hosting, zh-Hant: https://matchwire.dev/zh-Hant/docs/self-hosting
 - [Staff SSO (Google Workspace / Entra ID / SAML)](https://matchwire.dev/docs/sso): Register your identity provider so staff sign in to the company realm with SSO. — ja: https://matchwire.dev/ja/docs/sso, zh-Hans: https://matchwire.dev/zh-Hans/docs/sso, zh-Hant: https://matchwire.dev/zh-Hant/docs/sso
 - [How Mina and Cedar start a conversation](https://matchwire.dev/docs/why-matchwire): See who can make the first move, who can send the first words and what you can leave to your own AI. — ja: https://matchwire.dev/ja/docs/why-matchwire, zh-Hans: https://matchwire.dev/zh-Hans/docs/why-matchwire, zh-Hant: https://matchwire.dev/zh-Hant/docs/why-matchwire
 - [Connection manual](https://matchwire.dev/docs/connect): Connect the AI you normally use so you can work in the same matchwire from it. — ja: https://matchwire.dev/ja/docs/connect, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect
@@ -83,3 +83,11 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 - [post-message-input schema v2](https://matchwire.dev/schema/post-message-input/2): JSON Schema of the post-message-input document contract, served at its `$id`
 - [talent-pool-entry schema v2](https://matchwire.dev/schema/talent-pool-entry/2): JSON Schema of the talent-pool-entry document contract, served at its `$id`
 - [talent-pool-member-entry schema v3](https://matchwire.dev/schema/talent-pool-member-entry/3): JSON Schema of the talent-pool-member-entry document contract, served at its `$id`
+
+## Optional
+
+- [Contributing to matchwire](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md): How to contribute
+- [Governance](https://github.com/matchwire/matchwire/blob/main/.github/GOVERNANCE.md): Project governance
+- [Contributor Covenant Code of Conduct](https://github.com/matchwire/matchwire/blob/main/.github/CODE_OF_CONDUCT.md): Code of conduct
+- [Security Policy](https://github.com/matchwire/matchwire/blob/main/.github/SECURITY.md): Security policy
+- [Architecture Decision Records](https://github.com/matchwire/matchwire/blob/main/docs/decisions/README.md): Architecture decision records (engineering, not product docs)

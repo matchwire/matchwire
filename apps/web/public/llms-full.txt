@@ -36,7 +36,7 @@ Each installation runs one market. For an internal or members-only deployment, r
 
 For internal job postings, explain how to search and apply directly. When work history identifies a current employer, matchwire skips automatic matches with that employer in both directions. That rule alone does not block applications.
 
-Only operators setting up a market should follow installation steps. Contributors can use the source references. The source repository is private. You need access to follow repository paths or run commands that use the source.
+Only operators setting up a market should follow installation steps. Contributors can use the source references. The source repository is public at https://github.com/matchwire/matchwire.
 
 The static MCP reference describes the tools. A particular connection can use only the tools and permissions available to it.
 
@@ -46,7 +46,12 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 
 <!-- ===== README.md ===== -->
 
-matchwire — Your career, represented.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/matchwire/matchwire/main/docs/brand/banner-dark.svg">
+    <img src="https://raw.githubusercontent.com/matchwire/matchwire/main/docs/brand/banner-light.svg" alt="matchwire — Your career, represented." width="880">
+  </picture>
+</p>
 
 # matchwire
 
@@ -98,7 +103,7 @@ The **representative AI belongs to the person who connects it**. matchwire's
 coordinator handles mechanical matching, notifications, and scheduling from
 registered information. Its LLM features are for private summaries and drafts;
 the canon excludes LLM decisions about matching, ranking, or actions that affect
-the other party. See the product canon (`docs/product-canon.md`) for the complete
+the other party. See [the product canon](https://github.com/matchwire/matchwire/blob/main/docs/product-canon.md) for the complete
 rules and vocabulary.
 
 Community has no billing or credit requirements. Candidates are never charged.
@@ -117,22 +122,22 @@ libraries are not on a public registry.
 
 - [Try both roles locally with fictional accounts](https://matchwire.dev/docs/self-hosting#try-locally)
 - [Open a market with a fresh database](https://matchwire.dev/docs/self-hosting#open-a-market). Build web for your public origin behind a TLS proxy.
-- Restore an instance, estimate capacity or diagnose a stalled queue (`docker/operations.md`) (English).
+- [Restore an instance, estimate capacity or diagnose a stalled queue](https://github.com/matchwire/matchwire/blob/main/docker/operations.md) (English).
 
 ### Work on the code
 
 These guides are in English. For development, use
 the default branch, `main`. To inspect a specific release, select its tag in
-GitHub Releases (`https://github.com/matchwire/matchwire/releases`).
+[GitHub Releases](https://github.com/matchwire/matchwire/releases).
 Changes on `main` may be newer than the latest release.
 
-- Set up a development environment (`docs/development/README.md#start-from-a-fresh-checkout`) and try both roles with disposable sample data (`docs/development/README.md#explore-with-sample-data`)
-- Prepare a pull request (`.github/CONTRIBUTING.md`)
-- Compare design decisions (`docs/decisions/README.md`) with the changelog (`CHANGELOG.md`)
-- Follow a merged change and choose a skill for your AI (`docs/development/building-with-ai.md`)
-- Trace a candidate’s interest from the web app or MCP to a chat (`docs/development/codebase-journey.md`)
-- Choose a test for a reported failure (`docs/development/testing.md`)
-- Trace button colours and keyboard focus as a candidate replies (`docs/design/system.md`)
+- [Set up a development environment](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#start-from-a-fresh-checkout) and [try both roles with disposable sample data](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#explore-with-sample-data)
+- [Prepare a pull request](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md)
+- Compare [design decisions](https://github.com/matchwire/matchwire/blob/main/docs/decisions/README.md) with the [changelog](https://github.com/matchwire/matchwire/blob/main/CHANGELOG.md)
+- [Follow a merged change and choose a skill for your AI](https://github.com/matchwire/matchwire/blob/main/docs/development/building-with-ai.md)
+- [Trace a candidate’s interest from the web app or MCP to a chat](https://github.com/matchwire/matchwire/blob/main/docs/development/codebase-journey.md)
+- [Choose a test for a reported failure](https://github.com/matchwire/matchwire/blob/main/docs/development/testing.md)
+- [Trace button colours and keyboard focus as a candidate replies](https://github.com/matchwire/matchwire/blob/main/docs/design/system.md)
 
 ### Use matchwire
 
@@ -148,32 +153,32 @@ Changes on `main` may be newer than the latest release.
 Candidate view: keep jobs in a private saved list before deciding whether to
 express interest.
 
-In this fictional example, Mirai Ito privately saves Frontend Engineer and Data Engineer jobs.
+![In this fictional example, Mirai Ito privately saves Frontend Engineer and Data Engineer jobs.](https://raw.githubusercontent.com/matchwire/matchwire/main/docs/images/candidate-saved-jobs.png)
 
 <details>
 <summary>Hiring-team view: conversations and team ownership</summary>
 
-In this fictional exchange, Taro Test handles Hanako Kato’s request to schedule an informal chat.
+![In this fictional exchange, Taro Test handles Hanako Kato’s request to schedule an informal chat.](https://raw.githubusercontent.com/matchwire/matchwire/main/docs/images/employer-chat.png)
 
 </details>
 
 These are real local app screens with fictional acceptance data, not mockups.
 The interface supports English, Japanese, Simplified Chinese, and Traditional
-Chinese. Follow the sample-data walkthrough (`docs/development/README.md#explore-with-sample-data`)
+Chinese. Follow the [sample-data walkthrough](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#explore-with-sample-data)
 to explore both sides.
 
 ## Get started
 
 | I want to…                            | Start here                                                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Explore or change the product locally | Development setup and sample accounts (`docs/development/README.md`)                                               |
-| Build and run an instance             | Docker setup, first admin, and upgrades (`docker/README.md`)                                                       |
-| Connect my AI client                  | MCP connection guide (`packages/mcp/README.md#connect-an-ai-client`)                                               |
-| Integrate a service                   | Backend HTTP endpoints (`apps/backend/README.md`) and MCP contracts (`packages/mcp/contracts/README.md`)            |
-| Understand or contribute to the code  | Architecture, documentation index (`docs/README.md`), and contributing (`.github/CONTRIBUTING.md`) |
+| Explore or change the product locally | [Development setup and sample accounts](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md)                                               |
+| Build and run an instance             | [Docker setup, first admin, and upgrades](https://github.com/matchwire/matchwire/blob/main/docker/README.md)                                                       |
+| Connect my AI client                  | [MCP connection guide](https://github.com/matchwire/matchwire/blob/main/packages/mcp/README.md#connect-an-ai-client)                                               |
+| Integrate a service                   | [Backend HTTP endpoints](https://github.com/matchwire/matchwire/blob/main/apps/backend/README.md) and [MCP contracts](https://github.com/matchwire/matchwire/blob/main/packages/mcp/contracts/README.md)            |
+| Understand or contribute to the code  | [Architecture](https://github.com/matchwire/matchwire/blob/main/README.md#architecture), [documentation index](https://github.com/matchwire/matchwire/blob/main/docs/README.md), and [contributing](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md) |
 
 For a [release trial](https://matchwire.dev/docs/self-hosting#try-locally), use the tagged checkout and disposable database in the guide.
-To contribute on the default branch, install the toolchain in mise.toml (`mise.toml`), Docker
+To contribute on the default branch, install the toolchain in [mise.toml](https://github.com/matchwire/matchwire/blob/main/mise.toml), Docker
 with Compose, and [just](https://github.com/casey/just).
 
 ```bash
@@ -191,15 +196,15 @@ worker, and documentation server. Open the **web** URL printed by `just urls`
 (normally `http://localhost:5173`; worktrees get their own ports).
 If ClickHouse starts slowly, mail cannot find `SupportedLocale` or the sign-in
 pages return HTTP 500, follow the
-development guide (`docs/development/README.md#start-from-a-fresh-checkout`).
+[development guide](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#start-from-a-fresh-checkout).
 
 Start at `/signin` for a candidate account. Hiring-team accounts have a separate
 entrance at `/org/signin`; create the first admin using the
-bootstrap instructions (`docs/development/README.md#create-the-first-hiring-team`).
+[bootstrap instructions](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#create-the-first-hiring-team).
 Model keys and optional integrations are described in the development guide.
 A running UI alone does not mean indexing or background processing is configured.
 
-For a container deployment, use the separate Docker guide (`docker/README.md`).
+For a container deployment, use the separate [Docker guide](https://github.com/matchwire/matchwire/blob/main/docker/README.md).
 It runs the web app, API/MCP backend, worker, migrations, and database, and
 requires two independent authentication secrets.
 
@@ -223,24 +228,24 @@ flowchart LR
 
 | Workspace                                                                           | Responsibility                                                                                                      |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| apps/web (`apps/web/README.md`)                                                      | React Router app for candidates and hiring teams                                                                    |
-| apps/backend (`apps/backend/README.md`)                                              | Two MCP entrances, the EE module's HTTP route seat, and the worker executable                                       |
-| apps/docs (`apps/docs/README.md`)                                                    | Fumadocs site and generated API/contract references                                                                 |
-| apps/web-e2e (`apps/web-e2e/README.md`)                                              | Browser journeys, visual regression, accessibility checks                                                           |
-| schema (`packages/schema/README.md`)                                                 | Versioned Zod contracts and JSON Resume / JSON-LD projections                                                       |
-| db (`packages/db/README.md`)                                                         | Domain operations, disclosure, identity, migrations, capture records                                                |
-| rag (`packages/rag/README.md`)                                                       | Indexing, embeddings, retrieval, and matching computations                                                          |
-| mcp (`packages/mcp/README.md`)                                                       | MCP server each party's own AI client connects to: tool registry, authentication/authorization, prompts, transports |
-| agent (`packages/agent/README.md`)                                                   | Internal model routing and structured LLM calls                                                                     |
-| prompts (`packages/prompts/README.md`)                                               | Typed, versioned prompt templates                                                                                   |
-| jobs (`packages/jobs/README.md`)                                                     | Durable background processing and recurring tasks                                                                   |
-| mail (`packages/mail/README.md`) / sms (`packages/sms/README.md`)                     | Email rendering and SMS delivery                                                                                    |
-| storage (`packages/storage/README.md`) / connectors (`packages/connectors/README.md`) | Private files, import sources, calendar free/busy                                                                   |
-| cache (`packages/cache/README.md`)                                                   | Redis helpers and rate limiting                                                                                     |
-| observability (`packages/observability/README.md`)                                   | OpenTelemetry, Langfuse, and PII scrubbing                                                                          |
-| evals (`packages/evals/README.md`)                                                   | Output-quality datasets and evaluation tools                                                                        |
-| vc (`packages/vc/README.md`)                                                         | Verifiable-credential parsing and verification                                                                      |
-| edition (`packages/edition/README.md`)                                               | Core extension interface; the commercial implementations are an npm package from the private repository             |
+| [apps/web](https://github.com/matchwire/matchwire/blob/main/apps/web/README.md)                                                      | React Router app for candidates and hiring teams                                                                    |
+| [apps/backend](https://github.com/matchwire/matchwire/blob/main/apps/backend/README.md)                                              | Two MCP entrances, the EE module's HTTP route seat, and the worker executable                                       |
+| [apps/docs](https://github.com/matchwire/matchwire/blob/main/apps/docs/README.md)                                                    | Fumadocs site and generated API/contract references                                                                 |
+| [apps/web-e2e](https://github.com/matchwire/matchwire/blob/main/apps/web-e2e/README.md)                                              | Browser journeys, visual regression, accessibility checks                                                           |
+| [schema](https://github.com/matchwire/matchwire/blob/main/packages/schema/README.md)                                                 | Versioned Zod contracts and JSON Resume / JSON-LD projections                                                       |
+| [db](https://github.com/matchwire/matchwire/blob/main/packages/db/README.md)                                                         | Domain operations, disclosure, identity, migrations, capture records                                                |
+| [rag](https://github.com/matchwire/matchwire/blob/main/packages/rag/README.md)                                                       | Indexing, embeddings, retrieval, and matching computations                                                          |
+| [mcp](https://github.com/matchwire/matchwire/blob/main/packages/mcp/README.md)                                                       | MCP server each party's own AI client connects to: tool registry, authentication/authorization, prompts, transports |
+| [agent](https://github.com/matchwire/matchwire/blob/main/packages/agent/README.md)                                                   | Internal model routing and structured LLM calls                                                                     |
+| [prompts](https://github.com/matchwire/matchwire/blob/main/packages/prompts/README.md)                                               | Typed, versioned prompt templates                                                                                   |
+| [jobs](https://github.com/matchwire/matchwire/blob/main/packages/jobs/README.md)                                                     | Durable background processing and recurring tasks                                                                   |
+| [mail](https://github.com/matchwire/matchwire/blob/main/packages/mail/README.md) / [sms](https://github.com/matchwire/matchwire/blob/main/packages/sms/README.md)                     | Email rendering and SMS delivery                                                                                    |
+| [storage](https://github.com/matchwire/matchwire/blob/main/packages/storage/README.md) / [connectors](https://github.com/matchwire/matchwire/blob/main/packages/connectors/README.md) | Private files, import sources, calendar free/busy                                                                   |
+| [cache](https://github.com/matchwire/matchwire/blob/main/packages/cache/README.md)                                                   | Redis helpers and rate limiting                                                                                     |
+| [observability](https://github.com/matchwire/matchwire/blob/main/packages/observability/README.md)                                   | OpenTelemetry, Langfuse, and PII scrubbing                                                                          |
+| [evals](https://github.com/matchwire/matchwire/blob/main/packages/evals/README.md)                                                   | Output-quality datasets and evaluation tools                                                                        |
+| [vc](https://github.com/matchwire/matchwire/blob/main/packages/vc/README.md)                                                         | Verifiable-credential parsing and verification                                                                      |
+| [edition](https://github.com/matchwire/matchwire/blob/main/packages/edition/README.md)                                               | Core extension interface; the commercial implementations are an npm package from the private repository             |
 
 Every release tag publishes the `packages/*` entries in the table above other
 than `evals`, together with `apps/web`, to the org-private GitHub Packages npm
@@ -248,18 +253,18 @@ registry at the release's version. They are not on a public registry, so run
 Matchwire from source.
 The official market's images take the Enterprise Edition from that registry at build
 time, by exact version, as build arguments (`docs/decisions/0249`).
-See the package map (`packages/README.md`) for where to make a change, and
-architecture decisions (`docs/decisions/README.md`) for the reasoning behind the
-boundaries. Deployment configuration for self-hosting lives in docker/ (`docker/README.md`);
+See [the package map](https://github.com/matchwire/matchwire/blob/main/packages/README.md) for where to make a change, and
+[architecture decisions](https://github.com/matchwire/matchwire/blob/main/docs/decisions/README.md) for the reasoning behind the
+boundaries. Deployment configuration for self-hosting lives in [docker/](https://github.com/matchwire/matchwire/blob/main/docker/README.md);
 managed infrastructure is maintained in a separate private repository.
 
 ## Contributing and support
 
-Read CONTRIBUTING (`.github/CONTRIBUTING.md`) for setup, DCO sign-off, the CLA,
-and the PR workflow. AGENTS.md (`AGENTS.md`) and its linked domain documents
+Read [CONTRIBUTING](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md) for setup, DCO sign-off, the CLA,
+and the PR workflow. [AGENTS.md](https://github.com/matchwire/matchwire/blob/main/AGENTS.md) and its linked domain documents
 define repository conventions for contributors and coding agents.
 
-Before running the local checks (`docs/development/README.md#check-a-change`),
+Before running the [local checks](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#check-a-change),
 stop this checkout's watchers. Install Playwright's Chromium before
 `pnpm test` or `pnpm check`. Run one command at a time.
 
@@ -271,16 +276,16 @@ pnpm check  # complete local CI-parity gate
 ```
 
 For a possible security problem, [check how to report it privately](https://matchwire.dev/docs#report-a-vulnerability-privately)
-and read the security policy (`.github/SECURITY.md`). Keep details out of
+and read the [security policy](https://github.com/matchwire/matchwire/blob/main/.github/SECURITY.md). Keep details out of
 public issues, discussions and pull requests.
 
-Report other reproducible bugs through GitHub Issues (`https://github.com/matchwire/matchwire/issues`).
-Community expectations are in the code of conduct (`.github/CODE_OF_CONDUCT.md`).
+Report other reproducible bugs through [GitHub Issues](https://github.com/matchwire/matchwire/issues).
+Community expectations are in the [code of conduct](https://github.com/matchwire/matchwire/blob/main/.github/CODE_OF_CONDUCT.md).
 
 ## License
 
 This repository contains the Community edition under
-AGPL-3.0-or-later (`LICENSE`). The core exposes an extension interface
+[AGPL-3.0-or-later](https://github.com/matchwire/matchwire/blob/main/LICENSE). The core exposes an extension interface
 through `@matchwire/edition`. Lint prevents direct imports of the private
 Enterprise package.
 
@@ -318,7 +323,7 @@ The self-hosting images exclude the private **Enterprise** package that the offi
 
 ### Run an instance
 
-Check [release access](https://matchwire.dev/docs/self-hosting#quickstart) before installing anything. Without the source you can still read the [fictional example](https://matchwire.dev/docs/why-matchwire) and the instructions below.
+To install it, start with the [quickstart](https://matchwire.dev/docs/self-hosting#quickstart). To see what it does first, read the [fictional example](https://matchwire.dev/docs/why-matchwire) and the instructions below.
 
 - [Try both roles locally](https://matchwire.dev/docs/self-hosting#try-locally) with fictional accounts and a disposable database.
 - [Open a market](https://matchwire.dev/docs/self-hosting#open-a-market) with a fresh database. [Create the first employer and administrator](https://matchwire.dev/docs/self-hosting#bootstrap) and test a restore before invitations.
@@ -2376,9 +2381,9 @@ The direct selection shortcut ended in v5.0.0. Candidates express interest in a 
 
 # Self-hosting
 
-> Check Community access, try a local account, open a market or rehearse recovery before an upgrade.
+> Get the Community source, try a local account, open a market or rehearse recovery before an upgrade.
 
-Choose [a local trial](https://matchwire.dev/docs/self-hosting#try-locally) or [a new market](https://matchwire.dev/docs/self-hosting#open-a-market). Both need the Community source. Check access first, including when you arrive at a step directly.
+Choose [a local trial](https://matchwire.dev/docs/self-hosting#try-locally) or [a new market](https://matchwire.dev/docs/self-hosting#open-a-market). Both need the Community source, which is [public on GitHub](https://github.com/matchwire/matchwire).
 
 Already running a market? Start with [Upgrades](https://matchwire.dev/docs/self-hosting#upgrades) before running any commands.
 
