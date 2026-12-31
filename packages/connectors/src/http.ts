@@ -110,7 +110,7 @@ export async function connectorRequest(
 /**
  * Read a text body under the byte cap (declared content-length first, then
  * the measured quantity — a chunked body without content-length is bounded
- * by the request timeout, the import URL lane's posture).
+ * by the request timeout).
  */
 export async function readConnectorText(response: ConnectorResponse): Promise<string> {
   assertDeclaredLength(response);

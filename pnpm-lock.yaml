@@ -168,6 +168,9 @@ catalogs:
     nodemailer:
       specifier: ^10.0.0
       version: 10.6.4
+    parse5:
+      specifier: 8.1.1
+      version: 8.1.1
     pg:
       specifier: ^8.23.1
       version: 8.23.1
@@ -328,7 +331,7 @@ importers:
         specifier: 10.2.5
         version: 10.2.5
       parse5:
-        specifier: 8.1.1
+        specifier: 'catalog:'
         version: 8.1.1
       prettier:
         specifier: 3.10.3
@@ -1071,6 +1074,9 @@ importers:
       nodemailer:
         specifier: 'catalog:'
         version: 10.6.4
+      parse5:
+        specifier: 'catalog:'
+        version: 8.1.1
       playwright-core:
         specifier: 'catalog:'
         version: 1.61.1

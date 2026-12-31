@@ -95,17 +95,10 @@ function fakeFetch(script: Record<string, FakeResponse | Error>) {
     const scripted = script[url];
     if (scripted === undefined) throw new Error(`unscripted fetch: ${url}`);
     if (scripted instanceof Error) throw scripted;
-    const headers = new Map(
-      Object.entries({ "content-type": "text/html", ...scripted.headers }).map(([k, v]) => [
-        k.toLowerCase(),
-        v,
-      ]),
-    );
-    return {
+    return new Response(scripted.body ?? "", {
       status: scripted.status,
-      headers: { get: (name: string) => headers.get(name.toLowerCase()) ?? null },
-      text: async () => scripted.body ?? "",
-    };
+      headers: { "content-type": "text/html", ...scripted.headers },
+    });
   };
   return { impl, calls };
 }

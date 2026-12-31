@@ -55,6 +55,7 @@
     "intl-messageformat": "catalog:",
     "mammoth": "catalog:",
     "nodemailer": "catalog:",
+    "parse5": "catalog:",
     "playwright-core": "catalog:",
     "unpdf": "catalog:",
     "web-push": "catalog:",

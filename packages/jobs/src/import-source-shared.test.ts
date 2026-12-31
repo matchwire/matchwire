@@ -205,13 +205,8 @@ describe("toImportFailure", () => {
 describe("fetchUrlText status classification", () => {
   const respondingWith =
     (status: number): ImportFetchFn =>
-    async () => ({
-      status,
-      headers: {
-        get: (name: string) => (name.toLowerCase() === "content-type" ? "text/html" : null),
-      },
-      text: async () => "",
-    });
+    async () =>
+      new Response("", { status, headers: { "content-type": "text/html" } });
 
   const failureOf = (status: number) =>
     fetchUrlText("https://example.com/profile", respondingWith(status)).then(
@@ -236,6 +231,58 @@ describe("fetchUrlText status classification", () => {
   });
 });
 
+describe("fetchUrlText reads a body under the size cap", () => {
+  const MEBIBYTE = 1024 * 1024;
+
+  /** An answer that names no length and hands over `mebibytes` one read at a time. */
+  function chunkedPage(mebibytes: number) {
+    let served = 0;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          if (served === mebibytes) {
+            controller.close();
+            return;
+          }
+          served += 1;
+          controller.enqueue(new Uint8Array(MEBIBYTE).fill(0x61));
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const fetchImpl: ImportFetchFn = async () =>
+      new Response(body, { status: 200, headers: { "content-type": "text/html" } });
+    return { fetchImpl, served: () => served };
+  }
+
+  it("returns a body that names no length when it is at the cap", async () => {
+    const { fetchImpl } = chunkedPage(2);
+    expect(await fetchUrlText("https://example.com/profile", fetchImpl)).toHaveLength(2 * MEBIBYTE);
+  });
+
+  it("stops reading a body that names no length once it is over the cap", async () => {
+    const { fetchImpl, served } = chunkedPage(16);
+    await expect(fetchUrlText("https://example.com/profile", fetchImpl)).rejects.toMatchObject({
+      code: "content_too_large",
+      transient: false,
+    });
+    expect(served()).toBe(3);
+  });
+
+  it("decodes the body as UTF-8 across chunk boundaries", async () => {
+    const bytes = new TextEncoder().encode("<p>職務経歴</p>");
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const byte of bytes) controller.enqueue(new Uint8Array([byte]));
+        controller.close();
+      },
+    });
+    const fetchImpl: ImportFetchFn = async () =>
+      new Response(body, { headers: { "content-type": "text/html" } });
+    expect(await fetchUrlText("https://example.com/profile", fetchImpl)).toBe("<p>職務経歴</p>");
+  });
+});
+
 describe("fetchUrlText names a fetch that threw by a closed word", () => {
   const URL_MARK = `https://example.com/${KEY_MARK}?token=${BODY_MARK}`;
   const failureOf = (fetchImpl: ImportFetchFn) =>
@@ -254,17 +301,15 @@ describe("fetchUrlText names a fetch that threw by a closed word", () => {
       cause: Object.assign(new Error(`getaddrinfo ${String(code)} ${URL_MARK}`), { code }),
     });
   const answering =
-    (answer: Partial<Awaited<ReturnType<ImportFetchFn>>> & { location?: string }): ImportFetchFn =>
-    async () => ({
-      status: answer.status ?? 200,
-      headers: {
-        get: (name: string) => {
-          if (name.toLowerCase() === "content-type") return "text/html";
-          return name.toLowerCase() === "location" ? (answer.location ?? null) : null;
+    (answer: { status?: number; location?: string; body?: ReadableStream }): ImportFetchFn =>
+    async () =>
+      new Response(answer.body ?? "", {
+        status: answer.status ?? 200,
+        headers: {
+          "content-type": "text/html",
+          ...(answer.location !== undefined && { location: answer.location }),
         },
-      },
-      text: answer.text ?? (async () => ""),
-    });
+      });
 
   it.each([
     {
@@ -324,9 +369,9 @@ describe("fetchUrlText names a fetch that threw by a closed word", () => {
     async (row) => {
       const failure = await failureOf(
         answering({
-          text: async () => {
-            throw row.error;
-          },
+          body: new ReadableStream({
+            pull: (controller) => controller.error(row.error),
+          }),
         }),
       );
       expect(failure).toBeInstanceOf(ImportFailure);
@@ -420,11 +465,14 @@ describe("fetchUrlText names a fetch that threw by a closed word", () => {
 
     it("mid-body", async () => {
       vi.useFakeTimers();
-      const pending = failureOf(async (url, init) => ({
-        ...(await answering({})(url, init)),
-        text: () =>
-          onAbort(init.signal, Object.assign(new Error(URL_MARK), { code: "ECONNRESET" })),
-      }));
+      const pending = failureOf((url, init) =>
+        answering({
+          body: new ReadableStream({
+            pull: () =>
+              onAbort(init.signal, Object.assign(new Error(URL_MARK), { code: "ECONNRESET" })),
+          }),
+        })(url, init),
+      );
       await vi.advanceTimersByTimeAsync(30_000);
       expect(await pending).toMatchObject({
         code: "extraction_failed",

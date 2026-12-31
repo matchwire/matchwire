@@ -2,9 +2,16 @@ import { providerFailureWord } from "@matchwire/agent";
 import { errorLogMessage, type LlmSpendLane } from "@matchwire/db";
 import type { ImportSourceErrorCode } from "@matchwire/schema";
 import { StorageError } from "@matchwire/storage";
-import { assertFetchableUrl, GuardedFetchError, guardedFetch, UrlGuardError } from "@matchwire/vc";
+import {
+  assertFetchableUrl,
+  GuardedFetchError,
+  guardedFetch,
+  readBodyCapped,
+  UrlGuardError,
+} from "@matchwire/vc";
 import { APICallError, RetryError } from "ai";
 import mammoth from "mammoth";
+import { type Token, Tokenizer, TokenizerMode } from "parse5";
 import { extractText } from "unpdf";
 import { z } from "zod";
 
@@ -12,7 +19,7 @@ import { z } from "zod";
  * Kind-agnostic import-source machinery shared by the candidate tray worker
  * (`profile_import:process_source`) and the employer tray worker
  * (`org_import:process_source`): the guarded one-shot URL fetch, the
- * naive HTML→text strip, the document text extraction (PDF / Word /
+ * HTML→text extraction, the document text extraction (PDF / Word /
  * plain text), the fenced-JSON answer
  * parse, and the transient/permanent failure classification.
  *
@@ -184,28 +191,82 @@ export type ImportFetchFn = (
     redirect: "manual";
     signal: AbortSignal;
   },
-) => Promise<{
-  status: number;
-  headers: { get(name: string): string | null };
-  text(): Promise<string>;
-}>;
+) => Promise<Pick<Response, "status" | "headers" | "body">>;
 
-/** Strip a fetched HTML document to plain text without adding an extraction
- * dependency. */
+/** Elements whose content is code, and how the tokenizer reads up to their end tag. */
+const CODE_ELEMENTS: ReadonlyMap<string, Tokenizer["state"]> = new Map([
+  ["script", TokenizerMode.SCRIPT_DATA],
+  ["style", TokenizerMode.RAWTEXT],
+]);
+
+/** The character references that are decoded; any other stays as it is written. */
+const CHARACTER_REFERENCES: Readonly<Record<string, string>> = {
+  nbsp: " ",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+  apos: "'",
+};
+
+/**
+ * The text of a fetched HTML document: every tag, comment, script and style
+ * becomes a space, and whitespace is collapsed. parse5's tokenizer reads the
+ * markup (ADR-0190). It passes over the document once and builds no tree, so
+ * the time follows the document's length whatever its markup looks like.
+ */
 export function extractTextFromHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+  const runs: string[] = [];
+  let runStart = 0;
+  let runEnd = 0;
+  let codeElement: string | undefined;
+  const endRun = () => {
+    if (runEnd > runStart) runs.push(html.slice(runStart, runEnd));
+  };
+  // The text is cut from the source, not taken from the token: the token has
+  // every character reference decoded already.
+  const onText = ({ location }: Token.CharacterToken) => {
+    if (codeElement !== undefined || location === null) return;
+    if (location.startOffset !== runEnd) {
+      endRun();
+      runStart = location.startOffset;
+    }
+    runEnd = location.endOffset;
+  };
+  const tokenizer = new Tokenizer(
+    { sourceCodeLocationInfo: true },
+    {
+      onStartTag({ tagName }) {
+        const state = CODE_ELEMENTS.get(tagName);
+        if (state === undefined) return;
+        codeElement = tagName;
+        tokenizer.state = state;
+      },
+      onEndTag({ tagName }) {
+        if (tagName === codeElement) codeElement = undefined;
+      },
+      onCharacter: onText,
+      onNullCharacter: onText,
+      onWhitespaceCharacter: onText,
+      onComment() {},
+      onDoctype() {},
+      onEof() {},
+    },
+  );
+  tokenizer.write(html, true);
+  endRun();
+  return (
+    runs
+      .join(" ")
+      // One pass, so the text a reference decodes to is never decoded again.
+      .replace(
+        /&(nbsp|amp|lt|gt|quot|apos|#39);/gi,
+        (reference, name: string) => CHARACTER_REFERENCES[name.toLowerCase()] ?? reference,
+      )
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 export function extractableText(html: string) {
@@ -497,16 +558,9 @@ async function fetchHop(
       `content-type ${contentType || "unknown"} is not a text document`,
     );
   }
-  const declaredLength = Number(response.headers.get("content-length") ?? "0");
-  if (declaredLength > IMPORT_FETCH_MAX_BYTES) {
-    throw new ImportFailure("content_too_large", false, "declared content-length over the cap");
-  }
-  // The cap re-checks AFTER buffering (a chunked body without
-  // content-length is read once, bounded by the 30s timeout); byteLength,
-  // not UTF-16 code units, is the measured quantity.
-  let body: string;
+  let body: Uint8Array | null;
   try {
-    body = await response.text();
+    body = await readBodyCapped(response, IMPORT_FETCH_MAX_BYTES);
   } catch (error) {
     // The answer began and its body did not arrive whole: retried, and
     // settled as `extraction_failed` once the attempts run out.
@@ -516,10 +570,10 @@ async function fetchHop(
       withWord("URL body read failed", signal.aborted ? "timeout" : fetchFailureWord(error)),
     );
   }
-  if (Buffer.byteLength(body, "utf8") > IMPORT_FETCH_MAX_BYTES) {
+  if (body === null) {
     throw new ImportFailure("content_too_large", false, "body over the size cap");
   }
-  return body;
+  return new TextDecoder().decode(body);
 }
 
 /** Lowercased extension of a stored key / display name, "" when it has none. */
