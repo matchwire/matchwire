@@ -1345,7 +1345,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/get_reply_draft_setting
 
 Get one selection record with its timeline
 
-Read the person's selection history and interview slots for one job or agreement. Start with list_selections. Read the chat with get_conversation if open. Check each response before using respond_interview_slot. Missing and other people's records refuse identically.
+Read selection history and slots. Start with list_selections. Read open chats with get_conversation. Check responses before respond_interview_slot. Missing and others' records fail alike. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. The company records acceptance. Neither chat nor record_interview_intent accepts an offer. Only withdraw_from_selection ends selection here.
 
 Rendered entry: https://matchwire.dev/docs/mcp/get_selection
 
@@ -1529,7 +1529,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/list_refusals
 
 List a person's selection records
 
-List the person's selection records across companies, most recently changed first. Start with this for state, pinned profile version and job publication. On agreed terms the job title is null, jobPublished is false and agreementId identifies the terms. An unknown person returns no records. A null nextCursor marks the last page.
+List selections, newest change first. Start with this for state, pinned profile version and job publication. Agreed terms have agreementId, null jobTitle and jobPublished false. Unknown person yields none. A null nextCursor marks the last page. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. The company records acceptance. Neither chat nor record_interview_intent accepts an offer. Only withdraw_from_selection ends selection here.
 
 Rendered entry: https://matchwire.dev/docs/mcp/list_selections
 

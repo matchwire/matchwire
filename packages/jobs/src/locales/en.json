@@ -98,7 +98,7 @@
   "stage": {
     "offered": {
       "subject": "You have an offer",
-      "body": "Your selection has reached an offer. Open the app to review it and decide."
+      "body": "If you haven’t replied, follow the company’s instructions or reply in chat if you can. Otherwise, wait for the company to contact you.\nThe company records your acceptance."
     },
     "declined": {
       "subject": "An update on your selection",

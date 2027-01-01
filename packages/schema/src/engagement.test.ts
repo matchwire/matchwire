@@ -276,6 +276,7 @@ describe("engagement schemas", () => {
     companyName: "Acme Ltd.",
     jobTitle: "Founding Engineer",
     via: "conversation",
+    candidacyState: null,
     stage: "scheduling",
     nextActor: "their_agent",
     latestEventAt: new Date("2026-06-01T09:00:00Z"),
@@ -297,6 +298,14 @@ describe("engagement schemas", () => {
       via: "conversation",
       stage: "scheduling",
     });
+  });
+
+  it("distinguishes an offer from its acceptance within the same stage", () => {
+    for (const candidacyState of ["offered", "accepted"]) {
+      const row = { ...base, stage: "awaiting", candidacyState };
+      expect(engagementSchema.parse(row)).toEqual(row);
+    }
+    expect(engagementSchema.safeParse({ ...base, candidacyState: "declined" }).success).toBe(false);
   });
 
   it("rejects an unknown stage (closed vocabulary)", () => {

@@ -1,6 +1,7 @@
 import {
   CANDIDATE_DECISION_KINDS,
   type CandidateDecisionKind,
+  type CandidacyState,
   ENGAGEMENT_STAGES,
   type EngagementNextActor,
   type EngagementStage,
@@ -116,6 +117,17 @@ export function nextActorLabels(t: TFunction): Record<EngagementNextActor, strin
   } satisfies Record<EngagementNextActor, string>;
 }
 
+/** A reply may already have reached the company outside the app. */
+export function offerGuidance(t: TFunction, state: CandidacyState | null) {
+  if (state === "offered") {
+    return { title: t("engagements:offer.title"), text: t("engagements:offer.reply") };
+  }
+  if (state === "accepted") {
+    return { title: t("engagements:offer.acceptedTitle"), text: t("engagements:offer.accepted") };
+  }
+  return null;
+}
+
 /**
  * Pure display derivation for the "next action" line, not a state or stored
  * column. The base table exhaustively covers four stages by three actors,
@@ -142,7 +154,6 @@ export function nextWhatLabel(
   const isContinueDecision =
     input.stage === "awaiting" && input.nextActor === "you" && input.awaitingOwnResult === true;
   if (isContinueDecision) {
-    // The continue-decision override: offered acceptance keeps the base table's copy.
     return t("engagements:nextWhat.awaitingOwnResult");
   }
   const isAwaitingNextSlots =

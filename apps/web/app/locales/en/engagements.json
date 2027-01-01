@@ -58,6 +58,13 @@
     }
   },
   "notFound": "Engagement not found.",
+  "offer": {
+    "accepted": "The company has recorded your acceptance of the offer.",
+    "acceptedTitle": "Offer accepted",
+    "group": "Interview results and offers",
+    "reply": "If you haven’t replied yet, follow the company’s instructions. If you can send messages in your chat with the company, you can reply there or ask how to respond. If neither option is available, wait for the company to contact you. The company records your acceptance.",
+    "title": "Job offer"
+  },
   "rail": {
     "addProfile": "Add to your profile",
     "appliedAt": "Selection started: {date}",

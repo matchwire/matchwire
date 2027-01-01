@@ -15,6 +15,7 @@ import {
   type EngagementTimelineEntry,
   engagementSchema,
   engagementTimelineSchema,
+  PRE_OFFER_CANDIDACY_STATES,
   resolveInterestState,
   STRONG_INTEREST_KINDS,
   type StrongInterestKind,
@@ -152,7 +153,8 @@ function candidacyArmSelect(arm: ArmContext): SQL {
       ${interviewDoneExists(sql`${candidacies.organizationId}`, sql`${candidacies.id}`)} AS has_past_confirmed_slot,
       EXISTS (
         SELECT 1 FROM ${interviewSlots}
-        WHERE ${interviewDoneSlotConditions(sql`${candidacies.organizationId}`, sql`${candidacies.id}`)}
+        WHERE ${candidacies.state} = ANY(${textArray(PRE_OFFER_CANDIDACY_STATES)})
+          AND ${interviewDoneSlotConditions(sql`${candidacies.organizationId}`, sql`${candidacies.id}`)}
           AND ${interviewSlots.candidateVerdict} IS NULL
       ) AS has_pending_result_input,
       EXISTS (
@@ -434,6 +436,7 @@ export async function listEngagements(
                 ? "conversation"
                 : "apply"
               : "interest",
+          candidacyState: facts.candidacyState,
           stage: deriveEngagementStage(facts),
           nextActor: deriveNextActor(facts),
           latestEventAt: new Date(row.latestEventAtText),
@@ -720,7 +723,7 @@ export async function getEngagementTimeline(
       // person's own continue/withdraw input is still open on the completed
       // slot.
       hasPendingResultInput:
-        headerCandidacy !== undefined &&
+        PRE_OFFER_CANDIDACY_STATES.some((state) => state === headerCandidacy?.state) &&
         confirmed !== undefined &&
         isInterviewDone(confirmed, new Date(now)) &&
         confirmed.candidateVerdict === null,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  type ACTIVE_CANDIDACY_STATES,
+  ACTIVE_CANDIDACY_STATES,
   candidacyStateSchema,
   TERMINAL_CANDIDACY_STATES,
 } from "./candidacy";
@@ -115,7 +115,7 @@ export interface EngagementFacts {
  * | # | condition                                                        | stage        |
  * |---|------------------------------------------------------------------|--------------|
  * | 1 | a confirmed slot's effective end lies ahead (scheduled/running)  | `meeting`    |
- * | 2 | candidacy `offered`/`accepted` (the next move is the acceptance) | `awaiting`   |
+ * | 2 | candidacy `offered`/`accepted` (offer or recorded acceptance) | `awaiting`   |
  * | 3 | a cancelled interview stands, no live slot (D-139)      | `scheduling` |
  * | 4 | confirmed slots exist but all effective-ended (awaiting results) | `awaiting`   |
  * | 5 | open proposal, or `screening_passed`/`interviewing`, or scout-only | `scheduling` |
@@ -152,7 +152,7 @@ export function deriveEngagementStage(facts: EngagementFacts): EngagementStage {
  * | situation                                              | nextActor     |
  * |-------------------------------------------------------------|---------------|
  * | open proposal (awaiting your response)                      | `you`         |
- * | candidacy `offered` (awaiting your acceptance)              | `you`         |
+ * | candidacy `offered` (the person replies directly)              | `you`         |
  * | stage `meeting` (you are the attendee)                      | `you`         |
  * | `awaiting` with your result input still open    | `you`         |
  * | cancelled interview standing (proposal-less `scheduling`, D-139) | `their_agent` |
@@ -215,6 +215,7 @@ export const engagementSchema = z
       .nullable()
       .describe("Job title; null when the job row is gone or the seat names no job."),
     via: engagementViaSchema,
+    candidacyState: z.enum(ACTIVE_CANDIDACY_STATES).nullable(),
     stage: engagementStageSchema,
     nextActor: engagementNextActorSchema,
     latestEventAt: z

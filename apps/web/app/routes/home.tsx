@@ -36,6 +36,7 @@ import {
   journeyStageLabels,
   nextActorLabels,
   nextWhatLabel,
+  offerGuidance,
 } from "../components/candidate-journey-labels";
 import type { SuggestionSourceNames } from "../components/candidate-suggestions";
 import {
@@ -1181,15 +1182,24 @@ function EngagementBoardZone({
         JOURNEY_STAGE_ORDER.map((stage) => {
           const stageEngagements = engagements.filter((engagement) => engagement.stage === stage);
           if (stageEngagements.length === 0) return null;
+          const cards = withSeatDoors(stageEngagements).map(({ row, seat }) => ({
+            engagement: row,
+            seat,
+            offer: offerGuidance(t, row.candidacyState),
+          }));
+          const heading =
+            stage === "awaiting" && cards.some(({ offer }) => offer !== null)
+              ? t("offer.group")
+              : stageLabels[stage];
           return (
             <section
               key={stage}
-              aria-label={stageLabels[stage]}
+              aria-label={heading}
               className="mb-5"
               data-testid={`home-stage-${stage}`}
             >
               <h3 className="m-0 mb-2 flex items-baseline gap-2 font-semibold text-fg text-meta">
-                {stageLabels[stage]}
+                {heading}
                 <span
                   className="font-normal text-fg-faint text-sub"
                   data-testid={`home-stage-count-${stage}`}
@@ -1198,7 +1208,7 @@ function EngagementBoardZone({
                 </span>
               </h3>
               <div className="flex flex-col gap-3">
-                {withSeatDoors(stageEngagements).map(({ row: engagement, seat }) => (
+                {cards.map(({ engagement, seat, offer }) => (
                   <Link
                     key={seat.key}
                     to={seat.href}
@@ -1228,7 +1238,8 @@ function EngagementBoardZone({
                           }
                           data-testid={`home-engagement-next-${seat.key}`}
                         >
-                          {t("board.next", { actor: actorLabels[engagement.nextActor] })}
+                          {offer?.title ??
+                            t("board.next", { actor: actorLabels[engagement.nextActor] })}
                         </span>
                         <span className="text-fg-faint">
                           {t("board.updated", { date: dateTimeLabel(engagement.latestEventAt) })}
@@ -1238,16 +1249,17 @@ function EngagementBoardZone({
                         className="m-0 mt-1 text-fg-muted text-sub"
                         data-testid={`home-engagement-nextwhat-${seat.key}`}
                       >
-                        {nextWhatLabel(t, {
-                          via: engagement.via,
-                          stage: engagement.stage,
-                          nextActor: engagement.nextActor,
-                          // The same rule the engagement page applies to its
-                          // slot: the completed interview's open half says
-                          // "answer whether to continue" on either seat.
-                          awaitingOwnResult: engagement.hasPendingResultInput,
-                          cancelledInterview: engagement.hasCancelledInterview,
-                        })}
+                        {offer?.text ??
+                          nextWhatLabel(t, {
+                            via: engagement.via,
+                            stage: engagement.stage,
+                            nextActor: engagement.nextActor,
+                            // The same rule the engagement page applies to its
+                            // slot: the completed interview's open half says
+                            // "answer whether to continue" on either seat.
+                            awaitingOwnResult: engagement.hasPendingResultInput,
+                            cancelledInterview: engagement.hasCancelledInterview,
+                          })}
                       </p>
                     </Card>
                   </Link>
