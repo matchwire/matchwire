@@ -33,6 +33,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { acceptInvitation, signInStaff } from "../auth/staff-actions.server";
 import { i18nextMiddleware } from "../i18n/i18next.server";
 // The action runs without an accept-language header, so the copy it names is the en catalog's.
+import enCommon from "../locales/en/common.json";
 import enPipeline from "../locales/en/pipeline.json";
 import { action, loader } from "./pipeline-candidacy";
 import {
@@ -667,6 +668,27 @@ describe("register-hire start date format", () => {
     expect((wellFormed as { data?: unknown }).data).not.toEqual({
       error: enPipeline.candidacy.startDateRequired,
     });
+  });
+});
+
+describe("ending a prior employment at the route boundary", () => {
+  it("refuses a partial, empty or misplaced set of fields and never reads it as an ordinary hire", async () => {
+    const staff = await staffSession();
+    const seeded = await seedCandidacy();
+    const hire = { _action: "register-hire", startDate: "2026-09-01" };
+    const end = { id: seeded.candidacyId, reason: "resignation", endDate: "2026-08-31" };
+    for (const fields of [
+      { ...hire, id: end.id },
+      { ...hire, id: "", reason: "", endDate: "" },
+      { ...hire, ...end, endDate: hire.startDate },
+      { ...end, _action: "transition", to: "offered" },
+    ]) {
+      const result = await runAction(staff.cookie, seeded, fields);
+      expect((result as { init?: { status?: number } }).init?.status).toBe(400);
+      expect((result as { data?: unknown }).data).toEqual({
+        error: enCommon.error.invalidSubmission,
+      });
+    }
   });
 });
 

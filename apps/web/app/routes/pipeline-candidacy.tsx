@@ -132,7 +132,14 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const orgContext = { organizationId: session.organizationId };
   const form = await request.formData();
   const intent = form.get("_action");
-  const endsEmployment = ["id", "reason", "endDate"].some((name) => form.has(name));
+  const endFields = {
+    id: form.get("id"),
+    reason: form.get("reason"),
+    endDate: form.get("endDate"),
+  };
+  // A partial or an empty set still counts, so it is refused below and never
+  // becomes an ordinary hire.
+  const endsEmployment = Object.values(endFields).some((value) => value !== null);
   if (endsEmployment && intent !== "register-hire") {
     return data({ error: t("common:error.invalidSubmission") }, { status: 400 });
   }
@@ -318,14 +325,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         { status: 400 },
       );
     }
-    const { _action, startDate: _startDate, ...endFields } = Object.fromEntries(form);
     const end = endsEmployment ? endPriorEmploymentSchema.safeParse(endFields) : undefined;
-    if (
-      [...form.keys()].some((key) => form.getAll(key).length !== 1) ||
-      (end
-        ? !end.success || !validHireDates(end.data, startDate)
-        : Object.keys(endFields).length > 0)
-    ) {
+    if (end && (!end.success || !validHireDates(end.data, startDate))) {
       return data({ error: t("common:error.invalidSubmission") }, { status: 400 });
     }
     return refusedOr(
