@@ -1,4 +1,4 @@
-import { CORE_EMPLOYER_OAUTH_SCOPES } from "@matchwire/schema";
+import { CORE_CANDIDATE_OAUTH_SCOPES, CORE_EMPLOYER_OAUTH_SCOPES } from "@matchwire/schema";
 import { describe, expect, it, vi } from "vitest";
 import {
   mcpChallenges,
@@ -22,9 +22,10 @@ describe("mcpProtectedResource", () => {
     expect(mcpProtectedResource({ ...GOOD, MW_PUBLIC_WEB_URL: "not a url" })).toBeNull();
   });
 
-  it("derives the canonical resource, the path-bearing candidate issuer verbatim, and the PRM URL", () => {
+  it("lists the candidate resource, issuer, OAuth scopes and metadata URL", () => {
     const prm = mcpProtectedResource(GOOD);
     expect(prm?.metadata.resource).toBe("https://api.example/mcp");
+    expect(prm?.metadata.scopes_supported).toEqual(CORE_CANDIDATE_OAUTH_SCOPES);
     expect(prm?.metadata.authorization_servers).toEqual(["https://app.example/api/auth"]);
     expect(prm?.prmUrl).toBe("https://api.example/.well-known/oauth-protected-resource");
   });
@@ -63,9 +64,9 @@ describe("orgMcpProtectedResource", () => {
     expect(prm?.metadata.authorization_servers).toEqual(["https://app.example/api/org-auth"]);
   });
 
-  it("advertises the employer consent allowlist + offline_access — never candidate-only scopes or *", () => {
+  it("lists only the employer OAuth scopes", () => {
     const scopes = orgMcpProtectedResource(GOOD)?.metadata.scopes_supported;
-    expect(scopes).toEqual([...CORE_EMPLOYER_OAUTH_SCOPES, "offline_access"]);
+    expect(scopes).toEqual(CORE_EMPLOYER_OAUTH_SCOPES);
     expect(scopes).toContain("posting:write");
     expect(scopes).not.toContain("scim:write");
     expect(scopes).not.toContain("*");

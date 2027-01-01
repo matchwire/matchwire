@@ -64,7 +64,8 @@ function protectedResource(
     metadata: {
       resource,
       authorization_servers: [`${origin}${paths.issuer}`],
-      scopes_supported: [...scopes, "offline_access"],
+      // The issuer advertises offline_access for renewal. No tool requires it (ADR-0073).
+      scopes_supported: [...scopes],
       bearer_methods_supported: ["header"],
     },
     prmUrl,
@@ -73,9 +74,7 @@ function protectedResource(
 
 /** The candidate `/mcp` PRM when both public origins are configured, else null (dark). */
 export function mcpProtectedResource(env: DiscoveryEnv = process.env): McpProtectedResource | null {
-  // The candidate consent allowlist verbatim (ADR-0105) — the same
-  // vocabulary the AS advertises; employer scopes and the wildcard are
-  // deliberately absent from both faces.
+  // Only the candidate OAuth scopes belong here (ADR-0105).
   return protectedResource(
     env,
     {
@@ -91,8 +90,7 @@ export function mcpProtectedResource(env: DiscoveryEnv = process.env): McpProtec
 export function orgMcpProtectedResource(
   env: DiscoveryEnv = process.env,
 ): McpProtectedResource | null {
-  // The employer consent allowlist verbatim — the census-pinned
-  // vocabulary the staff AS advertises; never `scim:write`, never `*`.
+  // Employer OAuth excludes key-only scopes such as `scim:write` and `*`.
   return protectedResource(
     env,
     {
