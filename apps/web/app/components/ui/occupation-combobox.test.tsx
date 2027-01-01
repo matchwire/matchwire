@@ -102,14 +102,14 @@ describe("OccupationCombobox static render", () => {
     expect(markup).not.toContain("職種を限定しない");
   });
 
-  it("maxSelected reached → input disabled, with no limit copy anywhere", () => {
+  it("waits for hydration at and below the ceiling without adding limit copy", () => {
     const markup = render([SRE, SE], 2);
     expect(markup).toContain('disabled=""');
     expect(markup).not.toContain("上限");
     expect(markup).not.toContain("最大");
     expect(markup).not.toContain('data-testid="occ-ceiling-note"');
     const below = render([SRE], 2);
-    expect(below).not.toContain('disabled=""');
+    expect(below).toContain('disabled=""');
   });
 
   it("disables at the ceiling and connects the opt-in note with aria-describedby", () => {
@@ -133,11 +133,11 @@ describe("OccupationCombobox static render", () => {
     );
   });
 
-  it("keeps input enabled and hides the note below the ceiling", () => {
+  it("waits for hydration without showing a note below the ceiling", () => {
     const markup = render([SRE], 2, "No more entries.");
     expect(markup).not.toContain('data-testid="occ-ceiling-note"');
     expect(markup).not.toContain("aria-describedby");
-    expect(markup).not.toContain('disabled=""');
+    expect(markup).toContain('disabled=""');
   });
 });
 

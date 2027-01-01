@@ -114,9 +114,8 @@ describe("dormant ledger (AC7)", () => {
     expect(markup).toContain("転職意欲が未設定か「転職意欲なし」の間は、この設定は使われません。");
     // The item stays: hiding it is how the accident reproduces.
     expect(markup).toContain('data-testid="ledger-item-slots"');
-    // The switch is live (no disabled attribute — the class list's
-    // `disabled:` variants are styling, not state).
-    expect(switchTag(markup)).not.toMatch(/\sdisabled(?:=""|\s|>)/);
+    // The switch waits for its handler even when the saved setting is on.
+    expect(switchTag(markup)).toMatch(/\sdisabled(?:=""|\s|>)/);
   });
 
   it("omits the dormancy explanation in public mode", () => {

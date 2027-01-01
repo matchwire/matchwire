@@ -60,8 +60,7 @@ import {
   shellErrorTitle,
 } from "../components/shell/route-error";
 import {
-  EMPTY_SLOT_FIELDS,
-  type SlotFields,
+  useProposalFields,
   SlotFitNote,
   SlotOverlapList,
   useSlotFitNote,
@@ -798,12 +797,7 @@ function InterviewSlotSection({
   // speaks (`noValidate`); the catalog's sentence goes under the empty field.
   const [dateRefusal, setDateRefusal] = useFieldRefusal(dateError, answer);
   const [startRefusal, setStartRefusal] = useFieldRefusal(startError, answer);
-  // The propose fields stay uncontrolled; this mirror feeds the per-slot
-  // word and lets a pressed overlap write the three values.
-  const [fields, setFields] = useState<SlotFields>(EMPTY_SLOT_FIELDS);
-  const dateRef = useRef<HTMLInputElement>(null);
-  const startRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLInputElement>(null);
+  const { fields, setFields, dateRef, startRef, endRef, pickOverlap } = useProposalFields();
   const fitFace = useSlotFitNote({
     record: { threadId },
     fields,
@@ -811,12 +805,7 @@ function InterviewSlotSection({
     locale,
     separator: t("profile:editor.period.rangeSeparator"),
   });
-  const pickOverlap = (picked: SlotFields) => {
-    if (dateRef.current) dateRef.current.value = picked.date;
-    if (startRef.current) startRef.current.value = picked.start;
-    if (endRef.current) endRef.current.value = picked.end;
-    setFields(picked);
-  };
+
   // The one armed cancel confirmation at a time (D-139): a confirmed
   // interview's Cancel button asks for confirmation in place. A proposed slot's
   // withdrawal stays one press.

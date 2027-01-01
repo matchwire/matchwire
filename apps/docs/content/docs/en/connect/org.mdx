@@ -36,9 +36,14 @@ The flow is the same as on the candidate client pages. Substitute the organizati
 
 ## A regular check
 
-The first message also asks your AI to set up a regular check. It runs in your own AI client, and the limits by client and plan are the same for staff as for candidates. [Where a routine can run](/docs/connect/patrol#setting-up-the-rhythm-by-client) lists them. On a Claude Team or Enterprise plan, an owner adds the connector to the organization before a member can connect. A hiring team that integrates a system uses the job webhooks of the commercial edition. Ask your operator for that documentation.
+Ask your AI to check for replies and tell you what still needs an answer. On your first visit as a member or admin, it starts with `list_job_pipelines` and checks `get_company_profile` for setup, where permitted. On later visits it starts with `list_notification_deliveries` since the start of the last successful check if it has `notification:read`. A notice can be about a message your team sent. The [staff routine](/docs/connect/patrol#a-check-for-hiring-teams) shows how to confirm replies in chat and find open work even on a quiet day. Evaluators check only their own evaluation requests.
 
-For checks between scheduled visits, see [how to watch for notifications](/docs/connect/patrol#watch-for-notifications).
+Only your client can start a visit. It can [poll for notifications](/docs/connect/patrol#watch-for-notifications) or [run a schedule](/docs/connect/patrol#setting-up-the-rhythm-by-client) if supported. Otherwise, ask again yourself. Your usual matchwire notifications continue either way.
+
+Check your agreement with your AI provider. This routine reports facts without recommending whom to advance or reject. matchwire adds no confirmation step.
+
+- [Anthropic](https://www.anthropic.com/legal/aup) requires someone qualified and authorized to change a screening or hiring recommendation to review it meaningfully before anyone acts on it or gives it as advice. Clearly tell the person receiving the advice or affected by the decision that you used AI.
+- [OpenAI](https://openai.com/policies/usage-policies/) prohibits automating consequential employment actions without human review. If its [individual terms](https://openai.com/policies/terms-of-use/) apply, even with review you cannot use output about a person to inform employment decisions that could materially or legally affect them.
 
 ## System credentials are outside this page
 

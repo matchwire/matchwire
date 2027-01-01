@@ -138,4 +138,27 @@ describe("text typed before the page's code has loaded", () => {
     expect(field.value).toBe(held);
     expect(reported).not.toHaveBeenCalled();
   });
+
+  it("protects saved text until the editor can receive edits", () => {
+    const saved = <Textarea value="saved" onChange={reported} />;
+    const before = document.createElement("div");
+    before.innerHTML = renderToString(
+      <>
+        {saved}
+        <Textarea name="note" value="saved" onChange={reported} />
+        <TextareaForm />
+      </>,
+    );
+    expect(Array.from(before.querySelectorAll("textarea"), (field) => field.readOnly)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    const field = takeOver(saved);
+    expect(field.readOnly).toBe(false);
+    expect(field.value).toBe("saved");
+    expect(reported).not.toHaveBeenCalled();
+    act(() => root?.render(<Textarea readOnly value="saved" />));
+    expect(field.readOnly).toBe(true);
+  });
 });

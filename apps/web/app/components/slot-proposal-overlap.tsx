@@ -1,5 +1,5 @@
 import type { CandidateAvailabilityFit, SlotProposalOutput } from "@matchwire/schema";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import type { ReadFailed } from "../lib/transport-failure";
 import { useKeptRead } from "../lib/use-kept-read";
@@ -33,7 +33,26 @@ export interface SlotFields {
   end: string;
 }
 
-export const EMPTY_SLOT_FIELDS: SlotFields = { date: "", start: "", end: "" };
+/** Read all three native values together before checking availability. */
+export function useProposalFields() {
+  const [fields, setFields] = useState<SlotFields>({ date: "", start: "", end: "" });
+  const dateRef = useRef<HTMLInputElement>(null);
+  const startRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    const date = dateRef.current?.value ?? "";
+    const start = startRef.current?.value ?? "";
+    const end = endRef.current?.value ?? "";
+    if (date || start || end) setFields({ date, start, end });
+  }, []);
+  function pickOverlap(picked: SlotFields) {
+    if (dateRef.current) dateRef.current.value = picked.date;
+    if (startRef.current) startRef.current.value = picked.start;
+    if (endRef.current) endRef.current.value = picked.end;
+    setFields(picked);
+  }
+  return { fields, setFields, dateRef, startRef, endRef, pickOverlap };
+}
 
 /**
  * The pressed overlap as the three field values, in the display zone. An
