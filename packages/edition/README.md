@@ -419,6 +419,32 @@ notification kinds an EE module adds beside the core ones. An item,
 `NotificationKindContribution`, is plain data:
 `{ kind, workClass, subjectKind, description, displayName }`, and
 `subjectDescription` when `subjectKind` is a subject kind of the module's own.
+An entry may also have `send`, which says how the kind goes out by email and
+push.
+
+```ts
+send: {
+  // One plain line each, in every language the product speaks.
+  copy: { en: { subject: "…", body: "…" } /* , ja, zh-Hans, zh-Hant */ },
+  path: "/org/reports",
+  control: { settingsRow: { key: "report_notices", label: { en: "…" /* , … */ } } },
+}
+```
+
+`control` says how the recipient stops the notice, in one of two ways:
+
+- `settingsRow` adds a line to the staff notification settings, on by default
+  for email and push. Kinds with the same key share one line. An evaluator
+  does not see the line, so do not address such a kind to one.
+- `askedFor` is for a notice that the recipient asked for on another screen.
+  It holds one sentence that says so and how to stop it, which ends the email.
+  The module publishes only to people who still ask for it. A `workClass` of
+  `announcement` goes out this way only.
+
+An event that is already recorded under its `dedupeKey` is never sent by email
+or push later, so a periodic publish may repeat the key. Without `send` the
+kind stays in the log and a job's webhook
+([ADR-0068](../../docs/decisions/0068-notification-delivery-log-as-capture-render-at-read-channel-abstraction-mutable-subscriptions.md)).
 This package declares the slot and the item type, spelled with strings, and
 nothing else: the vocabulary and its checks live in `@matchwire/schema`, which
 this package does not depend on
@@ -456,15 +482,17 @@ the module's own events.
 With the slot unregistered or empty, the process has the core kinds only. A
 bundle with an entry the vocabulary refuses — a core kind's name, a name used
 twice, an unknown work class, a `person` subject, a missing or extra language
-in `displayName`, a field an entry does not have — stops the boot, and the
+in `displayName`, a field an entry does not have, a `send` with a missing
+language, a path outside the app or no single way to stop it — stops the boot, and the
 error names the entry.
 
 An added kind is always addressed to the organization's staff, is never about
 a person and passes no disclosure gate; an entry has no field that says
 otherwise. It rides the in-app delivery log and the MCP delivery feed, and a
 channel a module adds ([Notification channels](#notification-channels)) when
-that channel takes it. Nothing a module adds reaches a candidate, a person's
-own webhook endpoint, mail, push or a settings row.
+that channel takes it. Nothing a module adds reaches a candidate or a person's
+own webhook endpoint. It reaches email, push and the staff notification
+settings only through `send`.
 
 A row of an added kind outlives the process that wrote it. Every process that
 reads the delivery log or a module's own rows about the kind has to load the

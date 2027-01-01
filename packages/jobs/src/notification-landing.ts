@@ -1,4 +1,5 @@
 import {
+  addedNotificationKindSend,
   CANDIDATE_NOTIFICATION_FOLDED_KINDS,
   CANDIDATE_NOTIFICATION_PREFERENCE_KINDS,
   isNotificationPreferenceKind,
@@ -107,6 +108,8 @@ export function notificationLandingFallbackFor(
   realm: NotificationRecipientRealm,
 ): string {
   if (realm === "staff") {
+    const added = addedNotificationKindSend(kind);
+    if (added !== undefined) return added.path;
     const row = notificationPreferenceKindFor(kind);
     return isNotificationPreferenceKind(row) && isStaffNotificationPreferenceKind(row)
       ? STAFF_NOTIFICATION_LANDING_FALLBACKS[row]
@@ -244,10 +247,11 @@ async function resolveStaffLanding(
   lookups: NotificationLandingLookups,
 ): Promise<string> {
   const row = notificationPreferenceKindFor(input.kind);
-  // Structurally unreachable (the realm resolver only answers staff for
-  // staff-vocabulary kinds) — fail to a valid path rather than throw.
+  // A kind a loaded module added has no row here: it names the one page it
+  // opens, which the fallback answers. No other kind outside the rows gets
+  // this far, and the fallback is a valid path for it as well.
   if (!isNotificationPreferenceKind(row) || !isStaffNotificationPreferenceKind(row)) {
-    return STAFF_HOME_LANDING;
+    return notificationLandingFallbackFor(input.kind, "staff");
   }
   const fallback = STAFF_NOTIFICATION_LANDING_FALLBACKS[row];
   const ref = UUID_PATTERN.test(input.subjectRef) ? input.subjectRef : null;

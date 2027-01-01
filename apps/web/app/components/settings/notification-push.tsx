@@ -1,4 +1,4 @@
-import type { NotificationExternalChannel, NotificationPreferenceKind } from "@matchwire/schema";
+import type { NotificationExternalChannel } from "@matchwire/schema";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type FetcherWithComponents, useFetcher } from "react-router";
@@ -148,7 +148,8 @@ export function PreferenceToggle({
 }: {
   fetcher: FetcherWithComponents<unknown>;
   action: string;
-  kind: NotificationPreferenceKind;
+  /** A core kind, or the key of a line a loaded EE module added. */
+  kind: string;
   channel: NotificationExternalChannel;
   enabled: boolean;
   label: string;
@@ -462,7 +463,7 @@ export function BrowserPushControl({ machine }: { machine: BrowserPushMachine })
  * inert; not_subscribed/error stay operable with an honest OFF whose one
  * operation is "switch on" = launch the subscribe flow.
  */
-export function GatedPushToggle<Kind extends NotificationPreferenceKind>({
+export function GatedPushToggle<Kind extends string>({
   kind,
   enabled,
   label,

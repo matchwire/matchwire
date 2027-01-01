@@ -659,7 +659,10 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   is first read — every boot that loads the edition calls it as its next
   statement (`scripts/edition-boot-points.test.mjs`) — and an added kind is always addressed to staff, never about a
   person, and ungated — what a candidate can receive is derived from the core
-  kinds alone. Read a kind's spec with `notificationKindSpec` and the list
+  kinds alone. An added kind goes out by email and push only when its entry
+  has `send`, and email or push never joins a key of such a kind that is
+  already recorded. Ask `externalNotificationSettingFor` what decides email
+  and push for a kind, never the core list of preference kinds. Read a kind's spec with `notificationKindSpec` and the list
   with `notificationKinds()`, never from module scope: the additions are
   fixed from the first read on. The page read of the log
   (`listNotificationDeliveriesPage`) leaves out a row whose kind is not in
@@ -673,7 +676,9 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   and an added kind declares its one class in its entry.
   An announcement kind (or arm) never rides the human channels (email/push):
   the preference rows admit only work-armed kinds, and arm-split kinds
-  select channels at the fire point; machine channels (webhook/in_app/MCP
+  select channels at the fire point. The one exception is an added
+  announcement whose recipient asked for it on another screen
+  (`send.control.askedFor`); machine channels (webhook/in_app/MCP
   reads) carry every class.
   Human settings surfaces are realm projections of those rows, never the
   global list verbatim: the candidate API and UI admit only

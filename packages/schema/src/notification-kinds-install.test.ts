@@ -35,6 +35,20 @@ const valid = {
   displayName,
 };
 
+const inEveryLanguage = <Value>(value: Value) => ({
+  en: value,
+  ja: value,
+  "zh-Hans": value,
+  "zh-Hant": value,
+});
+const settingsRow = { key: "test_settings_row", label: displayName };
+const send = {
+  copy: inEveryLanguage({ subject: "A subject", body: "A body." }),
+  path: "/org/test",
+  control: { settingsRow },
+};
+const sending = { ...valid, kind: "test_sending_kind", workClass: "deadline", send };
+
 describe("importing the package", () => {
   it("reads no vocabulary: the whole public surface is evaluated and the additions are still open", () => {
     // Not vacuous: the import above evaluated every module the package publishes.
@@ -134,6 +148,88 @@ describe("a bundle with a bad entry", () => {
     },
   );
 
+  const { ja: _ja, ...withoutJapanese } = send.copy;
+  const sendRefusals: readonly (readonly [name: string, send: unknown, message: RegExp])[] = [
+    ["a send that is not an object", "email", /send is an object/],
+    ["a field send does not have", { ...send, sms: true }, /"sms" is not a field of send/],
+    ["words missing a language", { ...send, copy: withoutJapanese }, /send\.copy\.ja is an object/],
+    [
+      "words in a language the product does not speak",
+      { ...send, copy: { ...send.copy, fr: send.copy.en } },
+      /send\.copy has "fr", which is not a language the product speaks/,
+    ],
+    [
+      "an empty subject",
+      { ...send, copy: { ...send.copy, en: { subject: " ", body: "A body." } } },
+      /send\.copy\.en\.subject is one line of text, not empty/,
+    ],
+    [
+      "a body of two lines, of which a push would show one",
+      { ...send, copy: { ...send.copy, en: { subject: "A subject", body: "One.\nTwo." } } },
+      /send\.copy\.en\.body is one line of text/,
+    ],
+    ...["https://example.com/", "//example.com/", "/\\example.com/", "org/test", "", undefined].map(
+      (path) =>
+        [`the path ${path}`, { ...send, path }, /send\.path is a path inside the app/] as const,
+    ),
+    ["no way to stop it", { ...send, control: {} }, /exactly one of settingsRow and askedFor/],
+    [
+      "two ways to stop it",
+      { ...send, control: { settingsRow, askedFor: displayName } },
+      /exactly one of settingsRow and askedFor/,
+    ],
+    [
+      "an empty sentence on how to stop it",
+      { ...send, control: { askedFor: { ...displayName, ja: "" } } },
+      /send\.control\.askedFor\.ja is one line of text/,
+    ],
+    [
+      "a settings key that is not lowercase letters, digits and _",
+      { ...send, control: { settingsRow: { ...settingsRow, key: "Test-Row" } } },
+      /settingsRow\.key is lowercase letters, digits and _/,
+    ],
+    [
+      "a settings key that is a core kind's name",
+      { ...send, control: { settingsRow: { ...settingsRow, key: "mutual_interest" } } },
+      /settingsRow\.key "mutual_interest" is the name of a core kind/,
+    ],
+    [
+      "a settings key every object already has",
+      { ...send, control: { settingsRow: { ...settingsRow, key: "constructor" } } },
+      /settingsRow\.key is a name every object already has/,
+    ],
+    [
+      "a settings label missing a language",
+      { ...send, control: { settingsRow: { ...settingsRow, label: { en: "Test" } } } },
+      /settingsRow\.label\.ja is one line of text/,
+    ],
+  ];
+
+  it.each(sendRefusals)("refuses %s, naming the entry", (_name, badSend, message) => {
+    const install = () => installNotificationKinds([valid, { ...sending, send: badSend }]);
+    expect(install).toThrow(message);
+    expect(install).toThrow(/#1 \("test_sending_kind"\)/);
+    expect(notificationKindAdditionsWereRead()).toBe(false);
+  });
+
+  it("refuses an announcement with a settings line, because nobody asked for it", () => {
+    expect(() => installNotificationKinds([{ ...sending, workClass: "announcement" }])).toThrow(
+      /#0 \("test_sending_kind"\): an announcement goes out only to someone who asked/,
+    );
+  });
+
+  it("refuses two entries that name one settings line differently", () => {
+    const other = { ...settingsRow, label: { ...displayName, en: "Another name" } };
+    expect(() =>
+      installNotificationKinds([
+        sending,
+        { ...sending, kind: "test_other_kind", send: { ...send, control: { settingsRow: other } } },
+      ]),
+    ).toThrow(
+      /#1 \("test_other_kind"\): send\.control\.settingsRow "test_settings_row" has a different label/,
+    );
+  });
+
   it("refuses two entries that describe one subject kind of their own differently", () => {
     const own = { ...valid, subjectKind: "test_added_record", subjectDescription: "a record." };
     expect(() =>
@@ -158,6 +254,7 @@ describe("the first read, after every refusal above", () => {
     expect(notificationKindAdditionsWereRead()).toBe(false);
     expect(notificationKinds()).toEqual([...CORE_NOTIFICATION_KINDS]);
     expect(notificationSubjectKinds()).toEqual([...CORE_NOTIFICATION_SUBJECT_KINDS]);
+    expect(publicApi.addedStaffNotificationSettingsRowsFor({ role: "admin" })).toEqual([]);
     expect(notificationKindAdditionsWereRead()).toBe(true);
   });
 

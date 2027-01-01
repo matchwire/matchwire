@@ -1,5 +1,27 @@
 import { declareExtensionSlot, type ExtensionBundleSlot } from "./slot";
 
+type TextByLocale = Readonly<Record<string, string>>;
+
+/** How an added kind goes out by email and push. */
+interface NotificationKindSendContribution {
+  /** The subject and the body, each one plain line, keyed by locale. Email and push share them. */
+  readonly copy: Readonly<Record<string, { readonly subject: string; readonly body: string }>>;
+  /** The page the link opens: a path inside the app, starting with `/`. */
+  readonly path: string;
+  /** How the recipient stops the notice. */
+  readonly control:
+    | {
+        /** A line in the staff notification settings, on by default. Kinds with the same key share it. */
+        readonly settingsRow: { readonly key: string; readonly label: TextByLocale };
+        readonly askedFor?: never;
+      }
+    | {
+        /** The recipient asked for the notice on another screen: one sentence that says so and how to stop it. */
+        readonly askedFor: TextByLocale;
+        readonly settingsRow?: never;
+      };
+}
+
 /**
  * One notification kind an EE module adds beside the core ones. Plain data,
  * spelled with strings: the vocabulary and the checks live in
@@ -28,7 +50,12 @@ export interface NotificationKindContribution {
   /** The same for a subject kind of the module's own: required with one, refused with a core one. */
   readonly subjectDescription?: string;
   /** The kind's name for a person to read, keyed by locale: every language the product speaks, and no other. */
-  readonly displayName: Readonly<Record<string, string>>;
+  readonly displayName: TextByLocale;
+  /**
+   * How the kind goes out by email and push. Without it the kind is kept in
+   * the log only. An `announcement` may go out only with `askedFor`.
+   */
+  readonly send?: NotificationKindSendContribution;
 }
 
 /**

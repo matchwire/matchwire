@@ -175,6 +175,17 @@ depends on nothing new.
   `installNotificationKinds` checks every entry before it keeps any, and its
   error names the entry. A name every object already has (`constructor`) is
   refused, so a lookup keyed by kind cannot mistake it.
+- `send` says how a kind goes out by email and push. It holds the subject
+  and the body in every supported language, each one plain line, the `path` of
+  the page that the link opens, and `control`, the way to stop the notice:
+  either `settingsRow`, a line in the staff notification settings, or
+  `askedFor`, one sentence for a notice that the person asked for on another
+  screen. Kinds with the same `settingsRow.key` share the line and must give it
+  the same label. An announcement takes `askedFor` only (ADR-0147). An entry
+  without `send` goes out by neither.
+- `externalNotificationSettingFor(kind)` answers what decides email and push
+  for a core or an added kind, and `addedStaffNotificationSettingsRowsFor()`
+  lists the added settings lines of one staff member.
 - The additions are fixed from the first read of the composed vocabulary on:
   the validators resolve it once. The same additions again change nothing;
   different ones throw. Importing the package reads nothing, so module scope

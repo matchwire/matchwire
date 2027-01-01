@@ -1950,10 +1950,12 @@ export const notificationDedupe = pgTable(
  * A person's kind×channel notification preference override uses one row
  * per explicit departure from `NOTIFICATION_PREFERENCE_DEFAULTS` — absence
  * of a row MEANS the default, so default changes take effect without a
- * migration while explicit user choices survive them. MUTABLE preference,
+ * migration while explicit user choices survive them. `kind` can also be the
+ * key of a settings line that a loaded module added, and its default is on
+ * for email and push. MUTABLE preference,
  * NOT capture (the `subscriptions` posture, ADR-0068): it dies with its
  * owner (`person_id` ON DELETE CASCADE). `kind`/`channel` are text columns
- * gated by Zod at the ONE write choke point `setNotificationPreference`
+ * checked at the ONE write choke point `setNotificationPreference`
  * (`notification-preferences.ts`, ADR-0101).
  */
 export const notificationPreferences = pgTable(
@@ -1963,7 +1965,7 @@ export const notificationPreferences = pgTable(
     personId: uuid("person_id")
       .notNull()
       .references(() => persons.id, { onDelete: "cascade" }),
-    kind: text("kind").$type<NotificationPreferenceKind>().notNull(),
+    kind: text("kind").$type<NotificationPreferenceKind | (string & {})>().notNull(),
     channel: text("channel").$type<NotificationExternalChannel>().notNull(),
     enabled: boolean("enabled").notNull(),
     ...createdAtOnly,

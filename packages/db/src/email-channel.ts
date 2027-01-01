@@ -1,18 +1,17 @@
 import {
   DELIVER_EMAIL_MAX_ATTEMPTS,
   DELIVER_EMAIL_TASK,
+  externalNotificationSettingFor,
   isEmailExcludedNotificationKind,
-  isNotificationPreferenceKind,
   type NotificationChannel,
   type NotificationKind,
-  notificationPreferenceKindFor,
   type NotificationRecipientRealm,
   notificationRecipientRealmsFor,
 } from "@matchwire/schema";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "./client";
 import { isEmailSuppressed } from "./email-suppression";
-import { getEffectiveNotificationPreferences } from "./notification-preferences";
+import { isExternalNotificationOn } from "./notification-preferences";
 import { oldestOrganizationId } from "./org";
 import { enqueueJobInTx } from "./queue";
 import { candidateAuthUsers, emailDeliveries, persons, staffAuthUsers } from "./schema";
@@ -25,12 +24,13 @@ import { withTransaction } from "./transaction";
  * per-PERSON participation predicate instead of per-organization endpoints.
  *
  * - **Participation is per recipient×kind**: SMTP configured ∧ the kind's
- *   preference ROW ({@link notificationPreferenceKindFor} — folded kinds
+ *   preference ROW ({@link externalNotificationSettingFor} — folded kinds
  *   obey their carrying row) is in the external-channel catalog
  *   (and not `message_received`, which rides the digest cron) ∧ the
  *   recipient resolves to a verified sign-in address in a realm the kind
  *   addresses ∧ the effective (row, email) preference is
- *   ON. Any miss answers `false` BEFORE a delivery row is written — an
+ *   ON. A kind a loaded module added obeys its own `send` in place of the
+ *   core row. Any miss answers `false` BEFORE a delivery row is written — an
  *   SMTP-less self-host accrues NO dead `channel='email'` rows (silent
  *   skip lives here).
  * - **`deliver` is one short transaction**: insert the `email_deliveries`
@@ -174,14 +174,14 @@ export function createEmailChannel(
       // gate consults the preference ROW — a folded kind obeys its carrying
       // row's switch.
       if (!isEmailChannelConfigured(env)) return false;
-      const preferenceKind = notificationPreferenceKindFor(event.kind);
-      if (!isNotificationPreferenceKind(preferenceKind)) return false;
+      const setting = externalNotificationSettingFor(event.kind);
+      if (setting === null) return false;
       // Message notifications use the 15-minute digest, never immediate delivery.
-      if (preferenceKind === "message_received") return false;
+      if (setting === "message_received") return false;
       // Rows this channel refuses outright (ADR-0164; empty) —
       // the canon lives in @matchwire/schema so any future settings-surface
       // refusal reads the same seat.
-      if (isEmailExcludedNotificationKind(preferenceKind)) return false;
+      if (typeof setting === "string" && isEmailExcludedNotificationKind(setting)) return false;
       const kind = event.kind;
       return await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
         const recipient = await resolveNotificationEmailRecipient(
@@ -195,8 +195,7 @@ export function createEmailChannel(
         // is the same silent skip as SMTP-less/unverified/preference-OFF —
         // no delivery row is ever written for it (staff addresses included).
         if (await isEmailSuppressed(tx, recipient.email)) return false;
-        const preferences = await getEffectiveNotificationPreferences(tx, recipient.personId);
-        return preferences[preferenceKind].email;
+        return await isExternalNotificationOn(tx, recipient.personId, setting, "email");
       });
     },
     async deliver(delivery, db) {

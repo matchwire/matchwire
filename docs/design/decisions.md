@@ -2095,8 +2095,23 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   Connections tab already owns that act. **Mock.** None:
   the employer settings mockup draws no such lines, and every part is
   a face that exists. No new components, tokens or colors.
-
-- **D-487** 2026-12-31 (active). Extend D-196 and D-227 for a return or transfer.
+- **D-487** 2026-12-31 (active). The notifications tab of the staff settings
+  shows the lines that a loaded module added (ADR-0068). **Rule.** On
+  `/org?settings=notifications`, the table draws the core rows in their order
+  and then the added lines in the order in which the module added them. An
+  added line has the same cells, switches, spoken names and save toast as a
+  core row, and no mark that sets it apart. Several kinds of notice can share
+  one line, because the line names what the reader decides about and not each
+  event. The server sends the name in the reader's language, because the
+  browser does not hold the added kinds. An evaluator sees no added line, and
+  the server refuses a save from one. A notice that the reader asked for on
+  another screen has no line here, because it is switched off where it was
+  switched on. Without a module the tab is unchanged. **Rejected.** A second
+  table or a heading for the added lines: the reader does not know which
+  notices the core sends. A line that is shown but fixed for a notice asked
+  for elsewhere: a switch that does nothing. **Mock.** None: the lines are
+  rows of the table that exists. No new components, tokens or colors.
+- **D-488** 2026-12-31 (active). Extend D-196 and D-227 for a return or transfer.
   The Decisions card links to the selection, where the hiring team can
   identify the prior employment by its start date. The form leaves the
   reason blank. A departure needs a date. A transfer uses the new start
