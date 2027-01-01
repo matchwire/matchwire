@@ -638,6 +638,7 @@ export {
   type AskResponse,
   type AskSourceRef,
   declinePatternDraftText,
+  interviewDraftText,
   hasDeclinePatternDraft,
   EMPLOYER_ASK_RULE_KEYS,
   type EmployerAskEntry,

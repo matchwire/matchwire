@@ -113,6 +113,8 @@
     "bodyRequired": "メッセージを入力してください。",
     "bodyTooLong": "メッセージは{max}文字以内で入力してください。",
     "closedNote": "候補者との関係の終了により、このチャットは閉じました。記録として残ります。",
+    "draftSource": "{date}に確定した面接の下書き",
+    "insertDraft": "返信欄に入れる",
     "messageMeta": "（{dateTime}）",
     "messagesEmpty": "メッセージはありません。",
     "messagesHeading": "メッセージ",

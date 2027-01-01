@@ -618,6 +618,53 @@ it("keeps the page and draft after transport failure and retries the same write 
   expect(loaderRuns).toBe(2);
 });
 
+it("inserts only on request, protects edits across reloads and clears them on a chat change", async () => {
+  await mount();
+  const body = "We look forward to meeting you.";
+  mounted = {
+    ...mounted,
+    interviewDraft: {
+      body,
+      source: { kind: "interview_confirmed", occurredAt: "2026-07-20T09:00:00.000Z" },
+    },
+  };
+  await act(async () => {
+    await router.revalidate();
+  });
+  await flush();
+  const composer = byTestId("reply-body") as HTMLTextAreaElement;
+  expect(document.getElementById("reply-draft")?.textContent).toContain(body);
+  expect(composer.value).toBe("");
+  await click("insert-draft");
+  expect(document.activeElement).toBe(composer);
+  expect(composer.value).toBe(body);
+  expect(received).toEqual([]);
+  await setTextareaValue("reply-body", "Edited");
+  await act(async () => {
+    await router.revalidate();
+  });
+  await flush();
+  expect(unpressable(byTestId("insert-draft") as HTMLButtonElement)).toBe(true);
+  await click("insert-draft");
+  expect(composer.value).toBe("Edited");
+  responses.push(new TypeError("Failed to fetch"));
+  await click("reply-submit");
+  await flush();
+  expect(received).toEqual([{ _action: "reply", body: "Edited" }]);
+  expect(composer.value).toBe("Edited");
+  expect(byTestId("message-error-retry")).toBeTruthy();
+  mounted = loaderData();
+  mounted.detail.threadId = "another-chat";
+  await act(async () => {
+    await router.navigate("/messages/another-chat");
+  });
+  await flush();
+  expect((byTestId("reply-body") as HTMLTextAreaElement).value).toBe("");
+  expect(container.querySelector("[data-testid='message-error-retry']")).toBeNull();
+  expect(container.querySelector("[data-testid='message-error']")).toBeNull();
+  expect(received).toHaveLength(1);
+});
+
 it("preserves failed reply text and sends edited content on retry before clearing the composer", async () => {
   await mount();
   const composer = container.querySelector<HTMLTextAreaElement>("[data-testid='reply-body']");

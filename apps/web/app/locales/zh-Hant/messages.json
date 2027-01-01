@@ -113,6 +113,8 @@
     "bodyRequired": "請輸入訊息。",
     "bodyTooLong": "訊息請控制在{max}字以內。",
     "closedNote": "隨著與候選人關係的結束，此聊天已關閉，將保留為紀錄。",
+    "draftSource": "根據您在{date}確認的面試撰寫的草稿",
+    "insertDraft": "填入回覆欄",
     "messageMeta": "（{dateTime}）",
     "messagesEmpty": "沒有訊息。",
     "messagesHeading": "訊息",

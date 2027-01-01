@@ -113,6 +113,8 @@
     "bodyRequired": "Enter a message.",
     "bodyTooLong": "Keep the message within {max} characters.",
     "closedNote": "This chat closed when the relationship with the candidate ended. It remains as a record.",
+    "draftSource": "Draft based on the interview you confirmed on {date}",
+    "insertDraft": "Insert into reply",
     "messageMeta": " ({dateTime})",
     "messagesEmpty": "No messages.",
     "messagesHeading": "Messages",

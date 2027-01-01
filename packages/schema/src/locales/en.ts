@@ -1,4 +1,6 @@
 export const en = {
+  interviewDraft: (when: string) =>
+    `Thank you for arranging a time with us. Your interview is confirmed for ${when}. We look forward to meeting you.`,
   declinePatternDraft: (aspect: string, answer: string) =>
     `Decline if the interview rating for “${aspect}” is “${answer}”.`,
   languageFluency: {

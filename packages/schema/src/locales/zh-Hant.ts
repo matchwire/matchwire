@@ -1,4 +1,5 @@
 export const zhHant = {
+  interviewDraft: (when: string) => `謝謝您協調時間。面試時間已訂於${when}。期待與您見面。`,
   declinePatternDraft: (aspect: string, answer: string) =>
     `若面試中「${aspect}」的評價為「${answer}」，則婉拒。`,
   languageFluency: {

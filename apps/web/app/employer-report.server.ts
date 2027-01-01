@@ -1,7 +1,5 @@
 import {
   asksForJobs,
-  EMPTY_EMPLOYER_ASK_DRAFT_SOURCE,
-  type EmployerAskDraftSource,
   eventsForJobs,
   flowForJobs,
   getDb,
@@ -39,13 +37,6 @@ import { employerDayOneHref } from "./employer-day-one.server";
  * the route's action). An intent a module adds is the route's action's to ask of the module's bundle, and
  * what a module's fragment loads is the route's loader's to spread in: nothing of either passes through here.
  */
-
-/**
- * The single draft-provider seam for this surface: the loader's ask read and the action's rework-path derivation
- * both go through this constant, so they cannot diverge. Replacing the provider here upgrades
- * both at once; the current provider is always empty and fact-only.
- */
-const employerAskDraftSource: EmployerAskDraftSource = EMPTY_EMPLOYER_ASK_DRAFT_SOURCE;
 
 /** One selectable posting (the title-only ADR-0100 selector projection). */
 export interface EmployerReportJobOption {
@@ -197,21 +188,22 @@ export async function loadEmployerReportPage(
     input.jobParam,
     options.map((option) => option.jobId),
   );
-  const windowInput = { jobIds: selectedJobIds, window: input.window, timeZone: zone };
+  const windowInput = {
+    jobIds: selectedJobIds,
+    window: input.window,
+    timeZone: zone,
+    now: new Date(),
+  };
   const [market, flow, trend, events, asks] = await Promise.all([
     // Market means "now", so this call deliberately has no window argument.
     marketSnapshotForJobs(db, context, { side: "staff", personId }, selectedJobIds),
     flowForJobs(db, context, { side: "staff", personId }, windowInput),
     trendForJobs(db, context, { side: "staff", personId }, windowInput),
     eventsForJobs(db, context, { side: "staff", personId }, windowInput),
-    // Section 3: same selection, same window. The default empty draft provider keeps this fact-only until lane
-    // C's core exists.
-    asksForJobs(db, context, { side: "staff", personId }, windowInput, employerAskDraftSource),
+    asksForJobs(db, context, { side: "staff", personId }, windowInput),
   ]);
 
   // "One from this period": the asks' source jobs steer pair selection so the anecdote and ask tell one story.
-  // The current ask supply is empty, so the seam is inert; when lane C's supplier arrives it takes
-  // effect with no further change (the candidate report.server.ts posture).
   const highlight = await highlightForJobs(
     db,
     context,
@@ -267,7 +259,7 @@ export function employerAskHaveHref(rule: EmployerAskRule, jobId: string): strin
  * The rework path, server-derived: re-derive the CURRENT asks over the request's own URL state and
  * find the entry — the thread id comes from the catalog evaluation, never from the form. Called BEFORE the
  * `viewed` save (the save would suppress the very entry being followed). `null` = the entry no longer stands
- * (stale form, empty provider) — the action then simply saves and stays.
+ * (stale form or lost access). The action refuses without writing.
  */
 export async function findEmployerAskThreadHref(
   context: DisclosureContext,
@@ -292,15 +284,13 @@ export async function findEmployerAskThreadHref(
     db,
     context,
     { side: "staff", personId },
-    { jobIds: selectedJobIds, window: input.window, timeZone: timeZone ?? "UTC" },
-    // The SAME provider seam as the loader — loader and action cannot diverge.
-    employerAskDraftSource,
+    { jobIds: selectedJobIds, window: input.window, timeZone: timeZone ?? "UTC", now: new Date() },
   );
   const entry = asks.items.find(
     (item) =>
       item.jobId === input.jobId && item.rule === input.rule && item.refKey === input.refKey,
   );
   return entry !== undefined && entry.input.kind === "thread"
-    ? `/messages/${entry.input.threadId}`
+    ? `/messages/${entry.input.threadId}#reply-draft`
     : null;
 }

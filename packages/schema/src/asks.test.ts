@@ -4,6 +4,7 @@ import {
   ASK_KINDS,
   ASK_RESPONSES,
   declinePatternDraftText,
+  interviewDraftText,
   EMPLOYER_ASK_RULE_KIND,
   EMPLOYER_ASK_RULE_KEYS,
   employerAskEntrySchema,
@@ -19,6 +20,20 @@ import {
 
 const JOB_ID = "6d1a2c3e-4f5b-4a6c-8d7e-9f0a1b2c3d4e";
 const THREAD_ID = "7e2b3d4f-5a6c-4b7d-9e8f-0a1b2c3d4e5f";
+
+it("writes the interview date in the staff member's zone and names UTC when unset", () => {
+  const start = new Date("2026-04-01T23:30:00Z");
+  expect(interviewDraftText(start, "en", null)).toContain("April 1, 2026 at 23:30 UTC");
+  expect(interviewDraftText(start, "ja", "Asia/Tokyo")).toContain(
+    "面接は2026年4月2日 08:30 Asia/Tokyo",
+  );
+  expect(interviewDraftText(start, "zh-Hans", "Asia/Tokyo")).toContain(
+    "面试时间已定为2026年4月2日 08:30 Asia/Tokyo",
+  );
+  expect(interviewDraftText(start, "zh-Hant", "Asia/Tokyo")).toContain(
+    "面試時間已訂於2026年4月2日 08:30 Asia/Tokyo",
+  );
+});
 
 const factEntry = {
   rule: "tell_unwritten",

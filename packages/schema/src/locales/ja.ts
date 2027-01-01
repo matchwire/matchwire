@@ -1,4 +1,6 @@
 export const ja = {
+  interviewDraft: (when: string) =>
+    `日程のご調整ありがとうございます。面接は${when}に確定しました。当日はよろしくお願いいたします。`,
   declinePatternDraft: (aspect: string, answer: string) =>
     `「${aspect}」への面談の評価が「${answer}」の場合は見送り`,
   languageFluency: {

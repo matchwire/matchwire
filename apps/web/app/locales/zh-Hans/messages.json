@@ -113,6 +113,8 @@
     "bodyRequired": "请输入消息。",
     "bodyTooLong": "消息请控制在{max}字以内。",
     "closedNote": "随着与候选人关系的结束，此聊天已关闭，将保留为记录。",
+    "draftSource": "根据您在{date}确认的面试拟写的草稿",
+    "insertDraft": "填入回复框",
     "messageMeta": "（{dateTime}）",
     "messagesEmpty": "暂无消息。",
     "messagesHeading": "消息",

@@ -4,6 +4,7 @@ import {
   type EmployerThreadEntry,
   type EmployerThreadStatusCounts,
   getEmployerThread,
+  getInterviewDraft,
   getPersonToken,
   listEmployerThreadsPage,
   readEmployerThreadRecord,
@@ -19,6 +20,7 @@ import {
   ThreadWorkstateRefusedError,
 } from "@matchwire/db";
 import {
+  DEFAULT_LOCALE,
   type EmployerThreadCountsOutput,
   type EmployerThreadDetailOutput,
   type EmployerThreadEntryOutput,
@@ -307,8 +309,10 @@ export const getEmployerThreadTool = defineTool({
   title: "Read a company chat and its messages",
   description:
     "Read one company chat with its messages and next steps. Only periods with visible " +
-    "topics return messages. Unbound keys miss assignee-only jobs. Check senderSide, origin " +
-    "and viewerCanReply before reply_to_candidate. Check materialRequests before " +
+    "topics return messages. Unbound keys miss assignee-only jobs. Only the staff member " +
+    "who confirmed the interview can see the optional interviewDraft. It includes a " +
+    "suggested reply and cites the confirmation. Check senderSide, origin and viewerCanReply " +
+    "before sending a reply in a separate call to reply_to_candidate. Check materialRequests before " +
     "request_material on a job topic. disclosedMaterials and sharedContacts show current " +
     "sharing. A visible proposal from propose_jobs closes an open proposalRequest. Review " +
     "open proposals and slotProposal, which prioritizes overlapping times without exposing " +
@@ -368,9 +372,20 @@ export const getEmployerThreadTool = defineTool({
               viewerPersonId: ctx.credential.personId,
             }),
           );
+    const interviewDraft =
+      record.readsCurrentTopic && detail.viewerCanReply && detail.closedAt === null
+        ? await getInterviewDraft(
+            ctx.db,
+            employerViewer(ctx.viewer),
+            ctx.credential,
+            threadId,
+            ctx.locale ?? DEFAULT_LOCALE,
+          )
+        : undefined;
     return {
       thread: {
         ...toEmployerThreadDetail(detail),
+        ...(interviewDraft && { interviewDraft }),
         ...materialState,
         ...(slotProposal === undefined ? {} : { slotProposal }),
       },
