@@ -3914,6 +3914,64 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
         occurredAt: at(minutes),
       });
 
+    it("keeps the proposal pending without disclosing anything until the candidate removes the exclusion", async () => {
+      const { person, employer } = await seedStaffProposable();
+      const proposed = await proposeTerms(person, employer, [], 0);
+      const agreementId = proposed.terms?.agreementId as string;
+      const exclusion = await addCandidateRefusal(t.db, {
+        personId: person.id,
+        refusedOrgId: organizationId,
+      });
+      const hook = await recordPairMilestones();
+      onTestFinished(restoreCommunityEdition);
+      const input = {
+        personToken: person.subjectToken,
+        organizationId: organizationId.toUpperCase(),
+        agreementId,
+        answer: "interested" as const,
+      };
+      const deliveries = await t.db.select().from(notificationDeliveries);
+      await expectRefusal(
+        answerProposal(t.db, { ...input, organizationMatchingPaused: true }),
+        "job_not_accepting",
+      );
+      await expectRefusal(
+        answerProposal(t.db, { ...input, agreementId: randomUUID() }),
+        "refused_organization",
+      );
+      await expectRefusal(answerProposal(t.db, input), "refused_organization");
+      expect(await agreementRows()).toMatchObject([
+        { id: agreementId, answer: null, answeredAt: null, threadId: null },
+      ]);
+      expect(await t.db.select().from(threads)).toEqual([]);
+      expect(await t.db.select().from(threadTopics)).toEqual([]);
+      expect(await grantRowsOf(person.subjectToken)).toEqual([]);
+      expect(await t.db.select().from(contactShareRecords)).toEqual([]);
+      expect(await t.db.select().from(matchOutcomes)).toEqual([]);
+      expect(await t.db.select().from(notificationDeliveries)).toEqual(deliveries);
+      expect(hook.calls).toEqual([]);
+
+      await revokeCandidateRefusal(t.db, { personId: person.id, refusalId: exclusion.id });
+      expect(await answerProposal(t.db, input)).toMatchObject({ agreementId, mutual: true });
+      expect(hook.calls).toEqual([{ organizationId, jobId: null, event: "mutual_opening" }]);
+    });
+
+    it("lets the candidate pass even when they excluded the company and it paused matching", async () => {
+      const { person, employer } = await seedStaffProposable();
+      const proposed = await proposeTerms(person, employer, [], 0);
+      const agreementId = proposed.terms?.agreementId as string;
+      await addCandidateRefusal(t.db, { personId: person.id, refusedOrgId: organizationId });
+      const result = await answerProposal(t.db, {
+        personToken: person.subjectToken,
+        organizationId,
+        agreementId,
+        organizationMatchingPaused: true,
+        answer: "pass",
+      });
+      expect(result).toMatchObject({ mutual: false, threadId: null, notifications: [] });
+      expect(await agreementRows()).toMatchObject([{ id: agreementId, answer: "decline" }]);
+    });
+
     it("default interest in terms alone records full mutual consent and on_match contact sharing simultaneously", async () => {
       const { person, employer } = await seedStaffProposable();
       // The contact arm evaluates a subject the person HAS: an

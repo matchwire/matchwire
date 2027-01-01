@@ -1133,25 +1133,25 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   the recorded draws (the `decisions:match-round` rows of `impressions`, one
   per person and job at the earliest row) and never the `frame_matched` ledger,
   which holds the hidden people as well, pinned by
-  `employer-report.integration.test.ts`. The candidate's own “Interested” (the application)
-  stays exempt from every eligibility rule by construction (ADR-0135), with
-  ONE door of its own (docs/decisions/0137 revised; moved onto the
-  interest write when the separate application path retired).
-  An active org-bound designation refuses the
-  person's attempt to express interest with a typed refusal (`recordInterest`, `person_to_job` ×
-  `interested`, `refused_organization`), writing nothing — no interests row,
-  outcome, thread or notification — and the person hears that removing the
-  designation is the way back, while a name-only row and the derived
-  current-employer exclusion never gate the person's own hand; `saved`,
-  `withdrawn` and the employer arm never meet the door. The same write has
-  ONE more gate on the person's own “Interested”, the recruitment gate:
-  the job's requisition seat is read in the writing transaction
-  inside the pair lock, and `on_hold` / `filled` / `closed` (no seat row is
-  `open`) refuse typed (`job_not_accepting`), writing nothing — only the
-  ACTUAL recruitment stop gates a new job-specific action; a reached listing
-  deadline, a withdrawn or absent external permission never do (the market's
-  job has no deadline), and `saved` / `dismissed` / `withdrawn` pass a
-  stopped seat (a withdrawal must reach a closed job too). The same stop
+  `employer-report.integration.test.ts`.
+  When a candidate expresses interest in a job (`recordInterest`) or
+  answers “Interested” to proposed terms (`answerProposal`), check
+  `activeOrgRefusal` inside the transaction under the pair lock (ADR-0137).
+  If the candidate has an active, explicit exclusion bound to that company,
+  return `refused_organization` without writing anything. Tell only the
+  candidate how to remove the exclusion. They can still save, pass or
+  withdraw. Neither an unbound name nor the automatic exclusion of a
+  current employer blocks interest.
+  For proposed terms, check whether the company has paused new relationships
+  before checking the exclusion. Check both before looking up the agreement.
+  Leave the proposal open if either check blocks interest. A pass skips both checks.
+  For a job, check recruitment after the exclusion. Read the requisition
+  in the same transaction under the pair lock. Treat a missing requisition
+  as `open`. For `on_hold`, `filled` or `closed`, return
+  `job_not_accepting` without writing anything. A listing deadline or
+  missing or withdrawn external permission does not stop recruitment
+  (the market's job has no deadline). A candidate can still save, dismiss
+  or withdraw, even after the job closes. The same stop
   refuses the company's proposal of the job in `proposeJobs`
   (`not_accepting`). A chat and a selection already in progress go on, but
   `proposeConversationInterviewSlot`, the proposal of a slot from the chat,
@@ -1495,12 +1495,12 @@ content="noindex">` in the head), `public` (the eligible
   `recordProposalTermsCore` (a pre-chat row, `thread_id` NULL) under the
   pair lock, the candidate answers it as the terms row of the company's
   ONE `proposal` decision item (`answerProposal` with the record's id; MCP
-  `answer_proposal` with `agreementId`) — “Interested” writes `proceed`, opens
-  the pair's chat with the agreement as its first topic (or re-topics the
-  standing one) and fills `thread_id`, “Pass” writes `decline` and nothing
-  else and allows re-proposal; an unanswered row whose recorder is gone is
-  no standing question (the seat drops it, the answer refuses it, a new
-  proposal re-arms it in place). The interest writer itself writes the chat
+  `answer_proposal` with `agreementId`). If neither a pause nor an exclusion
+  blocks interest, “Interested” writes `proceed`, opens the chat or changes
+  its topic to the agreement, and fills `thread_id`. “Pass” writes only
+  `decline` and lets the company propose again. If the recorder is gone,
+  the question disappears and the candidate cannot answer it. A new
+  proposal reuses the row. The interest writer itself writes the chat
   only on the mutual TRANSITION: `recordInterestCore` calls
   `openThreadOnMutual` in the same transaction, under the pair's lock. The
   chat is one per candidate–company and jobs are topics inside it, so when

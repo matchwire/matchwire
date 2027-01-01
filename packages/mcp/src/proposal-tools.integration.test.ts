@@ -1344,6 +1344,45 @@ describe("job-independent terms via propose_jobs, get_proposal and answer_propos
     },
   );
 
+  it("gives the candidate the job refusal message and leaves the terms open after an exclusion", async () => {
+    const { employer, candidate, close } = await bothFaces();
+    try {
+      const proposed = await call(employer, "propose_jobs", {
+        actorPersonId: employerId,
+        personToken: candidateToken,
+        terms: true,
+      });
+      expect(proposed.isError).toBeUndefined();
+      const agreementId = termsIdOf(proposed);
+      const pair = { personId: candidateId, organizationId };
+      expect((await call(candidate, "add_refusal", pair)).isError).toBeUndefined();
+      const refused = await call(candidate, "answer_proposal", {
+        ...pair,
+        agreementId,
+        answer: "interested",
+      });
+      expect(refused.isError).toBe(true);
+      expect(refusalOf(refused).error).toMatchObject({
+        code: "refused",
+        reason: "refused_organization",
+      });
+      const job = await call(candidate, "express_interest", {
+        actorPersonId: candidateId,
+        direction: "person_to_job",
+        kind: "interested",
+        jobId: jobB,
+      });
+      expect(refusalOf(job).error.reason).toBe("refused_organization");
+      expect(first(refused.content).text).toBe(first(job.content).text);
+      expect(await termsRow(candidate)).toMatchObject({
+        open: true,
+        terms: { agreementId, answer: null },
+      });
+    } finally {
+      await close();
+    }
+  });
+
   it("(a) terms alone: ONE proposal_received, one open proposal item, get_proposal's terms row with jobs []; interested → mutual true / state null and a chat whose topic is the agreed terms from birth on both faces; the company is notified", async () => {
     const { employer, candidate, close } = await bothFaces();
     try {

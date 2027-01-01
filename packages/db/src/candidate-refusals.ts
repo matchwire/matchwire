@@ -25,12 +25,11 @@ import { type AnyDb, type Transaction, withTransaction } from "./transaction";
  * in both directions: while active, the engine proposes neither that org's
  * jobs to the person nor the person to that org's jobs (the refusal is the
  * person's own knowledge). It composes into `matchEligibilitySql` (ADR-0136's
- * one seam) plus ONE more door (ADR-0137 revised): an active bound
- * row blocks the person's attempt to express interest (`recordInterestCore`,
- * `refused_organization` — the person removes the designation first). Pools
- * and threads stay ungated, and only the explicit designation reaches that
- * door — a name-only row and the derived current-employer exclusion
- * (ADR-0205) never do (ADR-0135: refusing matches is not refusing their own hand).
+ * matching rule). An active bound row also prevents the candidate from
+ * expressing interest in a job or a proposal of terms until they remove
+ * the exclusion. They can still pass. Pools and threads stay accessible.
+ * Neither an unbound name nor the automatic exclusion of a current employer
+ * prevents the candidate from expressing interest (ADR-0135, ADR-0205).
  * A NAME-ONLY row (`refused_org_id` NULL)
  * holds the person's words for a company no registration certainly matched;
  * it blocks nothing until it binds (ADR-0203 ruling 2),
@@ -124,10 +123,9 @@ export type AddCandidateRefusalInput =
     };
 
 /**
- * The active refusal row for `(personId, refusedOrgId)`, or undefined — the
- * ONE predicate behind the person's own door: an ACTIVE, org-bound
- * designation blocks the person from expressing interest in that organization's
- * jobs (`recordInterestCore`, `refused_organization`). Shared, never copied.
+ * The active refusal for this person and company, or undefined.
+ * Both `recordInterestCore` and `answerProposal` use this lookup to refuse
+ * interest with `refused_organization` (ADR-0137).
  */
 export async function activeOrgRefusal(
   tx: Transaction,

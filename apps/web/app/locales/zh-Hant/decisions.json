@@ -317,7 +317,6 @@
     "no_open_agreement": "沒有等待回答的約定。",
     "no_open_card": "這張配對職缺的卡片已不在本輪中。已回答或已離開本輪。",
     "no_open_proposal": "此提議並非等待回答中。",
-    "refused_organization": "該公司在您的「不配對的公司」清單中，因此無法表示有興趣。在設定中移除後即可回答。",
     "request_not_found": "找不到此申請。可能已決定或已撤回。",
     "slot_cancelled": "此候選時段已撤回。請選擇其他時段。",
     "slot_confirmed": "這是已確定的面試。如果無法參加，請取消面試。",

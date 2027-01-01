@@ -191,12 +191,9 @@ export type InterestRefusalReason =
   /** `occurredAt` predates an existing event of the pair (streams append in order). */
   | "occurred_at_out_of_order"
   /**
-   * `person_to_job` × `interested` toward a job whose organization the person
-   * has actively excluded from matching (org-bound, unrevoked, ADR-0137). The one door of the
-   * person's own hand: writes
-   * nothing, and the person hears that removing the designation is the way
-   * back. `saved` / `dismissed` / `withdrawn` and the employer arm never pass
-   * this gate (a private annotation and a withdrawal reach nobody).
+   * The candidate excluded this company from matching (ADR-0137). They must
+   * remove the exclusion before expressing interest in a job or answering
+   * “Interested” to proposed terms. They can still save, pass or withdraw.
    */
   | "refused_organization"
   /**
@@ -618,9 +615,8 @@ async function recordInterestCore(
   // toward an organization they excluded from matching is rejected
   // while the exclusion is bound and active. This writes nothing — no
   // interests row, no outcome, no thread, no notification. Only the explicit
-  // designation gates here: a name-only row and the derived current-employer
-  // exclusion block matching at the eligibility seam, never the person's
-  // own hand; a revoked row is no designation.
+  // exclusion applies. An unbound name, a revoked exclusion and an automatic
+  // exclusion of a current employer leave the candidate free to apply.
   if (parsed.direction === "person_to_job" && parsed.kind === "interested") {
     const designated = await activeOrgRefusal(tx, person.id, job.organizationId);
     if (designated !== undefined) refuse("refused_organization");
@@ -3519,10 +3515,11 @@ export interface AnswerProposalTermsResult {
  * chat to them), notifying the company (`agreement_answered`) and nobody
  * else; `pass` writes `decline` and nothing else. Refuses `job_not_accepting`
  * for `interested` while the caller says the organization is not taking new
- * relationships (`organizationMatchingPaused`), and `no_open_proposal`
- * for a row that is not this person's open proposal-born record of this
- * organization (answered, chat-born, another's, or one whose recorder is
- * gone). No rationale rides an answer. A proposal on a job is not answered
+ * relationships (`organizationMatchingPaused`), then `refused_organization`
+ * if the candidate excluded the company. A pass skips both checks.
+ * Refuses `no_open_proposal` unless this company has an open proposal for
+ * this person with the given id and a recorder who still exists.
+ * No rationale rides an answer. A proposal on a job is not answered
  * here: it is the pair's match card ({@link recordInterest} /
  * {@link passMatchCard}).
  */
@@ -3543,15 +3540,11 @@ export async function answerProposal(
       .limit(1);
     if (person === undefined) refuse("person_not_found");
     await lockInterestPair(tx, organizationId, input.personToken);
-    // An interested answer is mutual interest on the spot (a new
-    // relationship), so an organization not taking one now refuses it the
-    // way the job page refuses the person's hand — same reason, same
-    // sentence, nothing written, the proposal left standing. Deliberately
-    // BEFORE the record is looked up: an answered or foreign agreementId
-    // meets the same stop while the organization is not taking anyone, so
-    // the stop never doubles as an existence oracle for the record.
-    if (input.answer === "interested" && input.organizationMatchingPaused === true) {
-      refuse("job_not_accepting");
+    // Check the company before looking up the agreement so neither refusal
+    // reveals whether the supplied id belongs to an open proposal.
+    if (input.answer === "interested") {
+      if (input.organizationMatchingPaused === true) refuse("job_not_accepting");
+      if (await activeOrgRefusal(tx, person.id, organizationId)) refuse("refused_organization");
     }
     try {
       const result = await answerProposalTermsCore(tx, {

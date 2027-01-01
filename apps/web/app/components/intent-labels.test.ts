@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { jaTestInstance } from "../i18n/test-instance";
 import { localeTestInstance } from "../i18n/test-instance";
+import { decisionRefusalLabel } from "./decision-refusal-text";
 import jaIntent from "../locales/ja/intent.json";
 import jaPipeline from "../locales/ja/pipeline.json";
 import {
@@ -67,6 +68,16 @@ describe("refusalLabels — the person-facing refusal set", () => {
       "refused_organization",
     ]);
   });
+
+  it.each(["en", "ja", "zh-Hans", "zh-Hant"] as const)(
+    "gives the same removal instruction on Decisions and the job page in %s",
+    (locale) => {
+      const translate = localeTestInstance(locale).t;
+      expect(decisionRefusalLabel(translate, "refused_organization")).toBe(
+        refusalLabel(translate, "refused_organization"),
+      );
+    },
+  );
 
   it("the recruitment gate reads the mock's one line in Japanese", () => {
     expect(refusalLabel(t, "job_not_accepting")).toBe(
