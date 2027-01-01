@@ -116,8 +116,15 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   doing it.
 - The person's connected AI can read a standing draft through
   `get_conversation` as before, and can turn reply assistance on and off with
-  the conversation write scope. The consent screen of a connection names that
-  in the scope's lines. A connection that held the scope before this decision
-  gains the act without a new authorization.
+  the conversation write scope. The screen on which the person authorizes a
+  connection names that act in the scope's two lines, and the full line says
+  that the company's messages go to the AI model's provider while reply
+  drafts are on. The person's authorization of the connection is therefore an
+  authorization of this act, as it is of every other write under the scope.
+  The product is unlaunched (`docs/domain-conventions.md` §Conventions), so
+  no connection holds the scope under the earlier lines.
+- The server cannot check that a connected AI told the person the notice. It
+  checks that the call names the version in force, and the person reads the
+  state and the notice in the settings at any time and stops it there.
 - A consent row records the person, the notice version and the times. It does
   not record whether the screen or a connected AI wrote it.
