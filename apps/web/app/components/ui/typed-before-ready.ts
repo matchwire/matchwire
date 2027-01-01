@@ -31,7 +31,7 @@ interface CallerState<E extends HTMLElement> {
  * or an old value would be saved over a newer one.
  *
  * React itself writes the server's text back into a textarea that the server
- * did not draw empty, before any effect runs. That edit is still lost.
+ * did not draw empty, before any effect runs. The unnamed editor waits until then.
  */
 export function useTypedBeforeReady<E extends HTMLInputElement | HTMLTextAreaElement>(
   ref: Ref<E> | undefined,

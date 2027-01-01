@@ -266,6 +266,19 @@ async function setSelectValue(select: HTMLSelectElement, value: string): Promise
   });
 }
 
+it.each([2, 3])(
+  "respects the search limit with %i job occupations after loading",
+  async (count) => {
+    const occupations = Array.from({ length: count }, (_, i) => ({
+      id: `00000000-0000-4000-8000-00000000000${i}`,
+      name: `Occupation ${i}`,
+    }));
+    await withMountedDom(editorHarness({ occupations }), async (container) => {
+      expect(inputByTestId(container, "posting-occupations-input").disabled).toBe(count === 3);
+    });
+  },
+);
+
 it("adds a language and level, reports duplicate choices live and clears the error on removal", async () => {
   await withMountedDom(editorHarness(), async (container) => {
     // The empty state opens with the add door only.

@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import { useProposalFields, useSlotFitNote } from "./slot-proposal-overlap";
+import { Input } from "./ui/input";
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const load = vi.fn();
+vi.mock("react-router", async (original) => ({
+  ...(await original<typeof import("react-router")>()),
+  useFetcher: () => ({ state: "idle", load }),
+}));
+
+it("reads an early interval once and keeps a partial one without proposing either", () => {
+  const submit = vi.fn();
+  function Proposal({ record }: { record: { threadId: string } | { candidacyId: string } }) {
+    const { fields, dateRef, startRef, endRef, pickOverlap } = useProposalFields();
+    useSlotFitNote({ record, fields, timeZone: "UTC", locale: "en", separator: "-" });
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <Input name="date" type="date" ref={dateRef} />
+        <Input name="start" type="time" ref={startRef} />
+        <Input name="end" type="time" ref={endRef} />
+        <output>{JSON.stringify(fields)}</output>
+        <button
+          type="button"
+          onClick={() => pickOverlap({ ...fields, start: "11:00", end: "12:00" })}
+        >
+          Pick
+        </button>
+        <button type="submit">Propose</button>
+      </form>
+    );
+  }
+  const pair = (
+    <>
+      <Proposal record={{ threadId: "a" }} />
+      <Proposal record={{ candidacyId: "b" }} />
+    </>
+  );
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(pair);
+  const forms = Array.from(container.querySelectorAll("form"));
+  const checkFields = () => {
+    for (const form of forms) {
+      expect(form.querySelector("output")?.textContent).toBe(
+        JSON.stringify(Object.fromEntries(new FormData(form))),
+      );
+    }
+  };
+  const values = ["2001-01-02", "09:00", "10:00", "2001-01-03", "09:00", ""];
+  for (const [index, field] of container.querySelectorAll("input").entries())
+    field.value = values[index] ?? "";
+  let root: Root | undefined;
+  vi.useFakeTimers();
+  try {
+    act(() => {
+      root = hydrateRoot(container, pair);
+    });
+    checkFields();
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+    expect(load.mock.calls).toEqual([
+      [
+        "/org/slot-fit?threadId=a&startsAt=2001-01-02T09%3A00%3A00.000Z&endsAt=2001-01-02T10%3A00%3A00.000Z",
+      ],
+    ]);
+    act(() => forms[1]?.querySelector("button")?.click());
+    checkFields();
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+    expect(load).toHaveBeenLastCalledWith(
+      "/org/slot-fit?candidacyId=b&startsAt=2001-01-03T11%3A00%3A00.000Z&endsAt=2001-01-03T12%3A00%3A00.000Z",
+    );
+    expect(submit).not.toHaveBeenCalled();
+    act(() => forms[1]?.requestSubmit());
+    expect(submit).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => root?.unmount());
+    vi.useRealTimers();
+  }
+});

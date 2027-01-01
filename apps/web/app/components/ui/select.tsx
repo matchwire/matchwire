@@ -3,6 +3,7 @@ import { cn, FOCUS_RING, HELD_FACE } from "./cn";
 import { useHeldField } from "./held-field";
 import { ChevronDownIcon } from "./icons";
 import { controlBorder, useFieldWiring } from "./input";
+import { useHydrated } from "./use-hydrated";
 
 export type SelectProps = ComponentProps<"select"> & {
   invalid?: boolean;
@@ -85,12 +86,16 @@ export function Select({
   ...props
 }: SelectProps) {
   const { invalid, describedBy } = useFieldWiring(invalidProp, describedByProp);
-  const heldField = useHeldField<HTMLSelectElement>(disabled, {
-    onFocus,
-    onBlur,
-    onKeyDown,
-    onMouseDown,
-  });
+  const ready = useHydrated();
+  const heldField = useHeldField<HTMLSelectElement>(
+    disabled || (!ready && !props.name && props.value !== undefined),
+    {
+      onFocus,
+      onBlur,
+      onKeyDown,
+      onMouseDown,
+    },
+  );
   return (
     <span className={cn("relative block max-w-full", variant !== "compact" && "w-full", className)}>
       <select

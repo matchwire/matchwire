@@ -318,6 +318,18 @@ it("retains the version without revalidation for unmarked errors", async () => {
   expect(received[1]).toMatchObject({ _action: "save-conditions", expectedVersion: "1" });
 });
 
+it.each([19, 20])(
+  "respects the search limit with %i preferred occupations after loading",
+  async (count) => {
+    const desiredOccupations = Array.from({ length: count }, (_, i) => ({
+      id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+      name: `Occupation ${i}`,
+    }));
+    await mount({ profile: { ...BASE_PROFILE, desiredOccupations } });
+    expect(inputByTestId(container, "conditions-occupations-input").disabled).toBe(count === 20);
+  },
+);
+
 it("shows office frequency under work style", async () => {
   await mount();
   const section = byTestId("conditions-section-workstyle");

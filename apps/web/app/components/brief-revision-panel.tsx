@@ -9,6 +9,7 @@ import { Banner } from "./ui/banner";
 import { Button } from "./ui/button";
 import { Confirm } from "./ui/confirm";
 import { Disclosure, DisclosureContent, DisclosureTrigger } from "./ui/disclosure";
+import { useHydrated } from "./ui/use-hydrated";
 
 /**
  * The brief-revision proposal panel: the accumulated
@@ -65,6 +66,7 @@ export function BriefRevisionPanel({
   revision: BriefRevisionView | null | undefined;
 }) {
   const { t } = useTranslation("jobs");
+  const ready = useHydrated();
   const approve = useFetcher<DecisionData>();
   const dismiss = useFetcher<DecisionData>();
   const [unchecked, setUnchecked] = useState<readonly string[]>([]);
@@ -140,10 +142,13 @@ export function BriefRevisionPanel({
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {revision.items.map((item) => (
           <li key={item.id} data-testid={`brief-revision-item-${item.id}`}>
-            <label className={`${DRAFT_CARD_CLASSES} cursor-pointer`}>
+            <label
+              className={`${DRAFT_CARD_CLASSES} ${ready ? "cursor-pointer" : "cursor-not-allowed"}`}
+            >
               <span className="flex items-start gap-2">
                 <input
                   type="checkbox"
+                  disabled={!ready}
                   className="mt-0.5"
                   checked={!unchecked.includes(item.id)}
                   onChange={(event) =>

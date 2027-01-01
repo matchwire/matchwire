@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { cn, HELD_FACE } from "./cn";
 import { useHeldField } from "./held-field";
 import { CONTROL_CLASSES, controlBorder } from "./input";
+import { useHydrated } from "./use-hydrated";
 
 /**
  * The input half of the ARIA combobox pattern. This primitive owns the aria
@@ -41,12 +42,16 @@ export function ComboboxInput({
   onPaste,
   ...props
 }: ComboboxInputProps) {
-  const heldField = useHeldField<HTMLInputElement>(disabled, {
-    onFocus,
-    onBlur,
-    onKeyDown,
-    onMouseDown,
-  });
+  const ready = useHydrated();
+  const heldField = useHeldField<HTMLInputElement>(
+    disabled || (!ready && props.value !== undefined),
+    {
+      onFocus,
+      onBlur,
+      onKeyDown,
+      onMouseDown,
+    },
+  );
   return (
     <input
       readOnly={heldField.held ? true : readOnly}
