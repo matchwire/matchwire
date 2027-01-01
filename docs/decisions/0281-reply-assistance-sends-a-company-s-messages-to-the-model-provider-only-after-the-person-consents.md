@@ -1,4 +1,4 @@
-# 0281 — Reply assistance sends a company's messages to the model provider only after the person consents on the screen
+# 0281 — Reply assistance sends a company's messages to the model provider only after the person consents
 
 Status: Accepted (2027-01-01)
 
@@ -21,7 +21,7 @@ the secrecy of communications, an operator may hand the content of a message
 to a third party only with the valid consent of the person whose message
 service it is, and a general acceptance of terms is usually not that consent.
 An operator that runs this software must be able to show that each person
-agreed to this particular processing after reading what it does. The model
+agreed to this particular processing after being told what it does. The model
 provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
 
 ## Decision
@@ -36,23 +36,32 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   times of each consent and each stop stay readable while the person lives,
   and all of it dies with the person. `reply-assist-consent.ts` is the only
   writer (ADR-0101).
-- **A consent names the notice the person read.**
+- **A consent names the notice the person was told.**
   `REPLY_ASSIST_NOTICE_VERSION` in `@matchwire/schema` is that notice's
   version, and a consent counts only for the version in force. Whoever changes
   what is sent, the provider or the purpose raises the version, and every
-  person is asked again.
+  person is asked again. `REPLY_ASSIST_NOTICE` beside it holds the notice's
+  sentences in each language of the product, and a test holds the screens'
+  catalog equal to it, so every surface consents to one text.
 - **Three places ask before a message leaves, and each fails closed.** The
   message seam enqueues the preparation only for a candidate whose consent
   stands. The preparation asks again before it reads the chat, so a job
   enqueued before a stop, or before this decision shipped, reads nothing. The
   reply box's draft request refuses `consent_required` before it reads the
   chat.
-- **The person consents and stops on the screen, where the notice is.** The
-  chat shows the notice when a person who has not consented presses the draft
-  button, and one press records the consent and makes the draft. The settings
-  show the same notice beside a switch that turns reply assistance on and off.
-  No MCP tool grants or stops it: a consent that a connected AI gave would be
-  a consent to a notice the person did not read.
+- **The person consents and stops where the notice is, on the screen or
+  through their connected AI.** The chat shows the notice when a person who
+  has not consented presses the draft button, and one press records the
+  consent and makes the draft. The settings show the same notice beside a
+  switch that turns reply assistance on and off. Over MCP,
+  `get_reply_draft_setting` returns the state, the notice and its version,
+  and `set_reply_draft_setting` turns reply assistance on for that version or
+  off, under the conversation scope and for the connection's own person. The
+  product canon reserves exactly two acts to the screen, and this consent is
+  not one of them, so the person's AI acts here as the person does (§2, §5).
+  The write's description says what the notice says, and turning on without
+  the version in force is refused `stale_notice`, so the AI has the notice to
+  tell the person before it consents for them.
 - **A person who has not consented loses only the processing.** Messages are
   stored, delivered and notified as before, the person's agent is woken as
   before, the reply box sends as before, and a draft or an asked item that
@@ -83,6 +92,10 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   a third party.
 - Show the notice as a standing card in every chat — a person who decided not
   to consent would read the same request on every visit.
+- Keep the consent on the screen only, with no MCP tool — the canon gives the
+  person's AI every act of the screen but two, and a third reserved act would
+  need a reason of the kind those two have. This one has none: the AI acts
+  with the person's authority, and the tools hand it the notice to pass on.
 
 ## Consequences
 
@@ -102,4 +115,9 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   a recipient that the notice does not name, and must tell people so before
   doing it.
 - The person's connected AI can read a standing draft through
-  `get_conversation` as before, and cannot turn reply assistance on or off.
+  `get_conversation` as before, and can turn reply assistance on and off with
+  the conversation write scope. The consent screen of a connection names that
+  in the scope's lines. A connection that held the scope before this decision
+  gains the act without a new authorization.
+- A consent row records the person, the notice version and the times. It does
+  not record whether the screen or a connected AI wrote it.

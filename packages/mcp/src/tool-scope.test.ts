@@ -73,6 +73,9 @@ const EXPECTED_SCOPES: Record<string, ApiScopeCategory> = {
   list_employer_threads: "thread",
   get_employer_thread: "thread",
   reply_to_conversation: "conversation",
+  // The consent governs what is done with the person's chats (ADR-0281).
+  get_reply_draft_setting: "conversation",
+  set_reply_draft_setting: "conversation",
   propose_conversation_interview_slot: "thread",
   reply_to_candidate: "thread",
   save_thread_workstate: "thread",
@@ -297,6 +300,8 @@ const EXPECTED_REQUIRED = [
   "set_notification_preference",
   "get_drafting_instructions",
   "set_drafting_instruction",
+  "get_reply_draft_setting",
+  "set_reply_draft_setting",
   "get_interest_note_draft",
   "create_person_webhook_endpoint",
   "list_person_webhook_endpoints",
@@ -407,6 +412,8 @@ const EXPECTED_CANDIDATE_REALM = [
   "set_notification_preference",
   "get_drafting_instructions",
   "set_drafting_instruction",
+  "get_reply_draft_setting",
+  "set_reply_draft_setting",
   "get_interest_note_draft",
   "create_person_webhook_endpoint",
   "list_person_webhook_endpoints",
@@ -632,7 +639,7 @@ const EXPECTED_IF_BOUND_ELSE_MEMBER = [
 ].sort();
 
 describe("registry scope declarations", () => {
-  it("covers all 141 tools, exactly", () => {
+  it("covers all 143 tools, exactly", () => {
     // THIS name-set equality is the registry census's canon and the one
     // place its size is held: no integration suite pins the total or
     // re-lists the names. An addition or a removal reddens here and in
@@ -743,7 +750,7 @@ describe("registry binding declarations", () => {
     expect(byBinding.ifBound?.sort()).toEqual(EXPECTED_IF_BOUND);
     expect(byBinding.ifBoundElseMember?.sort()).toEqual(EXPECTED_IF_BOUND_ELSE_MEMBER);
     expect(byBinding.none?.sort()).toEqual(Object.keys(EXPECTED_NO_SUBJECT).sort());
-    // 66 + 3 + 17 + 55 = 141 as literals, so a tool that moves between buckets
+    // 68 + 3 + 17 + 55 = 143 as literals, so a tool that moves between buckets
     // without the tables moving with it fails on the size too (the six job
     // webhook tools are the EE module's bundle).
     expect([
@@ -751,8 +758,8 @@ describe("registry binding declarations", () => {
       byBinding.ifBound?.length,
       byBinding.ifBoundElseMember?.length,
       byBinding.none?.length,
-    ]).toEqual([66, 3, 17, 55]);
-    expect(66 + 3 + 17 + 55).toBe(productTools.length);
+    ]).toEqual([68, 3, 17, 55]);
+    expect(68 + 3 + 17 + 55).toBe(productTools.length);
   });
 
   it('rule "T" is exactly the subject-less tools whose input names a person', () => {
@@ -898,7 +905,7 @@ describe("registry binding declarations", () => {
       expect(received, `${tool.name} handler input`).toEqual([{ [field]: BOUND }]);
       walked.push(tool.name);
     }
-    expect(walked).toHaveLength(66 + 3 + 17);
+    expect(walked).toHaveLength(68 + 3 + 17);
   });
 });
 

@@ -2266,12 +2266,13 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   agent's authority, and an agent cannot perform it (§Authority). This is a
   circularity ruling, not a "consent is human" ruling — disclosure consent
   has full MCP parity (ADR-0093). The consent to reply assistance has
-  no tool either, for a reason of its own: matchwire sends a company's messages
+  the same parity: matchwire sends a company's messages
   in a person's chats to the model provider, to draft the reply and to find
   the profile sections those messages ask for, only while the person's row
   in `reply_assist_consents` stands for the notice in force, and the person
-  consents and stops on the screen where that notice is, never through a
-  tool (ADR-0281). The message seam, the preparation job and the reply
+  consents and stops on the screen or through `set_reply_draft_setting`,
+  which takes the version of the notice that `get_reply_draft_setting`
+  returned (ADR-0281). The message seam, the preparation job and the reply
   box's draft request each ask `reply-assist-consent.ts` before a message
   leaves, and each fails closed. No ask verb exists: an agent that wants
   a wider mandate is re-authorized by the person on a fresh authorization

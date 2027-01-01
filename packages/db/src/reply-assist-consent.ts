@@ -12,14 +12,15 @@ import { type AnyDb, type Transaction, withTransaction } from "./transaction";
  * enqueues the preparation, the preparation asks again before it reads the
  * chat, and the reply box's own draft request asks before it generates.
  *
- * Consenting and stopping are the person's acts on the screen, where the
- * notice is. No MCP tool calls either writer. The person id always comes
- * from the session.
+ * Consenting and stopping are the person's acts, on the screen or through
+ * their connected AI (`set_reply_draft_setting`), and each surface shows or
+ * returns the notice. The person id always comes from the session or from
+ * the connection's own person.
  */
 
 /** Why {@link grantReplyAssistConsent} refused. A refusal writes nothing. */
 export type ReplyAssistConsentRefusalReason =
-  /** The request names a notice other than the one in force: the person read something else. */
+  /** The request names a notice other than the one in force: the consent would be to another text. */
   | "stale_notice"
   /** The person id resolves to no person (garbage and missing are one answer). */
   | "person_not_found";
@@ -59,7 +60,7 @@ export async function hasReplyAssistConsent(
 }
 
 /**
- * Record the person's consent to the notice they read. Idempotent: a consent
+ * Record the person's consent to the notice they were told. Idempotent: a consent
  * that already stands for the notice in force is left as it is. A standing
  * consent to an earlier notice is stopped and the new one appended, in one
  * transaction. Refuses a notice other than the one in force.

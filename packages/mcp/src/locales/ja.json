@@ -90,6 +90,7 @@
   "reason.required_unanswered": "評価を提出する前に、必須項目にすべて回答してください。",
   "reason.rows_limit": "保存できる条件の上限を超えます。条件の数を減らしてください。",
   "reason.sms_kind_not_served": "SMSで受け取れるのは面接のリマインダーだけです。この通知には別の受け取り方法を選んでください。",
+  "reason.stale_notice": "説明が変わったか、版が指定されていません。get_reply_draft_settingを読み、そのnoticeVersionを渡してください。",
   "reason.text_too_long": "条件の文が長すぎます。短くしてから保存してください。",
   "reason.version_ceiling": "この許可は版の上限に達したため、これ以上変更できません。",
   "reason.kind_direction_mismatch": "{face, select, candidate {本人の接続では、person_to_jobにinterested、not_interested、withdrawnのいずれかを指定してください。} other {企業の接続では、job_to_personにdeclinedかnot_interestedを指定してください。求人を提案するときはpropose_jobsを使ってください。}}",

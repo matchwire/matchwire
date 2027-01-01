@@ -47,6 +47,7 @@ import {
   OrgBriefDefaultsRefusedError,
   PersonWebhookEndpointRefusedError,
   ProposalRequestRefusedError,
+  ReplyAssistConsentRefusedError,
   ProfileSectionsInvalidError,
   ProfileVersionConflictError,
   ConversationEngagementNotFoundError,
@@ -126,6 +127,10 @@ export function toolErrorPayloadFromDbError(error: unknown): ToolErrorPayload | 
     // actor ≠ subject, which the binding rules out), and the bound subject
     // makes it a caller-state fact, not an oracle.
     error instanceof DisclosurePolicyRefusedError ||
+    // The reply assistance consent choke: `stale_notice` answers the caller's
+    // own input against a constant, and the bound subject makes
+    // `person_not_found` a caller-state fact, so neither is an oracle.
+    error instanceof ReplyAssistConsentRefusedError ||
     // The agreement seam (ADR-0229): the thread reasons are the messaging
     // seam's own words, `no_open_agreement` folds another person's record, an
     // answered one and a garbage id into one answer over the bound person —

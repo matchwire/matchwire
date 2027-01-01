@@ -1,0 +1,61 @@
+{
+  "name": "set_reply_draft_setting",
+  "title": "Turn reply drafts on or off for the person",
+  "description": "Record or stop the person's consent to reply drafts. To turn it on, pass the noticeVersion from get_reply_draft_setting and tell the person what the notice says. To draft replies and find the profile items a company asks about, matchwire sends Anthropic, the AI model's provider, the company's recent messages in that chat, the person's replies between them, the company name, the job title and a profile summary without name, contact details or desired conditions. Anthropic does not train on them. Only the person sees the drafts and the items, and matchwire never sends a reply. Turning it off needs no version and takes effect for the next message. Drafts that already stand stay. Receiving, replying and notifications stay as they are either way.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "True to turn reply drafts on for the notice in force, false to stop them."
+      },
+      "noticeVersion": {
+        "description": "The noticeVersion from get_reply_draft_setting that the person was told. Required to turn on.",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "required": [
+      "enabled"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "True while the person's consent stands for the notice in force."
+      },
+      "noticeVersion": {
+        "type": "string",
+        "maxLength": 256,
+        "description": "The version of the notice in force. Pass it to set_reply_draft_setting."
+      }
+    },
+    "required": [
+      "personId",
+      "enabled",
+      "noticeVersion"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

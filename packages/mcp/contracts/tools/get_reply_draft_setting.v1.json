@@ -1,0 +1,90 @@
+{
+  "name": "get_reply_draft_setting",
+  "title": "Get the person's reply draft setting",
+  "description": "Read whether matchwire prepares reply drafts when a company's message arrives. Start with this before set_reply_draft_setting. The result has the notice that the consent is to, in each language, and its version. Tell the person what it says in their language. The person can stop reply drafts at any time.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID for this result."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "True while the person's consent stands for the notice in force."
+      },
+      "noticeVersion": {
+        "type": "string",
+        "maxLength": 256,
+        "description": "The version of the notice in force. Pass it to set_reply_draft_setting."
+      },
+      "notice": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "en",
+            "ja",
+            "zh-Hans",
+            "zh-Hant"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "what": {
+              "type": "string",
+              "description": "What is sent, and to whom."
+            },
+            "why": {
+              "type": "string",
+              "description": "Why it is sent, and that the provider does not train on it."
+            },
+            "result": {
+              "type": "string",
+              "description": "Who sees the result, and that matchwire sends no reply."
+            }
+          },
+          "required": [
+            "what",
+            "why",
+            "result"
+          ],
+          "additionalProperties": false,
+          "description": "The notice in one language."
+        },
+        "required": [
+          "en",
+          "ja",
+          "zh-Hans",
+          "zh-Hant"
+        ],
+        "description": "The notice in force by language. Use the person's language, or English."
+      }
+    },
+    "required": [
+      "personId",
+      "enabled",
+      "noticeVersion",
+      "notice"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+  }
+}

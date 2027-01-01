@@ -8,12 +8,12 @@ import {
 
 /**
  * Server-side access to the person's consent to reply assistance (ADR-0281):
- * consenting and stopping are the person's acts on the screen, and this module
- * is the settings' road to both. The reply box's draft request grants through
- * the same choke point (`redraftConversationReply` in `conversations.server.ts`)
- * when the person agrees at the chat's notice. The person is always the
- * SESSION person, resolved by the route (`requireCandidateSession`), never a
- * form value.
+ * the settings' road to consenting and stopping, through the same choke point
+ * the MCP tools write through. The reply box's draft request grants through
+ * that choke point too (`redraftConversationReply` in
+ * `conversations.server.ts`) when the person agrees at the chat's notice. The
+ * person is always the SESSION person, resolved by the route
+ * (`requireCandidateSession`), never a form value.
  */
 
 /** Whether the session person's consent stands for the notice in force. */

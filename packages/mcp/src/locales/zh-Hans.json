@@ -90,6 +90,7 @@
   "reason.required_unanswered": "请回答所有必答题后再提交评估。",
   "reason.rows_limit": "保存后会超出条件数量上限。请减少条件数量。",
   "reason.sms_kind_not_served": "只有面试提醒可以通过短信接收。请为此通知选择其他渠道。",
+  "reason.stale_notice": "说明已更改，或未提供版本。请读取get_reply_draft_setting，并传入其中的noticeVersion。",
   "reason.text_too_long": "有一条条件过长。请缩短后再保存。",
   "reason.version_ceiling": "该许可已达到版本上限，无法再更改。",
   "reason.kind_direction_mismatch": "{face, select, candidate {以本人身份连接时，请将person_to_job与interested、not_interested或withdrawn搭配使用。} other {以企业身份连接时，请将job_to_person与declined或not_interested搭配使用。要提议职位，请使用propose_jobs。}}",

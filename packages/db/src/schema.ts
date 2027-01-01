@@ -2826,7 +2826,7 @@ export const replyAssistConsents = pgTable(
     personId: uuid("person_id")
       .notNull()
       .references(() => persons.id, { onDelete: "cascade" }),
-    /** The version of the notice the person read when they consented. */
+    /** The version of the notice the person was told when they consented. */
     noticeVersion: text("notice_version").notNull(),
     grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
     /** Set once when the person stops reply assistance; a standing consent has NULL here. */

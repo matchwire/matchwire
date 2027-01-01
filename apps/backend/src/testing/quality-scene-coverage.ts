@@ -104,7 +104,7 @@ export const UNSTAGED_TOOL_LEDGER: readonly { reason: string; tools: readonly st
   },
   {
     reason:
-      "A person's own profile edits, private conditions, drafting instructions, time zone, availability and profile suggestions. They are the person's standing choices; no stage names them.",
+      "A person's own profile edits, private conditions, drafting instructions, consent to reply drafts, time zone, availability and profile suggestions. They are the person's standing choices; no stage names them.",
     tools: [
       "update_candidate_profile",
       "import_resume",
@@ -116,6 +116,8 @@ export const UNSTAGED_TOOL_LEDGER: readonly { reason: string; tools: readonly st
       "save_intent",
       "get_drafting_instructions",
       "set_drafting_instruction",
+      "get_reply_draft_setting",
+      "set_reply_draft_setting",
       "get_person_time_zone",
       "set_person_time_zone",
       "set_person_interview_lead_time",
