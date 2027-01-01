@@ -355,7 +355,9 @@ export type SaveIntentInput = z.infer<typeof saveIntentInputSchema>;
 const foldedStrongVerbSchema = z.strictObject({
   kind: z
     .enum(STRONG_INTEREST_KINDS)
-    .describe("Latest response that affects interest or a proposal."),
+    .describe(
+      "This side's current response. You see your own latest response even if it is negative.",
+    ),
   eventId: z.uuid().describe("Event ID for the most recent action of this type."),
   occurredAt: isoDatetimeSchema().describe("Time of this action (ISO 8601, UTC)."),
 });
@@ -371,21 +373,30 @@ const foldedWeakVerbSchema = z.strictObject({
   occurredAt: isoDatetimeSchema().describe("Time of this action (ISO 8601, UTC)."),
 });
 
+const sideVisibility =
+  "Only you see your private Save or Unsave in weak. " +
+  "On the other side, strong shows only the candidate's current interest (interested) or the company's current job proposal (offered). " +
+  "A missing strong on that side can mean no response or a hidden response such as a pass.";
+
 /** Projection of {@link InterestSideState} with ISO dates, limited to what the audience may read. */
 export const interestSideStateSchema = z
   .strictObject({
     strong: foldedStrongVerbSchema.optional(),
     weak: foldedWeakVerbSchema.optional(),
   })
-  .describe(
-    "One side's folded state: the winning strong verb, and its private weak verb only for the acting side, if any.",
-  );
+  .describe(sideVisibility);
 
 /** Audience projection of {@link PairInterestState} for tool outputs (ISO dates). */
 export const pairInterestStateSchema = z
   .strictObject({
-    personToJob: interestSideStateSchema.describe("The candidate side (direction person_to_job)."),
-    jobToPerson: interestSideStateSchema.describe("The employer side (direction job_to_person)."),
+    personToJob: interestSideStateSchema.describe(
+      `The candidate side (direction person_to_job). ${sideVisibility}` +
+        " On a company connection, check the matching job in list_proposal_options. " +
+        'If the candidate passed on the proposal, jobs[].current.state is "passed". The current field can also be null.',
+    ),
+    jobToPerson: interestSideStateSchema.describe(
+      `The employer side (direction job_to_person). ${sideVisibility}`,
+    ),
     mutual: z
       .boolean()
       .describe(
