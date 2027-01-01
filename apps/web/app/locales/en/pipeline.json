@@ -46,7 +46,7 @@
     "moveQuestion": {
       "accepted": "This moves {name} to {state} for {job}. The candidate can see the change in their selection timeline. This change sends no email or push notification. You cannot undo this move.",
       "interviewing": "This moves {name} to {state}. The candidate can see the change in their selection timeline. This change sends no email or push notification. You cannot undo this move.",
-      "offered": "This moves {name} to {state} for {job}. The candidate can see the offer in their selection timeline. They may also get an email or push notification, depending on their settings and which channels are available. If their name is private, your company requests it separately unless a request is already pending. You cannot undo this move.",
+      "offered": "This moves {name} to {state} for {job}. The candidate can see the offer in their selection timeline. They may also get an email or push notification, depending on their settings and which channels are available. If their name is private, your company requests it separately. For this job, no new name request goes out if one is pending or a previous offer already triggered one. You cannot undo this move.",
       "screening_passed": "This moves {name} to {state}. The candidate can see the change in their selection timeline. This change sends no email or push notification. You cannot undo this move."
     },
     "movesHeading": "Next moves",

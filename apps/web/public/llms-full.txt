@@ -714,7 +714,14 @@ Under **When to share automatically**, choose a setting for each item. If a comp
 
 When a company asks for something your setting does not open automatically, the request comes as a card with **Share** and **Decline**, in Decisions and under **Sharing with this company** on the selection page and in the chat. A request for a phone number you have not registered offers **Add a phone number** in place of Share; the request for your phone number is filed when an interview is confirmed. A company may also ask for your name or a contact detail at a stage of selection that it has set; the card then says that the company asks for it at this stage of selection. The card explains why it is asking, with **You don't answer requests automatically, so please confirm here.** for a material, or, for your name, **Your setting is** followed by your current step and **Your name is not open to this company yet, so please confirm here.**
 
-Declining shares nothing, and you can decline any request. A request that you declined is not sent again. After you decline a request for your name or a contact detail, no request for that item comes at a stage that the company has set. The same company can still ask you for the same item in four cases. A staff member can send you a new request. A job that asks for a document can send its own request for it at the stage that the job states, even after you declined a request for the same document from a staff member or from another job of the company. When the company sends you an offer and your name is not open to it, matchwire asks for your name, because your acceptance cannot be recorded without it. When an interview is confirmed, matchwire asks for each contact detail that you have not shared with the company. After you answer one of the last two requests, it does not come again in the same selection. No request opens anything until you choose **Share**.
+You can decline any request. Declining shares nothing. After you decline a request for your name or a contact detail, the company’s settings no longer trigger a request for that item at a selection stage. The same company can still ask for the item in four situations.
+
+- A staff member can send a new request.
+- A job can request a document at the stage specified in the posting, even if you declined a request for that document from a staff member or for another job at the same company.
+- When the company makes an offer, it needs your name to record your acceptance. If your name is still private, matchwire asks you to share it. For the same job, matchwire skips this request if a name request is pending or an earlier offer already triggered one. For terms agreed outside a job posting, the same rule applies per agreement. Even if you declined that offer’s request and applied again, a new offer for the same job does not repeat it.
+- When an interview is confirmed, matchwire asks for each contact detail you have not shared with the company. Once you answer, confirming another interview during that selection does not trigger another request for that detail.
+
+A request shares nothing until you choose **Share**.
 
 ### A setting change is not retroactive
 
@@ -2788,8 +2795,7 @@ pnpm dlx web-push generate-vapid-keys
 # MW_VAPID_SUBJECT=mailto:ops@example.com
 ```
 
-While the three variables are unset, the settings panel does not render the
-push column at all. The notifications table shows the email column only.
+When these variables are unset, the Notifications tab hides the push column.
 
 Subscribing is always an explicit per-browser action on the settings panel
 (the app never auto-prompts for notification permission). Expired
