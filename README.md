@@ -7,6 +7,8 @@
 
 # matchwire
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/matchwire/matchwire)
+
 **matchwire is an open-core platform for hiring.** The open-source
 Community edition is designed primarily for internal job postings and
 community hiring. You can host it for employees looking for a new role
