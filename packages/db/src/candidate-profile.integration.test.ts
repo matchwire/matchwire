@@ -121,16 +121,17 @@ beforeEach(async () => {
 const context = () => ({ organizationId });
 
 describe("createCandidateProfile", () => {
-  it("inserts a person + version-1 row; the profile round-trips via getCandidateProfile", async () => {
+  it("folds name whitespace in the person, version 1 and the profile read back", async () => {
     const created = await createCandidateProfile(t.db, {
       identityEmail: "hanako@example.com",
-      resume: resume(),
+      resume: resume({ basics: { name: "Smith\t\u3000Hana" } }),
     });
     expect(created.version).toBe(1);
 
     const personRows = await t.db.select().from(persons).where(eq(persons.id, created.personId));
     expect(personRows).toHaveLength(1);
     expect(personRows[0]?.name).toBe("Smith Hana");
+    expect(personRows[0]?.resume).toEqual(resume());
     expect(personRows[0]?.email).toBe("hanako@example.com");
     expect(personRows[0]?.subjectToken).toBeTruthy();
 
@@ -140,6 +141,7 @@ describe("createCandidateProfile", () => {
       .where(eq(profileVersions.personId, created.personId));
     expect(versionRows).toHaveLength(1);
     expect(versionRows[0]?.version).toBe(1);
+    expect(versionRows[0]?.resume).toEqual(resume());
 
     const loaded = await getCandidateProfile(t.db, created.personId);
     expect(loaded).not.toBeNull();
@@ -460,7 +462,7 @@ describe("side-job mobility normalization in createCandidateProfile (ADR-0084)",
 });
 
 describe("saveCandidateProfile", () => {
-  it("appends version n+1, updates persons.resume/name, and preserves identity email", async () => {
+  it("folds name whitespace on save and preserves the previous version and identity email", async () => {
     const { personId } = await createCandidateProfile(t.db, {
       identityEmail: "identity@example.com",
       resume: resume(),
@@ -472,10 +474,11 @@ describe("saveCandidateProfile", () => {
     });
     const saved = await saveCandidateProfile(t.db, {
       personId,
-      resume: updated,
+      resume: { ...updated, basics: { name: "Hana  \t\u3000Yamada" } },
       expectedVersion: 1,
     });
     expect(saved.version).toBe(2);
+    expect(saved.resume).toEqual(updated);
 
     const person = first(await t.db.select().from(persons).where(eq(persons.id, personId)));
     expect(person.resume).toEqual(updated);
@@ -483,11 +486,30 @@ describe("saveCandidateProfile", () => {
     expect(person.email).toBe("identity@example.com");
 
     const versions = await t.db
-      .select({ version: profileVersions.version })
+      .select({ version: profileVersions.version, resume: profileVersions.resume })
       .from(profileVersions)
       .where(eq(profileVersions.personId, personId))
       .orderBy(asc(profileVersions.version));
-    expect(versions.map((row) => row.version)).toEqual([1, 2]);
+    expect(versions).toEqual([
+      { version: 1, resume: resume() },
+      { version: 2, resume: updated },
+    ]);
+  });
+
+  it("rejects a name over the limit before folding spaces and writes no version", async () => {
+    const { personId } = await createCandidateProfile(t.db, { resume: resume() });
+    const name = `A${" ".repeat(STRING_SHORT_MAX_LENGTH - 1)}B`;
+    await expect(
+      saveCandidateProfile(t.db, {
+        personId,
+        resume: resume({ basics: { name } }),
+        expectedVersion: 1,
+      }),
+    ).rejects.toMatchObject({ issues: [{ path: ["basics", "name"] }] });
+    expect(await getCandidateProfile(t.db, personId)).toMatchObject({
+      version: 1,
+      resume: resume(),
+    });
   });
 
   it("rejects an oversized basics.summary on whole-document writes including MCP imports", async () => {
