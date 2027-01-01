@@ -514,6 +514,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
   // the chip alone; `skl=` is absence (not 400). That an empty value
   // among values is refused is held by `search-params.test.ts` in apps/web.
   await page.goto("/search?skl=Go&emp=FULL_TIME");
+  await expectHydrated(page);
   await expect(page.getByTestId("search-chip-skl")).toBeVisible();
   await expect(page.getByTestId("search-chip-emp")).toBeVisible();
   await expect(page.getByTestId("search-frame-count")).toHaveText("2");
@@ -531,6 +532,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
 
   // Submitted free text still excludes jobs outside the saved frame.
   await page.goto("/search");
+  await expectHydrated(page);
   await page.getByTestId("search-query").fill(matchText);
   await page.getByTestId("search-submit").click();
   await expect(page.getByTestId(`hit-${inFrame[0]}`)).toBeVisible();
@@ -559,6 +561,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
   // is the one chunk-bearing in-frame hit under either word, and a word no
   // posting lists empties the result.
   await page.goto("/search?skl=Go");
+  await expectHydrated(page);
   await page.getByTestId("search-query").fill(matchText);
   await page.getByTestId("search-submit").click();
   await expect(page).toHaveURL(/q=/);
@@ -606,6 +609,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
 
   // Empty results expose a path back to condition review.
   await page.goto("/search?sal=JPY:99000000");
+  await expectHydrated(page);
   await expect(page.getByTestId("browse-empty")).toBeVisible();
   await page.getByTestId("browse-empty-open-band").click();
   await expect(page.getByTestId("search-band")).toBeVisible();
@@ -614,6 +618,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
   // shared shell header is outside this surface's responsibility.
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/search");
+  await expectHydrated(page);
   await expect(page.getByTestId("browse-list")).toBeVisible();
   await page.getByTestId("search-band-toggle").click();
   await expect(page.getByTestId("search-band")).toBeVisible();
@@ -744,6 +749,7 @@ test("Saved jobs include past interests outside the frame and support removal an
 
   // Switching tabs preserves URL condition overrides.
   await page.goto("/search?emp=FULL_TIME");
+  await expectHydrated(page);
   await page.getByTestId("search-tab-interests").click();
   await expect(page).toHaveURL(/tab=interests/);
   await expect(page).toHaveURL(/emp=FULL_TIME/);
