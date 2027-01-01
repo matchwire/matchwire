@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.10](https://github.com/matchwire/matchwire/compare/v0.14.9...v0.14.10) (2027-01-01)
+
+
+### Bug Fixes
+
+* exclude paused jobs before counting and paging search results ([#136](https://github.com/matchwire/matchwire/issues/136)) ([2704bab](https://github.com/matchwire/matchwire/commit/2704bab724afc6c70b7481e3448d8a3f6863b78d))
+* honor job pauses when candidates and companies respond ([#135](https://github.com/matchwire/matchwire/issues/135)) ([9c7639c](https://github.com/matchwire/matchwire/commit/9c7639c0b3c5e980521bd4006e4c2b441d9f5ecc))
+
 ## [0.14.9](https://github.com/matchwire/matchwire/compare/v0.14.8...v0.14.9) (2027-01-01)
 
 
