@@ -727,7 +727,7 @@ export const convertCandidacyTool = defineTool({
     endPriorEmployment: endPriorEmploymentSchema
       .optional()
       .describe(
-        "Use candidacy.priorEmployment.id from get_pipeline_candidacy. Supply startDate. For internal_move set endDate to startDate. For resignation or termination use the departure date before startDate. Never end an employment before it began.",
+        "Use candidacy.priorEmployment.id from get_pipeline_candidacy. Supply startDate. For internal_move set endDate to startDate. For resignation or termination use the departure date before startDate. Never end an employment before it began. Unbound keys cannot end one.",
       ),
     employmentType: employmentTypeSchema.optional(),
   },
@@ -746,11 +746,28 @@ export const convertCandidacyTool = defineTool({
     try {
       // The edge is fixed by the verb; date and tenure semantics remain in
       // the database seam.
-      if (input.endPriorEmployment && !validHireDates(input.endPriorEmployment, input.startDate)) {
-        throw new EmploymentConflictError();
+      const staff = staffJobViewer(ctx);
+      if (input.endPriorEmployment) {
+        // Said from the call alone, before any employment is read.
+        if (staff.personId === null) {
+          throw new ToolRefusedError(
+            "ending an employment requires a person-bound credential",
+            { code: "forbidden", reason: "binding_required" },
+            { key: "end_employment_needs_person" },
+          );
+        }
+        if (input.startDate === undefined) {
+          throw new ToolRefusedError("startDate is required with endPriorEmployment", {
+            code: "refused",
+            reason: "start_date_required",
+          });
+        }
+        if (!validHireDates(input.endPriorEmployment, input.startDate)) {
+          throw new EmploymentConflictError();
+        }
       }
       const viewer = {
-        ...staffJobViewer(ctx),
+        ...staff,
         organizationId: employerViewer(ctx.viewer).organizationId,
       };
       result = await transitionCandidacy(ctx.db, viewer, {

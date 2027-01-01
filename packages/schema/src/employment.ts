@@ -40,11 +40,15 @@ export const endPriorEmploymentSchema = z.strictObject({
 });
 export type EndPriorEmployment = z.infer<typeof endPriorEmploymentSchema>;
 
+/**
+ * A transfer ends the prior employment on the day the new one starts. A
+ * departure ends it on an earlier day. The writer compares the end with the
+ * prior start, which only the stored row knows.
+ */
 export function validHireDates(end: EndPriorEmployment, startDate: string | undefined) {
   return (
     startDate !== undefined &&
     ISO_DATE.safeParse(startDate).success &&
-    end.endDate > "0000-12-31" &&
     (end.reason === "internal_move" ? end.endDate === startDate : end.endDate < startDate)
   );
 }

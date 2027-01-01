@@ -1142,13 +1142,17 @@ function isInterviewPassedReach(to: CandidacyState) {
   return to === "offered" || to === "accepted" || to === "converted";
 }
 
-/** Both selections must be visible together, even if the old posting has closed. */
+/**
+ * The employment that this viewer may end as it registers the next hire. Both
+ * selections must be visible together, even if the old posting has closed. An
+ * unbound key (`personId: null`) is no member of staff, so it is given none.
+ */
 export async function priorEmploymentFor(
   tx: Transaction,
   current: CandidacyRow,
   viewer: JobPostingViewer,
 ) {
-  if (viewer.side !== "staff" || current.state !== "accepted") return;
+  if (viewer.side !== "staff" || viewer.personId === null || current.state !== "accepted") return;
   const visible = seatRecordVisibleSql(viewer, current.organizationId, {
     jobId: sql`${requisitions.jobId}`,
     agreementId: sql`${requisitions.agreementId}`,
@@ -1257,7 +1261,7 @@ async function transitionCandidacyCore(
           priorActive?.id !== end.id ||
           end.endDate < priorActive.startDate ||
           viewer.side !== "staff" ||
-          viewer.personId === undefined
+          viewer.personId == null
         )
           throw new EmploymentConflictError();
         const staff = { side: "staff" as const, personId: viewer.personId };

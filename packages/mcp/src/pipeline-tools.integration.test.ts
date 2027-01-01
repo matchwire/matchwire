@@ -841,7 +841,21 @@ describe("convert_candidacy", () => {
     const { candidacy } = await openCandidacyForTest(t.db, { personId: candidateId, jobId: next });
     await reachMutualForTest(t.db, { personId: candidateId, jobId: next });
     await acceptCandidacy(candidacy.id);
-    const { client, close } = await connectedClient();
+    const staff = first(
+      await t.db
+        .insert(persons)
+        .values({ name: "Hiring Staff", resume: candidateResume("Hiring Staff") })
+        .returning({ id: persons.id }),
+    );
+    await t.db
+      .insert(orgMemberships)
+      .values({ organizationId, personId: staff.id, role: "member" });
+    const context = gateContext();
+    const { client, close } = await connectedClient({
+      ...context,
+      credential: { ...context.credential, personId: staff.id },
+    });
+    const unbound = await connectedClient();
     try {
       const startDate = "2025-02-28";
       await call(client, "convert_candidacy", { candidacyId, startDate });
@@ -862,6 +876,32 @@ describe("convert_candidacy", () => {
       ]) {
         expect((await call(client, "convert_candidacy", input)).isError).toBe(true);
       }
+      const undated = await call(client, "convert_candidacy", { ...target, endPriorEmployment });
+      expect(toolErrorEnvelopeOf(undated)?.error).toEqual({
+        code: "refused",
+        reason: "start_date_required",
+      });
+      expect(undated.content[0]?.text).toContain("startDate is required");
+      // An unbound key is not shown the employment, and is refused in the same
+      // words for an ID that exists and for one that does not.
+      const unboundRead = await call(unbound.client, "get_pipeline_candidacy", target);
+      expect(detailOutput.parse(unboundRead.structuredContent).candidacy).not.toHaveProperty(
+        "priorEmployment",
+      );
+      const refusals = [];
+      for (const prior of [id, crypto.randomUUID()]) {
+        refusals.push(
+          await call(unbound.client, "convert_candidacy", {
+            ...hire,
+            endPriorEmployment: { ...endPriorEmployment, id: prior },
+          }),
+        );
+      }
+      expect(refusals[0]).toEqual(refusals[1]);
+      expect(toolErrorEnvelopeOf(first(refusals))?.error).toEqual({
+        code: "forbidden",
+        reason: "binding_required",
+      });
       await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, next));
       expect((await call(client, "convert_candidacy", hire)).isError).toBe(true);
       expect(await employmentRows()).toHaveLength(1);
@@ -870,6 +910,7 @@ describe("convert_candidacy", () => {
       expect(convertOutput.parse(converted.structuredContent).employment).toEqual({ startDate });
     } finally {
       await close();
+      await unbound.close();
     }
   });
 

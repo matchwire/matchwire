@@ -615,6 +615,9 @@ describe("getCandidacyForEmployer", () => {
     const { id, startDate } = employment;
     await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, jobId));
     expect((await read(other))?.priorEmployment).toEqual({ id, startDate });
+    // An unbound key reads the selection but is handed no employment to end.
+    expect(await read(null)).toMatchObject({ candidacyId });
+    expect((await read(null))?.priorEmployment).toBeUndefined();
     await saveJobPeople(t.db, context(), {
       jobId,
       actorPersonId: null,

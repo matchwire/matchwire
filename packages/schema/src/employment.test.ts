@@ -6,6 +6,7 @@ import {
   employmentSchema,
   employmentSourceSchema,
   employmentStateSchema,
+  validHireDates,
 } from "./employment";
 import { EMPLOYMENT_VERSION } from "./version";
 
@@ -117,5 +118,25 @@ describe("employment refinements", () => {
     expect(
       parses({ ...endedEmployment, candidacyId: "66666666-6666-4666-8666-666666666666" }),
     ).toBe(false);
+  });
+});
+
+describe("validHireDates", () => {
+  const id = "66666666-6666-4666-8666-666666666666";
+  it.each([
+    ["internal_move", "2025-03-01", "2025-03-01", true],
+    ["internal_move", "2025-02-28", "2025-03-01", false],
+    ["internal_move", "2025-03-02", "2025-03-01", false],
+    ["resignation", "2025-02-28", "2025-03-01", true],
+    ["resignation", "2025-03-01", "2025-03-01", false],
+    ["resignation", "2025-03-02", "2025-03-01", false],
+    ["termination", "2025-02-28", "2025-03-01", true],
+    ["termination", "2025-03-01", "2025-03-01", false],
+    ["internal_move", "2025-03-01", undefined, false],
+    ["resignation", "2025-02-28", undefined, false],
+    ["resignation", "2025-02-28", "2025-02-30", false],
+    ["resignation", "2025-02-28", "2025-3-1", false],
+  ] as const)("%s ending %s before a start on %s is %s", (reason, endDate, startDate, valid) => {
+    expect(validHireDates({ id, reason, endDate }, startDate)).toBe(valid);
   });
 });

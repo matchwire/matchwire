@@ -505,7 +505,8 @@ describe("transitionCandidacy", () => {
 
   async function repeatHire() {
     const { person, candidacy } = await seedAccepted("Returning");
-    const viewer = { side: "staff" as const, organizationId, personId: null };
+    const staff = await seedPerson({ name: "Hiring Staff" });
+    const viewer = { side: "staff" as const, organizationId, personId: staff.id };
     const firstHire = await transitionCandidacy(t.db, viewer, {
       candidacyId: candidacy.id,
       to: "converted",
@@ -598,6 +599,7 @@ describe("transitionCandidacy", () => {
         ...foreign.map(({ id }) => ({ id })),
         { endDate: "2024-02-28" },
         { endDate: "2025-02-29" },
+        { endDate: "0000-12-31" },
         { endDate: "2025-03-01" },
         { id: crypto.randomUUID() },
       ].map((change) => ({ ...input.employment, endPriorEmployment: { ...end, ...change } })),
@@ -608,6 +610,25 @@ describe("transitionCandidacy", () => {
     expect(
       first(await t.db.select().from(employments).where(eq(employments.id, prior.id))),
     ).toEqual(prior);
+  });
+
+  it("refuses an unbound key that ends an employment, whether or not one is active, and still takes its ordinary hire", async () => {
+    const { viewer, prior, input } = await repeatHire();
+    const unbound = { ...viewer, personId: null };
+    const fresh = await seedAccepted("First Hire");
+    const candidacyId = fresh.candidacy.id;
+    const before = await tableCounts();
+    await expectError(transitionCandidacy(t.db, unbound, input), EmploymentConflictError);
+    await expectError(
+      transitionCandidacy(t.db, unbound, { ...input, candidacyId }),
+      EmploymentConflictError,
+    );
+    expect(await tableCounts()).toEqual(before);
+    expect(
+      first(await t.db.select().from(employments).where(eq(employments.id, prior.id))),
+    ).toEqual(prior);
+    const hired = await transitionCandidacy(t.db, unbound, { candidacyId, to: "converted" });
+    expect(hired.employment?.state).toBe("active");
   });
 
   it("two simultaneous conversions cannot both end one observed employment", async () => {

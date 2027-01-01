@@ -23,7 +23,7 @@
         "maxLength": 256
       },
       "endPriorEmployment": {
-        "description": "Use candidacy.priorEmployment.id from get_pipeline_candidacy. Supply startDate. For internal_move set endDate to startDate. For resignation or termination use the departure date before startDate. Never end an employment before it began.",
+        "description": "Use candidacy.priorEmployment.id from get_pipeline_candidacy. Supply startDate. For internal_move set endDate to startDate. For resignation or termination use the departure date before startDate. Never end an employment before it began. Unbound keys cannot end one.",
         "type": "object",
         "properties": {
           "id": {

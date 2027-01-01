@@ -10,6 +10,7 @@ import type { ToolErrorCode, ToolErrorPayload } from "./tool-error";
 /** MCP-owned human-facing copy. Discovery, schemas, and domain data never use this catalog. */
 export const TOOL_DISPLAY_KEYS = [
   "cannot_end_employment",
+  "end_employment_needs_person",
   "invalid_conditions",
   "not_found",
   "search_unavailable",
@@ -36,6 +37,7 @@ export type DegradationKey = (typeof DEGRADATION_KEYS)[number];
 
 const REASON_KEYS = [
   "binding_required",
+  "start_date_required",
   "agreement_not_available",
   "already_agreed",
   "already_canceled",
@@ -224,6 +226,7 @@ type NotFoundDisplayResource =
 /** Key-specific display arguments keep call sites typed; raw prose is never accepted here. */
 export type ToolDisplayText =
   | { key: "cannot_end_employment"; values?: undefined }
+  | { key: "end_employment_needs_person"; values?: undefined }
   | { key: "invalid_conditions"; values: { issues: PrimitiveType } }
   | { key: "not_found"; values: { resource: NotFoundDisplayResource } }
   | { key: "search_unavailable"; values: { surface: "jobs" | "candidates" } }

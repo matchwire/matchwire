@@ -69,7 +69,8 @@ DDL, no writers.
    `source: "converted"`). The employment document is strict, versioned, `$id`d
    under `https://matchwire.dev/schema/<contract>/<major>` and snapshot-guarded.
    A return or transfer requires the ID of the current employment and
-   a staff viewer who can read both selections. The writer locks the new
+   a staff viewer who can read both selections. A key bound to no person is
+   nobody's decision, so it cannot end an employment. The writer locks the new
    selection and the active employment. It checks the ID and access again.
    A resignation or termination ends the previous employment before the
    new start. An internal transfer ends it on the new start date. Neither
