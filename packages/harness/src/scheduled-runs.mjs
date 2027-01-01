@@ -455,6 +455,7 @@ function changesOf(task, entry) {
 
 const CREATE = "create_scheduled_task";
 const UPDATE = "update_scheduled_task";
+const DELETE = "delete_scheduled_task";
 
 /**
  * What makes the open account's registrations of this repository equal the
@@ -465,13 +466,16 @@ const UPDATE = "update_scheduled_task";
  * A task is a definition's when a definition owns its name (`<taskPrefix><id>`,
  * or that and `-<n>` for a further account) and its folder is the main
  * checkout. The same name in a folder under the main checkout was created
- * from a worktree and is paused; in any other folder it is another
+ * from a worktree and is deleted; in any other folder it is another
  * repository's, since the prefix is not unique on a machine, and is left out.
  *
  * A task in the main checkout whose name starts with the prefix and that no
  * definition owns belongs to a definition that was removed or renamed. It
- * would go on starting a skill that may be gone, so it is paused. Its step
+ * would go on starting a skill that may be gone, so it is deleted. Its step
  * carries `definition: null`.
+ *
+ * Every deletion comes before the other steps: the application refuses a
+ * creation whose title a listed task already has, a paused one included.
  *
  * @param {{schedules: {taskPrefix: string, entries: Record<string, object>},
  *   stores: Array<{label: string, open?: true, tasks?: object[], reason?: string}>,
@@ -489,6 +493,7 @@ export function plan({ schedules, stores, folders = [], mainCheckout, sessionFol
   if (open?.tasks === undefined) throw new Refused("the open account's tasks were not read");
   const lines = [];
   const steps = [];
+  const deletions = [];
   let unconverged = 0;
   const taken = new Set([
     ...folders,
@@ -565,25 +570,25 @@ export function plan({ schedules, stores, folders = [], mainCheckout, sessionFol
         });
       }
     }
-    const pause = (task, why) => {
-      lines.push(`definition ${id} — ${task.id} ${why}; pause it`);
-      steps.push({ definition: id, tool: UPDATE, arguments: { taskId: task.id, enabled: false } });
+    const remove = (task, why) => {
+      lines.push(`definition ${id} — ${task.id} ${why}; delete it`);
+      deletions.push({ definition: id, tool: DELETE, arguments: { taskId: task.id } });
     };
     for (const { task } of further) {
-      if (task.enabled) pause(task, "is a second task of the definition under the open account");
+      remove(task, "is a second task of the definition under the open account");
     }
     for (const task of named) {
-      if (task.enabled && underFolder(task.cwd, mainCheckout)) {
-        pause(task, `was created in the worktree ${task.cwd}, not in the main checkout`);
+      if (underFolder(task.cwd, mainCheckout)) {
+        remove(task, `was created in the worktree ${task.cwd}, not in the main checkout`);
       }
     }
   }
 
   for (const task of open.tasks) {
-    if (!task.enabled || ownerOf(task) !== undefined) continue;
-    if (!task.id.startsWith(taskPrefix) || !sameFolder(task.cwd, mainCheckout)) continue;
-    lines.push(`retired ${task.id} — no definition has this name any more; pause it`);
-    steps.push({ definition: null, tool: UPDATE, arguments: { taskId: task.id, enabled: false } });
+    if (ownerOf(task) !== undefined || !task.id.startsWith(taskPrefix)) continue;
+    if (!sameFolder(task.cwd, mainCheckout)) continue;
+    lines.push(`retired ${task.id} — no definition has this name any more; delete it`);
+    deletions.push({ definition: null, tool: DELETE, arguments: { taskId: task.id } });
   }
 
   // Other accounts are shown and never counted: no tool here reaches them.
@@ -609,7 +614,7 @@ export function plan({ schedules, stores, folders = [], mainCheckout, sessionFol
         (registered.length === 0 ? "" : `, ${equal.length} equal to the definition`),
     );
   }
-  return { lines, steps, unconverged };
+  return { lines, steps: [...deletions, ...steps], unconverged };
 }
 
 /** `git worktree list`'s first entry: the checkout a registration is compared with, whatever worktree asks. */

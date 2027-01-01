@@ -306,8 +306,9 @@ export async function proposeJobsFromMatchedCandidate(
 export type RoomProposalTermsOption = ProposalTermsOption;
 
 /**
- * The room's terms row (product canon §3 4.): always proposable —
- * no conditions are compared — with the pair's standing state read from
+ * The room's terms row (product canon §3 4.): no conditions are
+ * compared and only the write answers that the terms cannot be proposed
+ * (ADR-0143), so the row carries just the pair's standing state, read from
  * its latest agreement record. `null` for a person outside the premise (no
  * formed pair) and for a missing person (fail closed), exactly as the job
  * rows answer `[]`.
