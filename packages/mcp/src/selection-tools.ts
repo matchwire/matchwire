@@ -256,7 +256,7 @@ export const withdrawFromSelectionTool = defineTool({
 
 const OFFER_REPLY =
   "For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. " +
-  "Otherwise await contact. The company records acceptance. Neither chat nor record_interview_intent accepts an offer. " +
+  "Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. " +
   "Use withdraw_from_selection to end selection.";
 
 export const listSelectionsTool = defineTool({
