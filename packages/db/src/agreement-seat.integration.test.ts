@@ -738,7 +738,7 @@ describe("the readers say the seat (R5, R6, AC2)", () => {
   });
 });
 
-describe("a company declines while the candidate deletes their account", () => {
+describe("ending a selection while the candidate deletes their account", () => {
   async function expectNoSelection() {
     expect({
       records: await t.db
@@ -753,9 +753,9 @@ describe("a company declines while the candidate deletes their account", () => {
   }
 
   // Park erasure after it takes the person but before it reaches the candidacy.
-  // Wait for the company on a third connection before letting the sweep proceed.
-  async function declineDuringErasure(
-    decline: () => Promise<unknown>,
+  // Wait for the writer on a third connection before letting the sweep proceed.
+  async function endDuringErasure(
+    end: () => Promise<unknown>,
     scope: "person" | "candidate" = "person",
   ) {
     const jobs: Promise<unknown>[] = [];
@@ -775,10 +775,10 @@ describe("a company declines while the candidate deletes their account", () => {
     );
     try {
       await until(async () => locked);
-      const declining = observe(jobs, decline());
+      const ending = observe(jobs, end());
       await waitForLockWaiters(t.db, 1);
       hold.release();
-      const [erased, declined] = await Promise.all([erasing, declining]);
+      const [erased, ended] = await Promise.all([erasing, ending]);
       // Either transaction can lose a deadlock. Drizzle may wrap the Postgres error.
       const code = (error: unknown) => {
         const pg = error as { code?: string; cause?: { code?: string } } | undefined;
@@ -786,10 +786,10 @@ describe("a company declines while the candidate deletes their account", () => {
       };
       expect({
         erasure: code(erased.error) ?? erased.error,
-        decline: code(declined.error),
+        end: code(ended.error),
       }).toEqual({
         erasure: undefined,
-        decline: undefined,
+        end: undefined,
       });
       if (scope === "candidate") {
         expect(erased.value).toEqual({ outcome: "closed" });
@@ -804,7 +804,7 @@ describe("a company declines while the candidate deletes their account", () => {
         await t.db.select({ id: persons.id }).from(persons).where(eq(persons.id, candidate.id)),
       ).toEqual(scope === "person" ? [] : [{ id: candidate.id }]);
       await expectNoSelection();
-      return declined.error;
+      return ended.error;
     } finally {
       hold.release();
       await Promise.allSettled(jobs);
@@ -818,7 +818,7 @@ describe("a company declines while the candidate deletes their account", () => {
 
   it("refuses a transition on the erased candidacy", async () => {
     const { candidacyId } = await proposeOnAgreement();
-    const error = await declineDuringErasure(() =>
+    const error = await endDuringErasure(() =>
       transitionCandidacy(t.db, staffRecordViewer(context()), {
         candidacyId,
         to: "declined",
@@ -828,25 +828,6 @@ describe("a company declines while the candidate deletes their account", () => {
     expect(error).toBeInstanceOf(CandidacyRefusedError);
     expect(error).toMatchObject({ reason: "candidacy_not_found" });
   });
-
-  it.each(["running", "first"])(
-    "refuses to end the %s record on erased agreed terms",
-    async (record) => {
-      if (record === "running") await proposeOnAgreement();
-      const error = await declineDuringErasure(() =>
-        endSelection(
-          t.db,
-          { side: "staff", organizationId },
-          {
-            seat: { kind: "agreement", agreementId },
-            ...reason(),
-          },
-        ),
-      );
-      expect(error).toBeInstanceOf(CandidacyRefusedError);
-      expect(error).toMatchObject({ reason: "agreement_not_available" });
-    },
-  );
 
   // Either a staff login or an organization membership keeps the person
   // when the candidate account closes. Seed just one at a time.
@@ -865,6 +846,55 @@ describe("a company declines while the candidate deletes their account", () => {
     }
     return org.id;
   }
+
+  describe.each(["staff pass with a reason", "staff pass without a reason", "withdrawal"])(
+    "%s on agreed terms",
+    (action) => {
+      const endTerms = () => {
+        const seat = { kind: "agreement", agreementId } as const;
+        if (action === "withdrawal") {
+          return endSelection(
+            t.db,
+            { side: "candidate", personId: candidate.id },
+            { seat, actorToken: candidate.subjectToken },
+          );
+        }
+        return endSelection(
+          t.db,
+          { side: "staff", organizationId },
+          {
+            seat,
+            ...(action === "staff pass with a reason"
+              ? reason()
+              : { actorToken: recorder.subjectToken }),
+          },
+        );
+      };
+
+      it.each([
+        { record: "first", scope: "person" },
+        { record: "running", scope: "person" },
+        { record: "first", scope: "candidate" },
+      ] as const)(
+        "refuses the $record record when deletion wins (scope: $scope)",
+        async ({ record, scope }) => {
+          const orgId = scope === "candidate" ? await seedBothAccounts("membership") : undefined;
+          if (record === "running") await proposeOnAgreement();
+          const error = await endDuringErasure(endTerms, scope);
+          expect(error).toBeInstanceOf(CandidacyRefusedError);
+          expect(error).toMatchObject({ reason: "agreement_not_available" });
+          if (orgId !== undefined) {
+            expect(
+              await t.db
+                .select({ organizationId: orgMemberships.organizationId })
+                .from(orgMemberships)
+                .where(eq(orgMemberships.personId, candidate.id)),
+            ).toEqual([{ organizationId: orgId }]);
+          }
+        },
+      );
+    },
+  );
 
   describe.each(["with a reason", "without a reason"])("a staff pass on a job %s", (mode) => {
     const withReason = mode === "with a reason";
@@ -897,7 +927,7 @@ describe("a company declines while the candidate deletes their account", () => {
             }),
           );
         }
-        const error = await declineDuringErasure(
+        const error = await endDuringErasure(
           declineJob,
           access === "none" ? "person" : "candidate",
         );
@@ -934,7 +964,7 @@ describe("a company declines while the candidate deletes their account", () => {
   it("refuses a verdict on the erased interview", async () => {
     const slot = await proposeOnAgreement(hoursFromNow(-3));
     await confirmInterviewSlot(t.db, context(), { slotId: slot.id });
-    const error = await declineDuringErasure(() =>
+    const error = await endDuringErasure(() =>
       recordInterviewVerdict(t.db, context(), {
         slotId: slot.id,
         verdict: "declined",
@@ -1969,6 +1999,10 @@ describe("ending a selection on agreed terms before an interview", () => {
         actorToken: recorder.subjectToken,
       },
     );
+    expect(await t.db.select().from(candidacyTransitions)).toMatchObject([
+      { toState: "declined", actorToken: recorder.subjectToken, jobId: null, agreementId },
+    ]);
+    expect(await t.db.select().from(matchDeclines)).toHaveLength(0);
     const slot = await proposeOnAgreement();
     expect(slot.candidacyId).not.toBe(first1.candidacy.id);
     const passedAt = first(

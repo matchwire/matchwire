@@ -571,7 +571,6 @@ async function standingTerms(
   tx: Transaction,
   ender: SelectionEnder,
   agreementId: string,
-  withReason: boolean,
 ): Promise<StandingSelection> {
   if (!UUID_PATTERN.test(agreementId)) refuse("agreement_not_available");
   const [agreement] = await tx
@@ -603,8 +602,7 @@ async function standingTerms(
     refuse("agreement_not_available");
   }
   await lockInterestPair(tx, agreement.organizationId, agreement.subjectToken);
-  if (withReason && !(await holdPersonRow(tx, agreement.personId)))
-    refuse("agreement_not_available");
+  if (!(await holdPersonRow(tx, agreement.personId))) refuse("agreement_not_available");
   // The closing sweep can close the chat while we wait for the pair. Closing
   // just the candidate account can clear the agreement but keep the person.
   const [chat] = await tx
@@ -701,10 +699,10 @@ async function standingMutualInterest(
  * ends are terminal for the record (ADR-0138). On a job only the company's end
  * has a caller.
  *
- * Take the pair's lock first. When staff pass on a job or give a reason
- * for passing on agreed terms, protect the person before taking the seat
- * and the selection record. Even a first record needs the person for its
- * foreign key.
+ * Take the pair's lock first. When staff pass on a job or either side ends
+ * agreed terms, protect the person before locking the seat and the selection
+ * record. A first record needs the person for its foreign key even when
+ * the company gives no reason or the person withdraws.
  *
  * 1. Reads the selection as the ender's own and takes the pair's lock, so the
  *    two sides' ends and the closing sweep run one after another
@@ -748,7 +746,7 @@ export async function endSelection(
     const { organizationId, personId, seat, startedAt } =
       input.seat.kind === "job"
         ? await standingMutualInterest(tx, ender, input.seat)
-        : await standingTerms(tx, ender, input.seat.agreementId, input.decline !== undefined);
+        : await standingTerms(tx, ender, input.seat.agreementId);
     const context: DisclosureContext = { organizationId };
 
     const [seatRow] = await tx
