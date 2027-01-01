@@ -475,6 +475,8 @@ describe("a job that stops recruiting (both reads)", () => {
     async (stopped) => {
       const stoppedJob = await published({ skills: ["Go", "Goland", "Golang"] });
       await published({ skills: ["Go", "Google Cloud", "Gopher"] });
+      // A draft recruits nobody, so it must not keep the stopped job's word.
+      await createJobPosting(t.db, context(), { posting: publishable({ skills: ["Goland"] }) });
       const offered = async () => ({
         suggested: (await searchJobSkillTerms(t.db, { query: "go", limit: 3 })).map(
           (hit) => hit.display,

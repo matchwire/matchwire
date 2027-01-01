@@ -437,10 +437,10 @@ export interface SearchJobSkillTermsInput {
 }
 
 /**
- * True while a published job that recruits lists the word: the search list's
- * own population and its own containment, so an offered word finds at least
- * one job. It reads the jobs as they are now, so a stop or a reopening needs
- * no recount.
+ * True while a published job that recruits lists the word, by the same three
+ * conditions the search list reads. The person's other conditions and an
+ * excluded organization can still leave nothing to find. It reads the jobs as
+ * they are now, so a stop or a reopening needs no recount.
  */
 function listedByRecruitingJobSql(normalized: SQL): SQL {
   return sql`EXISTS (
@@ -461,9 +461,10 @@ function listedByRecruitingJobSql(normalized: SQL): SQL {
  *
  * Only words a recruiting job lists ({@link listedByRecruitingJobSql}), left
  * out before the limit. The matching words are sorted in a subquery and
- * checked in that order outside it, so the database stops at the last word it
- * returns. With the check beside the match it would look up the jobs of every
- * matching word first, which took seconds for one letter.
+ * checked in that order outside it, so the database stops once the limit
+ * is filled. With the check beside the match it would look up the jobs of
+ * every matching word first, which took seconds for one letter while
+ * `jobs_skill_names_idx` held a long pending list.
  */
 export async function searchJobSkillTerms(
   db: AnyDb,

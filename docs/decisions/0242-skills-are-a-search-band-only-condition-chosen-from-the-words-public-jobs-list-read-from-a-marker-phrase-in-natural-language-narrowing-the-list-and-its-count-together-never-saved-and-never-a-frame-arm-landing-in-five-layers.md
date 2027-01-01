@@ -215,8 +215,8 @@ database migrations at a time.
   whose last recruiting job stops.
 - Each suggestion read looks up the jobs of the words it returns and of any
   stopped words ranked above them. It checks the words in their order and ends
-  at the limit, because checking every matching word first took seconds for
-  one letter.
+  once the limit is filled, because checking every matching word first took
+  seconds for one letter while the skill index held a long pending list.
 - The frame's list and count reads accept an optional band-only narrowing
   they AND onto the frame; every caller that passes nothing counts the bare
   frame, so the report, the home count and matching are untouched.
