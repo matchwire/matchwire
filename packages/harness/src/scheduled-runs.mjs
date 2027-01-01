@@ -38,10 +38,11 @@
 // definitions, the main checkout, the account the application has open (it
 // tells every session, in two environment values), the file the application
 // keeps per account and organization, and the folder the session was opened
-// in. It prints one line per definition, then one `step` per call that makes
-// the open account equal the definitions — the tool and its exact arguments —
-// and one line per other account, named by the first eight characters of its
-// two identifiers. `reconcile-schedules` carries the steps out and asks
+// in. It prints one line per definition, one `retired` line per task whose
+// definition is gone, then one `step` per call that makes the open account
+// equal the definitions — the tool and its exact arguments — and one line per
+// other account, named by the first eight characters of its two identifiers.
+// `reconcile-schedules` carries the steps out and asks
 // nobody: the maintainer typing that command is the agreement (ADR-0271).
 // The command writes nothing: exit 0 nothing to do, 1 steps or a definition
 // this session cannot register, 2 an account, a file or a config it cannot
