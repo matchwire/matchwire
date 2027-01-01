@@ -53,10 +53,10 @@ function validDep(dep) {
  * (`ledger.pullRequestRepositories` of the harness config): a repository's
  * issues may track a change that lands in a sibling repository.
  */
-function assertDone(issue, issueUrl, pr, pullRequestRepositories = []) {
+function assertDone(issue, issueUrl, pr, pullRequestRepositories) {
   const repository = githubIssueUrl(issueUrl, githubUnit(issue));
   const changed = githubPrUrl(pr).repository;
-  if (changed !== repository && !pullRequestRepositories.includes(changed))
+  if (changed !== repository && !pullRequestRepositories?.includes(changed))
     throw new TypeError(
       `GitHub PR repository mismatch: ${changed} is neither ${repository}, the repository of the issue, nor named in ledger.pullRequestRepositories of harness.config.mjs`,
     );

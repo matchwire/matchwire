@@ -7,8 +7,8 @@
 // can carry it into a report verbatim. A `done` line's pull request may be
 // outside the repository of its issue only in a repository that
 // `ledger.pullRequestRepositories` names in the `harness.config.mjs` of the
-// ledger's directory: the main worktree, so a unit's branch cannot widen the
-// list for its own line.
+// ledger's directory: the main worktree, so the list is that checkout's and a
+// unit's branch does not change it by editing its own config.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";

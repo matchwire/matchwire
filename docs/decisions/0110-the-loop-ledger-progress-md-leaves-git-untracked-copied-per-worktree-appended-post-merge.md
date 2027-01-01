@@ -162,23 +162,24 @@ leaves git:
   and refuses a key and an issue URL that do not name one issue. An earlier
   version named units by a Linear key. Those lines are untyped now and rotate
   by age. Child handles and start counts stay in the runtime.
-- **The pull request of a `done` line is in the repository of its issue, or
-  in a sibling that the config names.** A repository's issues may track a
-  change that lands in a sibling repository, for example when one repository
-  holds the plans for several. Such a repository lists the siblings as
-  `owner/repo` names in `ledger.pullRequestRepositories` of its
-  `harness.config.mjs` (ADR-0250). The writer accepts a pull request in the
-  repository of the issue or in a listed one, and refuses every other with a
-  message that names both repositories and the key. The default lists none,
-  so a repository that sets nothing keeps the refusal whole: it catches a
-  pull request URL pasted from an unrelated repository. The writer reads the
-  config beside the ledger, in the main worktree, so a unit's branch cannot
-  widen the list for its own line. Names are compared as written. The
-  rotation passes no list, because it decides from `pending` lines alone and
-  rotates a `done` line by age whether or not it can type it. ADOPTED
-  2027-01-01: until then the writer refused every such line, and a unit whose
-  change landed in a sibling repository ended with a `pending` line in place
-  of its result.
+- **The pull request of a `done` line is in the repository of its issue, or in
+  a sibling that the config names.** A repository's issues may track a change
+  that lands in a sibling repository, for example when one repository holds
+  the plans for several. Such a repository lists the siblings as `owner/repo`
+  names in `ledger.pullRequestRepositories` of its `harness.config.mjs`
+  (ADR-0250). The writer accepts a pull request in the repository of the issue
+  or in a listed one, and refuses every other with a message that names both
+  repositories and the config key. The default lists none, so a repository
+  that sets nothing keeps the refusal whole: it catches a pull request URL
+  pasted from an unrelated repository. The writer reads the config beside the
+  ledger, in the main worktree, so the list is that checkout's and a unit's
+  branch does not change it by editing its own `harness.config.mjs`. A config
+  that cannot be read there stops a `done` line, and the other kinds read
+  none. Names are compared as written. The rotation passes no list, because it
+  decides from `pending` lines alone and rotates a `done` line by age whether
+  or not it can type it. ADOPTED 2027-01-01: until then the writer refused
+  every such line, and a unit whose change landed in a sibling repository
+  ended with a `pending` line in place of its result.
 - **Each kind of state has exactly one home.** The ledger holds RESULTS
   (typed, above). A run's PARAMETERS — interval, scope, autonomous, stop —
   live in the loop input alone: a mid-run change is carried by rewriting the
@@ -232,10 +233,11 @@ leaves git:
   outage prevented is a write to an issue, so the line names one.
 - **Keep the Gate 1 hold lines.** Rejected: the issue already holds all that
   such a line says, and a second copy is the copy that goes stale.
-- **Read the repository of the change from the issue.** Rejected: the
-  writer checks syntax offline and would need a call to GitHub, and the text
-  of an issue is a fact to check, never permission (ADR-0239). One issue's
-  text would widen what the ledger accepts.
+- **Read the repository of the change from the issue.** Rejected: the writer
+  checks syntax offline and would need a call to GitHub, and the text of an
+  issue is a fact to check, never permission (`loop-issues`,
+  `references/ISSUES.md`). One issue's text would widen what the ledger
+  accepts.
 - **Accept a pull request of any repository.** Rejected: it gives up the
   check against a pasted URL, for repositories that never need the width.
 - **A flag of the command that names the repository.** Rejected: the caller
