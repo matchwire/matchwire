@@ -180,9 +180,16 @@ const EXTENSION = /^[a-z0-9]+$/;
 // The same characters `mw-worktree-create` admits in a name: a `/` would nest
 // the path and break the `endsWith` match `mw-worktree-clean` finds it by.
 const WORKTREE_PREFIX = /^[A-Za-z0-9._-]+$/;
-// Each side needs a character that is not a dot, so `../..` is not a repository.
-const REPOSITORY =
-  /^[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*\/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*$/;
+// `<owner>/<repo>`: each side needs a character that is not a dot, so `../..`
+// is not a repository. Two checks per side, each one pass over the text: one
+// expression for both would backtrack on a long run of one character.
+const REPOSITORY_SIDE = /^[A-Za-z0-9_.-]+$/;
+const isRepository = (value) => {
+  const sides = value.split("/");
+  return (
+    sides.length === 2 && sides.every((side) => REPOSITORY_SIDE.test(side) && /[^.]/.test(side))
+  );
+};
 
 /** `stopGate` laid over its defaults: the check table and the reserve. */
 function stopGateOf(given) {
@@ -538,7 +545,7 @@ function watchOf(given) {
 function repositoryOf(given, at = "repository") {
   if (given === undefined || given === null) return null;
   const repository = string(given, at);
-  if (!REPOSITORY.test(repository)) {
+  if (!isRepository(repository)) {
     fail(`${at} must be "<owner>/<repo>", got ${JSON.stringify(repository)}`);
   }
   return repository;
@@ -582,7 +589,7 @@ function ledgerOf(given) {
     const repositories = stringList(given.pullRequestRepositories, at);
     const seen = new Set();
     for (const repository of repositories) {
-      if (!REPOSITORY.test(repository)) {
+      if (!isRepository(repository)) {
         fail(`${at} must list "<owner>/<repo>" names, got ${JSON.stringify(repository)}`);
       }
       if (seen.has(repository)) fail(`${at} lists ${JSON.stringify(repository)} twice`);

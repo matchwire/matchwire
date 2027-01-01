@@ -1014,7 +1014,7 @@ test("`ledger.pullRequestRepositories` — absent or empty names no repository, 
       HARNESS_CONFIG_DEFAULTS,
     );
   }
-  const pullRequestRepositories = ["acme/core", "acme/site.v2"];
+  const pullRequestRepositories = ["acme/core", "acme/site.v2", ".a/b.", "_/-"];
   assert.deepEqual(
     await loadHarnessConfig(rootWith(t, exporting({ ledger: { pullRequestRepositories } }))),
     { ...HARNESS_CONFIG_DEFAULTS, ledger: { pullRequestRepositories } },
@@ -1023,7 +1023,20 @@ test("`ledger.pullRequestRepositories` — absent or empty names no repository, 
   for (const wrong of ["acme/core", null, [5], { 0: "acme/core" }]) {
     await rejects({ pullRequestRepositories: wrong }, list);
   }
-  for (const wrong of ["acme", "acme/core/x", "https://github.com/acme/core", "../..", ""]) {
+  for (const wrong of [
+    "acme",
+    "acme/core/x",
+    "https://github.com/acme/core",
+    "../..",
+    "acme/..",
+    "/core",
+    "acme/",
+    "acme/co re",
+    "",
+    // A long run of one character is read in one pass.
+    "-".repeat(100_000),
+    `-/${"-".repeat(100_000)}!`,
+  ]) {
     await rejects(
       { pullRequestRepositories: ["acme/core", wrong] },
       /ledger\.pullRequestRepositories must list "<owner>\/<repo>" names, got "/,
