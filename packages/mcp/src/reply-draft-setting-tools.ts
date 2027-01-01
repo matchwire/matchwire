@@ -28,10 +28,12 @@ import { toolErrorPayloadFromDbError } from "./tool-error";
  * - **The notice travels with the read.** A consent names the notice the
  *   person was told (`noticeVersion`). The read returns that notice in each
  *   language of the product beside its version, and the write's description
- *   says in brief what the notice says, so the person's AI can tell the
- *   person. Whoever changes the notice changes that brief with it. No
- *   description makes the write wait for the person: a write is decided by
- *   the connection's scopes alone (the product canon, §2 and §5).
+ *   carries the notice's English sentences, taken from `REPLY_ASSIST_NOTICE`
+ *   itself, so the person's AI can tell the person and the description
+ *   cannot say anything else than the notice does. No description makes the
+ *   write wait for the person, and the server cannot check that the AI told
+ *   them: a write is decided by the connection's scopes alone (the product
+ *   canon, §2 and §5).
  * - **Turning on needs the version in force.** A call that names another
  *   version, or none, is refused `stale_notice` and writes nothing: it
  *   names a notice other than the one in force.
@@ -65,13 +67,14 @@ const stateOutput = {
   ),
 };
 
-/** What the notice says, for a description: an AI client reads it before any call. */
-const NOTICE_IN_BRIEF =
-  "To draft replies and find the profile items a company asks about, matchwire sends " +
-  "Anthropic, the AI model's provider, the company's recent messages in that chat, the " +
-  "person's replies between them, the company name, the job title and a profile summary " +
-  "without name, contact details or desired conditions. Anthropic does not train on them. " +
-  "Only the person sees the drafts and the items, and matchwire never sends a reply.";
+/**
+ * The notice in force as a description quotes it: the English sentences of
+ * `REPLY_ASSIST_NOTICE`, in the notice's order. An AI client reads a
+ * description before any call, so the write's description holds the text the
+ * person is to be told, and a change to the notice changes the description
+ * with it.
+ */
+const NOTICE_QUOTED = `"${REPLY_ASSIST_NOTICE.en.what} ${REPLY_ASSIST_NOTICE.en.why} ${REPLY_ASSIST_NOTICE.en.result}"`;
 
 export const getReplyDraftSettingTool = defineTool({
   kind: "read",
@@ -116,8 +119,9 @@ export const setReplyDraftSettingTool = defineTool({
   title: "Turn reply drafts on or off for the person",
   description:
     "Record or stop the person's consent to reply drafts. To turn it on, pass the " +
-    "noticeVersion from get_reply_draft_setting and tell the person what the notice says. " +
-    NOTICE_IN_BRIEF +
+    "noticeVersion from get_reply_draft_setting and tell the person what the notice says, " +
+    "in their language. The notice as the person reads it in English: " +
+    NOTICE_QUOTED +
     " Turning it off needs no version and takes effect for the next message. Drafts that " +
     "already stand stay. Receiving, replying and notifications stay as they are either way.",
   annotations: {

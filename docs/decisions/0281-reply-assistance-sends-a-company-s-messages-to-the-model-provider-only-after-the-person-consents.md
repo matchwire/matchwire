@@ -59,9 +59,14 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   off, under the conversation scope and for the connection's own person. The
   product canon reserves exactly two acts to the screen, and this consent is
   not one of them, so the person's AI acts here as the person does (§2, §5).
-  The write's description says what the notice says, and turning on without
-  the version in force is refused `stale_notice`, so the AI has the notice to
-  tell the person before it consents for them.
+- **The standard is one on both surfaces: the person is told the notice
+  before the consent is recorded.** A screen shows the notice itself, and the
+  person presses on that screen. Over MCP the software hands the notice to
+  the person's AI and depends on that AI to tell the person. The write's
+  description carries the notice's English sentences, taken from
+  `REPLY_ASSIST_NOTICE`, the read returns the notice in every language, and
+  turning on without the version in force is refused `stale_notice`, so the
+  AI holds the notice before it consents for the person.
 - **A person who has not consented loses only the processing.** Messages are
   stored, delivered and notified as before, the person's agent is woken as
   before, the reply box sends as before, and a draft or an asked item that
@@ -73,7 +78,7 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
 ## Alternatives considered
 
 - On by default with a switch to stop — processing would start before the
-  person read anything, which is the state this decision ends.
+  person was told anything, which is the state this decision ends.
 - Treat acceptance of the privacy policy as the consent — a general acceptance
   does not show that the person agreed to this processing, and people who
   accepted earlier never saw this notice.
@@ -96,6 +101,8 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   person's AI every act of the screen but two, and a third reserved act would
   need a reason of the kind those two have. This one has none: the AI acts
   with the person's authority, and the tools hand it the notice to pass on.
+  The cost is the limit that Consequences states: over MCP the software
+  hands the notice over and cannot see that the person was told it.
 
 ## Consequences
 
@@ -119,12 +126,23 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   the conversation write scope. The screen on which the person authorizes a
   connection names that act in the scope's two lines, and the full line says
   that the company's messages go to the AI model's provider while reply
-  drafts are on. The person's authorization of the connection is therefore an
-  authorization of this act, as it is of every other write under the scope.
-  The product is unlaunched (`docs/domain-conventions.md` §Conventions), so
-  no connection holds the scope under the earlier lines.
-- The server cannot check that a connected AI told the person the notice. It
-  checks that the call names the version in force, and the person reads the
-  state and the notice in the settings at any time and stops it there.
+  drafts are on. That screen tells the person what the connection can do. It
+  is not the notice: it does not list what is sent, say what the provider
+  does with it or say who sees the result. The product is unlaunched
+  (`docs/domain-conventions.md` §Conventions), so no connection holds the
+  scope under the earlier lines.
+- Over MCP the software does not verify the standard that this decision
+  sets. The server cannot check that a connected AI told the person the
+  notice. It checks only that the call names the version in force, and an AI
+  can name that version without telling the person anything. That the person
+  was told rests on the AI that the person chose and authorized. The person
+  reads the state and the notice in the settings at any time and stops reply
+  assistance there.
 - A consent row records the person, the notice version and the times. It does
-  not record whether the screen or a connected AI wrote it.
+  not record whether the screen or a connected AI wrote it. An operator
+  therefore cannot show from the row on which surface a person consented, and
+  for a consent that a connected AI wrote, the software holds no evidence
+  that the person was told the notice. Whether such a consent is enough
+  where an operator runs the software is the operator's judgement, and this
+  record does not make it. This decision adds no setting that keeps the
+  consent to the screen.
