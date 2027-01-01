@@ -10,12 +10,12 @@ import type { Route } from "./+types/api-job-skills";
 /**
  * GET-only typeahead over the public-job skill vocabulary (ADR-0242) for
  * both candidate and staff sessions — the words the search band may offer
- * as chips are exactly the words PUBLISHED postings list, and this route is
- * the band's one read of them. The `/api/skills` shape without its
+ * as chips are exactly the words published jobs that recruit list, and this
+ * route is the band's one read of them. The `/api/skills` shape without its
  * k-threshold (public postings are public information); the choke never
  * returns counts, empty queries short-circuit without database access, and
  * suggestions never affect ranking (ADR-0072/0104). A word typed here that
- * is not in the vocabulary is not a chip — it stays a keyword.
+ * no such job lists is not a chip — it stays a keyword.
  */
 
 /** Query limit bounds shared with the vocabulary search choke point. */

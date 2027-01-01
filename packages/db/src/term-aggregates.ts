@@ -1,5 +1,6 @@
 import { type CandidateProfile, normalizeSkillTerm } from "@matchwire/schema";
-import { inArray, sql } from "drizzle-orm";
+import { and, asc, desc, gt, inArray, type SQL, sql } from "drizzle-orm";
+import { jobRecruitingSql } from "./job-recruitment";
 import { escapeLikePattern } from "./like-pattern";
 import { certTerms, companyTerms, jobs, jobSkillTerms, persons, skillTerms } from "./schema";
 import { type AnyDb, type Transaction, withTransaction } from "./transaction";
@@ -316,13 +317,15 @@ export async function searchCertTerms(
 
 /**
  * The public-job skill vocabulary (ADR-0242): the search band's chips can
- * only be words some PUBLISHED posting lists, so `job_skill_terms` is the one
- * home of the offered words. The population is every published posting
- * (`published_at IS NOT NULL`). The search list also leaves out a job on hold,
- * filled or closed, and no count moves when recruitment stops, so a word that
- * only such a job lists is offered and finds nothing. The fold is the SAME `mw_normalize_skill_term`
- * by reference, and there is NO k-threshold — public postings are public
- * information, so one posting's term is already a candidate.
+ * only be words some published job that recruits lists, because the search
+ * list leaves out a job on hold, filled or closed. `job_skill_terms` is the
+ * one home of the words and counts every PUBLISHED posting
+ * (`published_at IS NOT NULL`), stopped ones included: no count moves when
+ * recruitment stops or resumes. The two reads below ask the jobs themselves
+ * and leave out a word that no recruiting job lists. The fold is the SAME
+ * `mw_normalize_skill_term` by reference, and there is NO k-threshold —
+ * public postings are public information, so one posting's term is already a
+ * candidate.
  *
  * - {@link recountJobSkillTerms} is the write choke: the three
  *   `jobs.published_at`-writing transactions (publish, unpublish, and a save
@@ -372,9 +375,8 @@ const jobSkillTermsLock = sql`SELECT pg_advisory_xact_lock(hashtextextended('job
  *    `candidate-profile.ts`), DELETE the rows
  *    whose count is zero and upsert the rest (`display` keeps the stored
  *    spelling: the `ON CONFLICT` set carries `job_count` only) — the table
- *    holds only words a published posting lists today, and "in the
- *    vocabulary" and "narrows the list to at least one posting" stay one
- *    predicate.
+ *    holds only words a published posting lists today. Whether one of those
+ *    jobs recruits is the reads' question ({@link listedByRecruitingJobSql}).
  *
  * Names that fold to nothing are dropped before the round trip; an input
  * with no key left returns without touching the database.
@@ -435,12 +437,34 @@ export interface SearchJobSkillTermsInput {
 }
 
 /**
+ * True while a published job that recruits lists the word, by the same three
+ * conditions the search list reads. The person's other conditions and an
+ * excluded organization can still leave nothing to find. It reads the jobs as
+ * they are now, so a stop or a reopening needs no recount.
+ */
+function listedByRecruitingJobSql(normalized: SQL): SQL {
+  return sql`EXISTS (
+    SELECT 1 FROM ${jobs}
+    WHERE ${jobs.publishedAt} IS NOT NULL
+      AND mw_normalized_job_skill_names(${jobs.posting}) @> ARRAY[${normalized}]
+      AND ${jobRecruitingSql()}
+  )`;
+}
+
+/**
  * The `searchSkillTerms` twin over the public-job vocabulary — the same
  * SKILLS-shaped match (ASCII queries match the flat prefix OR a display word
  * start; other scripts match as a flat substring) and the same order (prefix
  * hits first, then census desc as an ordering-only use, then `normalized`
  * asc). No k-threshold; `job_count > 0` is a second fence beside the write
  * choke's DELETE, never a policy. Returns spellings only.
+ *
+ * Only words a recruiting job lists ({@link listedByRecruitingJobSql}), left
+ * out before the limit. The matching words are sorted in a subquery and
+ * checked in that order outside it, so the database stops once the limit
+ * is filled. With the check beside the match it would look up the jobs of
+ * every matching word first, which took seconds for one letter while
+ * `jobs_skill_names_idx` held a long pending list.
  */
 export async function searchJobSkillTerms(
   db: AnyDb,
@@ -453,15 +477,22 @@ export async function searchJobSkillTerms(
   const matchFilter = isAsciiQuery
     ? sql`(${jobSkillTerms.normalized} LIKE ${prefix} OR ${jobSkillTerms.display} ~* ${`\\m${normalized}`})`
     : sql`${jobSkillTerms.normalized} LIKE ${`%${escapeLikePattern(normalized)}%`}`;
-  return await db
-    .select({ display: jobSkillTerms.display })
+  const matched = db
+    .select({
+      normalized: jobSkillTerms.normalized,
+      display: jobSkillTerms.display,
+      jobCount: jobSkillTerms.jobCount,
+      isPrefixHit: sql<boolean>`${jobSkillTerms.normalized} LIKE ${prefix}`.as("is_prefix_hit"),
+    })
     .from(jobSkillTerms)
     .where(sql`${jobSkillTerms.jobCount} > 0 AND ${matchFilter}`)
-    .orderBy(
-      sql`(${jobSkillTerms.normalized} LIKE ${prefix}) DESC`,
-      sql`${jobSkillTerms.jobCount} DESC`,
-      sql`${jobSkillTerms.normalized} ASC`,
-    )
+    .orderBy((word) => [desc(word.isPrefixHit), desc(word.jobCount), asc(word.normalized)])
+    .as("matched");
+  return await db
+    .select({ display: matched.display })
+    .from(matched)
+    .where(listedByRecruitingJobSql(sql`${matched.normalized}`))
+    .orderBy(desc(matched.isPrefixHit), desc(matched.jobCount), asc(matched.normalized))
     .limit(limit);
 }
 
@@ -471,7 +502,8 @@ export async function searchJobSkillTerms(
  * function never re-normalizes), answering `Map<normalized, display>` in a
  * single SELECT. This is how the interpretation seam turns a surface word into
  * a chip: only a normalized-EXACT row counts ("go" never answers "Google"),
- * so a word no published posting lists — or a hallucinated one — cannot
+ * and only while a recruiting job lists it ({@link listedByRecruitingJobSql}),
+ * so a word no such job lists — or a hallucinated one — cannot
  * become a chip. No k-threshold (public postings are public information);
  * `job_count > 0` is the same second fence `searchJobSkillTerms` keeps. Empty
  * input answers an empty Map without touching the database.
@@ -485,7 +517,11 @@ export async function lookupJobSkillTermDisplays(
     .select({ normalized: jobSkillTerms.normalized, display: jobSkillTerms.display })
     .from(jobSkillTerms)
     .where(
-      sql`${jobSkillTerms.jobCount} > 0 AND ${inArray(jobSkillTerms.normalized, [...normalizedKeys])}`,
+      and(
+        gt(jobSkillTerms.jobCount, 0),
+        inArray(jobSkillTerms.normalized, [...normalizedKeys]),
+        listedByRecruitingJobSql(sql`${jobSkillTerms.normalized}`),
+      ),
     );
   return new Map(rows.map((row) => [row.normalized, row.display]));
 }

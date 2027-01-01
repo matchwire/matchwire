@@ -57,12 +57,18 @@ removable chips, and a search field. With nothing chosen the chip seat says
 
 **The suggestions are the words public jobs list, and only those words become
 chips.** The vocabulary is harvested from the skills and requirement names of
-the public postings — the population the person is searching — not from the
-candidate profiles the profile editor's skill picker harvests. The harvest is
-recounted in the same transaction as a posting's publication, unpublication
-and in-publication edit, so a word only one now-unpublished job listed leaves
-the suggestions. Job counts order the suggestions and are never shown. A typed
-word that no public job lists is not offered as a chip and cannot be forced
+the public postings, not from the candidate profiles the profile editor's
+skill picker harvests. The harvest is recounted in the same transaction as a
+posting's publication, unpublication and in-publication edit, so a word only
+one now-unpublished job listed leaves the suggestions. A word is offered only
+while at least one public job that recruits lists it, because the person
+searches those jobs alone: a job on hold, filled or closed leaves the search
+(ADR-0234). Its words keep their counts, and the two reads of the vocabulary
+check the jobs at read time. So the words only that job listed leave the
+suggestions when it stops and return when it reopens. The counts order the
+suggestions and are never shown. They include jobs that stopped, so a word can
+stand a little higher than its recruiting jobs alone would put it. A typed
+word that no such job lists is not offered as a chip and cannot be forced
 into one: the maintainer ruled that filtering by such a word can only produce
 zero results, so the word stays what it was — a keyword in the keyword field.
 When the search settles at zero hits the listbox shows one quiet non-option
@@ -106,7 +112,7 @@ another family already fired, a vocabulary word without a marker is read too,
 the way occupations are. The model extracts the surface words; a choke point
 resolves each against the public-job vocabulary by normalized-exact match and
 returns an unresolved word to the residual keywords, so a word no public job
-lists — or a hallucinated one — cannot become a chip, by structure. The
+that recruits lists — or a hallucinated one — cannot become a chip, by structure. The
 existing families and their golden cases are unchanged; the new family adds
 its own, including the marker-only sentence, the four-family sentence, the
 bare pair that must not fire, an English sentence, and an unknown word that
@@ -173,6 +179,11 @@ database migrations at a time.
   same component and the least code, but it offers words no job lists and
   omits words only jobs list, and its threshold was sized for a population of
   people. Rejected.
+- **Count only recruiting jobs, and recount when a job stops or reopens.**
+  The read would stay a plain lookup and the order would ignore stopped jobs.
+  But every stop and reopening would take the one lock all publishing shares,
+  and a stop racing a save of the same job could leave a stale word unless it
+  also locked the job. Rejected.
 - **Let a typed word outside the vocabulary become a chip anyway.** Offered in
   the draft as the occupations group's "add as typed" gesture. The maintainer
   ruled it meaningless here — with an exact predicate it can only yield zero
@@ -200,7 +211,12 @@ database migrations at a time.
   module stays shared; the skills group is the search page's own.
 - The public-job skill vocabulary is a second harvest beside the candidate
   one, recounted on publication events; a term the last public job stops
-  listing disappears from suggestions on the same commit.
+  listing disappears from suggestions on the same commit, and so does a term
+  whose last recruiting job stops.
+- Each suggestion read looks up the jobs of the words it returns and of any
+  stopped words ranked above them. It checks the words in their order and ends
+  once the limit is filled, because checking every matching word first took
+  seconds for one letter while the skill index held a long pending list.
 - The frame's list and count reads accept an optional band-only narrowing
   they AND onto the frame; every caller that passes nothing counts the bare
   frame, so the report, the home count and matching are untouched.

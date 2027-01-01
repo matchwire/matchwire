@@ -55,7 +55,7 @@ export const SKILL_TERM_EXTRACTION_LIMIT = 5;
 /**
  * Resolve surface skill words against the public-job vocabulary by
  * normalized-exact match (ADR-0242): of the input words, only those some
- * PUBLISHED posting lists come back, in input order, each with the
+ * published job that recruits lists come back, in input order, each with the
  * vocabulary's own spelling (`display`, the first spelling a posting listed).
  * A word missing from the answer has no fit — it returns to the residual
  * keyword. One call per batch (the web tier wires `lookupJobSkillTermDisplays`).
