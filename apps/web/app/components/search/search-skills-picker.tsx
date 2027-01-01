@@ -15,9 +15,9 @@ import { TermCombobox } from "../ui/term-combobox";
  * (`/api/job-skills`): a typed word the vocabulary does not offer is not a
  * chip and stays a keyword, so there is deliberately NO create row
  * (`createLabel` is not passed), no bulk paste, and no empty-input browse — a
- * settled zero-hit search shows the one quiet note and Enter adds nothing. Two spellings that
- * fold to one `normalizeSkillTerm` key are one condition: the second is
- * dropped silently and the hits already chosen are hidden from the list. A
+ * settled zero-hit search shows the one quiet note and Enter adds nothing. Two
+ * spellings that fold to one `normalizeSkillTerm` key are one condition: the
+ * second is dropped silently and the hits already chosen are hidden from the list. A
  * chip removed by its × hands the focus the × held to the chip beside it, and
  * the last one to the search field (`chip-remove-focus.ts`).
  */
