@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/matchwire/matchwire/compare/v0.9.0...v0.10.0) (2027-01-01)
+
+
+### Features
+
+* **harness:** pause a scheduled task whose definition is gone ([#69](https://github.com/matchwire/matchwire/issues/69)) ([d04ba73](https://github.com/matchwire/matchwire/commit/d04ba732e2204958f13471c24d2b4953fe3978e8))
+
+
+### Bug Fixes
+
+* **harness:** hold a stack that waits for a review conversation ([#68](https://github.com/matchwire/matchwire/issues/68)) ([c149abe](https://github.com/matchwire/matchwire/commit/c149abe7716f5390919615e9fa59e6d262e14e53))
+
 ## [0.9.0](https://github.com/matchwire/matchwire/compare/v0.8.1...v0.9.0) (2027-01-01)
 
 
