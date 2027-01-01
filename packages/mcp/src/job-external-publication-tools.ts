@@ -259,7 +259,7 @@ export const grantJobExternalPublicationTool = defineTool({
     VERSION_AXES_SENTENCE,
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     idempotentHint: true,
     openWorldHint: false,
   },
