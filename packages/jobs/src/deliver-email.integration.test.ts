@@ -89,6 +89,11 @@ const resume = { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Test
 
 let t: TestDb;
 let organizationId: string;
+/**
+ * Another organization, older than the one every event here belongs to. A job queued by an
+ * earlier release carries the oldest organization's id, and the message must still be right.
+ */
+let olderOrganizationId: string;
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -99,6 +104,12 @@ afterAll(async () => {
 beforeEach(async () => {
   await truncateAll(t.db);
   await t.db.execute(sql`DELETE FROM graphile_worker._private_jobs`);
+  olderOrganizationId = first(
+    await t.db
+      .insert(organizations)
+      .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") })
+      .returning(),
+  ).id;
   organizationId = first(
     await t.db.insert(organizations).values({ name: "mail worker organization" }).returning(),
   ).id;
@@ -143,16 +154,6 @@ async function seedStaff(locale: SupportedLocale = "ja") {
   return { person, email };
 }
 
-/**
- * A FOREIGN organization to ride the payload's organization axis: the email
- * channel enqueues under the interim oldest-organization seam, so in
- * multi-organization data the worker runs with an organizationId that is NOT
- * the subject's — send-time reads must resolve by the delivery row's own refs.
- */
-async function seedDecoyOrganizationId() {
-  return first(await t.db.insert(organizations).values({ name: "decoy-oldest" }).returning()).id;
-}
-
 /** Publish one interview_completed through the email channel; return the attempt row. */
 async function seedAttempt(recipientToken: string) {
   await publishNotification(
@@ -181,12 +182,12 @@ const deps = (send: SendNotificationMail, attempt = 1) => ({
 describe("deliver-email worker", () => {
   it("proposal_received counts the jobs still awaiting an answer — a job that completed mutual on the spot rides mutual_interest instead", async () => {
     const { person } = await seedCandidate("en");
-    const seedJob = async (title: string) =>
+    const seedJob = async (title: string, owner = organizationId) =>
       first(
         await t.db
           .insert(jobs)
           .values({
-            organizationId,
+            organizationId: owner,
             title,
             posting: {
               schemaVersion: JOB_POSTING_VERSION,
@@ -224,7 +225,27 @@ describe("deliver-email worker", () => {
         jobId,
         kind: "offered",
       })),
+      // Another organization's proposal of the same instant: a job here, terms below.
+      {
+        organizationId: olderOrganizationId,
+        provenance: "provided",
+        occurredAt: proposedAt,
+        actorToken: crypto.randomUUID(),
+        direction: "job_to_person",
+        personToken: person.subjectToken,
+        jobId: await seedJob("D", olderOrganizationId),
+        kind: "offered",
+      },
     ]);
+    const { person: recorder } = await seedStaff();
+    await t.db.insert(agreements).values({
+      organizationId: olderOrganizationId,
+      personId: person.id,
+      threadId: null,
+      origin: "proposal",
+      recordedByPersonId: recorder.id,
+      recordedAt: proposedAt,
+    });
     await publishNotification(
       t.db,
       {
@@ -245,7 +266,11 @@ describe("deliver-email worker", () => {
     );
     const attempt = first(await t.db.select().from(emailDeliveries));
     const { send, calls } = fakeSend();
-    await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, deps(send));
+    await deliverEmail(
+      t.db,
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
+      deps(send),
+    );
     expect(calls).toHaveLength(1);
     expect(calls[0]?.text).toContain("A company sent you 2 proposals");
   });
@@ -293,7 +318,7 @@ describe("deliver-email worker", () => {
     const { send, calls } = fakeSend();
     await deliverEmail(
       t.db,
-      { organizationId, emailDeliveryId: termsAttempt?.id as string },
+      { organizationId: olderOrganizationId, emailDeliveryId: termsAttempt?.id as string },
       deps(send),
     );
     expect(calls).toHaveLength(1);
@@ -335,7 +360,7 @@ describe("deliver-email worker", () => {
     const jobsAttempt = attempts.find((attempt) => attempt.id !== termsAttempt?.id);
     await deliverEmail(
       t.db,
-      { organizationId, emailDeliveryId: jobsAttempt?.id as string },
+      { organizationId: olderOrganizationId, emailDeliveryId: jobsAttempt?.id as string },
       deps(send),
     );
     expect(calls).toHaveLength(2);
@@ -798,7 +823,7 @@ describe("deliver-email worker — interview reminders", () => {
     return first(await t.db.select().from(emailDeliveries));
   }
 
-  it("re-reads the slot at send time and formats the start in the recipient's zone — under the interim oldest-organization payload axis", async () => {
+  it("re-reads the slot at send time and formats the start in the recipient's zone — from a job that carries another organization's id", async () => {
     const { person } = await seedCandidate("ja");
     await setPersonTimeZone(t.db, { personId: person.id, timeZone: "Asia/Tokyo" });
     const slot = await seedConfirmedSlot(person.id);
@@ -809,7 +834,7 @@ describe("deliver-email worker — interview reminders", () => {
     // organization.
     await deliverEmail(
       t.db,
-      { organizationId: await seedDecoyOrganizationId(), emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       deps(send),
     );
     expect(calls).toHaveLength(1);
@@ -933,7 +958,7 @@ describe("deliver-email worker — interview slot nudges", () => {
     );
   }
 
-  it("re-reads the slot at send time and renders the nudge with the start in the recipient's zone (AC12) — under the interim oldest-organization payload axis", async () => {
+  it("re-reads the slot at send time and renders the nudge with the start in the recipient's zone (AC12) — from a job that carries another organization's id", async () => {
     const { person } = await seedCandidate("ja");
     await setPersonTimeZone(t.db, { personId: person.id, timeZone: "Asia/Tokyo" });
     const slot = await seedProposedSlot(person.id);
@@ -948,7 +973,7 @@ describe("deliver-email worker — interview slot nudges", () => {
     // organization.
     await deliverEmail(
       t.db,
-      { organizationId: await seedDecoyOrganizationId(), emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       deps(send),
     );
     expect(calls).toHaveLength(1);
@@ -1154,7 +1179,7 @@ describe("deliver-email worker — interview slot ICS attachment", () => {
     return match?.[1] === undefined ? null : (JSON.parse(match[1]) as Record<string, unknown>);
   }
 
-  it("a :confirmed delivery attaches a METHOD:REQUEST invitation addressed to the recipient, with the EventReservation JSON-LD — under the interim oldest-organization payload axis", async () => {
+  it("a :confirmed delivery attaches a METHOD:REQUEST invitation addressed to the recipient, with the EventReservation JSON-LD — from a job that carries another organization's id", async () => {
     const { person, email } = await seedCandidate("ja");
     await setPersonTimeZone(t.db, { personId: person.id, timeZone: "Asia/Tokyo" });
     const { slot, job } = await seedCandidacyConfirmedSlot(person.id);
@@ -1165,7 +1190,7 @@ describe("deliver-email worker — interview slot ICS attachment", () => {
     // non-oldest organization.
     await deliverEmail(
       t.db,
-      { organizationId: await seedDecoyOrganizationId(), emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       {
         ...deps(send),
         env: { ...SMTP_ENV, MW_PUBLIC_WEB_URL: " https://app.example.com/prefix?q=1#room " },
@@ -1557,16 +1582,13 @@ describe("deliver-email worker — arm-split stage mail + direct landings (ADR-0
     return { jobId, attempt: first(await t.db.select().from(emailDeliveries)) };
   }
 
-  it("offered re-reads the transition arm: offer copy + the engagement-room landing — under the interim oldest-organization payload axis", async () => {
-    // Foreign payload axis: the send-time subject re-reads must resolve by
-    // the delivery row's own refs.
-    const decoyOrganizationId = await seedDecoyOrganizationId();
+  it("offered re-reads the transition arm: offer copy + the engagement-room landing — from a job that carries another organization's id", async () => {
     const { person } = await seedCandidate("ja");
     const { jobId, attempt } = await seedStageAttempt(person.id, "offered");
     const { send, calls } = fakeSend();
     await deliverEmail(
       t.db,
-      { organizationId: decoyOrganizationId, emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       webDeps(send),
     );
     expect(calls).toHaveLength(1);
@@ -1802,7 +1824,7 @@ describe("deliver-email worker — staff recipients", () => {
     const { send, calls } = fakeSend();
     await deliverEmail(
       t.db,
-      { organizationId: await seedDecoyOrganizationId(), emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       webDeps(send),
     );
     expect(calls).toHaveLength(1);
@@ -1873,7 +1895,7 @@ describe("deliver-email worker — staff recipients", () => {
     const { send, calls } = fakeSend();
     await deliverEmail(
       t.db,
-      { organizationId: await seedDecoyOrganizationId(), emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       webDeps(send),
     );
     expect(calls).toHaveLength(1);
@@ -1889,9 +1911,8 @@ describe("deliver-email worker — staff recipients", () => {
     );
   });
 
-  it("the candidate's cancellation mails the staff fact with the start in the recipient's zone and the candidate's words as a quoted line; the company's own cancellation falls to the plain staff copy", async () => {
-    const { person } = await seedStaff("ja");
-    await setPersonTimeZone(t.db, { personId: person.id, timeZone: "Asia/Tokyo" });
+  /** One candidacy of the organization, and a way to hang cancelled interviews off it. */
+  async function seedCancelledInterviews() {
     const startsAt = futureSlotStart(7);
     const job = first(
       await t.db
@@ -1928,15 +1949,26 @@ describe("deliver-email worker — staff recipients", () => {
           })
           .returning(),
       );
+    return { startsAt, candidacyId: applied.candidacy.id, seedSlot };
+  }
+
+  it("the candidate's cancellation mails the staff fact with the start in the recipient's zone and the candidate's words as a quoted line; the company's own cancellation falls to the plain staff copy", async () => {
+    const { person } = await seedStaff("ja");
+    await setPersonTimeZone(t.db, { personId: person.id, timeZone: "Asia/Tokyo" });
+    const { startsAt, candidacyId, seedSlot } = await seedCancelledInterviews();
     const byCandidate = await seedSlot("candidate", "Weekday evenings");
     const attempt = await seedStaffAttempt(
       person.subjectToken,
       "interview_cancelled",
-      { kind: "candidacy", ref: applied.candidacy.id },
+      { kind: "candidacy", ref: candidacyId },
       `${byCandidate.id}:cancelled:staff`,
     );
     const { send, calls } = fakeSend();
-    await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, webDeps(send));
+    await deliverEmail(
+      t.db,
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
+      webDeps(send),
+    );
     expect(calls).toHaveLength(1);
     const formatted = formatInterviewStartTime(startsAt, "Asia/Tokyo", "ja");
     expect(calls[0]?.subject).toBe("面談が取り消されました");
@@ -1946,7 +1978,7 @@ describe("deliver-email worker — staff recipients", () => {
     );
     expect(calls[0]?.text).toContain("さんの都合のいい時間帯: 「Weekday evenings」");
     expect(calls[0]?.text).toContain(
-      `https://app.example.com/org/decisions/schedule/${applied.candidacy.id}`,
+      `https://app.example.com/org/decisions/schedule/${candidacyId}`,
     );
     // The company's calendar is not the candidate's invitation: nothing attaches.
     expect(calls[0]?.icalEvent).toBeUndefined();
@@ -1957,7 +1989,7 @@ describe("deliver-email worker — staff recipients", () => {
     await seedStaffAttempt(
       person.subjectToken,
       "interview_cancelled",
-      { kind: "candidacy", ref: applied.candidacy.id },
+      { kind: "candidacy", ref: candidacyId },
       `${byEmployer.id}:cancelled:staff`,
     );
     // The helper hands back the FIRST row; this is the second attempt.
@@ -1970,6 +2002,38 @@ describe("deliver-email worker — staff recipients", () => {
     );
     expect(calls[1]?.text).not.toContain("Weekday evenings");
     expect(calls[1]?.text).not.toContain(formatted);
+  });
+
+  it("a staff member whose oldest seat is at another organization gets the plain cancellation at that address — the candidate's facts stay with the organization they belong to", async () => {
+    const { person } = await seedStaff("ja");
+    const olderSeatEmail = `staff-${crypto.randomUUID()}@example.com`;
+    await t.db.insert(staffAuthUsers).values({
+      name: "Hana Recruiter",
+      email: olderSeatEmail,
+      emailVerified: true,
+      personId: person.id,
+      organizationId: olderOrganizationId,
+      createdAt: new Date("2020-01-01T00:00:00Z"),
+    });
+    const { candidacyId, seedSlot } = await seedCancelledInterviews();
+    const slot = await seedSlot("candidate", "Weekday evenings");
+    const attempt = await seedStaffAttempt(
+      person.subjectToken,
+      "interview_cancelled",
+      { kind: "candidacy", ref: candidacyId },
+      `${slot.id}:cancelled:staff`,
+    );
+    const { send, calls } = fakeSend();
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, webDeps(send));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.to).toBe(olderSeatEmail);
+    const plain = staffNotificationMailFor("interview_cancelled", {
+      locale: "ja",
+      webUrl: WEB_ENV.MW_PUBLIC_WEB_URL,
+      landingPath: `/org/decisions/schedule/${candidacyId}`,
+    });
+    expect(calls[0]?.subject).toBe(plain.subject);
+    expect(calls[0]?.text).toBe(plain.text);
   });
 
   it("a mail that a staff member turned off after it was queued is not sent, and the in-app notification stays", async () => {

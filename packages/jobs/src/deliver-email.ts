@@ -320,7 +320,7 @@ export async function deliverEmail(
     };
     const resolved = await resolveNotificationEmailRecipient(
       tx,
-      payload.organizationId,
+      attempt.event.organizationId,
       kind,
       attempt.event.recipientToken,
     );
@@ -346,12 +346,12 @@ export async function deliverEmail(
         },
         {
           candidacyJobId: (candidacyId) =>
-            getCandidacyJobId(tx, payload.organizationId, candidacyId),
+            getCandidacyJobId(tx, attempt.event.organizationId, candidacyId),
           candidacyAgreementThreadId: (candidacyId) =>
             getCandidacyAgreementThreadId(tx, attempt.event.organizationId, candidacyId),
           personIdByToken: async (subjectToken) =>
-            (await resolvePersonByToken(tx, payload.organizationId, subjectToken))?.personId ??
-            null,
+            (await resolvePersonByToken(tx, attempt.event.organizationId, subjectToken))
+              ?.personId ?? null,
           hasOpenProposalTerms: (organizationId) =>
             hasOpenProposalTerms(tx, {
               organizationId,
@@ -368,19 +368,26 @@ export async function deliverEmail(
         // candidate name, the start and the candidate's words. Nothing
         // attaches: the company's calendar is not the candidate's invitation.
         // A slot that no longer reads as the candidate's cancellation sends
-        // the plain staff mail.
+        // the plain staff mail. So does an address that is another
+        // organization's seat of the same person: the candidate's facts are
+        // this organization's to read, not that mailbox's.
         const facts =
           key === null
             ? null
             : await getInterviewSlotCalendarFacts(
                 tx,
-                { organizationId: payload.organizationId },
+                { organizationId: attempt.event.organizationId },
                 key.slotId,
               );
         return {
           recipient: resolved,
           ...none,
-          staffCancel: facts !== null && facts.slot.cancelledBy === "candidate" ? facts : null,
+          staffCancel:
+            facts !== null &&
+            facts.slot.cancelledBy === "candidate" &&
+            resolved.seatOrganizationId === attempt.event.organizationId
+              ? facts
+              : null,
           landingPath: await landingOf(),
         };
       }
@@ -389,10 +396,8 @@ export async function deliverEmail(
       // or never carried a confirmation (`confirmedAt` NULL: propose→
       // cancel, sweep cancels) — sends the plain mail, no attachment,
       // never a skip. The recipient reads as the slot's own candidate
-      // (person scope): the payload's organization axis is the interim
-      // oldest-organization seam and would miss every other organization,
-      // and the dedupe key's slot ref alone is not a viewer — a recipient
-      // who is not that candidate gets the same plain mail.
+      // (person scope): the dedupe key's slot ref alone is not a viewer, so
+      // a recipient who is not that candidate gets the same plain mail.
       const facts =
         key === null
           ? null
@@ -419,7 +424,7 @@ export async function deliverEmail(
       // is a fail-closed permanent skip below.
       const facts = await getCandidacyTransitionFacts(
         tx,
-        payload.organizationId,
+        attempt.event.organizationId,
         attempt.event.dedupeKey ?? "",
       );
       const arm =
@@ -435,7 +440,7 @@ export async function deliverEmail(
       return {
         recipient: resolved,
         ...none,
-        proposalCount: await countProposalJobs(tx, payload.organizationId, attempt.event),
+        proposalCount: await countProposalJobs(tx, attempt.event),
         landingPath: await landingOf(),
       };
     }
@@ -745,15 +750,14 @@ export async function deliverEmail(
  */
 export async function countProposalJobs(
   tx: AnyDb,
-  organizationId: string,
-  event: { recipientToken: string; occurredAt: Date },
+  event: { organizationId: string; recipientToken: string; occurredAt: Date },
 ): Promise<number> {
   const rows = await tx
     .select()
     .from(interests)
     .where(
       and(
-        eq(interests.organizationId, organizationId),
+        eq(interests.organizationId, event.organizationId),
         eq(interests.personToken, event.recipientToken),
         lte(interests.occurredAt, event.occurredAt),
       ),
@@ -781,7 +785,7 @@ export async function countProposalJobs(
     .innerJoin(persons, eq(persons.id, agreements.personId))
     .where(
       and(
-        eq(agreements.organizationId, organizationId),
+        eq(agreements.organizationId, event.organizationId),
         eq(persons.subjectToken, event.recipientToken),
         eq(agreements.origin, "proposal"),
         isNull(agreements.answer),

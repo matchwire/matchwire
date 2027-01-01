@@ -232,8 +232,7 @@ describe("auto-disable breaker (inherited threshold)", () => {
     expect(alerts[0]?.addressedTo).toBe("candidate");
     expect(alerts[0]?.subjectKind).toBe("webhook_endpoint");
     expect(alerts[0]?.subjectRef).toBe(endpoint.id);
-    // The organization axis is the delivered capture row's own — never the
-    // oldest-organization interim seam.
+    // The organization axis is the delivered capture row's own.
     expect(alerts[0]?.organizationId).toBe(event.organizationId);
 
     // An 11th permanent failure counts but never re-trips or double-alerts.

@@ -988,10 +988,8 @@ export interface CandidacyTransitionFacts {
  * Re-read one `candidacy_transitions` row for the outbound leg's
  * render-at-send step (ADR-0068/0147): the arm-split external copy and the
  * engagement landing derive from the CURRENT row, never a queued payload.
- * `_organizationId` is deliberately unused (the `resolveNotificationEmailRecipient`
- * posture): delivery rows are service-global and the enqueue payload's
- * organization axis is the interim oldest-organization seam, so the scope is
- * the unguessable transition id the delivery row itself carries.
+ * `_organizationId` is not read: the scope is the unguessable transition id
+ * that the delivery row itself carries.
  * Nonexistent and garbage ids read one `null`.
  */
 export async function getCandidacyTransitionFacts(
@@ -1021,7 +1019,7 @@ export async function getCandidacyTransitionFacts(
  * (the caller falls back to a static landing, never a broken link).
  * `_organizationId` is unused for the same reason as
  * {@link getCandidacyTransitionFacts}: the scope is the delivery row's own
- * subject ref, never the enqueue payload's interim organization axis.
+ * subject ref.
  */
 export async function getCandidacyJobId(
   db: AnyDb | Transaction,

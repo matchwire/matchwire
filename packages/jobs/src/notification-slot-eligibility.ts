@@ -74,8 +74,7 @@ function slotEligibilityFor(kind: SlotTimedKind) {
  * nothing. A dedupe key that carries no slot id is `null` too (fail
  * closed).
  *
- * The slot id alone anchors the read: the job payload's organization is the
- * interim oldest-organization seam and would miss every other organization.
+ * The slot id alone anchors the read.
  */
 export async function readEligibleSlotStart(
   tx: Transaction,

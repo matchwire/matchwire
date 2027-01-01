@@ -10,7 +10,6 @@ import {
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "./client";
 import { isExternalNotificationOn } from "./notification-preferences";
-import { oldestOrganizationId } from "./org";
 import { hasActivePushSubscription } from "./push-subscriptions";
 import { enqueueJobInTx } from "./queue";
 import {
@@ -176,14 +175,7 @@ export function createPushChannel(
     },
     async deliver(delivery, db) {
       await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
-        // The delivery row is service-global; the enqueue payload keeps its
-        // organization axis from the oldest organization (interim seam) —
-        // NOT the subject's organization. A send-time read that filters by
-        // this axis misses for every other organization: the worker must
-        // scope by the delivery row's own unguessable refs instead (the
-        // `resolveNotificationEmailRecipient` posture).
-        const organizationId = await oldestOrganizationId(tx);
-        if (organizationId === undefined) return;
+        const { organizationId } = delivery;
         const person = await resolvePersonByToken(tx, organizationId, delivery.recipientToken);
         // Erased between participates and deliver: nothing to fan out to.
         if (person === null) return;

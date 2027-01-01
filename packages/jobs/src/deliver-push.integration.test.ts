@@ -6,6 +6,7 @@ import {
   createPushChannel,
   enqueuePushDeliveriesForNotification,
   inAppChannel,
+  interests,
   interviewSlots,
   jobs,
   notificationDeliveries,
@@ -66,6 +67,11 @@ const resume = { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Test
 
 let t: TestDb;
 let organizationId: string;
+/**
+ * Another organization, older than the one every event here belongs to. A job queued by an
+ * earlier release carries the oldest organization's id, and the message must still be right.
+ */
+let olderOrganizationId: string;
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -76,6 +82,12 @@ afterAll(async () => {
 beforeEach(async () => {
   await truncateAll(t.db);
   await t.db.execute(sql`DELETE FROM graphile_worker._private_jobs`);
+  olderOrganizationId = first(
+    await t.db
+      .insert(organizations)
+      .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") })
+      .returning(),
+  ).id;
   organizationId = first(
     await t.db.insert(organizations).values({ name: "push worker organization" }).returning(),
   ).id;
@@ -269,10 +281,11 @@ describe("deliver-push worker", () => {
     );
     const attempt = first(await t.db.select().from(pushDeliveries));
     const { send, calls } = fakeSend();
-    const decoy = first(
-      await t.db.insert(organizations).values({ name: "decoy-oldest" }).returning(),
+    await deliverPush(
+      t.db,
+      { organizationId: olderOrganizationId, pushDeliveryId: attempt.id },
+      deps(send),
     );
-    await deliverPush(t.db, { organizationId: decoy.id, pushDeliveryId: attempt.id }, deps(send));
     expect(calls).toHaveLength(1);
     const payload = JSON.parse(calls[0]?.payload ?? "{}");
     expect(payload.url).toBe(`https://app.example.com/messages/${thread.id}`);
@@ -577,6 +590,66 @@ describe("deliver-push worker", () => {
     expect(payload.url).toBe(`https://app.example.com/engagements/${job.id}`);
   });
 
+  it("a proposal push counts the proposed jobs — from a job that carries another organization's id", async () => {
+    const { person } = await seedAttempt("en");
+    await t.db.delete(pushDeliveries);
+    const proposedAt = new Date("2026-06-01T09:00:00Z");
+    for (const title of ["A", "B", "C"]) {
+      const job = first(
+        await t.db
+          .insert(jobs)
+          .values({
+            organizationId,
+            title,
+            posting: {
+              schemaVersion: JOB_POSTING_VERSION,
+              title,
+              description: "Proposal push fixture.",
+              hiringOrganization: { name: "matchwire" },
+            },
+            publishedAt: new Date(),
+          })
+          .returning(),
+      );
+      await t.db.insert(interests).values({
+        organizationId,
+        provenance: "provided",
+        occurredAt: proposedAt,
+        actorToken: crypto.randomUUID(),
+        direction: "job_to_person",
+        personToken: person.subjectToken,
+        jobId: job.id,
+        kind: "offered",
+      });
+    }
+    await publishNotification(
+      t.db,
+      {
+        schemaVersion: NOTIFICATION_EVENT_VERSION,
+        addressedTo: "candidate",
+        kind: "proposal_received",
+        organizationId,
+        recipientToken: person.subjectToken,
+        subject: {
+          kind: "organization",
+          ref: organizationId,
+          seat: { kind: "job", ref: crypto.randomUUID() },
+        },
+        occurredAt: proposedAt,
+      },
+      [createPushChannel(() => t.db, VAPID_ENV)],
+    );
+    const attempt = first(await t.db.select().from(pushDeliveries));
+    const { send, calls } = fakeSend();
+    await deliverPush(
+      t.db,
+      { organizationId: olderOrganizationId, pushDeliveryId: attempt.id },
+      deps(send),
+    );
+    const payload = JSON.parse(calls[0]?.payload ?? "{}");
+    expect(payload.body).toContain("A company sent you 3 proposals");
+  });
+
   it("the message digest push re-tallies only the last 48 hours — an older thread does not move the landing off the room", async () => {
     const { person } = await seedAttempt("en");
     await t.db.delete(pushDeliveries);
@@ -734,10 +807,7 @@ describe("deliver-push worker — the send-time interview slot re-read", () => {
     expect(subscription?.disabledAt).toBeNull();
   }
 
-  it("a reminder for a still-confirmed interview and a nudge for a still-unanswered slot are each sent once, unchanged — under a foreign payload organization", async () => {
-    const decoyOrganizationId = first(
-      await t.db.insert(organizations).values({ name: "decoy-oldest" }).returning(),
-    ).id;
+  it("a reminder for a still-confirmed interview and a nudge for a still-unanswered slot are each sent once, unchanged — from a job that carries another organization's id", async () => {
     const person = await seedSubscriber("candidate");
     const confirmed = await seedSlot(person.id, { status: "confirmed" });
     const reminder = await seedSlotAttempt(
@@ -747,11 +817,9 @@ describe("deliver-push worker — the send-time interview slot re-read", () => {
       `interview_reminder:${confirmed.id}:24h`,
     );
     const { send, calls } = fakeSend();
-    // The slot id alone anchors the re-read: the payload's organization is
-    // the interim oldest-organization seam, not the slot's.
     await deliverPush(
       t.db,
-      { organizationId: decoyOrganizationId, pushDeliveryId: reminder.id },
+      { organizationId: olderOrganizationId, pushDeliveryId: reminder.id },
       deps(send),
     );
     expect(calls).toHaveLength(1);
@@ -771,7 +839,7 @@ describe("deliver-push worker — the send-time interview slot re-read", () => {
     );
     await deliverPush(
       t.db,
-      { organizationId: decoyOrganizationId, pushDeliveryId: nudge.id },
+      { organizationId: olderOrganizationId, pushDeliveryId: nudge.id },
       deps(send),
     );
     expect(calls).toHaveLength(2);

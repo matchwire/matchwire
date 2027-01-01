@@ -34,6 +34,7 @@ const resume = { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Test
 
 let t: TestDb;
 let organizationId: string;
+let olderOrganizationId: string;
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -44,6 +45,12 @@ afterAll(async () => {
 beforeEach(async () => {
   await truncateAll(t.db);
   await t.db.execute(sql`DELETE FROM graphile_worker._private_jobs`);
+  olderOrganizationId = first(
+    await t.db
+      .insert(organizations)
+      .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") })
+      .returning(),
+  ).id;
   organizationId = first(
     await t.db.insert(organizations).values({ name: "digest organization" }).returning(),
   ).id;
@@ -64,14 +71,18 @@ async function seedCandidate(input: { verified?: boolean } = {}) {
 }
 
 /** Publish one in_app message_received delivery (the digest's raw material). */
-async function seedMessageDelivery(recipientToken: string, occurredAt: Date) {
+async function seedMessageDelivery(
+  recipientToken: string,
+  occurredAt: Date,
+  sender = organizationId,
+) {
   await publishNotification(
     t.db,
     {
       schemaVersion: NOTIFICATION_EVENT_VERSION,
       addressedTo: "candidate",
       kind: "message_received",
-      organizationId: organizationId,
+      organizationId: sender,
       recipientToken,
       subject: { kind: "thread", ref: crypto.randomUUID() },
       dedupeKey: `msg:${crypto.randomUUID()}`,
@@ -100,6 +111,40 @@ async function countQueuedEmailJobs(): Promise<number> {
 }
 
 describe("message digest roll-up", () => {
+  it("queues the organization of the newest message on both channels, not the oldest organization", async () => {
+    const person = await seedCandidate();
+    await registerPushSubscription(t.db, {
+      personId: person.id,
+      endpoint: `https://push.example.com/${crypto.randomUUID()}`,
+      p256dh: "key-p256dh",
+      auth: "key-auth",
+    });
+    await seedMessageDelivery(
+      person.subjectToken,
+      new Date("2026-07-17T00:00:00Z"),
+      olderOrganizationId,
+    );
+    await seedMessageDelivery(person.subjectToken, new Date("2026-07-17T00:05:00Z"));
+    await publishMessageDigests(t.db, {
+      env: {
+        ...SMTP_ENV,
+        MW_VAPID_PUBLIC_KEY: "pk",
+        MW_VAPID_PRIVATE_KEY: "sk",
+        MW_VAPID_SUBJECT: "mailto:ops@example.com",
+      },
+      now: () => new Date("2026-07-17T00:10:00Z"),
+    });
+    const [email] = await t.db.select().from(emailDeliveries);
+    const [push] = await t.db.select().from(pushDeliveries);
+    const queued = await t.db.execute(
+      sql`SELECT payload FROM graphile_worker._private_jobs ORDER BY id`,
+    );
+    expect(queued.rows.map((row) => row.payload)).toEqual([
+      { organizationId, emailDeliveryId: email?.id },
+      { organizationId, pushDeliveryId: push?.id },
+    ]);
+  });
+
   it("writes ONE attempt row anchored on the group's latest delivery, and a re-scan adds nothing", async () => {
     const person = await seedCandidate();
     await seedMessageDelivery(person.subjectToken, new Date("2026-07-17T00:00:00Z"));

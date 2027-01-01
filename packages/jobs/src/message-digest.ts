@@ -8,7 +8,6 @@ import {
   isEmailChannelConfigured,
   isPushChannelConfigured,
   notificationDeliveries,
-  oldestOrganizationId,
   type PushChannelEnv,
   resolveNotificationEmailRecipient,
   resolvePersonByToken,
@@ -89,18 +88,23 @@ export async function publishMessageDigests(
     .groupBy(notificationDeliveries.recipientToken);
   if (groups.length === 0) return;
 
-  // Recipients are service-global; the disclosure-context seam still wants a
-  // organization id, satisfied by the deterministic oldest organization until the
-  // context vocabulary itself is cleaned up.
-  const organizationId = await withTransaction(db, oldestOrganizationId);
-  if (organizationId === undefined) return;
-  const context = { organizationId };
-
   for (const group of groups) {
     // Resolve the anchor + per-channel preconditions; enqueue
     // through the ONE choke cores (UNIQUE anchors → re-scans write nothing).
     const plan = await withTransaction(db, async (tx) => {
-      const person = await resolvePersonByToken(tx, context.organizationId, group.recipientToken);
+      // The group's latest delivery anchors the digest. Its organization is
+      // the one the digest's jobs carry.
+      const [anchor] = await tx
+        .select({
+          id: notificationDeliveries.id,
+          organizationId: notificationDeliveries.organizationId,
+        })
+        .from(notificationDeliveries)
+        .where(messageWindow(group.recipientToken))
+        .orderBy(desc(notificationDeliveries.occurredAt), desc(notificationDeliveries.id))
+        .limit(1);
+      if (anchor === undefined) return null;
+      const person = await resolvePersonByToken(tx, anchor.organizationId, group.recipientToken);
       if (person === null) return null;
       const preferences = await getEffectiveNotificationPreferences(tx, person.personId);
       const email =
@@ -108,7 +112,7 @@ export async function publishMessageDigests(
         preferences.message_received.email &&
         (await resolveNotificationEmailRecipient(
           tx,
-          context.organizationId,
+          anchor.organizationId,
           "message_received",
           group.recipientToken,
         )) !== null;
@@ -117,22 +121,16 @@ export async function publishMessageDigests(
         preferences.message_received.push &&
         (await hasActivePushSubscription(tx, person.personId));
       if (!email && !push) return null;
-      const [anchor] = await tx
-        .select({ id: notificationDeliveries.id })
-        .from(notificationDeliveries)
-        .where(messageWindow(group.recipientToken))
-        .orderBy(desc(notificationDeliveries.occurredAt), desc(notificationDeliveries.id))
-        .limit(1);
-      if (anchor === undefined) return null;
-      return { personId: person.personId, anchorId: anchor.id, email, push };
+      return { personId: person.personId, anchor, email, push };
     });
     if (plan === null) continue;
+    const context = { organizationId: plan.anchor.organizationId };
     if (plan.email) {
-      await enqueueEmailDeliveryForNotification(db, context, plan.anchorId);
+      await enqueueEmailDeliveryForNotification(db, context, plan.anchor.id);
     }
     if (plan.push) {
       await enqueuePushDeliveriesForNotification(db, context, {
-        notificationDeliveryId: plan.anchorId,
+        notificationDeliveryId: plan.anchor.id,
         personId: plan.personId,
       });
     }

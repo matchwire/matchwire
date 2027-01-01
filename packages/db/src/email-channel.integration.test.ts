@@ -46,6 +46,11 @@ afterAll(async () => {
 beforeEach(async () => {
   await truncateAll(t.db);
   await t.db.execute(sql`DELETE FROM graphile_worker._private_jobs`);
+  // An older organization stands beside the one every event belongs to, so an id taken from
+  // "the oldest organization" instead of the event's own shows.
+  await t.db
+    .insert(organizations)
+    .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") });
   organizationId = first(
     await t.db.insert(organizations).values({ name: "email organization" }).returning(),
   ).id;

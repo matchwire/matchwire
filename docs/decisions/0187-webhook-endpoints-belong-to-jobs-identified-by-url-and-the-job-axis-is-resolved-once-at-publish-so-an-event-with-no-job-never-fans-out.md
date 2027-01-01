@@ -137,9 +137,10 @@ know their job only at the fire point and leave no trace of it on the row.
   the thin payload stay exactly as ADR-0106 locked them; this ADR changes
   WHO an endpoint belongs to and WHICH events can reach it.
 - `notification_deliveries.job_id` is an additive capture column; readers
-  (the inbox, `list_notification_deliveries`) are unchanged. The email and
-  push channels keep their `oldestOrganizationId` seam for now — only the
-  webhook channel needed the axis.
+  (the inbox, `list_notification_deliveries`) are unchanged. The email, push
+  and SMS channels and the message digest left the `oldestOrganizationId` seam
+  on 2027-01-01: each queues the organization that the delivery row carries,
+  and a worker that needs the organization reads it from that row.
 - `webhook_endpoint_disabled` stays an in-app-only alert to the endpoint's
   creator (ADR-0106): its subject is the endpoint, whose event holds no job
   axis, and a webhook announcing its own death is the loop the kind exists
