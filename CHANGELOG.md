@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.0](https://github.com/matchwire/matchwire/compare/v0.8.1...v0.9.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **harness:** harness.config.mjs no longer accepts the key filing, and the package no longer holds loop-issues, next, seed-issue, seed-project, group-issues, prd and file-main-reds.
+
+### Features
+
+* **harness:** file the failures on main from CI without a model ([#59](https://github.com/matchwire/matchwire/issues/59)) ([142beec](https://github.com/matchwire/matchwire/commit/142beec0e326467a934c5c563b9daadfe02972a3))
+* **harness:** keep only what delivers one issue ([#61](https://github.com/matchwire/matchwire/issues/61)) ([d3710fc](https://github.com/matchwire/matchwire/commit/d3710fcca6e16daeb7bffcff639227d57fbc2e21))
+* **mcp:** let a connected AI read and set the reply draft consent ([#50](https://github.com/matchwire/matchwire/issues/50)) ([beeb63c](https://github.com/matchwire/matchwire/commit/beeb63c60dddb2149ce163a7ff32b23c03a7c5ee))
+* **messaging:** send a company's messages to the model provider only after consent ([#35](https://github.com/matchwire/matchwire/issues/35)) ([f1a1b9d](https://github.com/matchwire/matchwire/commit/f1a1b9db988aabf3cdc359d3c33e5a05cb69d47b))
+* **web:** let a candidate turn reply drafts on and off in the settings ([#36](https://github.com/matchwire/matchwire/issues/36)) ([7a6e57c](https://github.com/matchwire/matchwire/commit/7a6e57c7a461f1a8baa3cd2a382d38d3eeef73bd))
+* **web:** show the reply draft notice in the chat before the first draft ([#37](https://github.com/matchwire/matchwire/issues/37)) ([7453aa7](https://github.com/matchwire/matchwire/commit/7453aa7642807f4eea54b319aff7bc03a6e73911))
+
+
+### Bug Fixes
+
+* **ci:** judge a release by the lines that release-please writes ([#67](https://github.com/matchwire/matchwire/issues/67)) ([9614205](https://github.com/matchwire/matchwire/commit/9614205b9782f3f74cb8b446eef0267f863a0d78))
+* **notifications:** send a staff notice to the sign-in of its own company ([#62](https://github.com/matchwire/matchwire/issues/62)) ([75ae362](https://github.com/matchwire/matchwire/commit/75ae362138a8eb0c1f74084b015a4054d8b8c554))
+
 ## [0.8.1](https://github.com/matchwire/matchwire/compare/v0.8.0...v0.8.1) (2027-01-01)
 
 
