@@ -485,7 +485,7 @@ export const searchJobPostingsTool = defineTool({
     "fully remote jobs accepting the region's country. The annual pay floor compares only " +
     "its currency, keeping hourly, undisclosed and other currencies. Office frequency keeps " +
     "unknown modes. Every skill must match exactly after normalization. On a person's " +
-    "connection, companies taking no new relationships are omitted. On a person's " +
+    "connection, results omit paused companies and paused jobs. On a person's " +
     "connection, use list_jobs_in_frame for saved preferences without a query. Each hit " +
     "records an impression. " +
     OCCUPATION_ID_SENTENCE,
@@ -517,9 +517,8 @@ export const searchJobPostingsTool = defineTool({
         surface: "mcp:job-search",
         limit,
         facets,
-        // The candidate face (ADR-0133): the postings of an organization not
-        // taking new relationships now leave the result before the cut and
-        // the log, through the same seam the web search passes.
+        // Only candidate searches apply company and job pauses before
+        // taking the final results and recording impressions.
         ...(ctx.credential.realm === "candidate" && {
           isOrganizationExcluded: discoveryExclusion,
         }),
