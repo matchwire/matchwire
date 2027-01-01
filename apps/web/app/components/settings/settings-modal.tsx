@@ -8,6 +8,7 @@ import { DataSettings } from "./data-settings";
 import { DelegationLedger } from "./delegation-ledger";
 import { DraftingSettings, type DraftingSettingsData } from "./drafting-settings";
 import { NotificationsSettings, type NotificationsSettingsData } from "./notifications-settings";
+import { ReplyAssistSetting } from "./reply-assist-setting";
 import { SecuritySettings, type SecuritySettingsData } from "./security-settings";
 import {
   PANEL_CLASSES,
@@ -22,8 +23,9 @@ import {
  * owns the `?settings=<tab>` grammar, geometry, rail, Escape/focus contract)
  * plus this realm's seven tab bodies and their `/api/settings-*` wires. Six
  * tabs read one wire each; the AI coordinator tab reads two — the
- * delegation ledger rides on `/api/settings-ai` (the AI tab's wire, which no
- * longer renders it) and the drafting instructions on
+ * delegation ledger and the reply assistance setting ride on
+ * `/api/settings-ai` (the AI tab's wire, which renders neither) and the
+ * drafting instructions on
  * `/api/settings-drafting` — so its panel waits for both (D-160).
  * Each tab names its wires to the vessel's `SettingsTabRead`, which says a
  * read cut off before the server's answer in that tab (D-295); the
@@ -144,8 +146,13 @@ function SettingsTabPanels({
           <SettingsTabRead tab="coordinator" wires={[aiRead, "/api/settings-drafting"]}>
             {ai === undefined || drafting === undefined ? undefined : (
               <>
-                {/* What the person leaves to matchwire's coordinator, then how it drafts for them. */}
+                {/*
+                  What the person leaves to matchwire's coordinator, whether it
+                  prepares reply drafts from a company's messages, then how it
+                  drafts for them.
+                */}
                 <DelegationLedger ledger={ai.ledger} action="/api/settings-ai" />
+                <ReplyAssistSetting replyAssist={ai.replyAssist} action="/api/settings-ai" />
                 <DraftingSettings data={drafting} action="/api/settings-drafting" />
               </>
             )}

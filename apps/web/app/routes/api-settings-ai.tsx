@@ -14,6 +14,7 @@ import { loadDelegationLedger, saveDelegationForPerson } from "../delegations.se
 import { loadWebFragment } from "../edition-web-fragment.server";
 import { getInstance, getLocale } from "../i18n/i18next.server";
 import { loadProfile } from "../profile.server";
+import { loadReplyAssistConsent, saveReplyAssistForPerson } from "../reply-assist.server";
 import { guardRead, guardTransport } from "../lib/transport-failure";
 import { requireCandidateSession } from "../session.server";
 import type { Route } from "./+types/api-settings-ai";
@@ -33,7 +34,9 @@ import type { Route } from "./+types/api-settings-ai";
  * writes are the self-scoped OAuth revocation, which also deletes the
  * delivery endpoints that the app registered and answers their count, the
  * deletion of one delivery endpoint (`delete-endpoint`, the act the person's
- * AI has as a tool), and the `save-delegation` on/off toggle;
+ * AI has as a tool), the `save-delegation` on/off toggle, and the
+ * `save-reply-assist` toggle of the person's consent to reply assistance,
+ * whose state rides here for the same coordinator tab (ADR-0281);
  * the personId always
  * comes from the session, so somebody else's connection is structurally
  * unreachable. Scopes and plaintext secrets never reach the DOM. The staff
@@ -54,7 +57,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       getInstance(context).t(`auth:${key}`),
     ),
   );
-  const ledger = await loadDelegationLedger(session.personId);
+  const [ledger, replyAssist] = await Promise.all([
+    loadDelegationLedger(session.personId),
+    loadReplyAssistConsent(session.personId),
+  ]);
   return {
     // What a module's fragment at the key table's place has for this person, under the point's id;
     // nothing when there is no fragment.
@@ -67,6 +73,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       dormant: !deriveOpenToWork(profile?.resume.mobility),
       enabled: ledger.enabled,
     },
+    replyAssist: { enabled: replyAssist },
     ...connectionGuide(request, locale, "candidate"),
   };
 }
@@ -109,6 +116,33 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
     await saveDelegationForPerson({ personId: session.personId, enabled: enabled === "1" });
     return { ok: true as const, saved: "delegation" as const };
+  }
+  if (intent === "save-reply-assist") {
+    // Consenting to reply assistance and stopping it are the person's acts on
+    // this screen, where the notice is (ADR-0281). Turning it on must name
+    // the notice the person read; a version other than the one in force
+    // records nothing and asks them to read the screen again.
+    const enabled = form.get("enabled");
+    if (enabled !== "1" && enabled !== "0") {
+      return data({ error: t("connections:invalidSubmission") }, { status: 400 });
+    }
+    if (enabled === "0") {
+      await saveReplyAssistForPerson({ personId: session.personId, enabled: false });
+      return { ok: true as const, saved: "reply-assist" as const };
+    }
+    const consent = form.get("consent");
+    const result =
+      typeof consent === "string"
+        ? await saveReplyAssistForPerson({
+            personId: session.personId,
+            enabled: true,
+            noticeVersion: consent,
+          })
+        : { refused: "stale_notice" as const };
+    if ("refused" in result) {
+      return data({ error: t("connections:replyAssist.staleNotice") }, { status: 409 });
+    }
+    return { ok: true as const, saved: "reply-assist" as const };
   }
   return data({ error: t("connections:invalidSubmission") }, { status: 400 });
 }

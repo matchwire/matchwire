@@ -63,6 +63,7 @@ function render(loaderData: {
     oauthConnections: [],
     deliveryEndpoints: [],
     ledger: emptyLedger(),
+    replyAssist: { enabled: false },
     mcpUrl: null,
     docsUrls: NO_DOCS,
     ...loaderData,

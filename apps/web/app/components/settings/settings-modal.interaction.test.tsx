@@ -111,6 +111,7 @@ const aiFixture = {
     dormant: false,
     enabled: false,
   },
+  replyAssist: { enabled: false },
   mcpUrl: null,
   docsUrls: { claude: null, codex: null },
 };
@@ -1290,10 +1291,15 @@ describe("settings modal AI coordinator tab", () => {
         ? ledger.compareDocumentPosition(drafting) & Node.DOCUMENT_POSITION_FOLLOWING
         : 0,
     ).not.toBe(0);
+    // The reply assistance setting stands between them, off for a person who never consented (ADR-0281).
     expect([...(panel?.querySelectorAll("h2") ?? [])].map((h) => h.textContent)).toEqual([
       "AIコーディネーターに任せること",
+      "返信の下書き",
       "下書きの書き方",
     ]);
+    expect(panel?.querySelector("[data-testid='reply-assist-state']")?.textContent).toBe(
+      "用意しない",
+    );
     const match = byTestId("drafting-match") as HTMLTextAreaElement;
     const outreach = byTestId("drafting-outreach") as HTMLTextAreaElement;
     expect(match.value).toBe("Use a polite tone and mention one goal after joining.");
