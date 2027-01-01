@@ -396,6 +396,105 @@ test("invalid issue keys and URLs never append or parse as typed", () => {
   }
 });
 
+// An issue may track a change that lands in a sibling repository. The PR of
+// its `done` line is then outside the repository of the issue, and only the
+// list the caller passes admits it.
+const SIBLING_PR = "https://github.com/acme/b/pull/9";
+const SIBLINGS = { pullRequestRepositories: ["acme/b"] };
+
+test("a done line takes a PR of a sibling repository only when the list names it", () => {
+  const fields = { ...DONE, pr: SIBLING_PR };
+  const { line, day } = dated(() => formatEntry("done", fields, SIBLINGS));
+  assert.equal(line, `- ${day}: done ${DONE.issue} ${DONE.issueUrl} ${SIBLING_PR} — delivered`);
+  assert.deepEqual(parseEntry(line, SIBLINGS), {
+    kind: "done",
+    date: day,
+    ...fields,
+    unblocked: undefined,
+    learning: undefined,
+  });
+  // The repository of the issue needs no entry in the list.
+  assert.equal(parseEntry(dated(() => formatEntry("done", DONE, SIBLINGS)).line).kind, "done");
+  for (const options of [
+    undefined,
+    {},
+    { pullRequestRepositories: [] },
+    { pullRequestRepositories: ["acme/c"] },
+    // A name is compared whole and as written.
+    { pullRequestRepositories: ["acme/bb", "acme", "Acme/b"] },
+  ]) {
+    assert.throws(
+      () => formatEntry("done", fields, options),
+      (error) =>
+        error instanceof LedgerError &&
+        error.message ===
+          "GitHub PR repository mismatch: acme/b is neither acme/a, the repository of the issue, nor named in ledger.pullRequestRepositories of harness.config.mjs",
+      JSON.stringify(options),
+    );
+    assert.deepEqual(parseEntry(line, options), { kind: null, raw: line }, JSON.stringify(options));
+  }
+  // The list admits a repository and nothing else: the other refusals stay.
+  for (const patch of [
+    { pr: "https://github.com/acme/b/issues/9" },
+    { pr: "#9" },
+    { issueUrl: "https://github.com/acme/b/issues/7", pr: "https://github.com/acme/c/pull/9" },
+    { issueUrl: "https://github.com/acme/a/issues/8", pr: SIBLING_PR },
+  ]) {
+    assert.throws(() => formatEntry("done", { ...DONE, ...patch }, SIBLINGS), LedgerError);
+  }
+});
+
+test("progress-append reads the sibling repositories from the config beside the ledger", () => {
+  const siblingArgs = ["done", DONE.issue, SIBLING_PR, "delivered", "--issue-url", DONE.issueUrl];
+  const config = (value) => `export default ${JSON.stringify(value)};\n`;
+  const refused = (dir, before) => {
+    const result = append(dir, ...siblingArgs);
+    assert.equal(result.status, 2, result.stderr);
+    assert.equal(result.stdout, "");
+    assert.equal(readFileSync(ledgerPath(dir), "utf8"), before);
+    return result.stderr;
+  };
+  const before = "existing\n";
+  const mismatch =
+    /^GitHub PR repository mismatch: acme\/b is neither acme\/a, the repository of the issue, nor named in ledger\.pullRequestRepositories of harness\.config\.mjs\n/;
+
+  // No config file: the defaults name no repository.
+  const bare = makeDir();
+  writeFileSync(ledgerPath(bare), before);
+  assert.match(refused(bare, before), mismatch);
+
+  // A config that names another repository, and one that names none.
+  for (const ledger of [{ pullRequestRepositories: ["acme/c"] }, {}]) {
+    const dir = makeDir();
+    writeFileSync(ledgerPath(dir), before);
+    writeFileSync(join(dir, "harness.config.mjs"), config({ ledger }));
+    assert.match(refused(dir, before), mismatch);
+  }
+
+  // A config that names the repository of the PR.
+  const named = makeDir();
+  writeFileSync(ledgerPath(named), before);
+  writeFileSync(
+    join(named, "harness.config.mjs"),
+    config({ ledger: { pullRequestRepositories: ["acme/c", "acme/b"] } }),
+  );
+  const { line, day } = appended(named, ...siblingArgs);
+  assert.equal(line, `- ${day}: done ${DONE.issue} ${DONE.issueUrl} ${SIBLING_PR} — delivered`);
+  assert.equal(readFileSync(ledgerPath(named), "utf8"), `${before}${line}\n`);
+  // The repository of the issue is still accepted beside it.
+  assert.equal(append(named, ...doneArgs("same repository")).status, 0);
+
+  // A config that cannot be read stops a `done` line and names the file; the
+  // kinds that read no config are still written.
+  const broken = makeDir();
+  writeFileSync(ledgerPath(broken), before);
+  writeFileSync(join(broken, "harness.config.mjs"), config({ ledger: { repositories: [] } }));
+  assert.match(refused(broken, before), /^harness\.config\.mjs: unknown key ledger\.repositories /);
+  assert.equal(append(broken, ...doneArgs("same repository")).status, 2);
+  assert.equal(readFileSync(ledgerPath(broken), "utf8"), before);
+  assert.equal(append(broken, "loop-end", "maintainer stop").status, 0);
+});
+
 test("append, tail and compact keep every row and close only the whole issue key", () => {
   const dir = makeDir();
   const keys = [DONE.issue, "github:20:200:7", "github:10:101:7"];
