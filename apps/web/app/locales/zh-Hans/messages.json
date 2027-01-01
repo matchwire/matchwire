@@ -98,8 +98,8 @@
     "agreement": {
       "agreedOn": "{date}达成约定。",
       "consequence": "将送达{name}的待决事项。对方回答“按此约定推进”后，话题将变为“约定的条件”。",
-      "declined": "{date}的记录得到“不推进”的回答。可以再次记录。",
-      "declinedProposal": "{date}的提案得到“跳过”的回答。可以再次提案。",
+      "declined": "{date}的记录得到“不推进”的回答。",
+      "declinedProposal": "{date}的提案得到“跳过”的回答。",
       "heading": "约定记录",
       "record": "已就不依赖职位的条件达成约定",
       "recordedNote": "已记录约定。{name}回答后，话题将变为“约定的条件”。",

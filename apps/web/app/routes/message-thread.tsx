@@ -1356,8 +1356,7 @@ interface PairAgreementLike {
  * - the chat's topic IS the agreement → keep its date until the next yes;
  * - a record awaits the answer → the date recorded and whose answer, no hand
  *   (for a proposal, show when it was sent without a job),
- * - the latest record was declined → show the date and let staff record it again
- *   (for a declined proposal, explain that staff can propose again),
+ * - the latest record was declined → show the date when staff can record again,
  * - otherwise → the hand alone.
  */
 function AgreementSection({

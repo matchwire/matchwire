@@ -98,8 +98,8 @@
     "agreement": {
       "agreedOn": "{date}達成約定。",
       "consequence": "將送達{name}的待決事項。對方回答「依此約定推進」後，話題將變為「約定的條件」。",
-      "declined": "{date}的紀錄得到「不推進」的回答。可以再次記錄。",
-      "declinedProposal": "{date}的提案得到「跳過」的回答。可以再次提案。",
+      "declined": "{date}的紀錄得到「不推進」的回答。",
+      "declinedProposal": "{date}的提案得到「跳過」的回答。",
       "heading": "約定紀錄",
       "record": "已就不依賴職缺的條件達成約定",
       "recordedNote": "已記錄約定。{name}回答後，話題將變為「約定的條件」。",

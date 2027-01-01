@@ -54,8 +54,8 @@ import { defaultChannels } from "./notification-channels";
  * free-text column, no message is posted, and history keeps only the one
  * sentence that the agreement is independent of any posting (the derived
  * topic-change row and the decided record). A decline writes the answer and
- * nothing else: no topic move, no notification, no history line; the company
- * may record again. When the sharing-end clock closes the chat first, a
+ * nothing else: no topic move, no notification, no history line.
+ * When the sharing-end clock closes the chat first, a
  * record still awaiting its answer lapses
  * ({@link lapseAgreementsOfClosedChats}): it is no longer anyone's question.
  *
@@ -63,14 +63,14 @@ import { defaultChannels } from "./notification-channels";
  * the same row through two tx-composable cores the interest spine's
  * `proposeJobs` / `answerProposal` call inside their own transactions
  * ({@link recordProposalTermsCore} / {@link answerProposalTermsCore}): the
- * company proposes terms independent of any job posting BEFORE any chat
+ * company proposes terms independent of any job posting, even before a chat
  * (`thread_id` NULL), the person answers interested or pass inside the
  * company's one proposal item, and an interested answer opens the pair's
  * chat with the agreement as its topic from the start (or re-topics the
  * standing one), fills `thread_id`, and captures the pair's mutual interest
  * as a `match_outcomes` row on the agreement seat — the row the EE credit
  * ledger reads, the same capture the job road writes. A pass writes
- * `decline` and nothing else — the company may propose again.
+ * `decline` and nothing else.
  *
  * Premise of a record: the pair's OPEN chat exists and the actor sits on its
  * employer side — under the one-chat-per-pair rule an open chat IS the
@@ -315,7 +315,7 @@ export interface AnswerAgreementResult {
  * whole answer rolls back); after commit `agreement_answered` reaches the
  * company (see {@link publishAgreementNotifications}). `decline`: the answer
  * is written and nothing else — no topic move, no notification, no history
- * line; the company may record again. Refuses `no_open_agreement` unless the
+ * line. Refuses `no_open_agreement` unless the
  * record is this person's and still unanswered.
  */
 export async function answerAgreement(
@@ -912,7 +912,7 @@ export function agreementAnswerNoticeOnPageSql(page: {
 /**
  * The pair's most recent agreement record that exists for one staff reader
  * of one chat (any answer), or null — the employer chat's "record / waiting /
- * declined, record again" line. Tx-taking: the employer inbox composes it
+ * declined" line. Tx-taking: the employer inbox composes it
  * inside its own read. There is no reading of the pair without a reader: a
  * record is tested before the newest is chosen, so a record that does not
  * exist for the reader leaves an older one that does to answer.

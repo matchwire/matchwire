@@ -30,14 +30,14 @@
     "description": "对职位或该职位的候选人，用saved表示“收藏”，用dismissed表示“取消收藏”。以最后一次操作为准。两种操作均不通知对方，对方也看不到。职位仍会出现在搜索结果和候选人自己的列表中，应聘或提议的状态也不变。direction取决于你代表的一方。候选人连接用person_to_job，雇主连接用job_to_person。传入另一方的值会被拒绝（realm_arm_mismatch）。"
   },
   "answer_agreement": {
-    "source": "07009c57fe3027dde9c9448b0d5b59cb7193cfe57f35cc4ffc3887412dddc7c5",
+    "source": "c51d264294c7148c1c97649855b75ae91e91c3fac8b6a0e4e3925251ded82ba1",
     "title": "答复约定记录",
-    "description": "代表候选人答复公司记录的、不依附于任何职位的约定条件。选择proceed后，聊天话题变为约定条件，公司收到通知。历史中只留一句话说明该约定独立于任何职位，不记录具体条件。选择decline不写入历史，也不通知任何人，公司可以重新记录。答复只能写入一次。若该ID下没有属于此人的待答复记录，返回no_open_agreement。若聊天已关闭归档，返回thread_closed。"
+    "description": "代表候选人答复公司记录的、不依附于任何职位的约定条件。选择proceed后，聊天话题变为约定条件，公司收到通知。历史中只留一句话说明该约定独立于任何职位，不记录具体条件。选择decline不写入历史，也不通知任何人。答复只能写入一次。若该ID下没有属于此人的待答复记录，返回no_open_agreement。若聊天已关闭归档，返回thread_closed。"
   },
   "answer_proposal": {
-    "source": "e15bd83a21cb1b5768f3a35f4820719adef2ac07d861c0a7ecbfe3a064494356",
+    "source": "926f6a1e3245cc0c76fb68eade61c22124965b2f0b22570f1ab1b59bc41abb2a",
     "title": "答复公司提出的独立于任何职位的条件提案",
-    "description": "答复公司提出的独立于职位的条件提案。请用get_proposal返回的proposal.terms.agreementId。对于职位，请用express_interest或pass_match_card答复get_patrol_digest中的match项。选择interested即表示双方都有兴趣，会以约定条件为话题开启聊天或将话题切换到约定条件，并通知公司。历史中仅记录约定独立于职位。姓名默认向该公司披露，具体取决于披露设置和此前的选择。选择pass不增加历史记录，也不发送通知。公司可再次提案。仅可答复待处理的提案，且选择interested要求公司接受新关系。如果本人已将该公司排除在匹配范围外，选择interested会返回refused_organization，提案仍待答复。与应聘一样，只有本人能在自己的界面上解除指定。仍可跳过提案。不会发送理由。"
+    "description": "答复公司提出的独立于职位的条件提案。请用get_proposal返回的proposal.terms.agreementId。对于职位，请用express_interest或pass_match_card答复get_patrol_digest中的match项。选择interested即表示双方都有兴趣，会以约定条件为话题开启聊天或将话题切换到约定条件，并通知公司。历史中仅记录约定独立于职位。姓名默认向该公司披露，具体取决于披露设置和此前的选择。选择pass不增加历史记录，也不发送通知。仅可答复待处理的提案，且选择interested要求公司接受新关系。如果本人已将该公司排除在匹配范围外，选择interested会返回refused_organization，提案仍待答复。与应聘一样，只有本人能在自己的界面上解除指定。仍可跳过提案。不会发送理由。"
   },
   "apply_job_brief_revision_proposal": {
     "source": "196ffe6b29005cc29a9a04329202da72a147b7c8387f1399a905b5e1a7be70a7",
@@ -420,9 +420,9 @@
     "description": "按最近更改时间从新到旧列出一个职位的选拔记录，附姓名、状态、个人资料版本和已确认面试的开始时间（如有）。职位不可见或不存在时，与没有选拔记录的职位一样返回空列表。nextCursor为null表示已到最后一页。"
   },
   "list_proposal_options": {
-    "source": "ec18244b3d454ccb461751fd78e4dcf7cd4d332719df3938cb34955b709490c9",
+    "source": "e6c33c370aab2fb8692b29539158d248f44e109cc2252a8da95bea5b3d2506c7",
     "title": "列出可向候选人提案的职位",
-    "description": "列出公司可向一位候选人提案的可见已发布职位和独立于职位的条件。请在personToken和threadId中任选其一。可从list_matched_candidates或list_job_interests获取personToken。使用threadId时，聊天必须仍在进行中，且您能看到当前话题。可从list_employer_threads或get_employer_thread获取该值。也可使用get_pipeline_candidacy返回的非null的threadId。未绑定的密钥看不到仅负责人可见的职位。请查看origin和current.state。跳过的职位可再次提案。proposable为false时，propose_jobs会拒绝操作。暂停中、已招满或已关闭的职位返回not_accepting，其他情况不说明理由。按约定条件进行的选拔结束后，terms.current为null。独立条件没有该标记。只有单独提出条件时，cannot_propose才会指出details.terms。若可见职位上没有匹配、尚未撤回的应聘或以往提案，结果为空，提案会返回pair_not_formed。nextCursor为null表示已到最后一页。请用id识别职业。名称按本次调用所代表的人保存的语言显示，未代表任何人时使用连接的语言。"
+    "description": "列出公司可向一位候选人提案的可见已发布职位和独立于职位的条件。请在personToken和threadId中任选其一。可从list_matched_candidates或list_job_interests获取personToken。使用threadId时，聊天必须仍在进行中，且您能看到当前话题。可从list_employer_threads或get_employer_thread获取该值。也可使用get_pipeline_candidacy返回的非null的threadId。未绑定的密钥看不到仅负责人可见的职位。请查看origin和current.state。跳过的职位可再次提案。proposable为false时，propose_jobs会拒绝操作。暂停中、已招满或已关闭的职位返回not_accepting，其他情况不说明理由。按你能看到的最新约定条件进行的选拔结束后，terms.current为null。仅凭候选人跳过提案，无法判断能否再次提案。独立条件没有该标记。只有单独提出条件时，cannot_propose才会指出details.terms。若可见职位上没有匹配、尚未撤回的应聘或以往提案，结果为空，提案会返回pair_not_formed。nextCursor为null表示已到最后一页。请用id识别职业。名称按本次调用所代表的人保存的语言显示，未代表任何人时使用连接的语言。"
   },
   "list_refusals": {
     "source": "954d73a6f79ef9ac56d70970cd077301d56ea8386bd438b9f9e12fd46bae8d35",
@@ -470,9 +470,9 @@
     "description": "提议一个未来的面试时段，不改变进行中的选拔状态。请先查看get_pipeline_candidacy中的slotProposal。任何未来开始时间均可。请查看candidateAvailabilityFit了解时段是否重合。候选人答复，公司用confirm_interview_slot确认。职位已发布时允许操作，未发布时拒绝并返回job_not_published。基于约定条件的记录不指定职位，允许操作。"
   },
   "propose_jobs": {
-    "source": "5489843501a4b1420b42d0b6afc576170edfa7b79cfc7db0c12cfe61258c3de9",
+    "source": "90593c224f00ac3ed1cbd8ae521bad80d4876ad40da2995370b5bc25fb47a9a8",
     "title": "向候选人提案已发布的职位或独立于职位的条件",
-    "description": "向符合条件的候选人提出一个或多个已发布的职位，或独立于职位的条件，不附消息。请在personToken和threadId中任选其一。可从list_matched_candidates或list_job_interests获取personToken。使用threadId时，聊天必须仍在进行中，且您能看到当前话题。可从list_employer_threads或get_employer_thread获取该值。也可使用get_pipeline_candidacy返回的非null的threadId。须在可见职位上有匹配、尚未撤回的应聘或以往提案。若要改提其他职位，须先用pass_matched_candidate跳过匹配的职位。仅限本公司的可见职位。未绑定的密钥看不到仅负责人可见的职位。将terms设为true可单独提出条件，也可与职位一并提出。所有提案一并成功或失败。cannot_propose标明被拒绝的职位，不说明理由，只有单独提出条件时才会标明条件。already_proposed适用于waiting或mutual的条目。跳过的职位可再次提案。若候选人已应聘，双方立即都有兴趣，聊天随即开启。否则候选人在“决定”中逐项答复。按约定条件进行的选拔结束后，可以提出新条件。候选人接受后，系统会开启聊天或将话题改为新条件。后续提案出现在聊天中，不重复显示答复。"
+    "description": "向符合条件的候选人提出一个或多个已发布的职位，或独立于职位的条件，不附消息。请在personToken和threadId中任选其一。可从list_matched_candidates或list_job_interests获取personToken。使用threadId时，聊天必须仍在进行中，且您能看到当前话题。可从list_employer_threads或get_employer_thread获取该值。也可使用get_pipeline_candidacy返回的非null的threadId。须在可见职位上有匹配、尚未撤回的应聘或以往提案。若要改提其他职位，须先用pass_matched_candidate跳过匹配的职位。仅限本公司的可见职位。未绑定的密钥看不到仅负责人可见的职位。将terms设为true可单独提出条件，也可与职位一并提出。所有提案一并成功或失败。cannot_propose标明被拒绝的职位，不说明理由，只有单独提出条件时才会标明条件。职位提案正在等待答复或双方均感兴趣、条件提案正在等待答复，或按当前聊天话题中的条件进行的选拔尚未结束时，返回already_proposed。跳过的职位可再次提案。若候选人已应聘，双方立即都有兴趣。否则候选人在“决定”中逐项答复。双方都有兴趣后，系统会开启聊天或更改话题。后续提案出现在聊天中，不重复显示答复。"
   },
   "publish_job_posting": {
     "source": "397c3fa173d3447b790d50dcb8459f73142c70d6c98a67e94218639b0de189d0",

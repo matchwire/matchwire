@@ -224,7 +224,7 @@ export type InterestRefusalReason =
    * A proposed job already awaiting the person's answer, or already mutual —
    * a pass, by contrast, allows another proposal. For the terms row
    * ({@link InterestRefusedError.terms}): a record of the pair awaits its
-   * answer, or the pair's chat already has the agreed terms as its topic.
+   * answer, or selection on the current terms has not ended.
    */
   | "already_proposed"
   /**
@@ -2460,7 +2460,7 @@ export interface ProposalLedgerState {
  * (title from the selector — the viewer's published jobs, ADR-0149) or the
  * terms row (terms independent of any job posting), each with its
  * standing state. A row exists only while a proposal stands (`current` is
- * never null here); a passed row is proposable again.
+ * never null here). A pass does not establish eligibility.
  */
 export type ProposalLedgerEntry =
   | { kind: "job"; jobId: string; title: string; current: ProposalLedgerState }
@@ -2469,7 +2469,7 @@ export type ProposalLedgerEntry =
 /**
  * The proposal ledger of MANY persons at once — the job page's list reads
  * it beside every row (product canon §3 4.: the company's current status per
- * proposal, a pass allows another proposal). Two reads for N persons: the
+ * proposal). Two reads for N persons: the
  * `interests` rows of the viewer's published jobs × the tokens, folded per
  * (person, job) through the same `resolveInterestState` →
  * {@link proposalCurrentState} the picker uses; and, per person, the newest
@@ -2684,8 +2684,7 @@ export interface ProposeJobsResult {
  * 5. `already_proposed` — the jobs awaiting an answer or already mutual (a
  *    pass allows another proposal), and the terms row while a record of the
  *    pair awaits its answer or selection on the chat's current terms has not
- *    ended (`terms: true` on the refusal; a passed record allows
- *    another proposal);
+ *    ended (`terms: true` on the refusal);
  * 6. `cannot_propose` for the terms row (`terms: true` on the refusal). It
  *    compares no conditions and refuses only for the two causes of step 4
  *    that exclude every job, so a proposal that names a job gets the answer
@@ -3058,7 +3057,7 @@ export interface ProposalTermsOption {
    * a record awaits the person's answer (a terms proposal, or a record the
    * company made in the chat — either way no new terms proposal lands),
    * `mutual` from a proceed until selection on those terms ends,
-   * `passed` after a decline (proposable again). Null while nothing
+   * `passed` after a decline. Null while nothing
    * stands for this reader — including an unanswered proposal-born row whose
    * recorder is gone, which is no standing question (a new proposal re-arms
    * it). A `mutual` state names its chat only to a reader of that chat.

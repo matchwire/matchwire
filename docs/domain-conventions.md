@@ -1488,17 +1488,17 @@ content="noindex">` in the head), `public` (the eligible
   per record and answers “Proceed with this agreement” or “Do not proceed” (`answerAgreement`; MCP
   `answer_agreement`) — “Proceed with this agreement” re-topics the chat to the agreement in the
   same transaction and notifies the company (`agreement_recorded` /
-  `agreement_answered`), “Do not proceed” enters no record, notifies nobody and
-  lets the company record again; nothing of the terms is written anywhere.
+  `agreement_answered`). “Do not proceed” adds nothing to history and
+  notifies nobody. Neither answer stores the terms themselves.
   The same record carries the jobless proposal (`origin = 'proposal'`).
   `proposeJobs` with `terms` composes the seam's
-  `recordProposalTermsCore` (a pre-chat row, `thread_id` NULL) under the
+  `recordProposalTermsCore` (`thread_id` NULL even with an open chat) under the
   pair lock, the candidate answers it as the terms row of the company's
   ONE `proposal` decision item (`answerProposal` with the record's id; MCP
   `answer_proposal` with `agreementId`). If neither a pause nor an exclusion
   blocks interest, “Interested” writes `proceed`, opens the chat or changes
   its topic to the agreement, and fills `thread_id`. “Pass” writes only
-  `decline` and lets the company propose again. If the recorder is gone,
+  `decline`. If the recorder is gone,
   the question disappears and the candidate cannot answer it. A new
   proposal reuses the row. The interest writer itself writes the chat
   only on the mutual TRANSITION: `recordInterestCore` calls
@@ -1533,8 +1533,9 @@ content="noindex">` in the head), `public` (the eligible
   oracle; a pair formed, or a proposal standing, only on a job the viewer
   cannot see reads and refuses as no pair at all, while a
   real name disclosed to the organization stays the organization's; inside
-  the premise the picker's terms row shows the newest agreement record
-  whose seat exists for the reading staff member); the
+  the premise the picker and ledger use the newest agreement record
+  whose seat exists for the reading staff member. When selection on that
+  record ends, neither view shows standing terms). The
   proposed job is
   any of the organization's published jobs, except one the engine's own
   eligibility predicate (`matchEligibilitySql`) excludes for this person,
@@ -1544,8 +1545,14 @@ content="noindex">` in the head), `public` (the eligible
   person already said “Interested” to it, because its state is the company's
   own knowledge. Every other excluded job refuses `cannot_propose`, naming
   only the job ids and never the cause, whether or not the proposal includes
-  terms. A job or terms awaiting an answer or already mutual refuse
-  `already_proposed`, a passed one is proposable again. Terms proposed alone
+  terms. A pending or mutual job refuses `already_proposed`. A passed job
+  can be proposed again. Terms refuse `already_proposed` while a question
+  awaits an answer or selection on the current terms has not ended.
+  A pass alone does not prevent another proposal. Both the proposal and
+  chat writers still check the current topic under the pair lock. If it
+  names an agreement, the candidate must have proceeded on those terms,
+  at least one selection on them must exist and all must have ended.
+  Terms proposed alone
   refuse `cannot_propose` after that, naming the terms, when the candidate has
   refused the organization, or is outside matching and did not come to the
   organization themselves. The picker's terms row does not say so in advance

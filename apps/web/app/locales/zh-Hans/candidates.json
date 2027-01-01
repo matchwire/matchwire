@@ -219,6 +219,7 @@
       "originInterested": "从搜索表达感兴趣・{date}",
       "originMatched": "匹配・{date}",
       "passed": "已跳过 {date}。可以再次提案。",
+      "passedTerms": "已于{date}跳过。",
       "submit": "提案所选的{n}个职位",
       "submitEmpty": "选择职位后提案",
       "termsBrief": "告诉对方你想在聊天中讨论与具体职位无关的条件。如果对方选择“感兴趣”，聊天话题就会变为“约定的条件”。",

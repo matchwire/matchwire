@@ -622,6 +622,7 @@
       "originInterested": "検索から興味あり・{date}",
       "originMatched": "マッチング・{date}",
       "passed": "{title}は見送り。もう一度提案できます。",
+      "passedTerms": "{title} — 見送り",
       "termsTitle": "求人によらない条件で",
       "waiting": "{title} — 答え待ち"
     },

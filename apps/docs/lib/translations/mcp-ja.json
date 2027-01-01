@@ -30,14 +30,14 @@
     "description": "求人またはその求人の候補者に対して、savedで「気になる」、dismissedで「気になるを取り消す」を選びます。最後の操作が有効です。どちらも非公開で通知は届かず、求人は検索結果や本人の一覧に残ります。応募や提案の状態も変わりません。directionは代理する側に合わせます。候補者の接続ではperson_to_job、企業の接続ではjob_to_personです。反対側の値は拒否されます（realm_arm_mismatch）。"
   },
   "answer_agreement": {
-    "source": "07009c57fe3027dde9c9448b0d5b59cb7193cfe57f35cc4ffc3887412dddc7c5",
+    "source": "c51d264294c7148c1c97649855b75ae91e91c3fac8b6a0e4e3925251ded82ba1",
     "title": "合意の記録に回答する",
-    "description": "求人票によらず合意した条件について企業が残した記録に、本人に代わって回答します。proceedではチャットの話題が合意した条件に変わり、企業に通知します。履歴にはどの求人票にもよらない合意であるという一文だけが残り、条件の内容は記録しません。declineでは履歴に何も残さず、誰にも通知しません。企業は再度記録できます。回答は一度だけ書き込めます。そのIDで本人の回答を待つ記録がなければno_open_agreement、チャットが終了済みの記録ならthread_closedで拒否します。"
+    "description": "求人票によらず合意した条件について企業が残した記録に、本人に代わって回答します。proceedではチャットの話題が合意した条件に変わり、企業に通知します。履歴にはどの求人票にもよらない合意であるという一文だけが残り、条件の内容は記録しません。declineでは履歴に何も残さず、誰にも通知しません。回答は一度だけ書き込めます。そのIDで本人の回答を待つ記録がなければno_open_agreement、チャットが終了済みの記録ならthread_closedで拒否します。"
   },
   "answer_proposal": {
-    "source": "e15bd83a21cb1b5768f3a35f4820719adef2ac07d861c0a7ecbfe3a064494356",
+    "source": "926f6a1e3245cc0c76fb68eade61c22124965b2f0b22570f1ab1b59bc41abb2a",
     "title": "求人票によらない条件の提案に回答する",
-    "description": "企業からの求人によらない条件の提案に回答します。get_proposalのproposal.terms.agreementIdを使います。求人ならget_patrol_digestのmatchに対してexpress_interestかpass_match_cardを使います。interestedを選ぶと両想いになり、合意した条件についてチャットを開くか話題を切り替え、企業に通知します。履歴には求人票によらないことだけが残ります。氏名は既定で開示されますが、開示設定や過去の選択にも従います。見送りは履歴に残らず通知もなく、企業は再提案できます。未回答の提案だけが対象で、interestedには企業が新しい関係を受け付けている必要があります。マッチングしない企業に指定している場合、interestedにはrefused_organizationを返し、提案は未回答のまま残ります。指定中も見送りはできます。求人に応募するときと同じく、本人だけが自分の画面で指定を解除できます。理由は送りません。"
+    "description": "企業からの求人によらない条件の提案に回答します。get_proposalのproposal.terms.agreementIdを使います。求人ならget_patrol_digestのmatchに対してexpress_interestかpass_match_cardを使います。interestedを選ぶと両想いになり、合意した条件についてチャットを開くか話題を切り替え、企業に通知します。履歴には求人票によらないことだけが残ります。氏名は既定で開示されますが、開示設定や過去の選択にも従います。見送りは履歴に残らず、通知もありません。未回答の提案だけが対象で、interestedには企業が新しい関係を受け付けている必要があります。マッチングしない企業に指定している場合、interestedにはrefused_organizationを返し、提案は未回答のまま残ります。指定中も見送りはできます。求人に応募するときと同じく、本人だけが自分の画面で指定を解除できます。理由は送りません。"
   },
   "apply_job_brief_revision_proposal": {
     "source": "196ffe6b29005cc29a9a04329202da72a147b7c8387f1399a905b5e1a7be70a7",
@@ -420,9 +420,9 @@
     "description": "1件の求人の選考を変更日時の新しい順に、氏名、状態、プロフィールの版、確定した面談があれば開始時刻とともに返します。求人が見えない場合や存在しない場合は、選考がない場合と同じ空の一覧を返します。nextCursorがnullなら最終ページです。"
   },
   "list_proposal_options": {
-    "source": "ec18244b3d454ccb461751fd78e4dcf7cd4d332719df3938cb34955b709490c9",
+    "source": "e6c33c370aab2fb8692b29539158d248f44e109cc2252a8da95bea5b3d2506c7",
     "title": "候補者に提案できる求人を一覧で取得する",
-    "description": "候補者1人に企業が提案できる、閲覧可能な公開求人と求人によらない条件を返します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。個人に紐づかないキーでは担当者限定の求人を除きます。originとcurrent.stateを確認します。見送られた求人も再提案できます。proposableがfalseならpropose_jobsは拒否します。一時停止、充足、クローズの求人ではnot_acceptingを返し、それ以外では理由を示しません。合意した条件での選考が終わるとterms.currentはnullになります。条件にはこのフラグがなく、cannot_proposeがdetails.termsで条件を示すのは、条件だけを提案したときに限ります。閲覧できる求人でマッチ、取り下げていない応募、過去の提案のいずれもなければ結果は空で、提案するとpair_not_formedを返します。nextCursorがnullなら最終ページです。職種はidで識別します。nameには操作の主体となる本人の保存言語を使い、本人がいなければ接続の言語を使います。"
+    "description": "候補者1人に企業が提案できる、閲覧可能な公開求人と求人によらない条件を返します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。個人に紐づかないキーでは担当者限定の求人を除きます。originとcurrent.stateを確認します。見送られた求人も再提案できます。proposableがfalseならpropose_jobsは拒否します。一時停止、充足、クローズの求人ではnot_acceptingを返し、それ以外では理由を示しません。閲覧できる最新の合意について選考が終わるとterms.currentはnullになります。見送りだけでは再提案の可否は決まりません。条件にはこのフラグがなく、cannot_proposeがdetails.termsで条件を示すのは、条件だけを提案したときに限ります。閲覧できる求人でマッチ、取り下げていない応募、過去の提案のいずれもなければ結果は空で、提案するとpair_not_formedを返します。nextCursorがnullなら最終ページです。職種はidで識別します。nameには操作の主体となる本人の保存言語を使い、本人がいなければ接続の言語を使います。"
   },
   "list_refusals": {
     "source": "954d73a6f79ef9ac56d70970cd077301d56ea8386bd438b9f9e12fd46bae8d35",
@@ -470,9 +470,9 @@
     "description": "進行中の選考の状態を変えずに、今後の面談日時を1つ提案します。まずget_pipeline_candidacyのslotProposalを確認します。将来の開始時刻なら指定できます。candidateAvailabilityFitで空き時間との重なりを確認します。候補者が回答し、企業がconfirm_interview_slotを使います。求人の公開中だけ実行でき、非公開ならjob_not_publishedで拒否します。合意した条件での選考には求人がなく、この確認を通ります。"
   },
   "propose_jobs": {
-    "source": "5489843501a4b1420b42d0b6afc576170edfa7b79cfc7db0c12cfe61258c3de9",
+    "source": "90593c224f00ac3ed1cbd8ae521bad80d4876ad40da2995370b5bc25fb47a9a8",
     "title": "公開求人や求人票によらない条件を候補者に提案する",
-    "description": "対象の候補者にメッセージを添えず、1件以上の公開求人または求人によらない条件を提案します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。閲覧可能な求人でのマッチ、取り下げていない応募、過去の提案のいずれかが必要です。別の求人を代わりに提案するには、先にpass_matched_candidateでマッチした求人を見送ります。閲覧できる自社の求人だけが対象です。個人に紐づかないキーでは担当者限定の求人を除きます。termsをtrueにすると条件を単独で、または求人と一緒に提案できます。すべての提案がまとめて成立するか、すべて失敗します。cannot_proposeは理由を示さずに拒否した求人を特定します。条件を示すのは、条件だけを提案したときに限ります。waitingかmutualの提案はalready_proposedになります。見送られた求人も再提案できます。応募済みならすぐ両想いになりチャットが開きます。それ以外は候補者が「決めること」で各項目に回答します。合意した条件での選考が終わると、新しい条件を提案できます。候補者が同意すると、チャットが開くか、話題が新しい条件に変わります。その後の提案は回答を重複させずにチャットに出ます。"
+    "description": "対象の候補者にメッセージを添えず、1件以上の公開求人または求人によらない条件を提案します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。閲覧可能な求人でのマッチ、取り下げていない応募、過去の提案のいずれかが必要です。別の求人を代わりに提案するには、先にpass_matched_candidateでマッチした求人を見送ります。閲覧できる自社の求人だけが対象です。個人に紐づかないキーでは担当者限定の求人を除きます。termsをtrueにすると条件を単独で、または求人と一緒に提案できます。すべての提案がまとめて成立するか、すべて失敗します。cannot_proposeは理由を示さずに拒否した求人を特定します。条件を示すのは、条件だけを提案したときに限ります。求人の提案が回答待ちか両想いの場合、条件が回答待ちの場合、今の話題の条件で選考が続いている場合はalready_proposedになります。見送られた求人も再提案できます。応募済みならすぐ両想いになります。それ以外は候補者が「決めること」で各項目に回答します。両想いになると、チャットが開くか、話題が変わります。その後の提案は回答を重複させずにチャットに出ます。"
   },
   "publish_job_posting": {
     "source": "397c3fa173d3447b790d50dcb8459f73142c70d6c98a67e94218639b0de189d0",

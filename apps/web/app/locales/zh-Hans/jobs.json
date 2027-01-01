@@ -622,6 +622,7 @@
       "originInterested": "从搜索表达感兴趣・{date}",
       "originMatched": "匹配・{date}",
       "passed": "{title}已跳过。可以再次提案。",
+      "passedTerms": "{title} — 已跳过",
       "termsTitle": "不依赖任何职位的条件",
       "waiting": "{title} — 等待回答"
     },

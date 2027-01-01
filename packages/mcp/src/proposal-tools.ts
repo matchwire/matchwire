@@ -69,8 +69,8 @@ import { toolErrorPayloadFromDbError } from "./tool-error";
  *   that is not recruiting, refused with `not_accepting`.
  * - **The candidate answers a proposal of terms independent of any job
  *   posting** — interested (mutual with no job; the pair's chat opens on the
- *   agreed terms, or turns to them) or pass (nothing enters history; the
- *   company may propose again) — on the ONE item per company the seat read
+ *   agreed terms, or turns to them) or pass (nothing enters history)
+ *   on the one item per company the seat read
  *   (`get_proposal`) returns. A proposal on a job is answered on the pair's
  *   match card (`express_interest` / `pass_match_card`).
  * - **Actor = the human principal** on both faces, exactly like the interest
@@ -202,7 +202,8 @@ export const listProposalOptionsTool = defineTool({
     "Unbound keys exclude assignee-only jobs. Check origin and current.state. A passed " +
     "job may be proposed again. When proposable is false, propose_jobs refuses. A " +
     "job on hold, filled or closed gives not_accepting. Any other job gives no reason. " +
-    "Terms have no flag. After selection ends, terms.current is null. cannot_propose names details.terms only for terms " +
+    "Terms have no flag. When selection on the latest visible terms ends, terms.current is null. " +
+    "A pass does not guarantee eligibility. cannot_propose names details.terms only for terms " +
     "alone. Without a match, current application or earlier proposal on a visible job the " +
     "result is empty and proposing returns pair_not_formed. " +
     LAST_PAGE_SENTENCE +
@@ -286,11 +287,11 @@ export const proposeJobsTool = defineTool({
     "company qualify. Unbound keys exclude assignee-only jobs. Include terms with terms " +
     "true, alone or alongside jobs. All proposals succeed together. cannot_propose " +
     "identifies rejected jobs without reasons, and names terms only when they are proposed " +
-    "alone. already_proposed covers waiting or mutual proposals. " +
-    "Passed jobs can be proposed again. An existing application creates mutual " +
-    "interest and opens chat immediately. Otherwise the candidate answers each item in " +
-    "Decisions. After selection ends, propose fresh terms. A yes opens chat or changes its topic. Later proposals appear in chat " +
-    "without duplicating answers.",
+    "alone. already_proposed covers pending or mutual jobs, unanswered terms and " +
+    "ongoing selection on the current terms. " +
+    "Passed jobs can be proposed again. An existing application makes interest mutual immediately. " +
+    "Otherwise the candidate answers each item in Decisions. Mutual interest opens chat or changes " +
+    "its topic. Later proposals appear in chat without duplicating answers.",
   annotations: {
     readOnlyHint: false,
     // Mutual interest in another job can change the topic of an open chat.
@@ -481,8 +482,7 @@ export const answerProposalTool = defineTool({
     "interested with refused_organization and leaves the proposal open. Otherwise interest " +
     "becomes mutual, chat opens or switches to agreed terms and the company is notified. " +
     "History records only independence from a job. The name opens by default subject to " +
-    "settings and prior choices. Pass still works without notice or history and allows " +
-    "another proposal. No reason is sent.",
+    "settings and prior choices. Pass still works without notice or history. No reason is sent.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

@@ -622,6 +622,7 @@
       "originInterested": "從搜尋表達有興趣・{date}",
       "originMatched": "配對・{date}",
       "passed": "{title}已跳過。可以再次提案。",
+      "passedTerms": "{title} — 已跳過",
       "termsTitle": "不依賴任何職缺的條件",
       "waiting": "{title} — 等待回答"
     },

@@ -17,29 +17,26 @@ import { z } from "zod";
  * Where an agreement record came from. `chat` = the company's move in the
  * pair's chat (the record answers "proceed" / "decline" in Decisions);
  * `proposal` = the company's proposal of terms independent of any job
- * posting, made from the candidate detail page or `propose_jobs` BEFORE any
- * chat — the row awaits the person's "interested" / "pass" inside the
- * company's one proposal item, and an interested answer opens (or re-topics)
- * the pair's chat with the agreed terms as its topic from the start.
+ * posting. The person answers in Decisions. Interest opens a chat or
+ * changes the topic of the existing chat to the agreed terms.
  */
 export const AGREEMENT_ORIGINS = ["chat", "proposal"] as const;
 export const agreementOriginSchema = z
   .enum(AGREEMENT_ORIGINS)
   .describe(
-    'Where the record came from: "chat" (the company recorded it in the pair\'s chat) or "proposal" (the company proposed terms independent of any job posting from the candidate detail page or propose_jobs — a pre-chat record; an interested answer opens the chat with the agreed terms as its topic from the start).',
+    'Where the record came from: "chat" (the company recorded it in the pair\'s chat) or "proposal" (the company proposed terms independent of any job posting with or without an open chat).',
   );
 export type AgreementOrigin = z.infer<typeof agreementOriginSchema>;
 
 /**
  * The person's answer: `proceed` (the chat's topic becomes the agreed terms;
  * history keeps the one sentence that the agreement is independent of any
- * posting) or `decline` (records nothing in history; the company may record
- * again).
+ * posting) or `decline` (records nothing in history).
  */
 export const AGREEMENT_ANSWERS = ["proceed", "decline"] as const;
 export const agreementAnswerSchema = z
   .enum(AGREEMENT_ANSWERS)
   .describe(
-    'The person\'s answer: "proceed" (the chat\'s topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or "decline" (adds nothing to history; the company may record again).',
+    'The person\'s answer: "proceed" (the chat\'s topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or "decline" (adds nothing to history).',
   );
 export type AgreementAnswer = z.infer<typeof agreementAnswerSchema>;

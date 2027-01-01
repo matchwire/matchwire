@@ -537,7 +537,7 @@
                           "proceed",
                           "decline"
                         ],
-                        "description": "The person's answer: \"proceed\" (the chat's topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or \"decline\" (adds nothing to history; the company may record again)."
+                        "description": "The person's answer: \"proceed\" (the chat's topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or \"decline\" (adds nothing to history)."
                       },
                       {
                         "type": "null"
@@ -572,7 +572,7 @@
                 "type": "null"
               }
             ],
-            "description": "Latest agreement independent of any posting that this staff member can see. Null if none is visible or the candidate is gone. An unanswered agreement prevents another. After decline the company can record again. After proceed the agreement becomes the chat topic. The terms themselves stay private."
+            "description": "Latest agreement independent of any posting that this staff member can see. Null if none is visible or the candidate is gone. An unanswered agreement prevents another. A decline leaves the topic unchanged. A proceed makes the agreement the chat topic. The terms themselves stay private."
           },
           "proposals": {
             "type": "array",

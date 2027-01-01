@@ -486,8 +486,10 @@ describe("active job room", () => {
       roomMatches: [
         matchedRow(70, { name: "Candidate Alpha" }),
         matchedRow(71, { name: "Candidate Beta" }),
+        matchedRow(72, { name: "Candidate Gamma" }),
       ],
       roomProposals: {
+        [uuid(72)]: [{ kind: "terms", current: { state: "passed", at: "2026-07-02T00:00:00Z" } }],
         [uuid(70)]: [
           {
             kind: "job",
@@ -522,6 +524,7 @@ describe("active job room", () => {
     expect(waiting).toContain("bg-ink-tint");
     const terms = entryOf(uuid(70), "terms");
     expect(terms).toContain("求人によらない条件で — 答え待ち");
+    expect(entryOf(uuid(72), "terms")).toContain("求人によらない条件で — 見送り</span>");
     const mutual = entryOf(uuid(70), uuid(92));
     expect(mutual).toContain("Sales — 両想い");
     expect(mutual).toContain("bg-wire-tint");

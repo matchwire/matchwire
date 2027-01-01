@@ -98,8 +98,8 @@
     "agreement": {
       "agreedOn": "Agreed on {date}.",
       "consequence": "This reaches {name}'s Decisions. Their answer “Proceed with this agreement” makes “Agreed terms” the topic.",
-      "declined": "The record of {date} was answered “do not proceed”. You can record again.",
-      "declinedProposal": "The proposal of {date} was passed on. You can propose again.",
+      "declined": "The record of {date} was answered “do not proceed”.",
+      "declinedProposal": "The proposal of {date} was passed on.",
       "heading": "Agreement record",
       "record": "Agreed on terms independent of a job posting",
       "recordedNote": "Agreement recorded. {name}'s answer makes “Agreed terms” the topic.",

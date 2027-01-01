@@ -72,8 +72,9 @@ answer everything in it.**
    The candidate can read it through `list_person_interests`. Passing on
    terms independent of a job records `decline` on the terms instead.
    Neither pass on a proposal adds a line to decision history or sends a
-   notification. The candidate cannot undo either answer. The company
-   can propose again. The candidate can still apply for the job later.
+   notification. The candidate cannot undo either answer. A pass by itself does
+   not prevent another proposal. The usual eligibility checks still apply
+   (ADR-0229). The candidate can still apply for the job later.
    Expressing interest in a proposed job makes interest mutual, which
    neither party can undo. The appendix lists the available actions.
 6. **One side's decision never lands in the other's seat.** The employer's
@@ -113,10 +114,10 @@ answer everything in it.**
 | Proposed job — `express_interest`                                | Interest becomes mutual                              | none                                                                        | no                          |
 | Proposed job — `pass_match_card`                                 | The writer records `passed` in `interests`           | The company can propose again                                               | no                          |
 | Terms independent of a job — `answer_proposal` with `interested` | Interest becomes mutual                              | none                                                                        | no                          |
-| Terms independent of a job — `answer_proposal` with `pass`       | The writer records `decline` on the terms            | The company can propose again                                               | no                          |
+| Terms independent of a job — `answer_proposal` with `pass`       | The writer records `decline` on the terms            | Another proposal when eligible (ADR-0229)                                   | no                          |
 | slot = `respond_interview_slot`                                  | A slot answer is recorded                            | Re-answer / request re-coordination                                         | yes (until confirmed)       |
 | agreement =“Proceed with this agreement”(`answer_agreement`)     | The chat's topic becomes the agreed terms (ADR-0229) | withdrawal in the chat's flow — the seat itself is answered once            | no                          |
-| agreement =“Do not proceed”(`answer_agreement`)                  | Nothing enters history; the company may record again | A later record by the company                                               | no                          |
+| agreement =“Do not proceed”(`answer_agreement`)                  | Nothing enters history                               | A later record when eligible (ADR-0229)                                     | no                          |
 | continue / withdrawal after the interview                        | Continue keeps the flow open; withdrawal ends it     | none for withdrawal — the flow ends there                                   | Continue yes, withdrawal no |
 | self-chosen confirmation                                         | The confirmation is cleared                          | Re-arm it in settings                                                       | yes                         |
 | frame consultation (`dismiss_frame_consultation` / exits)        | A cooldown is anchored; the card re-derives after it | none — the card returns by itself                                           | no                          |

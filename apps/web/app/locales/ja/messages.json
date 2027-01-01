@@ -98,8 +98,8 @@
     "agreement": {
       "agreedOn": "{date}に合意。",
       "consequence": "{name}さんの決めることに届きます。「この合意で進める」の答えで話題が「合意した条件」になります。",
-      "declined": "{date}の記録に「進めない」の答え。もう一度記録できます。",
-      "declinedProposal": "{date}の提案に見送りの答え。もう一度提案できます。",
+      "declined": "{date}の記録に「進めない」の答え。",
+      "declinedProposal": "{date}の提案に見送りの答え。",
       "heading": "合意の記録",
       "record": "求人によらない条件で合意した",
       "recordedNote": "合意を記録しました。{name}さんの答えで話題が「合意した条件」になります。",

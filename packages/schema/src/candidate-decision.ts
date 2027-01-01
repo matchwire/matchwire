@@ -418,7 +418,7 @@ export type CandidateMatchRoundNote = z.infer<typeof candidateMatchRoundNoteSche
  * a proposal-born `agreements` record awaiting the person's interested or
  * pass. Carries NOTHING of the terms (they are talked about in the chat);
  * an interested answer establishes mutual interest that holds no job and
- * opens the pair's chat with the agreed terms as its topic from the start.
+ * makes the agreed terms the topic of a new or existing chat.
  */
 export const candidateProposalTermsSchema = z
   .strictObject({
@@ -455,7 +455,7 @@ export type CandidateProposalTerms = z.infer<typeof candidateProposalTermsSchema
  * item IS its terms row, and the person answers it with interested
  * or pass (`answerProposal`). A proposal on a job is never this kind — it
  * reaches the person as that pair's `match` decision. A pass adds nothing to
- * history and the company may propose again; the item sits in the queue
+ * history. The item sits in the queue
  * while the terms row is open. `waitingSince` is the open row's instant.
  */
 export const candidateProposalDecisionSchema = z

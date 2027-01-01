@@ -219,6 +219,7 @@
       "originInterested": "Interested from search · {date}",
       "originMatched": "Matched · {date}",
       "passed": "Passed {date}. You can propose again.",
+      "passedTerms": "Passed {date}.",
       "submit": "Propose the {n} selected",
       "submitEmpty": "Choose jobs to propose",
       "termsBrief": "Tell them you would like to discuss terms in chat without tying them to a job posting. If they choose “Interested”, “Agreed terms” becomes the chat topic.",

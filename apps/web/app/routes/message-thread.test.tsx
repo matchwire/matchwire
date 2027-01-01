@@ -1233,12 +1233,12 @@ describe("agreement record section", () => {
     );
     const section = sectionOf(markup);
     expect(section).toMatch(
-      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の記録に「進めない」の答え。もう一度記録できます。</,
+      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の記録に「進めない」の答え。</,
     );
     expect(section).toContain('data-testid="record-agreement"');
   });
 
-  it("distinguishes pending and declined proposal records with a renewed proposal option", () => {
+  it("distinguishes pending and declined proposals without promising a retry", () => {
     const waiting = sectionOf(
       renderThread(
         mutualDetail({
@@ -1272,7 +1272,7 @@ describe("agreement record section", () => {
       ),
     );
     expect(declined).toMatch(
-      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の提案に見送りの答え。もう一度提案できます。</,
+      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の提案に見送りの答え。</,
     );
     expect(declined).toContain('data-testid="record-agreement"');
   });
