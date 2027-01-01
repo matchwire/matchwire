@@ -16,7 +16,7 @@ import {
   reportWindowSchema,
   resolveInterestState,
 } from "@matchwire/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { personTokenInTx } from "./candidate-decisions";
 import { openedOnlyToBeEndedSql } from "./opened-to-end";
 import {
@@ -45,8 +45,8 @@ import { type AnyDb, withTransaction } from "./transaction";
  * - `applied` — the person's `candidacies` rows (`applied_at`): ADR-0089 makes `applied` the candidacy's ENTRY
  *   state — the opening core writes NO `candidacy_transitions` row for it. Later state changes stay on
  *   `candidacy_transitions`.
- * - `interview_confirmed` — `interview_slots.status = 'confirmed'` joined through the person's candidacies; the
- *   instant is `responded_at ?? updated_at`; no `confirmed_at` column exists.
+ * - `interview_confirmed` — the time the company confirmed each slot (`interview_slots.confirmed_at`).
+ *   A later cancellation leaves that event in the selection history.
  *
  * The stage events feed three readings and nothing else: the in-window flow total (`status`, which also reads
  * whether any dated event fell in the window — flow 0 with events is normal, not quiet), the pair and cohort
@@ -167,20 +167,16 @@ export async function getCandidateReport(
       .from(candidacies)
       .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
       .where(and(eq(candidacies.personId, input.personId)));
-    // Source: interview_slots via the person's candidacies — confirmed rows only. Instant =
-    // responded_at ?? updated_at — `confirmed_at` does not exist.
     const slotRows = await tx
       .select({
-        id: interviewSlots.id,
         candidacyId: interviewSlots.candidacyId,
         jobId: requisitions.jobId,
-        respondedAt: interviewSlots.respondedAt,
-        updatedAt: interviewSlots.updatedAt,
+        confirmedAt: interviewSlots.confirmedAt,
       })
       .from(interviewSlots)
       .innerJoin(candidacies, eq(candidacies.id, interviewSlots.candidacyId))
       .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
-      .where(and(eq(candidacies.personId, input.personId), eq(interviewSlots.status, "confirmed")));
+      .where(and(eq(candidacies.personId, input.personId), isNotNull(interviewSlots.confirmedAt)));
 
     // Status precondition.
     // Job search intent is the two-axis outward derivation (ADR-0165): a side-job-only
@@ -245,10 +241,10 @@ export async function getCandidateReport(
       });
     }
     for (const row of slotRows) {
-      if (row.jobId === null) continue;
+      if (row.jobId === null || row.confirmedAt === null) continue;
       stageEvents.interview_confirmed.push({
         jobId: row.jobId,
-        occurredAt: row.respondedAt ?? row.updatedAt,
+        occurredAt: row.confirmedAt,
         candidacyId: row.candidacyId,
       });
     }
