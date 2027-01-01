@@ -3,6 +3,7 @@ import {
   type EntrySection,
   candidateProfileMatchReadiness,
   materialDisclosurePolicySchema,
+  personDisplayNameSchema,
   STRICT_UUID_PATTERN,
 } from "@matchwire/schema";
 import type { CSSProperties } from "react";
@@ -78,11 +79,13 @@ export function meta({ loaderData }: Route.MetaArgs) {
  * the `update-basics` save and the direct name apply.
  */
 async function syncAuthUserName(request: Request, rawName: unknown): Promise<void> {
-  if (typeof rawName !== "string") return;
-  const name = rawName.trim();
-  if (name === "") return;
+  const name = personDisplayNameSchema.safeParse(rawName);
+  if (!name.success) return;
   try {
-    await getCandidateAuth().api.updateUser({ body: { name }, headers: request.headers });
+    await getCandidateAuth().api.updateUser({
+      body: { name: name.data },
+      headers: request.headers,
+    });
   } catch (error) {
     console.warn("profile: saved the profile but failed to sync the account name", error);
   }
