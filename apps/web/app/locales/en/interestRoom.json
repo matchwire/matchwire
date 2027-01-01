@@ -13,7 +13,7 @@
     "decidedNote": "Decided: {verb}",
     "draftEmpty": "Could not make a draft.",
     "draftMade": "Made a draft.",
-    "draftNeedsConsent": "You have not agreed to reply drafts, so no draft was made.",
+    "draftNeedsConsent": "Could not make a draft. Reload the page and review the notice.",
     "draftRefused": "There is no message from them to reply to, so no draft was made.",
     "makeDraft": "Make a draft",
     "makeDraftAria": "Have matchwire draft your reply",

@@ -249,10 +249,7 @@ export async function action({ request, params, context: routerContext }: Route.
         return data({ error: t("rewrite:rateLimited") }, { status: 429 });
       }
       if (result.refused === "consent_required") {
-        return data(
-          { error: t("interestRoom:thread.draftNeedsConsent"), consentRequired: true as const },
-          { status: 403 },
-        );
+        return data({ error: t("interestRoom:thread.draftNeedsConsent") }, { status: 403 });
       }
       return data({ error: t("interestRoom:thread.draftRefused") }, { status: 400 });
     }

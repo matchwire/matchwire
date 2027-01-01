@@ -462,8 +462,7 @@ describe("requesting a draft with _action=redraft (AC12)", () => {
 
 describe("a draft request and the consent to reply assistance", () => {
   const NEEDS_CONSENT = {
-    error: "You have not agreed to reply drafts, so no draft was made.",
-    consentRequired: true,
+    error: "Could not make a draft. Reload the page and review the notice.",
   };
 
   it("refuses with 403 before reading the chat, generating or checking the rate limit when the person never consented", async () => {
@@ -533,6 +532,7 @@ describe("a draft request and the consent to reply assistance", () => {
     await withdrawReplyAssistConsent(t.db, { personId });
     const result = await post(cookie, threadId, { _action: "redraft" });
     expect(statusOf(result)).toBe(403);
+    expect((result as { data?: unknown }).data).toEqual(NEEDS_CONSENT);
     expect(generateMock).not.toHaveBeenCalled();
   });
 

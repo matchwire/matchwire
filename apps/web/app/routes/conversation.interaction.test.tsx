@@ -429,6 +429,34 @@ it("shows the notice instead of sending when the person has not consented, and a
   expect(received[1]).toEqual({ _action: "redraft" });
 });
 
+it.each([
+  { reason: "the person stopped drafts in another tab", replyAssist: true },
+  { reason: "the person agreed to an outdated notice", replyAssist: false },
+])("asks the person to reload and read the notice when $reason", async ({ replyAssist }) => {
+  await mount({ replyDraft: null, awaitsReply: true, replyAssist });
+  const error = jaTestInstance().t("interestRoom:thread.draftNeedsConsent");
+  responses.push(data({ error }, { status: 403 }));
+  await click("reply-polish");
+  if (!replyAssist) {
+    await act(async () => {
+      document.body.querySelector<HTMLElement>("[data-testid='reply-assist-agree']")?.click();
+    });
+  }
+  await flush();
+
+  expect(received).toEqual([
+    replyAssist ? { _action: "redraft" } : { _action: "redraft", consent: "1" },
+  ]);
+  expect(loaderRuns).toBe(1);
+  expect(notice()).toBeNull();
+  expect(byTestId("toast").textContent).toContain("ページを読み込み直し、説明をご確認ください");
+  expect(replyBox().value).toBe("");
+  expect(replyBox().disabled).toBe(false);
+  expect(replyBox().readOnly).toBe(false);
+  await setTextareaValue("reply-body", "I can reply by hand.");
+  expect(replyBox().value).toBe("I can reply by hand.");
+});
+
 it("closing the notice records nothing, sends nothing and leaves the reply box usable (ADR-0281)", async () => {
   await mount({ replyDraft: null, awaitsReply: true, replyAssist: false });
   await click("reply-polish");
