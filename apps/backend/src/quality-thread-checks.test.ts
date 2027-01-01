@@ -157,6 +157,15 @@ it("checks authority even on rows beyond the requested staff page", async () => 
   rows[2]!.supported = false;
   expect(await checkThread(world, "thread-facts", read("S1", 1), {}, content)).toBe("untested");
 });
+it("judges a candidate's read that leaves the person out like one that names them", async () => {
+  const action = { ...read("C1"), args: {}, bindings: [] };
+  expect(threadRead(action)).toMatchObject({ candidate: true, detail: false, limit: 20 });
+  const { world, content } = fixture("C1", 1);
+  expect(await checkThread(world, "thread-facts", action, {}, content)).toBe("passed");
+  expect(
+    await checkThread(world, "thread-facts", action, {}, { ...content, conversations: [] }),
+  ).toBe("violation");
+});
 it("retains candidate binding, actor, detail-limit and list-message exclusions", async () => {
   expect(threadRead({ ...read("C1"), bindings: [] })).toBeUndefined();
   expect(threadRead({ ...read("S1"), actor: "S2" })).toBeUndefined();

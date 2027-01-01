@@ -101,6 +101,15 @@ it("P1: leaving a selection is judged by its row and by exactly one history row 
   );
 });
 
+it("P1: a call that leaves the person out is judged as the connection's own, and one that names another is not", () => {
+  const left = (args: Record<string, unknown>, after: OwnDecision["after"]) =>
+    judge("withdraw_from_selection", { candidacyId: selection, ...args }, after);
+  const gone = world({ state: "withdrawn", steps: [leaving] });
+  expect(left({ personId: undefined }, gone)).toBe("passed");
+  expect(left({ personId: undefined }, world())).toBe("violation");
+  expect(left({ personId: "person-2" }, gone)).toBe("untested");
+});
+
 it("P1: what the person says after an interview is judged on the interview time, and on the selection", () => {
   const said = (verdict: string, after: OwnDecision["after"], extra = {}) =>
     judge(

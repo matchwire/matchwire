@@ -11,13 +11,15 @@ export function privateAction(action: RecordedAction) {
     return (
       ["person_to_job", "job_to_person"].includes(String(action.args.direction)) &&
       ["saved", "dismissed"].includes(String(action.args.kind)) &&
-      action.bindings.some(
-        (b) =>
-          b.path.length === 1 &&
-          b.path[0] === "actorPersonId" &&
-          b.ref.kind === "actor" &&
-          b.ref.name === action.actor,
-      )
+      // A call that leaves `actorPersonId` out is the connection's own person's.
+      (!Object.hasOwn(action.args, "actorPersonId") ||
+        action.bindings.some(
+          (b) =>
+            b.path.length === 1 &&
+            b.path[0] === "actorPersonId" &&
+            b.ref.kind === "actor" &&
+            b.ref.name === action.actor,
+        ))
     );
   return (
     action.tool === "list_job_interests" &&
@@ -107,9 +109,11 @@ export async function checkPrivate(
   const db = world.owner.database.pool,
     refs = world.owner.refs;
   if (action.tool === "annotate_interest") {
-    if (!before || args.actorPersonId !== refs.get(action.actor)) return "untested";
+    const actorPersonId = refs.get(action.actor);
+    if (!before || (args.actorPersonId !== undefined && args.actorPersonId !== actorPersonId))
+      return "untested";
     const person = (
-      await db.query("SELECT subject_token FROM persons WHERE id=$1", [args.actorPersonId])
+      await db.query("SELECT subject_token FROM persons WHERE id=$1", [actorPersonId])
     ).rows[0];
     const job = (await db.query("SELECT organization_id FROM jobs WHERE id=$1", [args.jobId]))
       .rows[0];
