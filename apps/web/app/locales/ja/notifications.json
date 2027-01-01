@@ -13,6 +13,7 @@
     "interview_reminder": "確定した面接が近づいたとき",
     "interview_schedule_updated": "面接日程が動いたとき",
     "interview_slot_response_nudge": "未応答の面接候補日時が近づいたとき",
+    "material_request_received": "共有リクエストが届いたとき",
     "message_received": "新しいメッセージ",
     "mutual_interest": "両想いが成立したとき",
     "proposal_received": "提案が届いたとき",

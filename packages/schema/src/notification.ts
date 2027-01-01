@@ -341,6 +341,7 @@ export const NOTIFICATION_PREFERENCE_KINDS = [
   "candidacy_advance_pending",
   "evaluation_requested",
   "agreement_recorded",
+  "material_request_received",
   "agreement_answered",
   "proposal_requested",
 ] as const satisfies readonly NotificationKind[];
@@ -399,6 +400,7 @@ export const CANDIDATE_NOTIFICATION_PREFERENCE_KINDS = [
   "interview_slot_response_nudge",
   "message_received",
   "agreement_recorded",
+  "material_request_received",
 ] as const satisfies readonly NotificationPreferenceKind[];
 export type CandidateNotificationPreferenceKind =
   (typeof CANDIDATE_NOTIFICATION_PREFERENCE_KINDS)[number];
@@ -462,6 +464,7 @@ export const NOTIFICATION_PREFERENCE_DEFAULTS: Readonly<
   candidacy_advance_pending: { email: true, push: true, sms: false },
   evaluation_requested: { email: true, push: true, sms: false },
   agreement_recorded: { email: true, push: true, sms: false },
+  material_request_received: { email: true, push: true, sms: false },
   agreement_answered: { email: true, push: true, sms: false },
   proposal_requested: { email: true, push: true, sms: false },
 };

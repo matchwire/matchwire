@@ -153,6 +153,7 @@ export function NotificationsSettings({
     interview_reminder: t("kinds.interview_reminder"),
     interview_slot_response_nudge: t("kinds.interview_slot_response_nudge"),
     agreement_recorded: t("kinds.agreement_recorded"),
+    material_request_received: t("kinds.material_request_received"),
   };
 
   // A column takes width whether it holds switches or notes: every drawn

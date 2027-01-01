@@ -113,6 +113,14 @@ function conversationEvent(recipientToken: string, overrides: Partial<Notificati
   } satisfies NotificationEvent;
 }
 
+function sharingRequest(recipientToken: string, jobId = crypto.randomUUID()) {
+  return conversationEvent(recipientToken, {
+    kind: "material_request_received",
+    subject: { kind: "job", ref: jobId },
+    dedupeKey: `material_request:${crypto.randomUUID()}`,
+  });
+}
+
 async function queuedEmailJobs(): Promise<Array<Record<string, unknown>>> {
   const result = await t.db.execute(
     sql`SELECT p.payload FROM graphile_worker.jobs j
@@ -151,6 +159,10 @@ describe("email channel participation", () => {
     expect(result).toEqual({ status: "published", deliveries: [] });
     expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await t.db.select().from(emailDeliveries)).toHaveLength(0);
+    await publishNotification(t.db, sharingRequest(candidate.subjectToken), [
+      channel({ MW_SMTP_URL: undefined, MW_SMTP_FROM: undefined }),
+    ]);
+    expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await queuedEmailJobs()).toHaveLength(0);
   });
 
@@ -170,6 +182,7 @@ describe("email channel participation", () => {
   it("unverified address ⇒ zero rows; missing auth user ⇒ zero rows", async () => {
     const unverified = await seedCandidate({ verified: false });
     await publishNotification(t.db, conversationEvent(unverified.subjectToken), [channel()]);
+    await publishNotification(t.db, sharingRequest(unverified.subjectToken), [channel()]);
     const authless = await seedCandidate({ authUser: false });
     await publishNotification(t.db, conversationEvent(authless.subjectToken), [channel()]);
     expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
@@ -186,6 +199,7 @@ describe("email channel participation", () => {
       source: "resend",
       eventAt: new Date(),
     });
+    await publishNotification(t.db, sharingRequest(candidate.subjectToken), [channel()]);
     await publishNotification(t.db, conversationEvent(candidate.subjectToken), [channel()]);
     expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await t.db.select().from(emailDeliveries)).toHaveLength(0);
@@ -445,6 +459,29 @@ describe("staff realm participation", () => {
 });
 
 describe("email dedupe and idempotency", () => {
+  it("queues each sharing request for one job once and respects the email switch", async () => {
+    const { personId, subjectToken } = await seedCandidate();
+    const jobId = crypto.randomUUID();
+    const event = sharingRequest(subjectToken, jobId);
+    const publish = (request: NotificationEvent) => publishNotification(t.db, request, [channel()]);
+    await publish(event);
+    expect((await publish(event)).status).toBe("deduplicated");
+    await publish(sharingRequest(subjectToken, jobId));
+    await setNotificationPreference(t.db, {
+      personId,
+      kind: "material_request_received",
+      channel: "email",
+      enabled: false,
+    });
+    expect(await publish(sharingRequest(subjectToken, jobId))).toEqual({
+      status: "published",
+      deliveries: [],
+    });
+    expect(await t.db.select().from(notificationDeliveries)).toHaveLength(2);
+    expect(await t.db.select().from(emailDeliveries)).toHaveLength(2);
+    expect(await queuedEmailJobs()).toHaveLength(2);
+  });
+
   it("re-publishing the same dedupeKey adds NO second attempt row and NO second job", async () => {
     const candidate = await seedCandidate();
     const event = conversationEvent(candidate.subjectToken, { dedupeKey: "scout:1" });

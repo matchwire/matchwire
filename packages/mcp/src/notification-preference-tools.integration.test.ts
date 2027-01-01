@@ -310,11 +310,14 @@ describe("data minimization and read purity", () => {
 });
 
 describe("the settings write", () => {
-  it("writes the row on disk, and the read folds it", async () => {
+  it.each([
+    ["mutual_interest", "email"],
+    ["material_request_received", "push"],
+  ] as const)("writes %s to disk and reads the override for %s", async (kind, channel) => {
     const args = {
       personId,
-      kind: "mutual_interest",
-      channel: "email",
+      kind,
+      channel,
       enabled: false,
     } as const;
 
@@ -331,11 +334,16 @@ describe("the settings write", () => {
     const rows = await t.db.select().from(notificationPreferences);
     expect(rows).toHaveLength(1);
     expect(first(rows).personId).toBe(personId);
-    expect(first(rows).kind).toBe("mutual_interest");
-    expect(first(rows).channel).toBe("email");
+    expect(first(rows).kind).toBe(kind);
+    expect(first(rows).channel).toBe(channel);
     expect(first(rows).enabled).toBe(false);
     // And the read layer now folds it.
-    expect((await read()).preferences.mutual_interest.email).toBe(false);
+    expect((await read()).preferences[kind]).toEqual({
+      email: true,
+      push: true,
+      sms: false,
+      [channel]: false,
+    });
   });
 
   it("refuses a kind outside the candidate projection, and a channel outside the closed vocabulary, with zero writes", async () => {

@@ -93,6 +93,14 @@ function conversationEvent(recipientToken: string, overrides: Partial<Notificati
   } satisfies NotificationEvent;
 }
 
+function sharingRequest(recipientToken: string, jobId = crypto.randomUUID()) {
+  return conversationEvent(recipientToken, {
+    kind: "material_request_received",
+    subject: { kind: "job", ref: jobId },
+    dedupeKey: `material_request:${crypto.randomUUID()}`,
+  });
+}
+
 async function queuedPushJobs(): Promise<Array<Record<string, unknown>>> {
   const result = await t.db.execute(
     sql`SELECT p.payload FROM graphile_worker.jobs j
@@ -183,6 +191,7 @@ describe("push channel participation and fan-out", () => {
       channel({}),
     ]);
     expect(result).toEqual({ status: "published", deliveries: [] });
+    await publishNotification(t.db, sharingRequest(person.subjectToken), [channel({})]);
     expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await t.db.select().from(pushDeliveries)).toHaveLength(0);
     expect(await queuedPushJobCount()).toBe(0);
@@ -191,6 +200,7 @@ describe("push channel participation and fan-out", () => {
   it("no subscription / disabled-only subscriptions / preference OFF ⇒ zero rows", async () => {
     const bare = await seedPerson();
     await publishNotification(t.db, conversationEvent(bare.subjectToken), [channel()]);
+    await publishNotification(t.db, sharingRequest(bare.subjectToken), [channel()]);
 
     const expired = await seedPerson();
     const endpoint = await subscribe(expired.id);
@@ -261,6 +271,30 @@ describe("push channel participation and fan-out", () => {
     );
     expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await t.db.select().from(pushDeliveries)).toHaveLength(0);
+  });
+
+  it("queues each sharing request for one job once and respects the push switch", async () => {
+    const { id: personId, subjectToken } = await seedPerson();
+    await subscribe(personId);
+    const jobId = crypto.randomUUID();
+    const event = sharingRequest(subjectToken, jobId);
+    const publish = (request: NotificationEvent) => publishNotification(t.db, request, [channel()]);
+    await publish(event);
+    expect((await publish(event)).status).toBe("deduplicated");
+    await publish(sharingRequest(subjectToken, jobId));
+    await setNotificationPreference(t.db, {
+      personId,
+      kind: "material_request_received",
+      channel: "push",
+      enabled: false,
+    });
+    expect(await publish(sharingRequest(subjectToken, jobId))).toEqual({
+      status: "published",
+      deliveries: [],
+    });
+    expect(await t.db.select().from(notificationDeliveries)).toHaveLength(2);
+    expect(await t.db.select().from(pushDeliveries)).toHaveLength(2);
+    expect(await queuedPushJobs()).toHaveLength(2);
   });
 
   it("re-publishing the same dedupeKey adds no second attempt row / job (anchor UNIQUE)", async () => {

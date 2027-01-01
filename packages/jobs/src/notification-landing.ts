@@ -63,6 +63,7 @@ export const NOTIFICATION_LANDING_FALLBACKS: Record<CandidateNotificationMailKin
   interview_debrief_reminder: CANDIDATE_DECISIONS_LANDING,
   interview_cancelled: CANDIDATE_DECISIONS_LANDING,
   agreement_recorded: CANDIDATE_DECISIONS_LANDING,
+  material_request_received: "/decisions?tab=material",
 };
 
 /**
@@ -185,6 +186,8 @@ async function resolveCandidateLanding(
     // The delivery row cannot name the pair's thread — the home board is
     // where the newly opened conversation surfaces.
     case "mutual_interest":
+    // A job or agreement can have several requests. Neither identifies one request.
+    case "material_request_received":
       return fallback;
     // The proposal's seat is one item per company, and it holds only terms
     // independent of any job posting: the subject IS the seat key while such

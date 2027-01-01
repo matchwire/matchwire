@@ -34,7 +34,8 @@
             "interview_reminder",
             "interview_slot_response_nudge",
             "message_received",
-            "agreement_recorded"
+            "agreement_recorded",
+            "material_request_received"
           ]
         },
         "additionalProperties": {
@@ -66,7 +67,8 @@
           "interview_reminder",
           "interview_slot_response_nudge",
           "message_received",
-          "agreement_recorded"
+          "agreement_recorded",
+          "material_request_received"
         ],
         "description": "The effective preference matrix, one entry per notification kind this person can receive, each carrying one value per external channel. Kinds that only a hiring-side reader receives are absent by construction, not set to false. The sms cell is live only on interview_reminder — every other kind's sms cell is inert and not writable."
       },

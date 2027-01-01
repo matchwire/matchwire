@@ -62,6 +62,10 @@
       "subject": "A company recorded an agreement with you",
       "body": "A company recorded that you agreed on terms independent of any job posting. Open the app to say whether to proceed with this agreement."
     },
+    "material_request_received": {
+      "subject": "You received a sharing request",
+      "body": "Open the app to check for any requests that still need a reply."
+    },
     "mutual_interest": {
       "subject": "It's a mutual match",
       "body": "You and a company are both interested. Open the app to see the next step."
