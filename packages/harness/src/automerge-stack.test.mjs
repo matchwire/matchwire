@@ -14,8 +14,8 @@ import { consumerEnv } from "./review-consumer-fixtures.ts";
 // The repaint-pass tests cover docs/decisions/0007: a `failed` poll
 // that names a cancelled REQUIRED check prints the manual recipe and re-runs
 // the fossils the gate forgave — exit 5 when every chosen re-run went through,
-// exit 4 otherwise — while every other rejection reaches exit 4 without one
-// extra API call.
+// exit 4 otherwise — while every other rejection, except the one for an open
+// review conversation, reaches exit 4 without one extra API call.
 //
 // The AC-2/3/5 and AC-4 tests cover the page cap: the open-pull-request read is
 // bounded by a page cap and by nothing else, so a read that used every page and
@@ -1381,7 +1381,12 @@ const readyRun = (t, overrides) =>
   });
 
 test("an open conversation on an upper layer ends the run with a notice before any gate, where the branch requires resolution", (t) => {
-  const result = readyRun(t, { threads: threadsAnswer({ 56: 2 }), rules: RESOLUTION_REQUIRED });
+  const result = readyRun(t, {
+    // An upper layer targets the branch below it; the rules asked for are `main`'s.
+    openPulls: [layer(55, 1), { ...layer(56, 2), base: { ref: "feature/bottom" } }],
+    threads: threadsAnswer({ 56: 2 }),
+    rules: RESOLUTION_REQUIRED,
+  });
   assert.equal(result.status, 1, result.stdout);
   assert.equal(result.stdout.trim().split("\n").at(-1), waitNotice("#56 (2)"));
   assert.doesNotMatch(result.stdout, /skip:/);
@@ -1439,6 +1444,8 @@ test("a conversation or rule read that fails in any way is exit 3, names the rea
     assert.equal(result.status, 3, `${what}: ${result.stdout}`);
     assert.ok(result.stdout.endsWith(`automerge-stack: unread: ${sentence}\n`), result.stdout);
     assert.doesNotMatch(result.ghLog, /check-runs|--method PUT/, what);
+    // Only the transient failure is read again, twice.
+    assert.equal(result.ghLog.split("api graphql").length - 1, what === "503" ? 3 : 1, what);
   }
 });
 
