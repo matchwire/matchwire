@@ -6,6 +6,7 @@ import {
   frameFromProfile,
   FULL_OFFICE_FREQUENCY,
   type JobFacts,
+  salaryRowsAfterLocationChange,
 } from "@matchwire/schema";
 import {
   type CSSProperties,
@@ -181,11 +182,12 @@ export async function loader({ request, context: routerContext }: Route.LoaderAr
       },
       overridden: effective.overridden,
       anyOverride: effective.anyOverride,
+      // The salary baseline depends on the locations in the next search.
+      savedSalaryRows: saved.salaryRows.map(({ currency, min, unit }) => ({ currency, min, unit })),
       // Canonical-form baselines for rebuilding the URL on the client.
       baselineTokens: {
         occ: familyTokens("occ", { occupationIds: saved.occupationIds }),
         loc: familyTokens("loc", { locations: saved.locations }),
-        sal: familyTokens("sal", { salaryRows: effective.salaryBaseline }),
         office: familyTokens("office", { officeFrequency: saved.officeFrequency }),
         emp: familyTokens("emp", { employmentTypes: saved.employmentTypes }),
         // Skills have no saved value (ADR-0242): the baseline is always empty.
@@ -296,6 +298,7 @@ function useBandDraft(
   search: URLSearchParams,
   setSearch: ReturnType<typeof useSearchParams>[1],
   baseline: Route.ComponentProps["loaderData"]["baselineTokens"],
+  savedSalaryRows: DesiredSalaryRow[],
 ) {
   const router = useContext(UNSAFE_DataRouterContext)?.router;
   const location = useLocation();
@@ -336,15 +339,42 @@ function useBandDraft(
     setDraft({});
   }, [location, navigation, router]);
 
-  const edit = <K extends OverlayFamily>(
-    family: K,
-    value: Required<BandDraft>[K],
-    tokens: string[],
-  ) => {
+  // A location edit can remove or restore a saved salary. Compare an
+  // edited salary with the default for the pending URL, in either edit order.
+  const syncSalary = (batch: Batch) => {
+    if (batch.fields.sal === undefined) return;
+    const locations = batch.params.has("loc")
+      ? batch.params.getAll("loc").filter(Boolean)
+      : baseline.loc;
+    const salaryRows = salaryRowsAfterLocationChange(savedSalaryRows, baseline.loc, locations);
+    batch.params = paramsAfterFamilyEdit(
+      batch.params,
+      "sal",
+      familyTokens("sal", { salaryRows: batch.fields.sal }),
+      familyTokens("sal", { salaryRows }),
+    );
+  };
+
+  const syncEdit = (batch: Batch, family: OverlayFamily) => {
+    if (family !== "sal") {
+      const { occ, loc, emp, office, skl } = batch.fields;
+      const tokens = familyTokens(family, {
+        occupationIds: occ && [...new Set(occ.map((entry) => entry.id))],
+        locations: loc,
+        employmentTypes: emp,
+        officeFrequency: office,
+        skills: skl,
+      });
+      batch.params = paramsAfterFamilyEdit(batch.params, family, tokens, baseline[family]);
+    }
+    if (family === "loc" || family === "sal") syncSalary(batch);
+  };
+
+  const edit = <K extends OverlayFamily>(family: K, value: Required<BandDraft>[K]) => {
     const batch = current();
     clearTimeout(batch.timer);
-    batch.params = paramsAfterFamilyEdit(batch.params, family, tokens, baseline[family]);
     batch.fields = { ...batch.fields, [family]: value };
+    syncEdit(batch, family);
     pending.current = batch;
     setDraft(batch.fields);
     batch.timer = setTimeout(() => {
@@ -373,6 +403,7 @@ function useBandDraft(
       : paramsWithoutOverrides(search);
     batch.fields = family ? { ...batch.fields } : {};
     if (family) delete batch.fields[family];
+    if (family === "loc") syncSalary(batch);
     batch.sent = { ...options.state };
     pending.current = batch;
     setDraft(batch.fields);
@@ -443,6 +474,7 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
     searchParams,
     setSearchParams,
     baselineTokens,
+    loaderData.savedSalaryRows,
   );
   const countBusy = move.busy && refreshing;
 
@@ -828,42 +860,24 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
                       {bandOpen ? (
                         <SearchBand
                           occupations={draft.occ ?? band.occupations}
-                          onOccupationsChange={(occupations) =>
-                            edit(
-                              "occ",
-                              occupations,
-                              familyTokens("occ", {
-                                occupationIds: [...new Set(occupations.map((entry) => entry.id))],
-                              }),
-                            )
-                          }
+                          onOccupationsChange={(occupations) => edit("occ", occupations)}
                           locations={draft.loc ?? band.locations}
-                          onLocationsChange={(locations) =>
-                            edit("loc", locations, familyTokens("loc", { locations }))
-                          }
+                          onLocationsChange={(locations) => edit("loc", locations)}
                           salaryRows={draft.sal ?? band.salaryRows}
-                          onSalaryRowsChange={(salaryRows) =>
-                            edit("sal", salaryRows, familyTokens("sal", { salaryRows }))
-                          }
+                          onSalaryRowsChange={(salaryRows) => edit("sal", salaryRows)}
                           officeFrequency={
                             draft.office ?? band.officeFrequency ?? FULL_OFFICE_FREQUENCY
                           }
                           onOfficeFrequencyChange={(officeFrequency) =>
-                            edit(
-                              "office",
-                              officeFrequency,
-                              familyTokens("office", { officeFrequency }),
-                            )
+                            edit("office", officeFrequency)
                           }
                           employmentOptions={employmentOptions}
                           employmentTypes={draft.emp ?? band.employmentTypes}
                           onEmploymentTypesChange={(employmentTypes) =>
-                            edit("emp", employmentTypes, familyTokens("emp", { employmentTypes }))
+                            edit("emp", employmentTypes)
                           }
                           skills={draft.skl ?? band.skills}
-                          onSkillsChange={(skills) =>
-                            edit("skl", skills, familyTokens("skl", { skills }))
-                          }
+                          onSkillsChange={(skills) => edit("skl", skills)}
                         />
                       ) : null}
                     </DisclosureContent>

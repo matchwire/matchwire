@@ -8,6 +8,7 @@ import { LANDING_STATE_KEY } from "../components/landing-focus";
 import { NavigationProgress } from "../components/navigation-progress";
 import { Toaster } from "../components/ui/toast";
 import { jaTestInstance } from "../i18n/test-instance";
+import { effectiveConditions, parseSearchOverlay, type SavedConditions } from "../search-params";
 import type { Route } from "./+types/search";
 import SearchPage from "./search";
 
@@ -34,7 +35,8 @@ const loaderData = {
   },
   overridden: { occ: false, loc: false, sal: false, office: false, emp: false, skl: false },
   anyOverride: false,
-  baselineTokens: { occ: [], loc: [], sal: [], office: [], emp: [], skl: [] },
+  baselineTokens: { occ: [], loc: [], office: [], emp: [], skl: [] },
+  savedSalaryRows: [],
   employmentOptions: [],
   count: { total: 1, newLast7Days: 0, byCurrency: [] },
   browse: {
@@ -384,6 +386,13 @@ describe("condition edits", () => {
     });
 
   async function setup(entry = "/search", destination: Promise<void> | null = null) {
+    const saved: SavedConditions = {
+      locations: ["JP-13"],
+      salaryRows: [{ currency: "JPY", min: 5000000, unit: "YEAR" }],
+      occupationIds: [],
+      employmentTypes: [],
+      officeFrequency: undefined,
+    };
     const reads: URLSearchParams[] = [];
     const waits: Promise<void>[] = [];
     function Search() {
@@ -405,22 +414,25 @@ describe("condition edits", () => {
             const params = new URL(request.url).searchParams;
             reads.push(params);
             await waits.shift();
-            const min = params.get("sal")?.split(":")[1];
+            const overlay = parseSearchOverlay(params);
+            if (!overlay) throw new Error("Invalid search parameters");
+            const effective = effectiveConditions(saved, overlay);
             return {
               ...loaderData,
+              baselineTokens: {
+                ...loaderData.baselineTokens,
+                loc: saved.locations,
+              },
+              savedSalaryRows: saved.salaryRows,
               band: {
                 ...loaderData.band,
-                locations: ["JP-13"],
-                employmentTypes: params.getAll("emp"),
-                salaryRows: min ? [{ currency: "JPY", min: Number(min), unit: "YEAR" }] : [],
+                locations: effective.locations,
+                employmentTypes: effective.employmentTypes,
+                salaryRows: effective.salaryRows,
               },
-              overridden: {
-                ...loaderData.overridden,
-                emp: params.has("emp"),
-                sal: params.has("sal"),
-              },
-              anyOverride: params.has("emp") || params.has("sal"),
-              count: { ...loaderData.count, total: min ? 0 : 1 },
+              overridden: effective.overridden,
+              anyOverride: effective.anyOverride,
+              count: { ...loaderData.count, total: overlay.sal?.length ? 0 : 1 },
             };
           },
         },
@@ -450,6 +462,48 @@ describe("condition edits", () => {
     reads.length = 0;
     return { reads, waits };
   }
+
+  it.each(["waiting", "loading", "settled"])(
+    "keeps an entered salary equal to the old default when the location edit is %s",
+    async (phase) => {
+      const { waits } = await setup("/search?sal=JPY%3A8000000");
+      const first = deferred();
+      if (phase === "loading") waits.push(first.promise);
+      await click("search-band-locations-remove-JP-13");
+      if (phase !== "waiting") await advance(300);
+      await typeSalary("5000000");
+      await act(async () => first.resolve());
+      await advance(300);
+      expect(router.state.location.search).toBe("?loc=&sal=JPY%3A5000000");
+      expect(salary().value).toBe("5000000");
+    },
+  );
+
+  it("keeps a pending salary when a location edit removes its default", async () => {
+    await setup("/search?sal=JPY%3A8000000");
+    await typeSalary("5000000");
+    await click("search-band-locations-remove-JP-13");
+    await advance(300);
+    expect(router.state.location.search).toBe("?loc=&sal=JPY%3A5000000");
+    expect(salary().value).toBe("5000000");
+  });
+
+  it("omits an empty salary when a pending location edit removes its default", async () => {
+    await setup("/search?sal=JPY%3A8000000");
+    await click("search-band-locations-remove-JP-13");
+    await typeSalary("");
+    await advance(300);
+    expect(router.state.location.search).toBe("?loc=");
+  });
+
+  it("writes an explicit salary clear when removing the location chip restores its default", async () => {
+    await setup("/search?loc=&sal=JPY%3A8000000");
+    await typeSalary("");
+    await click("search-chip-remove-loc");
+    await advance(301);
+    expect(router.state.location.search).toBe("?sal=");
+    expect(salary().value).toBe("");
+  });
 
   it.each([false, true])(
     "opens a job without a delayed search when the job waits: %s",
