@@ -579,6 +579,7 @@ describe("runConversationReplyDraft — the asked-fact arm", () => {
       answer: "interested",
     });
     const threadId = answered.threadId as string;
+    await consent(person);
     await say(threadId, "employer", employer.id, "What is your desired salary?");
     const deps = seams(undefined, () => [{ messageRef: "msg-a", sectionId: "desiredSalary" }]);
     expect(
