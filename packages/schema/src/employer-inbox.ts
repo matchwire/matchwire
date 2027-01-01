@@ -249,7 +249,7 @@ export const employerThreadDetailSchema = z
     slotProposal: slotProposalSchema.optional(),
     interviewDraft: z
       .strictObject({
-        body: z.string().min(1).max(MESSAGE_BODY_MAX_LENGTH),
+        body: writtenBy("matchwire", z.string().min(1).max(MESSAGE_BODY_MAX_LENGTH)),
         source: z.strictObject({
           kind: z.literal("interview_confirmed"),
           occurredAt: isoDatetimeSchema(),
