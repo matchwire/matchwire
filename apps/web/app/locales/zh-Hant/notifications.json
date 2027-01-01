@@ -7,7 +7,7 @@
     "agreement_answered": "應徵者回答約定時",
     "agreement_recorded": "公司記錄約定時",
     "candidacy_advance_pending": "需要甄選判斷時",
-    "candidacy_stage_changed": "甄選進入下一階段時",
+    "candidacy_stage_changed": "公司發出錄取通知或決定不再繼續甄選時",
     "evaluation_requested": "被請求評估時",
     "interview_completed": "面試舉行之後",
     "interview_reminder": "已確定的面試臨近時",
@@ -27,7 +27,7 @@
       "unknownAgent": "未知瀏覽器"
     },
     "heading": "推播通知",
-    "notConfigured": "此環境無法使用推播通知。你仍可設定郵件通知。",
+    "notConfigured": "此環境無法使用推播通知。",
     "state": {
       "checking": "正在檢查此瀏覽器…",
       "denied": "此瀏覽器已封鎖通知。請在瀏覽器設定中允許通知，才能收到推播。",

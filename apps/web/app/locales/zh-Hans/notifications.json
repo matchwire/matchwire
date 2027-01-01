@@ -7,7 +7,7 @@
     "agreement_answered": "候选人回答约定时",
     "agreement_recorded": "公司记录约定时",
     "candidacy_advance_pending": "需要选拔判断时",
-    "candidacy_stage_changed": "应聘流程有进展时",
+    "candidacy_stage_changed": "公司发出录用通知或决定不再推进选拔时",
     "evaluation_requested": "被请求评估时",
     "interview_completed": "面试举行之后",
     "interview_reminder": "已确定的面试临近时",
@@ -27,7 +27,7 @@
       "unknownAgent": "未知浏览器"
     },
     "heading": "推送通知",
-    "notConfigured": "此环境无法使用推送通知。你仍可设置邮件通知。",
+    "notConfigured": "此环境无法使用推送通知。",
     "state": {
       "checking": "正在检查此浏览器…",
       "denied": "此浏览器已阻止通知。请在浏览器设置中允许通知，以便接收推送。",

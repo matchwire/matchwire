@@ -7,7 +7,7 @@
     "agreement_answered": "候補者が合意の答えを返したとき",
     "agreement_recorded": "合意の記録が届いたとき",
     "candidacy_advance_pending": "選考の判断が要るとき",
-    "candidacy_stage_changed": "選考が進んだとき",
+    "candidacy_stage_changed": "会社からの内定または見送り",
     "evaluation_requested": "評価を頼まれたとき",
     "interview_completed": "面接が行われたとき",
     "interview_reminder": "確定した面接が近づいたとき",
@@ -27,7 +27,7 @@
       "unknownAgent": "不明なブラウザ"
     },
     "heading": "プッシュ通知",
-    "notConfigured": "この環境ではプッシュ通知を利用できません。メール通知は引き続き設定できます。",
+    "notConfigured": "この環境ではプッシュ通知を利用できません。",
     "state": {
       "checking": "このブラウザの状態を確認しています…",
       "denied": "通知がブラウザ側でブロックされています。ブラウザの設定から許可すると受け取れます。",
