@@ -92,7 +92,7 @@
                       "withdrawn",
                       "declined"
                     ],
-                    "description": "Latest response that affects interest or a proposal."
+                    "description": "This side's current response. You see your own latest response even if it is negative."
                   },
                   "eventId": {
                     "type": "string",
@@ -145,7 +145,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "The candidate side (direction person_to_job)."
+            "description": "The candidate side (direction person_to_job). Only you see your private Save or Unsave in weak. On the other side, strong shows only the candidate's current interest (interested) or the company's current job proposal (offered). A missing strong on that side can mean no response or a hidden response such as a pass. On a company connection, check the matching job in list_proposal_options. If the candidate passed on the proposal, jobs[].current.state is \"passed\". The current field can also be null."
           },
           "jobToPerson": {
             "type": "object",
@@ -163,7 +163,7 @@
                       "withdrawn",
                       "declined"
                     ],
-                    "description": "Latest response that affects interest or a proposal."
+                    "description": "This side's current response. You see your own latest response even if it is negative."
                   },
                   "eventId": {
                     "type": "string",
@@ -216,7 +216,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "The employer side (direction job_to_person)."
+            "description": "The employer side (direction job_to_person). Only you see your private Save or Unsave in weak. On the other side, strong shows only the candidate's current interest (interested) or the company's current job proposal (offered). A missing strong on that side can mean no response or a hidden response such as a pass."
           },
           "mutual": {
             "type": "boolean",

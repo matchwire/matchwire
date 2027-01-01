@@ -274,6 +274,20 @@ const TWO_FACED_MENTIONS: readonly LedgerRow[] = [
     kind: "split",
     why: '"On a company\'s connection" opens the sentence on the required personToken',
   },
+  {
+    tool: "annotate_interest",
+    mentions: "list_proposal_options",
+    face: "candidate",
+    kind: "split",
+    why: "Only a company connection is directed to check the job proposal's status.",
+  },
+  {
+    tool: "express_interest",
+    mentions: "list_proposal_options",
+    face: "candidate",
+    kind: "split",
+    why: "Only a company connection is directed to check the job proposal's status.",
+  },
   // The market search points the person at the saved frame's listing.
   {
     tool: "search_job_postings",
