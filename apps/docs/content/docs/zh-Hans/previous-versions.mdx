@@ -51,4 +51,4 @@ v1.617.0移除了身份提供商组映射的自定义角色。请联系组织管
 
 个人Webhook的旧过滤条件中可能包含`counter_request_received`。过去只有公司员工会收到这类通知，现在已停止发送。`create_person_webhook_endpoint`和`update_person_webhook_endpoint`的v2版契约保留了原有工具名称，但拒绝包含此值的列表。你仍可查看过滤条件并轮换密钥。只修改其他字段时，请省略`kinds`。要更改过滤条件，请至少选择一种当前可选的类型。即使旧列表中只有这一项，更新时传入`kinds: null`也会订阅所有可选类型。
 
-要确认当前环境的行为，请通过候选人的连接调用`tools/list`，查看两个工具的`inputSchema.properties.kinds`。创建时直接查看`items.enum`，更新时查看`anyOf`中数组类型选项下的`items.enum`。如果两个列表都包含`counter_request_received`，就仍可选择旧值。如果两个列表都没有该值，说明v2的限制已生效。输出架构保留旧值，以便读取已保存的过滤条件。
+请通过候选人的连接调用`tools/list`，查看创建和更新工具中输入参数`kinds`的可选值。如果两个列表都包含`counter_request_received`，就仍可选择旧值。如果两个列表都没有该值，说明v2的限制已生效。无论使用哪个版本，已保存的过滤条件都可能包含旧值。
