@@ -8,14 +8,16 @@ import {
   closeDb,
   createPersonWebhookEndpoint,
   getDb,
+  hasReplyAssistConsent,
   organizations,
   personWebhookEndpoints,
   persons,
+  replyAssistConsents,
   resolveOAuthAccessToken,
   hashOAuthToken,
 } from "@matchwire/db";
 import { createTestDb, type TestDb, truncateAll } from "@matchwire/db/testing";
-import type { CandidateProfile } from "@matchwire/schema";
+import { type CandidateProfile, REPLY_ASSIST_NOTICE_VERSION } from "@matchwire/schema";
 import { eq } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -486,6 +488,60 @@ describe("/api/settings-ai delegation ledger (one item)", () => {
       );
     }
     expect(await t.db.select().from(candidateStandingDelegations)).toHaveLength(0);
+  });
+});
+
+describe("/api/settings-ai reply assistance consent (ADR-0281)", () => {
+  it("reads off for a person who never consented, records the consent on the SESSION person only, and stops it again", async () => {
+    const { cookie, personId } = await candidateSession();
+    const victim = await candidateSession();
+    expect((await runLoader(cookie)).replyAssist).toEqual({ enabled: false });
+
+    expect(
+      await runAction(cookie, {
+        _action: "save-reply-assist",
+        enabled: "1",
+        consent: REPLY_ASSIST_NOTICE_VERSION,
+        // A smuggled identity is ignored — the person is the session's.
+        personId: victim.personId,
+      }),
+    ).toEqual({ ok: true, saved: "reply-assist" });
+    expect((await runLoader(cookie)).replyAssist).toEqual({ enabled: true });
+    expect((await runLoader(victim.cookie)).replyAssist).toEqual({ enabled: false });
+    expect(await hasReplyAssistConsent(t.db, personId)).toBe(true);
+    expect(await hasReplyAssistConsent(t.db, victim.personId)).toBe(false);
+
+    expect(await runAction(cookie, { _action: "save-reply-assist", enabled: "0" })).toEqual({
+      ok: true,
+      saved: "reply-assist",
+    });
+    expect((await runLoader(cookie)).replyAssist).toEqual({ enabled: false });
+    // The stopped row stays; a new consent appends.
+    expect(await t.db.select().from(replyAssistConsents)).toHaveLength(1);
+    await runAction(cookie, {
+      _action: "save-reply-assist",
+      enabled: "1",
+      consent: REPLY_ASSIST_NOTICE_VERSION,
+    });
+    expect(await t.db.select().from(replyAssistConsents)).toHaveLength(2);
+  });
+
+  it("refuses to turn on without the notice in force (409) and anything but the two literals (400), writing nothing", async () => {
+    const { cookie } = await candidateSession();
+    for (const fields of [{ enabled: "1" }, { enabled: "1", consent: "0" }] as Record<
+      string,
+      string
+    >[]) {
+      expect(statusOf(await runAction(cookie, { _action: "save-reply-assist", ...fields }))).toBe(
+        409,
+      );
+    }
+    for (const fields of [{}, { enabled: "on" }, { enabled: "true" }] as Record<string, string>[]) {
+      expect(statusOf(await runAction(cookie, { _action: "save-reply-assist", ...fields }))).toBe(
+        400,
+      );
+    }
+    expect(await t.db.select().from(replyAssistConsents)).toHaveLength(0);
   });
 });
 

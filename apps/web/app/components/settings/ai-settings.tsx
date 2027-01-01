@@ -5,6 +5,7 @@ import { FragmentPoint, webFragmentData } from "../fragment-point";
 import { formatDate as intlDate } from "../../lib/intl-format";
 import { useDeviceTimeZone } from "../../lib/use-device-time-zone";
 import type { DelegationLedgerData } from "./delegation-ledger";
+import type { ReplyAssistSettingData } from "./reply-assist-setting";
 import { DeliveryEndpointsList, type DeliveryEndpointView } from "./delivery-endpoints-list";
 import { OAuthConnectionsList, type OAuthConnectionView } from "./oauth-connections-list";
 
@@ -23,6 +24,8 @@ export interface AiSettingsData {
   deliveryEndpoints: ReadonlyArray<DeliveryEndpointView>;
   /** Rendered by the coordinator tab (`settings-modal.tsx`), not by `AiSettings`. */
   ledger: DelegationLedgerData;
+  /** Rendered by the coordinator tab too: the person's consent to reply assistance (ADR-0281). */
+  replyAssist: ReplyAssistSettingData;
   mcpUrl: string | null;
   docsUrls: Record<ConnectProduct, string | null>;
 }
