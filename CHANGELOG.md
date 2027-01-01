@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/matchwire/matchwire/compare/v0.8.0...v0.8.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **harness:** take a reservation's parent from origin's own answer ([#54](https://github.com/matchwire/matchwire/issues/54)) ([93c0a90](https://github.com/matchwire/matchwire/commit/93c0a9015786984ae11303b1e2731104a721dbb1))
+
 ## [0.8.0](https://github.com/matchwire/matchwire/compare/v0.7.1...v0.8.0) (2027-01-01)
 
 
