@@ -4,6 +4,7 @@ import {
   emailDeliveries,
   notificationDeliveries,
   organizations,
+  orgMemberships,
   persons,
   publishNotification,
   pushDeliveries,
@@ -99,7 +100,11 @@ beforeEach(async () => {
 });
 
 /** Queue one event for a new staff member by both channels. */
-async function queueFor(kind: string, locale: SupportedLocale): Promise<{ personId: string }> {
+async function queueFor(
+  kind: string,
+  locale: SupportedLocale,
+  seats: { signInAt?: string; alsoAt?: string } = {},
+): Promise<{ personId: string }> {
   const person = first(
     await t.db
       .insert(persons)
@@ -115,8 +120,15 @@ async function queueFor(kind: string, locale: SupportedLocale): Promise<{ person
     email: "hana@example.com",
     emailVerified: true,
     personId: person.id,
-    organizationId,
+    organizationId: seats.signInAt ?? organizationId,
   });
+  await t.db.insert(orgMemberships).values(
+    [organizationId, ...(seats.alsoAt === undefined ? [] : [seats.alsoAt])].map((seat) => ({
+      organizationId: seat,
+      personId: person.id,
+      role: "admin" as const,
+    })),
+  );
   await registerPushSubscription(t.db, {
     personId: person.id,
     endpoint: "https://push.example.com/one",
@@ -188,6 +200,30 @@ describe("sending a kind a loaded module added", () => {
         tag: `test_sent_kind:${organizationId}`,
       },
     ]);
+  });
+
+  it("names the company around the entry's own words for a reader with a seat at another one", async () => {
+    const other = first(await t.db.insert(organizations).values({ name: "other" }).returning()).id;
+    await queueFor("test_sent_kind", "zh-Hans", { alsoAt: other });
+    const { mails, pushes } = await sendQueued();
+    expect(mails[0]?.subject).toBe("The {subject} (zh-Hans)");
+    expect(mails[0]?.text).toBe(
+      [
+        "公司：an organization",
+        "The {body} (zh-Hans)",
+        "请先用收到此邮件的邮箱地址登录，再打开链接。",
+        "https://app.example.com/org/test?view=all",
+        "你可以在应用的设置（通知）中更改通知的接收方式。",
+        "--\nmatchwire",
+      ].join("\n\n"),
+    );
+    expect(pushes).toMatchObject([{ body: "公司：an organization\nThe {body} (zh-Hans)" }]);
+  });
+
+  it("queues nothing for a seat whose only sign-in is at another company", async () => {
+    const other = first(await t.db.insert(organizations).values({ name: "other" }).returning()).id;
+    await queueFor("test_sent_kind", "en", { signInAt: other, alsoAt: other });
+    expect(await t.db.select().from(notificationDeliveries)).toEqual([]);
   });
 
   it("ends a notice the person asked for with how to stop it, and says nothing about settings", async () => {

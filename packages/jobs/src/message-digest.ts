@@ -7,24 +7,29 @@ import {
   hasActivePushSubscription,
   isEmailChannelConfigured,
   isPushChannelConfigured,
+  type NotificationDelivery,
   notificationDeliveries,
   type PushChannelEnv,
   resolveNotificationEmailRecipient,
+  resolveNotificationPushRealm,
   resolvePersonByToken,
   withTransaction,
 } from "@matchwire/db";
-import { and, desc, eq, gte, max } from "drizzle-orm";
+import type { NotificationRecipientRealm } from "@matchwire/schema";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 
 /**
  * For the message_received roll-up, immediate email/push fan-out is
  * OFF for `message_received` (`participates` refuses) — instead this
  * 15-minute cron (a stateless scan with a generous lookback, idempotent
  * by a UNIQUE anchor) groups the window's
- * `channel='in_app'` message deliveries per recipient and anchors
- * ONE external delivery per channel on the group's LATEST
- * `notification_deliveries.id`. The attempt tables' UNIQUE anchors absorb
+ * `channel='in_app'` message deliveries into digests and anchors
+ * ONE external delivery per digest and channel on its LATEST
+ * `notification_deliveries.id`. A candidate has one digest over every
+ * organization, staff have one per organization, and a person who is both has
+ * them side by side. The attempt tables' UNIQUE anchors absorb
  * re-scans: a digest goes out only when a NEW message moved the anchor, so
- * the effective rate is at most one per 15 minutes per person per channel.
+ * the effective rate is at most one per 15 minutes per digest per channel.
  * Bodies re-tally at send time (`deliver-email.ts` / `deliver-push.ts`).
  */
 
@@ -46,15 +51,89 @@ export interface MessageDigestDeps {
   now?: () => Date;
 }
 
+/** The newest message notice of one organization to one recipient on one side. */
+type DigestAnchor = Pick<
+  NotificationDelivery,
+  "id" | "organizationId" | "addressedTo" | "recipientToken" | "occurredAt"
+>;
+
+/** The in_app message notices since `since`: what a digest is made of. */
+const messageNoticesSince = (since: Date) =>
+  and(
+    eq(notificationDeliveries.kind, "message_received"),
+    eq(notificationDeliveries.channel, "in_app"),
+    gte(notificationDeliveries.occurredAt, since),
+  );
+
 /**
- * Scan the lookback window of in_app `message_received` deliveries, group
- * by recipient, and enqueue AT MOST one email attempt and one
- * per-subscription push fan-out per group, anchored on the group's latest
- * delivery row. Per group and per channel, the send preconditions mirror
- * the channels' `participates`: channel env configured ∧ effective
- * (message_received, channel) preference ON ∧ a live destination (verified
- * address / active subscription). A group failing every check is skipped
- * without writing anything.
+ * The anchors one channel sends digests on, from a recipient's newest notice
+ * per organization (newest first). A candidate reads one digest over every
+ * organization. Staff read one per organization, each where `realmAt` finds
+ * the sign-in of that organization.
+ */
+async function digestAnchors(
+  newest: readonly DigestAnchor[],
+  realmAt: (anchor: DigestAnchor) => Promise<NotificationRecipientRealm | null>,
+): Promise<DigestAnchor[]> {
+  const anchors: DigestAnchor[] = [];
+  for (const anchor of newest) {
+    const realm = await realmAt(anchor);
+    if (realm === "candidate") return [anchor];
+    if (realm === "staff") anchors.push(anchor);
+  }
+  return anchors;
+}
+
+/** What one digest says at send time. */
+export interface MessageDigestTally {
+  messageCount: number;
+  /** The thread the digest opens when all its messages are in one; else `null`. */
+  soleThreadRef: string | null;
+}
+
+/**
+ * Tally again, at send time, the messages that the digest anchored on `event`
+ * covers: the same side, and for staff the same organization.
+ */
+export async function tallyMessageDigest(
+  tx: AnyDb,
+  event: Pick<NotificationDelivery, "recipientToken" | "organizationId" | "addressedTo">,
+  realm: NotificationRecipientRealm,
+): Promise<MessageDigestTally> {
+  const since = new Date(Date.now() - MESSAGE_DIGEST_LOOKBACK_HOURS * HOUR_MS);
+  const [row] = await tx
+    .select({
+      tally: sql<number>`count(*)::int`,
+      threadCount: sql<number>`count(distinct ${notificationDeliveries.subjectRef})::int`,
+      soleThreadRef: sql<string | null>`min(${notificationDeliveries.subjectRef}::text)`,
+    })
+    .from(notificationDeliveries)
+    .where(
+      and(
+        messageNoticesSince(since),
+        eq(notificationDeliveries.recipientToken, event.recipientToken),
+        event.addressedTo === null
+          ? isNull(notificationDeliveries.addressedTo)
+          : eq(notificationDeliveries.addressedTo, event.addressedTo),
+        realm === "staff"
+          ? eq(notificationDeliveries.organizationId, event.organizationId)
+          : undefined,
+      ),
+    );
+  return {
+    messageCount: Math.max(row?.tally ?? 1, 1),
+    soleThreadRef: row?.threadCount === 1 ? row.soleThreadRef : null,
+  };
+}
+
+/**
+ * Scan the lookback window of in_app `message_received` deliveries, group by
+ * recipient and side, and enqueue per group and channel the digests that
+ * {@link digestAnchors} names, each anchored on its latest delivery row. Per
+ * channel, the send preconditions mirror the channels' `participates`: channel
+ * env configured ∧ effective (message_received, channel) preference ON ∧ a live
+ * destination (verified address / sign-in and active subscription). A group
+ * failing every check is skipped without writing anything.
  */
 export async function publishMessageDigests(
   db: AnyDb,
@@ -68,71 +147,84 @@ export async function publishMessageDigests(
   const now = deps.now?.() ?? new Date();
   const since = new Date(now.getTime() - MESSAGE_DIGEST_LOOKBACK_HOURS * HOUR_MS);
 
-  const messageWindow = (recipientToken?: string) =>
-    and(
-      eq(notificationDeliveries.kind, "message_received"),
-      eq(notificationDeliveries.channel, "in_app"),
-      gte(notificationDeliveries.occurredAt, since),
-      ...(recipientToken === undefined
-        ? []
-        : [eq(notificationDeliveries.recipientToken, recipientToken)]),
-    );
-
-  const groups = await db
-    .select({
-      recipientToken: notificationDeliveries.recipientToken,
-      latestAt: max(notificationDeliveries.occurredAt),
-    })
+  const newest: DigestAnchor[] = await db
+    .selectDistinctOn(
+      [
+        notificationDeliveries.recipientToken,
+        notificationDeliveries.addressedTo,
+        notificationDeliveries.organizationId,
+      ],
+      {
+        id: notificationDeliveries.id,
+        organizationId: notificationDeliveries.organizationId,
+        addressedTo: notificationDeliveries.addressedTo,
+        recipientToken: notificationDeliveries.recipientToken,
+        occurredAt: notificationDeliveries.occurredAt,
+      },
+    )
     .from(notificationDeliveries)
-    .where(messageWindow())
-    .groupBy(notificationDeliveries.recipientToken);
-  if (groups.length === 0) return;
+    .where(messageNoticesSince(since))
+    .orderBy(
+      notificationDeliveries.recipientToken,
+      notificationDeliveries.addressedTo,
+      notificationDeliveries.organizationId,
+      desc(notificationDeliveries.occurredAt),
+      desc(notificationDeliveries.id),
+    );
+  newest.sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime() || (a.id < b.id ? 1 : -1));
+  const groups = new Map<string, DigestAnchor[]>();
+  for (const anchor of newest) {
+    const key = `${anchor.recipientToken}:${anchor.addressedTo}`;
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, [anchor]);
+    else group.push(anchor);
+  }
 
-  for (const group of groups) {
-    // Resolve the anchor + per-channel preconditions; enqueue
+  for (const group of groups.values()) {
+    const [latest] = group;
+    if (latest === undefined) continue;
+    const { recipientToken } = latest;
+    // Resolve the anchors + per-channel preconditions; enqueue
     // through the ONE choke cores (UNIQUE anchors → re-scans write nothing).
     const plan = await withTransaction(db, async (tx) => {
-      // The group's latest delivery anchors the digest. Its organization is
-      // the one the digest's jobs carry.
-      const [anchor] = await tx
-        .select({
-          id: notificationDeliveries.id,
-          organizationId: notificationDeliveries.organizationId,
-        })
-        .from(notificationDeliveries)
-        .where(messageWindow(group.recipientToken))
-        .orderBy(desc(notificationDeliveries.occurredAt), desc(notificationDeliveries.id))
-        .limit(1);
-      if (anchor === undefined) return null;
-      const person = await resolvePersonByToken(tx, anchor.organizationId, group.recipientToken);
+      const person = await resolvePersonByToken(tx, latest.organizationId, recipientToken);
       if (person === null) return null;
-      const preferences = await getEffectiveNotificationPreferences(tx, person.personId);
+      const { personId } = person;
+      const preferences = await getEffectiveNotificationPreferences(tx, personId);
       const email =
-        emailConfigured &&
-        preferences.message_received.email &&
-        (await resolveNotificationEmailRecipient(
-          tx,
-          anchor.organizationId,
-          "message_received",
-          group.recipientToken,
-        )) !== null;
+        emailConfigured && preferences.message_received.email
+          ? await digestAnchors(
+              group,
+              async (anchor) =>
+                (
+                  await resolveNotificationEmailRecipient(
+                    tx,
+                    { ...anchor, kind: "message_received" },
+                    recipientToken,
+                  )
+                )?.realm ?? null,
+            )
+          : [];
       const push =
         pushConfigured &&
         preferences.message_received.push &&
-        (await hasActivePushSubscription(tx, person.personId));
-      if (!email && !push) return null;
-      return { personId: person.personId, anchor, email, push };
+        (await hasActivePushSubscription(tx, personId))
+          ? await digestAnchors(group, (anchor) =>
+              resolveNotificationPushRealm(tx, { ...anchor, kind: "message_received" }, personId),
+            )
+          : [];
+      return { personId, email, push };
     });
     if (plan === null) continue;
-    const context = { organizationId: plan.anchor.organizationId };
-    if (plan.email) {
-      await enqueueEmailDeliveryForNotification(db, context, plan.anchor.id);
+    for (const { id, organizationId } of plan.email) {
+      await enqueueEmailDeliveryForNotification(db, { organizationId }, id);
     }
-    if (plan.push) {
-      await enqueuePushDeliveriesForNotification(db, context, {
-        notificationDeliveryId: plan.anchor.id,
-        personId: plan.personId,
-      });
+    for (const { id, organizationId } of plan.push) {
+      await enqueuePushDeliveriesForNotification(
+        db,
+        { organizationId },
+        { notificationDeliveryId: id, personId: plan.personId },
+      );
     }
   }
 }

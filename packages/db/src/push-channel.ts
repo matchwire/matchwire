@@ -3,12 +3,12 @@ import {
   DELIVER_PUSH_TASK,
   externalNotificationSettingFor,
   type NotificationChannel,
-  type NotificationKind,
   type NotificationRecipientRealm,
   notificationRecipientRealmsFor,
 } from "@matchwire/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "./client";
+import { type NotificationAddress, notificationSidesFor } from "./email-channel";
 import { isExternalNotificationOn } from "./notification-preferences";
 import { hasActivePushSubscription } from "./push-subscriptions";
 import { enqueueJobInTx } from "./queue";
@@ -73,19 +73,21 @@ export async function resolvePersonByToken(
 }
 
 /**
- * Match the email resolver's candidate-first order for shared kinds. Push uses a
- * subscription, so test each identity without requiring a verified email address.
- * Staff-only kinds always use the staff destination. Answer `null` when a kind that staff
- * can receive finds no sign-in it may go to: a removed staff member has none.
+ * The side whose voice and links a push speaks with, by the email resolver's
+ * rule ({@link notificationSidesFor}, candidate first). Push goes to the
+ * person's browsers, so it tests each sign-in without requiring a verified
+ * address. A staff sign-in counts only at the notification's own organization.
+ * Answer `null` when a kind that staff can receive finds no sign-in it may go
+ * to: a staff member removed from that organization has none there.
  */
 export async function resolveNotificationPushRealm(
   tx: Transaction,
-  kind: NotificationKind,
+  address: NotificationAddress,
   personId: string,
 ): Promise<NotificationRecipientRealm | null> {
-  const realms = notificationRecipientRealmsFor(kind);
-  if (!realms.staff) return "candidate";
-  if (realms.candidate) {
+  if (!notificationRecipientRealmsFor(address.kind).staff) return "candidate";
+  const sides = notificationSidesFor(address);
+  if (sides.candidate) {
     const [candidate] = await tx
       .select({ id: candidateAuthUsers.id })
       .from(candidateAuthUsers)
@@ -93,10 +95,16 @@ export async function resolveNotificationPushRealm(
       .limit(1);
     if (candidate !== undefined) return "candidate";
   }
+  if (!sides.staff) return null;
   const [staff] = await tx
     .select({ id: staffAuthUsers.id })
     .from(staffAuthUsers)
-    .where(eq(staffAuthUsers.personId, personId))
+    .where(
+      and(
+        eq(staffAuthUsers.personId, personId),
+        eq(staffAuthUsers.organizationId, address.organizationId),
+      ),
+    )
     .limit(1);
   return staff !== undefined ? "staff" : null;
 }
@@ -162,10 +170,10 @@ export function createPushChannel(
       return await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
         const person = await resolvePersonByToken(tx, event.organizationId, event.recipientToken);
         if (person === null) return false;
-        // A kind a loaded module added goes to staff only: with no staff sign-in, nothing is queued.
+        // A kind a loaded module added goes to staff only: with no sign-in at the organization, nothing is queued.
         if (
           typeof setting !== "string" &&
-          (await resolveNotificationPushRealm(tx, event.kind, person.personId)) === null
+          (await resolveNotificationPushRealm(tx, event, person.personId)) === null
         ) {
           return false;
         }

@@ -434,7 +434,9 @@ export {
   type EmailChannelEnv,
   enqueueEmailDeliveryForNotification,
   isEmailChannelConfigured,
+  type NotificationAddress,
   type NotificationEmailRecipient,
+  organizationNameForStaffNotice,
   resolveNotificationEmailRecipient,
 } from "./email-channel";
 export {

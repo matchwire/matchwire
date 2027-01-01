@@ -50,6 +50,16 @@ export interface NotificationMailOptions {
   jsonLd?: Record<string, unknown>;
 }
 
+/** What a mail to staff can say beyond {@link NotificationMailOptions}. */
+export interface StaffNotificationMailOptions extends NotificationMailOptions {
+  /**
+   * The organization the notice is about, for a reader with a seat at another
+   * one too: the first line names it, and a line above the link says which
+   * address to log in with. Unset says neither.
+   */
+  organizationName?: string;
+}
+
 const SIGNATURE = "matchwire";
 
 interface CatalogEntry {
@@ -73,7 +83,9 @@ type LocaleCatalog = Record<
  * email/push — the preference rows plus the folded kinds that reach staff.
  * The shared kinds carry their OWN entries (never the candidate wording).
  * Same grammar as the candidate catalog: the subject carries the
- * errand, no company/person names, one link, the preference line.
+ * errand, no company/person names, one link, the preference line. The company's
+ * own name is a line of its own, added around an entry and never inside it
+ * ({@link StaffNotificationMailOptions}).
  */
 type StaffLocaleCatalog = Record<StaffNotificationRecipientKind, CatalogEntry>;
 const notifications: Record<
@@ -93,6 +105,8 @@ const notifications: Record<
     };
     cancelled: { candidate: string; staff: string };
     availability: string;
+    company: string;
+    companyLogin: string;
   }
 > = translations;
 
@@ -159,7 +173,7 @@ function assemble(
   entry: CatalogEntry,
   landingPath: string,
   locale: SupportedLocale,
-  options: NotificationMailOptions,
+  options: StaffNotificationMailOptions,
   values: Record<string, number | string> = {},
   detail?: string,
 ): NotificationMailContent {
@@ -176,16 +190,37 @@ function assemble(
   );
 }
 
+/** How much of a company's name a push prints: a name has no limit of its own, a push does. */
+const PUSH_COMPANY_NAME_LENGTH = 40;
+
+/** The line that names the company in a staff notice. */
+function companyLine(organizationName: string, locale: SupportedLocale): string {
+  return formatLine(notifications[locale].company, locale, { organizationName });
+}
+
+/** {@link companyLine} for a push, with a long name cut. */
+export function pushCompanyLine(organizationName: string, locale: SupportedLocale): string {
+  const characters = Array.from(toSingleLine(organizationName));
+  return companyLine(
+    characters.length > PUSH_COMPANY_NAME_LENGTH
+      ? `${characters.slice(0, PUSH_COMPANY_NAME_LENGTH - 1).join("")}…`
+      : organizationName,
+    locale,
+  );
+}
+
 /** Put finished lines in the one order every notification mail has. */
 function assembleLines(
   { subject, body }: CatalogEntry,
   landingPath: string,
   locale: SupportedLocale,
-  options: NotificationMailOptions,
+  options: StaffNotificationMailOptions,
   howToStop: string,
   detail?: string,
 ): NotificationMailContent {
-  const lines = [body];
+  const { organizationName } = options;
+  const lines = organizationName === undefined ? [] : [companyLine(organizationName, locale), ""];
+  lines.push(body);
   if (detail !== undefined) {
     lines.push("", detail);
   }
@@ -193,6 +228,9 @@ function assembleLines(
   // The link line is the only line the HTML part may turn into its button.
   const actionUrl = origin === undefined ? undefined : origin + landingPath;
   if (actionUrl !== undefined) {
+    if (organizationName !== undefined) {
+      lines.push("", notifications[locale].companyLogin);
+    }
     lines.push("", actionUrl);
   }
   lines.push("", howToStop);
@@ -260,7 +298,7 @@ export function proposalMail(
  */
 export function staffNotificationMailFor(
   kind: StaffNotificationRecipientKind,
-  options: NotificationMailOptions = {},
+  options: StaffNotificationMailOptions = {},
 ): NotificationMailContent {
   if (kind === "message_received") {
     throw new RangeError("message_received has no immediate mail; the digest owns it");
@@ -282,7 +320,7 @@ export function staffNotificationMailFor(
  */
 export function addedNotificationMail(
   send: NotificationKindSend,
-  options: NotificationMailOptions = {},
+  options: StaffNotificationMailOptions = {},
 ): NotificationMailContent {
   const locale = options.locale ?? DEFAULT_LOCALE;
   return assembleLines(
@@ -297,7 +335,7 @@ export function addedNotificationMail(
 /** Render the staff message digest; its ICU plural count is re-tallied at send time. */
 export function staffMessageDigestMail(
   messageCount: number,
-  options: NotificationMailOptions = {},
+  options: StaffNotificationMailOptions = {},
 ): NotificationMailContent {
   const locale = options.locale ?? DEFAULT_LOCALE;
   return assemble(
@@ -318,7 +356,7 @@ export function staffMessageDigestMail(
 export function staffInterviewStartMail(
   kind: "interview_reminder" | "interview_slot_confirmation_nudge",
   startsAt: string,
-  options: NotificationMailOptions = {},
+  options: StaffNotificationMailOptions = {},
 ): NotificationMailContent {
   const locale = options.locale ?? DEFAULT_LOCALE;
   const detail = formatLine(notifications[locale].start, locale, { startsAt });
@@ -553,7 +591,7 @@ export function interviewCancelledMail(
  */
 export function staffInterviewCancelledMail(
   input: { startsAt: string; candidateName: string; availabilityNote: string | null },
-  options: NotificationMailOptions = {},
+  options: StaffNotificationMailOptions = {},
 ): NotificationMailContent {
   const locale = options.locale ?? DEFAULT_LOCALE;
   const detail =
