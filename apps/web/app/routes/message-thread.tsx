@@ -219,17 +219,18 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     !recordOnly &&
     detail.candidatePersonId !== null &&
     detail.interviewSlots.some((slot) => slot.status === "proposed");
+  const interviewDraft =
+    !recordOnly && detail.viewerCanReply && detail.closedAt === null
+      ? await getInterviewDraft(
+          getDb(),
+          { organizationId: session.organizationId },
+          session,
+          params.threadId,
+          getLocale(context),
+        )
+      : undefined;
   return {
-    interviewDraft:
-      !recordOnly && detail.viewerCanReply && detail.closedAt === null
-        ? await getInterviewDraft(
-            getDb(),
-            { organizationId: session.organizationId },
-            session,
-            params.threadId,
-            getLocale(context),
-          )
-        : undefined,
+    ...(interviewDraft && { interviewDraft }),
     metaTitle: t("messages:thread.metaTitle"),
     detail,
     recordOnly,
