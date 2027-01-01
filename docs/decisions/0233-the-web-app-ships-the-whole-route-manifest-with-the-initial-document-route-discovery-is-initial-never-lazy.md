@@ -4,8 +4,9 @@ Status: Accepted (2026-09-13)
 
 ## Context
 
-`apps/web` runs React Router 8.3.0 in framework mode with SSR (ADR-0001,
-ADR-0063). The framework's default `routeDiscovery` is `lazy` ("fog of war"):
+When we chose initial discovery, `apps/web` ran React Router 8.3.0 in
+framework mode with SSR (ADR-0001, ADR-0063). The framework's default
+`routeDiscovery` is `lazy` ("fog of war"):
 a document carries only the manifest entries of the routes matching its URL,
 inlined as `window.__reactRouterManifest`, and every navigation or
 `useFetcher().load` to a route outside that set first asks
@@ -77,8 +78,49 @@ The e2e precondition helper that waited for the first occupation read before
 the first action (`occupationSuggestionsRead`) is retired with its call sites:
 kept, it would hide exactly the regression the pin guards.
 
+### When a page stays open across a release
+
+**The app keeps reading data without comparing release identifiers.** A
+change of release alone causes no reload or prompt. The manifest identifies
+assets. It cannot tell us whether the code in a tab can use a response.
+
+For example, when staff have matches on Home, the page can refresh
+every 15 seconds if the tab is visible and the router's revalidator is idle.
+A write can also trigger a fresh read, subject to the route's
+`shouldRevalidate` rules. Neither read needs to import code that the page
+already has. The existing code renders the data that the server returns.
+
+The fallback in `keepThroughTimedReread` can keep the previous data when a
+timed read fails in transit. It passes a successful response through without
+checking its shape. Redirects and refusals of access still take effect.
+A failed read after a write tells us nothing about whether the write
+succeeded. Do not repeat the write on that basis. It could apply twice.
+
+We stage changes so that people can keep working through a release.
+Compare the previous page with the proposed response and the new page
+with the previous response.
+
+- Suppose Home reads `top[kind].totalCount` for each group of decisions.
+  Removing a group immediately makes that expression throw in an older
+  tab. First ship a page that can do without the group. Keep sending the
+  group in the response for older pages. If the group is empty, return
+  `{ totalCount: 0, entries: [] }`. Remove the group in a later release.
+- When adding a field, let the new page handle its absence while older
+  servers can still answer.
+
+Compatibility never justifies returning data the person may no longer see.
+
 ## Alternatives considered
 
+- Reload on every release mismatch. Even a compatible update could cost
+  someone an edit. A cached document or servers running different releases
+  could repeat the mismatch.
+- Ask the person to reload when ready. This would give them time to finish
+  editing, but the app would need to withhold incompatible data before
+  rendering, preserve edits and account for writes still in flight.
+  Freezing the page could hide a loss of access.
+- Restore lazy discovery to check manifest versions. That would bring back
+  discovery requests and still miss reads of routes the page already knows.
 - Read the occupation suggestions with `fetch()` outside the router — closes
   one instance; the 13 other call sites and the five typeahead routes keep the
   window.
@@ -102,11 +144,14 @@ kept, it would hide exactly the regression the pin guards.
   (`grep` over apps, packages, scripts and workflows: 0 hits, 2026-09-13).
 - Eager discovery from `<a data-discover>` no longer exists; link prefetching
   of route modules is unchanged.
-- The deploy-crossing check that rode on `/__manifest` (a 204 with
-  `X-Remix-Reload-Document` on a manifest version mismatch) goes with it. A tab
-  left open across a deploy is still caught where it always was: a route module
-  that fails to load reloads the document (`loadRouteModule`'s catch), so no
-  new failure mode appears.
+- Initial discovery skips the version check on `/__manifest` (a 204 with
+  `X-Remix-Reload-Document` on a mismatch). If the browser fails to import
+  a route module, `loadRouteModule` can reload the document (ADR-0261).
+- No number of releases guarantees that every older tab has closed. Even
+  a staged removal can break a page that still expects the old response.
+  The person may see an error page, lose unsaved input and need to reload
+  manually. Revisit release detection if a necessary change cannot be
+  staged safely or if this failure recurs despite staging.
 - `apps/web-e2e/tests/job-lifecycle.spec.ts` pins the rule ("saving immediately after mount
   "): every `__manifest` request is counted, the occupation one is
   answered 400 ms late, and a save issued the moment the read goes on the wire

@@ -2065,7 +2065,7 @@ describe("deliver-email worker — staff recipients", () => {
     expect(row?.lastError).toContain("no longer resolves");
   });
 
-  it("the side of the notice picks the account: staff words to the staff address of a person who is a candidate too, and a candidate notice never to a staff address", async () => {
+  async function seedDualRoleRecipient() {
     const { person, email } = await seedStaff("en");
     const candidateEmail = `cand-${crypto.randomUUID()}@example.com`;
     await t.db.insert(candidateAuthUsers).values({
@@ -2074,18 +2074,41 @@ describe("deliver-email worker — staff recipients", () => {
       emailVerified: true,
       personId: person.id,
     });
-    const toStaff = await seedStaffAttempt(person.subjectToken, "interview_cancelled", {
+    return { person, email, candidateEmail };
+  }
+
+  it("a staff cancellation never goes to the candidate address after the staff sign-in ends", async () => {
+    const { person } = await seedDualRoleRecipient();
+    const attempt = await seedStaffAttempt(person.subjectToken, "interview_cancelled", {
       kind: "candidacy",
       ref: crypto.randomUUID(),
     });
+    await t.db.delete(staffAuthUsers).where(eq(staffAuthUsers.personId, person.id));
     const { send, calls } = fakeSend();
-    await deliverEmail(t.db, { organizationId, emailDeliveryId: toStaff.id }, deps(send));
-    expect(calls.map(({ to, text }) => ({ to, text }))).toEqual([
-      {
-        to: email,
-        text: staffNotificationMailFor("interview_cancelled", { locale: "en" }).text,
-      },
-    ]);
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, deps(send));
+    expect(calls).toHaveLength(0);
+    const [row] = await t.db.select().from(emailDeliveries);
+    expect(row?.lastError).toContain("no longer resolves");
+  });
+
+  it("the side of the notice picks the account: staff words to the staff address of a person who is a candidate too, and a candidate notice never to a staff address", async () => {
+    const { person, email, candidateEmail } = await seedDualRoleRecipient();
+    const ref = crypto.randomUUID();
+    const toStaff = await seedStaffAttempt(person.subjectToken, "interview_cancelled", {
+      kind: "candidacy",
+      ref,
+    });
+    const { send, calls } = fakeSend();
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: toStaff.id }, webDeps(send));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.to).toBe(email);
+    expect(calls[0]?.text).toBe(
+      staffNotificationMailFor("interview_cancelled", {
+        locale: "en",
+        webUrl: "https://app.example.com",
+        landingPath: `/org/decisions/schedule/${ref}`,
+      }).text,
+    );
 
     // A mail to a candidate never names the company, whatever seats the person holds.
     await seedOlderSeat(person.id);
