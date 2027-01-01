@@ -1,16 +1,15 @@
 import {
   DELIVER_PUSH_MAX_ATTEMPTS,
   DELIVER_PUSH_TASK,
-  isNotificationPreferenceKind,
+  externalNotificationSettingFor,
   type NotificationChannel,
   type NotificationKind,
-  notificationPreferenceKindFor,
   type NotificationRecipientRealm,
   notificationRecipientRealmsFor,
 } from "@matchwire/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "./client";
-import { getEffectiveNotificationPreferences } from "./notification-preferences";
+import { isExternalNotificationOn } from "./notification-preferences";
 import { oldestOrganizationId } from "./org";
 import { hasActivePushSubscription } from "./push-subscriptions";
 import { enqueueJobInTx } from "./queue";
@@ -157,15 +156,21 @@ export function createPushChannel(
       if (!isPushChannelConfigured(env)) return false;
       // The vocabulary gate consults the preference ROW — a folded kind
       // obeys its carrying row's switch.
-      const row = notificationPreferenceKindFor(event.kind);
-      if (!isNotificationPreferenceKind(row)) return false;
+      const setting = externalNotificationSettingFor(event.kind);
+      if (setting === null) return false;
       // Message notifications use the 15-minute digest, never immediate delivery.
-      if (row === "message_received") return false;
+      if (setting === "message_received") return false;
       return await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
         const person = await resolvePersonByToken(tx, event.organizationId, event.recipientToken);
         if (person === null) return false;
-        const preferences = await getEffectiveNotificationPreferences(tx, person.personId);
-        if (!preferences[row].push) return false;
+        // A kind a loaded module added goes to staff only: with no staff sign-in, nothing is queued.
+        if (
+          typeof setting !== "string" &&
+          (await resolveNotificationPushRealm(tx, event.kind, person.personId)) === null
+        ) {
+          return false;
+        }
+        if (!(await isExternalNotificationOn(tx, person.personId, setting, "push"))) return false;
         return await hasActivePushSubscription(tx, person.personId);
       });
     },

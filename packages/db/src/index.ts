@@ -413,8 +413,11 @@ export {
   resolveNotificationJobId,
 } from "./notifications";
 export {
+  type AddedNotificationSettingChannel,
   type EffectiveNotificationPreferences,
+  getAddedNotificationPreferences,
   getEffectiveNotificationPreferences,
+  isExternalNotificationOn,
   type SetNotificationPreferenceInput,
   setNotificationPreference,
 } from "./notification-preferences";

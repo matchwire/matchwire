@@ -1,12 +1,14 @@
 import {
+  addedNotificationSettingsRows,
   isSmsNotificationKind,
   NOTIFICATION_EXTERNAL_CHANNELS,
   NOTIFICATION_PREFERENCE_DEFAULTS,
   NOTIFICATION_PREFERENCE_KINDS,
   type NotificationExternalChannel,
+  type NotificationKindSend,
   type NotificationPreferenceKind,
 } from "@matchwire/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { notificationPreferences } from "./schema";
 import { type AnyDb, type Transaction, withTransaction } from "./transaction";
@@ -71,12 +73,71 @@ export async function getEffectiveNotificationPreferences(
   });
 }
 
-export interface SetNotificationPreferenceInput {
+/** The two channels a settings line a loaded module added has a switch for. */
+export type AddedNotificationSettingChannel = Exclude<NotificationExternalChannel, "sms">;
+
+/**
+ * The person's choices on the settings lines a loaded module added, by line
+ * key. Both channels are on until the person turns one off. A stored row of a
+ * line this process does not have is left out.
+ */
+export async function getAddedNotificationPreferences(
+  db: AnyDb | Transaction,
+  personId: string,
+): Promise<Record<string, Record<AddedNotificationSettingChannel, boolean>>> {
+  const keys = addedNotificationSettingsRows().map(({ key }) => key);
+  const choices = Object.fromEntries(keys.map((key) => [key, { email: true, push: true }]));
+  if (keys.length === 0) return choices;
+  return await withTransaction(db, async (tx) => {
+    const rows = await tx
+      .select()
+      .from(notificationPreferences)
+      .where(
+        and(
+          eq(notificationPreferences.personId, personId),
+          inArray(notificationPreferences.kind, keys),
+        ),
+      );
+    for (const { kind, channel, enabled } of rows) {
+      const choice = choices[kind];
+      if (choice !== undefined && (channel === "email" || channel === "push")) {
+        choice[channel] = enabled;
+      }
+    }
+    return choices;
+  });
+}
+
+/**
+ * Whether the person receives a notice on `channel`, given what decides it
+ * (`externalNotificationSettingFor`). A notice that the person asked for on
+ * another screen has no setting here, so it is always on.
+ */
+export async function isExternalNotificationOn(
+  db: AnyDb | Transaction,
+  personId: string,
+  setting: NotificationPreferenceKind | NotificationKindSend,
+  channel: NotificationExternalChannel,
+): Promise<boolean> {
+  if (typeof setting === "string") {
+    return (await getEffectiveNotificationPreferences(db, personId))[setting][channel];
+  }
+  // A kind a loaded module added has no SMS.
+  if (channel === "sms") return false;
+  const row = setting.control.settingsRow;
+  if (row === undefined) return true;
+  return (await getAddedNotificationPreferences(db, personId))[row.key]?.[channel] === true;
+}
+
+export type SetNotificationPreferenceInput = {
   personId: string;
-  kind: NotificationPreferenceKind;
   channel: NotificationExternalChannel;
   enabled: boolean;
-}
+} & (
+  | { kind: NotificationPreferenceKind; addedRow?: never }
+  /** The key of a settings line a loaded module added. */
+  | { addedRow: string; kind?: never }
+);
 
 /**
  * Upsert ONE cell's override (the `notification_preferences_cell_unique`
@@ -87,7 +148,8 @@ export interface SetNotificationPreferenceInput {
  * but only {@link NOTIFICATION_SMS_KINDS} rows carry a live sms cell — this
  * choke is the ONE writer, so the identity door here covers every entrance
  * (web actions and MCP add their typed refusals in front, but cannot be the
- * gate). The row is
+ * gate). A line a loaded module added is checked against the lines this
+ * process has, and it has no sms cell. The row is
  * written even when `enabled` equals the current default — an explicit
  * choice must survive a later default change.
  */
@@ -95,9 +157,15 @@ export async function setNotificationPreference(
   db: AnyDb,
   input: SetNotificationPreferenceInput,
 ): Promise<void> {
-  const kind = preferenceKindSchema.parse(input.kind);
   const channel = externalChannelSchema.parse(input.channel);
-  if (channel === "sms" && !isSmsNotificationKind(kind)) {
+  const kind = input.addedRow ?? preferenceKindSchema.parse(input.kind);
+  if (
+    input.addedRow !== undefined &&
+    !addedNotificationSettingsRows().some(({ key }) => key === input.addedRow)
+  ) {
+    throw new RangeError(`"${input.addedRow}" is not a settings line of this process`);
+  }
+  if (channel === "sms" && (input.kind === undefined || !isSmsNotificationKind(input.kind))) {
     throw new RangeError(`the sms channel serves no ${kind} cell — inert cells are not writable`);
   }
   await withTransaction(db, async (tx) => {
