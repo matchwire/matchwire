@@ -1076,7 +1076,12 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   (a proxy module beside a scanned one) defeats the ban by construction,
   and closing that would need a transitive-import census the package
   barrels make useless.
-  More rules live there: the candidate refusal (docs/decisions/0137;
+  More rules live there: the job's recruitment state (docs/decisions/0136;
+  `jobRecruitingSql` in `job-recruitment.ts`) gates BOTH directions while the
+  job's requisition is `on_hold` / `filled` / `closed` (no requisition row is
+  `open`), and the standing match cards, the open job proposals, job search
+  and the list and counts of jobs in a frame ask the same predicate beside
+  “published”; the candidate refusal (docs/decisions/0137;
   `candidate_refusals` — the unified “Companies you don't match with” entity
   in docs/decisions/0205) gates BOTH directions while
   active and BOUND to a registered org (a name-only row — `refused_org_id`
@@ -1121,10 +1126,11 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   refusal, the derived current-employer exclusion and the private-condition
   reject are DELIBERATELY uncounted and unmirrored — those people are
   indistinguishable from content that never matched, pinned by the
-  eligibility unit suite. A number of matches that a company reads must keep
-  that silence too: the report's stage and trend `considered` count the
-  recorded draws (the `decisions:match-round` rows of `impressions`, one per
-  person and job at the earliest row) and never the `frame_matched` ledger,
+  eligibility unit suite. The recruitment state is uncounted too, because it is
+  a fact of the job and of no person. A number of matches that a company reads
+  must keep that silence too: the report's stage and trend `considered` count
+  the recorded draws (the `decisions:match-round` rows of `impressions`, one
+  per person and job at the earliest row) and never the `frame_matched` ledger,
   which holds the hidden people as well, pinned by
   `employer-report.integration.test.ts`. The candidate's own “Interested” (the application)
   stays exempt from every eligibility rule by construction (ADR-0135), with
@@ -1144,7 +1150,11 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   ACTUAL recruitment stop gates a new job-specific action; a reached listing
   deadline, a withdrawn or absent external permission never do (the market's
   job has no deadline), and `saved` / `dismissed` / `withdrawn` pass a
-  stopped seat (a withdrawal must reach a closed job too). The only employer-facing
+  stopped seat (a withdrawal must reach a closed job too). The same stop
+  refuses the company's proposal of the job in `proposeJobs`
+  (`not_accepting`). A chat and a selection already in progress go on, but
+  `proposeConversationInterviewSlot`, the proposal of a slot from the chat,
+  refuses `not_accepting` until the job reopens. The only employer-facing
   trace of a same-organization parallel (the employer's own proposals opened
   both records) is the single context line on the candidate detail page's
   match card — never a cross-job history panel.
@@ -1528,13 +1538,16 @@ content="noindex">` in the head), `public` (the eligible
   any of the organization's published jobs, except one the engine's own
   eligibility predicate (`matchEligibilitySql`) excludes for this person,
   which shows “Cannot propose” with no reason and refuses the whole batch
-  with nothing written (`cannot_propose`, naming only the job ids; when the
-  candidate has refused the organization, which excludes every job, the
-  same refusal marks the terms row too and never names the cause); a job
-  awaiting an answer or already mutual refuses `already_proposed`, a passed
-  one is proposable again. The
-  candidate detail page's picker derives its options from the same
-  predicate, while `?job=` reads stay unrestricted. Negative answers and
+  with nothing written. A job on hold, filled or closed refuses first and
+  with its own word (`not_accepting`, naming the job ids), even when the
+  person already said “Interested” to it, because its state is the company's
+  own knowledge. Every other excluded job refuses `cannot_propose`, naming
+  only the job ids (when the candidate has refused the organization, which
+  excludes every job, the same refusal marks the terms row too and never names
+  the cause). A job awaiting an answer or already mutual refuses
+  `already_proposed`, a passed one is proposable again. The candidate detail
+  page's picker derives its options from the same predicate, while `?job=`
+  reads stay unrestricted. Negative answers and
   private marks never notify the other party. A company can see that it
   may propose a job again after the candidate passes on its proposal
   (ADR-0084). Private marks stay private. `openToWork` is an
