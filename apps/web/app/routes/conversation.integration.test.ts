@@ -505,7 +505,9 @@ describe("ending agreed terms from the chat", () => {
     }
     expect(await t.db.select().from(candidacies)).toHaveLength(0);
 
-    const deliveriesBefore = (await t.db.select().from(notificationDeliveries)).length;
+    const deliveriesBefore = new Set(
+      (await t.db.select().from(notificationDeliveries)).map((row) => row.id),
+    );
     expect(await runEnd(cookie, own.threadId, own.agreementId)).toEqual({
       ok: true,
       intent: "end-agreed-terms",
@@ -515,7 +517,11 @@ describe("ending agreed terms from the chat", () => {
       { toState: "withdrawn", actorToken: own.personToken, agreementId: own.agreementId },
     ]);
     // The company is not notified; the person's own notice is the only delivery.
-    const sent = (await t.db.select().from(notificationDeliveries)).slice(deliveriesBefore);
+    // By id, not by position: the table is partitioned by month, so a read
+    // without an order can return the new rows before the old ones.
+    const sent = (await t.db.select().from(notificationDeliveries)).filter(
+      (row) => !deliveriesBefore.has(row.id),
+    );
     expect(sent.every((row) => row.addressedTo === "candidate")).toBe(true);
 
     const after = await runConversationLoader(cookie, own.threadId);
