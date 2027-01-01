@@ -82,6 +82,13 @@ describe("occupation references project by number only", () => {
     expect(jobMatchProjection({ ...posting, occupations: [{ id: sre }] })).toBe(base);
   });
 
+  it("omitting desired occupations and listing none express the same preference", () => {
+    const profile = { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Candidate" } };
+    const omitted = candidateProfileSchema.parse(profile);
+    const empty = candidateProfileSchema.parse({ ...profile, desiredOccupations: [] });
+    expect(personMatchProjection(empty)).toBe(personMatchProjection(omitted));
+  });
+
   it("person side: the same rule over desiredOccupations", () => {
     const resume = (occupations: Array<{ id: string; name?: string }>) =>
       candidateProfileSchema.parse({
@@ -93,6 +100,7 @@ describe("occupation references project by number only", () => {
     expect(personMatchProjection(resume([{ id: sre, name: "網站可靠性工程師" }]))).toBe(base);
     expect(personMatchProjection(resume([{ id: sre }]))).toBe(base);
     expect(personMatchProjection(resume([{ id: platform, name: "sre" }]))).not.toBe(base);
+    expect(personMatchProjection(resume([{ id: sre }, { id: platform }]))).not.toBe(base);
     expect(personMatchProjection(resume([]))).not.toBe(base);
   });
 });

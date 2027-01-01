@@ -65,7 +65,10 @@ export function personMatchProjection(resume: CandidateProfile): string {
     desiredSalaries: resume.desiredSalaries,
     availability: resume.availability,
     desiredLocations: resume.desiredLocations,
-    desiredOccupations: occupationNumbers(resume.desiredOccupations),
+    // In a saved profile, both an empty list and an omitted list mean no restriction.
+    desiredOccupations: resume.desiredOccupations?.length
+      ? occupationNumbers(resume.desiredOccupations)
+      : null,
     desiredOfficeFrequency: resume.desiredOfficeFrequency,
     desiredEmploymentTypes: resume.desiredEmploymentTypes,
   });
