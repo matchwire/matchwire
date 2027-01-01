@@ -355,7 +355,7 @@ export function ConsentCard({
                 </span>
               </p>
             ))}
-            {approveLabel !== null ? <p>{t("oauthConsent.choice.reconnect")}</p> : null}
+            {choice ? <p>{t("oauthConsent.choice.reconnect")}</p> : null}
           </div>
           {/* The row wraps: two buttons that do not fit one line stack, deny above approve. */}
           <div className="mt-5 flex flex-wrap gap-2.5 lg:justify-end">

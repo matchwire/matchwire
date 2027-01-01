@@ -372,10 +372,13 @@ it("does not infer an action from identity, renewal or an unknown grant", () => 
 
 it("offers a single choice of access only when the person could read and act", () => {
   for (const scopes of [["openid"], ["profile:read"], ["profile:write"]]) {
-    expect(render({ scopes })).not.toContain('name="tier"');
+    const markup = render({ scopes });
+    expect(markup).not.toContain('name="tier"');
+    expect(markup).not.toContain("権限を絞っても");
   }
   const mixed = render({ scopes: ["extra:read", "profile:write"] });
   expect(mixed.match(/name="tier"/g)).toHaveLength(2);
+  expect(mixed).toContain("権限を絞っても");
   expect(mixed).toContain('name="screen" value="shown"');
   expect(mixed.indexOf('name="tier"')).toBeLessThan(
     mixed.indexOf('data-testid="oauth-consent-summary"'),
