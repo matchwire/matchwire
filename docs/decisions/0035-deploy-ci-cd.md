@@ -70,7 +70,22 @@ branch.**
   the docs lists on purpose (every release writes the first); what only tests
   read is named in the test and watched by no list. **Preview** =
   Railway's per-PR environments (the whole stack per PR); **dev** = the
-  matchwire-dev project, deploy on merge to `main`.
+  matchwire-dev project, which tracks the `development` branch (next bullet).
+- **Dev follows `main` through a branch of its own.** Railway holds a commit for
+  approval when the account that pushed it is linked to no member of the
+  workspace, and a bot that merges into `main` is such an account. So the dev
+  services track `development`, and a deploy key moves it. When `ci.yml` ends
+  green on a push to `main`, `deploy-dev.yml` fast-forwards `development` to
+  that commit. It refuses a commit that `main` does not have, pushes without
+  force, and succeeds without a push when `development` already contains the
+  commit. The push uses the repository's one write deploy key, which only the
+  `prod-deploy` environment holds. So the run on `main` holds no key: it starts
+  the workflow again on the `production` branch, and that run pushes. Two things
+  follow: an edit of the pushing job takes effect with the next release, and dev
+  waits for `main`'s CI, where it used to build at the merge. Both jobs run only
+  where the repository variable `MW_DEV_DEPLOY` is `enabled`. The operator sets
+  it after `production` holds `deploy-dev.yml`, because the start fails before
+  that.
 - **Image inputs**: each app image is built from the files one
   table lists for it, `scripts/image-inputs.mjs`: the app's directory, the
   workspace packages its build reaches, what the build or the running image
@@ -292,6 +307,15 @@ branch.**
   dependency code in the step that holds the App's private key, the App's
   permissions reach further than one repository's deploy key, and the ruleset
   would let the whole App through rather than one key.
+- **A second write deploy key for `development`**: the exception that a ruleset
+  makes for deploy keys names no key, so it admits all of them. A key that a
+  run on `main` can read would also move `production`, past `rc-verify` and
+  `migrate`.
+- **A job of `ci.yml` that starts `deploy-dev.yml`**: its red would be CI's, and
+  the release pull request moves only after a green CI (ADR-0041), so a failed
+  dev deploy would hold back a release.
+- **Approving the held dev deployments from a job**: it would pass every commit
+  through the check that Railway makes on who pushed.
 - **Agentic post-deploy verification** (Railway MCP / `railway-agent` in the
   release workflow): the smoke gate must be deterministic and auditable;
   agents/MCP stay useful for interactive diagnosis, not for the deploy path

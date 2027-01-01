@@ -70,11 +70,11 @@ export const resolveOccupations: ResolveOccupationsFn = async (term, locale) => 
  * The ONE skill resolution the seam injects: the public-job vocabulary's exact
  * read (ADR-0242). Each surface word is folded with `normalizeSkillTerm` — the
  * same fold the `skl` predicate applies on both sides — and looked up in ONE
- * batch; a word with an exact row answers the vocabulary's own spelling
- * (`display`), which the `skl` override then carries and the band's chip
- * shows. A word without a row is absent from the answer and returns to the
- * residual keyword. Exported so the integration test can drive the real choke
- * through `paramsWithInterpretation` and the parser.
+ * batch; a word that a published, recruiting job lists answers the
+ * vocabulary's own spelling (`display`), which the `skl` override then carries
+ * and the band's chip shows. Any other word is absent from the answer and
+ * returns to the residual keyword. Exported so the integration test can drive
+ * the real choke through `paramsWithInterpretation` and the parser.
  */
 export const resolveSkills: ResolveSkillTermsFn = async (terms) => {
   const keyed = terms

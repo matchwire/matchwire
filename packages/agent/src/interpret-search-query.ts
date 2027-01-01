@@ -246,8 +246,8 @@ export async function interpretSearchQueryOutcome(
     const employment = [...new Set(extraction.employment)];
 
     // Marker-phrase skill words may fire on their own, but only through the
-    // vocabulary choke: a marked word no published posting lists is not a
-    // marker (it stays a keyword), never a chip.
+    // vocabulary choke: a marked word that no published job that recruits
+    // lists is not a marker (it stays a keyword), never a chip.
     const normalizedQuery = normalizeSkillTerm(query);
     const markedTerms = surfaceSkillTerms(extraction.markedSkillTerms, normalizedQuery);
     let marked: Awaited<ReturnType<typeof resolveSkillBatch>>;
