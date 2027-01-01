@@ -16,6 +16,11 @@ const FULL_WIDTH_DIGIT = /[０-９]/g;
 /** Grouping separators recognized between digits: half- and full-width comma. */
 const GROUPING_SEPARATOR = /(?<=[0-9])[,，](?=[0-9])/g;
 
+/** Only spaces before a known unit are optional. Keep separate numbers separate. */
+const JAPANESE_UNIT = "(?:[万名人年倍分件]|時間)";
+const SPACE_BEFORE_UNIT = new RegExp(`(?<=[0-9])[ \u3000]+(?=${JAPANESE_UNIT})`, "g");
+const LEADING_QUANTITY = new RegExp(`^[0-9]+(?:[.．][0-9]+)?${JAPANESE_UNIT}`);
+
 /** The people counter 名 right after a digit, folded to 人. */
 const PEOPLE_COUNTER = /(?<=[0-9])名/g;
 
@@ -27,19 +32,29 @@ export function hasDigit(text) {
 /**
  * Folds numeral notation to one form: full-width digits become ASCII, then
  * digit-grouping separators are removed. Width folds FIRST so a fully
- * full-width figure (１，２００万, or 12 million) also loses its separator. A people
- * counter after a digit becomes 人. Everything else survives verbatim.
+ * full-width figure (１，２００万, or 12 million) also loses its separator. Remove spaces
+ * before Japanese units before folding the people counter 名 to 人.
  */
 export function normalizeNumerals(text) {
   return text
     .replace(FULL_WIDTH_DIGIT, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0))
     .replace(GROUPING_SEPARATOR, "")
+    .replace(SPACE_BEFORE_UNIT, "")
     .replace(PEOPLE_COUNTER, "人");
 }
 
 /** Case-insensitive containment after numeral normalization of both sides. */
 export function containsNumericPin(output, phrase) {
-  return normalizeNumerals(output).toLowerCase().includes(normalizeNumerals(phrase).toLowerCase());
+  const text = normalizeNumerals(output).toLowerCase();
+  const pin = normalizeNumerals(phrase).toLowerCase();
+  if (!LEADING_QUANTITY.test(pin)) return text.includes(pin);
+
+  // Skip a suffix of a larger number but keep looking, as in 13名から3名へ.
+  for (let start = text.indexOf(pin); start !== -1; start = text.indexOf(pin, start + 1)) {
+    const prefix = text.slice(Math.max(0, start - 2), start);
+    if (!/[0-9][.．]?$/.test(prefix)) return true;
+  }
+  return false;
 }
 
 /**

@@ -23,6 +23,7 @@ import {
   proposeConversationInterviewSlot,
   recordCandidateInterviewVerdict,
   recordInterviewVerdict,
+  reproposeInterviewSlots,
   respondToInterviewSlot,
 } from "./interview-slots";
 import { findOpenThreadForPair, openThread, postMessage } from "./messaging";
@@ -505,6 +506,109 @@ describe("listEngagements", () => {
     expect(
       (await getEngagementTimeline(t.db, { personId: candidate.id, jobId: candidacyJob }))?.stage,
     ).toBe("awaiting");
+  });
+
+  describe("interview activity", () => {
+    async function answeredProposal() {
+      const now = Date.now();
+      const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000);
+      const personId = candidate.id;
+      const jobId = await seedJob();
+      const { candidacy } = await openCandidacyForTest(t.db, {
+        personId,
+        jobId,
+        occurredAt: hoursAgo(10),
+      });
+      // Put another application between the earlier response and the action under test.
+      const other = { jobId: await seedJob(), latestEventAt: hoursAgo(2) };
+      await openCandidacyForTest(t.db, {
+        personId,
+        jobId: other.jobId,
+        occurredAt: other.latestEventAt,
+      });
+      const candidacyId = candidacy.id;
+      const { id: slotId } = await proposeInterviewSlot(t.db, context(), {
+        candidacyId,
+        startsAt: futureSlotStart(2),
+      });
+      await respondToInterviewSlot(t.db, { personId, slotId, response: "accepted" });
+      await t.db
+        .update(interviewSlots)
+        .set({ createdAt: hoursAgo(9), respondedAt: hoursAgo(8) })
+        .where(eq(interviewSlots.id, slotId));
+      return { personId, jobId, candidacyId, slotId, other, hoursAgo };
+    }
+
+    it("uses the confirmation until a later change of stage", async () => {
+      const { personId, jobId, candidacyId, slotId, other, hoursAgo } = await answeredProposal();
+      await confirmInterviewSlot(t.db, context(), { slotId });
+      const confirmedAt = hoursAgo(1);
+      await t.db.update(interviewSlots).set({ confirmedAt }).where(eq(interviewSlots.id, slotId));
+      expect(await listEngagements(t.db, { personId })).toMatchObject([
+        { jobId, latestEventAt: confirmedAt },
+        other,
+      ]);
+
+      const occurredAt = new Date();
+      await transitionCandidacy(t.db, staffRecordViewer(context()), {
+        candidacyId,
+        to: "screening_passed",
+        occurredAt,
+      });
+      expect(await listEngagements(t.db, { personId })).toMatchObject([
+        { jobId, latestEventAt: occurredAt },
+        other,
+      ]);
+    });
+
+    it.each(["candidate", "employer"])(
+      "uses the %s cancellation of a confirmed interview",
+      async (side) => {
+        const { personId, jobId, slotId, other, hoursAgo } = await answeredProposal();
+        await confirmInterviewSlot(t.db, context(), { slotId });
+        await t.db
+          .update(interviewSlots)
+          .set({ confirmedAt: hoursAgo(7) })
+          .where(eq(interviewSlots.id, slotId));
+        const cancelled =
+          side === "candidate"
+            ? await cancelInterviewSlotForPerson(t.db, { personId, slotId })
+            : await cancelInterviewSlot(t.db, context(), { slotId });
+        expect(await listEngagements(t.db, { personId })).toMatchObject([
+          { jobId, latestEventAt: cancelled.cancelledAt },
+          other,
+        ]);
+      },
+    );
+
+    it.each(["continue", "pass"])("uses the decision to %s after the interview", async (action) => {
+      const { personId, jobId, slotId, other, hoursAgo } = await answeredProposal();
+      await confirmInterviewSlot(t.db, context(), { slotId });
+      await t.db
+        .update(interviewSlots)
+        .set({ confirmedAt: hoursAgo(7), startsAt: hoursAgo(5) })
+        .where(eq(interviewSlots.id, slotId));
+      const latestEventAt =
+        action === "continue"
+          ? (await recordCandidateInterviewVerdict(t.db, { personId, slotId, verdict: "continue" }))
+              .candidateVerdictAt
+          : (await recordInterviewVerdict(t.db, context(), { slotId, verdict: "passed" }))
+              .employerVerdictAt;
+      expect(await listEngagements(t.db, { personId })).toMatchObject([
+        { jobId, latestEventAt },
+        other,
+      ]);
+    });
+
+    it("keeps the response time when the company withdraws an unconfirmed proposal", async () => {
+      const { personId, jobId, candidacyId, other, hoursAgo } = await answeredProposal();
+      // A reproposal stamps cancelledAt and cancelledBy without a confirmation.
+      await reproposeInterviewSlots(t.db, context(), { candidacyId, actorPersonId: employer.id });
+      expect(await listEngagements(t.db, { personId })).toMatchObject([
+        other,
+        { jobId, latestEventAt: hoursAgo(8) },
+      ]);
+    });
   });
 
   it("orders latest_event_at DESC, job_id ASC", async () => {
