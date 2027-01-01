@@ -237,11 +237,24 @@ export async function action({ request, params, context: routerContext }: Route.
   // The reply box's Create draft: matchwire's draft of the reply from the
   // chat as it stands now. It sends nothing — the answer is the box's text.
   if (form.get("_action") === "redraft") {
-    const result = await redraftConversationReply(session, { threadId: params.conversationId });
+    // `consent` is the notice version the person agreed to in this press;
+    // without a standing consent nothing is sent to the model (ADR-0281).
+    const consent = form.get("consent");
+    const result = await redraftConversationReply(session, {
+      threadId: params.conversationId,
+      ...(typeof consent === "string" && { consent }),
+    });
     if ("refused" in result) {
-      return result.refused === "rate_limited"
-        ? data({ error: t("rewrite:rateLimited") }, { status: 429 })
-        : data({ error: t("interestRoom:thread.draftRefused") }, { status: 400 });
+      if (result.refused === "rate_limited") {
+        return data({ error: t("rewrite:rateLimited") }, { status: 429 });
+      }
+      if (result.refused === "consent_required") {
+        return data(
+          { error: t("interestRoom:thread.draftNeedsConsent"), consentRequired: true as const },
+          { status: 403 },
+        );
+      }
+      return data({ error: t("interestRoom:thread.draftRefused") }, { status: 400 });
     }
     return { ok: true as const, draft: result.draft };
   }

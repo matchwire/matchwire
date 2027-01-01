@@ -10,6 +10,8 @@ import {
   getConversationReplyDraft,
   getDb,
   getConversationForPerson,
+  grantReplyAssistConsent,
+  hasReplyAssistConsent,
   type InterestRefusalReason,
   listAgentActivityEventsForPersonJob,
   listConversationsForPerson,
@@ -17,6 +19,7 @@ import {
   openAgreementForPersonThread,
   postMessage,
   ProposalRequestRefusedError,
+  ReplyAssistConsentRefusedError,
   readConversationReplyMaterial,
   setConversationReplyDraft,
   type ProposalRequestRefusalReason,
@@ -194,13 +197,35 @@ export interface RedraftConversationReplyDeps {
  * design — the person is waiting — under the rewrite seam's rate limit
  * (`rate_limited`), held HERE so every route offering the button pays it.
  * Nothing here is sent: the draft is the box's text.
+ *
+ * The draft sends the company's messages to the model provider, so it runs
+ * only while the person's consent to reply assistance stands (ADR-0281).
+ * `consent` is the notice version the person agreed to on the screen in this
+ * same press: it is recorded first, and a version other than the one in force
+ * records nothing. Without a standing consent the answer is
+ * `consent_required`, before the chat is read.
  */
 export async function redraftConversationReply(
   session: { personId: string },
-  input: { threadId: string },
+  input: { threadId: string; consent?: string },
   deps: RedraftConversationReplyDeps = {},
-): Promise<{ draft: string | null } | { refused: "nothing_to_answer" | "rate_limited" }> {
+): Promise<
+  { draft: string | null } | { refused: "nothing_to_answer" | "rate_limited" | "consent_required" }
+> {
   const db = getDb();
+  if (input.consent !== undefined) {
+    try {
+      await grantReplyAssistConsent(db, {
+        personId: session.personId,
+        noticeVersion: input.consent,
+      });
+    } catch (error) {
+      if (!(error instanceof ReplyAssistConsentRefusedError)) throw error;
+    }
+  }
+  if (!(await hasReplyAssistConsent(db, session.personId))) {
+    return { refused: "consent_required" };
+  }
   const material = await readConversationReplyMaterial(db, {
     personId: session.personId,
     threadId: input.threadId,
