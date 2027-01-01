@@ -226,7 +226,7 @@ describe("RFC 9728 protected-resource metadata", () => {
       expect(metadata.bearer_methods_supported).toEqual(["header"]);
       // The candidate allowlist verbatim — never an employer scope, never `*`.
       expect(metadata.scopes_supported).toContain("profile:read");
-      expect(metadata.scopes_supported).toContain("offline_access");
+      expect(metadata.scopes_supported).not.toContain("offline_access");
       expect(metadata.scopes_supported).not.toContain("posting:write");
       expect(metadata.scopes_supported).not.toContain("*");
     });
@@ -254,7 +254,7 @@ describe("RFC 9728 protected-resource metadata", () => {
         expect(metadata.authorization_servers).toEqual(["https://app.example/api/org-auth"]);
         // The employer allowlist — never a candidate-only scope, never `*`.
         expect(metadata.scopes_supported).toContain("posting:write");
-        expect(metadata.scopes_supported).toContain("offline_access");
+        expect(metadata.scopes_supported).not.toContain("offline_access");
         expect(metadata.scopes_supported).not.toContain("scim:write");
         expect(metadata.scopes_supported).not.toContain("*");
       });

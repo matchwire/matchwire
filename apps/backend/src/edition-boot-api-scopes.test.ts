@@ -151,17 +151,15 @@ describe("bootEdition with a module that adds API scopes", () => {
     expect(apiScopeListSchema.safeParse(["test_ee:write"]).success).toBe(false);
   });
 
-  it("each protected-resource document lists the scopes its side's consent can grant", () => {
+  it("each resource lists only the API scopes its users can authorize", () => {
     expect(mcpProtectedResource(ORIGINS)?.metadata.scopes_supported).toEqual([
       ...CORE_CANDIDATE_OAUTH_SCOPES,
       "test_ee:read",
-      "offline_access",
     ]);
     expect(orgMcpProtectedResource(ORIGINS)?.metadata.scopes_supported).toEqual([
       ...CORE_EMPLOYER_OAUTH_SCOPES,
       "test_ee:read",
       "test_ee_staff:write",
-      "offline_access",
     ]);
   });
 

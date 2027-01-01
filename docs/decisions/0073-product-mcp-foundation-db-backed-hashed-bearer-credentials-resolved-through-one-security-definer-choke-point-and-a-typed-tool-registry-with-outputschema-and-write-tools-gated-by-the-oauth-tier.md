@@ -98,22 +98,51 @@ tool by the registry and carried by the resolved credential.
   `/health` stays public, and so does the
   EE module's `/openapi.json`. The env placeholders are retired (a repo-sweep
   test keeps them out).
-- **A scope-short tool call is answered at the HTTP seam as the MCP step-up
-  challenge**: on `/mcp` and `/mcp/org`, a `tools/call` naming a
-  tool the credential's realm serves whose required scope the credential
-  does not hold is answered before any MCP server or transport is
-  constructed with `403` and `WWW-Authenticate: Bearer
-error="insufficient_scope", scope="<granted ∪ required>"` — the
-  `resource_metadata` pointer appended under the 401's condition, rendered
-  by the same builder — the form the MCP authorization specification
-  (revision 2025-11-25, "Scope Challenge Handling") and the SDK's client
-  transport speak: the client re-authorizes with the challenged `scope`, the
-  person decides on the consent screen, and nothing on the server widens a
-  grant. `scope` carries the whole current grant plus what is missing, never
-  the missing scope alone, because the authorization server mints the next
-  token with exactly the scopes the new request asks for. The body is the
-  `forbidden` / `insufficient_scope` envelope below, unchanged; the same
-  header rides the EE module's bearer-route 403. The 401 stays scope-less.
+- **First connection.** On `/mcp` and `/mcp/org`, a missing or invalid
+  credential gets one `401` Bearer challenge. It points to the entrance's
+  resource metadata when discovery is configured. It names neither an error
+  nor a scope. [MCP recommends a scope](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization),
+  but no one tool describes what the candidate or staff member intends to
+  do when they connect. A small list could force another authorization for
+  ordinary work. Naming every permission as required would mislead someone
+  who wants to allow viewing only.
+
+  Without a scope in the challenge, clients following the
+  [MCP selection rules](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+  can request every scope in the resource document. We list all OAuth
+  permissions for that entrance, including eligible module additions.
+  This departs from [scope minimization guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices.md).
+  Clients may ask for more than they need. In return, one consent can cover
+  all the work the person wants to authorize ([product canon §2](../product-canon.md#2-actors)).
+  The server limits access to what the client requested, the person
+  approved and the staff role allows where applicable. Choosing viewing
+  only excludes writes. The provider applies separate defaults when the
+  client omits the scope parameter.
+
+  Only the authorization server advertises `offline_access` in discovery.
+  It allows renewal and grants no tool. A client may add it from the
+  issuer's metadata. Claude Code 2.1.186 and Codex CLI 0.180.0-alpha.5.1
+  requested it and stored refresh tokens on both entrances with and
+  without it in resource metadata. Other clients may omit it and need
+  a new sign-in when access expires. An explicit list that omits renewal
+  on the first request cannot grant it. A later refresh can preserve
+  renewal that the person already granted.
+
+- **A tool needs more access.** When a known tool requires a scope the
+  credential lacks, the backend refuses the call before constructing the
+  MCP server or its transport. The backend
+  returns `403` with one Bearer challenge, `error="insufficient_scope"`
+  and the same metadata pointer when available. The response body carries
+  the `forbidden` / `insufficient_scope` envelope described below. The
+  module's bearer routes use the same challenge.
+
+  MCP recommends the minimum scopes needed for the operation and advises
+  against including `offline_access` in challenges. We send the union of
+  the current grant and the missing scopes, each once. This includes
+  `offline_access` only if already granted. Reauthorization replaces
+  consent, so a client that copies a narrower challenge could lose renewal
+  or other permissions. The challenge itself grants nothing. The person
+  can refuse or narrow the request.
   The gate reads only `method` and `params.name`, consults the one
   composition `createMcpServer` registers from, and never answers for a name
   the realm does not serve — the SDK's unknown-tool answer stays the
@@ -125,6 +154,7 @@ error="insufficient_scope", scope="<granted ∪ required>"` — the
   on HTTP it is defence in depth behind the gate. `persona_mismatch`,
   `binding_required` and every refusal of a tool that IS in scope stay
   in-band results.
+
 - **Every tool goes through one typed registry** (`defineTool` +
   `registerProductTool`): mandatory MCP `outputSchema` derived from the
   canonical `@matchwire/schema` contracts (ADR-0065), `structuredContent`
