@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.0](https://github.com/matchwire/matchwire/compare/v0.13.1...v0.14.0) (2027-01-01)
+
+
+### Features
+
+* **web:** let people connect an AI for viewing only ([#99](https://github.com/matchwire/matchwire/issues/99)) ([b1437a6](https://github.com/matchwire/matchwire/commit/b1437a64326a25b0742e55368f6d2d184f22b21d))
+
+
+### Bug Fixes
+
+* **db:** keep declines when occupation preferences stay empty ([#100](https://github.com/matchwire/matchwire/issues/100)) ([2839106](https://github.com/matchwire/matchwire/commit/28391065494729818028ded7853a8693c21c0c1f))
+* **jobs:** roll back failed publication and duplication ([#97](https://github.com/matchwire/matchwire/issues/97)) ([eec4eeb](https://github.com/matchwire/matchwire/commit/eec4eeb3bb41c51a163a68c12bc9204a756632c6))
+* **web:** keep search edits and respect navigation while results load ([#98](https://github.com/matchwire/matchwire/issues/98)) ([d413f79](https://github.com/matchwire/matchwire/commit/d413f79118ebf87605ad96a30ca92dac862d115b))
+
 ## [0.13.1](https://github.com/matchwire/matchwire/compare/v0.13.0...v0.13.1) (2027-01-01)
 
 
