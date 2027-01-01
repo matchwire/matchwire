@@ -631,7 +631,7 @@ async function standingTerms(
 /**
  * The mutual interest in a job the ender may end the selection of, under the
  * pair's lock. An unknown job, a job of another organization, another person's
- * selection, an erased person and a pair that is not mutual are ONE refusal
+ * selection, a missing candidate and a pair that is not mutual are ONE refusal
  * (`job_not_available`). No open chat is asked for: a pair that is mutual on a
  * job without a record is never closed, and one from before every mutual
  * interest opened a chat (ADR-0142) has none.
@@ -640,7 +640,6 @@ async function standingMutualInterest(
   tx: Transaction,
   ender: SelectionEnder,
   { jobId, personId }: { jobId: string; personId: string },
-  withReason: boolean,
 ): Promise<StandingSelection> {
   const isOwn = ender.side === "staff" || ender.personId === personId;
   if (!UUID_PATTERN.test(jobId) || !UUID_PATTERN.test(personId) || !isOwn) {
@@ -663,7 +662,7 @@ async function standingMutualInterest(
     .limit(1);
   if (job === undefined || person === undefined) refuse("job_not_available");
   await lockInterestPair(tx, job.organizationId, person.subjectToken);
-  if (withReason) {
+  if (ender.side === "staff") {
     if (!(await holdPersonRow(tx, personId))) refuse("job_not_available");
     // Closing a candidate account can leave the staff identity and its
     // mutual interest history intact. Check again after waiting for the
@@ -702,9 +701,10 @@ async function standingMutualInterest(
  * ends are terminal for the record (ADR-0138). On a job only the company's end
  * has a caller.
  *
- * Take the pair's lock, then the person for a decline with a reason, then
- * the seat and the selection record. Even the first record on a seat
- * needs the person for its foreign key.
+ * Take the pair's lock first. When staff pass on a job or give a reason
+ * for passing on agreed terms, protect the person before taking the seat
+ * and the selection record. Even a first record needs the person for its
+ * foreign key.
  *
  * 1. Reads the selection as the ender's own and takes the pair's lock, so the
  *    two sides' ends and the closing sweep run one after another
@@ -745,11 +745,10 @@ export async function endSelection(
   const viewer: PersonRecordViewer =
     ender.side === "candidate" ? CANDIDATE_VIEWER : staffRecordViewer(ender);
   const written = await withTransaction(db, async (tx) => {
-    const withReason = input.decline !== undefined;
     const { organizationId, personId, seat, startedAt } =
       input.seat.kind === "job"
-        ? await standingMutualInterest(tx, ender, input.seat, withReason)
-        : await standingTerms(tx, ender, input.seat.agreementId, withReason);
+        ? await standingMutualInterest(tx, ender, input.seat)
+        : await standingTerms(tx, ender, input.seat.agreementId, input.decline !== undefined);
     const context: DisclosureContext = { organizationId };
 
     const [seatRow] = await tx
