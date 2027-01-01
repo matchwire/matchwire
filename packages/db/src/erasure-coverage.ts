@@ -786,6 +786,7 @@ export const PERSON_ERASURE_CLASSIFICATION: Record<string, ErasureClassification
     personColumns: ["person_id"],
     erasureFks: [{ column: "person_id" }],
   },
+  erased_selection_counts: { posture: "no_person_data", personColumns: [] },
   requisitions: { posture: "no_person_data", personColumns: [] },
   // The harvested skill-term aggregate (ADR-0155) stores only the term and its
   // census; no person, organization, token, or email column exists (privacy by

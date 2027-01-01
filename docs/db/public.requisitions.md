@@ -8,7 +8,7 @@ A seat lifecycle per job OR per agreement (ADR-0066 requisition contract): one I
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| id | uuid | gen_random_uuid() | false | [public.candidacies](public.candidacies.md) |  |  |
+| id | uuid | gen_random_uuid() | false | [public.candidacies](public.candidacies.md) [public.erased_selection_counts](public.erased_selection_counts.md) |  |  |
 | organization_id | uuid |  | false |  | [public.organizations](public.organizations.md) |  |
 | job_id | uuid |  | true |  | [public.jobs](public.jobs.md) | The job the seat is for; NULL on an agreement seat. |
 | state | text | 'open'::text | false |  |  |  |
@@ -42,6 +42,7 @@ A seat lifecycle per job OR per agreement (ADR-0066 requisition contract): one I
 erDiagram
 
 "public.candidacies" }o--|| "public.requisitions" : ""
+"public.erased_selection_counts" }o--|| "public.requisitions" : ""
 "public.requisitions" }o--|| "public.organizations" : ""
 "public.requisitions" }o--o| "public.jobs" : ""
 "public.requisitions" }o--o| "public.agreements" : ""
@@ -66,6 +67,14 @@ erDiagram
   timestamp_with_time_zone state_changed_at
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
+}
+"public.erased_selection_counts" {
+  uuid organization_id FK
+  uuid requisition_id FK
+  integer activity_count
+  integer funnel_count
+  timestamp_with_time_zone__ deadlines
+  timestamp_with_time_zone created_at
 }
 "public.organizations" {
   uuid id

@@ -1849,6 +1849,12 @@ content="noindex">` in the head), `public` (the eligible
   `applied` capture to none. Opening a candidacy creates no new `interests`
   row or transition (ADR-0089). Every candidacy transition appends its
   `candidacy_transitions` history row in the same transaction.
+  Only `erased-selection-counts.ts` writes `erased_selection_counts`
+  (ADR-0092). Both erasure paths lock the person's selections before
+  deletion and count missing openings in the same transaction afterward.
+  The hourly sharing sweep asks this module to prune expired deadlines in
+  a separate transaction. Staff reads in `analytics.ts` apply the same seat
+  visibility rules to these counts as to the records they replace.
   Staff control publication in advance. The history row stores the
   `actorToken` supplied by the caller, or `null` if the caller omits it.
   The same write path enforces identity before acceptance (revised ADR-0200).

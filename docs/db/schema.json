@@ -17438,6 +17438,102 @@
           ]
         }
       ]
+    },
+    {
+      "name": "public.erased_selection_counts",
+      "type": "BASE TABLE",
+      "comment": "Openings lost from the activity and job counts on erasure (ADR-0092). The seat's creation time is the start of these counts. Each recent opening contributes one deadline, sorted without any link to the original record.",
+      "columns": [
+        {
+          "name": "organization_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "requisition_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "activity_count",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "funnel_count",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "deadlines",
+          "type": "timestamp with time zone[]",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "erased_selection_counts_organization_id_requisition_id_pk",
+          "def": "CREATE UNIQUE INDEX erased_selection_counts_organization_id_requisition_id_pk ON public.erased_selection_counts USING btree (organization_id, requisition_id)",
+          "table": "public.erased_selection_counts",
+          "columns": [
+            "organization_id",
+            "requisition_id"
+          ]
+        },
+        {
+          "name": "erased_selection_counts_expiry_idx",
+          "def": "CREATE INDEX erased_selection_counts_expiry_idx ON public.erased_selection_counts USING btree ((deadlines[1])) WHERE (deadlines[1] IS NOT NULL)",
+          "table": "public.erased_selection_counts",
+          "columns": [
+            "deadlines"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "erased_selection_counts_organization_id_organizations_id_fk",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+          "table": "public.erased_selection_counts",
+          "referenced_table": "public.organizations",
+          "columns": [
+            "organization_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "erased_selection_counts_requisition_id_requisitions_id_fk",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (requisition_id) REFERENCES requisitions(id) ON DELETE CASCADE",
+          "table": "public.erased_selection_counts",
+          "referenced_table": "public.requisitions",
+          "columns": [
+            "requisition_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "erased_selection_counts_organization_id_requisition_id_pk",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (organization_id, requisition_id)",
+          "table": "public.erased_selection_counts",
+          "referenced_table": "",
+          "columns": [
+            "organization_id",
+            "requisition_id"
+          ]
+        }
+      ]
     }
   ],
   "relations": [
@@ -19979,6 +20075,32 @@
       ],
       "parent_cardinality": "exactly_one",
       "def": "FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.erased_selection_counts",
+      "columns": [
+        "organization_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.organizations",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.erased_selection_counts",
+      "columns": [
+        "requisition_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.requisitions",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (requisition_id) REFERENCES requisitions(id) ON DELETE CASCADE"
     }
   ],
   "functions": [
@@ -25837,6 +25959,7 @@
           "name": "Candidacy",
           "desc": "One person's run through one job, and the artifacts it accretes.",
           "tables": [
+            "public.erased_selection_counts",
             "public.candidacies",
             "public.candidacy_transitions",
             "public.candidacy_decision_records",

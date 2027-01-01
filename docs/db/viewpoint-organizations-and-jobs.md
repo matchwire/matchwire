@@ -154,6 +154,7 @@ The posting and the versioned brief the agents negotiate from.
 | [public.staff_auth_oauth_refresh_tokens](public.staff_auth_oauth_refresh_tokens.md) | 18 | Refresh tokens minted with `offline_access` for one OAuth client acting for one staff member (better-auth 1.7 `oauthRefreshToken`) — their own table now, one row per rotation. `token` is the SHA-256 of the issued secret. Person-bound like the access tokens: `user_id` is NOT NULL (better- auth models it required here too), so the erasure CASCADE and member removal reach every row through the one user FK. A refresh token outlives the session that issued it (`session_id` SET NULL), which is what keeps an MCP connection alive across sign-out and the staff realm's 12-hour absolute session. | BASE TABLE |
 | [public.staff_auth_oauth_resources](public.staff_auth_oauth_resources.md) | 15 | Protected resources the staff member realm's authorization server issues tokens for (better-auth 1.7 `oauthResource`): exactly one row per realm — the canonical MCP URL — seeded by the plugin at init (`insertOnly`), never written by matchwire. No person data. | BASE TABLE |
 | [public.reply_assist_consents](public.reply_assist_consents.md) | 5 | A person's consent to reply assistance, which sends a company's messages in the person's chats to the model provider, to draft the person's reply and to find the profile sections those messages ask for (ADR-0281). A row stands while `withdrawn_at` is NULL, and it counts only for the notice version it names: a consent given to an earlier notice no longer counts. Stopping sets `withdrawn_at` once; consenting again appends a NEW row, so the times of each consent and each stop stay readable while the person lives. No row means the person never consented, which is every person's state until they consent. MUTABLE, ERASABLE, person-owned preference, deliberately NOT capture (the `candidate_standing_delegations` posture): the rows die with their person. Written ONLY by `reply-assist-consent.ts` (ADR-0101). | BASE TABLE |
+| [public.erased_selection_counts](public.erased_selection_counts.md) | 6 | Openings lost from the activity and job counts on erasure (ADR-0092). The seat's creation time is the start of these counts. Each recent opening contributes one deadline, sorted without any link to the original record. | BASE TABLE |
 
 ## Relations
 
@@ -355,6 +356,8 @@ erDiagram
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_oauth_clients" : ""
 "public.job_publication_deliveries" }o--|| "public.organizations" : ""
 "public.reply_assist_consents" }o--|| "public.persons" : ""
+"public.erased_selection_counts" }o--|| "public.organizations" : ""
+"public.erased_selection_counts" }o--|| "public.requisitions" : ""
 
 "public.organizations" {
   uuid id
@@ -1814,6 +1817,14 @@ erDiagram
   text notice_version
   timestamp_with_time_zone granted_at
   timestamp_with_time_zone withdrawn_at
+}
+"public.erased_selection_counts" {
+  uuid organization_id
+  uuid requisition_id
+  integer activity_count
+  integer funnel_count
+  timestamp_with_time_zone__ deadlines
+  timestamp_with_time_zone created_at
 }
 ```
 

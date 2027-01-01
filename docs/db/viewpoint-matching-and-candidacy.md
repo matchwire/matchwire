@@ -36,6 +36,7 @@ One person's run through one job, and the artifacts it accretes.
 | [public.candidate_refusals](public.candidate_refusals.md) | 6 | An active refusal bound to a company blocks matching both ways and the candidate's own expression of interest. A name alone blocks nothing until a certain match. Preserve the candidate's words across renames and bind by ID so a rename cannot lift a refusal. Never expose refusals to employers, even through counts. An agent can add one. Only the person can revoke it because that widens exposure. Re-adding creates a new record (ADR-0137). | BASE TABLE |
 | [public.candidacy_decision_records](public.candidacy_decision_records.md) | 11 | Candidacy decision records — the append-only ledger of what a staff decision RECORDED: the stage's aspect answers as text snapshots (same jsonb shape as `evaluation_request_items.aspect_answers`) plus the two notes — deciding factor (`deciding_note`) and questions to clarify in the interview (`handoff_note`, the read seam the interview evaluation surface opens with). One decision writes at most ONE row, inside the deciding verb's own transaction, and an all-blank record writes none — "recorded" and "didn't" never blur, and the decision's own fact stays in `candidacy_transitions` (or the slot verdict). Append-only by CHOKE discipline — the DB layer carries NO `forbid_mutation` trigger, because `person_id` and `organization_id` CASCADE must run (the ledger dies with its person and its organization), so the two deciding chokes are the only writers and neither updates nor deletes: a re-decision after a decline release appends a NEW row, and readers take the latest. `stage` stays a text column validated by Zod at the choke (ADR-0091 posture). Org-internal, never candidate-visible; the candidate axis is a real FK ON DELETE CASCADE — the ledger dies with its person. Two stages share the home: `doc` rows ride `transitionCandidacy`, `interview` rows ride `recordInterviewVerdict` (deciding factor only: aspect answers stay in the evaluation items, handoff stays NULL). | BASE TABLE |
 | [public.candidate_refusal_suggestion_dismissals](public.candidate_refusal_suggestion_dismissals.md) | 4 | The person's rejection of a suggested company (ADR-0203 decision 3's less-than-certain remainder): the (person, organization) pair the person declined to bind a name-only refusal row to. The posture shared with `suggestion_dismissals` and `frame_consultation_dismissals`: only the person's answer lands (the suggestions themselves are derived at read time from the person's name-only rows — near registrations, same core with the legal form free to differ, or a lexical containment — and never stored); a MUTABLE, ERASABLE preference, deliberately NOT capture (no append-only trigger); dying with its person (`person_id` CASCADEs). What is this table's own: the key is the PAIR (person, dismissed_org_id) under a unique index, so there is ONE row per pair and the dismiss verb is idempotent (ON CONFLICT DO NOTHING) — keyed on the pair rather than the refusal row because the rejection of that company outlives a revoked-and-re-added row, a second spelling, and a rename. The reader is the pair's existence, never a fold or a period: consulted at two moments — the suggestion derivation skips the org, and the late certain match leaves a row name-only rather than bind the pair the person declined; the person's OWN add (a pick, a typed name's unique certain match) never consults it, and neither does the explicit confirmation. `dismissed_at` is an audit stamp with no reader: under the pair unique it is the time of the first rejection and a re-answer never advances it; the writer leaves it to the database clock unless a test injects `now` (the siblings default to the JS clock because their readers compare against the same JS `now`; with no reader here, the column sits on the database clock). The column is `dismissed_org_id`, never `organization_id`: a person-owned table carries no organization axis (the tenancy ruling). Written ONLY by the `candidate-refusals.ts` choke module (ADR-0137 registry). | BASE TABLE |
+| [public.erased_selection_counts](public.erased_selection_counts.md) | 6 | Openings lost from the activity and job counts on erasure (ADR-0092). The seat's creation time is the start of these counts. Each recent opening contributes one deadline, sorted without any link to the original record. | BASE TABLE |
 
 ### Materials
 
@@ -362,6 +363,8 @@ erDiagram
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_oauth_clients" : ""
 "public.job_publication_deliveries" }o--|| "public.organizations" : ""
 "public.reply_assist_consents" }o--|| "public.persons" : ""
+"public.erased_selection_counts" }o--|| "public.organizations" : ""
+"public.erased_selection_counts" }o--|| "public.requisitions" : ""
 
 "public.organizations" {
   uuid id
@@ -1821,6 +1824,14 @@ erDiagram
   text notice_version
   timestamp_with_time_zone granted_at
   timestamp_with_time_zone withdrawn_at
+}
+"public.erased_selection_counts" {
+  uuid organization_id
+  uuid requisition_id
+  integer activity_count
+  integer funnel_count
+  timestamp_with_time_zone__ deadlines
+  timestamp_with_time_zone created_at
 }
 ```
 
