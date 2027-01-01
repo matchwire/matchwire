@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.3](https://github.com/matchwire/matchwire/compare/v0.14.2...v0.14.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **mcp:** flag tools that can change existing records ([#120](https://github.com/matchwire/matchwire/issues/120)) ([c4ad898](https://github.com/matchwire/matchwire/commit/c4ad8983cdb69a1578fb29c4afab75ac24f332df))
+* **notifications:** check the candidate account before each push ([#113](https://github.com/matchwire/matchwire/issues/113)) ([47ef055](https://github.com/matchwire/matchwire/commit/47ef05524a087be7886f259dd3a087742f2bb732))
+
 ## [0.14.2](https://github.com/matchwire/matchwire/compare/v0.14.1...v0.14.2) (2027-01-01)
 
 
