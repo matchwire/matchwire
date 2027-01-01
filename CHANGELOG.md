@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/matchwire/matchwire/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+
+### Features
+
+* **db:** send added notification kinds by email and push ([#27](https://github.com/matchwire/matchwire/issues/27)) ([b2d47fa](https://github.com/matchwire/matchwire/commit/b2d47fa292ffcc86eb59b9b6e4b21bc53c15ce7c))
+* **jobs:** render email and push for added notification kinds ([#28](https://github.com/matchwire/matchwire/issues/28)) ([b736be8](https://github.com/matchwire/matchwire/commit/b736be8f1e58ad07c5847c1f00fbf683a40a5293))
+* **schema:** let an added notification kind say how it is sent ([#26](https://github.com/matchwire/matchwire/issues/26)) ([3a5f512](https://github.com/matchwire/matchwire/commit/3a5f512cfc79b8fef7f14c553568c9b0fcce0503))
+* **web:** show a module's notification lines in staff settings ([#29](https://github.com/matchwire/matchwire/issues/29)) ([98b05b4](https://github.com/matchwire/matchwire/commit/98b05b41d0f90cf6a4ceca4f9dab99260d2a5daa))
+
+
+### Bug Fixes
+
+* **web:** fold the candidate's interview slot button inside its row ([#32](https://github.com/matchwire/matchwire/issues/32)) ([46d1f5d](https://github.com/matchwire/matchwire/commit/46d1f5d4fadaa8d2bf0a0a2a6fa13d765bb97ae9))
+
 ## [0.2.0](https://github.com/matchwire/matchwire/compare/v0.1.0...v0.2.0) (2026-12-31)
 
 
