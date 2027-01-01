@@ -107,7 +107,8 @@ product side.
 
 **The pure-copy CI lanes ride reusable workflows.** A lane whose body is the
 same in every repository — DCO, secret scanning, supply-chain audit, Renovate
-liveness, PR-title linting, workflow linting — declares `workflow_call`, and the
+liveness, PR-title linting, workflow linting, the filing of failures on `main`
+(ADR-0262) — declares `workflow_call`, and the
 consumer's workflow is a few lines that call it and pin its SHA. A called lane
 whose audit reads this repository online — workflow linting's impostor-commit
 check lists its tags — takes the token that read needs as an optional
@@ -118,7 +119,9 @@ consumer's installed tree installs the caller's lockfile and runs the harness bi
 `automerge.yml` is the one that does. `merge-hold.yml` and
 `claude-review.yml` do not: a ruleset requires what they report, and an
 install would stop every pull request of a consumer whose lockfile on `main`
-cannot be parsed, the repair included. Their called runs name the action
+cannot be parsed, the repair included. `main-reds.yml` does not either, because
+it must file the failures of a consumer whose install is what broke. Their
+called runs name the action
 `$/.github/actions/harness-source`, which the runner downloads from this
 repository at the commit of the called file, and it links `packages/harness`
 into the consumer's tree. The review also downloads the one npm package its

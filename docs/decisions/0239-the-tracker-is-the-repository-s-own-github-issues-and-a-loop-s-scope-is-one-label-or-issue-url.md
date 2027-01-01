@@ -197,7 +197,7 @@ the scope" alone would have moved the eight issues that were no bug. With
 `--file-into new-label` the second question comes first. A repair that the
 unit needs for its own acceptance criteria is made in the unit and filed
 nowhere. A red job of `main` is never the second question, because
-`file-main-reds` files it (ADR-0262).
+`main-reds.yml` files it (ADR-0262).
 
 The finding run does not carry such a bug. Otherwise a run on any scope would
 grow by every bug that it meets. A repository that names no label files as

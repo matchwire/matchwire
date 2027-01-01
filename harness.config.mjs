@@ -4,8 +4,10 @@
 // only this repository wants is written here (docs/decisions/0250).
 export default {
   // The label that takes a bug of the application found by a run scoped to
-  // something else (docs/decisions/0239).
-  filing: { bugLabel: "bug" },
+  // something else (docs/decisions/0239), and the workflow whose failures never
+  // become an issue: the issues here are public, and a history of failed
+  // production deploys is not (docs/decisions/0115, 0262).
+  filing: { bugLabel: "bug", unfiledWorkflows: ["deploy-prod.yml"] },
   schedules: {
     entries: {
       // Each morning, after the nightly integration run has finished, the one

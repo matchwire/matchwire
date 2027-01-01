@@ -11,8 +11,8 @@
 // `schedules` holds the scheduled runs' definitions (docs/decisions/0271);
 // `mw-watch-pr` reads `watch` (docs/decisions/0087); `mw-error-apply` reads
 // `errorReader` (docs/decisions/0209); the filing rule of `loop-issues`
-// reads `filing` (docs/decisions/0239); `mw-progress-append` reads `ledger`
-// (docs/decisions/0110); a
+// and the filing of the failures on `main` read `filing` (docs/decisions/0239,
+// 0262); `mw-progress-append` reads `ledger` (docs/decisions/0110); a
 // key this module does not know cannot be spelled by a consumer, and that is
 // the point.
 //
@@ -134,8 +134,11 @@ export const HARNESS_CONFIG_DEFAULTS = Object.freeze({
   // Where a procedure files what it finds (docs/decisions/0239). `bugLabel` is
   // the GitHub label, in this repository, that takes a bug of the application
   // found by a run scoped to something else. null, the default, names no such
-  // label, and every filing goes where the scope sends it.
-  filing: Object.freeze({ bugLabel: null }),
+  // label, and every filing goes where the scope sends it. `unfiledWorkflows`
+  // lists the workflow files whose failed jobs on `main` never become an issue
+  // of this repository (docs/decisions/0262), for a repository whose issues are
+  // public. The default lists none.
+  filing: Object.freeze({ bugLabel: null, unfiledWorkflows: Object.freeze([]) }),
   // What the loop ledger accepts (docs/decisions/0110).
   // `pullRequestRepositories` lists the `owner/repo` names, other than the
   // repository of the issue, that the pull request of a `done` line may be in:
@@ -561,13 +564,27 @@ function errorReaderOf(given) {
 
 // GitHub's own limit on the length of a label's name.
 const LABEL_MAX = 50;
+const WORKFLOW_FILE = /^[^/\s]+\.ya?ml$/;
 
-/** `filing` laid over its defaults: the label that takes a bug of the application. */
+/** `filing` laid over its defaults: the label of the application's bugs, the workflows not filed. */
 function filingOf(given) {
-  if (given === undefined) return structuredClone(HARNESS_CONFIG_DEFAULTS.filing);
+  const filing = structuredClone(HARNESS_CONFIG_DEFAULTS.filing);
+  if (given === undefined) return filing;
   if (!isPlainObject(given)) fail("filing must be an object");
   expectKeys(given, Object.keys(HARNESS_CONFIG_DEFAULTS.filing), "filing.");
-  if (given.bugLabel === undefined || given.bugLabel === null) return { bugLabel: null };
+  if ("unfiledWorkflows" in given) {
+    const at = "filing.unfiledWorkflows";
+    filing.unfiledWorkflows = stringList(given.unfiledWorkflows, at);
+    for (const file of filing.unfiledWorkflows) {
+      // A path would match no run, and the failure would be filed in public.
+      if (!WORKFLOW_FILE.test(file)) {
+        fail(
+          `${at} must hold names of workflow files, such as "ci.yml", got ${JSON.stringify(file)}`,
+        );
+      }
+    }
+  }
+  if (given.bugLabel === undefined || given.bugLabel === null) return filing;
   const bugLabel = string(given.bugLabel, "filing.bugLabel");
   // `gh` splits a list of labels at a comma.
   if (bugLabel.length > LABEL_MAX || bugLabel !== bugLabel.trim() || /[\p{Cc},]/u.test(bugLabel)) {
@@ -575,7 +592,7 @@ function filingOf(given) {
       `filing.bugLabel must be null or the name of a label: one line of at most ${LABEL_MAX} characters, with no comma and no space at either end, got ${JSON.stringify(bugLabel)}`,
     );
   }
-  return { bugLabel };
+  return { ...filing, bugLabel };
 }
 
 /** `ledger` laid over its defaults: the repositories a `done` line's pull request may be in. */

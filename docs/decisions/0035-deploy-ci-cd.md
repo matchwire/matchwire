@@ -180,7 +180,7 @@ branch.**
   endpoints smoke probes (web `/`, `/signin`, `/api/health`; backend
   `/health`). Red blocks migrate AND promote — prod's schema and the
   `production` pointer stay untouched, and prod keeps serving the previous
-  release. `mw-main-reds`, the daily reader of red runs, files the red job
+  release. `mw-main-reds`, the reader of red runs, prints the red job
   under `deploy-prod.yml#rc-verify`, a key of its own beside the one of a
   smoke failure, and matchwire-ee's deploy-alert writes the run to its queue
   under the failed job's name (ADR-0115, ADR-0262): a blocked gate is a
@@ -236,7 +236,7 @@ branch.**
   endpoints (backend `/health`, web `/` and `/api/health`, a docs page and a
   schema URL). Deterministic curl + jq and dependency-free Node scripts; no
   agent or MCP in the deploy path. Failure turns the release run red, which
-  `mw-main-reds` files for the loop and matchwire-ee's
+  `mw-main-reds` prints and matchwire-ee's
   deploy-alert watcher writes to its private queue (ADR-0115, ADR-0262),
   nothing more: no deploy step
   waits on `smoke`, and there is **no automatic rollback** — recovery stays the

@@ -64,7 +64,7 @@ test("no file resolves to the defaults, which are the public tree's own values",
   // No repository has a step that applies an error reader's pair by default.
   assert.deepEqual(config.errorReader, { repository: null });
   // No repository names a project for bugs of the application by default.
-  assert.deepEqual(config.filing, { bugLabel: null });
+  assert.deepEqual(config.filing, { bugLabel: null, unfiledWorkflows: [] });
   // No repository lets a `done` line name a pull request of another one by default.
   assert.deepEqual(config.ledger, { pullRequestRepositories: [] });
   // A caller may mutate what it gets; the defaults stay frozen.
@@ -106,7 +106,7 @@ test("every default spelled out resolves to the same values as no file", async (
         schedules: { taskPrefix: "mw-", entries: {} },
         watch: { quietNotice: { afterMinutes: 60, command: null } },
         errorReader: { repository: null },
-        filing: { bugLabel: null },
+        filing: { bugLabel: null, unfiledWorkflows: [] },
         ledger: { pullRequestRepositories: [] },
       }),
     ),
@@ -976,7 +976,7 @@ test("`filing.bugLabel` — absent or null names no label, a label's name is kep
   for (const bugLabel of ["bug", "kind: bug", "不具合", "b".repeat(50)]) {
     assert.deepEqual(await loadHarnessConfig(rootWith(t, exporting({ filing: { bugLabel } }))), {
       ...HARNESS_CONFIG_DEFAULTS,
-      filing: { bugLabel },
+      filing: { bugLabel, unfiledWorkflows: [] },
     });
   }
   const shape = /filing\.bugLabel must be null or the name of a label: one line of at most 50/;
@@ -994,8 +994,16 @@ test("`filing.bugLabel` — absent or null names no label, a label's name is kep
   await rejects({ bugLabel: "" }, /filing\.bugLabel must be a non-empty string, got ""$/);
   await rejects({ bugLabel: 5 }, /filing\.bugLabel must be a non-empty string, got 5$/);
   await rejects({ bugLabel: false }, /filing\.bugLabel must be a non-empty string, got false$/);
-  await rejects({ label: null }, /unknown key filing\.label \(known: bugLabel\)$/);
+  await rejects(
+    { label: null },
+    /unknown key filing\.label \(known: bugLabel, unfiledWorkflows\)$/,
+  );
   await rejects("bug", /filing must be an object$/);
+  // A path would match no run, so the failure it means to keep back would be filed.
+  await rejects(
+    { unfiledWorkflows: [".github/workflows/deploy.yml"] },
+    /filing\.unfiledWorkflows must hold names of workflow files/,
+  );
   // The same validator, without a file: a procedure may hand it a value.
   assert.throws(() => resolveHarnessConfig({ filing: { bugLabel: "bug,todo" } }), shape);
 });

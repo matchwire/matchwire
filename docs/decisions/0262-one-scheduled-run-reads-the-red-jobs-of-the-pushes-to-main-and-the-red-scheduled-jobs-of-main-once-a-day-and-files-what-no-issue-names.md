@@ -3,7 +3,8 @@
 Status: Accepted (2026-11-24), revised in place 2026-12-31 — the production
 deploy's red runs are read too; amended 2026-12-31 — the reds are filed as
 issues of this repository under the label `main-red`, and a red of the
-production deploy goes to the maintainer instead
+production deploy is not filed; amended 2027-01-01 — a CI workflow without a
+model files the reds
 
 ## Context
 
@@ -109,20 +110,18 @@ only job by job.
 
 ## Decision
 
-**One scheduled run, apart from every loop, reads the reds nothing waits on
-once a day, right after it syncs `main`, and files each one that no issue
-names: the jobs of the pushes to `main` and of the release tags, of the runs a
-finished run started on `main`, and of the runs a schedule started.** The run
-is the `file-main-reds` skill, started each morning at 09:00 in the
-maintainer's time, after the nightly integration run has finished. One
-instrument in the harness package makes four readings. The first lists the
+**One scheduled CI workflow without a model reads the reds nothing waits on
+once a day and files each one that no issue names: the jobs of the pushes to
+`main` and of the release tags, of the runs a finished run started on `main`,
+and of the runs a schedule started.** The workflow is `main-reds.yml`. It
+starts shortly before 09:00 in the maintainer's time, after the nightly
+integration run has finished, and runs `main-reds-file.mjs` of the harness
+package. That program takes four readings, which `mw-main-reds` also prints for
+a person. The first lists the
 `ci.yml` jobs that failed or timed out on the pushes to `main` in the last 48
-hours, one line each, and the run searches the issues for the job id on the
-line before it files; a red some issue already covers gets its job id added
-there instead. The second lists the jobs that failed or timed out in every
+hours. The second lists the jobs that failed or timed out in every
 other run those pushes started that ended red, and in every run a tag
-started that ended red, one line per workflow file and job name, and the run
-searches for that pair. The third lists the jobs that failed or timed out in
+started that ended red, one line per workflow file and job name. The third lists the jobs that failed or timed out in
 the newest red run of each workflow a finished run started on `main` in the
 same 48 hours, keyed the same way. The fourth lists the jobs that
 failed or timed out in the runs a schedule started on `main` in the last
@@ -132,9 +131,18 @@ The rules that keep this honest:
 - **A reading states how much it read.** Each reading ends in a line that
   counts its runs, so no line above it means no red; a reading that failed,
   came back short or in another shape prints no count and the instrument
-  exits non-zero, with the other readings still printed. The run
-  reports an unread and goes on: a missed reading is retried the next
-  morning, and holding the run for it would trade a late issue for no work.
+  exits non-zero, with the other readings still printed. The workflow
+  files what the other readings found and then ends red: a missed reading is
+  retried the next morning, and holding the rest for it would delay them.
+- **One key is one issue, and a `ci.yml` red has a key too.** The key is
+  `<workflow file>#<job name>`. Until 2027-01-01 a `ci.yml` red of a push was
+  searched by its job id, and the filing run judged which ids were one
+  failure. An id is new with every push, so a program cannot find the issue of
+  yesterday's failure by it. The job name stays the same: the seventeen red
+  jobs of the measured week have six names. The cost is that two different
+  failures of one job share an issue while it is open. Whoever repairs the
+  first one reads the job's newest runs before closing the issue. A failure
+  after the close is filed again.
 - **Every attempt of a `ci.yml` push is read.** A job that failed and was re-run to
   green is still a line, for every run created inside the window. The run never
   re-runs a red job on `main` to clear it: the
@@ -166,19 +174,35 @@ The rules that keep this honest:
   quiets an expected red. A workflow that serves pull requests is not in the
   table for that alone: the merge workflow and the repair drafter
   write a failure nowhere a pull request's owner reads it, and are read.
-- **Only an issue of this repository answers a line.** The search covers every
-  issue here, open and closed, whatever its labels. Two repositories can both
+- **Only an issue of this repository with the label `main-red` answers a
+  line, and only if its author is trusted.** Two repositories can both
   have a failing `nightly.yml#test`, and an issue in one must not hide the
-  other's failure. The issue's author must also be able to write to the
-  repository (ADR-0239). Anyone can open an issue that names a key, and such
-  an issue would otherwise keep a red from being filed.
-- **A red of the production deploy is reported, not filed.** The issues here
+  other's failure. The author is the workflow itself, `github-actions[bot]`, or
+  a person who can write to the repository (ADR-0239). Anyone can open an issue
+  that names a key, and such an issue would otherwise keep a red from being
+  filed. An issue names a key with a line of its own, ``- Key: `ci.yml#vrt` ``,
+  and a key elsewhere in the text does not count. A program cannot see that
+  an issue covers the same failure under other words. A person who sees it adds
+  the second key's line to that issue.
+- **An open issue is left as it is.** The run adds no comment and edits no
+  body. A daily comment on a failure that stands for weeks would hide the
+  comments about its repair.
+- **The text of an issue has a fixed form.** It holds the key, the failed step,
+  the time and the URL of the newest failure and the number of red runs, all
+  from the Actions API. A run can build a job name from a pull request, so a
+  name is outside text. The program puts every name in a code span without
+  backticks and line breaks, and percent-encodes the other unusual characters
+  of a key. So a name adds no markup, no mention and no second key.
+- **One run opens at most ten issues.** When a broken runner turns everything
+  red, the run files the ten oldest, names the rest in its log and ends red.
+  The next run files the rest.
+- **A red of the production deploy is not filed.** The issues here
   are public, and a public history of failed production deploys is
   operational incident content (ADR-0115). The run still reads
-  `deploy-prod.yml` and gives each of its lines to the maintainer in its
-  report. The rule is in
-  [the harness guide](../rules/agent-harness.md), so another repository can
-  decide this for itself.
+  `deploy-prod.yml` and says in its log only how many of its jobs it left out.
+  The workflows a repository keeps out of its issues are
+  `filing.unfiledWorkflows` in its `harness.config.mjs`, and the default lists
+  none, so another repository can decide this for itself.
 - **The run asks only whether an issue names the red.** It reads no log and
   diagnoses nothing: the unit that carries the issue does. What a nightly
   evaluation or exploration found, whether it reproduces and where it is
@@ -232,13 +256,39 @@ The rules that keep this honest:
   morning, would spend the hour's allowance the loops share. What that
   gives up is a job that was red only in an older run of the same workflow;
   each workflow measured has one job on this event.
-- **Nothing about a merge, a release or a schedule changes.** No job,
-  trigger, required check or cache rule moves, no workflow gains a
-  credential, and the reading spends no runner time: the first and fourth
+- **Nothing about a merge or a release changes.** No trigger, required check
+  or cache rule moves. The workflow uses its own token, which reads Actions and
+  contents and writes issues, and holds no secret. The reading is cheap: the
+  first and fourth
   readings are one list request each and one more per run that did not end
   green; the second is three list requests, one more per red run it reads
   and one per tag those runs name; the third is three list requests and one
   more per workflow with a red run.
+
+**Why CI, and why without a model.** Until 2027-01-01 a scheduled AI session on
+the maintainer's machine did the filing. It read the public issues to find
+duplicates, and anyone can write those. A session that reads an outsider's text
+must not hold the maintainer's credentials (ADR-0209), and that one did. The
+first form of this decision kept the filing out of CI for a reason that no
+longer holds: the tracker was a separate service, and a public workflow would
+have had to hold its key. The tracker is now this repository's own GitHub
+Issues (ADR-0239), and the workflow's own token can write them. A trial in
+another repository of the organization on 2027-01-01 showed that one request with
+that token sets the label, the type `Bug` and the status `Todo` of a new issue.
+What a model gave up here is the judgement that two reds are one failure. A
+duplicate costs somebody one look.
+
+Every repository that calls the workflow reads its own runs and files into its
+own issues. The repair is not in CI: it needs a model and a branch, and stays a
+run on the maintainer's machine that starts from an issue this workflow or a
+writer filed.
+
+**Who sees that the filing itself failed.** A red run of `main-reds.yml` is a
+red scheduled run, so the next run files it under `main-reds.yml#file`, once
+however often it repeats. A run that cannot file at all leaves no issue.
+Therefore each scheduled run on the maintainer's machine, when it records its
+start, also looks for a successful run of `main-reds.yml` in the last three
+days and says so when there is none (ADR-0271).
 
 **Why one scheduled run, and not the loop.** Several loops run side by side,
 and each starts an iteration often; a reading at the head of every iteration
@@ -248,23 +298,13 @@ scheduled runs on `main` also do not stop when the loops do: the nightly
 integration run without the cache, the evaluations and the dependency probe
 run every day whatever the loops are doing. One run a day reads each red once,
 whether or not a loop is running. It files under the label `main-red` of this
-repository. The label exists for these reds alone, so one scoped loop can
-carry them. Half an hour later a second scheduled run, `loop-main-reds`,
-starts the loop on that label, unattended, so what was filed is carried the
-same morning. No other loop is scoped to the label. A morning with nothing to
-carry ends that loop at its first selection. Two runs, not one: a prompt
-starts one skill, and the line after it reaches that skill as arguments, not
-as a second start (ADR-0271). The runs are defined in this repository's own
-config, not in the harness defaults, because their prompts name this
-repository's label (ADR-0271). Both prompts are complete there. No file on the
-maintainer's machine adds to them, so any reader can see what the runs do and
-the filing guard compares a start with the same text in every checkout. Their
-model is named in the definitions, so the cost of a daily unattended filing
-and repair is the maintainer's choice and does not move with the application's
-default.
+repository. The label exists for these reds alone, so one scheduled run on the
+maintainer's machine can carry them. That run is defined in this repository's
+own config, not in the harness defaults, because its prompt names this
+repository's label (ADR-0271).
 
-The 48-hour window covers a morning the machine slept through, and a line read
-on two mornings is answered by the issue the first one filed; a red older than
+The 48-hour window covers a day on which GitHub dropped the scheduled run, and
+a line read on two mornings is answered by the issue the first one filed; a red older than
 the window that was never read stays unread. The eight days of the scheduled
 reading hold one run of a weekly schedule with a day to spare for a late
 start, and because a line there is a job and not a night, a longer look costs
@@ -279,9 +319,19 @@ requests and not lines.
 - **Start the loop on a schedule with a budget of no unit.** It reads only
   once a day too, but every run pays for the loop's own rehydration, and the
   reading stays a step of a procedure that every loop iteration reads.
-- **A CI job that files an issue when `main` is red.** A step without a model
-  cannot tell that an issue already covers the same failure under other words.
-  It would file a second one.
+- **Keep the filing in an AI session on the maintainer's machine.** It can tell
+  that an issue covers the same failure under other words. It also reads
+  outsiders' text beside the maintainer's credentials (ADR-0209), runs only
+  while that machine is awake, and spends a model on a comparison of strings.
+- **File from the failed run itself, one step per workflow.** A workflow that
+  could not start has no step that runs, and every workflow would need the
+  permission to write issues.
+- **Search every issue for the key, whatever its label.** The issues of the
+  repository are public, and the search would read all of them each day to find
+  the few that this workflow or a writer labelled.
+- **Update the open issue with each day's newest failure.** The edit could
+  overwrite a line that a person added to the body at the same time. The key
+  names the job, and the newest run is one look away.
 - **Start the quality sweep on a timer so it reads the scheduled runs.** It
   reaches two of the scheduled workflows, and a timer would run a model's
   diagnosis every night to learn what a job's conclusion already says.
@@ -343,10 +393,10 @@ requests and not lines.
 - A red run a release tag started becomes an issue by the next morning. A tag
   since deleted reads as a ref that is not a tag: its run is counted and is
   no line.
-- A red production deploy is in the run's report by the next morning, under
-  the job that stopped it (`deploy-prod.yml#smoke`, for example). No loop
-  carries it. The report repeats the line while the red is inside the window,
-  and the maintainer decides who repairs it.
+- A red production deploy is in no issue here, and no loop carries it. It is in
+  the private queue (ADR-0115), and `mw-main-reds` prints the job that stopped
+  it (`deploy-prod.yml#smoke`, for example) to whoever runs it. The daily report
+  to the maintainer that named it ended with the AI session.
 - A red run of the release pull request's job, the merge workflow or the
   repair drafter becomes an issue by the next morning, one issue per
   workflow and job. The merge workflow's red is the same key whether a
@@ -359,19 +409,14 @@ requests and not lines.
 - A scheduled job that turns red has an issue by the next morning too. A job
   that fails some nights keeps its line for eight days after each red, and
   the line does nothing while its issue is open.
-- `main` is read each day whether or not a loop runs, as long as the
-  maintainer's machine is awake and the application is open under an account
-  that holds the run's registration (ADR-0271); a morning missed while the
-  machine sleeps, or while another account is open, runs when that account
-  opens again.
-  When the run stops for longer than its limit, the dependency probe turns
-  red (ADR-0271), and that red is read by nobody until the run starts again:
-  the maintainer sees it only on the run's page or when `reconcile-schedules`
-  shows the age of the last start.
-- What the run files is carried by the loop the second scheduled run starts
-  the same morning. When the machine wakes after both start times and the
-  loop starts before the filing ends, the late issues wait for the next
-  morning's loop.
+- `main` is read each day whether or not a loop runs and whether or not the
+  maintainer's machine is awake. GitHub can start a scheduled workflow late.
+  An issue filed after the day's repair run has started waits for the next one.
+- One broken runner that fails four jobs at once is four issues, because each
+  job is a key of its own. Whoever reads them can close three as duplicates.
+- The issues' author is `github-actions[bot]`, which has no permission that
+  the rule of ADR-0239 accepts. The repair run has to name that author as an
+  exception, for issues with the label `main-red` alone.
 - One reader files each red once, and a loop files only what its own units
   found.
 - A lane whose inputs do not move still shows the green of the day it last

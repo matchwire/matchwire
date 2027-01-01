@@ -2,9 +2,10 @@
 
 Status: Accepted (2026-07-19), revised in place 2026-10-04;
 revised in place 2026-12-14 — the rule for Sentry-caused work is
-stated here; amended 2026-12-31 — the daily reader of red runs reports
-a red deploy to the maintainer and files no public issue for it, and the
-quality writer no longer holds a stored token
+stated here; amended 2026-12-31 — the daily reader of red runs files no
+public issue for a red deploy, and the
+quality writer no longer holds a stored token; amended 2027-01-01 — that
+reader runs in CI and only counts a red deploy
 
 ## Context
 
@@ -42,19 +43,18 @@ is reminded of fails in exactly that way.
   which homes the routing rules; the scheduled job is dropped at its `if:`
   unless the repository variable `DEPLOY_ALERT_ENABLED` is `true`, the same
   gate shape as the Sentry sweep below, so unsetting it is the kill switch.
-- **The queue records a red deploy, and the daily reader of red runs reports
-  it to the maintainer.** Nothing reads the private queue on a schedule, and its
-  thread per failure kind stays open, so a repeated failure is one more comment
-  on a thread that is already there and can go unnoticed. So `mw-main-reds`
-  reads a red `deploy-prod.yml` run that a release tag started as it reads
-  every other tag run, and `file-main-reds` names the
-  red job by its key (`deploy-prod.yml#smoke`, for example) in its report to
-  the maintainer (ADR-0262). It files no issue for that job. The issues of this
+- **The queue records a red deploy, and the daily reader of red runs files no
+  issue for it.** The issues of this
   repository are public, and a public history of failed production deploys is
-  operational incident content. The rule for the run is in
-  [the harness guide](../rules/agent-harness.md). The reader runs on the
-  maintainer's machine with the maintainer's own access, so the boundary below
-  is unchanged.
+  operational incident content. So `main-reds.yml`, which files the other
+  failures, says in its log only how many jobs of `deploy-prod.yml` it left
+  out (ADR-0262). `mw-main-reds` prints the red job by its key
+  (`deploy-prod.yml#smoke`, for example) to whoever runs it. Nothing reads the
+  private queue on a schedule, and its thread per failure kind stays open, so a
+  repeated failure is one more comment on a thread that is already there and
+  can go unnoticed. The rule for the run is in
+  [the harness guide](../rules/agent-harness.md). The workflow holds no
+  credential but its own token, so the boundary below is unchanged.
 - **Credential boundary: this repo's CI holds no credential that reaches
   another repository**, and `deploy-prod.yml` carries no alert step and no
   `issues: write`. The reader is matchwire-ee's `DEPLOY_ALERT_SOURCE_TOKEN`, a

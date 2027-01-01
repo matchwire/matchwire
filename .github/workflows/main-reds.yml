@@ -1,0 +1,69 @@
+name: File failures on main
+
+# Files the failures on `main` that no issue names yet, once a day and without a
+# model (ADR-0262). Nothing waits for a push to `main`, a release tag or a
+# scheduled run, so their failed jobs would otherwise tell nobody.
+# `packages/harness/src/main-reds-file.mjs` reads them from the Actions API and
+# opens one issue per workflow file and job name, with the label `main-red`.
+#
+# The job holds the workflow's own token and no secret. It reads issues, which
+# anyone can write, only to compare one line of their text with a key.
+#
+# A failed run of this workflow is a scheduled failure like any other, so the
+# next run files it, as one issue however often it repeats. A run that cannot
+# file at all leaves no issue: `mw-scheduled-runs record` says so on the
+# maintainer's machine once no run has succeeded for three days.
+#
+# Reusable: another repository calls this file at a SHA pin from a workflow of
+# its own that has the schedule. The runs, the issues, the token and
+# `harness.config.mjs` are then the caller's. The caller's job grants the three
+# permissions below. A called run takes the harness's sources from this
+# repository at the commit of this file and installs nothing.
+
+on:
+  schedule:
+    # 08:47 JST, after the nightly integration run. Off the hour, when GitHub
+    # starts scheduled runs late most often.
+    - cron: "47 23 * * *"
+  workflow_dispatch: {}
+  workflow_call:
+    inputs:
+      caller-tree:
+        description: >-
+          Run in the calling repository's tree, with the harness's sources from
+          this file's own commit. True is what every caller wants; this
+          repository's own runs leave it unset.
+        type: boolean
+        default: true
+
+permissions: {}
+
+# Two runs at once could file one failure twice.
+concurrency:
+  group: main-reds
+  cancel-in-progress: false
+
+jobs:
+  file:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      actions: read # the runs and their jobs
+      contents: read # actions/checkout, and whether a ref is a tag
+      issues: write # the issues with the label main-red
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      # The called form: the harness's sources from this file's own commit.
+      - uses: $/.github/actions/harness-source
+        if: ${{ inputs.caller-tree }}
+      # 48 hours covers a day on which GitHub dropped the scheduled run.
+      - name: File the failures that no issue names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node packages/harness/src/main-reds-file.mjs 48 --write
