@@ -4,7 +4,8 @@ Status: Accepted (2026-11-24), revised in place 2026-12-31 — the production
 deploy's red runs are read too; amended 2026-12-31 — the reds are filed as
 issues of this repository under the label `main-red`, and a red of the
 production deploy is not filed; amended 2027-01-01 — a CI workflow without a
-model files the reds
+model files the reds, and it is set hours ahead of the repair because GitHub
+starts scheduled runs late
 
 ## Context
 
