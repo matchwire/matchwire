@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/matchwire/matchwire/compare/v0.13.0...v0.13.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **profile:** normalize candidate display names on save ([#95](https://github.com/matchwire/matchwire/issues/95)) ([7cf6ca3](https://github.com/matchwire/matchwire/commit/7cf6ca3400777bd153bd15d30cd7e7d44e583c80))
+
 ## [0.13.0](https://github.com/matchwire/matchwire/compare/v0.12.2...v0.13.0) (2027-01-01)
 
 
