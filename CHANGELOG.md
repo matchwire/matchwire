@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.9](https://github.com/matchwire/matchwire/compare/v0.14.8...v0.14.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* clarify when candidates can get selection notifications ([#133](https://github.com/matchwire/matchwire/issues/133)) ([7392b06](https://github.com/matchwire/matchwire/commit/7392b06ff6438fe9471d8f8143bb068bb0cdd021))
+
 ## [0.14.8](https://github.com/matchwire/matchwire/compare/v0.14.7...v0.14.8) (2027-01-01)
 
 
