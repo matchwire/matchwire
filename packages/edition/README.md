@@ -422,9 +422,8 @@ notification kinds an EE module adds beside the core ones. An item,
 An entry may also have `send`, which says how the kind goes out by email and
 push.
 
-Do not ship a kind with `send` on this version yet. The channels queue its
-notices, but the send workers cannot write them: they send nothing and record
-that the kind has no copy. The staff settings do not show its line either.
+The staff settings do not show the line of `settingsRow` on this version yet, so
+nobody can turn such a notice off.
 
 ```ts
 send: {

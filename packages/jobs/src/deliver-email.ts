@@ -24,11 +24,10 @@ import {
 } from "@matchwire/db";
 import {
   type DeliverEmailPayload,
+  externalNotificationSettingFor,
   type InterestEvent,
-  isNotificationPreferenceKind,
   isProposalOpen,
   isStaffNotificationRecipientKind,
-  notificationPreferenceKindFor,
   publicWebOrigin,
   resolveInterestState,
   UUID_PATTERN,
@@ -41,6 +40,7 @@ import {
   resolveNotificationLanding,
 } from "./notification-landing";
 import {
+  addedNotificationMail,
   type CandidacyStageExternalArm,
   candidacyStageChangedMail,
   EXTERNAL_STAGE_ARMS,
@@ -278,11 +278,11 @@ export async function deliverEmail(
   }
   const kind = attempt.event.kind;
   // The vocabulary gate consults the preference ROW — a folded kind obeys
-  // its carrying row.
-  const preferenceRow = notificationPreferenceKindFor(kind);
-  if (!isNotificationPreferenceKind(preferenceRow)) {
-    // Structurally unreachable (participates/digest gate the catalog) —
-    // fail closed rather than invent a mail for an uncataloged kind.
+  // its carrying row, and an added kind its own entry.
+  const setting = externalNotificationSettingFor(kind);
+  if (setting === null) {
+    // `participates` and the digest gate the catalog, so this is a row whose
+    // module is no longer loaded — fail closed rather than invent a mail.
     await recordEmailAttemptOutcome(db, payload.emailDeliveryId, {
       kind: "permanent",
       error: `kind ${kind} has no mail catalog entry`,
@@ -327,7 +327,7 @@ export async function deliverEmail(
     if (resolved === null) {
       return { recipient: resolved, ...none };
     }
-    const off = await preferenceSkipReason(tx, resolved.personId, preferenceRow, "email");
+    const off = await preferenceSkipReason(tx, resolved.personId, setting, "email");
     if (off !== null) {
       return { recipient: resolved, ...none, preferenceSkip: off };
     }
@@ -508,7 +508,9 @@ export async function deliverEmail(
   const mailOptions = { locale, ...(webUrl && { webUrl }), landingPath };
   let content: NotificationMailContent;
   let icalEvent: MailIcalEvent | undefined;
-  if (recipient.realm === "staff") {
+  if (typeof setting !== "string") {
+    content = addedNotificationMail(setting, mailOptions);
+  } else if (recipient.realm === "staff") {
     // The staff voice: its own catalog and landings; the shared
     // send-time facts (digest tally, slot start) were read above,
     // realm-neutrally.
