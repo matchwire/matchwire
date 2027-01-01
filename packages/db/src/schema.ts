@@ -6419,8 +6419,8 @@ export const certTerms = pgTable(
 
 /**
  * Public-job skill vocabulary (ADR-0242): every distinct normalized skill
- * name that a PUBLISHED posting (`jobs.published_at IS NOT NULL`, the same
- * population the search list and its count read) lists in `skills` or
+ * name that a PUBLISHED posting (`jobs.published_at IS NOT NULL`, whether or
+ * not the job still recruits) lists in `skills` or
  * `skillRequirements[].name`, with how many published postings list it now.
  * The `skill_terms` shape over the job side — same fold
  * (`mw_normalize_skill_term` by reference), no person/organization columns
@@ -6432,8 +6432,9 @@ export const certTerms = pgTable(
  * (`recountJobSkillTerms`, one statement for every name the posting listed)
  * and rebuilt from a full jobs walk under the same lock
  * (`rebuildJobSkillTerms`) — both in `term-aggregates.ts`, choke-write
- * registered. A term no published posting lists anymore is
- * DELETED, so the table holds exactly the words the search band may offer.
+ * registered. A term no published posting lists anymore is DELETED. The
+ * table holds every word the search band may offer, and the two reads leave
+ * out a word that only jobs on hold, filled or closed list.
  */
 export const jobSkillTerms = pgTable(
   "job_skill_terms",

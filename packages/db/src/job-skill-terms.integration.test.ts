@@ -7,6 +7,7 @@ import {
   saveJobPosting,
   unpublishJobPosting,
 } from "./job-posting";
+import { transitionRequisition } from "./pipeline";
 import { jobs, jobSkillTerms, organizations } from "./schema";
 import {
   lookupJobSkillTermDisplays,
@@ -466,4 +467,38 @@ describe("lookupJobSkillTermDisplays (the exact read — the interpretation seam
       new Map([["rust", "Rust"]]),
     );
   });
+});
+
+describe("a job that stops recruiting (both reads)", () => {
+  it.each(["on_hold", "filled", "closed"] as const)(
+    "%s: its words leave both reads without taking a place under the limit, a shared word stays, and a reopening brings them back",
+    async (stopped) => {
+      const stoppedJob = await published({ skills: ["Go", "Goland", "Golang"] });
+      await published({ skills: ["Go", "Google Cloud", "Gopher"] });
+      const offered = async () => ({
+        suggested: (await searchJobSkillTerms(t.db, { query: "go", limit: 3 })).map(
+          (hit) => hit.display,
+        ),
+        read: [
+          ...(await lookupJobSkillTermDisplays(t.db, ["go", "goland", "gopher"])).values(),
+        ].sort(),
+      });
+      // The job's own words rank ahead of the other job's, so a word left out
+      // only after the limit would leave the list short.
+      const recruiting = {
+        suggested: ["Go", "Goland", "Golang"],
+        read: ["Go", "Goland", "Gopher"],
+      };
+      expect(await offered()).toEqual(recruiting);
+
+      await transitionRequisition(t.db, context(), staff, { jobId: stoppedJob, to: stopped });
+      expect(await offered()).toEqual({
+        suggested: ["Go", "Google Cloud", "Gopher"],
+        read: ["Go", "Gopher"],
+      });
+
+      await transitionRequisition(t.db, context(), staff, { jobId: stoppedJob, to: "open" });
+      expect(await offered()).toEqual(recruiting);
+    },
+  );
 });

@@ -305,7 +305,7 @@ export const JOB_STAFF_VISIBILITY_COVERAGE: Record<string, JobStaffVisibilityEnt
   "term-aggregates.ts": {
     posture: "candidate_side",
     rationale:
-      "The only jobs read is the public-job skill vocabulary's census (ADR-0242): a count of PUBLISHED postings per term over published_at only — the search band's own population, the job-frame.ts axis — run inside the publication chokes and the rebuild walk; the person-side aggregates in the same module read persons, never jobs, and nothing here serves a staff set or count.",
+      "The jobs reads are the public-job skill vocabulary's (ADR-0242): a count of PUBLISHED postings per term over published_at only, run inside the publication chokes and the rebuild walk, and the two vocabulary reads' check that a published job that recruits lists the word — the search band's own population, the job-frame.ts axis; the person-side aggregates in the same module read persons, never jobs, and nothing here serves a staff set or count.",
   },
   "candidacies.ts": {
     posture: "staff_gated",
