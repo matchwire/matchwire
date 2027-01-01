@@ -17,6 +17,7 @@ import {
   CANDIDATE_NOTIFICATION_RECIPIENT_KINDS,
   DELIVER_PERSON_WEBHOOK_MAX_ATTEMPTS,
   NOTIFICATION_EVENT_VERSION,
+  type NotificationKind,
   personWebhookEventPayloadSchema,
   type ViewerContext,
   CANDIDATE_PROFILE_VERSION,
@@ -313,6 +314,58 @@ describe("lifecycle + show-once", () => {
       await close();
     }
   });
+});
+
+describe("personal webhook filters saved before counter_request_received left the choices", () => {
+  it.each([
+    { kinds: ["counter_request_received"], replacement: ["message_received"] },
+    { kinds: ["mutual_interest", "counter_request_received"], replacement: null },
+  ] satisfies { kinds: NotificationKind[]; replacement: NotificationKind[] | null }[])(
+    "preserves $kinds until the person explicitly replaces or clears the filter",
+    async ({ kinds, replacement }) => {
+      // The current writer rejects these filters, so seed a row from the former contract.
+      const { id } = first(
+        await t.db
+          .insert(personWebhookEndpoints)
+          .values({
+            personId,
+            url: "https://hooks.example.com/original",
+            secret: "mw_whsec_original",
+            kinds,
+          })
+          .returning(),
+      );
+      const { client, close } = await connectedClient();
+      const target = { personId, endpointId: id };
+      const update = (patch: Record<string, unknown>) =>
+        call(client, "update_person_webhook_endpoint", { ...target, ...patch });
+      try {
+        const listed = await call(client, "list_person_webhook_endpoints", { personId });
+        expect(listed.structuredContent).toMatchObject({ endpoints: [{ id, kinds }] });
+
+        const rotated = await call(client, "rotate_person_webhook_endpoint_secret", target);
+        expect(rotated.structuredContent).toMatchObject({ endpoint: { id, kinds } });
+        expect(first(await endpointRows()).kinds).toEqual(kinds);
+
+        const url = "https://hooks.example.com/changed";
+        const patched = await update({ url, active: false });
+        const saved = { id, url, active: false, kinds };
+        expect(patched.structuredContent).toMatchObject({ endpoint: saved });
+        expect(first(await endpointRows())).toMatchObject(saved);
+
+        const rejected = await update({ active: true, kinds });
+        expect(rejected.isError).toBe(true);
+        expect(rejected.content[0]?.text).toContain("kind_not_candidate_receivable");
+        expect(first(await endpointRows())).toMatchObject(saved);
+
+        const changed = await update({ kinds: replacement });
+        expect(changed.structuredContent).toMatchObject({ endpoint: { id, kinds: replacement } });
+        expect(first(await endpointRows()).kinds).toEqual(replacement);
+      } finally {
+        await close();
+      }
+    },
+  );
 });
 
 describe("guard refusals (zero writes)", () => {

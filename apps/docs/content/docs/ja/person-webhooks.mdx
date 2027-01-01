@@ -86,4 +86,8 @@ function verify(secret: string, header: string, rawBody: string): boolean {
 
 ## 受け取るイベントを選ぶ
 
-`create_person_webhook_endpoint`には任意で`kinds`フィルターを指定できます。**候補者が受け取れる**通知の種類（現在22種類）から1つ以上を選びます。省略するか、`update_person_webhook_endpoint { kinds: null }`で解除すると、今後のリリースで追加されるものも含め、候補者向けの**全種類**が届きます。未知の種類が含まれても読み取りに失敗しないようにし、認識できるものだけを振り分けてください。候補者が受け取れない種類は登録時に拒否されます。なお、`webhook_endpoint_disabled`自体は購読対象に含まれますが、アプリ内だけで配信され、個人向けWebhookには届きません。
+`create_person_webhook_endpoint`の`kinds`には、候補者向けの通知（現在21種類）から1つ以上を指定できます。今後追加される種類も含めてすべてを購読するには、登録時に`kinds`を省略します。登録時に`null`は指定できません。
+
+`update_person_webhook_endpoint`でURLを変更したり配信を一時停止したりするときは、`kinds`を省略すると現在のフィルターを維持できます。変更するには新しい一覧を指定します。`kinds: null`で全種類を購読できます。どちらのツールも、空の一覧や選択できない種類を含む一覧を指定すると、リクエスト全体を拒否します。
+
+未知の種類が含まれても読み取りに失敗しないようにし、認識できるものだけを振り分けてください。`webhook_endpoint_disabled`は購読対象に含まれますが、アプリ内だけで配信され、個人向けWebhookには届きません。

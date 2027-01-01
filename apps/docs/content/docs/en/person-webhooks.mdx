@@ -129,12 +129,16 @@ signing the moment rotation completes.
 
 ## Choosing events
 
-`create_person_webhook_endpoint` accepts an optional `kinds` filter. Supply a
-non-empty subset of the **candidate-receivable** notification kinds
-(currently 22 kinds). Omit it (or clear it with
-`update_person_webhook_endpoint { kinds: null }`) to receive **all**
-candidate-receivable kinds, including ones added in future releases.
-Parse tolerantly and route on what you know. A kind no candidate can
-receive is refused at registration. Note that `webhook_endpoint_disabled`
-itself, while in the subscribable set, is delivered in-app only and never
-arrives over a person webhook.
+`create_person_webhook_endpoint` accepts an optional `kinds` filter. Choose one
+or more of the candidate notification kinds (currently 21 kinds). To subscribe
+to all eligible kinds, including future ones, omit `kinds` when registering.
+The tool rejects `null` on creation.
+
+When changing the URL or pausing delivery with `update_person_webhook_endpoint`,
+omit `kinds` to keep the saved filter. Send a new list to replace it or
+`kinds: null` to subscribe to all eligible kinds. Both tools reject the whole
+request if the list is empty or contains an unavailable choice.
+
+Handle unknown kinds gracefully and route only the ones you recognize.
+You can select `webhook_endpoint_disabled`, but it only appears in the app
+and never arrives over a personal webhook.

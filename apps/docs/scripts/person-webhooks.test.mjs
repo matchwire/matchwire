@@ -19,7 +19,7 @@ const toolNames = new Set(
 /** The candidate-receivable kinds, via the committed person-webhook filter contract. */
 function subscribableKinds() {
   const contract = JSON.parse(
-    readFileSync(join(CONTRACTS, "create_person_webhook_endpoint.v1.json"), "utf8"),
+    readFileSync(join(CONTRACTS, "create_person_webhook_endpoint.v2.json"), "utf8"),
   );
   const kinds = contract.inputSchema?.properties?.kinds?.items?.enum;
   assert.ok(Array.isArray(kinds) && kinds.length > 0, "kinds enum missing from contract");

@@ -1,7 +1,7 @@
 {
-  "name": "update_person_webhook_endpoint",
-  "title": "Update a personal webhook endpoint",
-  "description": "Patch one of the person's endpoints: url (re-guarded: public https only, unique per person), kinds (null = all candidate-receivable kinds), and/or active. PATCH semantics: omitted fields are preserved; provide at least one. Setting active: true re-enables an auto-disabled endpoint and resets its failure counter. Nonexistent and other people's endpoints refuse identically.",
+  "name": "create_person_webhook_endpoint",
+  "title": "Register a personal outbound webhook endpoint",
+  "description": "Register a public HTTPS URL for the person's signed notification webhooks. Save the signing secret now. It appears only once. Use rotate_person_webhook_endpoint_secret if lost. URLs must be unique per person. Events can repeat or arrive out of order. Fetch details through authenticated reads. Use update_person_webhook_endpoint to pause or resume, including after repeated failures. Revoking the registering connection deletes the endpoint.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -10,64 +10,46 @@
         "format": "uuid",
         "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
       },
-      "endpointId": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Endpoint ID from list_person_webhook_endpoints endpoints[].id."
-      },
       "url": {
-        "description": "New delivery target — re-guarded on change.",
         "type": "string",
         "minLength": 1,
-        "maxLength": 2048
+        "maxLength": 2048,
+        "description": "Delivery target — a well-formed public https URL."
       },
       "kinds": {
-        "description": "PATCH semantics: OMIT to preserve the current filter; pass null to subscribe to ALL candidate-receivable kinds; pass a non-empty subset to narrow.",
-        "anyOf": [
-          {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "profile_view",
-                "recommendation",
-                "message_received",
-                "proposal_received",
-                "mutual_interest",
-                "interview_schedule_updated",
-                "candidacy_stage_changed",
-                "job_published",
-                "webhook_endpoint_disabled",
-                "counter_request_received",
-                "counter_request_resolved",
-                "interview_completed",
-                "interview_result_recorded",
-                "interview_reminder",
-                "interview_debrief_reminder",
-                "interview_slot_response_nudge",
-                "material_disclosure_opened",
-                "material_request_received",
-                "material_request_answered",
-                "material_request_resolved",
-                "agreement_recorded",
-                "interview_cancelled"
-              ]
-            },
-            "description": "Non-empty subset of the candidate-receivable notification kinds to deliver; null/omitted = all candidate-receivable kinds. Nothing publishes profile_view, recommendation, counter_request_received or counter_request_resolved today, so an endpoint limited to them receives nothing."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "active": {
-        "description": "true re-activates (clears auto-disable state); false pauses delivery.",
-        "type": "boolean"
+        "description": "Choose one or more notification kinds for this candidate. Nothing publishes profile_view, recommendation or counter_request_resolved today. Omit kinds to subscribe to all eligible kinds, including future ones. Do not send null. Only this person's notifications can arrive.",
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "profile_view",
+            "recommendation",
+            "message_received",
+            "proposal_received",
+            "mutual_interest",
+            "interview_schedule_updated",
+            "candidacy_stage_changed",
+            "job_published",
+            "webhook_endpoint_disabled",
+            "counter_request_resolved",
+            "interview_completed",
+            "interview_result_recorded",
+            "interview_reminder",
+            "interview_debrief_reminder",
+            "interview_slot_response_nudge",
+            "material_disclosure_opened",
+            "material_request_received",
+            "material_request_answered",
+            "material_request_resolved",
+            "agreement_recorded",
+            "interview_cancelled"
+          ]
+        }
       }
     },
     "required": [
-      "endpointId"
+      "url"
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
@@ -123,14 +105,13 @@
                     "agreement_recorded",
                     "interview_cancelled"
                   ]
-                },
-                "description": "Non-empty subset of the candidate-receivable notification kinds to deliver; null/omitted = all candidate-receivable kinds. Nothing publishes profile_view, recommendation, counter_request_received or counter_request_resolved today, so an endpoint limited to them receives nothing."
+                }
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Subscribed candidate-receivable notification kinds; null = all candidate-receivable kinds."
+            "description": "Saved filter. Null means all eligible kinds. Older filters may contain counter_request_received, which never delivers. Omit kinds on update to keep the filter."
           },
           "active": {
             "type": "boolean",
@@ -174,18 +155,24 @@
         ],
         "additionalProperties": false,
         "description": "One person-axis outbound-webhook endpoint: the person's own egress configuration, secret NEVER included — it is shown once at create/rotate time only."
+      },
+      "secret": {
+        "type": "string",
+        "pattern": "^mw_whsec_[A-Za-z0-9_-]+$",
+        "description": "The endpoint's signing secret (mw_whsec_*) — shown ONCE in this response; store it now. Verify deliveries by recomputing HMAC-SHA256 over '<t>.<body>' with it."
       }
     },
     "required": [
-      "endpoint"
+      "endpoint",
+      "secret"
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false
   },
   "annotations": {
     "readOnlyHint": false,
-    "destructiveHint": true,
-    "idempotentHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": true
   }
 }

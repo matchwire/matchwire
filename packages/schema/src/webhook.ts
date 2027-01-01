@@ -3,6 +3,7 @@ import { z } from "zod";
 import { writtenBy } from "./text-author";
 import {
   CANDIDATE_NOTIFICATION_RECIPIENT_KINDS,
+  CORE_NOTIFICATION_KINDS,
   coreNotificationKindSchema,
   coreNotificationSubjectKindSchema,
   type NotificationKind,
@@ -34,16 +35,7 @@ export const webhookDeliveryStatusSchema = z
   );
 export type WebhookDeliveryStatus = z.infer<typeof webhookDeliveryStatusSchema>;
 
-/**
- * The kinds filter stored on a PERSON-axis endpoint
- * (`person_webhook_endpoints`): a non-empty subset of the kinds a candidate
- * recipient can ever receive ({@link CANDIDATE_NOTIFICATION_RECIPIENT_KINDS},
- * derived — a staff-only kind is refused `kind_not_candidate_receivable`
- * rather than silently subscribed), or `null` = subscribe to ALL
- * candidate-receivable kinds (including future additive ones). The delivery
- * fan-out's recipient pin (only the person's own events) is the final
- * filter, so this gate may be generous without over-delivering.
- */
+/** Both the MCP tools and the database writers validate explicit filters here. */
 export const personWebhookEndpointKindsSchema = z
   .array(
     z.enum(CANDIDATE_NOTIFICATION_RECIPIENT_KINDS as [NotificationKind, ...NotificationKind[]], {
@@ -52,10 +44,16 @@ export const personWebhookEndpointKindsSchema = z
   )
   .min(1)
   .describe(
-    "Non-empty subset of the candidate-receivable notification kinds to deliver; null/omitted = all candidate-receivable kinds. " +
-      "Nothing publishes profile_view, recommendation, counter_request_received or " +
-      "counter_request_resolved today, so an endpoint limited to them receives nothing.",
+    "Choose one or more notification kinds for this candidate. Nothing publishes " +
+      "profile_view, recommendation or counter_request_resolved today.",
   );
+
+// Preserve the order in the output contract. An older filter may contain
+// only this former staff notification. Clearing it would subscribe to everything.
+const storedPersonWebhookKinds = CORE_NOTIFICATION_KINDS.filter(
+  (kind) =>
+    kind === "counter_request_received" || CANDIDATE_NOTIFICATION_RECIPIENT_KINDS.includes(kind),
+);
 
 /**
  * One PERSON-axis webhook endpoint as surfaced by the person-webhook MCP
@@ -74,10 +72,13 @@ export const personWebhookEndpointEntrySchema = z
     url: writtenBy("candidate", z.url()).describe(
       "The delivery target (https, public address — SSRF-guarded); unique per person.",
     ),
-    kinds: personWebhookEndpointKindsSchema
+    kinds: z
+      .array(z.enum(storedPersonWebhookKinds))
+      .min(1)
       .nullable()
       .describe(
-        "Subscribed candidate-receivable notification kinds; null = all candidate-receivable kinds.",
+        "Saved filter. Null means all eligible kinds. Older filters may contain " +
+          "counter_request_received, which never delivers. Omit kinds on update to keep the filter.",
       ),
     active: z
       .boolean()

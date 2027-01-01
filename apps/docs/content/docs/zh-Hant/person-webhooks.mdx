@@ -77,4 +77,8 @@ function verify(secret: string, header: string, rawBody: string): boolean {
 
 ## 選擇事件
 
-`create_person_webhook_endpoint`接受可選的`kinds`過濾條件。它必須是**候選人可接收**的通知類型（目前有22種）的非空子集。省略該參數或使用`update_person_webhook_endpoint { kinds: null }`清除過濾條件，即可接收候選人可接收的**所有**類型，包括後續版本新增的類型。請讓解析邏輯容忍未知類型，只對已知類型進行路由。登記時會拒絕任何候選人都無法接收的類型。請注意，`webhook_endpoint_disabled`雖然在可訂閱的集合中，但只在應用內傳遞，個人Webhook永遠不會收到。
+在`create_person_webhook_endpoint`中，可以用`kinds`選擇一種或多種候選人通知（目前有21種）。如要訂閱所有可選類型，包括日後新增的類型，請在登記時省略`kinds`。登記時不能傳入`null`。
+
+使用`update_person_webhook_endpoint`修改網址或暫停傳送時，省略`kinds`即可保留原有的過濾條件。如要取代過濾條件，請傳入新清單。傳入`kinds: null`即可訂閱所有可選類型。如果清單為空或包含無法選取的類型，兩種工具都會拒絕整個請求。
+
+請讓解析邏輯容忍未知類型，只對已知類型進行路由。雖然可以選擇`webhook_endpoint_disabled`，但這類通知只在應用程式內傳送，個人Webhook不會收到。
