@@ -178,13 +178,17 @@ one to a request that arrives after it are both answered whole. A response not
 started yet is also given `Connection: close`; a handler that writes its own
 `Connection` header replaces it, and its connection is ended all the same. A
 response handed over whole before the call, whose tail the client has not read
-yet, is not cut: the idle connections are closed once it has gone out. A
-connection answered before its request had all arrived, as by a refusal that
-does not read the body, is closed when the rest of the request is in. If a
-handler began to read that body and stopped, Node does not discard the rest,
-and the connection is left to the keep-alive timeout. No
-deadline is set — a response that never ends keeps its connection, and the
-listener's close with it. The built entry imports nothing, so a server whose
+yet, is not cut: the idle connections are closed once it has gone out.
+
+When a handler answers early without reading the body, Node discards the rest
+as it arrives. The server closes that connection once the body has arrived.
+If the handler reads part of the body and pauses, Node leaves the rest unread.
+During shutdown the server closes that connection as soon as it has written
+every response it owes. The client may see a reset after the answer if unread
+bytes remain. There is no deadline. A response that never ends keeps its
+connection open and the listener waiting.
+
+The built entry imports nothing, so a server whose
 Sentry SDK instruments `node:http` on first load can import it ahead of that.
 The web app's production server and the backend's server both stop this way
 ([ADR-0020](../../docs/decisions/0020-observability.md)).
