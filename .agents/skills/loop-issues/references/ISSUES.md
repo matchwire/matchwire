@@ -86,8 +86,7 @@ date field add what the status cannot say.
 | Backlog             | `Backlog`, or no status on an issue older than statuses          |
 | Todo                | `Todo`                                                           |
 | In Progress         | `In progress`, or `In review`, which GitHub sets for a linked PR |
-| Paused              | `Todo` with `held` and a Start date, the day to check            |
-| Shelved             | `Backlog` with `held`. Only the maintainer revives it            |
+| Waiting             | `Todo` with a Start date, the day to check                       |
 | Merged, checks left | `In progress` with `verification-pending`                        |
 | Done                | Closed as completed                                              |
 | Canceled, Duplicate | Closed as not planned, closed as duplicate                       |
@@ -98,10 +97,12 @@ date field add what the status cannot say.
 - Never assign an issue. GitHub moves an assigned issue from Backlog to Todo.
 - Add a label before the status that it qualifies, and remove it after.
   No other run can then select the issue in between.
-- To pause an issue, comment what to read and where, add `held`, set the
-  Start date and set `Todo`. `gh api orgs/<owner>/issue-fields --jq '.[] | {id, name}'`
+- To make an issue wait, comment what to read and where, set the Start
+  date, then set `Todo`. The date alone marks the wait, so remove it when the
+  wait ends. `gh api orgs/<owner>/issue-fields --jq '.[] | {id, name}'`
   prints the ID of the field. Set it with
   `gh api repos/<owner>/<repo>/issues/<number>/issue-field-values -F 'issue_field_values[][field_id]=<id>' -f 'issue_field_values[][value]=YYYY-MM-DD'`.
+  Remove it with `gh api -X DELETE repos/<owner>/<repo>/issues/<number>/issue-field-values/<id>`.
 - The priority is the Priority field: `Urgent`, `High`, `Medium` or `Low`.
 - If a status, field or label does not exist, report its name and stop
   that write. Create a label only where a skill tells you to.
@@ -111,8 +112,8 @@ Every other skill leaves the issues that carry them alone.
 
 ## Claim a unit
 
-1. Read the issue again. Require it open, in Todo without `held`, and by an
-   author who can write.
+1. Read the issue again. Require it open, in Todo without a Start date, and by
+   an author who can write.
 2. Run `node packages/harness/src/unit-claim.mjs <issue-url> --reserve`
    (installed package: `pnpm exec mw-unit-claim <issue-url> --reserve`).
    It pushes one reservation commit to the unit's branch, and GitHub accepts

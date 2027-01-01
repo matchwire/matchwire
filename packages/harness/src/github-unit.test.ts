@@ -995,7 +995,7 @@ test("a quality issue gets no reservation while another one is unfinished or can
     { [open("quality-harness")]: JSON.stringify([[other(101, "started")]]) },
     {
       [open("quality-bug")]: JSON.stringify([
-        [other(102, "backlog"), other(103, "planned", "held"), other(104, null)],
+        [other(102, "backlog"), other(103, "planned"), other(104, null)],
         [{ id: 105, number: 5, labels: [], pull_request: {} }],
       ]),
     },

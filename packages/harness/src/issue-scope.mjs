@@ -43,7 +43,7 @@ const NAME = /^[\w.-]+$/;
 /** What GitHub's search cannot return past, whatever the page size. */
 const SEARCH_CAP = 1000;
 /** Labels that mark one issue. A new issue filed under them would wait for nobody or for a tool. */
-const MARKS = ["held", "needs-human", "verification-pending", "quality-bug", "quality-harness"];
+const MARKS = ["needs-human", "verification-pending", "quality-bug", "quality-harness"];
 
 const quoted = (name, value) => `${name}:"${value.replaceAll('"', "")}"`;
 /** Filters that GitHub spells as a path or a parameter instead of `q`. */

@@ -39,17 +39,18 @@ Never rebuild a unit from chat (ADR-0110).
 
 ### Check a later event
 
-For `check` or a Paused issue whose due date has arrived, move the issue
-from Paused to In Progress unless the caller already did. Read what the
+For `check` or an issue whose Start date has arrived, move the issue
+from Todo to In Progress unless the caller already did. Read what the
 issue comment names. The comment and state are the record. Write no
 spec, PR or ledger entry (ADR-0239).
 
-- **Passed.** Set Done. If the issue still has work of its own, set Todo.
+- **Passed.** Set Done. If the issue still has work of its own, remove the
+  Start date and set Todo.
 - **Still waiting.** Comment what you read, how many times the date has
-  moved and the new date. Set Paused again with it. From the third
+  moved and the new date. Set that date and Todo. From the third
   move on, report the count.
-- **Failed.** Comment the evidence and set Todo. The next run can pick
-  up the repair as an ordinary unit.
+- **Failed.** Comment the evidence, remove the Start date and set Todo. The
+  next run can pick up the repair as an ordinary unit.
 
 ### Research-only units
 

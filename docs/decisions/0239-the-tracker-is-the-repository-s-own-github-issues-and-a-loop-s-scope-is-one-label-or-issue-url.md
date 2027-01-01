@@ -95,9 +95,9 @@ and every view of GitHub shows and filters it. A closed issue's state is its
 closing reason. Until 2027-01-01 labels held the state. Every change had to
 remove one label and add another, and an issue could carry none or two.
 
-Labels keep what a status cannot say: `held`, `needs-human`,
-`verification-pending` and the kind of a defect. The priority is the Priority
-field. The quality sweep reads
+Labels keep what a status cannot say: `needs-human`, `verification-pending`
+and the kind of a defect. The priority is the Priority field, and a wait is the
+Start date. The quality sweep reads
 the same states (ADR-0223).
 
 **Tools compare a status's category, and never write one without reading it
@@ -164,7 +164,7 @@ for exactly one such place, because the filing is then in the result too. Any
 other search, a repository or a single issue is no container. The filing then
 goes into the repository alone, and the report lists it. In every case the run
 gives the filing's number to `next`. A label that marks one issue, such as
-`held`, is never such a place, because the filing would wait for nobody. Runs on a single issue once left their filings to a later run. Three
+`needs-human`, is never such a place, because the filing would wait for nobody. Runs on a single issue once left their filings to a later run. Three
 of them closed on 2026-12-12 and 2026-12-13 with a repair that they had just
 filed unstarted, and each time the maintainer had the same run carry it.
 
@@ -282,38 +282,42 @@ work continues there. It clears by itself only if it names none. An earlier
 rule waited for completion alone. On 2026-12-18 no run could select three
 issues, because their blockers had been canceled and could never complete.
 
-`next` names each blocker that no run takes up, such as a paused one or one in
-the backlog. Two issues once waited on the same paused blocker, and the first
+`next` names each blocker that no run takes up, such as a waiting one or one in
+the backlog. Two issues once waited on the same waiting blocker, and the first
 report to say so was a closing report many hours later. This rule ends if
 `next` stops reading blockers outside the scope. Whoever changes `next`'s
 eligibility reads this condition.
 
 ### Waiting for an outside event
 
-**A paused issue is in Todo with `held`, and its Start date is the day to
-check.** The maintainer's words on 2026-12-19 were
+**A waiting issue is in Todo with a Start date, the day to check.** The date is
+the only mark. GitHub's statuses are fixed and none of them means paused. Until
+2027-01-01 a label, `held`, stood for it beside the date. It repeated what the
+date says, and the two could disagree, so no procedure reads or writes it now.
+An issue that still carries the label keeps it, and nothing follows from it.
+The maintainer's words on 2026-12-19 were
 “Use Paused for issues blocked by external factors”. An outside event is one
 that neither an agent nor the maintainer can bring about now, such as
 tomorrow's scheduled run or the next release. A wait for the maintainer's
 answer is not one. Before this rule the same wait was written in the ledger,
 in the issue's state and in the run's memory. A run waited for the event and
 stopped, and the ledger still had three open lines for issues that were
-already done (ADR-0110). So the issue is the one home. The run that pauses it
-comments what to read and where, and sets the day to look, or the day to ask
+already done (ADR-0110). So the issue is the one home. The run that makes it
+wait comments what to read and where, and sets the day to look, or the day to ask
 again when the event has no date. An outsider cannot set the field, so its
 value needs no check of an author. The run then goes on (ADR-0058, ADR-0272).
 
-`next` offers a paused issue whose date has come before any other issue,
+`next` offers an issue whose Start date has come before any other issue,
 whatever its blockers and markers. The event may have happened, and reading it
 needs no draft. A fresh child runs this due check as the `check` phase of
 `unit`. It has three outcomes:
 
-- **Passed.** The issue is done, or returns to Todo when it has work of its
-  own left.
+- **Passed.** The issue is done. If it has work of its own left, it loses the date
+  and returns to Todo.
 - **Not yet.** A comment says what was read, how many times the date has moved
-  and the new date. The issue is paused again.
-- **Failed.** A comment holds the evidence and the issue returns to Todo,
-  where `next` selects the repair as an ordinary unit.
+  and the new date. The issue waits again.
+- **Failed.** A comment holds the evidence. The issue loses the date and returns
+  to Todo, where `next` selects the repair as an ordinary unit.
 
 A check writes no code, so it needs no reservation. It opens no pull request,
 writes no ledger line and spends no `--max-units` start. A failure does not
@@ -321,14 +325,14 @@ lead straight to a repair, because a run with no starts left would then begin
 a build. The number of moves has no cap. From the third on, the run reports
 the count, and the maintainer closes the issue or changes the check.
 
-An issue in Backlog with `held` is the maintainer's shelf. No run wakes it. An
-issue in Todo with `held` and no Start date is neither, so `next` reports it.
+No run selects an issue in Backlog, whatever its date. The maintainer moves it
+to Todo.
 
 A unit whose acceptance criterion needs a later event does not wait for it.
 Its spec says how the merge owner starts the event after the merge, for
 example by dispatching the scheduled workflow on `main`. When nothing can
-start it, the merge owner files a paused check issue and records the unit
-done. That issue is paused whatever `--file-as` says, because the option
+start it, the merge owner files a check issue with a Start date and records
+the unit done. That issue waits whatever `--file-as` says, because the option
 chooses between ready and held for promotion, and a check issue becomes ready
 on its date.
 

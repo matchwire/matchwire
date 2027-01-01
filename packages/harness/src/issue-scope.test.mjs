@@ -19,7 +19,7 @@ function github(answers = {}) {
     "repos/acme/app": { id: 1, full_name: "acme/app" },
     "repos/acme/other": { id: 2, full_name: "acme/other" },
     "repos/acme/app/labels/bug": { name: "bug", description: "Something is broken" },
-    "repos/acme/app/labels/held": { name: "held", description: "Paused" },
+    "repos/acme/app/labels/needs-human": { name: "needs-human", description: "Waits" },
     "repos/acme/other/labels/bug": { name: "bug", description: "" },
     "repos/acme/app/milestones/3": { title: "Plan, part 1", description: "Why", state: "open" },
     "repos/acme/app/milestones/4": { title: "Old", description: null, state: "closed" },
@@ -163,7 +163,7 @@ test("a closed milestone still gives its open issues and takes no new one", () =
 });
 
 test("a label that marks one issue is never a place for new issues", () => {
-  const { scope } = resolveScope(`${APP}/labels/held`, { ...github(), scopeOnly: true });
+  const { scope } = resolveScope(`${APP}/labels/needs-human`, { ...github(), scopeOnly: true });
   assert.equal(scope.filing, null);
 });
 

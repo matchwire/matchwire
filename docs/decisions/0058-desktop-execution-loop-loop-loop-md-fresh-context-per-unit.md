@@ -43,7 +43,7 @@ reads the ledger + `git log`, does one feature, commits, appends a summary).
   review.
 - **One loop carries one unit at a time.** Unless started with `--parallel`
   (ADR-0272), it selects the next unit only when the current one is recorded (`LOOP.md` step 5), put in the run's held set at
-  the spec gate, set Paused to wait for an outside event (ADR-0239), or released as a duplicate by the neighbour scan (ADR-0180).
+  the spec gate, set to wait for an outside event (ADR-0239), or released as a duplicate by the neighbour scan (ADR-0180).
   The driver resumes the units it already owns. Inside one unit, independent
   children — explorers, judges — may run together. Units run side
   by side only when the maintainer starts another loop in another session, or
