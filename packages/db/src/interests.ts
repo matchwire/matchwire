@@ -251,7 +251,7 @@ export interface CallerRefusal {
   /**
    * Set on an organization's refusal that also reaches a job the person chose
    * first ({@link ProposeJobsInput.organizationRefusal}). Not read on a job's
-   * refusal, which is never asked for such a job.
+   * refusal, which applies to that job alone.
    */
   readonly appliesToChosenJobs?: true;
 }
@@ -333,7 +333,11 @@ function relay(refusal: CallerRefusal, jobIds: readonly string[], terms: boolean
 export type RecordInterestChokeInput = RecordInterestInput & {
   /** Only an application to a job on the current card may also dismiss it. */
   frameAxis?: JobFrameAxis;
-  organizationMatchingPaused?: (organizationId: string, tx: Transaction) => Promise<boolean>;
+  organizationMatchingPaused?: (
+    organizationId: string,
+    tx: Transaction,
+    jobId: string,
+  ) => Promise<boolean>;
   /**
    * The acting staff viewer of an `offered` row (ADR-0149): the proposal's
    * premise is read as theirs, exactly as {@link proposeJobsInTx} read it at
@@ -645,7 +649,7 @@ async function recordInterestCore(
     // stops are one face to the person, so nothing tells them apart.
     if (
       organizationMatchingPaused !== undefined &&
-      (await organizationMatchingPaused(job.organizationId, tx))
+      (await organizationMatchingPaused(job.organizationId, tx, job.id))
     ) {
       refuse("job_not_accepting");
     }
@@ -2624,9 +2628,20 @@ export interface ProposeJobsInput {
    * Which word the refusal carries, and in what order its reasons fold, is
    * the caller's — this writer reads neither. Asked once per proposal,
    * whatever it proposes, inside the pair's locks and with the writer's
-   * transaction, for the reasons {@link jobRefusal} is.
+   * transaction, for the reasons {@link jobRefusal} is. When the person
+   * chose a job first, the answer may include that job's own refusal.
    */
-  organizationRefusal?: (tx: Transaction) => Promise<CallerRefusal | null>;
+  organizationRefusal?: (
+    tx: Transaction,
+    hasChosenJobs: boolean,
+  ) => Promise<
+    | CallerRefusal
+    | null
+    | {
+        refusal: CallerRefusal | null;
+        jobRefusals: ReadonlyMap<string, CallerRefusal>;
+      }
+  >;
   /**
    * The job's arm of the same question, resolved by the caller per job:
    * `null` accepts; a {@link CallerRefusal} is thrown verbatim, `relayed`,
@@ -2693,9 +2708,9 @@ export interface ProposeJobsResult {
  *    job's relayed refusal (both the caller's answers to the edition's one
  *    question, carried through verbatim; how the organization's own reasons
  *    rank among themselves is folded inside its one answer, on the caller's
- *    side), per job, with the inbound exemption — a job the person already
- *    chose meets neither, unless the organization's refusal is marked
- *    `appliesToChosenJobs` and the pair is not yet mutual (ADR-0132); the
+ *    side). Before mutual interest, a job the person chose meets a marked
+ *    organization refusal and its own job refusal, in that order. Once
+ *    mutual, the chosen job meets neither (ADR-0132). The
  *    organization's refusal reaches the terms row too, with no exemption
  *    (the gate is one).
  *
@@ -2879,27 +2894,33 @@ export async function proposeJobsInTx(
         (!cameThemselves && !(await isInMatching(tx, person.id))));
     if (termsExcluded) refuse("cannot_propose", jobIds, jobIds.length === 0);
 
-    // New org-side proposals are NEW matching; a job the person already
-    // chose is exempt (the inbound-response exemption), except from an
-    // organization's refusal marked to reach it. The mark stops a NEW
-    // relationship, so a pair that is already mutual stays exempt. The
-    // organization's arm outranks the job's arm; both are the caller's
-    // answers, whose word and sentence pass through here verbatim — the one
-    // place this writer throws a reason it did not spell.
-    const organizationRefusal = (await input.organizationRefusal?.(tx)) ?? null;
-    const reachesChosen =
-      organizationRefusal?.appliesToChosenJobs === true &&
+    // A candidate's choice bypasses an unmarked organization refusal.
+    // Check the job separately in the same answer, before writing any part
+    // of the batch. Neither stop interrupts an existing relationship.
+    const answer = (await input.organizationRefusal?.(tx, chosen.size > 0)) ?? null;
+    const summary = answer !== null && "jobRefusals" in answer;
+    const organizationRefusal = summary ? answer.refusal : answer;
+    const jobRefusals = summary ? answer.jobRefusals : undefined;
+    const checkChosen =
       chosen.size > 0 &&
+      (organizationRefusal?.appliesToChosenJobs === true || (jobRefusals?.size ?? 0) > 0) &&
       !(await isPersonMutualWithOrganization(tx, {
         organizationId: context.organizationId,
         personToken: input.personToken,
       }));
     for (const jobId of jobIds) {
       const isChosen = chosen.has(jobId);
-      if (organizationRefusal !== null && (!isChosen || reachesChosen)) {
+      if (
+        organizationRefusal !== null &&
+        (!isChosen || (checkChosen && organizationRefusal.appliesToChosenJobs))
+      ) {
         relay(organizationRefusal, [jobId], false);
       }
-      if (isChosen) continue;
+      if (isChosen) {
+        const refusal = jobRefusals?.get(jobId.toLowerCase());
+        if (checkChosen && refusal !== undefined) relay(refusal, [jobId], false);
+        continue;
+      }
       const refusal = input.jobRefusal === undefined ? null : await input.jobRefusal(jobId, tx);
       if (refusal !== null) relay(refusal, [jobId], false);
     }

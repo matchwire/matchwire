@@ -586,8 +586,9 @@ organization would not is the loaded module's to know
   A `RelationshipQuestion` names the organization and the act that would form
   the relationship: `"start"` when it begins from the core's side (a
   candidate's discovery, the match round, a candidate's interest, the REST
-  mirror), `"propose"` when the organization proposes first. `jobId` is an
-  optional second axis; without it the answer is the organization's alone.
+  mirror), `"propose"` when the organization proposes jobs or independent terms.
+  Pass `jobId` to check one job. When a candidate expresses interest, the
+  writer supplies the posting's owner, its ID and zero held places.
   `heldPlaces` rides beside `jobId`: the places the core already holds on that
   job (its match cards standing unanswered), which a module that counts places
   counts as used — absent means none.
@@ -605,7 +606,12 @@ organization would not is the loaded module's to know
 - A `RelationshipAnswer` is `{ accepts: true }` or `{ accepts: false, refusal }`,
   where a `RelationshipRefusal` is the module's `reason` (a stable word it
   chooses) and `message` (its sentence). The core carries both through
-  verbatim and interprets neither.
+  verbatim to staff and interprets neither. Candidates see only that a job
+  is paused. Set `includeJobRefusals: true` to request a `jobRefusals` map
+  keyed by job ID on either answer. A module can omit it. Before mutual
+  interest, a job the person chose meets a marked organization refusal
+  (`appliesToChosenJobs`) first and then the job's own refusal in this map.
+  Once the pair is mutual, neither refusal prevents answering that choice.
 - The two readers are `acceptsNewRelationship(question)` and
   `acceptsNewRelationshipForJobs(question)`. Unregistered (community), the first
   answers accept and the second answers accept for every id handed in,

@@ -191,3 +191,19 @@ describe("web tier proposal hold", () => {
     expect(await proposalRefusalForOrganization(organizationId)).toBeNull();
   });
 });
+
+it("asks for job refusals only when a person chose first and preserves both answers", async () => {
+  const jobRefusals = new Map([["job", JOB_REFUSES.refusal]]);
+  const gate = oneRelationshipGate(() => ({ ...REFUSES, jobRefusals }));
+  await loadGate(gate);
+  const check = proposalOrganizationRefusalFor("org");
+  const tx = {};
+  expect(await check(tx, true)).toEqual({ refusal: REFUSES.refusal, jobRefusals });
+  expect(await check(tx, false)).toEqual(REFUSES.refusal);
+  expect(gate.calls).toEqual([
+    { organizationId: "org", action: "propose", db: tx, includeJobRefusals: true },
+    { organizationId: "org", action: "propose", db: tx },
+  ]);
+  await loadGate(oneRelationshipGate(() => ACCEPTS));
+  expect(await check(tx, true)).toBeNull();
+});

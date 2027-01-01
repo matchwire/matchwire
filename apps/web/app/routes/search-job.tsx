@@ -54,7 +54,7 @@ import { redraftMatchNote } from "../decisions.server";
 import { loadEngagementTimeline } from "../engagements.server";
 import { getInstance, getLocale } from "../i18n/i18next.server";
 import { expressInterest } from "../intent.server";
-import { isNewMatchingPaused } from "../matching-pause.server";
+import { isJobExcluded } from "../matching-pause.server";
 import { handleRewriteField } from "../rewrite-action.server";
 import { jobViewContext } from "../lib/job-view-context";
 import {
@@ -137,7 +137,7 @@ export async function loader({ request, params, context: routerContext }: Route.
   // posting so an unpublished job stays the 404 above (no existence oracle
   // for drafts); `open` and the missing seat row draw the posting.
   const seat = await getRequisitionState(getDb(), context, params.jobId);
-  // An open seat whose organization is not taking new relationships now
+  // An open seat that is not taking new relationships now
   // (ADR-0133) wears the SAME paused face the seat on hold wears — read after
   // the seat so a stopped recruitment keeps its own face, and nothing about
   // the organization's state reaches the person; the anonymous public page
@@ -147,7 +147,7 @@ export async function loader({ request, params, context: routerContext }: Route.
       ? seat === "on_hold"
         ? ("paused" as const)
         : ("closed" as const)
-      : (await isNewMatchingPaused(counterpartOrganizationId))
+      : (await isJobExcluded(counterpartOrganizationId, view.jobId, 0))
         ? ("paused" as const)
         : null;
   if (face !== null) {
