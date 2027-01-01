@@ -1646,9 +1646,9 @@ describe("getInterviewSlotCalendarFacts", () => {
     await confirmInterviewSlot(t.db, context(), { slotId: slot.id });
 
     // The notifications worker holds the slot id from the delivery row's
-    // dedupe key and reads AS its recipient; the enqueue payload's
-    // organization axis (the interim oldest-organization seam) never enters
-    // the read, and the self-read is the one read that skips the fold.
+    // dedupe key and reads AS its recipient; the queued job's organization
+    // never enters the read, and the self-read is the one read that skips
+    // the fold.
     const facts = await getInterviewSlotCalendarFacts(t.db, { personId: person.id }, slot.id);
     expect(facts?.slot.id).toBe(slot.id);
     expect(facts?.candidatePersonId).toBe(person.id);

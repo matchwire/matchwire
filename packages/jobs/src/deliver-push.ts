@@ -273,7 +273,7 @@ export async function deliverPush(
       // browser can have a new owner, and the recipient can have lost their sign-in.
       const person = await resolvePersonByToken(
         tx,
-        payload.organizationId,
+        attempt.event.organizationId,
         attempt.event.recipientToken,
       );
       const recipientRealm =
@@ -305,12 +305,12 @@ export async function deliverPush(
           },
           {
             candidacyJobId: (candidacyId) =>
-              getCandidacyJobId(tx, payload.organizationId, candidacyId),
+              getCandidacyJobId(tx, attempt.event.organizationId, candidacyId),
             candidacyAgreementThreadId: (candidacyId) =>
               getCandidacyAgreementThreadId(tx, attempt.event.organizationId, candidacyId),
             personIdByToken: async (subjectToken) =>
-              (await resolvePersonByToken(tx, payload.organizationId, subjectToken))?.personId ??
-              null,
+              (await resolvePersonByToken(tx, attempt.event.organizationId, subjectToken))
+                ?.personId ?? null,
             hasOpenProposalTerms: (organizationId) =>
               hasOpenProposalTerms(tx, {
                 organizationId,
@@ -326,7 +326,7 @@ export async function deliverPush(
         // The email dispatcher's re-count, so push and mail say the same number.
         return {
           ...none,
-          proposalCount: await countProposalJobs(tx, payload.organizationId, attempt.event),
+          proposalCount: await countProposalJobs(tx, attempt.event),
           landingPath: await landingOf(),
         };
       }
@@ -359,7 +359,7 @@ export async function deliverPush(
         // Arm re-read (ADR-0147): the dedupe key IS the transition id.
         const facts = await getCandidacyTransitionFacts(
           tx,
-          payload.organizationId,
+          attempt.event.organizationId,
           attempt.event.dedupeKey ?? "",
         );
         const arm =

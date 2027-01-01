@@ -10,7 +10,6 @@ import { isSmsConfigured, type SmsEnv } from "@matchwire/sms";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "./client";
 import { getEffectiveNotificationPreferences } from "./notification-preferences";
-import { oldestOrganizationId } from "./org";
 import { enqueueJobInTx } from "./queue";
 import { candidateAuthUsers, persons, smsDeliveries } from "./schema";
 import type { AnyDb, Transaction } from "./transaction";
@@ -157,14 +156,11 @@ export function createSmsChannel(
       });
     },
     async deliver(delivery, db) {
-      await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
-        // The delivery row is service-global; the enqueue payload keeps its
-        // organization axis from the oldest organization (interim seam) —
-        // the email channel's posture, verbatim.
-        const organizationId = await oldestOrganizationId(tx);
-        if (organizationId === undefined) return;
-        await enqueueSmsDeliveryForNotification(tx, { organizationId }, delivery.id);
-      });
+      await enqueueSmsDeliveryForNotification(
+        asDb(db ?? getDatabase()),
+        { organizationId: delivery.organizationId },
+        delivery.id,
+      );
     },
   };
 }

@@ -12,7 +12,6 @@ import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "./client";
 import { isEmailSuppressed } from "./email-suppression";
 import { isExternalNotificationOn } from "./notification-preferences";
-import { oldestOrganizationId } from "./org";
 import { enqueueJobInTx } from "./queue";
 import { candidateAuthUsers, emailDeliveries, persons, staffAuthUsers } from "./schema";
 import type { AnyDb, Transaction } from "./transaction";
@@ -71,6 +70,8 @@ export interface NotificationEmailRecipient {
   timeZone: string | null;
   /** Which realm's sign-in identity resolved — selects copy and landing (R3). */
   realm: NotificationRecipientRealm;
+  /** The organization of the staff seat that `email` signs in to; null for a candidate. */
+  seatOrganizationId: string | null;
 }
 
 /**
@@ -82,13 +83,13 @@ export interface NotificationEmailRecipient {
  * candidate recipients keep byte-identical behavior and staff resolution is
  * a pure addition. `candidate_auth_users.email` / `staff_auth_users.email`
  * (verified) are deliberately the ONLY sources — `persons.email` is
- * self-declared and unverified. `_organizationId` is deliberately unused:
- * delivery rows are service-global and the enqueue payload's organization
- * axis is the interim oldest-organization seam (scoping by it would miss
- * every other organization); the unguessable recipient token alone anchors
- * the read — a multi-seat staff person resolves their OLDEST seat,
- * deterministically. Fail closed: erased/unknown tokens and unverified
- * addresses answer `null`.
+ * self-declared and unverified. `_organizationId` is the organization the
+ * notification belongs to and is not read yet: the unguessable recipient
+ * token alone anchors the read, and a multi-seat staff person resolves their
+ * OLDEST seat, deterministically. That seat can be at another organization,
+ * so a caller that prints facts of the notification's organization compares
+ * `seatOrganizationId` first. Fail closed: erased/unknown tokens and
+ * unverified addresses answer `null`.
  */
 export async function resolveNotificationEmailRecipient(
   tx: Transaction,
@@ -111,13 +112,14 @@ export async function resolveNotificationEmailRecipient(
         and(eq(persons.subjectToken, recipientToken), eq(candidateAuthUsers.emailVerified, true)),
       )
       .limit(1);
-    if (row !== undefined) return { ...row, realm: "candidate" };
+    if (row !== undefined) return { ...row, realm: "candidate", seatOrganizationId: null };
   }
   if (realms.staff) {
     const [row] = await tx
       .select({
         personId: persons.id,
         email: staffAuthUsers.email,
+        seatOrganizationId: staffAuthUsers.organizationId,
         locale: persons.locale,
         timeZone: persons.timeZone,
       })
@@ -199,17 +201,11 @@ export function createEmailChannel(
       });
     },
     async deliver(delivery, db) {
-      await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
-        // The delivery row is service-global; the enqueue payload keeps its
-        // organization axis from the oldest organization (interim seam) —
-        // NOT the subject's organization. A send-time read that filters by
-        // this axis misses for every other organization: the worker must
-        // scope by the delivery row's own unguessable refs instead (the
-        // `resolveNotificationEmailRecipient` posture).
-        const organizationId = await oldestOrganizationId(tx);
-        if (organizationId === undefined) return;
-        await enqueueEmailDeliveryForNotification(tx, { organizationId }, delivery.id);
-      });
+      await enqueueEmailDeliveryForNotification(
+        asDb(db ?? getDatabase()),
+        { organizationId: delivery.organizationId },
+        delivery.id,
+      );
     },
   };
 }

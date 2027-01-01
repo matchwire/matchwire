@@ -50,6 +50,11 @@ afterAll(async () => {
 beforeEach(async () => {
   await truncateAll(t.db);
   await t.db.execute(sql`DELETE FROM graphile_worker._private_jobs`);
+  // An older organization stands beside the one every event belongs to, so an id taken from
+  // "the oldest organization" instead of the event's own shows.
+  await t.db
+    .insert(organizations)
+    .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") });
   organizationId = first(
     await t.db.insert(organizations).values({ name: "push organization" }).returning(),
   ).id;
@@ -88,12 +93,18 @@ function conversationEvent(recipientToken: string, overrides: Partial<Notificati
   } satisfies NotificationEvent;
 }
 
-async function queuedPushJobCount(): Promise<number> {
+async function queuedPushJobs(): Promise<Array<Record<string, unknown>>> {
   const result = await t.db.execute(
-    sql`SELECT count(*)::int AS count FROM graphile_worker.jobs
-        WHERE task_identifier = 'notifications:deliver_push'`,
+    sql`SELECT p.payload FROM graphile_worker.jobs j
+        JOIN graphile_worker._private_jobs p ON p.id = j.id
+        WHERE j.task_identifier = 'notifications:deliver_push'
+        ORDER BY p.id`,
   );
-  return Number((result.rows[0] as { count: number }).count);
+  return (result.rows as Array<{ payload: Record<string, unknown> }>).map((row) => row.payload);
+}
+
+async function queuedPushJobCount(): Promise<number> {
+  return (await queuedPushJobs()).length;
 }
 
 describe("push subscription choke points", () => {
@@ -156,8 +167,13 @@ describe("push channel participation and fan-out", () => {
     const deliveries = await t.db.select().from(notificationDeliveries);
     expect(deliveries).toHaveLength(1);
     expect(deliveries[0]?.channel).toBe("push");
-    expect(await t.db.select().from(pushDeliveries)).toHaveLength(2);
-    expect(await queuedPushJobCount()).toBe(2);
+    const attempts = await t.db.select().from(pushDeliveries);
+    expect(attempts).toHaveLength(2);
+    const jobs = await queuedPushJobs();
+    expect(jobs).toHaveLength(2);
+    expect(jobs).toEqual(
+      expect.arrayContaining(attempts.map(({ id }) => ({ organizationId, pushDeliveryId: id }))),
+    );
   });
 
   it("VAPID unset ⇒ silent skip: no delivery row, no attempt rows, no jobs", async () => {

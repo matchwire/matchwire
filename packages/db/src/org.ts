@@ -135,10 +135,10 @@ export interface AddOrgMemberResult {
 
 /**
  * Oldest organization id (deterministic under any org count), or undefined
- * when none is seeded. Interim seam for re-dispatch paths that must stamp a
- * organization on org-scoped side effects of a delivery row that no longer carries
- * one (persons and their delivery log are service-global); the sign-in
- * redesign retires it.
+ * when none is seeded. It serves a service-wide scan that only needs to know
+ * that the deployment has an organization. Never put it on something that
+ * belongs to one organization: a read scoped by it misses every other
+ * organization's rows, and a notification's delivery row names its own.
  */
 export async function oldestOrganizationId(tx: Transaction): Promise<string | undefined> {
   const [row] = await tx
