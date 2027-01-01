@@ -191,7 +191,17 @@ function candidacyArmSelect(arm: ArmContext): SQL {
         ${candidacies.stateChangedAt},
         thread.latest_message_at,
         (
-          SELECT max(GREATEST(${interviewSlots.createdAt}, COALESCE(${interviewSlots.respondedAt}, ${interviewSlots.createdAt})))
+          SELECT max(GREATEST(
+            ${interviewSlots.createdAt},
+            ${interviewSlots.respondedAt},
+            ${interviewSlots.confirmedAt},
+            -- Replacing proposed slots also stamps cancelled_at. Count only
+            -- cancellations that appear in the interview history.
+            CASE WHEN ${interviewSlots.confirmedAt} IS NOT NULL AND ${interviewSlots.cancelledBy} IS NOT NULL
+              THEN ${interviewSlots.cancelledAt} END,
+            ${interviewSlots.candidateVerdictAt},
+            ${interviewSlots.employerVerdictAt}
+          ))
           FROM ${interviewSlots}
           WHERE ${interviewSlots.candidacyId} = ${candidacies.id}
         ),
