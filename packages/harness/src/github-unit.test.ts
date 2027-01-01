@@ -26,6 +26,8 @@ const { claimPattern, unitBranchPattern, collectBranches } = await import(
 const key = "github:11:101:1",
   issueUrl = "https://github.com/org/repo/issues/1";
 const repo = { id: 11, full_name: "org/repo" };
+/** The commit that the answers of a faked origin name as `main`. */
+const mainTip = "a".repeat(40);
 const issue = {
   id: 101,
   number: 1,
@@ -883,6 +885,55 @@ process.exit(spawnSync(service,[${JSON.stringify(bound)}],{stdio:'inherit'}).sta
   await assert.rejects(prepareGitHubTakeover(key, issueUrl, 120, awake, noPrs));
 });
 
+test("a reservation takes origin's main as its parent while another fetch runs in the same checkout", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "github-reservation-parent-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (cwd: string, args: string[]) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const bare = join(root, "remote.git"),
+    checkout = join(root, "checkout");
+  git(root, ["init", "--bare", "--initial-branch=main", bare]);
+  git(root, ["clone", bare, checkout]);
+  git(checkout, ["config", "user.name", "Fixture"]);
+  git(checkout, ["config", "user.email", "fixture@example.invalid"]);
+  git(checkout, ["commit", "--allow-empty", "-m", "initial"]);
+  git(checkout, ["push", "origin", "HEAD:main"]);
+  const main = git(checkout, ["rev-parse", "HEAD"]);
+  // The reservation of another issue, as a second claim publishes it.
+  const foreign = git(checkout, [
+    "commit-tree",
+    `${main}^{tree}`,
+    "-p",
+    main,
+    "-m",
+    "chore: reserve github:11:102:2 draft [00000000-0000-4000-8000-000000000000]",
+  ]);
+  git(checkout, ["push", "origin", `${foreign}:refs/heads/feature/gh-11-2`]);
+  const destination = "https://github.com/org/repo.git";
+  const read = (command: string, args: string[]) => {
+    if (command === "gh")
+      return { ok: true, stdout: JSON.stringify(args[1]?.endsWith("issues/1") ? issue : repo) };
+    if (args[0] === "remote") return { ok: true, stdout: destination };
+    const r = spawnSync(command, args, { cwd: checkout, encoding: "utf8" });
+    return { ok: r.status === 0, status: r.status, stdout: r.stdout };
+  };
+  // FETCH_HEAD is one file for the worktree. The second claim fetches its own reservation
+  // by its ID while this claim waits for the pull request list.
+  const secondClaimFetches = async () => {
+    git(checkout, ["fetch", "--no-tags", "origin", foreign]);
+    assert.equal(git(checkout, ["rev-parse", "FETCH_HEAD"]), foreign);
+    return { label: "fixture", exact: false, ok: true as const, prs: [] };
+  };
+  const reservation = await prepareGitHubReservation(key, issueUrl, read, secondClaimFetches);
+  assert.equal(reservation.parent, main);
+  assert.equal(git(checkout, ["rev-parse", `${reservation.sha}^`]), main);
+  assert.equal(publishGitHubReservation(reservation, read).status, "confirmed");
+  assert.equal(resumeGitHubReservation(reservation, read).reservation?.sha, reservation.sha);
+});
+
 test("reservation refuses conflicting destinations, units that already have a branch, and unknown reads before preparing", async () => {
   const base: Record<string, string> = {
     ...answers(),
@@ -890,7 +941,7 @@ test("reservation refuses conflicting destinations, units that already have a br
     "git remote get-url --push --all origin": "https://github.com/org/repo.git",
     "git fetch --quiet --no-tags origin refs/heads/main": "",
     "git for-each-ref --format=%(refname) refs/heads": "",
-    "git ls-remote --heads origin": "",
+    "git ls-remote --heads origin": `${mainTip}\trefs/heads/main`,
   };
   const noPrs = async () => ({ label: "fixture", exact: false, ok: true as const, prs: [] });
   for (const delta of [
@@ -925,6 +976,32 @@ test("reservation refuses conflicting destinations, units that already have a br
     ok: Object.hasOwn(base, [cmd, ...args].join(" ")),
     stdout: base[[cmd, ...args].join(" ")],
   });
+  for (const [heads, expected] of [
+    ["", /origin has no main branch/],
+    [`${mainTip}\trefs/heads/main-2\n${mainTip}\trefs/heads/feature/main`, /no main branch/],
+    // The row names `main`, and the commit cannot be fetched.
+    [`${mainTip}\trefs/heads/main`, /reservation I\/O unavailable/],
+  ] as const) {
+    const data: Record<string, string> = { ...base, "git ls-remote --heads origin": heads };
+    const calls: string[] = [];
+    await assert.rejects(
+      prepareGitHubReservation(
+        key,
+        issueUrl,
+        (cmd, args) => {
+          const call = [cmd, ...args].join(" ");
+          calls.push(call);
+          return { ok: Object.hasOwn(data, call), stdout: data[call] };
+        },
+        noPrs,
+      ),
+      expected,
+    );
+    assert.deepEqual(
+      calls.filter((call) => /^git (rev-parse|commit-tree|push)\b/.test(call)),
+      [],
+    );
+  }
   await assert.rejects(
     prepareGitHubReservation(key, issueUrl, read, async () => ({
       label: "failed",
@@ -963,7 +1040,7 @@ test("a quality issue gets no reservation while another one is unfinished or can
     "git remote get-url --push --all origin": "https://github.com/org/repo.git",
     "git fetch --quiet --no-tags origin refs/heads/main": "",
     "git for-each-ref --format=%(refname) refs/heads": "",
-    "git ls-remote --heads origin": "",
+    "git ls-remote --heads origin": `${mainTip}\trefs/heads/main`,
     [open("quality-bug")]: "[[]]",
     [open("quality-harness")]: "[[]]",
   };
@@ -988,8 +1065,8 @@ test("a quality issue gets no reservation while another one is unfinished or can
       calls,
     };
   };
-  // Reaching the parent read means that the guard let the reservation through.
-  const passed = "git rev-parse --verify FETCH_HEAD^{commit}";
+  // Reaching the fetch of the parent means that the guard let the reservation through.
+  const passed = `git fetch --quiet --no-tags origin ${mainTip}`;
   for (const delta of [
     {},
     { [open("quality-harness")]: JSON.stringify([[other(101, "started")]]) },
