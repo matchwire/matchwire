@@ -129,8 +129,16 @@ schema without changing its URI. If the producer cannot supply the file, or
 its ID differs, stop. For either market contract, the producer needs the
 licensed EE release that matches the document.
 
-Each name below stands for `https://matchwire.dev/schema/<name>/1`, and a
-name with `/2` stands for the second major at `/2`.
+For a public release, read the file at the exact tag or commit that produced
+the document. For example, to recover the third major of the employment
+schema for `v0.9.0`, run
+`git show v0.9.0:packages/schema/contracts/employment.v3.schema.json`.
+Use that tag only for that release. Check the full `$id` as above.
+Clients that imported `employmentSchema` or `EMPLOYMENT_VERSION` need their
+own copy of the matching validator to keep reading old documents.
+
+Each name below stands for `https://matchwire.dev/schema/<name>/1` unless
+it ends in `/2` or `/3`, which gives the major instead.
 
 | Name                                                                                                         | Why the URI returns 404                                                    |
 | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
@@ -143,6 +151,7 @@ name with `/2` stands for the second major at `/2`.
 | `market-benchmark-own-stats`                                                                                 | EE owns the benchmark (ADR-0037).                                          |
 | `candidacy`, `requisition`                                                                                   | Nothing produced or read either document (ADR-0066).                       |
 | `candidacy/2`, `requisition/2`                                                                               | Nothing produced or read either document (ADR-0066).                       |
+| `employment`, `employment/2`, `employment/3`                                                                 | A hire writes the tenure directly to the database (ADR-0066).              |
 
 ## Notification kinds
 

@@ -441,6 +441,7 @@
     ["follow-the-example", "この例をたどる", "跟着示例操作", "跟著範例操作"]
   ],
   "previous-versions": [
+    ["employment-records", "在籍記録", "任职记录", "任職紀錄"],
     ["ats-integration", "ats連携", "ats集成", "ats整合"],
     ["job-webhooks", "求人用webhook", "职位webhook", "職缺webhook"],
     ["market-transparency", "市場の透明性", "市场透明度", "市場透明度"],
