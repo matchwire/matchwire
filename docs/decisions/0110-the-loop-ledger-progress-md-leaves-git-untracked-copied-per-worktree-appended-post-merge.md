@@ -168,10 +168,9 @@ leaves git:
   expiry rule is needed. PERMANENT rules live in the repository (`LOOP.md`,
   `AGENTS.md`, a skill, an ADR), reached by the promotion rule above; a
   learning with no unit goes there directly and has no ledger kind. The state
-  "an issue WAITS" lives on the issue: its labels, a comment that says what
-  the wait needs, and in that comment a line `Check after: YYYY-MM-DD` when
-  the wait is for an outside event (ADR-0239). That covers a wait for an
-  outside event (Paused, which is `todo` with `held`), for the maintainer's
+  "an issue WAITS" lives on the issue: its status and labels, a comment that
+  says what the wait needs, and the Start date when the wait is for an outside
+  event (ADR-0239). That covers a wait for an outside event (Paused), for the maintainer's
   answer (Todo with the brief as a comment, and the `needs-human` label where
   the maintainer set it) and for the maintainer's hands. A `pending` line
   records one thing: a write that an outage kept from GitHub (`LOOP.md`

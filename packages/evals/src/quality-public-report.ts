@@ -4,7 +4,6 @@ import { isDeepStrictEqual as equal } from "node:util";
 import { z } from "zod";
 import { hash, sourceSchema } from "./quality-artifacts";
 import {
-  githubLifecycleLabels,
   issueSchema,
   lifecycle,
   lifecycleBinding,
@@ -213,13 +212,13 @@ export class GitHubPublicIntake {
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
-    const post = async (url: string, data: unknown, expected: number) => {
+    const send = async (method: "POST" | "PATCH", url: string, data: unknown, expected: number) => {
       requireRead(pending === null);
       await resolveReadScope(transport, scope);
       requireRead(equal(labels, await lifecycleBinding(transport, scope)));
       const intent = { url, data };
       saveJson(path, { writer, owner: bound, pending: intent });
-      const result = await transport.json("POST", url, data);
+      const result = await transport.json(method, url, data);
       requireRead(result.status === expected);
       return result.data;
     };
@@ -228,10 +227,10 @@ export class GitHubPublicIntake {
       if (pending === null) saveJson(path, { writer, owner: bound, pending });
     };
     const title = `Quality: ${report.cause.contract}`;
-    const create = { title, body, labels: [selection.name, "todo"] };
+    const create = { title, body, labels: [selection.name], status: "Todo" };
     if (!existing) {
       const url = `${root}/issues`;
-      const created = issue.parse(await post(url, create, 201));
+      const created = issue.parse(await send("POST", url, create, 201));
       const saved = await read(created);
       requireRead(
         equal(created, saved) &&
@@ -250,30 +249,36 @@ export class GitHubPublicIntake {
     const ownerUrl = `${root}/issues/${owner.number}`;
     if (owner.user?.id === writer && owner.body === body && owner.title === title)
       accept(`${root}/issues`, create);
-    const state = owner.labels.find((l) =>
-      githubLifecycleLabels.lifecycle.some((name) => name === l.name),
-    );
-    const add = { labels: [selection.name, ...(state ? [] : ["todo"])] };
+    // Triage takes two writes. The status goes first: with the label on, the issue is an owner
+    // and a later submission would leave an unfinished status alone.
+    const todo = { status: "Todo" };
+    const label = { labels: [selection.name] };
+    const reconcile = () => {
+      const state = lifecycle(owner, labels)?.state;
+      if (state && state !== "backlog") accept(ownerUrl, todo);
+      if (has(owner, selection.name)) accept(`${ownerUrl}/labels`, label);
+    };
+    if (has(owner, "bug")) reconcile();
     if (!owners.length) {
-      const proposed = {
-        ...owner,
-        labels: [...owner.labels, selected, ...labels.filter((l) => !state && l.name === "todo")],
-      };
-      requireRead(owner.state === "open" && lifecycle(proposed, labels));
+      const before = owner;
+      const state = lifecycle(owner, labels)?.state;
+      requireRead(owner.state === "open" && state);
       requireRead(equal(owner, await read(owner)));
-      await post(`${ownerUrl}/labels`, add, 200);
-      const updated = await read(owner);
+      if (state === "backlog") {
+        await send("PATCH", ownerUrl, todo, 200);
+        owner = await read(owner);
+        requireRead(lifecycle(owner, labels)?.state === "todo");
+        reconcile();
+      }
+      await send("POST", `${ownerUrl}/labels`, label, 200);
+      owner = await read(owner);
       requireRead(
-        equal({ ...updated, labels: owner.labels }, owner) &&
-          owner.labels.every((l) => updated.labels.some((a) => equal(a, l))) &&
-          has(updated, selection.name) &&
-          lifecycle(updated, labels)?.state === (state?.name ?? "todo"),
+        equal({ ...owner, labels: before.labels, status: before.status }, before) &&
+          before.labels.every((l) => owner.labels.some((a) => equal(a, l))) &&
+          has(owner, selection.name) &&
+          lifecycle(owner, labels)?.state === (state === "backlog" ? "todo" : state),
       );
-      owner = updated;
-    }
-    if (has(owner, "bug")) {
-      if (has(owner, "todo")) accept(`${ownerUrl}/labels`, { labels: [selection.name, "todo"] });
-      accept(`${ownerUrl}/labels`, { labels: [selection.name] });
+      reconcile();
     }
     const append = async (row: Row, text: string) => {
       const url = `${root}/issues/${row.number}/comments`;
@@ -284,7 +289,7 @@ export class GitHubPublicIntake {
       requireRead(prior.length <= 1);
       if (!prior.length) {
         requireRead(equal(row, await read(row)));
-        const reply = comment.parse(await post(url, data, 201));
+        const reply = comment.parse(await send("POST", url, data, 201));
         const found = matches(await pages(transport, url, comment, scope));
         requireRead(
           found.length === 1 &&

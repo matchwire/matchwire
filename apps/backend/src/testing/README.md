@@ -783,7 +783,7 @@ list of release asset references, digests, byte counts and occurrence IDs.
 Supply a trusted checkout at the merge, an isolated database, a GitHub transport
 and one time budget in milliseconds. The caller owns the checkout and must keep
 it unchanged. A retry reads the issue and all originals again. Only an open,
-unheld issue in `verification-pending` with completed dependencies can run.
+unheld issue with `verification-pending` and completed dependencies can run.
 The reader accepts synthetic MCP v2 discovery records, including records inside
 the daily producer's envelope. Each record needs at least one measured check.
 

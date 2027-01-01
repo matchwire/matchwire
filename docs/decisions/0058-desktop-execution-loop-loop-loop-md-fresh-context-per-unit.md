@@ -74,9 +74,8 @@ reads the ledger + `git log`, does one feature, commits, appends a summary).
 - **A filing's state is a run parameter, and the default is Todo (revised
   2026-09-05).** LOOP.md's invariant already put every issue the loop files
   into the scope at creation, but said nothing about the STATE it is created
-  in — and `next` never selects from Backlog. On GitHub an open issue is in
-  Todo when it carries the `todo` label and in Backlog when it carries no
-  state label. On 2026-09-04 the loop filed two follow-ups from the builder of
+  in — and `next` never selects from Backlog. GitHub puts a
+  new issue in Backlog (ADR-0239). On 2026-09-04 the loop filed two follow-ups from the builder of
   PR #3450. The history of the tracker used then shows that both entered
   Backlog, its default for a new issue, at 14:06Z. The loop merged #3450 at
   14:16Z, reported `none ready` and stopped. Someone moved the follow-ups to
@@ -100,10 +99,10 @@ reads the ledger + `git log`, does one feature, commits, appends a summary).
   their own dispatch, not from the research issue that told them to file.
 - **The ledger has a single writer per unit: the merge owner.** `PROGRESS.md`
   is untracked (ADR-0110); after a unit's PR merges, the orchestrator appends
-  the result to the main worktree's copy and moves the issue from
-  `in-progress` to `verification-pending`. The merge leaves the issue open.
-  Only the checks that the plan requires after the merge permit `verified` and
-  closing the issue as completed (ADR-0239). Unit PRs never touch the ledger
+  the result to the main worktree's copy and adds
+  `verification-pending` to the issue. The merge leaves the issue open.
+  Only the checks that the plan requires after the merge permit closing the
+  issue as completed (ADR-0239). Unit PRs never touch the ledger
   (parallel PRs would conflict on it by construction).
 - **A run carries only the issues of its own repository.** That is the
   repository that the checkout's `origin` names. The orchestrator and its
@@ -147,8 +146,8 @@ commands, and the `PROGRESS.md` ledger. Refines ADR-0054 for the desktop app.
   running on them, except the ones that a run started with
   `--file-into new-label` sets aside under a label of their own (ADR-0239); a maintainer
   who wants to read the loop's filings before it works them starts the run
-  with `--file-as backlog` and promotes by hand, by adding `todo`. An issue
-  that a person opens carries no state label, so it also waits in Backlog. The
+  with `--file-as backlog` and promotes by hand, by moving an issue to Todo. An
+  issue that a person opens also waits in Backlog. The
   rule lives in the operating docs and their pins
   (`packages/harness/src/harness-pins.test.mjs`).
 - Subagent-per-unit uses more tokens than a single session (multi-agent flows run

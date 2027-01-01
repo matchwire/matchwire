@@ -947,10 +947,15 @@ test("reservation refuses conflicting destinations, units that already have a br
 
 test("a quality issue gets no reservation while another one is unfinished or cannot be read", async () => {
   const noPrs = async () => ({ label: "fixture", exact: false, ok: true as const, prs: [] });
-  const quality = { ...issue, labels: [{ name: "quality-harness" }, { name: "todo" }] };
-  const unfinished = (state: string) =>
-    `gh api repos/org/repo/issues?state=open&labels=${state}&per_page=100 --paginate --slurp`;
-  const other = (id: number, name: string) => ({ id, number: id - 100, labels: [{ name }] });
+  const quality = { ...issue, labels: [{ name: "quality-harness" }] };
+  const open = (label: string) =>
+    `gh api repos/org/repo/issues?state=open&labels=${label}&per_page=100 --paginate --slurp`;
+  const other = (id: number, category: string | null, ...names: string[]) => ({
+    id,
+    number: id - 100,
+    labels: names.map((name) => ({ name })),
+    status: category === null ? null : { category },
+  });
   const base: Record<string, string> = {
     ...answers(),
     "gh api repos/org/repo/issues/1": JSON.stringify(quality),
@@ -959,8 +964,8 @@ test("a quality issue gets no reservation while another one is unfinished or can
     "git fetch --quiet --no-tags origin refs/heads/main": "",
     "git for-each-ref --format=%(refname) refs/heads": "",
     "git ls-remote --heads origin": "",
-    [unfinished("in-progress")]: "[[]]",
-    [unfinished("verification-pending")]: "[[]]",
+    [open("quality-bug")]: "[[]]",
+    [open("quality-harness")]: "[[]]",
   };
   const prepare = async (delta: Record<string, string | undefined>) => {
     const data: Record<string, string | undefined> = { ...base, ...delta };
@@ -987,23 +992,30 @@ test("a quality issue gets no reservation while another one is unfinished or can
   const passed = "git rev-parse --verify FETCH_HEAD^{commit}";
   for (const delta of [
     {},
-    { [unfinished("in-progress")]: JSON.stringify([[other(101, "quality-harness")]]) },
-    { [unfinished("in-progress")]: JSON.stringify([[other(102, "bug")]]) },
+    { [open("quality-harness")]: JSON.stringify([[other(101, "started")]]) },
+    {
+      [open("quality-bug")]: JSON.stringify([
+        [other(102, "backlog"), other(103, "planned", "held"), other(104, null)],
+        [{ id: 105, number: 5, labels: [], pull_request: {} }],
+      ]),
+    },
     {
       "gh api repos/org/repo/issues/1": JSON.stringify(issue),
-      [unfinished("in-progress")]: undefined,
+      [open("quality-bug")]: undefined,
     },
   ])
     assert.ok((await prepare(delta)).calls.includes(passed));
-  for (const state of ["in-progress", "verification-pending"]) {
+  for (const label of ["quality-bug", "quality-harness"]) {
     for (const [answer, expected] of [
-      [JSON.stringify([[], [other(102, "quality-bug")]]), /quality issue 2 is still/],
+      [JSON.stringify([[], [other(102, "started")]]), /quality issue 2 is still unfinished/],
+      [JSON.stringify([[other(102, "planned", "verification-pending")]]), /is still unfinished/],
       [undefined, /./],
       ["[]", /unreadable unfinished quality issues/],
       ['{"message":"error"}', /unreadable unfinished quality issues/],
-      [JSON.stringify([[{ id: 102, number: 2 }]]), /unreadable issue labels/],
+      [JSON.stringify([[{ id: 102, number: 2, labels: [] }]]), /unreadable issue status/],
+      [JSON.stringify([[{ id: 102, number: 2, status: null }]]), /unreadable issue labels/],
     ] as const) {
-      const result = await prepare({ [unfinished(state)]: answer });
+      const result = await prepare({ [open(label)]: answer });
       assert.match(result.error, expected);
       assert.ok(!result.calls.includes(passed));
     }

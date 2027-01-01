@@ -46,7 +46,7 @@ spec, PR or ledger entry (ADR-0239).
 
 - **Passed.** Set Done. If the issue still has work of its own, set Todo.
 - **Still waiting.** Comment what you read, how many times the date has
-  moved and the new `Check after:` date. Set Paused again. From the third
+  moved and the new date. Set Paused again with it. From the third
   move on, report the count.
 - **Failed.** Comment the evidence and set Todo. The next run can pick
   up the repair as an ordinary unit.
@@ -127,8 +127,8 @@ removing an existing check on text (ADR-0264).
 
 Scan all three sources before setup, regardless of title scores (ADR-0180).
 
-1. **Active work.** Include every open issue labelled `in-progress` or
-   `verification-pending`.
+1. **Active work.** Include every open issue whose status has the
+   category `started`.
 2. **Recent issues.** Include everything filed in this repository during
    the six hours before the scan.
 3. **Open PRs.** In every repository the local rules require, compare the

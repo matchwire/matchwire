@@ -1,6 +1,6 @@
 # 0239 — The tracker is the repository's own GitHub Issues, and a loop's scope is one label, milestone or issue URL
 
-Status: Accepted (2026-09-20), amended 2026-12-31 — the tracker is the GitHub Issues of the repository that `origin` names; labels hold the state, a pushed commit claims a unit, and the loop carries only issues by authors who can write to the repository; amended 2027-01-01 — a milestone can be the scope
+Status: Accepted (2026-09-20), amended 2026-12-31 — the tracker is the GitHub Issues of the repository that `origin` names; a pushed commit claims a unit, and the loop carries only issues by authors who can write to the repository; amended 2027-01-01 — a milestone can be the scope, and GitHub's issue status holds the state
 
 ## Context
 
@@ -76,18 +76,35 @@ Every entry procedure points to the same intake rule in `LOOP.md`. Checking
 only at the loop's entry would leave direct drafts, resumed work and scheduled
 starts free to act on a different target.
 
-### State is labels
+### State is the issue status
 
-An open issue carries at most one of `todo`, `in-progress`,
-`verification-pending` and `verified`. The last one goes on just before the
-issue closes. An open issue with none of them is in the backlog. `held` and
-`needs-human` sit beside these labels. This is the lifecycle that the quality
-sweep already uses (ADR-0223), so one repository has one meaning for each
-label.
+An open issue's state is the issue status that GitHub gives it: Backlog, Todo
+or In progress. An issue has exactly one status, a new one starts in Backlog,
+and every view of GitHub shows and filters it. A closed issue's state is its
+closing reason. Until 2027-01-01 labels held the state. Every change had to
+remove one label and add another, and an issue could carry none or two.
+
+Labels keep what a status cannot say: `held`, `needs-human`,
+`verification-pending` and the kind of a defect. The priority is the Priority
+field, and a piece of work that ends is a milestone. The quality sweep reads
+the same states (ADR-0223).
+
+**Tools compare a status's category, and never write one without reading it
+back.** An organization can rename a status, and its category stays. GitHub
+answers a write by an account that may not set a status with success and
+changes nothing.
+
+**In review counts as In progress.** GitHub sets it by itself when a pull
+request is linked to an issue, so it cannot carry a meaning of this loop.
+
+**Nobody assigns an issue.** GitHub moves an assigned issue from Backlog to
+Todo, where a run could select it.
 
 A merge does not finish a unit. The pull request says `Refs #<number>`, so the
-issue stays open under `verification-pending` until the checks on the merged
-revision pass.
+issue stays In progress with `verification-pending` until the checks on the
+merged revision pass. Closing it as completed is the record that they passed,
+so no label repeats it. The label comes off after the close. An interrupted
+finish then still shows that something is left to read.
 
 ### Whose issues the loop carries
 
@@ -99,7 +116,7 @@ remembering it. The rule for comments has no such check. A maintainer who
 wants an outsider's report carried restates it in an issue of their own that
 links the report.
 
-A label on the report is not enough, `todo` included. The reporter can edit
+A label or a status on the report is not enough. The reporter can edit
 the text after the maintainer read it, and the agent would then act on words
 that no maintainer saw. `next` lists the Todo issues that it left out for this
 reason, so a maintainer sees what is waiting to be restated.
@@ -107,13 +124,13 @@ reason, so a maintainer sees what is waiting to be restated.
 ### How a driver claims a unit
 
 **The claim is one reservation commit pushed to
-`feature/gh-<repositoryId>-<number>`.** GitHub cannot change a label on the
-condition that it still has its old value. Two drivers could both read `todo`
-and both write `in-progress`. A first push to a branch has that condition:
+`feature/gh-<repositoryId>-<number>`.** GitHub cannot change a status on
+the condition that it still has its old value. Two drivers could both read Todo
+and both write In progress. A first push to a branch has that condition:
 GitHub accepts one and refuses the other. `mw-unit-claim` makes the
 reservation and keeps its record in the common Git directory, so every
 worktree of the checkout sees the record and nothing commits it. The driver
-moves the label only after the reservation is confirmed.
+changes the status only after the reservation is confirmed.
 
 **The owned branch gets fast-forward pushes only.** The reservation proves who
 owns the branch, and a rebase would rewrite it. `main` comes in by a merge.
@@ -190,7 +207,7 @@ Gate 1 holds only a decision that the maintainer alone can make.
 issue last, and every run pauses at its Gate 1, `--autonomous` included. The
 unit is still drafted, so the question arrives with a plan attached. In an
 autonomous run the pause is the ordinary hold: the brief goes on the issue,
-the issue returns to `todo`, the run goes on selecting, and the held decisions
+the issue returns to Todo, the run goes on selecting, and the held decisions
 are asked in one message at the close (ADR-0079). Work that must not start
 stays in the backlog instead.
 
@@ -260,8 +277,8 @@ eligibility reads this condition.
 
 ### Waiting for an outside event
 
-**A paused issue carries `todo` and `held`, and a comment gives the date in a
-line `Check after: YYYY-MM-DD`.** The maintainer's words on 2026-12-19 were
+**A paused issue is in Todo with `held`, and its Start date is the day to
+check.** The maintainer's words on 2026-12-19 were
 “Use Paused for issues blocked by external factors”. An outside event is one
 that neither an agent nor the maintainer can bring about now, such as
 tomorrow's scheduled run or the next release. A wait for the maintainer's
@@ -269,20 +286,20 @@ answer is not one. Before this rule the same wait was written in the ledger,
 in the issue's state and in the run's memory. A run waited for the event and
 stopped, and the ledger still had three open lines for issues that were
 already done (ADR-0110). So the issue is the one home. The run that pauses it
-comments what to read, where, and the day to look, or the day to ask again
-when the event has no date. The newest such comment by a trusted author
-counts. The run then goes on (ADR-0058, ADR-0272).
+comments what to read and where, and sets the day to look, or the day to ask
+again when the event has no date. An outsider cannot set the field, so its
+value needs no check of an author. The run then goes on (ADR-0058, ADR-0272).
 
 `next` offers a paused issue whose date has come before any other issue,
 whatever its blockers and markers. The event may have happened, and reading it
 needs no draft. A fresh child runs this due check as the `check` phase of
 `unit`. It has three outcomes:
 
-- **Passed.** The issue is done, or returns to `todo` when it has work of its
+- **Passed.** The issue is done, or returns to Todo when it has work of its
   own left.
 - **Not yet.** A comment says what was read, how many times the date has moved
   and the new date. The issue is paused again.
-- **Failed.** A comment holds the evidence and the issue returns to `todo`,
+- **Failed.** A comment holds the evidence and the issue returns to Todo,
   where `next` selects the repair as an ordinary unit.
 
 A check writes no code, so it needs no reservation. It opens no pull request,
@@ -291,7 +308,8 @@ lead straight to a repair, because a run with no starts left would then begin
 a build. The number of moves has no cap. From the third on, the run reports
 the count, and the maintainer closes the issue or changes the check.
 
-An issue with `held` and no date is the maintainer's shelf. No run wakes it.
+An issue in Backlog with `held` is the maintainer's shelf. No run wakes it. An
+issue in Todo with `held` and no Start date is neither, so `next` reports it.
 
 A unit whose acceptance criterion needs a later event does not wait for it.
 Its spec says how the merge owner starts the event after the merge, for
@@ -318,12 +336,19 @@ maintainers only.
 - **Keep a separate tracker beside the public repository** — rejected: an
   outside reader could not follow the work, and an outside contributor's
   issue would need a second record.
-- **Hold the state in GitHub Projects fields** — rejected: a label is visible
-  on the issue to every reader, plain `gh` can write it, and the quality sweep
-  already uses labels.
+- **Hold the state in labels** — rejected: a label group has no rule that an
+  issue carries exactly one of them, and GitHub's own views do not know it.
+- **Hold the state in GitHub Projects fields** — rejected: a reader would need
+  the project to see it, and the issue already has a status.
+- **Keep labels and statuses in step with a workflow** — rejected: two records
+  of one state can disagree, and a reader could not tell which one is right.
+- **Use In review for a merged unit whose checks are left** — rejected: GitHub
+  sets it when a pull request is linked, before any merge.
+- **Keep a `verified` label on a closed issue** — rejected: the issue closes as
+  completed only after the checks pass, so the label said nothing more.
 - **Let a maintainer's label approve an outsider's issue** — rejected: the
   reporter can edit the text afterwards.
-- **Claim by the label alone** — rejected: a label cannot be written on the
+- **Claim by the status alone** — rejected: a status cannot be written on the
   condition that nobody else wrote first.
 - **Let the quality sweep take a milestone** — rejected: its two labels say
   which kind of defect an issue is, and it files under them. A milestone says
@@ -386,10 +411,12 @@ maintainers only.
   machine that still has them before that machine can claim the unit again.
 - Nothing fences a due check. Two runs could read the same event twice, which
   costs a second comment.
-- A label that a rule needs must exist. A run reports a missing one and stops
-  that write. It creates a label only where a skill says so.
+- A label or field that a rule needs must exist. Issue fields belong to an
+  organization, so a repository under a personal account has no Start date or
+  Priority. A run reports a missing one and stops that write. It creates a
+  label only where a skill says so.
 - `needs-human` does not keep an issue from being drafted. An issue that a
-  daily run holds at Gate 1 returns to `todo`, so the next day's run drafts or
+  daily run holds at Gate 1 returns to Todo, so the next day's run drafts or
   asks again until the maintainer answers.
 - An issue that a set-aside follow-up blocks is not selected until a run on
   the follow-up's label clears it. The closing report lists each such issue
@@ -399,3 +426,5 @@ maintainers only.
   issue alone.
 - Other repositories that use the harness package adopt these rules when they
   take a release that holds them. Each then uses its own issues and labels.
+- A pull request that closes its issue with a keyword makes the issue look done
+  before its checks. Nothing else marks that case, so `Refs` is a rule.

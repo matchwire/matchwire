@@ -63,9 +63,9 @@ outside Git.
    Before reserving, read the native issue again from the candidate URL.
    Match the repository ID, issue ID and number. Require an open issue
    with empty `assignees`, only the expected kind among the two quality
-   labels, and only `todo` among lifecycle labels. Verify label IDs and
-   names. Reject `held`, `needs-human`, local holds and any changed or
-   incomplete observation. Before each new start
+   labels, and the status Todo. Verify label IDs and names. Reject
+   `verification-pending`, `held`, `needs-human`, local holds and any
+   changed or incomplete observation. Before each new start
    require `readQualitySweepAllowance` from
    `@matchwire/evals/quality-sweep-admission` to return `ready` with positive
    `remaining`. Supply the unit, every scope URL, all retained starts, the
@@ -81,7 +81,7 @@ outside Git.
    `qualitySweepStartComment`.
    Include a stable start ID, canonical key, kind, public scopes, time,
    local date and zone. Reconcile the same start on retry.
-   Recheck readiness and ownership, then move to `in-progress`.
+   Recheck readiness and ownership, then move the issue to In Progress.
 5. Save `{ attempt, expected }` with the confirmed tip as `expected` and run
    `node packages/harness/src/worktree-create.mjs <name> feature/gh-<repositoryId>-<number> --owned <file>`.
    Follow `.github/CONTRIBUTING.md`. Before editing, publish one signed-off
@@ -92,7 +92,7 @@ outside Git.
    only. Confirm the new tip before continuing.
    Link the issue without auto-closing it. Require review, green checks and
    an authorized merge. Confirm the PR, repository, owner and merge SHA
-   before moving the open issue to `verification-pending`.
+   before adding `verification-pending` to the open issue.
 6. Run `replayGitHubRepair` in
    `apps/backend/src/testing/quality-github-replay.ts` with the bound
    destination, canonical issue key as owner, confirmed merge and every
@@ -100,15 +100,15 @@ outside Git.
    at that SHA, an isolated database and a bounded worker without tracker
    credentials. Only `passed` for the full synthetic MCP v2 set permits
    verification. Record a safe summary on the issue. Recheck ownership,
-   holds, dependencies and the unchanged evidence set. Move to `verified`,
-   then close as completed. For missing or unsupported originals, failures
-   or interrupted replay, keep verification pending with the reason.
+   holds, dependencies and the unchanged evidence set. Close as completed,
+   then remove `verification-pending`. For missing or unsupported originals,
+   failures or interrupted replay, keep verification pending with the reason.
 
-For each label transition persist the intent from
-`prepareGitHubLifecycle(transport, ref, [next], [previous])`. Advance one
-step at a time with `advanceGitHubLifecycle(transport, intent)` until
-complete. Save the updated intent even on error. Read back each write
+For each change of an open issue's status or workflow labels, persist the
+intent from `prepareGitHubLifecycle(transport, ref, { status, add, remove })`.
+Advance one step at a time with `advanceGitHubLifecycle(transport, intent)`
+until complete. Save the updated intent even on error. Read back each write
 before continuing. On a lost response reconcile the same operation before
-any retry, including a pending close after verification. Never undo a hold
-or repeat a completed repair. On quota exhaustion wait for the provider's
+any retry, including a pending close or label removal after verification.
+Never undo a hold or repeat a completed repair. On quota exhaustion wait for the provider's
 reset and never fall back to a paid API. Report issues, PRs, pending checks, holds and remaining queue depth.

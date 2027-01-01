@@ -26,7 +26,6 @@ import {
   githubScopeSchema,
   githubConfigSchema,
   githubDestination,
-  lifecycleBinding,
   issueSchema,
   relationSchema,
   relations,
@@ -179,11 +178,7 @@ export class GitHubWriterAdapter
         throw new WriterFault("progress-scope-mismatch");
       return saved;
     }
-    if (!intent) return destination;
-    const todo = (await lifecycleBinding(this.transport, destination)).find(
-      (l) => l.name === "todo",
-    );
-    return githubScopeSchema.parse({ ...destination, todo });
+    return destination;
   }
   id(issue: Issue) {
     return ownerId({ ...this.config, id: issue.native.id, number: issue.native.number });
@@ -262,14 +257,15 @@ export class GitHubWriterAdapter
   }
   async create(scope: GitHubScope, title: string, description: string) {
     if (
-      !isDeepStrictEqual(scope, await this.scope(scope.todo ? { fresh: true } : undefined)) ||
+      !isDeepStrictEqual(scope, await this.scope({ saved: scope })) ||
       scope.selection.kind !== "label"
     )
       throw new WriterFault("create-outside-scope");
     const reply = await this.transport.json("POST", `${repoPath(scope)}/issues`, {
       title,
       body: description,
-      labels: [scope.selection.name, ...(scope.todo ? [scope.todo.name] : [])],
+      labels: [scope.selection.name],
+      status: "Todo",
     });
     if (reply.status !== 201) throw new WriterFault("create-unconfirmed");
     const native = issueSchema.parse(reply.data),
@@ -278,8 +274,11 @@ export class GitHubWriterAdapter
     return id;
   }
   createdMatches(issue: Issue, title: string, description: string, scope: GitHubScope) {
-    const snapshot = this.snapshot(issue);
+    const snapshot = this.snapshot(issue),
+      { labels, status } = issue.native;
+    const isTodoLabel = (label: { id: number }) => label.id === scope.todo?.id;
     return (
+      (status?.category === "planned" || labels.some(isTodoLabel)) &&
       snapshot.title === title &&
       snapshot.description === description &&
       snapshot.state === "open" &&
@@ -288,11 +287,8 @@ export class GitHubWriterAdapter
       snapshot.milestone === null &&
       scope.selection.kind === "label" &&
       isDeepStrictEqual(
-        issue.native.labels.map(({ id, name }) => ({ id, name })).sort((a, b) => a.id - b.id),
-        [
-          { id: scope.selection.id, name: scope.selection.name },
-          ...(scope.todo ? [scope.todo] : []),
-        ].sort((a, b) => a.id - b.id),
+        labels.filter((label) => !isTodoLabel(label)).map(({ id, name }) => ({ id, name })),
+        [{ id: scope.selection.id, name: scope.selection.name }],
       ) &&
       isDeepStrictEqual(snapshot.relations, {
         parent: null,

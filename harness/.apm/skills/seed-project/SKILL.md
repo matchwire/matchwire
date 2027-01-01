@@ -1,19 +1,19 @@
 ---
 name: seed-project
-description: Seed a labelled set of issues from one free-text instruction — one research issue per perspective plus one consolidation gate — so `loop-issues` can carry it from audit through filing to implementation. Writes issues only; no source edits.
+description: Seed a milestone of issues from one free-text instruction — one research issue per perspective plus one consolidation gate — so `loop-issues` can carry it from audit through filing to implementation. Writes issues only; no source edits.
 argument-hint: ["<instruction>"]
 disable-model-invocation: false
 ---
 
 # Create or find a project
 
-A project is a label `project:<slug>` and the issues that carry it. Take
-one instruction and return the label's URL for `loop-issues`. Write only
-that label and issues. Follow
+A project is a milestone and the issues in it. Take one instruction and
+return the milestone's URL for `loop-issues`. Write only that milestone
+and its issues. Follow
 [GitHub Issues as the tracker](../loop-issues/references/ISSUES.md), and
 `agent-runtime` for writes and partial recovery.
 
-- **You** create the label, one issue to consolidate the findings and
+- **You** create the milestone, one issue to consolidate the findings and
   one research issue per perspective.
 - **Auditors** run later in the loop. Each files one improvement per
   finding.
@@ -29,7 +29,7 @@ assignment. Leave the state out of the instructions for auditors.
 
 The consolidation issue of a project holds the instruction verbatim in a
 code block. Search for it as `seed-issue` step 1 says. If you find it,
-return the URL of its `project:` label. If the project is incomplete,
+return the URL of its milestone. If the project is incomplete,
 create only the missing issues first. If a project merely covers similar
 ground, mention it in your report and continue.
 
@@ -48,18 +48,18 @@ and the consolidation issue. If an audit belongs to another repository,
 name it in your report and leave it out. If a required source is missing,
 report the gap and stop before any write.
 
-## 3. Create the label and the consolidation issue
+## 3. Create the milestone and the consolidation issue
 
-1. Create the label with
-   `gh label create 'project:<slug>' --description '<purpose>'`. The
-   slug states the instruction and month in lower-case words, and the whole
-   name has at most 50 characters. State the purpose in one sentence of at
-   most 100 characters. `loop-issues` reads it to decide what belongs here.
-2. File the consolidation issue under the label **without `todo`**, so that
-   no loop can take it before its blockers exist. Its body includes the
-   exact instruction in a code block, the perspectives and their shared
-   boundaries. Explain that audits run independently, consolidation follows
-   all audits and implementation follows the approved order.
+1. Create the milestone with
+   `gh api repos/<owner>/<repo>/milestones -f title='<title>' -f description='<purpose>' --jq .html_url`.
+   The title states the instruction and month. State the purpose in a few
+   sentences. `loop-issues` reads it to decide what belongs here.
+2. File the consolidation issue in the milestone and **leave it in
+   Backlog**, so that no loop can take it before its blockers exist. Its
+   body includes the exact instruction in a code block, the perspectives
+   and their shared boundaries. Explain that audits run independently,
+   consolidation follows all audits and implementation follows the
+   approved order.
 
 In every issue, describe the work and its evidence. Leave approval, human
 decisions and stop conditions to the current `LOOP.md` and `loop-issues`,
@@ -81,7 +81,7 @@ each perspective. Give each auditor three things.
   filed here. Set the links as shown below. Report a finding that belongs
   to another repository, or that must not be public, instead of filing it.
 
-Give each audit the project label and the assigned state.
+File each audit in the milestone with the assigned state.
 
 ## 5. Connect the issues
 
@@ -111,7 +111,7 @@ only if the instruction asks the maintainer to decide the plan
 (`seed-issue` §New issues). The builder applies the approved
 table. Completion unblocks the improvements.
 
-## 6. Return the label URL
+## 6. Return the milestone URL
 
 Include every issue number with its role or perspective, the shared boundaries
 and what you chose to leave out. Explain that the maintainer can stop the

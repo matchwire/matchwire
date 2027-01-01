@@ -156,7 +156,7 @@ export async function readQualitySweepAllowance(
       const reason = issue.state === "closed" ? issue.state_reason : null;
       const finished =
         reason === "completed"
-          ? lifecycle(issue, binding)?.state === "verified"
+          ? lifecycle(issue, binding)?.state === "done"
           : (reason === "not_planned" || reason === "duplicate") &&
             (await declined(transport, scope, ref.number, native));
       if (!finished) return pending("owned work unresolved");

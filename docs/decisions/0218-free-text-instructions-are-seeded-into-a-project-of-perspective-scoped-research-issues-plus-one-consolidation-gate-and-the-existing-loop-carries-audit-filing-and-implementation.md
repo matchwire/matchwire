@@ -3,8 +3,8 @@
 Status: Accepted (2026-09-03); revised in place 2026-09-04 — the
 seeded project's identity moved out of the ledger and into the loop input: the
 ledger line, its compaction carry-forward and the `seed` kind are retired;
-amended 2026-12-31 — a project is a `project:<slug>` label and its GitHub
-issues
+amended 2026-12-31 — a project is a set of GitHub issues; amended
+2027-01-01 — that set is a milestone
 
 ## Context
 
@@ -34,21 +34,22 @@ implements duplicates.
 ## Decision
 
 **A free-text instruction is seeded, not looped.** A `seed-project` procedure
-turns the instruction into issues and nothing else. It creates one label
-`project:<slug>`, one research-only issue per perspective, and one
+turns the instruction into issues and nothing else. It creates one
+milestone, one research-only issue per perspective, and one
 consolidation issue that every research issue blocks. The research issues do
 not depend on each other. Each carries the filing contract for the improvements
-that it will file: under the same label, related to the research issue, and
+that it will file: in the same milestone, related to the research issue, and
 blocked by the consolidation issue.
 
-**A project is a label.** The loop takes a label URL as its scope (ADR-0239), so
-the label is both the group and the scope, and nothing else has to be kept in step
-with it. Its description states the purpose in one sentence, which
-`loop-issues` reads to decide whether a finding belongs there. The description
-is too short for an instruction, so the consolidation issue holds the
-instruction verbatim in a code block. That is where a repeated seed finds it.
+**A project is a milestone.** The loop takes a milestone URL as its scope
+(ADR-0239), so the milestone is both the group and the scope, and nothing else
+has to be kept in step with it. A seeded project ends, and a milestone shows its
+progress and can be closed. Its description states the purpose, which
+`loop-issues` reads to decide whether a finding belongs there. The
+consolidation issue holds the instruction verbatim in a code block. That is
+where a repeated seed finds it.
 
-**The consolidation issue is filed first and without `todo`.** Its blockers
+**The consolidation issue is filed first and stays in Backlog.** Its blockers
 can be set only once the audits exist. If it were ready before then, another
 driver could take it with nothing to consolidate. It gets its state after
 every audit is set as its blocker and the blockers have been read back.
@@ -172,9 +173,9 @@ form “set blockedBy on consolidation issue 7” backwards.
 - **One audit unit for the whole instruction** — rejected: the 2026-07 sweep
   measured that a whole-codebase audit does not fit one reviewable unit, and
   a single audit cannot hand its perspectives to separate units.
-- **Seed the project as a milestone** — rejected: the label already gives the
-  loop one URL, and a second form would need a rule for choosing between them.
-  A maintainer who plans in milestones opens one and passes its URL.
+- **Seed the project as a label** — rejected: a label has no end, its
+  description holds at most 100 characters, and it stays in the list of labels
+  after the work is done.
 - **The seed labels the consolidation issue `needs-human`, so that every run
   waits for the maintainer there** — rejected. The concern was an unattended
   run that files tens of improvements and implements them all with no human
@@ -204,8 +205,8 @@ form “set blockedBy on consolidation issue 7” backwards.
   existing gates and liveness, and a maintainer can instead run
   `seed-project` alone to create and inspect the project before looping.
 - Two loops started on the same instruction within the seed's own window
-  can still create two projects, or two issues. A label's name is unique, but
-  two seeds may choose two slugs, and nothing makes an issue unique. The window
+  can still create two projects, or two issues. A milestone's title is unique, but
+  two seeds may choose two titles, and nothing makes an issue unique. The window
   is one seed dispatch wide, and the second one is
   visible in the seed's report; that residue is accepted over a machine-local lock,
   which would not reach a second machine.

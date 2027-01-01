@@ -108,7 +108,7 @@ the procedure requests.
   if the request is too large for one unit.
 - [seed-project](../../harness/.apm/skills/seed-project/SKILL.md) starts a
   broader investigation, for example `seed-project "Audit setup and upgrade documentation"`.
-  It returns the URL of a `project:` label for the loop. Research issues feed a
+  It returns the URL of a milestone for the loop. Research issues feed a
   consolidation issue that fixes the implementation wave. Its draft meets
   Gate 1 like any other draft; put the `needs-human` label on it when you
   want an autonomous run to hold it for you. Once your answer in the

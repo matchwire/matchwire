@@ -174,7 +174,7 @@ test("mixed saved generations remain protected by the same retention view", asyn
       trials = [f.trial(1), f.trial(2)];
     for (const [i, t] of trials.entries()) {
       const seeded = await f.seed(t, store, i === 0);
-      expect(seeded.result.scope.todo !== undefined).toBe(i !== 0);
+      expect(seeded.result.scope.todo !== undefined).toBe(i === 0);
       collectScope(scope, store, t.inventory, config);
     }
     await observeScope(scope, new GitHubWriterAdapter(native.transport(), config));

@@ -249,19 +249,24 @@ function refuseParallelQualityUnit(unit: ReturnType<typeof reservationBinding>, 
   const own = api(`repos/${unit.repository}/issues/${unit.number}`) as { id?: unknown };
   if (own.id !== unit.id) throw new Error("native Issue identity mismatch");
   if (!isQuality(own)) return;
-  for (const state of ["in-progress", "verification-pending"]) {
+  for (const label of QUALITY_LABELS) {
     const pages = api(
-      `repos/${unit.repository}/issues?state=open&labels=${state}&per_page=100`,
+      `repos/${unit.repository}/issues?state=open&labels=${label}&per_page=100`,
       "--paginate",
       "--slurp",
     );
     if (!Array.isArray(pages) || !pages.length || !pages.every((page) => Array.isArray(page)))
       throw new Error("unreadable unfinished quality issues");
-    for (const other of pages.flat() as { id?: unknown; number?: unknown }[]) {
+    for (const other of pages.flat() as Record<string, unknown>[]) {
       if (!Number.isSafeInteger(other?.id)) throw new Error("unreadable unfinished quality issues");
-      if (other.id !== unit.id && isQuality(other))
+      if (other.id === unit.id || other.pull_request !== undefined) continue;
+      // An issue older than statuses answers null. An answer without the field tells nothing.
+      const status = other.status as { category?: unknown } | null | undefined;
+      if (status !== null && typeof status?.category !== "string")
+        throw new Error("unreadable issue status");
+      if (status?.category === "started" || names(other).includes("verification-pending"))
         throw new Error(
-          `quality issue ${String(other.number)} is still ${state}, so no reservation was made`,
+          `quality issue ${String(other.number)} is still unfinished, so no reservation was made`,
         );
     }
   }

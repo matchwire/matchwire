@@ -1,12 +1,14 @@
 import { expect, test } from "vitest";
 import {
   githubLifecycleLabels,
+  githubPriorities,
   readScopeCandidates,
   resolveReadScope,
   resolveScope,
   scopeFromUrl,
+  type NativeIssue,
 } from "./quality-github-scope";
-import { config, nativeIssue } from "./quality-github-scope-fixture";
+import { config, nativeIssue, status } from "./quality-github-scope-fixture";
 import { API, type GitHubReply, type GitHubTransport } from "./quality-github-transport";
 
 const path = `/repos/${config.repository}`,
@@ -18,9 +20,20 @@ const labels = ["general", ...Object.values(githubLifecycleLabels).flat()].map((
   name,
 }));
 const label = (name: string) => labels.find((row) => row.name === name)!;
-function issue(number = 1, names = ["general", "todo"]) {
-  return { ...nativeIssue(number + 100, number), labels: names.map(label) };
+function issue(number = 1, names: string[] = [], native: Partial<NativeIssue> = {}): NativeIssue {
+  return {
+    ...nativeIssue(number + 100, number),
+    status: status.todo,
+    labels: ["general", ...names].map(label),
+    ...native,
+  };
 }
+const prioritized = (name: string): Partial<NativeIssue> => ({
+  issue_field_values: [
+    { issue_field_name: "Effort", single_select_option: { name: "Low" } },
+    { issue_field_name: "Priority", single_select_option: { name } },
+  ],
+});
 function service() {
   const issues = [issue()],
     calls: string[] = [],
@@ -144,28 +157,29 @@ test("bound read scope rejects wrong native repository and Issue IDs", async () 
       }),
     ).rejects.toThrow();
 });
-test.each([
-  ["general"],
-  ["general", "todo", "verified"],
-  ["general", "todo", "foundation", "stage1"],
-  ["general", "todo", "priority:low", "priority:high"],
-  ["general", "verification-pending"],
-  ["general", "in-progress"],
-  ["general", "verified"],
-  ["general", "todo", "held"],
-  ["general", "todo", "todo"],
-])("non-ready native labels %j withhold with zero mutations", async (...names) => {
+test.each<[string, string[], Partial<NativeIssue>]>([
+  ["Backlog", [], { status: status.backlog }],
+  ["older than statuses", [], { status: null }],
+  ["without a readable status", [], { status: undefined }],
+  ["with an unknown status", [], { status: { category: "other" } }],
+  ["in two build orders", ["foundation", "stage1"], {}],
+  ["Todo and awaiting verification", ["verification-pending"], {}],
+  ["awaiting verification", ["verification-pending"], { status: status.started }],
+  ["in progress", [], { status: status.started }],
+  ["held", ["held"], {}],
+  ["labelled twice", ["held", "held"], {}],
+])("an issue %s is withheld with zero mutations", async (_, names, native) => {
   const f = service();
-  f.issues[0] = issue(1, names);
+  f.issues[0] = issue(1, names, native);
   expect((await f.read()).selected).toBeNull();
   expect(f.calls.every((call) => call.startsWith("GET ") || call === "POST /graphql")).toBe(true);
 });
 test("missing definitions, conflicting IDs, invocation hold and closed Todo withhold", async () => {
   const f = service();
-  f.definitions(labels.filter((row) => row.name !== "verified"));
+  f.definitions(labels.filter((row) => row.name !== "verification-pending"));
   await expect(f.read()).rejects.toThrow();
   f.definitions(labels);
-  f.issues[0]!.labels[1] = { id: 999, name: "todo" };
+  f.issues[0]!.labels.push({ id: 999, name: "mcp" });
   expect((await f.read()).selected).toBeNull();
   f.issues[0] = issue();
   expect((await f.read("absent", new Set([key]))).selected).toBeNull();
@@ -182,14 +196,14 @@ test.each(["active", "unknown", "unclaimed", "", "other"])(
 test("stale activity is selectable without taking over", async () => {
   expect((await service().read("stale")).selected?.key).toBe(key);
 });
-test.each(["open", "not_planned", "pending", "complete", "conflicting", "unreadable"])(
+test.each(["open", "not_planned", "pending", "complete", "held", "unreadable"])(
   "outside-scope dependency %s is read natively",
   async (state) => {
     const f = service(),
-      dependency = issue(2, [state === "pending" ? "verification-pending" : "verified"]);
+      dependency = issue(2, state === "pending" ? ["verification-pending"] : []);
     dependency.state = state === "open" ? "open" : "closed";
     dependency.state_reason = state === "not_planned" ? "not_planned" : "completed";
-    if (state === "conflicting") dependency.labels.push(label("todo"));
+    if (state === "held") dependency.labels.push(label("held"));
     f.issues.push(dependency);
     f.overrides.set(
       `${path}/issues/1/dependencies/blocked_by?per_page=100&page=1`,
@@ -233,11 +247,9 @@ test("ranking is human tier, build order, priority, canonical key independent of
     0,
     1,
     ...[
-      issue(1, ["general", "todo", "needs-human", "foundation", "priority:urgent"]),
-      ...githubLifecycleLabels.order.map((order, i) => issue(i + 2, ["general", "todo", order])),
-      ...githubLifecycleLabels.priority.map((priority, i) =>
-        issue(i + 7, ["general", "todo", priority]),
-      ),
+      issue(1, ["needs-human", "foundation"], prioritized("Urgent")),
+      ...githubLifecycleLabels.order.map((order, i) => issue(i + 2, [order])),
+      ...githubPriorities.map((priority, i) => issue(i + 7, [], prioritized(priority))),
       issue(11),
       issue(12),
     ],
@@ -283,7 +295,7 @@ test("conflicting native open/completed state is unknown rather than ready", asy
 test("owned readiness observes bound scope without pretending absent activity", async () => {
   const f = service();
   const scope = await scopeFromUrl(f.transport, labelUrl);
-  f.issues[0]!.labels = [label("general"), label("in-progress")];
+  f.issues[0]!.status = status.started;
   const { readScopeReadiness } = await import("./quality-github-scope");
   expect((await readScopeReadiness(f.transport, scope)).candidates[0]).toMatchObject({
     key,
@@ -296,7 +308,7 @@ test("owned readiness observes bound scope without pretending absent activity", 
   });
   f.issues[0]!.labels.push(label("held"));
   expect((await readScopeReadiness(f.transport, scope)).candidates[0]?.held).toBe(true);
-  f.issues[0]!.labels = [label("todo")];
+  f.issues[0]!.labels = [];
   expect((await readScopeReadiness(f.transport, scope)).candidates).toEqual([]);
   const single = await scopeFromUrl(f.transport, `${url}/issues/1`);
   expect(

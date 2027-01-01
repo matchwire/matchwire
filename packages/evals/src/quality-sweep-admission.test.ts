@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { githubLifecycleLabels } from "./quality-github-scope";
-import { config, nativeIssue } from "./quality-github-scope-fixture";
+import { config, nativeIssue, status } from "./quality-github-scope-fixture";
 import { API, type GitHubReply, type GitHubTransport } from "./quality-github-transport";
 import { qualitySweepStartComment, readQualitySweepAllowance } from "./quality-sweep-admission";
 import type { QualitySweepStart } from "./quality-sweep-budget";
@@ -19,6 +19,7 @@ const now = Date.parse("2026-03-08T16:00:00Z"),
 
 type State = {
   labels: string[];
+  status?: { category: string };
   state?: "open" | "closed";
   reason?: string | null;
   closedBy?: { id: number; login: string } | null;
@@ -26,21 +27,28 @@ type State = {
 const maintainer = { id: 9, login: "maintainer" };
 const issue = (
   number: number,
-  { labels: names, state = "open", reason = null, closedBy = null }: State,
+  {
+    labels: names,
+    status: native = status.todo,
+    state = "open",
+    reason = null,
+    closedBy = null,
+  }: State,
 ) => ({
   ...nativeIssue(number + 100, number),
   closed_by: closedBy,
   labels: names.map((name) => labels.find((label) => label.name === name)!),
+  status: native,
   state,
   state_reason: reason,
 });
 const verified: State = {
-  labels: ["quality-bug", "verified"],
+  labels: ["quality-bug"],
   state: "closed",
   reason: "completed",
 };
 const declined: State = {
-  labels: ["quality-bug", "in-progress"],
+  labels: ["quality-bug"],
   state: "closed",
   reason: "not_planned",
   closedBy: maintainer,
@@ -125,7 +133,7 @@ function github(
     });
   return { read, calls };
 }
-const todo = issue(2, { labels: ["quality-harness", "todo"] });
+const todo = issue(2, { labels: ["quality-harness"] });
 const ready = { status: "ready", remaining: 1, localDate: "2026-03-09", timeZone: "Asia/Tokyo" };
 const pending = (reason: string) => ({ status: "pending", reason });
 
@@ -136,20 +144,22 @@ test("admits a start when every earlier unit is verified, and writes nothing", a
 });
 
 test.each<[string, State]>([
-  ["in progress", { labels: ["quality-bug", "in-progress"] }],
-  ["awaiting verification", { labels: ["quality-bug", "verification-pending"] }],
-  ["held in progress", { labels: ["quality-bug", "in-progress", "held"] }],
+  ["in progress", { labels: ["quality-bug"], status: status.started }],
+  [
+    "awaiting verification",
+    { labels: ["quality-bug", "verification-pending"], status: status.started },
+  ],
+  ["held in progress", { labels: ["quality-bug", "held"], status: status.started }],
 ])("holds while another unit is %s, even when no local start names it", async (_, state) => {
   expect(await github([issue(1, state), todo]).read()).toEqual(pending("owned work unresolved"));
 });
 
 test.each<[string, State]>([
-  ["back in todo", { labels: ["quality-bug", "todo"] }],
-  ["closed without verification", { ...verified, labels: ["quality-bug", "in-progress"] }],
-  ["closed as completed by a maintainer only", { ...declined, reason: "completed" }],
+  ["back in todo", { labels: ["quality-bug"] }],
+  ["closed without verification", { ...verified, labels: ["quality-bug", "verification-pending"] }],
   ["closed without a reason", { ...declined, reason: null }],
   ["reopened after a decline", { ...declined, state: "open", reason: "reopened" }],
-  ["moved out of the scopes", { labels: ["in-progress"] }],
+  ["moved out of the scopes", { labels: [], status: status.started }],
 ])("holds while a started unit is %s", async (_, state) => {
   const f = github([issue(1, state), todo], [comment(start(1), 1)]);
   expect(await f.read({ starts: [start(1)] })).toEqual(pending("owned work unresolved"));
@@ -206,14 +216,14 @@ test.each([
 
 test("a new local day does not release an unfinished unit", async () => {
   const old = start(1, "2026-03-01T15:10:00Z");
-  const f = github([issue(1, { labels: ["quality-bug", "todo"] }), todo]);
+  const f = github([issue(1, { labels: ["quality-bug"] }), todo]);
   expect(await f.read({ starts: [{ ...old, localDate: "2026-03-02" }] })).toEqual(
     pending("owned work unresolved"),
   );
 });
 
 test("the unit itself may already be in progress, and its own start still counts", async () => {
-  const own = issue(2, { labels: ["quality-harness", "in-progress"] });
+  const own = issue(2, { labels: ["quality-harness"], status: status.started });
   const mine = { ...start(2), kind: "harness" as const };
   const f = github([issue(1, verified), own], [comment(start(1), 1), comment(mine, 2)]);
   expect(await f.read({ starts: [mine] })).toEqual(pending("start history disagrees"));
@@ -233,7 +243,7 @@ test.each([
 });
 
 test("holds when an open issue has no readable state", async () => {
-  const f = github([issue(1, { labels: ["quality-bug"] }), todo]);
+  const f = github([issue(1, { labels: ["quality-bug"], status: { category: "other" } }), todo]);
   expect(await f.read()).toEqual(pending("issue state unreadable"));
 });
 

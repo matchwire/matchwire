@@ -10,7 +10,12 @@ import {
 } from "@matchwire/evals/quality-artifacts";
 import { TrackerQualityWriter } from "@matchwire/evals/quality-writer";
 import { GitHubQualityWriter, GitHubWriterAdapter } from "@matchwire/evals/quality-github-writer";
-import { config, finding, type nativeFixture } from "@matchwire/evals/quality-github-fixture";
+import {
+  config,
+  finding,
+  operationScope,
+  type nativeFixture,
+} from "@matchwire/evals/quality-github-fixture";
 import { outcomeManifest, type Inventory } from "@matchwire/evals/quality-outcomes";
 import { newQualityRecord } from "./quality-record";
 import { newDiagnosis, finishDiagnosis } from "./quality-diagnosis";
@@ -237,7 +242,7 @@ export function retentionFixture(
     const writer = legacy
       ? new TrackerQualityWriter(
           Object.assign(new GitHubWriterAdapter(native.transport(), config), {
-            scope: async () => config,
+            scope: async () => operationScope,
           }),
           directory,
         )

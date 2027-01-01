@@ -36,14 +36,13 @@ Split the scan into three parts along the line of what can be mechanised.
 
 **Population — the agent reads GitHub.** It reads three sets with `gh`:
 
-- every open issue labelled `in-progress` or `verification-pending`, listed in
-  full
+- every open issue whose status has the category `started`, listed in full
 - every issue filed in this repository in the last six hours, for the `filed:`
   line below
 - the files of every open pull request, for the comparison below
 
-`verification-pending` counts because its change has just reached `main`, where
-a second unit could repeat it. `pnpm check` reads no remote state. Its one
+That includes an issue with `verification-pending`, because its change has just
+reached `main`, where a second unit could repeat it. `pnpm check` reads no remote state. Its one
 fetch is the SAST binary, pinned by digest and kept per machine (ADR-0039).
 `check-specs-archive.mjs` refuses to say whether an issue was merged for the
 same reason (ADR-0112). So the check gets no token, and the agent passes what
@@ -239,9 +238,9 @@ to Todo. No new human gate.
 - What a scan enumerated is not inspectable offline, and neither is whether a
   unit owed a filing seat. A record a writer edits by hand passes the guard;
   the reader is the judge and review.
-- The population is read by label at one instant, so the ranking does not see a
-  sibling that carries neither label then: one not yet claimed, one already
-  closed, or one filed after the seat. A held draft is back in `todo`, so it is
+- The population is read by status at one instant, so the ranking does not see a
+  sibling that has not started then: one not yet claimed, one already
+  closed, or one filed after the seat. A held draft is back in Todo, so it is
   not listed either. The `filed:` line catches only those filed in the last six
   hours. Adding closed issues is capped by `POOL_LIMIT`, past which
   `narrowPool` drops the candidates that started more than seven days ago.

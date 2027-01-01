@@ -8,7 +8,16 @@ import {
   githubProgressSchema,
   githubOperationFor,
 } from "./quality-github-writer";
-import { config, finding, original, nativeFixture, nativeIssue } from "./quality-github-fixture";
+import {
+  config,
+  finding,
+  operationScope,
+  original,
+  nativeFixture,
+  nativeIssue,
+  status,
+} from "./quality-github-fixture";
+import { TrackerQualityWriter } from "./quality-writer";
 const roots: string[] = [];
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -106,7 +115,7 @@ test.each([
     f.calls.slice(before).filter((c) => c === "upload" || c.startsWith("POST /repos")),
   ).toEqual([]);
 });
-test.each(["assignees", "labels", "todo-name", "milestone", "body", "state"])(
+test.each(["assignees", "labels", "milestone", "body", "state"])(
   "foreign %s edits survive with pending",
   async (field) => {
     const f = setup(),
@@ -117,7 +126,6 @@ test.each(["assignees", "labels", "todo-name", "milestone", "body", "state"])(
     if (!i) throw Error("missing owner");
     if (field === "assignees") i.assignees = [{ id: 99 }];
     if (field === "labels") i.labels.push({ id: 99, name: "foreign" });
-    if (field === "todo-name") i.labels[1]!.name = "verified";
     if (field === "milestone") i.milestone = { id: 99 };
     if (field === "body") i.body += "foreign";
     if (field === "state") i.state = "closed";
@@ -331,7 +339,7 @@ function legacy(boundary: "create" | "comment") {
       "utf8",
     ),
   );
-  f.issues.push(...frozen.issues);
+  for (const issue of frozen.issues) f.issues.push({ ...issue, status: status.todo });
   f.comments.push(...frozen.comments);
   f.assets.push(...frozen.assets);
   for (const [id, bytes] of frozen.contents) f.contents.set(id, Buffer.from(bytes, "base64"));
@@ -367,65 +375,64 @@ test.each(["create", "comment"] as const)(
     expect(f.calls.some((c) => c.includes("/labels?"))).toBe(false);
   },
 );
-test.each(["legacy-first", "new-first"])(
-  "mixed intent shares the destination asset: %s",
+/** Retained operations name the `todo` label that their issue was created with. */
+const labelled = (f: ReturnType<typeof setup>) =>
+  new TrackerQualityWriter(
+    Object.assign(new GitHubWriterAdapter(f.transport(), config), {
+      scope: async () => operationScope,
+    }),
+    f.dir,
+  );
+test.each(["retained-first", "new-first"])(
+  "operations from before and after issue statuses share the destination asset: %s",
   async (order) => {
-    const f = legacy("create"),
+    const f = setup(),
+      retained = finding(),
       next = finding();
-    const inputs = order === "legacy-first" ? [f.p.finding, next] : [next, f.p.finding];
-    for (const input of inputs) {
-      const result = await f.writer().run(input, original);
+    for (const input of order === "retained-first" ? [retained, next] : [next, retained]) {
+      const result = await (input === retained ? labelled(f) : f.writer()).run(input, original);
       expect(result).toMatchObject({
         state: "complete",
         owner: "github:11:101:1",
         originalReference: "github-asset:11:22:301",
       });
       if (result.state !== "complete") throw Error("completion");
-      expect(result.scope.todo).toEqual(input === next ? { id: 34, name: "todo" } : undefined);
+      expect(result.scope).toEqual(input === retained ? operationScope : config);
       expect(result.operation).toBe(githubOperationFor(result.scope, input));
+      expect(await f.writer().run(input, original)).toEqual(result);
     }
     expect(f.issues).toHaveLength(1);
     expect(f.comments).toHaveLength(2);
     expect(f.assets).toHaveLength(1);
-    expect(f.issues[0]?.labels).toEqual([{ id: 33, name: "quality-bug" }]);
-    expect(f.contents.get(301)).toEqual(original);
   },
 );
-test.each(["missing", "duplicate-name", "duplicate-id"])(
-  "invalid new lifecycle binding %s mutates nothing",
-  async (mode) => {
-    const f = setup();
-    if (mode === "missing") f.labels.splice(1, 1);
-    else
-      f.labels.push({
-        id: mode === "duplicate-id" ? 34 : 99,
-        name: mode === "duplicate-name" ? "todo" : "foreign",
-      });
-    expect((await f.writer().run(finding(), original)).state).toBe("pending");
-    expect(f.calls.filter((c) => c === "upload" || c.startsWith("POST /repos"))).toEqual([]);
-  },
-);
-test.each(["exact", "missing", "extra", "wrong-name", "wrong-id"])(
-  "new create verifies exact native labels: %s",
+test("a retained create that lost its reply accepts the issue with its Todo label", async () => {
+  const f = setup(),
+    input = finding();
+  f.lose.add("create");
+  expect((await labelled(f).run(input, original)).state).toBe("pending");
+  f.issues[0]!.status = status.backlog;
+  expect((await f.writer().run(input, original)).state).toBe("pending");
+  f.issues[0]!.labels.push(operationScope.todo);
+  expect((await f.writer().run(input, original)).state).toBe("complete");
+  expect(f.issues).toHaveLength(1);
+});
+test.each(["exact", "extra-label", "status-ignored"])(
+  "a new issue has exactly its quality label and the Todo status: %s",
   async (mode) => {
     const f = setup(),
       input = finding();
     f.lose.add("create");
     await f.writer().run(input, original);
     const issue = f.issues[0]!;
-    expect(issue.labels).toEqual([
-      { id: 33, name: "quality-bug" },
-      { id: 34, name: "todo" },
-    ]);
-    if (mode === "missing") issue.labels.pop();
-    if (mode === "extra") issue.labels.push({ id: 90, name: "held" });
-    if (mode === "wrong-name") issue.labels[1]!.name = "verified";
-    if (mode === "wrong-id") issue.labels[1]!.id = 90;
+    expect(issue.labels).toEqual([{ id: 33, name: "quality-bug" }]);
+    expect(issue.status).toEqual(status.todo);
+    if (mode === "extra-label") issue.labels.push({ id: 90, name: "held" });
+    if (mode === "status-ignored") issue.status = status.backlog;
     const result = await f.writer().run(input, original);
     expect(result.state).toBe(mode === "exact" ? "complete" : "pending");
     expect(f.issues).toHaveLength(1);
     expect(f.comments).toHaveLength(mode === "exact" ? 1 : 0);
-    if (mode === "exact") expect(issue.labels.some((l) => l.name === "verified")).toBe(false);
   },
 );
 

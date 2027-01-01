@@ -5,6 +5,12 @@ export const config: GitHubConfig = {
   releaseId: 22,
   selection: { kind: "label", id: 33, name: "quality-bug" },
 };
+/** The categories of GitHub's issue statuses. */
+export const status = {
+  backlog: { category: "backlog" },
+  todo: { category: "planned" },
+  started: { category: "started" },
+};
 const base = "https://api.github.com/repos/test/repo";
 export function nativeIssue(id = 101, number = 1): NativeIssue {
   return {
@@ -17,6 +23,7 @@ export function nativeIssue(id = 101, number = 1): NativeIssue {
     body: "",
     state: "open",
     state_reason: null,
+    status: status.backlog,
     labels: [{ id: 33, name: "quality-bug" }],
     assignees: [],
     milestone: null,
