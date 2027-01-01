@@ -58,7 +58,7 @@ import { InterviewCancelConfirm } from "../components/interview-cancel-confirm";
 import { candidateDecisionDetailHref, candidateDecisionsHref } from "../lib/candidate-home";
 import { type InPageTabMove, inPageMoveOptions, useInPageTabMove } from "../lib/in-page-move";
 import { InPagePending } from "../components/in-page-lens";
-import { clampPage, pageCountOf } from "../lib/page-param";
+import { clampPage, pageCountOf, readClampedPage } from "../lib/page-param";
 import { pageRailHeight } from "../lib/page-rail-height";
 import { STAFF_DECISIONS_HREF, STAFF_HOME_HREF } from "../lib/staff-home";
 import { decisionKey } from "../lib/decision-key";
@@ -120,7 +120,6 @@ import {
   loadDocDecisionAspects,
   loadStaffAdvanceVerdicts,
   type StaffDecidedRecord,
-  type StaffDecidedRecordsPage,
 } from "../employer-decisions.server";
 import { employerDecisionKindLabels } from "../components/employer-journey-labels";
 import { getInstance } from "../i18n/i18next.server";
@@ -190,14 +189,10 @@ export const shouldRevalidate: ShouldRevalidateFunction = (args) => {
  */
 
 const PAGE_SIZE = 10;
-/** Candidate page cap: a page reads every row up to its own last one. */
-const MAX_PAGES = 10;
 /** Decided records on the candidate right rail. */
 const RAIL_RECORD_COUNT = 3;
 /** One kind's tab on the candidate page — a standing kind of the canonical order. */
 type DecisionKindTab = (typeof DECISION_KIND_ORDER)[number];
-/** Staff read-model cap displayed ten records at a time. */
-const STAFF_MAX_PAGES = 5;
 /** Decided records on the staff right rail. */
 const STAFF_RAIL_RECORD_COUNT = 5;
 /** `YYYY-MM-DD` from a date input. */
@@ -814,6 +809,29 @@ export async function action({ request, context }: Route.ActionArgs) {
   return result;
 }
 
+/** The rail always shows the newest records, even on a later history page. */
+async function decisionHistory<T>(
+  url: URL,
+  showLog: boolean,
+  railSize: number,
+  read: (window: { offset: number; limit: number }) => Promise<{ entries: T[]; total: number }>,
+) {
+  const readRail = () => read({ offset: 0, limit: railSize });
+  const { result, page } = showLog
+    ? await readClampedPage(url.searchParams.get("logPage"), PAGE_SIZE, (offset) =>
+        read({ offset, limit: PAGE_SIZE }),
+      )
+    : { result: await readRail(), page: 1 };
+  const rail = page === 1 ? result : await readRail();
+  return {
+    logEntries: showLog ? result.entries : [],
+    logPage: page,
+    logPageCount: pageCountOf(result.total, PAGE_SIZE),
+    logTotal: result.total,
+    railRecords: rail.entries.slice(0, railSize),
+  };
+}
+
 /** The staff page's kind tabs are the kind vocabulary itself; a stray `?tab=` value falls to the default tab. */
 function isStaffKindTab(value: string | null): value is EmployerDecisionKind {
   return value !== null && (EMPLOYER_DECISION_KINDS as readonly string[]).includes(value);
@@ -882,22 +900,24 @@ async function staffLoader(request: Request, url: URL, routerContext: Route.Load
         : (standingKinds[0] ?? null);
   const kind = tab === null || tab === "log" ? null : tab;
   const kindTotal = kind === null ? 0 : counts[kind];
-  const pageCount = pageCountOf(kindTotal, PAGE_SIZE, STAFF_MAX_PAGES);
+  const pageCount = pageCountOf(kindTotal, PAGE_SIZE);
   const page = clampPage(url.searchParams.get("page"), pageCount);
   const start = (page - 1) * PAGE_SIZE;
 
-  // The tab's window: the supplied kinds read every row up to the page's
-  // last one and show the end; the matched kind has no arrival order and
-  // pages by offset, its shown slice recording exposure (R8).
+  // Only the matched reader records exposure for the displayed slice.
   let entries: EmployerDecision[] = [];
   if (kind === "matched" && !shell.matchingPaused && kindTotal > 0) {
     entries = (await listStaffMatchedDecisions(session, { offset: start, limit: PAGE_SIZE }))
       .entries;
   } else if (kind !== null && kindTotal > 0) {
-    const queuePage = await listStaffDecisionsPage(session, { limit: page * PAGE_SIZE, kind });
+    const queuePage = await listStaffDecisionsPage(session, {
+      offset: start,
+      limit: PAGE_SIZE,
+      kind,
+    });
     // Defensively deduplicate each page by kind and reference.
     const seen = new Set<string>();
-    entries = queuePage.entries.slice(start, start + PAGE_SIZE).filter((entry) => {
+    entries = queuePage.entries.filter((entry) => {
       const key = `${entry.kind}:${entry.ref}`;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -908,23 +928,12 @@ async function staffLoader(request: Request, url: URL, routerContext: Route.Load
   // page only, server-folded, verdict words only on the wire.
   const advanceVerdicts = await loadStaffAdvanceVerdicts(session, entries);
 
-  // The log overfetches up to the requested page, then lands on the last page
-  // the read's own total implies. The rail reuses the first five records from
-  // the same source.
-  const requestedLogPage =
-    tab === "log" ? clampPage(url.searchParams.get("logPage"), STAFF_MAX_PAGES) : 1;
-  // The record surface is the team's (ADR-0091, D-191): an evaluator's page
-  // never reads it — neither for the log nor for the rail.
-  const decided: StaffDecidedRecordsPage = shell.isEvaluator
-    ? { entries: [], total: 0 }
-    : await listStaffDecidedRecords(session, {
-        limit: tab === "log" ? requestedLogPage * PAGE_SIZE : STAFF_RAIL_RECORD_COUNT,
-      });
-  const logPageCount = pageCountOf(decided.total, PAGE_SIZE, STAFF_MAX_PAGES);
-  const logPage = Math.min(requestedLogPage, logPageCount);
-  const logStart = (logPage - 1) * PAGE_SIZE;
-  const logEntries = tab === "log" ? decided.entries.slice(logStart, logStart + PAGE_SIZE) : [];
-  const railRecords = decided.entries.slice(0, STAFF_RAIL_RECORD_COUNT);
+  // Evaluators see neither the history nor the rail (D-191).
+  const history = shell.isEvaluator
+    ? { logEntries: [], logPage: 1, logPageCount: 1, logTotal: 0, railRecords: [] }
+    : await decisionHistory(url, tab === "log", STAFF_RAIL_RECORD_COUNT, (window) =>
+        listStaffDecidedRecords(session, window),
+      );
   // The person's saved zone (null = the device's): the schedule cards read
   // their slots in the same zone the candidacy room and the thread do.
   const timeZone = await getStaffTimeZone(session.personId);
@@ -948,11 +957,7 @@ async function staffLoader(request: Request, url: URL, routerContext: Route.Load
     pageCount,
     entries,
     advanceVerdicts,
-    logEntries,
-    logPage,
-    logPageCount,
-    logTotal: decided.total,
-    railRecords,
+    ...history,
   };
 }
 
@@ -994,38 +999,29 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         : (standingKinds[0] ?? null);
   const kind = tab === null || tab === "log" ? null : tab;
   const kindTotal = kind === null ? 0 : counts[kind];
-  const pageCount = Math.max(1, Math.min(Math.ceil(kindTotal / PAGE_SIZE), MAX_PAGES));
+  const pageCount = pageCountOf(kindTotal, PAGE_SIZE);
   const page = clampPage(url.searchParams.get("page"), pageCount);
 
   const queuePage =
     kind === null || kindTotal === 0
       ? { entries: [] }
-      : await listOwnDecisionsPage(request, { limit: page * PAGE_SIZE, kind });
-  const start = (page - 1) * PAGE_SIZE;
+      : await listOwnDecisionsPage(request, {
+          offset: (page - 1) * PAGE_SIZE,
+          limit: PAGE_SIZE,
+          kind,
+        });
   // Defensively deduplicate page entries by (kind, ref).
   const seen = new Set<string>();
-  const entries = queuePage.entries.slice(start, start + PAGE_SIZE).filter((entry) => {
+  const entries = queuePage.entries.filter((entry) => {
     const key = `${entry.kind}:${entry.ref}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
 
-  // The candidate log reads page × size rows in one overfetch (the cap keeps
-  // the read inside the limit's range) and that same read carries the log's
-  // total, so the requested page is rounded twice: by the cap before the read,
-  // by the total after it (past the end → the last page, the one rule of every
-  // numbered pager). The rail reuses the first three records.
-  const requestedLogPage =
-    tab === "log" ? clampPage(url.searchParams.get("logPage"), MAX_PAGES) : 1;
-  const decided = await listOwnDecidedRecordsPage(request, {
-    limit: tab === "log" ? requestedLogPage * PAGE_SIZE : RAIL_RECORD_COUNT,
-  });
-  const logPageCount = pageCountOf(decided.total, PAGE_SIZE, MAX_PAGES);
-  const logPage = Math.min(requestedLogPage, logPageCount);
-  const logStart = (logPage - 1) * PAGE_SIZE;
-  const logEntries = tab === "log" ? decided.entries.slice(logStart, logStart + PAGE_SIZE) : [];
-  const railRecords = decided.entries.slice(0, RAIL_RECORD_COUNT);
+  const history = await decisionHistory(url, tab === "log", RAIL_RECORD_COUNT, (window) =>
+    listOwnDecidedRecordsPage(request, window),
+  );
 
   const availability = entries.some((entry) => entry.kind === "slot")
     ? await loadAvailabilityForDetail(session.personId)
@@ -1046,12 +1042,19 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // An interest record's door is the pair's chat, when one stands (it opens
   // on the mutual transition). Synthesized application-interest rows and
   // pairs that never became mutual have no chat and show no door.
-  let interestThreadByJob: Record<string, string> = {};
-  if (tab === "log" && logEntries.some((entry) => entry.recordType === "interest")) {
+  const interestThreadByJob: Record<string, string> = {};
+  const interestJobs = history.logEntries.flatMap((entry) =>
+    entry.recordType === "interest" ? [entry.jobId] : [],
+  );
+  if (interestJobs.length > 0) {
     const inbox = await loadConversationInbox(session.personId);
     // One chat per company: every job the chat has had as a topic points at
     // the same thread, so a record on an earlier topic keeps its door.
-    interestThreadByJob = interestThreadDoors(inbox);
+    const doors = interestThreadDoors(inbox);
+    for (const jobId of interestJobs) {
+      const threadId = doors[jobId];
+      if (threadId !== undefined) interestThreadByJob[jobId] = threadId;
+    }
   }
 
   // The fact cards' material: the source line's names, and the
@@ -1089,11 +1092,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     page,
     pageCount,
     entries,
-    logEntries,
-    logPage,
-    logPageCount,
-    logTotal: decided.total,
-    railRecords,
+    ...history,
     availabilitySlots: availability.slots,
     timeZone: availability.timeZone,
     leadTime: availability.leadTime,

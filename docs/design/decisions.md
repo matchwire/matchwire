@@ -761,7 +761,7 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
 
 ## Staff jobs and decisions use numbered pagination
 
-- **D-180** 2026-09-28 (active). Apply D-155’s `PaginationRange` (`common:pager.range`, Japanese without spaces) above and numbered `Pagination` below `/jobs` and both types and history in `/org/decisions`. Replace right-aligned job counts, custom ranges and unnumbered history links. Preserve `?page=N` and history’s `?logPage=N` with `clampPage`. Count history with the same visibility predicate, excluding invisible jobs. Like candidate history, display true totals but cap decisions navigation at five pages. No new components, hues, tokens or words.
+- **D-180** 2026-09-28 (active). Apply D-155’s `PaginationRange` (`common:pager.range`, Japanese without spaces) above and numbered `Pagination` below `/jobs` and both types and history in `/org/decisions`. Replace right-aligned job counts, custom ranges and unnumbered history links. Preserve `?page=N` and history’s `?logPage=N` with `clampPage`. Count history with the same visibility predicate, excluding invisible jobs. On both Decisions pages, let people reach every item in the count, ten at a time. Keep the newest three records on the candidate’s rail and the newest five on the staff rail even when the person opens an older page. No new components, hues, tokens or words.
 
 ## Members, invitations and ended selections use numbered pagination
 

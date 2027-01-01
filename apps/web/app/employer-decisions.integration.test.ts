@@ -1156,14 +1156,65 @@ describe("history for confirmed slots past their start time", () => {
   });
 });
 
-describe("history pagination", () => {
+describe("numbered pages for staff", () => {
+  it("reaches the five oldest replies on page six", async () => {
+    const staff = await signedInStaff();
+    const jobId = await seedJob([staff.personId]);
+    const replies = Array.from({ length: 55 }, (_, index) => ({
+      threadId: randomUUID(),
+      personId: randomUUID(),
+      name: `Candidate ${index}`,
+    }));
+    await t.db.insert(persons).values(
+      replies.map(({ personId, name }) => ({
+        id: personId,
+        name,
+        resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name } },
+      })),
+    );
+    await t.db.insert(threads).values(
+      replies.map(({ threadId }) => ({
+        id: threadId,
+        organizationId,
+        subjectKind: "job" as const,
+        subjectRef: jobId,
+      })),
+    );
+    await t.db.insert(threadParticipants).values(
+      replies.flatMap(({ threadId, personId }) => [
+        { organizationId, threadId, personId, role: "candidate" as const },
+        { organizationId, threadId, personId: staff.personId, role: "employer" as const },
+      ]),
+    );
+    const now = Date.now();
+    await t.db.insert(messages).values(
+      replies.map(({ threadId, personId }, index) => ({
+        organizationId,
+        threadId,
+        senderPersonId: personId,
+        origin: "human" as const,
+        body: "One question.",
+        createdAt: new Date(now - index * 1000),
+      })),
+    );
+    for (let page = 1; page <= 6; page++) {
+      const result = await loadStaffDecisions(staff.cookie, `?tab=reply&page=${page}`);
+      expect(result).toMatchObject({ page, pageCount: 6, kindTotal: 55 });
+      expect(result.entries.map((entry) => entry.ref)).toEqual(
+        replies.slice((page - 1) * 10, page * 10).map((row) => row.threadId),
+      );
+    }
+  });
+
   it("defaults invalid logPage to the first page and clamps overflow to the last nonempty page", async () => {
     const staff = await signedInStaff();
     const dayMs = 24 * 60 * 60 * 1000;
+    const ids = Array.from({ length: 65 }, () => randomUUID());
     await getDb()
       .insert(candidacyTransitions)
       .values(
-        Array.from({ length: 12 }, (_, index) => ({
+        ids.map((id, index) => ({
+          id,
           organizationId,
           provenance: "provided" as const,
           occurredAt: new Date(Date.now() - (index + 1) * dayMs),
@@ -1179,15 +1230,21 @@ describe("history pagination", () => {
     const garbage = await loadStaffDecisions(staff.cookie, "?tab=log&logPage=abc");
     expect(garbage.logPage).toBe(1);
     expect(garbage.logEntries).toHaveLength(10);
-    expect(garbage.logTotal).toBe(12);
-    expect(garbage.logPageCount).toBe(2);
-
+    expect(garbage.logTotal).toBe(65);
+    expect(garbage.logPageCount).toBe(7);
+    expect(garbage.logEntries.map((entry) => entry.ref)).toEqual(ids.slice(0, 10));
+    for (let page = 2; page <= 7; page++) {
+      const result = await loadStaffDecisions(staff.cookie, `?tab=log&logPage=${page}`);
+      expect(result).toMatchObject({ logPage: page, logPageCount: 7, logTotal: 65 });
+      expect(result.logEntries.map((entry) => entry.ref)).toEqual(
+        ids.slice((page - 1) * 10, page * 10),
+      );
+      expect(result.railRecords.map((entry) => entry.ref)).toEqual(ids.slice(0, 5));
+    }
     const beyond = await loadStaffDecisions(staff.cookie, "?tab=log&logPage=99");
-    expect(beyond.logPage).toBe(2);
-    expect(beyond.logEntries).toHaveLength(2);
-    expect(beyond.logTotal).toBe(12);
+    expect(beyond.logPage).toBe(7);
+    expect(beyond.logEntries.map((entry) => entry.ref)).toEqual(ids.slice(60));
 
-    // The rail keeps the first five of the same read on a kind tab.
     const rail = await loadStaffDecisions(staff.cookie);
     expect(rail.railRecords).toHaveLength(5);
     expect(rail.logEntries).toEqual([]);

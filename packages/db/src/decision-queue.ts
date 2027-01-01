@@ -19,7 +19,7 @@ import {
   TERMINAL_CANDIDACY_STATES,
 } from "@matchwire/schema";
 import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
-import { textArray } from "./candidate-decisions";
+import { decisionOffset, textArray } from "./candidate-decisions";
 import {
   candidateDisplayName,
   resolveCandidateIdentitiesByPersonIds,
@@ -707,7 +707,7 @@ interface QueuePageRow {
   routingRecorderPersonId: string | null;
 }
 
-function evaluateArmSelect(where: SQL, limit: number): SQL {
+function evaluateArmSelect(where: SQL, limit: number, offset = 0): SQL {
   // Hand-qualified correlated subqueries (the `listEvaluationRequestsPage`
   // caveat: drizzle renders interpolated columns unqualified in sql`` select
   // fields, which the inner FROM would capture).
@@ -745,11 +745,11 @@ function evaluateArmSelect(where: SQL, limit: number): SQL {
     FROM ${evaluationRequests}
     WHERE ${where}
     ORDER BY waiting_since DESC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
-function scheduleArmSelect(core: SQL, limit: number): SQL {
+function scheduleArmSelect(core: SQL, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'schedule' AS kind,
@@ -767,11 +767,11 @@ function scheduleArmSelect(core: SQL, limit: number): SQL {
       NULL::uuid AS routing_recorder_person_id
     ${core}
     ORDER BY waiting_since DESC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
-function advanceArmSelect(core: SQL, limit: number): SQL {
+function advanceArmSelect(core: SQL, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'advance' AS kind,
@@ -789,11 +789,11 @@ function advanceArmSelect(core: SQL, limit: number): SQL {
       NULL::uuid AS routing_recorder_person_id
     ${core}
     ORDER BY waiting_since DESC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
-function replyArmSelect(core: SQL, limit: number): SQL {
+function replyArmSelect(core: SQL, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'reply' AS kind,
@@ -811,7 +811,7 @@ function replyArmSelect(core: SQL, limit: number): SQL {
       ${threadRoutingRecorderSql()} AS routing_recorder_person_id
     ${core}
     ORDER BY waiting_since DESC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
@@ -819,23 +819,40 @@ function replyArmSelect(core: SQL, limit: number): SQL {
  * The viewer's applicable page arms, or ONE kind's arm when `kind` names it
  * (a tab); non-evaluate arms require full staff. `matched` has no SQL arm: `[]`.
  */
-function armSelects(viewer: ViewerContext, limit: number, kind?: EmployerDecisionKind): SQL[] {
+function armSelects(
+  viewer: ViewerContext,
+  limit: number,
+  kind?: EmployerDecisionKind,
+  offset = 0,
+): SQL[] {
   const arms: [EmployerDecisionKind, SQL][] = [
-    ["evaluate", evaluateArmSelect(evaluateArmWhere(viewer), limit)],
+    ["evaluate", evaluateArmSelect(evaluateArmWhere(viewer), limit, offset)],
   ];
   if (viewer.isFullStaff) {
     arms.push(
       [
         "schedule",
-        scheduleArmSelect(scheduleArmCore(viewer.organizationId, ownerRouting(viewer)), limit),
+        scheduleArmSelect(
+          scheduleArmCore(viewer.organizationId, ownerRouting(viewer)),
+          limit,
+          offset,
+        ),
       ],
       [
         "advance",
-        advanceArmSelect(advanceArmCore(viewer.organizationId, ownerRouting(viewer)), limit),
+        advanceArmSelect(
+          advanceArmCore(viewer.organizationId, ownerRouting(viewer)),
+          limit,
+          offset,
+        ),
       ],
       [
         "reply",
-        replyArmSelect(replyArmCore(viewer.organizationId, replyRouting(viewer), viewer), limit),
+        replyArmSelect(
+          replyArmCore(viewer.organizationId, replyRouting(viewer), viewer),
+          limit,
+          offset,
+        ),
       ],
     );
   }
@@ -1670,6 +1687,8 @@ export interface ListEmployerDecisionsPageInput {
   personId: string;
   /** Page size, `1..50` — outside the range is a `RangeError` (default 10). */
   limit?: number;
+  /** Skip entries in a single tab. Omit this for the mixed queue. */
+  offset?: number;
   /**
    * ONE kind's arm alone (the Decisions tab by kind) — the same
    * predicate and order as the mixed page, narrowed to this kind;
@@ -1683,13 +1702,9 @@ export interface ListEmployerDecisionsPageInput {
 }
 
 /**
- * The flat decision-queue page (ADR-0100): the supply arms UNION
- * ALL-merged in `(waiting_since DESC, id ASC)` — newest arrival first, so a
- * fresh decision (and a reply re-arrival) enters at the top; each arm's LIMIT
- * therefore keeps its newest rows. Each arm pushes the my-turn addressee
- * predicate (only the viewer's turn ever loads) and `LIMIT` down before the
- * merge, so no arm scans beyond the page. A later numbered page asks for a
- * larger `limit` and shows the end of it.
+ * Each tab skips rows in arrival order, newest first, after applying
+ * the viewer's routing rules. The mixed queue merges the newest rows of
+ * each kind before choosing its first page.
  * Entries carry all resolved addressees because one decision clears it for
  * everyone whose turn it is. A missing, erased, or foreign
  * person yields one indistinguishable empty page.
@@ -1701,13 +1716,17 @@ export async function listEmployerDecisionsPage(
 ): Promise<EmployerDecisionsPage> {
   const limit = input.limit ?? 10;
   assertLimit(limit, "limit");
+  const offset = decisionOffset(input.offset, limit);
+  if (input.offset !== undefined && input.kind === undefined) {
+    throw new RangeError("a decision offset requires a kind");
+  }
   if (input.kind === "matched") {
     throw new RangeError("the matched kind pages by offset — use listEmployerMatchedDecisions");
   }
   return await withTransaction(db, async (tx) => {
     const viewer = await viewerInTx(tx, context, input.personId);
     if (viewer === null) return { entries: [] };
-    const arms = armSelects(viewer, limit, input.kind);
+    const arms = armSelects(viewer, limit, input.kind, offset);
     if (arms.length === 0) return { entries: [] };
     const rows = await selectQueueRows(tx, context, arms, sql`LIMIT ${limit}`);
     return { entries: await pageEntries(tx, context, rows) };
@@ -2349,6 +2368,7 @@ interface DecidedRecordRow {
 export interface ListEmployerDecidedRecordsPageInput {
   /** Page size, `1..50` — outside the range is a `RangeError` (default 10). */
   limit?: number;
+  offset?: number;
   /**
    * The viewing staff person (ADR-0149): decided records on a seat that does
    * not exist for the viewer — an assignee-only job they cannot see, a seat
@@ -2359,8 +2379,8 @@ export interface ListEmployerDecidedRecordsPageInput {
 }
 
 /**
- * The decision log page records who decided what and when. It is organization-shared, newest first `(decided_at
- * DESC, id ASC)`, four arms:
+ * The decision log page records who decided what and when. It is shared across the
+ * organization. Sort newest first and distinguish events on the same slot by outcome.
  *
  * - **Selection** — `candidacy_transitions` whose actor is a current org member. Candidate withdrawals remain on
  *   the room timeline instead. The actor token survives erasure while the resolved name becomes `null`.
@@ -2400,6 +2420,7 @@ export async function listEmployerDecidedRecordsPage(
   };
   const limit = input.limit ?? 10;
   assertLimit(limit, "limit");
+  const offset = decisionOffset(input.offset, limit);
   return await withTransaction(db, async (tx) => {
     // The log is the team's: a viewer the roster does not hold reads the one
     // empty page every other read of this module gives them (ADR-0185), and
@@ -2556,7 +2577,7 @@ export async function listEmployerDecidedRecordsPage(
         page.interview_starts_at::text AS "interviewStartsAtText",
         page.slot_status AS "slotStatus"
       FROM (
-        ${armsOf(sql`ORDER BY decided_at DESC, ref ASC LIMIT ${limit}`)}
+        ${armsOf(sql`ORDER BY decided_at DESC, ref ASC, record_type ASC, outcome ASC LIMIT ${offset + limit}`)}
       ) AS page
       LEFT JOIN ${persons} AS decider_by_token
         ON decider_by_token.subject_token = page.decider_token
@@ -2568,8 +2589,8 @@ export async function listEmployerDecidedRecordsPage(
         ON candidate_by_id.id = page.candidate_person_id
       LEFT JOIN ${jobs}
         ON ${jobs.id} = page.job_id AND ${jobs.organizationId} = ${context.organizationId}
-      ORDER BY page.decided_at DESC, page.ref ASC
-      LIMIT ${limit}
+      ORDER BY page.decided_at DESC, page.ref ASC, page.record_type ASC, page.outcome ASC
+      LIMIT ${limit} OFFSET ${offset}
     `);
     const rows = result.rows as unknown as DecidedRecordRow[];
     // The consent fold (ADR-0200): a settled record is a read surface like

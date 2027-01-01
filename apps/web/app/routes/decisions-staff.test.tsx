@@ -594,18 +594,13 @@ describe("staff history pagination", () => {
     expect(empty).not.toContain('aria-label="ページ送り"');
   });
 
-  it("shows the true total while limiting navigation to five pages", () => {
-    const markup = renderStaff({
-      tab: "log",
-      logEntries: tenRecords,
-      logPage: 1,
-      logPageCount: 5,
-      logTotal: 250,
-    });
-    expect(markup).toContain('data-testid="pagination-range">250件中1〜10件</p>');
-    const nav = navOf(markup);
-    expect(nav).toContain("logPage=5");
-    expect(nav).not.toContain("logPage=6");
+  it("links to the last history page and shows its partial range", () => {
+    const log = { tab: "log" as const, logPageCount: 7, logTotal: 65 };
+    const first = renderStaff({ ...log, logEntries: tenRecords, logPage: 1 });
+    expect(navOf(first)).toContain('href="/org/decisions?tab=log&amp;logPage=7"');
+    const last = renderStaff({ ...log, logEntries: tenRecords.slice(0, 5), logPage: 7 });
+    expect(last).toContain('data-testid="pagination-range">65件中61〜65件</p>');
+    expect(navOf(last)).toMatch(/aria-current="page"[^>]*>7</);
   });
 });
 

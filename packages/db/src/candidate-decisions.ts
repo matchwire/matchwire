@@ -101,6 +101,14 @@ export function textArray(values: readonly string[]): SQL {
   )}]::text[]`;
 }
 
+/** Both decision queues and histories accept only windows with an exact end. */
+export function decisionOffset(offset = 0, limit: number): number {
+  if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(offset + limit)) {
+    throw new RangeError("invalid decision page offset");
+  }
+  return offset;
+}
+
 /** Refuse a page size outside `1..100`; never silently clamp it. */
 function assertLimit(limit: number, label: string): void {
   if (!Number.isInteger(limit) || limit < 1 || limit > CANDIDATE_DECISIONS_PAGE_MAX_LIMIT) {
@@ -159,7 +167,7 @@ function slotArmCore(arm: ArmContext): SQL {
 }
 
 /** The `slot` arm page selection: one row per candidacy, `waiting_since = MIN(created_at)`. */
-function slotArmSelect(arm: ArmContext, limit: number): SQL {
+function slotArmSelect(arm: ArmContext, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'slot' AS kind,
@@ -176,7 +184,7 @@ function slotArmSelect(arm: ArmContext, limit: number): SQL {
     ${slotArmCore(arm)}
     GROUP BY ${candidacies.id}, ${requisitions.jobId}
     ORDER BY waiting_since ASC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
@@ -282,7 +290,7 @@ function continueArmCore(arm: ArmContext): SQL {
 }
 
 /** The `continue` arm page selection: one row per candidacy, `waiting_since = done.starts_at`. */
-function continueArmSelect(arm: ArmContext, limit: number): SQL {
+function continueArmSelect(arm: ArmContext, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'continue' AS kind,
@@ -298,7 +306,7 @@ function continueArmSelect(arm: ArmContext, limit: number): SQL {
       NULL::text AS material_note
     ${continueArmCore(arm)}
     ORDER BY waiting_since ASC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
@@ -316,7 +324,7 @@ function materialArmCore(arm: ArmContext): SQL {
 }
 
 /** The `material` arm page selection: one row per open request, `waiting_since = created_at`. */
-function materialArmSelect(arm: ArmContext, limit: number): SQL {
+function materialArmSelect(arm: ArmContext, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'material' AS kind,
@@ -332,7 +340,7 @@ function materialArmSelect(arm: ArmContext, limit: number): SQL {
       ${materialRequests.note} AS material_note
     ${materialArmCore(arm)}
     ORDER BY waiting_since ASC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
@@ -356,7 +364,7 @@ function proposalArmCore(arm: ArmContext): SQL {
 }
 
 /** The `proposal` arm page selection: one row per organization, `waiting_since = MIN(offer occurred_at)`. */
-function proposalArmSelect(arm: ArmContext, limit: number): SQL {
+function proposalArmSelect(arm: ArmContext, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'proposal' AS kind,
@@ -373,7 +381,7 @@ function proposalArmSelect(arm: ArmContext, limit: number): SQL {
     ${proposalArmCore(arm)}
     GROUP BY open_offer.organization_id
     ORDER BY waiting_since ASC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
@@ -391,7 +399,7 @@ function agreementArmCore(arm: ArmContext): SQL {
 }
 
 /** The `agreement` arm page selection: one row per open record, `waiting_since = recorded_at`. */
-function agreementArmSelect(arm: ArmContext, limit: number): SQL {
+function agreementArmSelect(arm: ArmContext, limit: number, offset = 0): SQL {
   return sql`(
     SELECT
       'agreement' AS kind,
@@ -407,7 +415,7 @@ function agreementArmSelect(arm: ArmContext, limit: number): SQL {
       NULL::text AS material_note
     ${agreementArmCore(arm)}
     ORDER BY waiting_since ASC, ref ASC
-    LIMIT ${limit}
+    LIMIT ${limit} OFFSET ${offset}
   )`;
 }
 
@@ -889,7 +897,7 @@ async function listFactDecisions(
  * together). So while more rows follow, a card at the last row's instant or
  * later stays out: the rows left out may hold more of that instant, and a
  * wider read places the card behind them. A page is therefore always the
- * start of every wider page, which is what the numbered pages slice. The
+ * start of every wider page, even when several rows arrive at once. The
  * last page has no bound and takes the rest. The page may carry
  * `limit + <derived>` entries when cards land inside it — `limit` caps the
  * SQL rows. Cards are inserted oldest first, each after every entry
@@ -926,6 +934,8 @@ export interface ListCandidateDecisionsPageInput {
   personId: string;
   /** Page size, `1..100` — outside the range is a `RangeError` (default 10). */
   limit?: number;
+  /** Skip entries in a single tab. Omit this for the mixed queue. */
+  offset?: number;
   /**
    * ONE kind's arm alone (the Decisions tab by kind) — the same
    * predicate and order as the mixed page, narrowed to this kind; the
@@ -938,12 +948,8 @@ export interface ListCandidateDecisionsPageInput {
 }
 
 /**
- * The flat decision queue page (ADR-0100): the five arms UNION
- * ALL-merged in `(waiting_since ASC, id ASC)` — oldest first = the person
- * kept someone waiting longest first. Each arm pushes `LIMIT limit+1` down
- * before the merge, so no arm scans beyond the page. A later numbered page
- * asks for a larger `limit` and shows the end of it. A missing/erased person
- * yields one indistinguishable empty page.
+ * Each tab skips rows in arrival order, oldest first. The mixed queue
+ * probes one more SQL row to place derived cards at the page boundary.
  */
 export async function listCandidateDecisionsPage(
   db: AnyDb,
@@ -951,29 +957,31 @@ export async function listCandidateDecisionsPage(
 ): Promise<CandidateDecisionsPage> {
   const limit = input.limit ?? 10;
   assertLimit(limit, "limit");
+  const offset = decisionOffset(input.offset, limit);
+  if (input.offset !== undefined && input.kind === undefined) {
+    throw new RangeError("a decision offset requires a kind");
+  }
   return await withTransaction(db, async (tx) => {
     const personToken = await personTokenInTx(tx, input.personId);
     if (personToken === null) return { entries: [] };
     const arm: ArmContext = { personId: input.personId, personToken };
     // The SQL arms, narrowed to one kind for a tab (the derived kinds have
     // no SQL arm: their tab reads no rows and merges only their own cards).
-    const pageProbeLimit = limit + 1;
+    const rowLimit = input.kind === undefined ? limit + 1 : limit;
     const arms = (
       [
-        ["proposal", proposalArmSelect(arm, pageProbeLimit)],
-        ["agreement", agreementArmSelect(arm, pageProbeLimit)],
-        ["slot", slotArmSelect(arm, pageProbeLimit)],
-        ["continue", continueArmSelect(arm, pageProbeLimit)],
-        ["material", materialArmSelect(arm, pageProbeLimit)],
+        ["proposal", proposalArmSelect(arm, rowLimit, offset)],
+        ["agreement", agreementArmSelect(arm, rowLimit, offset)],
+        ["slot", slotArmSelect(arm, rowLimit, offset)],
+        ["continue", continueArmSelect(arm, rowLimit, offset)],
+        ["material", materialArmSelect(arm, rowLimit, offset)],
       ] as const
     )
       .filter(([kind]) => input.kind === undefined || kind === input.kind)
       .map(([, select]) => select);
     const rows =
-      arms.length === 0
-        ? []
-        : await selectDecisionRows(tx, [...arms], sql`LIMIT ${pageProbeLimit}`);
-    const pageRows = rows.slice(0, limit);
+      arms.length === 0 ? [] : await selectDecisionRows(tx, [...arms], sql`LIMIT ${rowLimit}`);
+    const pageRows = rows.length > limit ? rows.slice(0, limit) : rows;
     const slots = await slotsByDecisionRef(
       tx,
       pageRows.filter((row) => row.kind === "slot").map((row) => row.ref),
@@ -1002,17 +1010,21 @@ export async function listCandidateDecisionsPage(
       ? (await listMatchDecisions(tx, input.personId, input.matchDraw)).decisions
       : [];
     const hasMore = rows.length > limit;
-    // The match tab has no SQL rows and one page: its order is the kind's own
-    // (proposal-origin cards first, then the round), not the arrival order
-    // the mixed page merges by.
-    if (input.kind === "match") return { entries: matches };
+    // Keep the match reader's proposal and round order. Without an offset,
+    // callers still receive all derived cards as before.
+    const derived = [
+      ...(frameCard === null ? [] : [toFrameDecision(frameCard)]),
+      ...facts,
+      ...matches,
+    ];
+    if (input.kind !== undefined) {
+      if (arms.length > 0) return { entries };
+      return {
+        entries: input.offset === undefined ? derived : derived.slice(offset, offset + limit),
+      };
+    }
     return {
-      entries: mergeDerivedIntoPage(
-        entries,
-        [...(frameCard === null ? [] : [toFrameDecision(frameCard)]), ...facts, ...matches],
-        pageRows.at(-1)?.waitingSinceText,
-        hasMore,
-      ),
+      entries: mergeDerivedIntoPage(entries, derived, pageRows.at(-1)?.waitingSinceText, hasMore),
     };
   });
 }
@@ -1299,6 +1311,7 @@ export interface ListDecidedRecordsPageInput {
   personId: string;
   /** Page size, `1..100` — outside the range is a `RangeError` (default 10). */
   limit?: number;
+  offset?: number;
 }
 
 function decidedRecordFromRow(row: DecidedRecordRow) {
@@ -1325,8 +1338,8 @@ function decidedRecordFromRow(row: DecidedRecordRow) {
 }
 
 /**
- * The decision log page (ADR-0100): what the person themselves decided, newest first `(decided_at DESC, id
- * ASC)`, from these arms:
+ * The decision log page (ADR-0100) shows the person's own decisions, newest first.
+ * A response and a cancellation can share a slot and timestamp, so ties also use the record type.
  *
  * - **Candidacies** — every candidacy, including terminal states, as the canonical `apply` record at
  *   `applied_at`. Withdrawal transitions the candidacy but does not erase this record. A candidacy on
@@ -1360,6 +1373,7 @@ export async function listDecidedRecordsPage(
 ): Promise<DecidedRecordsPage> {
   const limit = input.limit ?? 10;
   assertLimit(limit, "limit");
+  const offset = decisionOffset(input.offset, limit);
   return await withTransaction(db, async (tx) => {
     const personToken = await personTokenInTx(tx, input.personId);
     if (personToken === null) return { entries: [], total: 0 };
@@ -1578,8 +1592,8 @@ export async function listDecidedRecordsPage(
       LEFT JOIN ${jobs} ON ${jobs.id} = page.job_id
       LEFT JOIN ${organizations}
         ON ${organizations.id} = COALESCE(page.organization_id, ${jobs.organizationId})
-      ORDER BY page.decided_at DESC, page.ref ASC
-      LIMIT ${limit}
+      ORDER BY page.decided_at DESC, page.ref ASC, page.record_type ASC, page.outcome ASC
+      LIMIT ${limit} OFFSET ${offset}
     `);
     const rows = result.rows as unknown as DecidedRecordRow[];
     return { entries: rows.map((row) => decidedRecordFromRow(row)), total };

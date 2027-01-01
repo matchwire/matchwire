@@ -644,7 +644,7 @@ export async function loadMaterialAnswerMaterial(
  */
 export async function listOwnDecisionsPage(
   request: Request,
-  input: { limit?: number; kind?: CandidateDecisionKind } = {},
+  input: { offset?: number; limit?: number; kind?: CandidateDecisionKind } = {},
 ): Promise<CandidateDecisionsPage> {
   const session = await requireCandidateSession(request);
   return await listCandidateDecisionsPage(getDb(), {
@@ -874,7 +874,7 @@ export interface OwnDecidedRecordsPage extends Omit<DecidedRecordsPage, "entries
 
 export async function listOwnDecidedRecordsPage(
   request: Request,
-  input: { limit?: number } = {},
+  input: { offset?: number; limit?: number } = {},
 ): Promise<OwnDecidedRecordsPage> {
   const session = await requireCandidateSession(request);
   const page = await listDecidedRecordsPage(getDb(), {

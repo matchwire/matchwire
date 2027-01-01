@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   addCandidateRefusal,
+  candidacies,
+  requisitions,
   agreements,
   setDisclosurePolicy,
   matchCards,
@@ -966,6 +968,90 @@ describe("decisions action lifecycle", () => {
 });
 
 describe("decision tabs by kind and numbered pages", () => {
+  it("reaches all 105 waiting decisions and 210 records while keeping the newest three on the rail", async () => {
+    const { cookie, personId } = await signedInCandidate();
+    const rows = Array.from({ length: 105 }, (_, index) => ({
+      id: randomUUID(),
+      jobId: randomUUID(),
+      requisitionId: randomUUID(),
+      answeredId: randomUUID(),
+      title: `Role ${index}`,
+    }));
+    const now = Date.now();
+    const appliedAt = new Date(now - 86_400_000);
+    await t.db.insert(jobs).values(
+      rows.map(({ jobId, title }) => ({
+        organizationId,
+        id: jobId,
+        title,
+        posting: {
+          schemaVersion: JOB_POSTING_VERSION,
+          title,
+          description: "Build the marketplace.",
+          hiringOrganization: { name: "matchwire" },
+        },
+      })),
+    );
+    await t.db.insert(requisitions).values(
+      rows.map(({ jobId, requisitionId }) => ({
+        id: requisitionId,
+        organizationId,
+        jobId,
+      })),
+    );
+    await t.db.insert(candidacies).values(
+      rows.map(({ id, requisitionId }) => ({
+        organizationId,
+        id,
+        personId,
+        requisitionId,
+        state: "applied" as const,
+        appliedAt,
+        stateChangedAt: appliedAt,
+      })),
+    );
+    // One unanswered slot per application. The earlier answers and applications
+    // form two groups of records tied by time across page boundaries.
+    await t.db.insert(interviewSlots).values(
+      rows.flatMap(({ id, answeredId }, index) => [
+        {
+          organizationId,
+          candidacyId: id,
+          startsAt: slotStartsAt(index + 1),
+          createdAt: new Date(now - 1000 + index),
+        },
+        {
+          organizationId,
+          candidacyId: id,
+          id: answeredId,
+          startsAt: slotStartsAt(index),
+          createdAt: appliedAt,
+          candidateResponse: "declined" as const,
+          respondedAt: new Date(now - 2000),
+        },
+      ]),
+    );
+    const records = [
+      ...rows.map((row) => row.answeredId).sort(),
+      ...rows.map((row) => row.id).sort(),
+    ];
+    for (let page = 1; page <= 11; page++) {
+      const result = await loadDecisions(cookie, `?tab=slot&page=${page}`);
+      expect(result).toMatchObject({ page, pageCount: 11, kindTotal: 105 });
+      expect(result.entries.map((entry) => entry.ref)).toEqual(
+        rows.slice((page - 1) * 10, page * 10).map((row) => row.id),
+      );
+    }
+    for (let page = 1; page <= 21; page++) {
+      const result = await loadDecisions(cookie, `?tab=log&logPage=${page}`);
+      expect(result).toMatchObject({ logPage: page, logPageCount: 21, logTotal: 210 });
+      expect(result.logEntries.map((entry) => entry.ref)).toEqual(
+        records.slice((page - 1) * 10, page * 10),
+      );
+      expect(result.railRecords.map((entry) => entry.ref)).toEqual(records.slice(0, 3));
+    }
+  });
+
   it("splits 11 slots into 10 and 1 without duplicate keys, clamps pages and defaults obsolete tabs to the first populated kind", async () => {
     const session = await signedInCandidate();
     // Eleven slot decisions (one candidacy each), and one chat with no verb
