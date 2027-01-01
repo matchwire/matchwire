@@ -1571,10 +1571,19 @@ function normalizeResumeForWrite(input: CandidateProfile): CandidateProfile {
   return applyDerivedOpenToWork(withOccupationNumbersOnly(parsed));
 }
 
+// Validate the original length before folding whitespace (ADR-0188). Account
+// closure only copies the existing identity, so it uses normalizeResumeForWrite directly.
+function normalizeProfileForSave(input: CandidateProfile): CandidateProfile {
+  const resume = normalizeResumeForWrite(input);
+  const { name } = resume.basics;
+  if (name === undefined) return resume;
+  return { ...resume, basics: { ...resume.basics, name: personDisplayNameSchema.parse(name) } };
+}
+
 /**
  * THE profile write path for existing persons. In order:
  *
- * 1. {@link normalizeResumeForWrite}: parse and normalize before storage. Only `saveIntent` refuses an
+ * 1. {@link normalizeProfileForSave}: parse and normalize before storage. Only `saveIntent` refuses an
  *    explicitly contradictory `openToWork` input instead of normalizing it.
  * 2. In one `withTransaction` transaction, lock the person `FOR UPDATE`, verify `expectedVersion`, update the resume
  *    and denormalized name, then append `profile_versions` with `latest + 1`.
@@ -1602,7 +1611,7 @@ export async function writeCandidateProfile(
   input: SaveCandidateProfileInput,
   commit: ReturnType<typeof beginProfileCommit>,
 ) {
-  const resume = normalizeResumeForWrite(input.resume);
+  const resume = normalizeProfileForSave(input.resume);
   try {
     return await withTransaction(db, async (tx) => {
       const [person] = await tx
@@ -1848,7 +1857,7 @@ export async function saveCandidateProfileSections(
 /**
  * Create a person + their version-1 profile in ONE `withTransaction`
  * transaction (fresh `subject_token` by column
- * default). Same normalization stage ({@link normalizeResumeForWrite}),
+ * default). Same normalization stage ({@link normalizeProfileForSave}),
  * identity-email translation, and same-transaction reindex enqueue as
  * {@link saveCandidateProfile}.
  *
@@ -1861,7 +1870,7 @@ export async function createCandidateProfile(
   db: AnyDb | Transaction,
   input: CreateCandidateProfileInput,
 ): Promise<{ personId: string; version: 1 }> {
-  const resume = normalizeResumeForWrite(input.resume);
+  const resume = normalizeProfileForSave(input.resume);
   const identityEmail =
     input.identityEmail === undefined || input.identityEmail === null
       ? null
