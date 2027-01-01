@@ -101,6 +101,7 @@ beforeEach(() => {
         { ...NOTIFICATION_PREFERENCE_DEFAULTS[kind], email: true, push: true },
       ]),
     ) as Record<StaffNotificationPreferenceKind, Record<NotificationExternalChannel, boolean>>,
+    addedRows: [],
     emailConfigured: true,
     pushConfigured: true,
     vapidPublicKey: VAPID_KEY,
@@ -178,7 +179,12 @@ async function mount(): Promise<void> {
             hold = null;
             await gate;
           }
-          if (entry._action === "set" && entry.channel === "push") {
+          const added = serverData.addedRows.find(({ key }) => key === entry.kind);
+          if (added !== undefined) {
+            serverData.addedRows = [
+              { ...added, [String(entry.channel)]: entry.enabled === "true" },
+            ];
+          } else if (entry._action === "set" && entry.channel === "push") {
             serverData.preferences[entry.kind as StaffNotificationPreferenceKind].push =
               entry.enabled === "true";
           }
@@ -250,6 +256,58 @@ async function settle(): Promise<void> {
     });
   }
 }
+
+describe("a line a loaded module added", () => {
+  beforeEach(() => {
+    serverData.addedRows = [
+      { key: "test_added_row", label: "足した通知", email: true, push: true },
+    ];
+  });
+
+  it("follows the core rows under the name the server sent, and its switch saves its own key", async () => {
+    await mount();
+    const rows = [...document.querySelectorAll("[data-testid^='notification-row-']")];
+    expect(rows.map((row) => row.getAttribute("data-testid"))).toEqual(
+      [...STAFF_NOTIFICATION_PREFERENCE_KINDS, "test_added_row"].map(
+        (kind) => `notification-row-${kind}`,
+      ),
+    );
+    expect(rows.at(-1)?.textContent).toContain("足した通知");
+    const email = () => byTestId("notification-toggle-test_added_row-email");
+    expect(email()?.getAttribute("aria-label")).toContain("足した通知");
+    expect(email()?.getAttribute("aria-checked")).toBe("true");
+    await click(email());
+    await settle();
+    expect(actionLog).toEqual([
+      { _action: "set", kind: "test_added_row", channel: "email", enabled: "false" },
+    ]);
+    expect(email()?.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("draws each channel's own choice in a subscribed browser", async () => {
+    browserSubscription = makeBrowserSubscription();
+    serverData.subscriptions = [subscriptionRow(BROWSER_ENDPOINT)];
+    serverData.addedRows = [
+      { key: "test_added_row", label: "足した通知", email: true, push: false },
+    ];
+    await mount();
+    const isOn = (channel: string) =>
+      byTestId(`notification-toggle-test_added_row-${channel}`)?.getAttribute("aria-checked");
+    expect([isOn("email"), isOn("push")]).toEqual(["true", "false"]);
+  });
+
+  it("subscribes this browser and turns the line's push on in one press", async () => {
+    await mount();
+    await click(byTestId("notification-toggle-test_added_row-push"));
+    await settle();
+    expect(actionLog.map((entry) => entry._action)).toEqual(["subscribe", "set"]);
+    expect(actionLog[1]).toMatchObject({
+      kind: "test_added_row",
+      channel: "push",
+      enabled: "true",
+    });
+  });
+});
 
 describe("shared staff push availability and subscription", () => {
   it("enables ten unsubscribed switches in the off state without a reason above the table (AC5)", async () => {

@@ -1,5 +1,6 @@
 import {
   type EffectiveNotificationPreferences,
+  getAddedNotificationPreferences,
   getDb,
   getEffectiveNotificationPreferences,
   isPushChannelConfigured,
@@ -25,6 +26,13 @@ export async function loadNotificationPreferences(
   personId: string,
 ): Promise<EffectiveNotificationPreferences> {
   return await getEffectiveNotificationPreferences(getDb(), personId);
+}
+
+/** The person's choices on the settings lines a loaded EE module added, by line key. */
+export async function loadAddedNotificationPreferences(
+  personId: string,
+): ReturnType<typeof getAddedNotificationPreferences> {
+  return await getAddedNotificationPreferences(getDb(), personId);
 }
 
 export async function saveNotificationPreference(
