@@ -790,7 +790,13 @@ describe("ending a selection on a job before an interview", () => {
       occurredAt: minutesAgo(300),
     });
     const interestsBefore = await t.db.select().from(interests).orderBy(interests.id);
-    const deliveriesBefore = (await t.db.select().from(notificationDeliveries)).length;
+    // By ID, not by position: the table is partitioned by month, so a read without
+    // an order can return the seeded rows after the new one early in a month.
+    const deliveredBefore = new Set(
+      (await t.db.select({ id: notificationDeliveries.id }).from(notificationDeliveries)).map(
+        (row) => row.id,
+      ),
+    );
     const outcomesBefore = (await t.db.select().from(matchOutcomes)).length;
     const at = minutesAgo(5);
 
@@ -844,7 +850,9 @@ describe("ending a selection on a job before an interview", () => {
     // Mutual interest is never undone: no row is added, changed or removed.
     expect(await t.db.select().from(interests).orderBy(interests.id)).toEqual(interestsBefore);
     // Opening tells nobody; the end tells the person.
-    const sent = (await t.db.select().from(notificationDeliveries)).slice(deliveriesBefore);
+    const sent = (await t.db.select().from(notificationDeliveries)).filter(
+      (row) => !deliveredBefore.has(row.id),
+    );
     expect(sent.length).toBeGreaterThan(0);
     expect(
       new Set(sent.map((row) => `${row.kind}|${row.addressedTo}|${row.recipientToken}`)),
