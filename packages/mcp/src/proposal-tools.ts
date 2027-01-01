@@ -474,14 +474,14 @@ export const answerProposalTool = defineTool({
   subject: { field: "personId", binding: "required" },
   title: "Answer a company's proposal of terms independent of any job posting",
   description:
-    "Answer a company's proposal of terms independent of a job. Use " +
-    "proposal.terms.agreementId from get_proposal. For jobs use express_interest or " +
-    "pass_match_card on a match in get_patrol_digest. Choosing interested makes interest " +
-    "mutual, opens or retargets the chat to agreed terms and notifies the company. History " +
-    "records only independence from a posting. The name opens by default subject to " +
-    "disclosure settings and prior choices. A pass adds no history or notification. The " +
-    "company can propose again. Only open proposals qualify and interested requires the " +
-    "company to accept new relationships. No reason is sent.",
+    "Answer open terms proposals with proposal.terms.agreementId from get_proposal. For " +
+    "jobs use express_interest or pass_match_card on a get_patrol_digest match. Interested " +
+    "requires the company to accept new relationships. As for jobs, an exclusion blocks " +
+    "interested with refused_organization and leaves the proposal open. Otherwise interest " +
+    "becomes mutual, chat opens or switches to agreed terms and the company is notified. " +
+    "History records only independence from a job. The name opens by default subject to " +
+    "settings and prior choices. Pass still works without notice or history and allows " +
+    "another proposal. No reason is sent.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

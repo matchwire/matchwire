@@ -40,10 +40,7 @@ export function decisionRefusalLabel(t: TFunction, reason: CandidateDecisionRefu
     // The contact answer: the channel is not registered yet — the
     // row stays open and the settings' account tab is its home.
     contact_not_registered: t("decisions:refusal.contact_not_registered"),
-    // The proposal answer: no open proposal stands for this job, or
-    // the person's own non-matching list refuses the company.
     no_open_proposal: t("decisions:refusal.no_open_proposal"),
-    refused_organization: t("decisions:refusal.refused_organization"),
     // The agreement answer: no record by that id awaits this person,
     // or the chat closed (the sharing-end clock) before the person proceeded.
     no_open_agreement: t("decisions:refusal.no_open_agreement"),

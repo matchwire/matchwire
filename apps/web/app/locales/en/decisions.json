@@ -317,7 +317,6 @@
     "no_open_agreement": "No agreement is awaiting your answer.",
     "no_open_card": "This matched job's card is no longer standing. It was already answered, or it left the round.",
     "no_open_proposal": "This proposal is not awaiting an answer.",
-    "refused_organization": "This company is on your “Companies you don't match with” list, so you cannot say interested. Remove it in Settings to answer.",
     "request_not_found": "This request could not be found. It may already be decided or withdrawn.",
     "slot_cancelled": "This time slot was withdrawn. Please pick another one.",
     "slot_confirmed": "This interview is confirmed. If you can no longer attend, cancel the interview.",
