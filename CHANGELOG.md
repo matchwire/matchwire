@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/matchwire/matchwire/compare/v0.7.1...v0.8.0) (2027-01-01)
+
+
+### Features
+
+* **harness:** mark a waiting issue by its Start date alone ([#57](https://github.com/matchwire/matchwire/issues/57)) ([6c1d995](https://github.com/matchwire/matchwire/commit/6c1d995d9f8ddcca19dd2c1988d27a0959a74354))
+
 ## [0.7.1](https://github.com/matchwire/matchwire/compare/v0.7.0...v0.7.1) (2027-01-01)
 
 

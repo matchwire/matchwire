@@ -50,7 +50,7 @@ services:
   # The backend image is built here alone: backend and worker name the same image
   # and wait for this service, so starting either of them builds it.
   migrate:
-    image: matchwire-backend:${MW_IMAGE_TAG:-v0.7.1} # x-release-please-version
+    image: matchwire-backend:${MW_IMAGE_TAG:-v0.8.0} # x-release-please-version
     pull_policy: never
     build:
       context: ..
@@ -64,7 +64,7 @@ services:
     restart: "no"
 
   web:
-    image: matchwire-web:${MW_IMAGE_TAG:-v0.7.1} # x-release-please-version
+    image: matchwire-web:${MW_IMAGE_TAG:-v0.8.0} # x-release-please-version
     pull_policy: never
     build:
       context: ..
@@ -93,7 +93,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: matchwire-backend:${MW_IMAGE_TAG:-v0.7.1} # x-release-please-version
+    image: matchwire-backend:${MW_IMAGE_TAG:-v0.8.0} # x-release-please-version
     pull_policy: never
     ports:
       - "8080:8080"
@@ -117,7 +117,7 @@ services:
   # Same image as the backend, second command (ADR-0048): the Graphile Worker
   # process that runs reindexing and other background jobs.
   worker:
-    image: matchwire-backend:${MW_IMAGE_TAG:-v0.7.1} # x-release-please-version
+    image: matchwire-backend:${MW_IMAGE_TAG:-v0.8.0} # x-release-please-version
     pull_policy: never
     command:
       [
