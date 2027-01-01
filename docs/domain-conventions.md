@@ -1078,10 +1078,10 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   barrels make useless.
   More rules live there: the job's recruitment state (docs/decisions/0136;
   `jobRecruitingSql` in `job-recruitment.ts`) gates BOTH directions while the
-  job's requisition is `on_hold` / `filled` / `closed` (no requisition row is
-  `open`), and the standing match cards, the open job proposals, job search
-  and the list and counts of jobs in a frame ask the same predicate beside
-  “published”; the candidate refusal (docs/decisions/0137;
+  job's requisition is `on_hold` / `filled` / `closed` (a job with no
+  requisition row counts as `open`), and the standing match cards, the open
+  job proposals, job search and the list and counts of jobs in a frame ask the
+  same predicate beside “published”; the candidate refusal (docs/decisions/0137;
   `candidate_refusals` — the unified “Companies you don't match with” entity
   in docs/decisions/0205) gates BOTH directions while
   active and BOUND to a registered org (a name-only row — `refused_org_id`
