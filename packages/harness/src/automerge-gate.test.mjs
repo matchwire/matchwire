@@ -596,7 +596,7 @@ test("a newer success run of a DIFFERENT workflow does not supersede a same-name
   assert.match(result.stdout, /not superseded \(no later success run, workflow=7\)/);
 });
 
-// AC18 — the symmetry fixture: matchwire-ee#90's head as REST reported it, four
+// AC18 — the symmetry fixture: a consumer's pull request head as REST reported it, four
 // `PR title` runs on one SHA (cancelled, cancelled, failure, success, in run-id
 // order). `packages/harness/src/watch-pr.test.mjs` runs the same four through the watcher.
 const EE90_WORKFLOW = 396770278;

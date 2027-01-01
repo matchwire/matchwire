@@ -2123,7 +2123,7 @@ test("a FAILURE-only head reads the run set once per poll until forgiven, then n
   assert.equal(runSetReads(acked), 4, acked.ghCalls.join("\n"));
 });
 
-// AC18. The symmetry fixture: matchwire-ee#90's head as the rollup and the run
+// AC18. The symmetry fixture: a consumer's pull request head as the rollup and the run
 // set reported it — four `PR title` runs, cancelled, cancelled, failure,
 // success, in run-id order. `automerge-gate.test.mjs` runs the same
 // four through the gate; both forgive three fossils and answer green.
