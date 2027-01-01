@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { scenePersonByEmail, seedScenePublishedJob } from "../helpers/candidate-seed";
 import { withDb } from "../helpers/db";
+import { REFLOW_BAND_WIDTHS, TEXT_SPACING_CSS } from "../helpers/reflow-geometry";
 import { personByEmail, signIn, signInStaff } from "../helpers/session";
+import { collectSlotLabelProbe, collectSlotLabelSims } from "../helpers/slot-probe";
 
 test.describe.configure({ mode: "serial" });
 
@@ -137,6 +139,20 @@ test("Staff propose an interview slot from the conversation (AC6)", async ({ pag
   await expect(page.getByTestId("toast").filter({ hasText: "Slot proposed." })).toBeVisible();
   await expect(page.getByTestId("thread-slots")).toBeVisible();
   await expect(page.locator('[data-testid^="thread-slot-status-"]')).toHaveText("Proposed");
+  // PROBE (temporary): the thread's slot row and its propose form, read at 320 and the band widths.
+  {
+    const before = page.viewportSize();
+    const style = await page.addStyleTag({ content: TEXT_SPACING_CSS });
+    for (const width of [320, ...REFLOW_BAND_WIDTHS]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const labels = await page.evaluate(collectSlotLabelProbe);
+      const sims = await page.evaluate(collectSlotLabelSims);
+      console.log(`SLOTTHREAD ${width} ${JSON.stringify({ labels, sims })}`);
+    }
+    await style.evaluate((node) => (node as Element).remove());
+    if (before !== null) await page.setViewportSize(before);
+  }
   // The refusal left the field once a later start went through.
   await expect(page.getByTestId("thread-slot-propose-date-error")).toHaveCount(0);
   await expect
