@@ -309,8 +309,10 @@ export const getEmployerThreadTool = defineTool({
   title: "Read a company chat and its messages",
   description:
     "Read one company chat with its messages and next steps. Only periods with visible " +
-    "topics return messages. Unbound keys miss assignee-only jobs. Check senderSide, origin " +
-    "and viewerCanReply before reply_to_candidate. Check materialRequests before " +
+    "topics return messages. Unbound keys miss assignee-only jobs. Only the staff member " +
+    "who confirmed the interview can see the optional interviewDraft. It includes a " +
+    "suggested reply and cites the confirmation. Check senderSide, origin and viewerCanReply " +
+    "before sending a reply in a separate call to reply_to_candidate. Check materialRequests before " +
     "request_material on a job topic. disclosedMaterials and sharedContacts show current " +
     "sharing. A visible proposal from propose_jobs closes an open proposalRequest. Review " +
     "open proposals and slotProposal, which prioritizes overlapping times without exposing " +
