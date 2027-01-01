@@ -1134,14 +1134,20 @@ describe("passing on agreed terms before an interview", () => {
   it("shows the person's withdrawal to staff in the chat without a notice, and takes no pass after it", async () => {
     const { cookie, personId } = await staffSession();
     const own = await seedAgreedChat(cookie, personId);
-    const deliveriesBefore = (await getDb().select().from(notificationDeliveries)).length;
+    const deliveriesBefore = new Set(
+      (await getDb().select().from(notificationDeliveries)).map((row) => row.id),
+    );
     await endSelection(
       getDb(),
       { side: "candidate", personId: own.candidatePersonId },
       { seat: { kind: "agreement", agreementId: own.agreementId }, actorToken: own.candidateToken },
     );
     // Nothing is addressed to the company's staff.
-    const sent = (await getDb().select().from(notificationDeliveries)).slice(deliveriesBefore);
+    // By id, not by position: the table is partitioned by month, so a read
+    // without an order can return the new rows before the old ones.
+    const sent = (await getDb().select().from(notificationDeliveries)).filter(
+      (row) => !deliveriesBefore.has(row.id),
+    );
     expect(sent.every((row) => row.addressedTo === "candidate")).toBe(true);
     const { detail } = await runLoader(own.threadId, cookie);
     expect(detail.candidacy).toMatchObject({ state: "withdrawn" });
