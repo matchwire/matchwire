@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { hash } from "./quality-artifacts";
-import { config, finding, nativeFixture, nativeIssue, todo } from "./quality-github-fixture";
+import { config, finding, nativeFixture, nativeIssue, status } from "./quality-github-fixture";
 import { GitHubPublicIntake, publicReportSchema } from "./quality-github-writer";
 import type { GitHubTransport } from "./quality-github-transport";
 
@@ -106,11 +106,12 @@ test.each(["daily-mcp", "daily-ui", "daily-api"] as const)(
     expect(f.calls).toEqual([]);
     expect(await f.make().submit(f.report, digest, bytes)).toMatchObject({ state: "complete" });
     expect(f.issues[0]?.body).toContain(JSON.stringify(f.report, null, 2));
-    expect(f.issues[0]?.labels.map((l) => l.name)).toEqual(["quality-bug", "todo"]);
+    expect(f.issues[0]?.labels.map((l) => l.name)).toEqual(["quality-bug"]);
+    expect(f.issues[0]?.status).toEqual(status.todo);
     expect(f.assets).toEqual([]);
   },
 );
-test.each(["label-add", "comment"])(
+test.each(["status", "label-add", "comment"])(
   "the contributor's issue survives a lost %s response and repeated delivery",
   async (loss) => {
     const f = setup(),
@@ -122,7 +123,9 @@ test.each(["label-add", "comment"])(
       expect(await f.submit()).toEqual({ state: "complete", owner: "github:11:100:42" });
     expect(f.issues).toHaveLength(1);
     expect(row).toMatchObject({ body: "My report", assignees: [{ id: 77 }] });
-    expect(row.labels.map((l) => l.name)).toEqual(["bug", "held", "quality-bug", "todo"]);
+    expect(row.labels.map((l) => l.name)).toEqual(["bug", "held", "quality-bug"]);
+    expect(row.status).toEqual(status.todo);
+    expect(f.calls.filter((c) => c.startsWith("PATCH"))).toHaveLength(1);
     expect(f.comments).toHaveLength(1);
   },
 );
@@ -133,12 +136,13 @@ test("a later community report links to the original issue once and preserves ve
   expect(await f.submit()).toMatchObject({ state: "complete" });
   const owner = f.issues[0];
   if (!owner) throw Error("missing owner");
-  owner.labels[1] = { id: 36, name: "verification-pending" };
+  owner.status = status.started;
+  owner.labels.push({ id: 36, name: "verification-pending" });
   const row = f.community();
   for (let i = 0; i < 2; i++)
     expect(await f.submit()).toMatchObject({ state: "complete", owner: "github:11:101:1" });
   expect(row.labels.map((l) => l.name)).toEqual(["bug"]);
-  expect(owner.labels[1].name).toBe("verification-pending");
+  expect(owner.labels[1]?.name).toBe("verification-pending");
   expect(f.comments.map((c) => c.body)).toEqual(["Tracking the confirmed cause in #1."]);
 });
 test("copying a report with the same title cannot claim another cause", async () => {
@@ -154,12 +158,20 @@ test.each(["missing", "conflict", "disabled", "incomplete", "unknown"])(
   "unresolved %s scope cannot write",
   async (fault) => {
     const f = setup();
-    if (fault === "missing") f.labels.splice(1, 1);
+    if (fault === "missing")
+      f.labels.splice(
+        f.labels.findIndex((l) => l.name === "verification-pending"),
+        1,
+      );
     if (fault === "disabled") f.report.queue = "quality-harness";
     if (fault === "conflict")
       f.issues.push({
         ...nativeIssue(),
-        labels: [{ id: 33, name: "quality-bug" }, todo, { id: 35, name: "in-progress" }],
+        status: status.todo,
+        labels: [
+          { id: 33, name: "quality-bug" },
+          { id: 36, name: "verification-pending" },
+        ],
       });
     if (fault === "incomplete")
       f.override((_, path) =>
@@ -172,15 +184,16 @@ test.each(["missing", "conflict", "disabled", "incomplete", "unknown"])(
       };
     }
     expect(await f.submit()).toMatchObject({ state: "pending" });
-    expect(f.calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    expect(f.calls.filter((c) => c.startsWith("POST") || c.startsWith("PATCH"))).toEqual([]);
   },
 );
 test("triage preserves a contributor issue that is already in progress", async () => {
   const f = setup(),
     row = f.community();
-  row.labels.push({ id: 35, name: "in-progress" });
+  row.status = status.started;
   expect(await f.submit()).toMatchObject({ state: "complete" });
-  expect(row.labels.map((l) => l.name)).toEqual(["bug", "in-progress", "quality-bug"]);
+  expect(row.labels.map((l) => l.name)).toEqual(["bug", "quality-bug"]);
+  expect(row.status).toEqual(status.started);
 });
 test.each([true, false])(
   "a missing owner after submission never authorizes another creation (lost %s)",

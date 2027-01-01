@@ -16,6 +16,7 @@ export const githubConfigSchema = z.strictObject({
   releaseId: nativeId,
   selection,
 });
+/** `todo` is a label of retained operations only. A new issue takes the Todo status instead. */
 export const githubScopeSchema = githubConfigSchema.extend({
   todo: z.strictObject({ id: nativeId, name: z.literal("todo") }).optional(),
 });
@@ -52,6 +53,16 @@ export const issueSchema = z.object({
   body: z.string().max(65536).nullable(),
   state: z.enum(["open", "closed"]),
   state_reason: z.string().max(STRING_SHORT_MAX_LENGTH).nullable(),
+  // GitHub leaves the status out of a pull request's row.
+  status: z.object({ category: z.string().max(STRING_SHORT_MAX_LENGTH) }).nullish(),
+  issue_field_values: z
+    .array(
+      z.object({
+        issue_field_name: z.string().max(STRING_SHORT_MAX_LENGTH),
+        single_select_option: z.object({ name: z.string().max(STRING_SHORT_MAX_LENGTH) }).nullish(),
+      }),
+    )
+    .optional(),
   labels: z.array(z.object(labelSchema.shape)),
   assignees: z.array(z.object({ id: nativeId })),
   milestone: z.object({ id: nativeId }).nullable(),
@@ -129,12 +140,12 @@ export async function scopeFromUrl(transport: GitHubTransport, value: string) {
   return resolveReadScope(transport, { repository, repositoryId: repo.id, selection: chosen });
 }
 
+/** Labels that qualify a status. An open issue's state itself is its GitHub issue status. */
 export const githubLifecycleLabels = {
-  lifecycle: ["todo", "in-progress", "verification-pending", "verified"],
   order: ["foundation", "stage1", "mcp", "stage2", "stage3"],
-  priority: ["priority:urgent", "priority:high", "priority:medium", "priority:low"],
-  disposition: ["held", "needs-human"],
+  workflow: ["verification-pending", "held", "needs-human"],
 } as const;
+export const githubPriorities = ["Urgent", "High", "Medium", "Low"] as const;
 type Label = z.infer<typeof labelSchema>;
 export async function lifecycleBinding(transport: GitHubTransport, scope: GitHubReadScope) {
   const labels = await pages(
@@ -146,10 +157,26 @@ export async function lifecycleBinding(transport: GitHubTransport, scope: GitHub
   if (
     new Set(labels.map((label) => label.name)).size !== labels.length ||
     new Set(labels.map((label) => label.id)).size !== labels.length ||
-    githubLifecycleLabels.lifecycle.some((name) => !labels.some((label) => label.name === name))
+    !labels.some((label) => label.name === "verification-pending")
   )
     throw new WriterFault("lifecycle-binding-unknown");
   return labels;
+}
+/**
+ * Statuses are matched by category, because their names can change. An issue older than
+ * statuses answers null and has not started. An answer without the field is unreadable.
+ */
+function nativeState(issue: NativeIssue, isPendingVerification: boolean) {
+  const category = issue.status === null ? "backlog" : issue.status?.category;
+  if (issue.state === "closed")
+    return issue.state_reason !== "completed"
+      ? ("canceled" as const)
+      : isPendingVerification
+        ? ("verification-pending" as const)
+        : ("done" as const);
+  if (category === "started") return isPendingVerification ? "verification-pending" : "in-progress";
+  if (isPendingVerification) return null;
+  return category === "planned" ? "todo" : category === "backlog" ? "backlog" : null;
 }
 export function lifecycle(issue: NativeIssue, binding: Label[]) {
   const names = issue.labels.map((label) => label.name);
@@ -161,19 +188,19 @@ export function lifecycle(issue: NativeIssue, binding: Label[]) {
     )
   )
     return null;
-  const one = (group: readonly string[]) => names.filter((name) => group.includes(name));
-  const state = one(githubLifecycleLabels.lifecycle),
-    order = one(githubLifecycleLabels.order),
-    priority = one(githubLifecycleLabels.priority);
-  if (state.length !== 1 || order.length > 1 || priority.length > 1) return null;
+  const order = names.filter((name) => githubLifecycleLabels.order.some((row) => row === name));
+  const state = nativeState(issue, names.includes("verification-pending"));
+  if (!state || order.length > 1) return null;
+  const priority = issue.issue_field_values?.find((row) => row.issue_field_name === "Priority")
+    ?.single_select_option?.name;
   const rank = (group: readonly string[], selected: string | undefined) =>
-    selected === undefined ? group.length : group.indexOf(selected);
+    selected !== undefined && group.includes(selected) ? group.indexOf(selected) : group.length;
   return {
-    state: state[0],
+    state,
     held: names.includes("held"),
     needsHuman: names.includes("needs-human"),
     buildOrder: rank(githubLifecycleLabels.order, order[0]),
-    priority: rank(githubLifecycleLabels.priority, priority[0]),
+    priority: rank(githubPriorities, priority),
   };
 }
 
@@ -238,13 +265,7 @@ export async function readScopeReadiness(
         dependency,
       );
       const status = lifecycle(native, bindings.get(dependency.repository) ?? []);
-      if (
-        native.state !== "closed" ||
-        native.state_reason !== "completed" ||
-        status?.state !== "verified" ||
-        status.held
-      )
-        dependenciesComplete = false;
+      if (status?.state !== "done" || status.held) dependenciesComplete = false;
     }
     const reason: string | null = !state
       ? "lifecycle-unknown"
@@ -299,34 +320,54 @@ export async function readScopeCandidates(
   return { ...result, selected: result.candidates.find((row) => row.eligible) ?? null };
 }
 
-type WorkflowLabel =
-  | (typeof githubLifecycleLabels.lifecycle)[number]
-  | (typeof githubLifecycleLabels.disposition)[number];
-const workflowNames: readonly string[] = [
-  ...githubLifecycleLabels.lifecycle,
-  ...githubLifecycleLabels.disposition,
-];
-const workflow = (labels: Label[]) => labels.filter((label) => workflowNames.includes(label.name));
-const sameLabels = (a: Label[], b: Label[]) =>
-  a.length === b.length &&
-  a.every((label) => b.some((other) => label.id === other.id && label.name === other.name));
+type WorkflowLabel = (typeof githubLifecycleLabels.workflow)[number];
+type WorkflowStatus = "Todo" | "In progress";
+const categories = { Todo: "planned", "In progress": "started" } as const;
+const isWorkflowLabel = (label: Label) =>
+  githubLifecycleLabels.workflow.some((name) => name === label.name);
+type Workflow = { category: string | null; labels: Label[] };
+const workflow = (issue: NativeIssue): Workflow => ({
+  category: issue.status?.category ?? null,
+  labels: issue.labels.filter(isWorkflowLabel),
+});
+const sameWorkflow = (a: Workflow, b: Workflow) =>
+  a.category === b.category &&
+  a.labels.length === b.labels.length &&
+  a.labels.every((label) =>
+    b.labels.some((other) => label.id === other.id && label.name === other.name),
+  );
+type Step = (
+  | { method: "POST" | "DELETE"; label: Label }
+  | { method: "PATCH"; to: WorkflowStatus }
+) & {
+  status: "unexecuted" | "unknown" | "acknowledged";
+};
+const changed = (from: Workflow, step: Step): Workflow =>
+  step.method === "PATCH"
+    ? { ...from, category: categories[step.to] }
+    : {
+        ...from,
+        labels:
+          step.method === "POST"
+            ? [...from.labels, step.label]
+            : from.labels.filter((row) => row.id !== step.label.id),
+      };
 export type GitHubLifecycleIntent = {
   scope: GitHubReadScope;
   ref: IssueRef;
-  before: Label[];
-  steps: {
-    method: "POST" | "DELETE";
-    label: Label;
-    status: "unexecuted" | "unknown" | "acknowledged";
-  }[];
+  before: Workflow;
+  steps: Step[];
 };
-/** The driver confirms reservation ownership and retains this intent before advancing it. */
+/**
+ * The driver confirms reservation ownership and retains this intent before advancing it.
+ * Labels go on first and come off last, so no step in between makes the issue selectable.
+ */
 export async function prepareGitHubLifecycle(
   transport: GitHubTransport,
   ref: IssueRef,
-  add: WorkflowLabel[],
-  remove: WorkflowLabel[],
+  change: { status?: WorkflowStatus; add?: WorkflowLabel[]; remove?: WorkflowLabel[] },
 ): Promise<GitHubLifecycleIntent> {
+  const { status: to, add = [], remove = [] } = change;
   const scope = await resolveReadScope(transport, {
     repository: ref.repository,
     repositoryId: ref.repositoryId,
@@ -334,32 +375,42 @@ export async function prepareGitHubLifecycle(
   });
   const binding = await lifecycleBinding(transport, scope);
   const issue = validateIssue(await get(transport, `${repoPath(scope)}/issues/${ref.number}`), ref);
+  const before = workflow(issue);
   if (
     issue.state !== "open" ||
     !lifecycle(issue, binding) ||
+    (to && before.category === categories[to]) ||
     new Set([...add, ...remove]).size !== add.length + remove.length
   )
     throw new WriterFault("lifecycle-intent-invalid");
-  const steps = [
-    ...add.map((name) => ({ method: "POST" as const, name })),
-    ...remove.map((name) => ({ method: "DELETE" as const, name })),
-  ].map(({ method, name }) => {
-    const label = binding.find((label) => label.name === name);
+  const labelled = (method: "POST" | "DELETE", name: WorkflowLabel): Step => {
+    const label = binding.find((row) => row.name === name);
     if (
-      !workflowNames.includes(name) ||
       !label ||
+      !isWorkflowLabel(label) ||
       issue.labels.some((row) => row.id === label.id) !== (method === "DELETE")
     )
       throw new WriterFault("lifecycle-intent-invalid");
-    return { method, label, status: "unexecuted" as const };
-  });
-  const after = [
-    ...issue.labels.filter((label) => !remove.includes(label.name as WorkflowLabel)),
-    ...steps.filter((step) => step.method === "POST").map((step) => step.label),
+    return { method, label, status: "unexecuted" };
+  };
+  const steps: Step[] = [
+    ...add.map((name) => labelled("POST", name)),
+    ...(to ? [{ method: "PATCH" as const, to, status: "unexecuted" as const }] : []),
+    ...remove.map((name) => labelled("DELETE", name)),
   ];
-  if (!lifecycle({ ...issue, labels: after }, binding))
+  const after = steps.reduce(changed, before);
+  if (
+    !lifecycle(
+      {
+        ...issue,
+        status: after.category === null ? null : { category: after.category },
+        labels: [...issue.labels.filter((label) => !isWorkflowLabel(label)), ...after.labels],
+      },
+      binding,
+    )
+  )
     throw new WriterFault("lifecycle-intent-invalid");
-  return { scope, ref, before: workflow(issue.labels), steps };
+  return { scope, ref, before, steps };
 }
 /** At most one native patch; unknown responses are read before any further write. */
 export async function advanceGitHubLifecycle(
@@ -369,21 +420,24 @@ export async function advanceGitHubLifecycle(
   await resolveReadScope(transport, intent.scope);
   const binding = await lifecycleBinding(transport, intent.scope);
   if (
-    ![...intent.before, ...intent.steps.map((step) => step.label)].every((label) =>
-      binding.some((row) => row.id === label.id && row.name === label.name),
-    )
+    ![
+      ...intent.before.labels,
+      ...intent.steps.flatMap((step) => (step.method === "PATCH" ? [] : [step.label])),
+    ].every((label) => binding.some((row) => row.id === label.id && row.name === label.name))
   )
     throw new WriterFault("lifecycle-binding-unknown");
   const path = `${repoPath(intent.scope)}/issues/${intent.ref.number}`;
   const read = async () => {
     const issue = validateIssue(await get(transport, path), intent.ref);
     if (issue.state !== "open") throw new WriterFault("lifecycle-native-state-changed");
-    return workflow(issue.labels);
+    return workflow(issue);
   };
-  const changed = (labels: Label[], step: GitHubLifecycleIntent["steps"][number]) =>
-    step.method === "POST"
-      ? [...labels, step.label]
-      : labels.filter((row) => row.id !== step.label.id);
+  const write = (step: Step) => {
+    if (step.method === "PATCH") return transport.json("PATCH", path, { status: step.to });
+    if (step.method === "POST")
+      return transport.json("POST", `${path}/labels`, { labels: [step.label.name] });
+    return transport.json("DELETE", `${path}/labels/${encodeURIComponent(step.label.name)}`);
+  };
   let expected = intent.before;
   for (const step of intent.steps) {
     const after = changed(expected, step);
@@ -393,23 +447,20 @@ export async function advanceGitHubLifecycle(
     }
     const observed = await read();
     if (step.status === "unknown") {
-      if (!sameLabels(observed, after)) throw new WriterFault("lifecycle-response-pending");
+      if (!sameWorkflow(observed, after)) throw new WriterFault("lifecycle-response-pending");
       step.status = "acknowledged";
     } else {
-      if (!sameLabels(observed, expected)) throw new WriterFault("lifecycle-foreign-change");
+      if (!sameWorkflow(observed, expected)) throw new WriterFault("lifecycle-foreign-change");
       step.status = "unknown";
-      const reply = await transport.json(
-        step.method,
-        `${path}/labels${step.method === "DELETE" ? `/${encodeURIComponent(step.label.name)}` : ""}`,
-        step.method === "POST" ? { labels: [step.label.name] } : undefined,
-      );
-      if (reply.status !== 200 || !sameLabels(await read(), after))
+      // GitHub answers 200 but ignores a status that the account may not set, so read it back.
+      const reply = await write(step);
+      if (reply.status !== 200 || !sameWorkflow(await read(), after))
         throw new WriterFault("lifecycle-response-pending");
       step.status = "acknowledged";
     }
     return { complete: intent.steps.every((step) => step.status === "acknowledged") };
   }
-  if (!sameLabels(await read(), expected)) throw new WriterFault("lifecycle-foreign-change");
+  if (!sameWorkflow(await read(), expected)) throw new WriterFault("lifecycle-foreign-change");
   return { complete: true };
 }
 export const relationSchema = z.strictObject({

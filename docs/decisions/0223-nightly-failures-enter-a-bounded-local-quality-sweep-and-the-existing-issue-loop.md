@@ -479,13 +479,11 @@ the cause nor the repair, and never authorizes a second filing.
 The quality writer files to GitHub. Its binding uses a configured release of
 the same repository as the container for exact originals and creates no
 release or tag. An explicit bug-label identity or a single native Issue bounds
-writes; backend, repository ID, scope and container qualify progress. Fresh
-operations resolve the shared lifecycle binding and persist explicit native
-Todo intent before creating exactly the scope and Todo labels. Saved
-operations resolve their own intent against the configured destination before
-hashing; absent intent retains the legacy singleton and byte ordering, with no
-Todo lookup. Read-only scope and configured destination carry no creation
-intent. Original asset names bind the unchanged destination, so mixed
+writes; backend, repository ID, scope and container qualify progress. A new
+issue gets exactly the scope label and the status Todo (ADR-0239), and the
+writer reads both back. Operations retained from before issue statuses name a
+`todo` label in their scope. They keep their hash, and the writer compares
+their destination without it. Original asset names bind the unchanged destination, so mixed
 generations reuse the same owner/digest asset. Outcomes validate each
 operation while comparing destinations. Existing owners retain lifecycle and
 foreign fields; storage completion never marks a repair verified. One

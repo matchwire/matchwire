@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect } from "vitest";
-import { config, nativeFixture } from "@matchwire/evals/quality-github-fixture";
+import { config, nativeFixture, operationScope } from "@matchwire/evals/quality-github-fixture";
 import { GitHubQualityWriter, GitHubWriterAdapter } from "@matchwire/evals/quality-github-writer";
 import { TrackerQualityWriter } from "@matchwire/evals/quality-writer";
 import { retentionFixture, retentionSource } from "./testing/quality-retention-fixture";
@@ -102,7 +102,7 @@ test.each([
           mode === "legacy-missing"
             ? new TrackerQualityWriter(
                 Object.assign(new GitHubWriterAdapter(native.transport(), config), {
-                  scope: async () => config,
+                  scope: async () => operationScope,
                 }),
                 seed,
               )

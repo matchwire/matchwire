@@ -177,12 +177,7 @@ export async function replayGitHubRepair(
     const reader = new GitHubWriterAdapter(transport, destination);
     const issue = await reader.read(owner, destination);
     const status = lifecycle(issue.native, await lifecycleBinding(transport, destination));
-    if (
-      status?.state === "verified" &&
-      issue.native.state === "closed" &&
-      issue.native.state_reason === "completed"
-    )
-      return { state: "already-verified", owner } as const;
+    if (status?.state === "done") return { state: "already-verified", owner } as const;
     if (
       status?.state !== "verification-pending" ||
       status.held ||
@@ -220,6 +215,7 @@ export async function replayGitHubRepair(
     if (
       !isDeepStrictEqual(issue.originals, current.originals) ||
       !isDeepStrictEqual(issue.native.labels, current.native.labels) ||
+      !isDeepStrictEqual(issue.native.status, current.native.status) ||
       issue.native.state !== current.native.state ||
       issue.native.state_reason !== current.native.state_reason ||
       !isDeepStrictEqual(issue.relations.blockedBy, current.relations.blockedBy)

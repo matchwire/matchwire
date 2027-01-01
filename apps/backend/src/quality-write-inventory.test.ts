@@ -39,12 +39,7 @@ import {
   githubOperationFor,
   type GitHubProgress,
 } from "@matchwire/evals/quality-github-writer";
-import {
-  completion,
-  config,
-  nativeFixture,
-  operationScope,
-} from "@matchwire/evals/quality-github-fixture";
+import { completion, config, nativeFixture } from "@matchwire/evals/quality-github-fixture";
 const GITHUB_ORIGIN = "https://github.com/matchwire/matchwire.git";
 const replay = vi.hoisted(() => vi.fn());
 vi.mock("./testing/quality-revisions", () => ({ diagnoseRevisions: replay }));
@@ -357,7 +352,7 @@ test.each(["complete", "lost-upload", "missing-original", "full-container"])(
         expect.arrayContaining([
           expect.objectContaining({
             backend: "github",
-            scope: operationScope,
+            scope: config,
             originalReference: "github-asset:11:22:301",
           }),
         ]),

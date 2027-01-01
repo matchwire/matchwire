@@ -25,10 +25,17 @@ A milestone whose `state` is `closed` is finished work. Report that and
 stop, even if it still holds open issues. Only the maintainer closes or
 reopens a milestone.
 
-List issues with `gh issue list --state open --label <name> --limit 1000
---json number,title,url,author,labels,createdAt`. For a milestone, replace
-`--label <name>` with `--milestone <number>`. If you get as many rows as
-the limit, raise it and read again.
+`gh issue list` cannot read a status, so list issues with:
+
+```sh
+gh api 'repos/<owner>/<repo>/issues?state=open&labels=<name>&per_page=100' --paginate --jq '
+  .[] | select(.pull_request | not) | {number, title, html_url, created_at, author: .user.login,
+  status: .status, labels: [.labels[].name], fields: ([.issue_field_values[]?
+  | {(.issue_field_name): (.single_select_option.name // .value)}] | add)}'
+```
+
+For a milestone, replace `labels=<name>` with `milestone=<number>`. To
+read the whole repository, leave that filter out.
 
 `sweep-quality-issues` takes only a label or an issue, because its labels
 say which kind of defect an issue is.
@@ -60,27 +67,33 @@ a privileged action or for work outside the scope.
 
 ## Read and change the state
 
-| State               | On GitHub                                                       |
-| ------------------- | --------------------------------------------------------------- |
-| Backlog             | Open, with none of the labels below                             |
-| Todo                | Open, `todo`                                                    |
-| In Progress         | Open, `in-progress`                                             |
-| Paused              | Open, `todo` and `held`, with a date to check                   |
-| Shelved             | Open, `held`, with no such date. Only the maintainer revives it |
-| Merged, checks left | Open, `verification-pending`                                    |
-| Done                | Closed as completed, `verified`                                 |
-| Canceled, Duplicate | Closed as not planned, closed as duplicate                      |
+An open issue's state is its GitHub issue status. Labels and the Start
+date field add what the status cannot say.
 
-- Keep exactly one of `todo`, `in-progress`, `verification-pending` and
-  `verified` on an issue. `held` and `needs-human` sit beside it.
-- Change a state in one command, such as
-  `gh issue edit <url> --remove-label todo --add-label in-progress`.
-  Read it back with `gh issue view <url> --json state,labels`.
-- To pause an issue, comment what to read and where, and put
-  `Check after: YYYY-MM-DD` on a line of its own. The newest such comment
-  sets the date.
-- If a label does not exist, report its name and stop that write. Create
-  a label only where a skill tells you to.
+| State               | On GitHub                                                        |
+| ------------------- | ---------------------------------------------------------------- |
+| Backlog             | `Backlog`, or no status on an issue older than statuses          |
+| Todo                | `Todo`                                                           |
+| In Progress         | `In progress`, or `In review`, which GitHub sets for a linked PR |
+| Paused              | `Todo` with `held` and a Start date, the day to check            |
+| Shelved             | `Backlog` with `held`. Only the maintainer revives it            |
+| Merged, checks left | `In progress` with `verification-pending`                        |
+| Done                | Closed as completed                                              |
+| Canceled, Duplicate | Closed as not planned, closed as duplicate                       |
+
+- Change a status with `gh api -X PATCH repos/<owner>/<repo>/issues/<number> -f status='In progress' --jq .status.name`.
+  GitHub ignores the value without an error when the account may not set
+  it, so check the name that comes back.
+- Never assign an issue. GitHub moves an assigned issue from Backlog to Todo.
+- Add a label before the status that it qualifies, and remove it after.
+  No other run can then select the issue in between.
+- To pause an issue, comment what to read and where, add `held`, set the
+  Start date and set `Todo`. `gh api orgs/<owner>/issue-fields --jq '.[] | {id, name}'`
+  prints the ID of the field. Set it with
+  `gh api repos/<owner>/<repo>/issues/<number>/issue-field-values -F 'issue_field_values[][field_id]=<id>' -f 'issue_field_values[][value]=YYYY-MM-DD'`.
+- The priority is the Priority field: `Urgent`, `High`, `Medium` or `Low`.
+- If a status, field or label does not exist, report its name and stop
+  that write. Create a label only where a skill tells you to.
 
 `quality-bug` and `quality-harness` belong to `sweep-quality-issues`.
 Every other skill leaves the issues that carry them alone.
@@ -135,8 +148,9 @@ Set a blocker with `--blocked-by <number>` of `gh issue create` or
 
 Follow `seed-issue` §New issues for the content. Write the body to a file
 and run `gh issue create --title '<title>' --body-file <file> --label <name>`,
-with one `--label` for each label. Todo adds `todo` and Backlog adds no
-state label. Use `agent-runtime` §Tracker writes for a lost answer.
+with one `--label` for each label. A new issue starts in Backlog. Set its
+blockers, parent and priority first and move it to Todo last, if that is
+its state. Use `agent-runtime` §Tracker writes for a lost answer.
 
 To file into a milestone, add `--milestone '<title>'` with the `title` that
 its read returned. This option takes no number and finds only open
@@ -144,13 +158,15 @@ milestones. An issue is in at most one milestone.
 
 ## Finish a unit
 
-A PR says `Refs #<number>`, so its merge leaves the issue open.
+A PR says `Refs #<number>`, so its merge leaves the issue open. A closing
+keyword would close it before the checks and make it look Done.
 
-1. After the last PR merges, replace `in-progress` with `verification-pending`.
+1. After the last PR merges, add `verification-pending`.
 2. Check on the merged revision what the plan requires after a merge.
    Comment the result.
-3. Replace that label with `verified` and run
-   `gh issue close <url> --reason completed`.
+3. Run `gh issue close <url> --reason completed`, then remove the label.
 
 If a check fails, comment the evidence, leave `verification-pending` and
 file the repair. A unit with no PR goes from In Progress to step 2.
+A closed issue that still has the label was not verified, or step 3 was
+interrupted. Read its comments before you remove the label.

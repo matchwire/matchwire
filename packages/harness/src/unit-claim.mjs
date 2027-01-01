@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Names the unit of a GitHub issue and reserves it for one driver.
 //
-// A label alone cannot stop two drivers from taking the same issue: both can
-// read `todo` before either writes. The reservation is a commit on the unit's
+// An issue's status cannot stop two drivers from taking the same issue: both can
+// read Todo before either writes. The reservation is a commit on the unit's
 // branch at origin, which accepts only one first push (docs/decisions/0239).
 // `github-unit.ts` holds that protocol. This file adds what a procedure needs
 // around it: the key read from the issue URL, and the record of the
@@ -25,7 +25,7 @@
 //     another run on this machine may hold the record.
 //   --resume continues the reservation recorded here. Use it for a unit that
 //     this run owns, for a reservation whose answer was lost, or for a held
-//     draft whose issue is back in `todo`.
+//     draft whose issue is back in Todo.
 // Exit 0 when the unit is reserved, 1 when it is not, 2 on bad usage.
 import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -102,7 +102,7 @@ function publish(file, attempt) {
 async function reserve(file, key, url) {
   if (read(file))
     throw new Error(
-      `this machine already holds a reservation of this unit in ${file}; continue it with --resume only if this run owns it or its issue is back in todo`,
+      `this machine already holds a reservation of this unit in ${file}; continue it with --resume only if this run owns it or its issue is back in Todo`,
     );
   requireTrustedAuthor(url);
   const attempt = await prepareGitHubReservation(key, url);

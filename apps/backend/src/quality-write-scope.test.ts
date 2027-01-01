@@ -9,6 +9,7 @@ import { TrackerQualityWriter } from "@matchwire/evals/quality-writer";
 import { GitHubQualityWriter, githubOperationFor } from "@matchwire/evals/quality-github-writer";
 import {
   config,
+  operationScope,
   finding,
   nativeFixture,
   nativeAsset,
@@ -378,7 +379,7 @@ test("partial restoration and unknown capacity preserve every entry", async () =
         i === 0
           ? new TrackerQualityWriter(
               Object.assign(new GitHubWriterAdapter(service.transport(), config), {
-                scope: async () => config,
+                scope: async () => operationScope,
               }),
               root,
             )
@@ -391,7 +392,7 @@ test("partial restoration and unknown capacity preserve every entry", async () =
     }
     expect(
       scope.inventories.map((e) => JSON.parse(Object.values(e.files)[0]!).scope.todo !== undefined),
-    ).toEqual([false, true, true]);
+    ).toEqual([true, false, false]);
     expect(new Set(scope.owned.map((o) => o.asset.id)).size).toBe(1);
     const embedded = scope.inventories.flatMap((e) => Object.values(e.files));
     const target = join(root, "restore");

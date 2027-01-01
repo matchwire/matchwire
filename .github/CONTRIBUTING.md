@@ -25,17 +25,17 @@ Everything below happens in this repository's issues and pull requests.
 Follow it by hand, or let an agent carry the maintainer's steps with
 [`loop-issues`](../harness/.apm/skills/loop-issues/SKILL.md).
 
-| Step      | Contributor                                                                      | Maintainer                                                                                                                                       |
-| --------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. File   | Open an issue from a form.                                                       | Confirm it. Restate a stranger's report in your own issue, link the report and write acceptance criteria.                                        |
-| 2. Select | Look for `help wanted` or `good first issue`.                                    | Add `todo` to work that is ready. `next` picks one by priority and blockers.                                                                     |
-| 3. Claim  | Comment on the issue that you are working on it.                                 | Reserve the branch and replace `todo` with `in-progress` ([Claim a unit](../harness/.apm/skills/loop-issues/references/ISSUES.md#claim-a-unit)). |
-| 4. Fix    | Work on a branch of your fork.                                                   | Work in the claimed worktree.                                                                                                                    |
-| 5. Open   | Open a pull request with `Refs #<number>` and evidence that a reader can repeat. | The same.                                                                                                                                        |
-| 6. Merge  | Answer the review.                                                               | Merge once the review and checks pass. Replace `in-progress` with `verification-pending`.                                                        |
-| 7. Verify | Say if the problem remains.                                                      | Check the acceptance criteria on `main` and comment the result. Replace the label with `verified` and close the issue as completed.              |
+| Step      | Contributor                                                                      | Maintainer                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. File   | Open an issue from a form.                                                       | Confirm it. Restate a stranger's report in your own issue, link the report and write acceptance criteria.                                    |
+| 2. Select | Look for `help wanted` or `good first issue`.                                    | Move work that is ready to Todo. `next` picks one by priority and blockers.                                                                  |
+| 3. Claim  | Comment on the issue that you are working on it.                                 | Reserve the branch and move the issue to In progress ([Claim a unit](../harness/.apm/skills/loop-issues/references/ISSUES.md#claim-a-unit)). |
+| 4. Fix    | Work on a branch of your fork.                                                   | Work in the claimed worktree.                                                                                                                |
+| 5. Open   | Open a pull request with `Refs #<number>` and evidence that a reader can repeat. | The same.                                                                                                                                    |
+| 6. Merge  | Answer the review.                                                               | Merge once the review and checks pass. Add `verification-pending`.                                                                           |
+| 7. Verify | Say if the problem remains.                                                      | Check the acceptance criteria on `main` and comment the result. Close the issue as completed and remove the label.                           |
 
-`held` pauses an issue, and `needs-human` marks a decision that only a
+The issue's status shows how far it is. `held` pauses an issue, and `needs-human` marks a decision that only a
 maintainer can make. If a check fails after the merge, the issue stays open
 and the repair gets an issue of its own.
 

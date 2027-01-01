@@ -4,7 +4,12 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { hash } from "@matchwire/evals/quality-artifacts";
-import { config, nativeFixture, nativeIssue } from "@matchwire/evals/quality-github-fixture";
+import {
+  config,
+  nativeFixture,
+  nativeIssue,
+  status,
+} from "@matchwire/evals/quality-github-fixture";
 import { GitHubWriterAdapter } from "@matchwire/evals/quality-github-writer";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { replayGitHubRepair } from "./testing/quality-github-replay";
@@ -64,6 +69,7 @@ async function scenario(changeSecond?: (record: ReturnType<typeof mcpBase>) => v
   const github = nativeFixture();
   const issue = nativeIssue();
   issue.body = "private-issue-body https://example.invalid/untrusted";
+  issue.status = status.started;
   issue.labels.push({ id: 36, name: "verification-pending" });
   github.issues.push(issue);
   const writer = new GitHubWriterAdapter(github.transport(), config);
@@ -229,7 +235,7 @@ it("leaves a verified issue closed on redelivery", async () => {
   const { issue, github, resume } = await scenario();
   issue.state = "closed";
   issue.state_reason = "completed";
-  issue.labels.splice(1, 1, { id: 37, name: "verified" });
+  issue.labels.pop();
   const before = structuredClone(issue);
   expect(await resume()).toEqual({ state: "already-verified", owner });
   expect(issue).toEqual(before);

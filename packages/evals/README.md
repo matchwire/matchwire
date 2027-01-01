@@ -162,10 +162,10 @@ It reads GitHub and writes nothing. It returns `ready` with the remaining
 starts, date and effective zone, or `pending` with a reason. It holds the start
 in these cases:
 
-- Another open issue in a current or earlier scope is `in-progress` or
+- Another open issue in a current or earlier scope is in progress or has
   `verification-pending`.
 - An issue that was started before is neither finished nor declined. Finished
-  means closed as completed with `verified`. Declined means that a person with
+  means closed as completed without `verification-pending`. Declined means that a person with
   write access closed it as not planned or duplicate, and no pull request from
   its branch is open.
 - The local starts and the start comments of the last two days differ. Post
@@ -415,8 +415,8 @@ reason `owner-search-unavailable:` followed by its own `github-<code>`. The publ
 checkpoint holds it; the public job log counts it under `other`. An in-memory
 binding in the contract tests proves the seam itself.
 
-The writer resolves the configured repository and its `quality-bug` label or Issue,
-then the `todo` label. It queues writes serially within the existing scope owner; this is not a
+The writer resolves the configured repository and its `quality-bug` label or Issue.
+It queues writes serially within the existing scope owner; this is not a
 lock against separately activated local/CI writers. It enumerates scoped Issues
 and comments before writing, preserving existing ownership. Explicit safe cause
 identity and rationale come from diagnosis, never from an exploration record or
@@ -599,9 +599,11 @@ Reading a candidate alone consumes no start. Do not pass GitHub URLs to
 
 `readScopeReadiness(transport, boundScope, heldSet)` returns native observations
 without an activity callback: candidate key/ref/URL, native state/reason,
-dependencies, lifecycle/holds/human tier and todo-only selection eligibility.
-`prepareGitHubLifecycle` and `advanceGitHubLifecycle` support incremental
-label changes for callers with evidence of ownership. After the fixing PR
+dependencies, lifecycle/holds/human tier and Todo-only selection eligibility.
+The lifecycle comes from the category of the issue status, the
+`verification-pending` label and the closing reason.
+`prepareGitHubLifecycle` and `advanceGitHubLifecycle` change a
+status and workflow labels one step at a time for callers with evidence of ownership. After the fixing PR
 merges, use the [replay procedure](../../apps/backend/src/testing/README.md#v2-free-synthetic-recording-and-replay)
 with the verified merge SHA and every original asset. For a harness repair,
 bind the originals to the single issue. A harness label alone cannot
@@ -655,14 +657,15 @@ spelling rather than sharing an import (a product package never depends on the
 harness, ADR-0250); writer schemas and fault behavior
 remain at the writer boundary. A manifest rejects mixed
 destinations, foreign original references and mismatched operation identities;
-legacy and explicit-Todo operations may coexist at one configured destination.
+retained operations that name a `todo` label may share a configured destination
+with newer ones.
 Configure the exact repository name and native ID, an explicit `quality-bug`
 label identity, or one native Issue
 ID/number, plus an existing same-repository release ID. Single-Issue scope
-cannot create. Fresh operations resolve the shared native lifecycle binding and
-encode defaultless Todo intent before creating the exact scope-plus-Todo label set.
-Saved legacy operations retain their scope ordering/hash and singleton create intent,
-even when new lifecycle labels are unavailable. Existing owners are never relabeled.
+cannot create. A new issue gets exactly the scope label and the Todo status.
+GitHub ignores a status that the token may not set, so the writer reads it back
+and stays pending if it differs. Retained operations keep their scope and hash.
+Existing owners keep their labels and status.
 Original asset names remain destination-bound across both generations; completed
 storage never marks a repair verified. The binding never creates releases or tags. It requires Issues
 write and Contents read/write; artifact consumers additionally need Actions

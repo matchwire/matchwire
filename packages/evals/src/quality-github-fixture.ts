@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { hash } from "./quality-artifacts";
 import type { Finding } from "./quality-writer-contract";
-import { githubLifecycleLabels, type NativeIssue } from "./quality-github-scope";
+import type { NativeIssue } from "./quality-github-scope";
 import type { GitHubAsset } from "./quality-github-originals";
 import type { GitHubTransport, GitHubReply } from "./quality-github-transport";
-import { config, nativeIssue } from "./quality-github-scope-fixture";
+import { config, nativeIssue, status } from "./quality-github-scope-fixture";
 import { githubOperationFor, type GitHubCompletion } from "./quality-github-writer";
-export { config, nativeIssue } from "./quality-github-scope-fixture";
-export const todo = { id: 34, name: "todo" as const };
-export const operationScope = { ...config, todo };
+export { config, nativeIssue, status } from "./quality-github-scope-fixture";
+/** The scope of an operation retained from before issue statuses. */
+export const operationScope = { ...config, todo: { id: 34, name: "todo" as const } };
 export const original = Buffer.from(
   JSON.stringify({
     operations: [{ tool: "example", arguments: { complete: true } }],
@@ -50,6 +50,8 @@ export function completion(
     operation: githubOperationFor(scope, finding),
   };
 }
+const statusNamed = (name: string | undefined) =>
+  name === "Todo" ? status.todo : name === "In progress" ? status.started : status.backlog;
 const base = "https://api.github.com/repos/test/repo";
 export function nativeAsset(id = 301, name = "foreign.json", size = 10): GitHubAsset {
   return {
@@ -68,9 +70,10 @@ export function nativeFixture() {
     assets: GitHubAsset[] = [];
   const labels = [
     { id: 33, name: "quality-bug" },
-    ...[...githubLifecycleLabels.lifecycle, ...githubLifecycleLabels.disposition].map(
-      (name, i) => ({ id: 34 + i, name }),
-    ),
+    { id: 34, name: "todo" },
+    { id: 36, name: "verification-pending" },
+    { id: 38, name: "held" },
+    { id: 39, name: "needs-human" },
   ];
   const contents = new Map<number, Buffer>(),
     calls: string[] = [],
@@ -155,6 +158,7 @@ export function nativeFixture() {
               if (!label) throw new Error("unknown-label");
               return { ...label };
             }),
+            status: statusNamed(body.status),
             title: body.title ?? "",
             body: body.body ?? "",
           };
@@ -198,6 +202,10 @@ export function nativeFixture() {
           lost("label-remove");
         }
         return reply(i.labels);
+      }
+      if (i && method === "PATCH") {
+        i.status = statusNamed(body.status);
+        lost("status");
       }
       if (i) return reply(i);
       throw new Error(`unhandled native read ${method} ${path}`);

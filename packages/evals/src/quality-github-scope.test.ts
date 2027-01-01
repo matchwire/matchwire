@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { ZodError } from "zod";
 import { WriterFault } from "./quality-writer-contract";
-import { config, nativeIssue } from "./quality-github-scope-fixture";
+import { config, nativeIssue, status } from "./quality-github-scope-fixture";
 import {
   issueSchema,
   ownerId,
@@ -195,62 +195,65 @@ function lifecycleFixture() {
   const label = (name: string) => f.labels.find((row) => row.name === name)!;
   f.issues.push({
     ...nativeIssue(),
-    labels: [label("quality-bug"), label("todo")],
+    status: status.todo,
+    labels: [label("quality-bug")],
     assignees: [{ id: 9 }],
   });
   return {
     ...f,
     label,
     names: () => f.issues[0]!.labels.map((row) => row.name),
-    prepare: (
-      add: Parameters<typeof prepareGitHubLifecycle>[2],
-      remove: Parameters<typeof prepareGitHubLifecycle>[3],
-    ) => prepareGitHubLifecycle(f.transport(), ref, add, remove),
+    prepare: (change: Parameters<typeof prepareGitHubLifecycle>[2]) =>
+      prepareGitHubLifecycle(f.transport(), ref, change),
   };
 }
-test("owned transitions add destination before removal, preserving unrelated native fields", async () => {
+test("owned transitions change one field at a time, preserving unrelated native fields", async () => {
   const f = lifecycleFixture();
   f.issues.push(nativeIssue(102, 2));
   f.parents.set(101, 102);
   const before = structuredClone(f.issues[0]);
-  for (const [from, to] of [
-    ["todo", "in-progress"],
-    ["in-progress", "verification-pending"],
-    ["verification-pending", "verified"],
+  for (const [change, state] of [
+    [{ status: "In progress" }, "in-progress"],
+    [{ add: ["verification-pending"] }, "verification-pending"],
   ] as const) {
-    const intent = await f.prepare([to], [from]);
-    expect(await advanceGitHubLifecycle(f.transport(), intent)).toEqual({ complete: false });
-    expect(f.names()).toContain(from);
-    expect(f.names()).toContain(to);
-    const middle = await readScopeReadiness(f.transport(), intent.scope);
-    expect(middle.candidates[0]?.eligible).toBe(false);
+    const intent = await f.prepare(structuredClone(change) as Parameters<typeof f.prepare>[0]);
     expect(await advanceGitHubLifecycle(f.transport(), intent)).toEqual({ complete: true });
-    expect(f.names()).not.toContain(from);
     expect(await advanceGitHubLifecycle(f.transport(), intent)).toEqual({ complete: true });
+    expect((await readScopeReadiness(f.transport(), intent.scope)).candidates[0]).toMatchObject({
+      state,
+      eligible: false,
+    });
   }
-  expect({ ...f.issues[0], labels: before!.labels }).toEqual(before);
+  expect({ ...f.issues[0], labels: before!.labels, status: before!.status }).toEqual(before);
   expect(f.parents.get(101)).toBe(102);
-  expect(f.names()).toEqual(["quality-bug", "verified"]);
-  expect(
-    f.calls.filter((call) => call.startsWith("POST") && !call.includes("graphql")),
-  ).toHaveLength(3);
-  expect(f.calls.filter((call) => call.startsWith("DELETE"))).toHaveLength(3);
+  expect(f.names()).toEqual(["quality-bug", "verification-pending"]);
+  expect(f.calls.filter((call) => /^(POST \/repos|PATCH|DELETE)/.test(call))).toHaveLength(2);
 });
-test("held draft resumes through owned patches without changing other labels", async () => {
+test("a hold and its release never make the issue selectable on the way", async () => {
   const f = lifecycleFixture();
-  const hold = await f.prepare(["held"], []);
-  await advanceGitHubLifecycle(f.transport(), hold);
-  const resume = await f.prepare(["in-progress"], ["todo", "held"]);
-  while (!(await advanceGitHubLifecycle(f.transport(), resume)).complete) {
-    /* one patch per turn */
-  }
-  expect(f.names()).toEqual(["quality-bug", "in-progress"]);
+  const run = async (change: Parameters<typeof f.prepare>[0]) => {
+    const intent = await f.prepare(change);
+    for (let isDone = false; !isDone; ) {
+      isDone = (await advanceGitHubLifecycle(f.transport(), intent)).complete;
+      const [row] = (await readScopeReadiness(f.transport(), intent.scope)).candidates;
+      expect(row?.eligible).toBe(false);
+    }
+  };
+  await run({ status: "In progress" });
+  await run({ status: "Todo", add: ["held"] });
+  expect(f.names()).toEqual(["quality-bug", "held"]);
+  expect(f.issues[0]!.status).toEqual(status.todo);
+  await run({ status: "In progress", remove: ["held"] });
+  expect(f.names()).toEqual(["quality-bug"]);
+  expect(f.issues[0]!.status).toEqual(status.started);
 });
-test.each(["label-add", "label-remove"])(
+const resume = { status: "In progress" as const, remove: ["held" as const] };
+test.each(["status", "label-remove"])(
   "lost %s reply reconciles without duplicate patch",
   async (lost) => {
-    const f = lifecycleFixture(),
-      intent = await f.prepare(["in-progress"], ["todo"]);
+    const f = lifecycleFixture();
+    f.issues[0]!.labels.push(f.label("held"));
+    const intent = await f.prepare(resume);
     if (lost === "label-remove") await advanceGitHubLifecycle(f.transport(), intent);
     f.lose.add(lost);
     await expect(advanceGitHubLifecycle(f.transport(), intent)).rejects.toThrow(
@@ -261,42 +264,42 @@ test.each(["label-add", "label-remove"])(
     while (!(await advanceGitHubLifecycle(f.transport(), retained)).complete) {
       /* resume */
     }
-    expect(f.names()).toEqual(["quality-bug", "in-progress"]);
-    expect(
-      f.calls.filter((call) => call.startsWith("POST") && !call.includes("graphql")),
-    ).toHaveLength(1);
+    expect(f.names()).toEqual(["quality-bug"]);
+    expect(f.issues[0]!.status).toEqual(status.started);
+    expect(f.calls.filter((call) => call.startsWith("PATCH"))).toHaveLength(1);
     expect(f.calls.filter((call) => call.startsWith("DELETE"))).toHaveLength(1);
   },
 );
-test("unknown unapplied write remains pending; a foreign matching label cannot authorize its removal", async () => {
+test("a status that GitHub ignored stays pending; a foreign matching label cannot authorize its removal", async () => {
   const f = lifecycleFixture(),
-    intent = await f.prepare(["in-progress"], ["todo"]);
-  f.override((method) => {
-    if (method === "POST") throw Error("disconnected");
-    return undefined;
-  });
-  await expect(advanceGitHubLifecycle(f.transport(), intent)).rejects.toThrow("disconnected");
-  f.override(undefined);
-  await expect(advanceGitHubLifecycle(f.transport(), intent)).rejects.toThrow(
-    "lifecycle-response-pending",
+    intent = await f.prepare({ status: "In progress" });
+  // GitHub answers 200 and leaves the status alone when the account may not set it.
+  f.override((method) =>
+    method === "PATCH" ? { status: 200, data: f.issues[0], link: null } : undefined,
   );
-  expect(f.names()).toEqual(["quality-bug", "todo"]);
-  const other = await f.prepare(["held"], []);
+  for (let i = 0; i < 2; i++)
+    await expect(advanceGitHubLifecycle(f.transport(), intent)).rejects.toThrow(
+      "lifecycle-response-pending",
+    );
+  f.override(undefined);
+  expect(f.issues[0]!.status).toEqual(status.todo);
+  const other = await f.prepare({ add: ["held"] });
   f.issues[0]!.labels.push(f.label("held"));
   await expect(advanceGitHubLifecycle(f.transport(), other)).rejects.toThrow(
     "lifecycle-foreign-change",
   );
   expect(other.steps[0]?.status).toBe("unexecuted");
 });
-test.each(["foreign-hold", "foreign-state", "label-id", "closed", "identity", "unreadable"])(
+test.each(["foreign-label", "foreign-status", "label-id", "closed", "identity", "unreadable"])(
   "interrupted transition keeps %s pending without normalizing it",
   async (fault) => {
-    const f = lifecycleFixture(),
-      intent = await f.prepare(["in-progress"], ["todo"]);
+    const f = lifecycleFixture();
+    f.issues[0]!.labels.push(f.label("held"));
+    const intent = await f.prepare(resume);
     await advanceGitHubLifecycle(f.transport(), intent);
-    if (fault === "foreign-hold") f.issues[0]!.labels.push(f.label("held"));
-    if (fault === "foreign-state") f.issues[0]!.labels.push(f.label("verified"));
-    if (fault === "label-id") f.label("todo").id = 999;
+    if (fault === "foreign-label") f.issues[0]!.labels.push(f.label("needs-human"));
+    if (fault === "foreign-status") f.issues[0]!.status = status.todo;
+    if (fault === "label-id") f.label("held").id = 999;
     if (fault === "closed") f.issues[0]!.state = "closed";
     if (fault === "identity") f.issues[0]!.id = 999;
     if (fault === "unreadable") f.override(() => ({ status: 404, data: null, link: null }));
@@ -306,20 +309,21 @@ test.each(["foreign-hold", "foreign-state", "label-id", "closed", "identity", "u
     expect(f.calls.some((call) => call.startsWith("DELETE"))).toBe(false);
   },
 );
-test("merge or verified label alone never clears a native dependency", async () => {
+test("a merge or an unverified close never clears a native dependency", async () => {
   const f = lifecycleFixture();
-  const dependent = { ...nativeIssue(102, 2), labels: [f.label("todo")] };
+  const dependent = { ...nativeIssue(102, 2), status: status.todo };
   f.issues.push(dependent);
   f.blocks.set(101, [102]);
   const scope = { ...config, selection: { kind: "issue" as const, id: 102, number: 2 } };
   const { releaseId: _, ...readScope } = scope;
   f.issues[0]!.labels = [f.label("verification-pending")];
+  f.issues[0]!.status = status.started;
   f.issues[0]!.state = "closed";
   f.issues[0]!.state_reason = "completed";
   expect(
     (await readScopeReadiness(f.transport(), readScope)).candidates[0]?.dependenciesComplete,
   ).toBe(false);
-  f.issues[0]!.labels = [f.label("verified")];
+  f.issues[0]!.labels = [];
   f.issues[0]!.state = "open";
   expect(
     (await readScopeReadiness(f.transport(), readScope)).candidates[0]?.dependenciesComplete,
@@ -331,10 +335,11 @@ test("merge or verified label alone never clears a native dependency", async () 
 });
 test("foreign labels added during a transition survive each subsequent patch", async () => {
   const f = lifecycleFixture(),
-    intent = await f.prepare(["in-progress"], ["todo"]);
+    intent = await f.prepare({ status: "In progress", add: ["needs-human"] });
   await advanceGitHubLifecycle(f.transport(), intent);
   f.labels.push({ id: 99, name: "foreign" });
   f.issues[0]!.labels.push({ id: 99, name: "foreign" });
   await advanceGitHubLifecycle(f.transport(), intent);
-  expect(f.names()).toEqual(["quality-bug", "in-progress", "foreign"]);
+  expect(f.names()).toEqual(["quality-bug", "needs-human", "foreign"]);
+  expect(f.issues[0]!.status).toEqual(status.started);
 });

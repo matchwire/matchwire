@@ -22,7 +22,7 @@ which defines the scopes, states, blockers and trusted authors used below.
 
 ## 1. Read the candidates
 
-With no scope, list the open issues of this repository that carry `todo`.
+With no scope, list the open issues of this repository that are in Todo.
 For a scope, resolve the URL first. Then list the open issues of that
 label or milestone, or read that one issue. Add the filings that the caller names for
 its own run (`loop-issues` §Where to file new issues).
@@ -45,8 +45,8 @@ Then choose in this order:
 1. **Due checks come first.** Among Paused issues due today or earlier,
    pick the earliest due date regardless of blockers or `needs-human`.
    `unit` checks the event without a draft. Skip a Paused issue with a
-   future date. Only the maintainer can revive one without a date
-   (ADR-0239).
+   future date. Report a `held` issue in Todo that has no Start date, and
+   do not offer it (ADR-0239).
 2. **Otherwise consider Todo issues.** Require every blocker to have
    cleared, including blockers outside the scope.
 
@@ -57,9 +57,8 @@ Only the label counts. Prose that mentions a maintainer or a ruling
 leaves eligibility and ranking unchanged. Gate 1 judges the draft
 (ADR-0239).
 
-Within each tier, sort by `priority:urgent`, `priority:high`,
-`priority:medium` and `priority:low` where the repository uses those
-labels, with unlabelled issues after them. Prefer upstream work and specs
+Within each tier, sort by the Priority field from `Urgent` to `Low`, with
+issues that have no priority after them. Prefer upstream work and specs
 or foundations before leaf UI. Break ties by the oldest issue.
 
 For example, if the only eligible issue has `needs-human`, offer it.

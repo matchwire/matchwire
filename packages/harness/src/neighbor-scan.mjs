@@ -9,8 +9,8 @@
 //
 // The scan is split three ways because only two thirds of it can be mechanised:
 //
-//   population  → the caller, with `gh`: the open issues labelled
-//                 `in-progress` or `verification-pending` (ADR-0180).
+//   population  → the caller, with `gh`: the open issues whose status is in
+//                 the category `started` (ADR-0180).
 //                 `pnpm check` never reads remote state
 //                 (check-specs-archive.mjs takes the same stance, ADR-0112).
 //   ranking     → this file. Deterministic, offline, pure — which is what lets
@@ -915,7 +915,7 @@ async function main() {
       `usage: pnpm exec mw-neighbor-scan < input.json
   {"repositories":["owner/repo"],"seat":"draft|filing","target":{"id","issueUrl","title","description?"},"pool":[{"id","issueUrl","title","startedAt"}],"probe":{"touching":["path"],"openPrs":<gh output>},"filed":{"issues":[{"id","issueUrl","title","createdAt"}],"excluding?":[id]},"notes?":{id:"judgement"},"verdict?":"CLEAR | OVERLAP <id> | DUPLICATE <id>"}
   in every row, ${ISSUE_KEY_HELP}; the filing seat's target has neither
-  pool = the open issues labelled in-progress or verification-pending (ADR-0180)
+  pool = the open issues whose status is in the category started, such as In progress (ADR-0180)
   probe.openPrs = the output of \`${PROBE_COMMAND}\`, unchanged; with several repositories, concatenate their outputs
   filed.issues = the issues created in the ${FILED_WINDOW_HOURS} hours before the seat, from \`${FILED_COMMAND}\` (they enter neither the pool nor the ranking)
   this script measures the record time when it runs — the input cannot pass one
