@@ -210,6 +210,11 @@ export const JOB_STAFF_VISIBILITY_COVERAGE: Record<string, JobStaffVisibilityEnt
     rationale:
       "The candidate's OWN engagement ledger (personId always the session person) — job titles resolve on the person's own rows; no staff enumeration surface.",
   },
+  "erased-selection-counts.ts": {
+    posture: "engine_internal",
+    rationale:
+      "Account erasure and cleanup cover every seat. Staff read only the totals that analytics.ts filters by seat visibility.",
+  },
   "sharing-end.ts": {
     posture: "candidate_side",
     rationale:

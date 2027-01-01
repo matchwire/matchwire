@@ -162,6 +162,7 @@ Daily spend counters — the LLM attempts per lane, observed and never a stop, a
 | [public.staff_auth_oauth_refresh_tokens](public.staff_auth_oauth_refresh_tokens.md) | 18 | Refresh tokens minted with `offline_access` for one OAuth client acting for one staff member (better-auth 1.7 `oauthRefreshToken`) — their own table now, one row per rotation. `token` is the SHA-256 of the issued secret. Person-bound like the access tokens: `user_id` is NOT NULL (better- auth models it required here too), so the erasure CASCADE and member removal reach every row through the one user FK. A refresh token outlives the session that issued it (`session_id` SET NULL), which is what keeps an MCP connection alive across sign-out and the staff realm's 12-hour absolute session. | BASE TABLE |
 | [public.staff_auth_oauth_resources](public.staff_auth_oauth_resources.md) | 15 | Protected resources the staff member realm's authorization server issues tokens for (better-auth 1.7 `oauthResource`): exactly one row per realm — the canonical MCP URL — seeded by the plugin at init (`insertOnly`), never written by matchwire. No person data. | BASE TABLE |
 | [public.job_publication_deliveries](public.job_publication_deliveries.md) | 12 | The delivery receipts — what one destination (Google's Indexing API, IndexNow) was told about one `public_version` of one job URL. One row per (destination, job, version), so each destination keeps its own record and neither reads the other's. `status` is where the receipt stands and `last_outcome` what the last attempt met; `accepted` means the destination took the notification, never that anything was indexed or removed. No FK to `jobs`, like the outbox it reconciles against: a receipt for a deleted job's tombstone must be writable. The organization FK cascades (the organization ruling). No URL, body, person, key, token or response body — ids, a version, vocabulary words, a count and instants only. Written ONLY through `job-publication-delivery.ts`; nothing in the product reads it. | BASE TABLE |
+| [public.erased_selection_counts](public.erased_selection_counts.md) | 6 | Openings lost from the activity and job counts on erasure (ADR-0092). The seat's creation time is the start of these counts. Each recent opening contributes one deadline, sorted without any link to the original record. | BASE TABLE |
 
 ## Relations
 
@@ -363,6 +364,8 @@ erDiagram
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_oauth_clients" : ""
 "public.job_publication_deliveries" }o--|| "public.organizations" : ""
 "public.reply_assist_consents" }o--|| "public.persons" : ""
+"public.erased_selection_counts" }o--|| "public.organizations" : ""
+"public.erased_selection_counts" }o--|| "public.requisitions" : ""
 
 "public.organizations" {
   uuid id
@@ -1822,6 +1825,14 @@ erDiagram
   text notice_version
   timestamp_with_time_zone granted_at
   timestamp_with_time_zone withdrawn_at
+}
+"public.erased_selection_counts" {
+  uuid organization_id
+  uuid requisition_id
+  integer activity_count
+  integer funnel_count
+  timestamp_with_time_zone__ deadlines
+  timestamp_with_time_zone created_at
 }
 ```
 

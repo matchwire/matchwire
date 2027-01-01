@@ -7,7 +7,7 @@ import {
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { answerAgreement, recordAgreement } from "./agreements";
-import { getEmployerActivitySummary } from "./analytics";
+import { getEmployerActivitySummary, listJobFunnelSummaries } from "./analytics";
 import { transitionCandidacy } from "./candidacies";
 import { withdrawConsent } from "./consent";
 import { erasePerson } from "./delete-person";
@@ -674,6 +674,29 @@ describe("what a seat for agreed terms sends and counts follows the seat (ADR-01
 });
 
 describe("the candidate's erasure leaves a seat for agreed terms with the staff it had (ADR-0229)", () => {
+  it("keeps a waiting selection on agreed terms visible only to the seat's readers and out of every job", async () => {
+    const counts = async (personId: string) => {
+      const viewer = { side: "staff", personId } as const;
+      const { total, last30d } = await getEmployerActivitySummary(t.db, context(), viewer);
+      const jobs = await listJobFunnelSummaries(t.db, context(), viewer);
+      return { total: total.applications, recent: last30d.applications, jobs };
+    };
+    const before = await counts(owner.id);
+    const stranger = await counts(outsider.id);
+    await seedConversationInterviewSlotForTest(t.db, context(), {
+      topic: { kind: "agreement", agreementId: kept.agreementId },
+      personId: kept.person.id,
+      startsAt: hoursFromNow(24),
+      endsAt: hoursFromNow(25),
+    });
+    await erasePerson(t.db, kept.person.id, { deleteStoredObjects: async () => {} });
+    expect(await counts(owner.id)).toEqual({
+      ...before,
+      total: before.total + 1,
+      recent: before.recent + 1,
+    });
+    expect(await counts(outsider.id)).toEqual(stranger);
+  });
   it("the stage records, the activity summary and the seat's rule answer every reader as before the erasure", async () => {
     await fillSeat(kept, owner, [interviewer, secondInterviewer]);
     const seats = [kept, open, jobless];

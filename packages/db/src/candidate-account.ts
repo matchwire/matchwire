@@ -1,3 +1,4 @@
+import { lockSelectionOpenings } from "./erased-selection-counts";
 import { candidateAccountCloseBeforeSweepSlot, runBeforeWriteHooks } from "@matchwire/edition";
 import { and, eq, sql } from "drizzle-orm";
 import { resetCandidateProfileToIdentity } from "./candidate-profile";
@@ -127,6 +128,7 @@ export async function deleteCandidateAccount(
 
     await deleteCandidateRoleParticipation(tx, personId);
     await enqueueSmsRecordDeletions(tx, { personId, subjectToken: person.subjectToken });
+    const countOpenings = await lockSelectionOpenings(tx, personId);
     // Registry-derived writes, one per candidate-account edge — a DELETE, or
     // the SET NULL a surviving row's candidate reference takes: identifiers
     // come from the classification (which the coverage gate verifies against
@@ -152,6 +154,7 @@ export async function deleteCandidateAccount(
     await tx
       .delete(chunks)
       .where(and(eq(chunks.ownerType, "person"), eq(chunks.ownerId, personId)));
+    await countOpenings();
     await deletePhone(tx, { personId });
     await resetCandidateProfileToIdentity(tx, personId);
     return { outcome: "closed" };

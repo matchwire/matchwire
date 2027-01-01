@@ -78,6 +78,26 @@ unclassified table unmergeable.
   per-person CASCADE row counts stay small enough for one transaction; the
   observable triggers that end the envelope, and the split direction to take
   then, are recorded in Consequences.
+- **Erasure preserves counts of selection openings per seat.** A new
+  selection has no transition (ADR-0089). Without a transition, both
+  erasure paths add one to the seat's activity count. They also add one to
+  its job funnel count unless a confirmed interview already carries that
+  opening. A transition carries both counts on its own. The activity window
+  continues to use the first transition when the opening itself has gone.
+  Earlier erasures leave gaps where no history survives. Neither an expression
+  of interest nor a confirmation establishes the time of opening.
+
+  Keep the counts on the requisition's clock. Recording each selection ID
+  would create a lasting link to another record. Keep no such link and no
+  erasure time. The rolling window requires finer precision than calendar
+  days allow. The sorted deadlines in `erased_selection_counts` let someone
+  with outside knowledge infer an opening time, especially on a small seat.
+  Keep them internal. Discard each deadline after 720 hours from the opening,
+  with equality still counting. Reads exclude it immediately after expiry.
+  Writes prune the seat and the hourly sharing sweep prunes all overdue
+  seats, even after a missed run. An outage delays physical removal until
+  the next successful sweep.
+
 - **Erasure reaches DB-external stores through a REQUIRED injected edge**
   : `NonDbErasureEdges` is the choke point's third, non-optional
   parameter — `deleteStoredObjects` (the S3 objects named by the person's

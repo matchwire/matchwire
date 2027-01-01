@@ -1,3 +1,4 @@
+import { lockSelectionOpenings } from "./erased-selection-counts";
 import { UUID_PATTERN } from "./ids";
 import { personErasureBeforeSweepSlot, runBeforeWriteHooks } from "@matchwire/edition";
 import { and, asc, eq, sql } from "drizzle-orm";
@@ -62,7 +63,8 @@ export async function deletePerson(db: AnyDb, personId: string): Promise<void> {
       .select({ email: persons.email, subjectToken: persons.subjectToken })
       .from(persons)
       .where(eq(persons.id, personId))
-      .limit(1);
+      .limit(1)
+      .for("update");
     await tx
       .delete(chunks)
       .where(and(eq(chunks.ownerType, "person"), eq(chunks.ownerId, personId)));
@@ -82,6 +84,7 @@ export async function deletePerson(db: AnyDb, personId: string): Promise<void> {
       await clearEmailReceiptsForRecipient(tx, person.subjectToken);
       await enqueueSmsRecordDeletions(tx, { personId, subjectToken: person.subjectToken });
     }
+    const countOpenings = await lockSelectionOpenings(tx, personId);
     // The names come from the row the statement deleted, so no write can
     // change them in between. The recount comes last, because it can take the
     // vocabulary lock: `erasePerson` has finished its storage calls by then.
@@ -89,6 +92,7 @@ export async function deletePerson(db: AnyDb, personId: string): Promise<void> {
       .delete(persons)
       .where(eq(persons.id, personId))
       .returning(statedTermColumns);
+    await countOpenings();
     if (erased !== undefined) await recountPersonTerms(tx, { before: erased });
   });
 }
