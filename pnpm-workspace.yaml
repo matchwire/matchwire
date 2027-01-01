@@ -112,7 +112,7 @@ catalog:
   # i18n stack (ADR-0099): i18next core is React-free and shared with
   # jobs/MCP locale work, so versions live here from day 1.
   i18next: ^26.4.2
-  i18next-cli: ^1.98.0
+  i18next-cli: ^1.99.1
   i18next-icu: ^2.4.4
   intl-messageformat: ^11.2.15
   # DOM environment for component tests that must run real browser-ish
