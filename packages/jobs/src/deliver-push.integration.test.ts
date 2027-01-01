@@ -4,6 +4,7 @@ import {
   candidacies,
   candidateAuthUsers,
   createPushChannel,
+  deleteCandidateAccount,
   enqueuePushDeliveriesForNotification,
   inAppChannel,
   interests,
@@ -107,13 +108,10 @@ function statusError(statusCode: number): Error {
   return Object.assign(new Error(`push service ${statusCode}`), { statusCode });
 }
 
-/** One subscribed person + one fanned-out attempt row. */
-async function seedAttempt(locale: SupportedLocale = "en") {
+async function seedCandidateSubscriber(locale: SupportedLocale) {
   const person = first(
     await t.db.insert(persons).values({ name: "Taro Candidate", resume, locale }).returning(),
   );
-  // A candidate sign-in identity, so the dual-realm kind resolves the
-  // candidate voice deterministically (resolveNotificationPushRealm).
   await t.db.insert(candidateAuthUsers).values({
     name: "Taro Candidate",
     email: `push-${crypto.randomUUID()}@example.com`,
@@ -127,6 +125,11 @@ async function seedAttempt(locale: SupportedLocale = "en") {
     p256dh: "key-p256dh",
     auth: "key-auth",
   });
+  return { person, endpoint };
+}
+
+async function seedAttempt(locale: SupportedLocale = "en") {
+  const { person, endpoint } = await seedCandidateSubscriber(locale);
   const subjectRef = crypto.randomUUID();
   await publishNotification(
     t.db,
@@ -520,6 +523,59 @@ describe("deliver-push worker", () => {
     expect(inApp).toEqual([{ recipientToken: person.subjectToken }]);
   });
 
+  async function seedDualRoleSubscriber() {
+    const { person, endpoint } = await seedCandidateSubscriber("en");
+    await t.db
+      .insert(orgMemberships)
+      .values({ organizationId, personId: person.id, role: "member" });
+    await t.db.insert(staffAuthUsers).values({
+      name: "Taro Candidate",
+      email: `staff-${crypto.randomUUID()}@example.com`,
+      emailVerified: true,
+      personId: person.id,
+      organizationId,
+    });
+    return { person, endpoint };
+  }
+
+  async function queueStaffCancellation(recipientToken: string, ref: string) {
+    const result = await publishNotification(
+      t.db,
+      {
+        schemaVersion: NOTIFICATION_EVENT_VERSION,
+        addressedTo: "staff",
+        kind: "interview_cancelled",
+        organizationId,
+        recipientToken,
+        subject: { kind: "candidacy", ref },
+        occurredAt: new Date(),
+      },
+      [createPushChannel(() => t.db, VAPID_ENV)],
+    );
+    if (result.status !== "published") throw new Error("no cancellation");
+    return first(
+      await t.db
+        .select()
+        .from(pushDeliveries)
+        .where(eq(pushDeliveries.notificationDeliveryId, first(result.deliveries).id)),
+    );
+  }
+
+  it("a cancellation addressed to staff uses the staff wording and schedule link even with a candidate sign-in", async () => {
+    const { person } = await seedDualRoleSubscriber();
+    const ref = crypto.randomUUID();
+    const attempt = await queueStaffCancellation(person.subjectToken, ref);
+    const { send, calls } = fakeSend();
+    await deliverPush(t.db, { organizationId, pushDeliveryId: attempt.id }, deps(send));
+    expect(calls).toHaveLength(1);
+    const copy = staffNotificationMailFor("interview_cancelled", { locale: "en" });
+    expect(JSON.parse(calls[0]?.payload ?? "{}")).toMatchObject({
+      title: copy.subject,
+      body: copy.text.split("\n")[0],
+      url: `https://app.example.com/org/decisions/schedule/${ref}`,
+    });
+  });
+
   it.each([
     { kind: "candidacy_advance_pending", receivers: "staff only" },
     { kind: "interview_cancelled", receivers: "candidates and staff" },
@@ -544,6 +600,12 @@ describe("deliver-push worker", () => {
         emailVerified: true,
         personId: member.id,
         organizationId,
+      });
+      await t.db.insert(candidateAuthUsers).values({
+        name: "Hana Recruiter",
+        email: `cand-${crypto.randomUUID()}@example.com`,
+        emailVerified: true,
+        personId: member.id,
       });
       await registerPushSubscription(t.db, {
         personId: member.id,
@@ -658,18 +720,7 @@ describe("deliver-push worker", () => {
   });
 
   it("offered stage push re-reads the arm: offer copy + the SAME engagement-room landing the mail carries (ADR-0147)", async () => {
-    const person = first(
-      await t.db
-        .insert(persons)
-        .values({ name: "Taro Candidate", resume, locale: "ja" })
-        .returning(),
-    );
-    await registerPushSubscription(t.db, {
-      personId: person.id,
-      endpoint: `https://push.example.com/${crypto.randomUUID()}`,
-      p256dh: "key-p256dh",
-      auth: "key-auth",
-    });
+    const { person } = await seedCandidateSubscriber("ja");
     const job = first(
       await t.db
         .insert(jobs)
@@ -707,9 +758,70 @@ describe("deliver-push worker", () => {
     expect(payload.url).toBe(`https://app.example.com/engagements/${job.id}`);
   });
 
+  async function queueProposal(recipientToken: string, proposedAt: Date) {
+    await publishNotification(
+      t.db,
+      {
+        schemaVersion: NOTIFICATION_EVENT_VERSION,
+        addressedTo: "candidate",
+        kind: "proposal_received",
+        organizationId,
+        recipientToken,
+        subject: {
+          kind: "organization",
+          ref: organizationId,
+          seat: { kind: "job", ref: crypto.randomUUID() },
+        },
+        occurredAt: proposedAt,
+      },
+      [createPushChannel(() => t.db, VAPID_ENV)],
+    );
+    return first(await t.db.select().from(pushDeliveries));
+  }
+
+  it("closing a candidate account stops a queued proposal but keeps the browser available to staff", async () => {
+    const { person, endpoint } = await seedDualRoleSubscriber();
+    const proposal = await queueProposal(person.subjectToken, new Date());
+    const closed = await deleteCandidateAccount(t.db, person.id, {
+      deleteStoredObjects: async () => {},
+    });
+    expect(closed.outcome).toBe("closed");
+
+    const { send, calls } = fakeSend();
+    await deliverPush(t.db, { organizationId, pushDeliveryId: proposal.id }, deps(send));
+    expect(calls).toHaveLength(0);
+    const [row] = await t.db
+      .select()
+      .from(pushDeliveries)
+      .where(eq(pushDeliveries.id, proposal.id));
+    expect(row).toMatchObject({
+      deliveredAt: null,
+      lastError: "recipient has no sign-in for proposal_received at send time",
+    });
+    const [subscription] = await t.db.select().from(pushSubscriptions);
+    expect(subscription?.disabledAt).toBeNull();
+
+    const cancellation = await queueStaffCancellation(person.subjectToken, crypto.randomUUID());
+    await deliverPush(t.db, { organizationId, pushDeliveryId: cancellation.id }, deps(send));
+    expect(calls.map((call) => call.endpoint)).toEqual([endpoint]);
+  });
+
+  it("a proposal retry skips the send when the candidate sign-in has gone", async () => {
+    const { person } = await seedCandidateSubscriber("en");
+    const proposal = await queueProposal(person.subjectToken, new Date());
+    const job = { organizationId, pushDeliveryId: proposal.id };
+    const { send, calls } = fakeSend(statusError(503));
+    await expect(deliverPush(t.db, job, deps(send))).rejects.toThrow(/transient/);
+    expect(calls).toHaveLength(1);
+    await t.db.delete(candidateAuthUsers).where(eq(candidateAuthUsers.personId, person.id));
+    await deliverPush(t.db, job, deps(send, 2));
+    expect(calls).toHaveLength(1);
+    const [row] = await t.db.select().from(pushDeliveries);
+    expect(row?.lastError).toBe("recipient has no sign-in for proposal_received at send time");
+  });
+
   it("a proposal push counts the proposed jobs — from a job that carries another organization's id", async () => {
-    const { person } = await seedAttempt("en");
-    await t.db.delete(pushDeliveries);
+    const { person } = await seedCandidateSubscriber("en");
     const proposedAt = new Date("2026-06-01T09:00:00Z");
     for (const title of ["A", "B", "C"]) {
       const job = first(
@@ -739,24 +851,7 @@ describe("deliver-push worker", () => {
         kind: "offered",
       });
     }
-    await publishNotification(
-      t.db,
-      {
-        schemaVersion: NOTIFICATION_EVENT_VERSION,
-        addressedTo: "candidate",
-        kind: "proposal_received",
-        organizationId,
-        recipientToken: person.subjectToken,
-        subject: {
-          kind: "organization",
-          ref: organizationId,
-          seat: { kind: "job", ref: crypto.randomUUID() },
-        },
-        occurredAt: proposedAt,
-      },
-      [createPushChannel(() => t.db, VAPID_ENV)],
-    );
-    const attempt = first(await t.db.select().from(pushDeliveries));
+    const attempt = await queueProposal(person.subjectToken, proposedAt);
     const { send, calls } = fakeSend();
     await deliverPush(
       t.db,

@@ -4,7 +4,6 @@ import {
   externalNotificationSettingFor,
   type NotificationChannel,
   type NotificationRecipientRealm,
-  notificationRecipientRealmsFor,
 } from "@matchwire/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "./client";
@@ -77,15 +76,14 @@ export async function resolvePersonByToken(
  * rule ({@link notificationSidesFor}, candidate first). Push goes to the
  * person's browsers, so it tests each sign-in without requiring a verified
  * address. A staff sign-in counts only at the notification's own organization.
- * Answer `null` when a kind that staff can receive finds no sign-in it may go
- * to: a staff member removed from that organization has none there.
+ * Return `null` if no eligible sign-in remains. A browser can outlive the
+ * candidate account when the person keeps a staff seat.
  */
 export async function resolveNotificationPushRealm(
   tx: Transaction,
   address: NotificationAddress,
   personId: string,
 ): Promise<NotificationRecipientRealm | null> {
-  if (!notificationRecipientRealmsFor(address.kind).staff) return "candidate";
   const sides = notificationSidesFor(address);
   if (sides.candidate) {
     const [candidate] = await tx
