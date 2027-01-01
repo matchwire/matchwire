@@ -102,7 +102,7 @@ dependencies:
     .agents/skills/spec/SKILL.md: sha256:37201423b942bfd6bebe4d2e6aaa955bb8adb4491da33577b830549b5e690d53
     .agents/skills/sweep-quality-issues/SKILL.md: sha256:3eaed7ead567de32ca4b45714f5e36f76d3c787078026ce66cff790cc8dd8da1
     .agents/skills/unit/SKILL.md: sha256:033bc0ac727c2e4274a69aa09dbda4a1747dcbbf8ca6b37a70dd8b8bdca20745
-    .agents/skills/verify/SKILL.md: sha256:044be14ad2e1cc143d6d0ca9977cb5bd607cd83523517c0385c8f989af8f50d0
+    .agents/skills/verify/SKILL.md: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
     .claude/hooks/harness/package.json: sha256:8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
     .claude/hooks/harness/scripts/deps-marker.mjs: sha256:6820b22cd4e91a56851b933305be227ff8f6bad05061d5e7746df7ad4578209f
     .claude/hooks/harness/scripts/ensure-deps.mjs: sha256:28f5925ad0ef85bead18a958a2ff871ed76489a9a459505175a26493f0ff2918
@@ -129,7 +129,7 @@ dependencies:
     .claude/skills/spec/SKILL.md: sha256:37201423b942bfd6bebe4d2e6aaa955bb8adb4491da33577b830549b5e690d53
     .claude/skills/sweep-quality-issues/SKILL.md: sha256:3eaed7ead567de32ca4b45714f5e36f76d3c787078026ce66cff790cc8dd8da1
     .claude/skills/unit/SKILL.md: sha256:033bc0ac727c2e4274a69aa09dbda4a1747dcbbf8ca6b37a70dd8b8bdca20745
-    .claude/skills/verify/SKILL.md: sha256:044be14ad2e1cc143d6d0ca9977cb5bd607cd83523517c0385c8f989af8f50d0
+    .claude/skills/verify/SKILL.md: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
     .codex/hooks/harness/package.json: sha256:8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
     .codex/hooks/harness/scripts/deps-marker.mjs: sha256:6820b22cd4e91a56851b933305be227ff8f6bad05061d5e7746df7ad4578209f
     .codex/hooks/harness/scripts/ensure-deps.mjs: sha256:28f5925ad0ef85bead18a958a2ff871ed76489a9a459505175a26493f0ff2918
@@ -144,7 +144,7 @@ dependencies:
     .codex/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
   source: local
   local_path: ./harness
-  content_hash: sha256:7651e4ebd7ff12bc24be91c2a0e6108d8b6868a1898fc9740f22e822ef8d27dd
+  content_hash: sha256:e9656733078b87eebda559c55193a8d3cbb041f74b751c0e8741508c310f6a92
 deployments:
 - kind: project-relative
   target: claude
@@ -496,7 +496,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:044be14ad2e1cc143d6d0ca9977cb5bd607cd83523517c0385c8f989af8f50d0
+  content_hash: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
 - kind: project-relative
   target: codex
   value: .agents/skills/add-adr
@@ -739,7 +739,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:044be14ad2e1cc143d6d0ca9977cb5bd607cd83523517c0385c8f989af8f50d0
+  content_hash: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
 - kind: project-relative
   target: codex
   value: .codex/hooks/harness/package.json

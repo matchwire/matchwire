@@ -55,9 +55,10 @@ Each commit in the EE worktree makes the connection to core stale. On a
 stale connection or a marker that names another checkout, `just dev` runs
 `just ee-dev <EE worktree>` again inside `core-checkout/` (ADR-0248).
 
-Use `just urls` to find the web and backend URLs. MCP uses the backend
-origin at `/mcp`. Both linked worktrees and `core-checkout/` get ports
-based on their paths (ADR-0071).
+Use `just urls` to find the web and backend URLs. For MCP, append
+`/mcp` to the backend origin for a candidate or `/mcp/org` for company
+staff. Both linked worktrees and `core-checkout/` get ports based on
+their paths (ADR-0071).
 
 Reuse or stop a server **only in this checkout**. Stop the server that
 you started once the verdict is in, with
