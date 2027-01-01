@@ -4,8 +4,9 @@
 // so a test that fails some of the time can stand red on `main` for hours
 // until a pull request that has nothing to do with it runs the same test and
 // is refused. A job a schedule starts is the same: nothing waits on it, and a
-// nightly job stood red for a month with no issue. The `file-main-reds` skill
-// runs this once a day and files what no issue names yet.
+// nightly job stood red for a month with no issue. `main-reds-file.mjs` runs the
+// same readings once a day in CI and files what no issue names yet. This
+// command prints them for a person.
 //
 // Four readings, each with its own count line. The first is the `ci.yml` runs
 // a push to `main` started inside the window, and the jobs of every run that
@@ -221,7 +222,7 @@ export function redJobs(run, jobs, repo = CHECKOUT, fanIn = new Map()) {
   return reds;
 }
 
-/** One red as a tab-separated line; the job id is the key an issue is searched by. */
+/** One red of `ci.yml` as a tab-separated line, one per failed job of each attempt. */
 export const lineOf = (red) =>
   [
     red.at,
@@ -234,7 +235,7 @@ export const lineOf = (red) =>
     red.url,
   ].join("\t");
 
-class Unread extends Error {}
+export class Unread extends Error {}
 
 /** One `total_count` envelope read whole, or `Unread` naming what was being read. */
 function paged(api, what, base, key) {
@@ -321,7 +322,7 @@ function keyedReds(api, repo, asked, nameOf = (_run, name) => name) {
   const add = (run, name, at, step, url) => {
     const file = workflowFile(run);
     const key = `${file}#${name}`;
-    const row = rows.get(key) ?? { key, file, at: "", runIds: new Set() };
+    const row = rows.get(key) ?? { key, file, name, at: "", runIds: new Set() };
     row.runIds.add(run.id);
     if (at >= row.at) Object.assign(row, { at, step, url });
     rows.set(key, row);
@@ -516,13 +517,9 @@ export function readScheduleReds(api, repo, { since, until }) {
   return { runCount: runs.length, askedCount: asked.length, unread, reds };
 }
 
-/** One keyed red as a tab-separated line; the `<file>#<job name>` key is what an issue is searched by. */
+/** One keyed red as a tab-separated line; the `<file>#<job name>` key is what an issue names. */
 export const scheduleLineOf = (red) =>
   [red.at, red.key, red.step, `red runs ${red.redRuns}`, red.url].join("\t");
-
-/** What the loop does with a keyed line, the same in the three readings that print one. */
-const KEYED_INSTRUCTION =
-  "main-reds: for each workflow#job line above: if an open issue names the key, nothing; if an issue closed after the line's time names it, nothing; if an issue covers the same failure, add the key there; otherwise file one. Never re-run the job";
 
 /** The count line's tail for the runs of `UNREAD_WORKFLOWS`: how many of which, and why. */
 const notRead = (unread) =>
@@ -530,12 +527,18 @@ const notRead = (unread) =>
     .map(([file, count]) => `; ${count} of them ${file}, not read: ${UNREAD_WORKFLOWS.get(file)}`)
     .join("");
 
-/** One GitHub REST read through gh; a failure throws gh's first stderr line, or the spawn failure's message. */
-function ghApi(path) {
+/**
+ * One GitHub REST request through gh, parsed: a read, or a POST of `body`. A
+ * failure throws gh's first stderr line, or the spawn failure's message.
+ */
+export function ghApi(path, body) {
+  const post = body === undefined ? [] : ["-X", "POST", "--input", "-"];
   try {
-    const stdout = execFileSync("gh", ["api", path], {
+    const stdout = execFileSync("gh", ["api", ...post, path], {
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
+      input: body === undefined ? "" : JSON.stringify(body),
+      stdio: ["pipe", "pipe", "pipe"],
+      timeout: 60_000,
       maxBuffer: 64 * 1024 * 1024,
     });
     return JSON.parse(stdout);
@@ -544,6 +547,86 @@ function ghApi(path) {
     throw new Error(stderr.split("\n").find(Boolean) ?? String(error?.message ?? error));
   }
 }
+
+/** The repository to read: `REPO`, `GH_REPO`, the config's, or gh's placeholder for the checkout. */
+export const repositoryOf = (env, config) =>
+  env.REPO || env.GH_REPO || config.repository || CHECKOUT;
+
+/** The `ci.yml` reds as the other readings key theirs: one row per job name, its newest red. */
+function byJobName(reds) {
+  const rows = new Map();
+  for (const red of reds) {
+    const key = `${WORKFLOW}#${red.lane}`;
+    const row = rows.get(key) ?? { key, file: WORKFLOW, name: red.lane, runIds: new Set() };
+    row.runIds.add(red.runId);
+    // `reds` come oldest first, so the last one is the newest.
+    rows.set(key, Object.assign(row, { at: red.at, step: red.step, url: red.url }));
+  }
+  return [...rows.values()].map(({ runIds, ...row }) => ({ ...row, redRuns: runIds.size }));
+}
+
+/**
+ * The four readings, in order, each run on its own by calling it. A reading
+ * answers the lines to print, its count line and its reds as keyed rows, or
+ * throws `Unread`.
+ *
+ * @param {(path: string) => unknown} api One GitHub REST read, parsed.
+ * @param {string} repo `owner/repo`, or gh's `{owner}/{repo}` placeholder.
+ * @param {{since: string, until: string}} window
+ */
+export const readingsOf = (api, repo, window) => [
+  () => {
+    const read = readReds(api, repo, window);
+    const left = [...FAN_IN_JOBS]
+      .filter(([name]) => read.fanIn.has(name))
+      .map(([name, why]) => `; ${read.fanIn.get(name)} red ${name}, no line: ${why}`)
+      .join("");
+    return {
+      lines: read.reds.map(lineOf),
+      count:
+        `main-reds: read ${read.runCount} ${WORKFLOW} push runs on ${BRANCH} (${window.since}..${window.until}) ` +
+        `and the jobs of ${read.askedCount} — ${read.reds.length} red jobs${left}`,
+      reds: byJobName(read.reds),
+    };
+  },
+  () => {
+    const read = readPushReds(api, repo, window);
+    const other =
+      read.otherCount > 0
+        ? `; ${read.otherCount} of them on a ref that is neither ${BRANCH} nor a tag, not read`
+        : "";
+    return {
+      lines: read.reds.map(scheduleLineOf),
+      count:
+        `main-reds: listed ${read.runCount} red push runs on ${BRANCH} and on tags (${window.since}..${window.until}), ` +
+        `${read.ciCount} of them ${WORKFLOW}, read above by job, and ${read.tagCount} a tag started; ` +
+        `read the jobs of ${read.askedCount} — ${read.reds.length} red workflow#job keys${notRead(read.unread)}${other}`,
+      reds: read.reds,
+    };
+  },
+  () => {
+    const read = readCompletionReds(api, repo, window);
+    return {
+      lines: read.reds.map(scheduleLineOf),
+      count:
+        `main-reds: listed ${read.runCount} red runs a finished run started on ${BRANCH} (${window.since}..${window.until}), ` +
+        `of ${read.fileCount} workflows; read the jobs of the newest of each, ${read.askedCount} — ` +
+        `${read.reds.length} red workflow#job keys${notRead(read.unread)}`,
+      reds: read.reds,
+    };
+  },
+  () => {
+    const eight = scheduleWindow(window.until);
+    const read = readScheduleReds(api, repo, eight);
+    return {
+      lines: read.reds.map(scheduleLineOf),
+      count:
+        `main-reds: read ${read.runCount} schedule runs on ${BRANCH} (${eight.since}..${eight.until}) ` +
+        `and the jobs of ${read.askedCount} — ${read.reds.length} red workflow#job keys${notRead(read.unread)}`,
+      reds: read.reds,
+    };
+  },
+];
 
 /**
  * @param {string[]} argv
@@ -565,70 +648,12 @@ export async function main(argv, seams = {}) {
     err(USAGE);
     return 2;
   }
-  // `REPO`/`GH_REPO`, then the consumer's `harness.config.mjs`; with none, gh
-  // fills its own placeholder from the checkout it is run in.
-  const repo = env.REPO || env.GH_REPO || (await loadHarnessConfig(root)).repository || CHECKOUT;
-  const readings = [
-    () => {
-      const read = readReds(api, repo, window);
-      const lines = read.reds.map(lineOf);
-      const left = [...FAN_IN_JOBS]
-        .filter(([name]) => read.fanIn.has(name))
-        .map(([name, why]) => `; ${read.fanIn.get(name)} red ${name}, no line: ${why}`)
-        .join("");
-      lines.push(
-        `main-reds: read ${read.runCount} ${WORKFLOW} push runs on ${BRANCH} (${window.since}..${window.until}) ` +
-          `and the jobs of ${read.askedCount} — ${read.reds.length} red jobs${left}`,
-      );
-      if (read.reds.length > 0) {
-        lines.push(
-          "main-reds: for each line above: if an issue names its job id, nothing; if an issue covers the same failure, add the id there; otherwise file one. Never re-run the job",
-        );
-      }
-      return lines;
-    },
-    () => {
-      const read = readPushReds(api, repo, window);
-      const lines = read.reds.map(scheduleLineOf);
-      const other =
-        read.otherCount > 0
-          ? `; ${read.otherCount} of them on a ref that is neither ${BRANCH} nor a tag, not read`
-          : "";
-      lines.push(
-        `main-reds: listed ${read.runCount} red push runs on ${BRANCH} and on tags (${window.since}..${window.until}), ` +
-          `${read.ciCount} of them ${WORKFLOW}, read above by job, and ${read.tagCount} a tag started; ` +
-          `read the jobs of ${read.askedCount} — ${read.reds.length} red workflow#job keys${notRead(read.unread)}${other}`,
-      );
-      if (read.reds.length > 0) lines.push(KEYED_INSTRUCTION);
-      return lines;
-    },
-    () => {
-      const read = readCompletionReds(api, repo, window);
-      const lines = read.reds.map(scheduleLineOf);
-      lines.push(
-        `main-reds: listed ${read.runCount} red runs a finished run started on ${BRANCH} (${window.since}..${window.until}), ` +
-          `of ${read.fileCount} workflows; read the jobs of the newest of each, ${read.askedCount} — ` +
-          `${read.reds.length} red workflow#job keys${notRead(read.unread)}`,
-      );
-      if (read.reds.length > 0) lines.push(KEYED_INSTRUCTION);
-      return lines;
-    },
-    () => {
-      const eight = scheduleWindow(window.until);
-      const read = readScheduleReds(api, repo, eight);
-      const lines = read.reds.map(scheduleLineOf);
-      lines.push(
-        `main-reds: read ${read.runCount} schedule runs on ${BRANCH} (${eight.since}..${eight.until}) ` +
-          `and the jobs of ${read.askedCount} — ${read.reds.length} red workflow#job keys${notRead(read.unread)}`,
-      );
-      if (read.reds.length > 0) lines.push(KEYED_INSTRUCTION);
-      return lines;
-    },
-  ];
+  const repo = repositoryOf(env, await loadHarnessConfig(root));
   let status = 0;
-  for (const reading of readings) {
+  for (const reading of readingsOf(api, repo, window)) {
     try {
-      for (const line of reading()) out(line);
+      const { lines, count } = reading();
+      for (const line of [...lines, count]) out(line);
     } catch (error) {
       if (!(error instanceof Unread)) throw error;
       err(`main-reds: unread — ${error.message}. Report it and go on; it holds no iteration.`);

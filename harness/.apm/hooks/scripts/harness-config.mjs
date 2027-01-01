@@ -11,7 +11,8 @@
 // `schedules` holds the scheduled runs' definitions (docs/decisions/0271);
 // `mw-watch-pr` reads `watch` (docs/decisions/0087); `mw-error-apply` reads
 // `errorReader` (docs/decisions/0209); `mw-progress-append` reads `ledger`
-// (docs/decisions/0110); a key this module does not know cannot be spelled by a
+// (docs/decisions/0110); `main-reds-file.mjs` reads `mainReds`
+// (docs/decisions/0262); a key this module does not know cannot be spelled by a
 // consumer, and that is the point.
 //
 // `node:` built-ins only: `harness/.apm/hooks/scripts/` holds a byte copy of
@@ -136,6 +137,11 @@ export const HARNESS_CONFIG_DEFAULTS = Object.freeze({
   // names those here. The default names none, and `mw-progress-append`
   // then refuses a pull request outside the repository of its issue.
   ledger: Object.freeze({ pullRequestRepositories: Object.freeze([]) }),
+  // What the filing of the failures on `main` leaves out (docs/decisions/0262).
+  // `unfiledWorkflows` lists the workflow files whose failed jobs never become
+  // an issue of this repository, for a repository whose issues are public. The
+  // default lists none.
+  mainReds: Object.freeze({ unfiledWorkflows: Object.freeze([]) }),
 });
 
 const isPlainObject = (value) =>
@@ -552,6 +558,29 @@ function errorReaderOf(given) {
   return { repository: repositoryOf(given.repository, "errorReader.repository") };
 }
 
+const WORKFLOW_FILE = /^[^/\s]+\.ya?ml$/;
+
+/** `mainReds` laid over its defaults: the workflows whose failures are not filed. */
+function mainRedsOf(given) {
+  const mainReds = structuredClone(HARNESS_CONFIG_DEFAULTS.mainReds);
+  if (given === undefined) return mainReds;
+  if (!isPlainObject(given)) fail("mainReds must be an object");
+  expectKeys(given, Object.keys(HARNESS_CONFIG_DEFAULTS.mainReds), "mainReds.");
+  if ("unfiledWorkflows" in given) {
+    const at = "mainReds.unfiledWorkflows";
+    mainReds.unfiledWorkflows = stringList(given.unfiledWorkflows, at);
+    for (const file of mainReds.unfiledWorkflows) {
+      // A path would match no run, and the failure would be filed in public.
+      if (!WORKFLOW_FILE.test(file)) {
+        fail(
+          `${at} must hold names of workflow files, such as "ci.yml", got ${JSON.stringify(file)}`,
+        );
+      }
+    }
+  }
+  return mainReds;
+}
+
 /** `ledger` laid over its defaults: the repositories a `done` line's pull request may be in. */
 function ledgerOf(given) {
   const ledger = structuredClone(HARNESS_CONFIG_DEFAULTS.ledger);
@@ -656,6 +685,7 @@ export function resolveHarnessConfig(config) {
   const watch = watchOf(config.watch);
   const errorReader = errorReaderOf(config.errorReader);
   const ledger = ledgerOf(config.ledger);
+  const mainReds = mainRedsOf(config.mainReds);
   return {
     agentViews,
     launcher,
@@ -668,6 +698,7 @@ export function resolveHarnessConfig(config) {
     watch,
     errorReader,
     ledger,
+    mainReds,
   };
 }
 

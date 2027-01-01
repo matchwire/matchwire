@@ -17,6 +17,7 @@ import {
   CLOCK_SKEW_MS,
   EXIT,
   judge,
+  FILING_WORKFLOW,
   LANE_STALE_HOURS,
   LANE_WORKFLOW,
   main,
@@ -84,10 +85,11 @@ const rootWith = (t, schedules = WRITTEN) => {
 };
 
 /**
- * `gh api` over one variable and one workflow's successful runs. `value`
- * undefined is a variable that does not exist; `calls` keeps every argv.
+ * `gh api` over one variable and two workflows' successful runs. `value`
+ * undefined is a variable that does not exist, `filingRuns` undefined a
+ * repository without that workflow; `calls` keeps every argv.
  */
-function github({ value, laneRuns = [{ updated_at: ago(HOUR) }], fail = {} } = {}) {
+function github({ value, laneRuns = [{ updated_at: ago(HOUR) }], filingRuns, fail = {} } = {}) {
   const state = { value, calls: [] };
   const ok = (body) => ({ status: 0, stdout: JSON.stringify(body), stderr: "" });
   const no = (stderr) => ({ status: 1, stdout: "", stderr });
@@ -119,6 +121,11 @@ function github({ value, laneRuns = [{ updated_at: ago(HOUR) }], fail = {} } = {
     if (path === `repos/o/r/actions/workflows/${LANE_WORKFLOW}/runs?status=success&per_page=1`) {
       if (fail.lane !== undefined) return no(fail.lane);
       return ok({ workflow_runs: laneRuns });
+    }
+    if (path === `repos/o/r/actions/workflows/${FILING_WORKFLOW}/runs?status=success&per_page=1`) {
+      return filingRuns === undefined
+        ? no("gh: Not Found (HTTP 404)\n")
+        : ok({ workflow_runs: filingRuns });
     }
     throw new Error(`unexpected gh api ${args.join(" ")}`);
   };
@@ -295,7 +302,7 @@ test("record: writes now under the id it was given, keeps every other id, and cr
   assert.deepEqual(kept.err, []);
   assert.deepEqual(
     kept.state.calls.map((args) => (args[0] === "-X" ? args[1] : "GET")),
-    ["GET", "PATCH", "GET"],
+    ["GET", "PATCH", "GET", "GET"],
   );
 
   const created = await run(t, ["record", ID], { value: undefined });
@@ -380,6 +387,12 @@ test("record: says one line when the judging lane has no successful run inside i
     /^scheduled-runs: could not read renovate-liveness\.yml's runs — gh: Not Found \(HTTP 404\)$/,
   );
   assert.match(await line({ laneRuns: [{}] }), /could not read .* carries no time$/);
+  // The workflow that files the failures on main cannot file its own stop.
+  assert.match(
+    await line({ filingRuns: [{ updated_at: ago(LANE_STALE_HOURS * HOUR + 1) }] }),
+    /^scheduled-runs: main-reds\.yml, the lane that files the failures on main, has had no successful run since /,
+  );
+  assert.equal(await line({ filingRuns: [{ updated_at: ago(HOUR) }] }), undefined);
 });
 
 test("record: the repository is REPO, then GH_REPO, then the config's, then gh's own placeholder", async (t) => {

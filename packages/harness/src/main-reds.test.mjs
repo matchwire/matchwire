@@ -220,14 +220,9 @@ const noCompletion = (since, until) => completionCount(`${since}..${until}`, 0, 
 /** A count line's tail for one workflow of the table: how many of its runs, and why they are not read. */
 const notRead = (count, file) =>
   `; ${count} of them ${file}, not read: ${UNREAD_WORKFLOWS.get(file)}`;
-const KEYED_INSTRUCTION =
-  "main-reds: for each workflow#job line above: if an open issue names the key, nothing; if an issue closed after the line's time names it, nothing; if an issue covers the same failure, add the key there; otherwise file one. Never re-run the job";
-/** The schedule reading's own lines: the rows keyed `<file>#<job>`, its count line and its instruction. */
+/** The schedule reading's own lines: the rows keyed `<file>#<job>` and its count line. */
 const scheduleLines = (lines) =>
-  lines.filter(
-    (line) =>
-      /^[^\t]+\t[^\t]+\.ya?ml#/.test(line) || / schedule runs | workflow#job line /.test(line),
-  );
+  lines.filter((line) => /^[^\t]+\t[^\t]+\.ya?ml#/.test(line) || / schedule runs /.test(line));
 const keys = (lines) =>
   lines.filter((line) => line.includes("\t")).map((line) => line.split("\t")[1]);
 /** The count line of a schedule reading that found no run at all. */
@@ -289,7 +284,6 @@ test("the week: seventeen reds oldest first, the eight visual and integration on
   );
   assert.deepEqual(result.stdout.slice(17), [
     `main-reds: read 195 ci.yml push runs on main (2026-11-18T15:00:00Z..2026-11-25T15:00:00Z) and the jobs of 14 — 17 red jobs${fanIn(9)}`,
-    "main-reds: for each line above: if an issue names its job id, nothing; if an issue covers the same failure, add the id there; otherwise file one. Never re-run the job",
     noPush("2026-11-18T15:00:00Z", "2026-11-25T15:00:00Z"),
     noCompletion("2026-11-18T15:00:00Z", "2026-11-25T15:00:00Z"),
     noSchedule("2026-11-25T15:00:00Z"),
@@ -351,7 +345,6 @@ test("the shorter night: the one red is the merge push's check-tests job, seven 
       "https://github.com/matchwire/matchwire/actions/runs/45242880629/job/137931912266",
     ].join("\t"),
     `main-reds: read 13 ci.yml push runs on main (2026-11-23T18:45:00Z..2026-11-24T04:40:00Z) and the jobs of 1 — 1 red jobs${fanIn(1)}`,
-    "main-reds: for each line above: if an issue names its job id, nothing; if an issue covers the same failure, add the id there; otherwise file one. Never re-run the job",
     noPush("2026-11-23T18:45:00Z", "2026-11-24T04:40:00Z"),
     noCompletion("2026-11-23T18:45:00Z", "2026-11-24T04:40:00Z"),
     noSchedule("2026-11-24T04:40:00Z"),
@@ -388,7 +381,7 @@ test("the day before: five reds oldest first, the visual lane's two among them, 
     /\tRun pnpm turbo run test test:release --filter=@matchwire\/backend\t/,
   );
   assert.ok(result.stdout[5].endsWith(`— 5 red jobs${fanIn(3)}`), result.stdout[5]);
-  assert.equal(result.stdout.length, 10);
+  assert.equal(result.stdout.length, 9);
   // 45033579471 failed in vrt alone, and its fan-in job, run before that job waited on vrt, was green: one line, and no red check.
   assert.deepEqual(jobsAsked(calls).sort(), [
     "45033579471",
@@ -609,11 +602,11 @@ test("a job re-run to green, a lane that timed out, a job nobody listed, the db-
   );
   assert.match(result.stdout[5], /read 5 ci\.yml push runs .* and the jobs of 4 — 5 red jobs; /);
   assert.ok(result.stdout[5].endsWith(`— 5 red jobs${fanIn(1)}`), result.stdout[5]);
-  assert.equal(result.stdout.length, 10);
+  assert.equal(result.stdout.length, 9);
   assert.deepEqual(jobsAsked(calls).sort(), ["1", "2", "3", "4"]);
 });
 
-test("a fan-in job red beside a lane somebody cancelled: no line and no instruction, and the count line still says it was red", async () => {
+test("a fan-in job red beside a lane somebody cancelled: no line, and the count line still says it was red", async () => {
   const job = (id, name, conclusion) => ({
     id,
     name,
@@ -699,7 +692,6 @@ test("the night it went red: read to 2026-10-25, eval.yml#retrieval-live is a li
   assert.match(lines[1], /^2026-10-19T02:36:05Z\tmodel-ledger\.yml#ledger\t.*\tred runs 1\t/);
   assert.deepEqual(lines.slice(8), [
     "main-reds: read 93 schedule runs on main (2026-10-17T00:00:00Z..2026-10-25T00:00:00Z) and the jobs of 26 — 8 red workflow#job keys",
-    "main-reds: for each workflow#job line above: if an open issue names the key, nothing; if an issue closed after the line's time names it, nothing; if an issue covers the same failure, add the key there; otherwise file one. Never re-run the job",
   ]);
   // One list, then the jobs of the 26 runs that completed without ending green: no green run was asked.
   // Before them, the ci.yml list, the three lists of red push runs and the three of the red runs a finished run started.
@@ -807,7 +799,6 @@ test("no table of workflows: a schedule run of a workflow nobody listed is a lin
     "2026-10-24T05:00:10Z\tbrand-new.yaml#slow\t(no failed step)\tred runs 1\thttps://github.example/job/12",
     "2026-10-24T05:00:10Z\tbrand-new.yaml#sweep\tDo the work\tred runs 2\thttps://github.example/job/11",
     `main-reds: read 4 schedule runs on main (2026-10-17T00:00:00Z..2026-10-25T00:00:00Z) and the jobs of 2 — 2 red workflow#job keys${notRead(2, "claude-review.yml")}`,
-    "main-reds: for each workflow#job line above: if an open issue names the key, nothing; if an issue closed after the line's time names it, nothing; if an issue covers the same failure, add the key there; otherwise file one. Never re-run the job",
   ]);
   // The jobs of the workflow left out were never asked for.
   assert.deepEqual(scheduleJobsAsked(calls).sort(), ["1", "4"]);
@@ -866,7 +857,7 @@ test("a line is its job's newest red whatever order the runs come in, counts run
   assert.match(scheduleLines(alone.stdout)[0], /^2026-10-23T05:00:00Z\tnightly\.yml#sweep\t/);
 });
 
-test("eight days with no red job: the schedule count line alone, and no instruction", async () => {
+test("eight days with no red job: the schedule count line alone", async () => {
   const green = SCHEDULE.runs.workflow_runs.filter((row) => row.conclusion === "success");
   const { api, calls } = scheduled({ scheduleRuns: green });
   const result = await run(["--since", "2026-10-24T00:00:00Z", "--until", "2026-10-25T00:00:00Z"], {
@@ -891,11 +882,11 @@ test("the schedule reading unread is exit 3 without its count, and the readings 
   const unread = async (api, pattern) => {
     const result = await run(window, { api });
     assert.equal(result.status, 3);
-    // The ci.yml reading: its one red line, its count and its instruction;
+    // The ci.yml reading: its one red line and its count;
     // then the count of the other workflows' push runs, and of the runs a finished run started.
-    assert.equal(result.stdout.length, 5);
-    assert.equal(result.stdout[3], noPush("2026-11-23T18:45:00Z", "2026-11-24T04:40:00Z"));
-    assert.equal(result.stdout[4], noCompletion("2026-11-23T18:45:00Z", "2026-11-24T04:40:00Z"));
+    assert.equal(result.stdout.length, 4);
+    assert.equal(result.stdout[2], noPush("2026-11-23T18:45:00Z", "2026-11-24T04:40:00Z"));
+    assert.equal(result.stdout[3], noCompletion("2026-11-23T18:45:00Z", "2026-11-24T04:40:00Z"));
     assert.deepEqual(jobIds(result.stdout), ["137931912266"]);
     assert.match(result.stdout[1], /^main-reds: read 13 ci\.yml push runs .* — 1 red jobs; /);
     assert.deepEqual(scheduleLines(result.stdout), []);
@@ -959,11 +950,11 @@ const WEEK = ["--since", "2026-11-18T15:00:00Z", "--until", "2026-11-25T15:00:00
 const EIGHT_DAYS = "2026-11-18T15:00:00Z..2026-11-26T15:00:00Z";
 const RELEASE_DAY = "2026-11-02T03:00:00Z..2026-11-03T03:00:00Z";
 const windowOf = (span) => ["--since", span.split("..")[0], "--until", span.split("..")[1]];
-/** The lines from just after the line that includes `after` (and its instruction) through the line that includes `through`. */
+/** The lines from just after the line that includes `after` through the line that includes `through`. */
 const between = (lines, after, through) => {
   const from = lines.findIndex((line) => line.includes(after)) + 1;
   const to = lines.findIndex((line) => line.includes(through)) + 1;
-  return lines.slice(lines[from]?.startsWith("main-reds: for each ") ? from + 1 : from, to);
+  return lines.slice(from, to);
 };
 /** The push reading's own lines: everything after the ci.yml reading and through its count line. */
 const pushLines = (lines) =>
@@ -1001,10 +992,9 @@ test("the week outside ci.yml: two red runs of release.yml are one line, the new
   const newer = PUSH.jobs["44823307115"].jobs[0];
   assert.deepEqual([newer.id, newer.started_at], [136589431566, "2026-11-20T21:46:52Z"]);
   assert.ok(PUSH.jobs["44662121061"].jobs[0].started_at < newer.started_at);
-  // Its instruction follows it, then the two readings after it; the ci.yml reading above is what it was.
+  // The two readings after it follow; the ci.yml reading above is what it was.
   const at = result.stdout.findIndex((line) => line.includes(" red push runs on main "));
   assert.deepEqual(result.stdout.slice(at + 1), [
-    KEYED_INSTRUCTION,
     noCompletion("2026-11-18T15:00:00Z", "2026-11-25T15:00:00Z"),
     noSchedule("2026-11-25T15:00:00Z"),
   ]);
@@ -1176,7 +1166,7 @@ test("a consumer's ci.yml failure is one line by job id, even after a successful
         `main-reds: read 1 ci.yml push runs on main (${span}) and the jobs of 1 — 1 red jobs`,
       );
       const listed = rerun ? 0 : 1;
-      assert.equal(result.stdout[3], pushCount(span, listed, listed, 0, 0, 0));
+      assert.equal(result.stdout[2], pushCount(span, listed, listed, 0, 0, 0));
     }
   }
 });
@@ -1396,10 +1386,10 @@ test("the other workflows' push reading unread is exit 3 without its count, and 
     more,
     listPath: PUSH_RED_PATH,
     what: "push runs",
-    lines: () => [3, 6],
+    lines: () => [2, 4],
   });
-  assert.deepEqual(keys(whole.stdout.slice(3)), ["release.yml#tag", "eval.yml#eval"]);
-  assert.equal(whole.stdout.length, 3 + 3 + 1 + 3);
+  assert.deepEqual(keys(whole.stdout.slice(2)), ["release.yml#tag", "eval.yml#eval"]);
+  assert.equal(whole.stdout.length, 2 + 2 + 1 + 2);
   // The red run's jobs unread: the red found nowhere is not "no red".
   await unread(github({ ...more, pushJobs: {} }).api, NO_SUCH_JOBS);
   // A row that does not say its ref at all is not a push run.
@@ -1471,7 +1461,6 @@ test("the eight days of runs a finished run started: 23 red runs of four workflo
     DEPLOY_GATE_LINE,
     RELEASE_PLEASE_LINE,
     pushCount(EIGHT_DAYS, 16, 13, 1, 3, 2),
-    KEYED_INSTRUCTION,
     [
       "2026-11-25T11:38:25Z",
       "renovate-ai-fix.yml#draft",
@@ -1494,7 +1483,6 @@ test("the eight days of runs a finished run started: 23 red runs of four workflo
       "https://github.com/matchwire/matchwire/actions/runs/45651563754/job/139337136915",
     ].join("\t"),
     completionCount(EIGHT_DAYS, 23, 4, 3, 3, notRead(8, "claude-review.yml")),
-    KEYED_INSTRUCTION,
     noSchedule("2026-11-26T15:00:00Z"),
   ]);
   assert.equal(completionLines(result.stdout).length, 4);
@@ -1563,7 +1551,6 @@ test("no table of workflows a finished run starts: one nobody listed is a line f
       notRead(2, "claude-review.yml"),
     ),
   ]);
-  assert.equal(result.stdout.at(-2), KEYED_INSTRUCTION);
   assert.deepEqual(scheduleJobsAsked(calls).sort(), ["2", "4", "5"]);
   assert.deepEqual(completionListsAsked(calls), PUSH_RED_CONCLUSIONS);
   // Asked of main alone, by the event a finished run starts a run with.
@@ -1586,14 +1573,14 @@ test("the reading of the runs a finished run started unread is exit 3 without it
     more,
     listPath: COMPLETION_RED_PATH,
     what: "runs a finished run started",
-    lines: () => [6, 9],
+    lines: () => [4, 6],
   });
-  assert.deepEqual(keys(whole.stdout.slice(3)), [
+  assert.deepEqual(keys(whole.stdout.slice(2)), [
     "release.yml#tag",
     "release.yml#pull-request",
     "eval.yml#eval",
   ]);
-  assert.equal(whole.stdout.length, 3 + 3 + 3 + 3);
+  assert.equal(whole.stdout.length, 2 + 2 + 2 + 2);
   // The red run's jobs unread: the red found nowhere is not "no red".
   await unread(github({ ...more, completionJobs: {} }).api, NO_SUCH_JOBS);
 });

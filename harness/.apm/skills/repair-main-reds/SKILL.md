@@ -57,7 +57,9 @@ job on `main` and the code behind them. Then choose one outcome. Comment the
 evidence on the issue before you close it.
 
 - **Another open issue covers the same cause**, and its author passes the
-  same test. Keep the older one. Run
+  same test. Keep the older one. Copy the line that starts with `- Key:` from
+  the other issue into the body of the older one, or CI files the next failure
+  of that job again. Then run
   `gh issue close <url> --duplicate-of <number>` on the other.
 - **You confirmed the cause and nothing in the repository has to change.**
   Name the cause, the run that shows it and the later run that passed. Run
@@ -83,3 +85,12 @@ End when no issue is ready, you own no unit and no check is running. Record
 `just progress-append loop-end '<reason>'`. Report each issue with its
 outcome and PR, the issues that you filed, the ones left out with the reason
 and every decision you made. Ask for all held decisions in one message.
+
+CI never files the failures of the workflows that `mainReds.unfiledWorkflows`
+in `harness.config.mjs` lists, so this report is where the maintainer learns of
+them. If the list has an entry, run `node packages/harness/src/main-reds.mjs 48`
+(installed package: `pnpm exec mw-main-reds 48`). Add one line to the report
+for each of those workflows that it printed: the number after `red runs`, which
+counts the failed runs of that file, and the time of its newest line. If the
+command exits 3, say that the count may be incomplete. Write
+nothing about them in an issue, a comment or a PR.

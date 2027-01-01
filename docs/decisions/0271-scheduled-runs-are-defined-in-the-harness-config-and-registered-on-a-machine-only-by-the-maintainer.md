@@ -177,7 +177,9 @@ interpret a cron.
 **6. The run watches the lane back, and nothing watches both.** Nothing turns
 red when a lane has stopped. Each record therefore reads the lane's newest
 successful run and, when there is none for longer than the lane could plausibly be late, says so in the line the
-run's report opens with. No third watcher is added: the two watch each other,
+run's report opens with. It reads `main-reds.yml`, the workflow that files the
+failures on `main`, in the same way, because that workflow cannot file the
+failure that keeps it from filing (ADR-0262). No third watcher is added: the two watch each other,
 and when the machine and the lane stop together nobody is told. That is the
 residue of this decision, accepted because each further watcher has the same
 question asked of it. The registering command shows neither: the lane's own

@@ -87,12 +87,32 @@ It neither reads nor changes Codex automations.
   `title` applies to every account.
 - Create only in main. Pause this checkout’s worktree tasks. Never delete them.
 
+## Let CI file the failures on `main`
+
+`main-reds.yml` files them once a day, without a model (ADR-0262). Never file
+one by hand or from an agent's session.
+
+- Each workflow file and job name is one issue with the label `main-red`, the
+  type `Bug` and the status Todo. Its author is `github-actions[bot]`.
+- The issue names its failure in a line such as ``- Key: `ci.yml#vrt` ``. Keep
+  that line when you edit the body. To let one issue cover a second failure,
+  add a line with the second key to it.
+- While the issue is open, no failure of that key is filed. Before you close
+  it, read the newest runs of the job, because a second cause can hide
+  behind the first. A failure that starts after the close is filed again.
+- To see what the workflow would file, run
+  `REPO=<owner>/<repo> node packages/harness/src/main-reds-file.mjs 48`. It
+  writes nothing without `--write`. Leave `--write` to the workflow, because
+  the issue would carry your name.
+
 ## Keep a failed deploy out of public issues
 
 Never file a red job of `deploy-prod.yml` as an issue of this repository.
 A public history of failed production deploys is operational incident
-content (ADR-0115). The job that files the failures of `main` leaves it
-out. The maintainer repairs a cause in this repository's code through an ordinary
+content (ADR-0115). `mainReds.unfiledWorkflows` in `harness.config.mjs` names
+that workflow, and the filing only counts its failures in its log.
+`repair-main-reds` reports their number and time to the maintainer. The
+maintainer repairs a cause in this repository's code through an ordinary
 issue that describes the defect and leaves the deploy out.
 
 ## Configure development tools

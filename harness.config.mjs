@@ -3,6 +3,9 @@
 // the harness inherit those defaults and never read this file, so a value that
 // only this repository wants is written here (docs/decisions/0250).
 export default {
+  // The issues here are public, and a history of failed production deploys must
+  // not be (docs/decisions/0115, 0262).
+  mainReds: { unfiledWorkflows: ["deploy-prod.yml"] },
   schedules: {
     entries: {
       // Each morning, one run carries the issues that CI filed about failures of

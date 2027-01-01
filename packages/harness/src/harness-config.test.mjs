@@ -65,6 +65,7 @@ test("no file resolves to the defaults, which are the public tree's own values",
   assert.deepEqual(config.errorReader, { repository: null });
   // No repository lets a `done` line name a pull request of another one by default.
   assert.deepEqual(config.ledger, { pullRequestRepositories: [] });
+  assert.deepEqual(config.mainReds, { unfiledWorkflows: [] });
   // A caller may mutate what it gets; the defaults stay frozen.
   config.agentViews.agentsMdPointers.push("x");
   assert.deepEqual(HARNESS_CONFIG_DEFAULTS.agentViews.agentsMdPointers, [
@@ -105,6 +106,7 @@ test("every default spelled out resolves to the same values as no file", async (
         watch: { quietNotice: { afterMinutes: 60, command: null } },
         errorReader: { repository: null },
         ledger: { pullRequestRepositories: [] },
+        mainReds: { unfiledWorkflows: [] },
       }),
     ),
   );
@@ -137,7 +139,7 @@ test("an unknown key, a wrong type and a non-object export are errors naming the
   // The whole list of known keys: a key the reader gains or loses is red here.
   await rejects(
     exporting({ install: "pnpm install" }),
-    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, ledger\)$/,
+    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, ledger, mainReds\)$/,
   );
   await rejects(exporting({ agentViews: { when: ["stack"] } }), /unknown key agentViews\.when/);
   await rejects(
@@ -1007,4 +1009,14 @@ test("`ledger.pullRequestRepositories` — absent or empty names no repository, 
     /unknown key ledger\.repositories \(known: pullRequestRepositories\)$/,
   );
   await rejects(["acme/core"], /ledger must be an object$/);
+});
+
+test("`mainReds.unfiledWorkflows` — names are kept as written, and a path is refused, because it would match no run and the failure would be filed", async (t) => {
+  const load = (unfiledWorkflows) =>
+    loadHarnessConfig(rootWith(t, exporting({ mainReds: { unfiledWorkflows } })));
+  assert.deepEqual((await load(["deploy.yml"])).mainReds, { unfiledWorkflows: ["deploy.yml"] });
+  await assert.rejects(
+    load([".github/workflows/deploy.yml"]),
+    /mainReds\.unfiledWorkflows must hold names of workflow files/,
+  );
 });

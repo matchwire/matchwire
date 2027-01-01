@@ -7,6 +7,6 @@ self-hosted-runner:
 paths:
   # actionlint 1.7.12 reports `$/<path>` as an action without a ref. Delete this
   # entry with the actionlint update that accepts the form.
-  .github/workflows/{claude-review,merge-hold,pr-title,renovate-liveness}.yml:
+  .github/workflows/{claude-review,main-reds,merge-hold,pr-title,renovate-liveness}.yml:
     ignore:
       - 'specifying action "\$/\.github/actions/(commitlint|harness)-source" in invalid format because ref is missing'

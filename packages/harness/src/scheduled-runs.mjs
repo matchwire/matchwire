@@ -27,6 +27,9 @@
 // successful run and says one line when there is none inside three days. The
 // line changes no exit code — the mark was written. When the machine and the
 // lane stop together nobody says anything; ADR-0271 leaves that gap open.
+// It looks back the same way at `main-reds.yml`, which files the failures on
+// `main` and cannot file the failure that keeps it from filing (ADR-0262). A
+// repository without that workflow gets no line about it.
 //
 // `plan` is the third reading, and the only one of a machine. A registration
 // lives in the Claude desktop application, which keeps one set of tasks per
@@ -59,7 +62,9 @@ import { repoRoot } from "./repo-root.mjs";
 export const VARIABLE = "MW_SCHEDULED_RUNS";
 /** The workflow that runs `judge`, by the file name every repository gives it. */
 export const LANE_WORKFLOW = "renovate-liveness.yml";
-/** Its cadence is a day; three days is two missed runs and a late start. */
+/** The workflow that files the failures on `main`, by the file name every repository gives it. */
+export const FILING_WORKFLOW = "main-reds.yml";
+/** Both run daily; three days is two missed runs and a late start. */
 export const LANE_STALE_HOURS = 72;
 /** How far ahead of this clock a mark may be: two machines' clocks, not a forgery bound. */
 export const CLOCK_SKEW_MS = 5 * 60_000;
@@ -182,16 +187,20 @@ function ghApi(args) {
 }
 const firstLine = (text) => text.split("\n").find(Boolean) ?? "no output";
 
+/** The workflows `record` looks back at. */
+const LANES = [
+  { workflow: LANE_WORKFLOW, does: "reports a stopped scheduled run" },
+  { workflow: FILING_WORKFLOW, does: "files the failures on main", optional: true },
+];
 const LANE_TAIL =
   "read its newest run: it is red, or the workflow is disabled, or its runner takes no jobs";
 
-/** The judging lane's newest successful run: its instant, null when it has none, or why it could not be read. */
-function laneNewest(api, repo) {
-  const read = api([
-    `repos/${repo}/actions/workflows/${LANE_WORKFLOW}/runs?status=success&per_page=1`,
-  ]);
+/** A lane's newest successful run: its instant, null when it has none, or why it could not be read. */
+function laneNewest(api, repo, workflow) {
+  const read = api([`repos/${repo}/actions/workflows/${workflow}/runs?status=success&per_page=1`]);
   const unread = (why) => ({
-    unread: `scheduled-runs: could not read ${LANE_WORKFLOW}'s runs — ${why}`,
+    absent: /HTTP 404/.test(why),
+    unread: `scheduled-runs: could not read ${workflow}'s runs — ${why}`,
   });
   if (read.status !== 0) return unread(firstLine(read.stderr));
   let newest;
@@ -206,19 +215,19 @@ function laneNewest(api, repo) {
   return { at };
 }
 
-/** The one line about the judging lane, or null when it succeeded inside the limit. */
-function laneLine(api, repo, now) {
-  const newest = laneNewest(api, repo);
-  if (newest.unread !== undefined) return newest.unread;
+/** The one line about a lane, or null when it succeeded inside the limit. */
+function laneLine(api, repo, now, { workflow, does, optional }) {
+  const newest = laneNewest(api, repo, workflow);
+  if (newest.unread !== undefined) return optional && newest.absent ? null : newest.unread;
   const { at } = newest;
   if (at === null) {
-    return `scheduled-runs: ${LANE_WORKFLOW}, the lane that reports a stopped scheduled run, has no successful run — ${LANE_TAIL}`;
+    return `scheduled-runs: ${workflow}, the lane that ${does}, has no successful run — ${LANE_TAIL}`;
   }
   if (now - at <= LANE_STALE_HOURS * HOUR_MS) return null;
-  return `scheduled-runs: ${LANE_WORKFLOW}, the lane that reports a stopped scheduled run, has had no successful run since ${new Date(at).toISOString()} (${hours(now - at)} h, limit ${LANE_STALE_HOURS} h) — ${LANE_TAIL}`;
+  return `scheduled-runs: ${workflow}, the lane that ${does}, has had no successful run since ${new Date(at).toISOString()} (${hours(now - at)} h, limit ${LANE_STALE_HOURS} h) — ${LANE_TAIL}`;
 }
 
-/** `record <id>`: the mark, then the look back at the lane. */
+/** `record <id>`: the mark, then the look back at the lanes. */
 function record(id, { api, repo, schedules, now, out, err }) {
   if (!Object.hasOwn(schedules.entries, id)) {
     const known = Object.keys(schedules.entries).sort().join(", ") || "none";
@@ -264,8 +273,10 @@ function record(id, { api, repo, schedules, now, out, err }) {
     return 1;
   }
   out(`scheduled-runs: recorded ${id} at ${instant} in ${VARIABLE}`);
-  const lane = laneLine(api, repo, now);
-  if (lane !== null) out(lane);
+  for (const lane of LANES) {
+    const line = laneLine(api, repo, now, lane);
+    if (line !== null) out(line);
+  }
   return 0;
 }
 

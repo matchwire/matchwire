@@ -21,8 +21,8 @@ added, or the existing check that already fails on it, keeps it out.
   keep credentials and raw responses out of every artifact: no raw
   observation, provider output, header or storage state persists (ADR-0224).
 - Let the daily `Quality writer` job of `harness-tests.yml` file what the
-  daily quality run diagnoses, and let CI file the red jobs of
-  `main` (ADR-0262).
+  daily quality run diagnoses, and let `main-reds.yml` file the red jobs of
+  `main` once a day (ADR-0262).
 - Start `sweep-quality-issues` by hand for a local record or a pending
   finding. Give the exact `quality-bug` label URL or the URL of an issue
   with that label. The sweep does its own selection, repair and replay.
