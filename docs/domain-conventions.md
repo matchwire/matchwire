@@ -2269,10 +2269,9 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   no tool either, for a reason of its own: matchwire sends a company's messages
   in a person's chats to the model provider, to draft the reply and to find
   the profile sections those messages ask for, only while the person's row
-  in `reply_assist_consents` stands for the notice in force, and the person
-  consents and stops on the screen where that notice is, never through a
-  tool (ADR-0281). The message seam, the preparation job and the reply
-  box's draft request each ask `reply-assist-consent.ts` before a message
+  in `reply_assist_consents` stands for the notice in force, and no tool
+  grants or stops that consent (ADR-0281). The message seam and the
+  preparation job each ask `reply-assist-consent.ts` before a message
   leaves, and each fails closed. No ask verb exists: an agent that wants
   a wider mandate is re-authorized by the person on a fresh authorization
   screen at another tier (ADR-0109). PATROLLING is the agent's read-side

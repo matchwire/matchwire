@@ -41,18 +41,13 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   version, and a consent counts only for the version in force. Whoever changes
   what is sent, the provider or the purpose raises the version, and every
   person is asked again.
-- **Three places ask before a message leaves, and each fails closed.** The
-  message seam enqueues the preparation only for a candidate whose consent
-  stands. The preparation asks again before it reads the chat, so a job
-  enqueued before a stop, or before this decision shipped, reads nothing. The
-  reply box's draft request refuses `consent_required` before it reads the
-  chat.
-- **The person consents and stops on the screen, where the notice is.** The
-  chat shows the notice when a person who has not consented presses the draft
-  button, and one press records the consent and makes the draft. The settings
-  show the same notice beside a switch that turns reply assistance on and off.
-  No MCP tool grants or stops it: a consent that a connected AI gave would be
-  a consent to a notice the person did not read.
+- **The preparation that starts by itself asks in two places, and each fails
+  closed.** The message seam enqueues the preparation only for a candidate
+  whose consent stands. The preparation asks again before it reads the chat,
+  so a job enqueued before a stop, or before this decision shipped, reads
+  nothing.
+- **No MCP tool grants or stops the consent.** A consent that a connected AI
+  gave would be a consent to a notice the person did not read.
 - **A person who has not consented loses only the processing.** Messages are
   stored, delivered and notified as before, the person's agent is woken as
   before, the reply box sends as before, and a draft or an asked item that
@@ -78,17 +73,12 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   per chat for no reason.
 - Ask at the enqueue only — a job enqueued before a stop would still send the
   messages.
-- Leave the draft button outside the consent because the person pressed it —
-  the person who presses has not been told that the company's messages go to
-  a third party.
-- Show the notice as a standing card in every chat — a person who decided not
-  to consent would read the same request on every visit.
 
 ## Consequences
 
-- Until a person consents, no company message of theirs reaches the model
-  provider, and the draft and the asked-item card do not appear for them. The
-  first draft now costs one more press.
+- Until a person consents, no preparation that starts by itself sends a
+  company message of theirs to the model provider, and the prepared draft and
+  the asked-item card do not appear for them.
 - A message that arrived while reply assistance was off gets no preparation
   afterwards. A draft made after the consent reads the chat's recent window,
   which can include such a message, and the notice says so.

@@ -13,7 +13,6 @@
     "decidedNote": "已决定：{verb}",
     "draftEmpty": "无法生成草稿。",
     "draftMade": "已生成草稿。",
-    "draftNeedsConsent": "你尚未同意准备回复草稿，因此未生成草稿。",
     "draftRefused": "没有需要回复的对方消息，因此未生成草稿。",
     "makeDraft": "生成草稿",
     "makeDraftAria": "让matchwire为你起草回复",
