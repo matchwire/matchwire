@@ -1569,7 +1569,7 @@ function ContinueActions({
  * The agreement answer (ADR-0229): proceeding is the
  * person's decision (`intent="human-decision"`) — the chat's topic becomes
  * the agreed terms and history keeps one sentence. Declining stays neutral
- * — it enters no record and the company may record again. Written once: no
+ * — it adds nothing to history. Written once: no
  * undo (the compensation for a proceed is withdrawing in the chat's own flow,
  * ADR-0108 appendix). No box for terms.
  */

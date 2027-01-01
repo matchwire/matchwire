@@ -30,14 +30,14 @@
     "description": "對職缺或該職缺的候選人，用saved表示「收藏」，用dismissed表示「取消收藏」。以最後一次操作為準。兩種操作均不通知對方，對方也看不到。職缺仍會出現在搜尋結果和候選人自己的清單中，應徵或提議的狀態也不變。direction取決於您代表的一方。候選人連線用person_to_job，雇主連線用job_to_person。傳入另一方的值會被拒絕（realm_arm_mismatch）。"
   },
   "answer_agreement": {
-    "source": "07009c57fe3027dde9c9448b0d5b59cb7193cfe57f35cc4ffc3887412dddc7c5",
+    "source": "c51d264294c7148c1c97649855b75ae91e91c3fac8b6a0e4e3925251ded82ba1",
     "title": "回覆約定紀錄",
-    "description": "代表候選人回覆公司紀錄的、不依附於任何職缺公告的約定條件。選擇proceed後，聊天話題變為約定條件，公司收到通知。歷史中只留一句話說明該約定獨立於任何職缺公告，不紀錄具體條件。選擇decline不寫入歷史，也不通知任何人，公司可以重新紀錄。回覆只能寫入一次。若該ID下沒有屬於此人的待回覆紀錄，傳回no_open_agreement。若聊天已關閉歸檔，傳回thread_closed。"
+    "description": "代表候選人回覆公司紀錄的、不依附於任何職缺公告的約定條件。選擇proceed後，聊天話題變為約定條件，公司收到通知。歷史中只留一句話說明該約定獨立於任何職缺公告，不紀錄具體條件。選擇decline不寫入歷史，也不通知任何人。回覆只能寫入一次。若該ID下沒有屬於此人的待回覆紀錄，傳回no_open_agreement。若聊天已關閉歸檔，傳回thread_closed。"
   },
   "answer_proposal": {
-    "source": "e15bd83a21cb1b5768f3a35f4820719adef2ac07d861c0a7ecbfe3a064494356",
+    "source": "926f6a1e3245cc0c76fb68eade61c22124965b2f0b22570f1ab1b59bc41abb2a",
     "title": "回覆公司提出的獨立於任何職缺公告的條件提案",
-    "description": "回覆公司提出的獨立於職缺的條件提案。請使用get_proposal傳回的proposal.terms.agreementId。職缺提案請用express_interest或pass_match_card回覆get_patrol_digest中的match項目。選擇interested後，雙方就都有興趣，聊天會以約定條件為話題開啟或切換到該話題，並通知公司。歷史紀錄只註明約定獨立於職缺。預設會揭露姓名，實際依揭露設定及先前選擇而定。跳過不會新增歷史紀錄或傳送通知。公司可再次提案。僅限待回覆的提案，且公司須接受新關係才能選interested。若本人已將該公司排除於配對之外，選擇interested會傳回refused_organization，提案仍待回覆。與應徵一樣，只有本人能在自己的畫面上解除指定。仍可跳過提案。不會傳送原因。"
+    "description": "回覆公司提出的獨立於職缺的條件提案。請使用get_proposal傳回的proposal.terms.agreementId。職缺提案請用express_interest或pass_match_card回覆get_patrol_digest中的match項目。選擇interested後，雙方就都有興趣，聊天會以約定條件為話題開啟或切換到該話題，並通知公司。歷史紀錄只註明約定獨立於職缺。預設會揭露姓名，實際依揭露設定及先前選擇而定。跳過不會新增歷史紀錄或傳送通知。僅限待回覆的提案，且公司須接受新關係才能選interested。若本人已將該公司排除於配對之外，選擇interested會傳回refused_organization，提案仍待回覆。與應徵一樣，只有本人能在自己的畫面上解除指定。仍可跳過提案。不會傳送原因。"
   },
   "apply_job_brief_revision_proposal": {
     "source": "196ffe6b29005cc29a9a04329202da72a147b7c8387f1399a905b5e1a7be70a7",
@@ -420,9 +420,9 @@
     "description": "依最近變更時間由新到舊列出一個職缺的甄選紀錄，包含姓名、狀態、個人資料版本和已確認面試的開始時間（如有）。職缺不可見或不存在時，與沒有甄選紀錄的職缺一樣傳回空清單。nextCursor為null表示已到最後一頁。"
   },
   "list_proposal_options": {
-    "source": "7777d82ff1f25c9968be41c5c842ef326f07f0c7c4ed393c832abd1790922d97",
+    "source": "5f9ed9d013627450ac707e4b03da8d28c1b6789fbb0008669983a5fa3d214586",
     "title": "列出可向候選人提案的職缺",
-    "description": "列出公司可向一位候選人提案的可見已發布職缺及獨立於職缺的條件。請在personToken和threadId中擇一提供。可從list_matched_candidates或list_job_interests取得personToken。使用threadId時，聊天必須仍在進行中，且您看得到目前的話題。可從list_employer_threads或get_employer_thread取得這個值。也可使用get_pipeline_candidacy傳回的非null的threadId。未綁定的金鑰看不到僅限負責人查看的職缺。請查看origin和current.state。跳過的職缺可再次提案。proposable為false時，propose_jobs會拒絕。暫停、已補足或已關閉的職缺傳回not_accepting，其他情況不說明原因。條件沒有此標記。只有單獨提出條件時，cannot_propose才會指出details.terms。若可見職缺上沒有配對、尚未撤回的應徵或先前的提案，結果為空，提案會傳回pair_not_formed。nextCursor為null表示已到最後一頁。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
+    "description": "列出公司可向一位候選人提案的可見已發布職缺及獨立於職缺的條件。請在personToken和threadId中擇一提供。可從list_matched_candidates或list_job_interests取得personToken。使用threadId時，聊天必須仍在進行中，且您看得到目前的話題。可從list_employer_threads或get_employer_thread取得這個值。也可使用get_pipeline_candidacy傳回的非null的threadId。未綁定的金鑰看不到僅限負責人查看的職缺。請查看origin和current.state。跳過的職缺可再次提案。proposable為false時，propose_jobs會拒絕。暫停、已補足或已關閉的職缺傳回not_accepting，其他情況不說明原因。依您能看到的最新約定條件進行的甄選結束後，terms.current會傳回null。僅憑候選人跳過提案，無法判斷能否再次提案。條件沒有此標記。只有單獨提出條件時，cannot_propose才會指出details.terms。若可見職缺上沒有配對、尚未撤回的應徵或先前的提案，結果為空，提案會傳回pair_not_formed。nextCursor為null表示已到最後一頁。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
   },
   "list_refusals": {
     "source": "954d73a6f79ef9ac56d70970cd077301d56ea8386bd438b9f9e12fd46bae8d35",
@@ -470,9 +470,9 @@
     "description": "提議一個未來的面試時段，不變更進行中的甄選狀態。請先查看get_pipeline_candidacy中的slotProposal。未來任何時間都可作為開始時間。請查看candidateAvailabilityFit確認有無重疊時段。由候選人回覆，公司用confirm_interview_slot確認。職缺已發布時允許操作，未發布時會遭拒（job_not_published）。約定條件的紀錄不指定職缺，允許操作。"
   },
   "propose_jobs": {
-    "source": "6815452ef0763efe350301fcb388dcd686a573f60e337dbb5942a3093b276ee3",
+    "source": "90593c224f00ac3ed1cbd8ae521bad80d4876ad40da2995370b5bc25fb47a9a8",
     "title": "向候選人提案已發布的職缺或獨立於職缺的條件",
-    "description": "向符合資格的候選人提案一個或多個已發布的職缺，或提出獨立於職缺的條件，不附訊息。請在personToken和threadId中擇一提供。可從list_matched_candidates或list_job_interests取得personToken。使用threadId時，聊天必須仍在進行中，且您看得到目前的話題。可從list_employer_threads或get_employer_thread取得這個值。也可使用get_pipeline_candidacy傳回的非null的threadId。須在可見職缺上有配對、尚未撤回的應徵或先前的提案。若要改提其他職缺，請先用pass_matched_candidate跳過配對的職缺。僅限本公司的可見職缺。未綁定的金鑰看不到僅限負責人查看的職缺。將terms設為true可單獨提出條件或連同職缺一起提案。所有提案會一起成功或一起失敗。cannot_propose指出遭拒的職缺，不列原因，只有單獨提出條件時才會指出條件。already_proposed涵蓋waiting或mutual的項目。跳過的職缺可再次提案。候選人若已應徵，雙方就會立即都有興趣並開啟聊天。否則候選人會在「決定」中逐項回覆。接受條件會開啟不涉及職缺的聊天。後續提案會出現在聊天中，不重複顯示答覆。"
+    "description": "向符合資格的候選人提案一個或多個已發布的職缺，或提出獨立於職缺的條件，不附訊息。請在personToken和threadId中擇一提供。可從list_matched_candidates或list_job_interests取得personToken。使用threadId時，聊天必須仍在進行中，且您看得到目前的話題。可從list_employer_threads或get_employer_thread取得這個值。也可使用get_pipeline_candidacy傳回的非null的threadId。須在可見職缺上有配對、尚未撤回的應徵或先前的提案。若要改提其他職缺，請先用pass_matched_candidate跳過配對的職缺。僅限本公司的可見職缺。未綁定的金鑰看不到僅限負責人查看的職缺。將terms設為true可單獨提出條件或連同職缺一起提案。所有提案會一起成功或一起失敗。cannot_propose指出遭拒的職缺，不列原因，只有單獨提出條件時才會指出條件。職缺提案正在等待回覆或雙方都有興趣、條件提案正在等待回覆，或依目前聊天話題中的條件進行的甄選尚未結束時，傳回already_proposed。跳過的職缺可再次提案。候選人若已應徵，雙方就會立即都有興趣。否則候選人會在「決定」中逐項回覆。雙方都有興趣後，系統會開啟聊天或變更話題。後續提案會出現在聊天中，不重複顯示答覆。"
   },
   "publish_job_posting": {
     "source": "397c3fa173d3447b790d50dcb8459f73142c70d6c98a67e94218639b0de189d0",
@@ -485,9 +485,9 @@
     "description": "依職缺與本人個人資料文字的相似度尋找已發布的職缺。若要取得附有說明及本人完整文件的排序結果，請先用此工具。偏好條件不會用於篩選。要篩選請用search_job_postings，套用已儲存的偏好條件請用list_jobs_in_frame。個人資料須已建立索引，且有工作經歷或學歷，並有期望工作地點，才會有結果。謝絕紀錄、私密條件、現任雇主及進行中的甄選都會排除相關職缺。每筆結果都記錄一次展示。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
   },
   "record_agreement": {
-    "source": "8bae5211f87718c47c2520e4dbafa2be32b1e5aff3885adb3c7446731bf4802e",
+    "source": "efade4730b6d37598314c3c33396ae1c169c5c66f28c66b0163202c64fabe151",
     "title": "紀錄雙方已就獨立於職缺公告的條件達成約定",
-    "description": "在您的一段開啟中的聊天中紀錄公司與候選人已就獨立於任何職缺公告的條件達成約定。只用一條紀錄記下這一事實，不含具體條件或訊息。候選人在「決定」中收到一項待回覆事項（proceed或decline）。您所代表的員工必須是聊天對應職缺的負責人或面試官，或能看到該職缺的管理員（從未以職缺為話題的聊天則為約定紀錄人或管理員）。有權呼叫reply_to_candidate的人即可紀錄。拒絕原因包括thread_not_found、thread_closed、not_employer_participant（操作人在該聊天中是候選人）、not_thread_staff、candidate_not_found、already_recorded（已有紀錄待回覆）和already_agreed（聊天話題已是約定條件）。拒絕時一律不寫入任何內容。"
+    "description": "在您的一段開啟中的聊天中紀錄公司與候選人已就獨立於任何職缺公告的條件達成約定。只用一條紀錄記下這一事實，不含具體條件或訊息。候選人在「決定」中收到一項待回覆事項（proceed或decline）。您所代表的員工必須是聊天對應職缺的負責人或面試官，或能看到該職缺的管理員（從未以職缺為話題的聊天則為約定紀錄人或管理員）。有權呼叫reply_to_candidate的人即可紀錄。拒絕原因包括thread_not_found、thread_closed、not_employer_participant（操作人在該聊天中是候選人）、not_thread_staff、candidate_not_found、already_recorded（已有紀錄待回覆）和already_agreed（雙方依目前話題中的條件進行的甄選尚未結束）。拒絕時一律不寫入任何內容。"
   },
   "record_interview_intent": {
     "source": "307b3217e010bd141d866ae66814dd8882efa580bffc8fc88f43c6009a6546d5",

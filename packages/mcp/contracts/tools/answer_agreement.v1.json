@@ -1,7 +1,7 @@
 {
   "name": "answer_agreement",
   "title": "Answer an agreement record",
-  "description": "Answer a company's record of terms agreed independently of any job posting, as the person. proceed: the chat's topic becomes the agreed terms and the company is notified; history keeps only the sentence that the agreement is independent of any job posting. Nothing of the terms is recorded. decline: records nothing in history and notifies nobody; the company may record again. The answer is written once. Refuses no_open_agreement when no record of this person by that id awaits an answer, and thread_closed when the chat is a closed record.",
+  "description": "Answer a company's record of terms agreed independently of any job posting, as the person. proceed: the chat's topic becomes the agreed terms and the company is notified; history keeps only the sentence that the agreement is independent of any job posting. Nothing of the terms is recorded. decline: records nothing in history and notifies nobody. The answer is written once. Refuses no_open_agreement when no record of this person by that id awaits an answer, and thread_closed when the chat is a closed record.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -21,7 +21,7 @@
           "proceed",
           "decline"
         ],
-        "description": "The person's answer: \"proceed\" (the chat's topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or \"decline\" (adds nothing to history; the company may record again)."
+        "description": "The person's answer: \"proceed\" (the chat's topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or \"decline\" (adds nothing to history)."
       }
     },
     "required": [
@@ -39,7 +39,7 @@
           "proceed",
           "decline"
         ],
-        "description": "The person's answer: \"proceed\" (the chat's topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or \"decline\" (adds nothing to history; the company may record again)."
+        "description": "The person's answer: \"proceed\" (the chat's topic becomes the agreed terms; history keeps only the sentence that the agreement is independent of any job posting) or \"decline\" (adds nothing to history)."
       },
       "topicSwitched": {
         "type": "boolean",

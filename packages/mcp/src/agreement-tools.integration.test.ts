@@ -32,6 +32,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { answerAgreementTool, getAgreementTool, recordAgreementTool } from "./agreement-tools";
 import { getConversationTool, listConversationsTool } from "./conversation-tools";
 import { getEmployerThreadTool, listEmployerThreadsTool } from "./employer-thread-tools";
+import { withdrawFromSelectionTool } from "./selection-tools";
 import { getPatrolDigestTool } from "./patrol-tools";
 import {
   connectTools,
@@ -57,6 +58,7 @@ const employerResume = (): CandidateProfile => ({
 });
 
 const ALL_TOOLS = [
+  withdrawFromSelectionTool,
   recordAgreementTool,
   getAgreementTool,
   answerAgreementTool,
@@ -303,6 +305,24 @@ describe("record_agreement → get_patrol_digest → get_agreement → answer_ag
           "replyDraft",
         ].sort(),
       );
+      await call(candidate, "withdraw_from_selection", { personId: candidateId, agreementId });
+      const fresh = await call(employer, "record_agreement", {
+        actorPersonId: employerId,
+        threadId,
+      });
+      const next = fresh.structuredContent?.agreementId;
+      expect(next).toEqual(expect.any(String));
+      expect(next).not.toBe(agreementId);
+      expect(
+        (
+          await call(candidate, "answer_agreement", {
+            personId: candidateId,
+            agreementId: next,
+            answer: "proceed",
+          })
+        ).structuredContent,
+      ).toMatchObject({ topicSwitched: true, threadId });
+      expect((await topicRows()).map((row) => row.ref)).toEqual([jobId, agreementId, next]);
     } finally {
       await close();
     }

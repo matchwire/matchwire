@@ -8,7 +8,7 @@
   "reason.binding_required": "{toolName}需要綁定到個人的認證資訊。",
   "reason.start_date_required": "結束任職紀錄時必須提供startDate。請填寫到職或調動日期。",
   "reason.agreement_not_available": "目前組織中沒有該本人的約定條件。約定記錄必須屬於本人，且已回答「按此約定推進」。",
-  "reason.already_agreed": "聊天的話題已經是「約定的條件」。",
+  "reason.already_agreed": "雙方依目前話題中的條件進行的甄選尚未結束。",
   "reason.already_canceled": "評估邀請已取消。",
   "reason.already_mutual": "雙方都有興趣了，無法撤銷。",
   "reason.already_open": "該聊天已有待處理的請求。",

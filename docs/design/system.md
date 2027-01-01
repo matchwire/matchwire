@@ -17,7 +17,7 @@ those classes and keeps the label in `text-fg`.
 [ProposalCardBody](../../apps/web/app/components/decision-card.tsx) gives
 that intent to **Interested**. **Pass** keeps the default outline with
 `border-border`, `bg-surface` and `text-fg`. Passing is a valid reply.
-The company can propose again.
+A pass alone does not prevent another proposal.
 
 A failed send is a different event. In the same file, `useDecideSend`
 requests an error toast. Compare [§4](README.md#4-semantic-colours-and-contrast) with the

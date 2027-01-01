@@ -1,7 +1,7 @@
 {
   "name": "list_proposal_options",
   "title": "List the jobs you may propose to a candidate",
-  "description": "List the visible published jobs and independent terms the company could propose to one candidate. Pass exactly one of personToken or threadId. Get personToken from list_matched_candidates or list_job_interests. Use the threadId of an open chat whose current topic you can see. Take it from list_employer_threads, get_employer_thread or a non-null threadId in get_pipeline_candidacy. Unbound keys exclude assignee-only jobs. Check origin and current.state. A passed job may be proposed again. When proposable is false, propose_jobs refuses. A job on hold, filled or closed gives not_accepting. Any other job gives no reason. Terms have no flag. cannot_propose names details.terms only when terms are proposed alone. Without a match, current application or earlier proposal on a visible job the result is empty and proposing returns pair_not_formed. A null nextCursor marks the last page. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
+  "description": "List visible published jobs and independent terms for one candidate. Pass exactly one of personToken or threadId. Get personToken from list_matched_candidates or list_job_interests. Use the threadId of an open chat whose current topic you can see. Take it from list_employer_threads, get_employer_thread or a non-null threadId in get_pipeline_candidacy. Unbound keys exclude assignee-only jobs. Check origin and current.state. You can propose passed jobs again. If proposable is false, propose_jobs refuses. Only jobs on hold, filled or closed give a reason (not_accepting). Terms have no flag. A pass does not guarantee eligibility. terms.current is null once selection on the latest visible terms ends. cannot_propose names details.terms only for terms alone. Without a match, active application or prior proposal on a visible job, the list is empty and proposals fail with pair_not_formed. A null nextCursor marks the last page. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -117,7 +117,7 @@
                         "mutual",
                         "passed"
                       ],
-                      "description": "\"waiting\" (proposed, awaiting the answer), \"mutual\", or \"passed\" (the person passed — you can propose again)."
+                      "description": "\"waiting\" (proposed, awaiting the answer), \"mutual\", or \"passed\" (the person passed)."
                     },
                     "at": {
                       "type": "string",
@@ -318,7 +318,7 @@
                           "mutual",
                           "passed"
                         ],
-                        "description": "\"waiting\" (proposed, awaiting the answer), \"mutual\", or \"passed\" (the person passed — you can propose again)."
+                        "description": "\"waiting\" (proposed, awaiting the answer), \"mutual\", or \"passed\" (the person passed)."
                       },
                       "at": {
                         "type": "string",
@@ -350,7 +350,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "The newest of the pair's agreement records the calling staff member holds, as the picker reads it: \"waiting\" (a record awaits the person's answer — a terms proposal, or one the company recorded in the chat), \"mutual\" (the person proceeded — the agreed terms are, or were, the chat's topic), \"passed\" (the person declined — you can propose again); null when nothing stands for that staff member."
+                "description": "The newest of the pair's agreement records the calling staff member holds, as the picker reads it: \"waiting\" (a record awaits the person's answer — a terms proposal, or one the company recorded in the chat), \"mutual\" (the person proceeded and selection on these terms is still open), \"passed\" (the person declined); null when selection on those terms has ended or nothing stands for that staff member. A pass does not guarantee another proposal is available."
               }
             },
             "required": [

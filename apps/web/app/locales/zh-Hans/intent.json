@@ -26,7 +26,7 @@
   "refusal": {
     "already_mutual": "双方已均感兴趣，无法撤销。",
     "already_proposed": "该职位已提案并等待回答，或双方均感兴趣。",
-    "already_proposed_terms": "不依赖职位的条件已提案并等待回答，或已约定且双方均感兴趣。",
+    "already_proposed_terms": "独立于职位的条件还在等待答复，或双方已按这些条件开始选拔，选拔尚未结束。",
     "cannot_propose": "无法提案。",
     "fallback": "无法记录。原因：{reason}",
     "job_not_accepting": "无法对该职位表达感兴趣。",

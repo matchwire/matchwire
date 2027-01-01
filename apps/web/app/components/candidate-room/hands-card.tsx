@@ -359,7 +359,9 @@ function CurrentState({
   // text, never a chip (D-027's grammar).
   return (
     <p className={cn(NOTE_CLASSES, "mt-1")} data-testid={`room-propose-passed-${rowKey}`}>
-      {t("room.propose.passed", { date: dateLabel(current.at) })}
+      {t(rowKey === "terms" ? "room.propose.passedTerms" : "room.propose.passed", {
+        date: dateLabel(current.at),
+      })}
     </p>
   );
 }

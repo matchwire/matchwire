@@ -18,7 +18,7 @@
   "jobGone": "No job posting",
   "refusal": {
     "agreement_not_available": "The agreed terms could not be found, or the candidate has not chosen to proceed with them.",
-    "already_agreed": "“Agreed terms” is already the topic.",
+    "already_agreed": "Selection on the current terms is still open.",
     "already_recorded": "A record is already awaiting the candidate's answer.",
     "assignee_not_found": "The member chosen to handle this chat could not be found in the organization.",
     "candidate_not_found": "The candidate has left, so no agreement can be recorded.",
@@ -98,8 +98,8 @@
     "agreement": {
       "agreedOn": "Agreed on {date}.",
       "consequence": "This reaches {name}'s Decisions. Their answer “Proceed with this agreement” makes “Agreed terms” the topic.",
-      "declined": "The record of {date} was answered “do not proceed”. You can record again.",
-      "declinedProposal": "The proposal of {date} was passed on. You can propose again.",
+      "declined": "The record of {date} was answered “do not proceed”.",
+      "declinedProposal": "The proposal of {date} was passed on.",
       "heading": "Agreement record",
       "record": "Agreed on terms independent of a job posting",
       "recordedNote": "Agreement recorded. {name}'s answer makes “Agreed terms” the topic.",

@@ -66,6 +66,21 @@ only mutation is one answer written once.
    on its employer side: under the one-chat-per-pair rule (ADR-0142) an open
    chat IS the evidence the pair became mutual, so the seam reads no
    interest fold.
+   When the topic is an agreement, the company can record or propose new
+   terms once every selection on that agreement has ended. Without a
+   candidacy the selection still runs. Check the current agreement under
+   the pair lock. Another selection in the same chat can still run.
+   A new question and a negative answer both leave the topic alone.
+   A pass does not itself prevent a new question. It also cannot establish
+   eligibility. If the company starts another interview on the current
+   terms while a new question is pending, the candidate can still answer
+   that question. After a decline, the company still has to wait for
+   selection on the current terms to end.
+   Only a fresh yes changes the topic. Keep the earlier answer and outcome.
+   For the picker and ledger, choose the newest agreement the reader can
+   see before checking whether its selection ended. An end clears the
+   standing proposal without revealing an older answer or another chat.
+
 2. **The topic kind names what its ref points at.** `thread_topics.kind`
    is `job | agreement` (`ref` = `jobs.id` or `agreements.id`, a reference
    never an FK), `threads.subject_kind` shares the word with the
@@ -79,8 +94,7 @@ only mutation is one answer written once.
    the sentence from that row (the `agreementReached` event) and the
    decision log reads the `proceed` answer — no message is posted, no row
    is written at the moment of recording, and a decline writes the answer
-   and nothing else (no topic move, no notification, no history line; the
-   company may record again). The chat's messages are byte-identical before
+   and nothing else (no topic move, no notification, no history line). The chat's messages are byte-identical before
    and after the whole exchange.
 4. **A seat opens on the agreement.** The candidate's decision queue gains
    the `agreement` kind (one item per record, ref = the record), and the
@@ -197,7 +211,7 @@ only mutation is one answer written once.
 - The conversation tools' topic becomes a union: `list_conversations` /
   `get_conversation` / `get_employer_thread` v3, `list_employer_threads` v2.
 - The jobless proposal — terms independent of any job posting, proposed
-  from the candidate detail page or `propose_jobs` before any chat —
+  with or without an existing chat —
   records with `origin = 'proposal'` and a NULL `thread_id` through the
   seam's `recordProposalTermsCore`, composed by `proposeJobs` in its own
   transaction; the person answers it as the terms row of the company's ONE
@@ -205,9 +219,9 @@ only mutation is one answer written once.
   `answer_proposal` with `agreementId`), never as an `agreement` item. An
   interested answer writes `proceed` and, in the same transaction, opens
   the pair's chat through `openThreadCore` with the agreement as its first
-  topic (or turns the standing chat to it) and fills `thread_id`; the chat's
-  opening row is the one derived line history keeps of it, and no
-  topic-change row exists because the birth topic already is the agreement.
+  topic or changes the topic of the existing chat. Both paths fill
+  `thread_id`. History derives the line from the opening of a new chat or
+  from the topic change in an existing chat.
   A pass writes `decline` and nothing else. Its slots use the agreement
   seat as is. A jobless pair has no job before its terms, so the seat's owner set
   ends at the chat's assignee and its interviewer set is empty; the chat's

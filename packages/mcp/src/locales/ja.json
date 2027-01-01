@@ -8,7 +8,7 @@
   "reason.binding_required": "{toolName}には個人に紐づく認証情報が必要です。",
   "reason.start_date_required": "在籍を終了するときは、startDateが必要です。入社日または異動日を指定してください。",
   "reason.agreement_not_available": "この組織に該当する本人の合意した条件はありません。合意の記録が本人のもので「この合意で進める」と答えられている必要があります。",
-  "reason.already_agreed": "このチャットの話題はすでに「合意した条件」です。",
+  "reason.already_agreed": "今の話題になっている条件での選考が続いています。",
   "reason.already_canceled": "評価依頼はすでにキャンセルされています。",
   "reason.already_mutual": "両想いになったので取り消せません。",
   "reason.already_open": "このチャットには対応待ちの依頼がすでにあります。",

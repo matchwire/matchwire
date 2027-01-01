@@ -861,6 +861,45 @@ describe("agreement candidacy state", () => {
       }
     });
 
+    it("keeps a new question visible even when a new interview starts on the previous terms", () => {
+      const ended = terms({ state: "withdrawn", running: false });
+      const detail = seatDetail({
+        candidacy: { id: CANDIDACY_ID, state: "withdrawn" },
+        agreedTerms: [ended],
+      });
+      const record = 'data-testid="record-agreement"';
+      expect(renderThread(detail)).toContain(record);
+      const waiting = "thread-agreement-waiting";
+      const masked = { id: AGREED_ID, answer: null, recordedAt: "2026-07-20T02:00:00Z" };
+      expect(renderThread({ ...detail, agreement: masked })).not.toContain(waiting);
+      const id = "77777777-7777-4777-8777-777777777778";
+      for (const origin of ["chat", "proposal"]) {
+        for (const answer of [null, "decline"]) {
+          const agreement = { id, origin, answer, recordedAt: "2026-07-21T03:00:00Z" };
+          const running = renderThread(
+            seatDetail({ agreedTerms: [terms({ state: "applied" })], agreement }),
+          );
+          expect(running.includes(waiting)).toBe(answer === null);
+          expect(running).not.toContain("thread-agreement-declined");
+          expect(running).not.toContain(record);
+          expect(running).toContain("thread-agreement-topic-now");
+          const markup = renderThread({ ...detail, agreement });
+          expect(markup).toContain("thread-agreement-topic-now");
+          expect(markup).toContain(answer ? "thread-agreement-declined" : waiting);
+          expect(markup).toContain(jaMessages.slots.withdrawnTermsNote);
+          expect(markup.includes(record)).toBe(answer !== null);
+        }
+      }
+      for (const override of [
+        { agreedTerms: [] },
+        { agreedTerms: [terms(), { ...ended, agreementId: EARLIER_ID }] },
+        { viewerCanReply: false },
+        { closedAt: "2026-07-21T03:00:00Z" },
+      ])
+        expect(renderThread({ ...detail, ...override })).not.toContain(record);
+      expect(renderThread(detail, null, null, { recordOnly: true })).not.toContain(record);
+    });
+
     it("shows the person's withdrawal as the state and draws neither the pass nor a form to propose an interview", () => {
       const markup = renderThread(
         seatDetail({
@@ -1194,12 +1233,12 @@ describe("agreement record section", () => {
     );
     const section = sectionOf(markup);
     expect(section).toMatch(
-      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の記録に「進めない」の答え。もう一度記録できます。</,
+      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の記録に「進めない」の答え。</,
     );
     expect(section).toContain('data-testid="record-agreement"');
   });
 
-  it("distinguishes pending and declined proposal records with a renewed proposal option", () => {
+  it("distinguishes pending and declined proposals without promising a retry", () => {
     const waiting = sectionOf(
       renderThread(
         mutualDetail({
@@ -1233,7 +1272,7 @@ describe("agreement record section", () => {
       ),
     );
     expect(declined).toMatch(
-      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の提案に見送りの答え。もう一度提案できます。</,
+      /<p[^>]*data-testid="thread-agreement-declined"[^>]*>2026\/07\/15の提案に見送りの答え。</,
     );
     expect(declined).toContain('data-testid="record-agreement"');
   });

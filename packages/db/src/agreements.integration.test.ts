@@ -21,6 +21,8 @@ import {
   recordProposalTermsCore,
 } from "./agreements";
 import { getCandidateProposalForPerson, listCandidateDecisionsTop } from "./candidate-decisions";
+import { endSelection, transitionCandidacy } from "./candidacies";
+import { staffRecordViewer } from "./person-record-visibility";
 import { listEmployerDecisionsPage } from "./decision-queue";
 import { getEmployerThread, staffInboxViewer } from "./employer-inbox";
 import {
@@ -33,6 +35,7 @@ import { saveJobPeople } from "./job-staff";
 import { closeThreadsForSharingEnd, findOpenThreadForPair, postMessage } from "./messaging";
 import {
   agreements,
+  candidacyTransitions,
   jobExternalPublications,
   jobs,
   matchOutcomes,
@@ -50,6 +53,8 @@ import {
   createTestDb,
   dissolveMutualForTest,
   first,
+  queueBehindPairLock,
+  seedConversationInterviewSlotForTest,
   reachMutualForTest,
   seedEngineExposure,
   type TestDb,
@@ -710,6 +715,115 @@ describe("the reads", () => {
   });
 });
 
+describe("fresh terms in the same chat", () => {
+  const record = () => recordAgreement(t.db, context(), { actorPersonId: employer.id, threadId });
+  const answer = (agreementId: string, response: "proceed" | "decline" = "proceed") =>
+    answerAgreement(t.db, { personToken: candidate.subjectToken, agreementId, answer: response });
+  const propose = () =>
+    proposeJobs(t.db, context(), {
+      actorToken: employer.subjectToken,
+      personToken: candidate.subjectToken,
+      jobIds: [],
+      terms: true,
+    });
+  const schedule = (agreementId: string) =>
+    seedConversationInterviewSlotForTest(t.db, context(), {
+      topic: { kind: "agreement", agreementId },
+      personId: candidate.id,
+      startsAt: new Date(Date.now() + 48 * 3600000),
+    });
+  const end = (agreementId: string, side: "staff" | "candidate") =>
+    endSelection(
+      t.db,
+      side === "staff" ? { side, organizationId } : { side, personId: candidate.id },
+      {
+        seat: { kind: "agreement", agreementId },
+        actorToken: side === "staff" ? employer.subjectToken : candidate.subjectToken,
+      },
+    );
+
+  it.each(["staff", "candidate"] as const)(
+    "after %s ends the selection before any slot, only another yes changes the topic",
+    async (side) => {
+      const { agreementId } = await record();
+      await answer(agreementId);
+      const old = await end(agreementId, side);
+      const topic = await topicRows(threadId);
+      const transitions = await t.db.select().from(candidacyTransitions);
+      const outcomes = await t.db.select().from(matchOutcomes);
+      const declined = await record();
+      expect(await topicRows(threadId)).toEqual(topic);
+      await answer(declined.agreementId, "decline");
+      expect(await topicRows(threadId)).toEqual(topic);
+      const next = await record();
+      expect(new Set([agreementId, declined.agreementId, next.agreementId]).size).toBe(3);
+      await answer(next.agreementId);
+      await expectRefused(answer(next.agreementId), "no_open_agreement");
+      expect(await threadSubject(threadId)).toMatchObject({ subjectRef: next.agreementId });
+      expect(await topicRows(threadId)).toHaveLength(topic.length + 1);
+      await expectRefused(record(), "already_agreed");
+      await expect(propose()).rejects.toMatchObject({ reason: "already_proposed" });
+      const slot = await schedule(next.agreementId);
+      expect(slot.candidacyId).not.toBe(old.candidacy.id);
+      expect(await t.db.select().from(candidacyTransitions)).toEqual(
+        expect.arrayContaining(transitions),
+      );
+      expect(await t.db.select().from(matchOutcomes)).toEqual(expect.arrayContaining(outcomes));
+      expect(await t.db.select().from(agreements)).toContainEqual(
+        expect.objectContaining({ id: agreementId, answer: "proceed" }),
+      );
+    },
+  );
+
+  it.each(["staff", "candidate", "hire"] as const)(
+    "after a slot and an end by %s, the two writers leave one question",
+    async (side) => {
+      const { agreementId } = await record();
+      await answer(agreementId);
+      const { candidacyId } = await schedule(agreementId);
+      if (side === "hire") {
+        for (const to of ["interviewing", "offered", "accepted", "converted"] as const) {
+          await transitionCandidacy(t.db, staffRecordViewer(context()), {
+            candidacyId,
+            to,
+            ...(to === "converted" && { employment: { startDate: "2026-08-01" } }),
+          });
+        }
+      } else {
+        await end(agreementId, side);
+      }
+      const proposalFirst = side === "staff";
+      const results = await queueBehindPairLock(
+        t.db,
+        { organizationId, personToken: candidate.subjectToken },
+        proposalFirst ? [propose, record] : [record, propose],
+      );
+      expect(results).toMatchObject([
+        { status: "fulfilled" },
+        {
+          status: "rejected",
+          reason: { reason: proposalFirst ? "already_recorded" : "already_proposed" },
+        },
+      ]);
+      expect((await t.db.select().from(agreements)).filter((r) => r.answer === null)).toHaveLength(
+        1,
+      );
+      expect(await deliveries("agreement_recorded")).toHaveLength(proposalFirst ? 1 : 2);
+      expect(await deliveries("proposal_received")).toHaveLength(proposalFirst ? 1 : 0);
+      expect(await threadSubject(threadId)).toMatchObject({ subjectRef: agreementId });
+    },
+  );
+
+  it("a new interview after a pass keeps the same topic active despite the old end", async () => {
+    const { agreementId } = await record();
+    await answer(agreementId);
+    await end(agreementId, "staff");
+    await schedule(agreementId);
+    await expectRefused(record(), "already_agreed");
+    await expect(propose()).rejects.toMatchObject({ reason: "already_proposed" });
+  });
+});
+
 describe("the proposal cores — terms independent of any job posting, before any chat", () => {
   /** A candidate seeded with NO chat: a jobless proposal needs none. */
   let preChat: Person;
@@ -1067,6 +1181,12 @@ describe("job-independent proposals under external publication C8", () => {
     );
     expect(await world()).toEqual(before);
     expect(await t.db.select().from(jobExternalPublications)).toHaveLength(1);
+
+    // A later mutual job changes the topic, but reopening Decisions still shows the earlier answer.
+    expect(await seedPairChat(preChat, other)).toBe(threadOf);
+    const after = await world();
+    expect(after.subject).toEqual({ subjectKind: "job", subjectRef: other });
+    expect(after.proposal).toEqual(before.proposal);
   });
 });
 

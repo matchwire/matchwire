@@ -887,7 +887,7 @@ function RoomOriginChip({ personId, loaderData }: { personId: string; loaderData
  * current status per proposal — D-066, in the candidate room's picker's
  * words): one item per standing proposal — a job, or the terms row
  * (for terms independent of a job) — in arrival order. Pending and mutual states
- * use chips. After a pass, plain text says the company can propose again (D-058: a
+ * use chips. Plain text reports a pass and invites a retry only for jobs (D-058: a
  * pass is the company's status, never a person's recorded decision, so it
  * is neither a chip nor amber). Show the absence of a proposal in the faint
  * grade. The ledger carries no dates and no chat door: the row's door opens
@@ -917,7 +917,9 @@ function RoomProposalLedger({
           if (entry.current.state === "passed") {
             return (
               <span key={key} className="text-fg-muted text-meta" data-testid={testId}>
-                {t("room.people.passed", { title })}
+                {t(entry.kind === "terms" ? "room.people.passedTerms" : "room.people.passed", {
+                  title,
+                })}
               </span>
             );
           }

@@ -869,7 +869,7 @@ describe("proposals as the only employer match action in the third rail section 
     expect(checkboxTag(markup, JOB_C)).not.toMatch(/\bdisabled\b/);
   });
 
-  it("offers independent terms last without comparison or rejection text and uses job status wording (D-062)", () => {
+  it("offers independent terms last and reports a pass without promising another proposal (D-062)", () => {
     const fresh = renderPage({
       ...baseLoaderData,
       proposal: [proposable],
@@ -921,7 +921,8 @@ describe("proposals as the only employer match action in the third rail section 
       proposalTerms: { current: { state: "passed", at: "2026-07-14T03:00:00.000Z" } },
     });
     expect(passed).toContain('data-testid="room-propose-passed-terms"');
-    expect(passed).toContain("もう一度提案できます");
+    expect(passed).toContain("見送り2026/07/14");
+    expect(passed).not.toContain("もう一度提案できます");
     expect(checkboxTag(passed, "terms")).not.toMatch(/\bdisabled\b/);
 
     // Terms alone (no visible published job rows): the row still stands, no "none" line.

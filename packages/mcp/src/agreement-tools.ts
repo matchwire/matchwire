@@ -31,8 +31,7 @@ import { toolErrorPayloadFromDbError } from "./tool-error";
  *   message — one row and one notification to the candidate.
  * - **The candidate answers in Decisions**: proceed makes the agreement the
  *   chat's topic (history keeps only the sentence that it is independent of
- *   any posting); decline records nothing in history and lets the company
- *   record again.
+ *   any posting). A decline records nothing in history.
  * - **Actor = the human principal** on both faces: the employer arm names
  *   the staff member on the chat, the candidate arm the person.
  */
@@ -77,7 +76,7 @@ export const recordAgreementTool = defineTool({
     "reply_to_candidate may record. Refuses thread_not_found / thread_closed / " +
     "not_employer_participant (the actor is the candidate in the chat) / not_thread_staff / " +
     "candidate_not_found / already_recorded (a record already awaits the answer) / " +
-    "already_agreed (the chat's topic is already the agreed terms); every refusal writes nothing.",
+    "already_agreed (selection on the current terms has not ended). Refusals write nothing.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
@@ -160,7 +159,7 @@ export const answerAgreementTool = defineTool({
     "person. proceed: the chat's topic becomes the agreed terms and the company is notified; " +
     "history keeps only the sentence that the agreement is independent of any job posting. " +
     "Nothing of the terms is recorded. decline: records nothing in history and notifies " +
-    "nobody; the company may record again. The answer is written once. Refuses " +
+    "nobody. The answer is written once. Refuses " +
     "no_open_agreement when no record of this person by that id awaits an answer, and " +
     "thread_closed when the chat is a closed record.",
   annotations: {

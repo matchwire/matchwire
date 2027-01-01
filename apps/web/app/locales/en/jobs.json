@@ -622,6 +622,7 @@
       "originInterested": "Interested from search · {date}",
       "originMatched": "Matched · {date}",
       "passed": "{title} was passed. You can propose again.",
+      "passedTerms": "{title} — Passed",
       "termsTitle": "Terms independent of any job posting",
       "waiting": "{title} — awaiting their answer"
     },

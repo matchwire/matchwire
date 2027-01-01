@@ -198,7 +198,7 @@ export const employerThreadDetailSchema = z
     agreement: pairAgreementSchema
       .nullable()
       .describe(
-        "Latest agreement independent of any posting that this staff member can see. Null if none is visible or the candidate is gone. An unanswered agreement prevents another. After decline the company can record again. After proceed the agreement becomes the chat topic. The terms themselves stay private.",
+        "Latest agreement independent of any posting that this staff member can see. Null if none is visible or the candidate is gone. An unanswered agreement prevents another. A decline leaves the topic unchanged. A proceed makes the agreement the chat topic. The terms themselves stay private.",
       ),
     proposals: z
       .array(pairProposalOutputSchema)

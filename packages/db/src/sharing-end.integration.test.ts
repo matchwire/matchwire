@@ -20,6 +20,7 @@ import { getEngagementTimeline } from "./engagements";
 import { answerProposal, proposeJobs, recordInterest } from "./interests";
 import {
   grantMaterialShare,
+  withdrawMaterialShare,
   listMaterialConsentHistoryForPerson,
   resolveMaterialMilestone,
 } from "./material-disclosure";
@@ -46,6 +47,7 @@ import {
 } from "./schema";
 import { resolvePairSharingClock, sweepEndedSharing } from "./sharing-end";
 import {
+  queueBehindPairLock,
   createTestDb,
   dissolveMutualForTest,
   first,
@@ -879,6 +881,77 @@ describe("a selection on agreed terms in the pair's clock", () => {
       shareEndsAt: new Date(laterEnd.getTime() + SHARING_END_GRACE_DAYS * DAY),
       lastEnded: { kind: "agreement", agreementId, threadId },
     });
+  });
+
+  it("keeps the deadline and revoked documents until a fresh yes starts another selection", async () => {
+    const { agreementId } = await seedProposedTerms();
+    await seedEndedTermsSelection(agreementId, daysAgo(3));
+    const before = await readClock();
+    const consent = {
+      personId: candidate.id,
+      actorPersonId: candidate.id,
+      materialId: await seedMaterial(),
+      granteeOrganizationId: organizationId,
+    };
+    await grantMaterialShare(t.db, consent);
+    await withdrawMaterialShare(t.db, consent);
+    const grants = await t.db.select().from(consentRecords);
+    const documents = await t.db.select().from(materialConsentRecords);
+    await seedChatTerms("decline");
+    expect(await readClock()).toEqual(before);
+    const pending = await seedChatTerms(null);
+    expect(await readClock()).toEqual(before);
+    await answerAgreement(t.db, {
+      personToken: candidate.subjectToken,
+      agreementId: pending.agreementId,
+      answer: "proceed",
+    });
+    expect(await readClock()).toMatchObject({ allEnded: false });
+    expect(await t.db.select().from(consentRecords)).toEqual(grants);
+    expect(await t.db.select().from(materialConsentRecords)).toEqual(documents);
+    const endedAt = daysAgo(1);
+    await seedEndedTermsSelection(pending.agreementId, endedAt);
+    expect(await readClock()).toMatchObject({ allEnded: true, lastEndedAt: endedAt });
+  });
+
+  it("lapses a fresh chat question when closure wins the race to answer", async () => {
+    const { agreementId } = await seedProposedTerms();
+    const personToken = candidate.subjectToken;
+    await seedEndedTermsSelection(agreementId, daysAgo(SHARING_END_GRACE_DAYS + 1));
+    const pending = await seedChatTerms(null);
+    const [closed, answered] = await queueBehindPairLock(t.db, { organizationId, personToken }, [
+      () => sweepEndedSharing(t.db),
+      () =>
+        answerAgreement(t.db, { personToken, agreementId: pending.agreementId, answer: "proceed" }),
+    ]);
+    expect(closed).toMatchObject({ status: "fulfilled", value: { closedThreads: 1 } });
+    expect(answered).toMatchObject({ status: "rejected", reason: { reason: "no_open_agreement" } });
+    expect(await nameLevel()).toEqual(["none"]);
+  });
+
+  it("keeps an unbound proposal through closure and opens a separate chat only on interest", async () => {
+    const { agreementId, threadId } = await seedProposedTerms();
+    const personToken = candidate.subjectToken;
+    await seedEndedTermsSelection(agreementId, daysAgo(SHARING_END_GRACE_DAYS + 1));
+    const proposed = await proposeJobs(t.db, context(), {
+      actorToken: employer.subjectToken,
+      personToken,
+      jobIds: [],
+      terms: true,
+    });
+    expect(await sweepEndedSharing(t.db)).toMatchObject({ closedThreads: 1 });
+    expect(await nameLevel()).toEqual(["none"]);
+    const grants = await t.db.select().from(consentRecords);
+    const result = await answerProposal(t.db, {
+      organizationId,
+      personToken,
+      agreementId: proposed.terms?.agreementId as string,
+      answer: "interested",
+    });
+    expect(result.threadId).not.toBe(threadId);
+    expect(await chatClosedAts()).toEqual(expect.arrayContaining([null, expect.any(Date)]));
+    expect(await nameLevel()).toEqual(["full"]);
+    expect(await t.db.select().from(consentRecords)).toEqual(expect.arrayContaining(grants));
   });
 
   it("a pair only on agreed terms closes 14 days after that selection ended, and not a millisecond earlier", async () => {

@@ -1,4 +1,8 @@
-import type { AgreementAnswer, AgreementOrigin } from "@matchwire/schema";
+import {
+  type AgreementAnswer,
+  type AgreementOrigin,
+  TERMINAL_CANDIDACY_STATES,
+} from "@matchwire/schema";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { RequisitionSeat } from "./candidacies";
 import {
@@ -12,7 +16,7 @@ import {
   agreementOnChatPageSql,
   threadJobVisibleSql,
 } from "./job-visibility";
-import { agreements, threads } from "./schema";
+import { agreements, candidacies, requisitions, threads } from "./schema";
 import { type ThreadLinePeriod, threadLinePeriod } from "./thread-topics";
 import type { AnyDb, Transaction } from "./transaction";
 
@@ -248,8 +252,54 @@ async function agreementSeatReading(
   };
 }
 
+/**
+ * Only an actual end frees an agreement. The inner joins require a selection
+ * record. A company can propose another interview after its own pass, so
+ * every record on these terms must have ended, not just the first one.
+ * Writers also pin the current topic to the locked chat and its candidate.
+ */
+export async function endedAgreementIds(
+  db: AnyDb | Transaction,
+  organizationId: string,
+  ids: string[],
+  topic?: { threadId: string; personId: string },
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const ended = await db
+    .select({ id: agreements.id })
+    .from(agreements)
+    .innerJoin(
+      requisitions,
+      and(
+        eq(requisitions.agreementId, agreements.id),
+        eq(requisitions.organizationId, agreements.organizationId),
+      ),
+    )
+    .innerJoin(
+      candidacies,
+      and(
+        eq(candidacies.requisitionId, requisitions.id),
+        eq(candidacies.organizationId, agreements.organizationId),
+        eq(candidacies.personId, agreements.personId),
+      ),
+    )
+    .where(
+      and(
+        eq(agreements.organizationId, organizationId),
+        inArray(agreements.id, ids),
+        eq(agreements.answer, "proceed"),
+        topic && eq(agreements.threadId, topic.threadId),
+        topic && eq(agreements.personId, topic.personId),
+      ),
+    )
+    .groupBy(agreements.id)
+    .having(sql`bool_and(${inArray(candidacies.state, [...TERMINAL_CANDIDACY_STATES])})`);
+  return new Set(ended.map((row) => row.id));
+}
+
 /** One agreement record as a staff viewer its seat exists for holds it — see {@link latestAgreementSeatByPerson}. */
 export interface SeatedAgreementRecord {
+  selectionEnded: boolean;
   origin: AgreementOrigin;
   recordedAt: Date;
   recordedByPersonId: string | null;
@@ -278,6 +328,7 @@ export async function latestAgreementSeatByPerson(
   viewer: { personId: string | null },
 ): Promise<Map<string, SeatedAgreementRecord>> {
   const seated = new Map<string, SeatedAgreementRecord>();
+  const proceeded = new Map<string, SeatedAgreementRecord>();
   if (personIds.length === 0) return seated;
   const rows = await db
     .select({
@@ -313,11 +364,19 @@ export async function latestAgreementSeatByPerson(
     const answer = record.answer;
     const seat = await agreementSeatReading(db, organizationId, row, viewer);
     if (!seat.visible) continue;
-    seated.set(personId, {
+    const visible = {
       ...record,
+      selectionEnded: false,
       answer,
       threadId: seat.chatReadable ? record.threadId : null,
-    });
+    };
+    seated.set(personId, visible);
+    if (answer === "proceed") proceeded.set(row.id, visible);
+  }
+  // Choose the newest visible row first. An end must not uncover an older yes.
+  for (const id of await endedAgreementIds(db, organizationId, [...proceeded.keys()])) {
+    const record = proceeded.get(id);
+    if (record) record.selectionEnded = true;
   }
   return seated;
 }

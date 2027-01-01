@@ -1353,16 +1353,17 @@ interface PairAgreementLike {
  * consequence is said before the hand (ADR-0108's prevention side): the
  * record lands in the candidate's Decisions, and their answer moves the topic.
  *
- * - the chat's topic IS the agreement → the date it became the topic, no hand;
+ * - the chat's topic IS the agreement → keep its date until the next yes;
  * - a record awaits the answer → the date recorded and whose answer, no hand
  *   (for a proposal, show when it was sent without a job),
- * - the latest record was declined → show the date and let staff record it again
- *   (for a declined proposal, explain that staff can propose again),
+ * - the latest record was declined → show the date when staff can record again,
  * - otherwise → the hand alone.
  */
 function AgreementSection({
   agreement,
   topicOpenedAt,
+  topicAgreementId,
+  topicEnded,
   candidateLabel,
   dateLabel,
   onSubmit,
@@ -1370,42 +1371,45 @@ function AgreementSection({
   agreement: PairAgreementLike | null;
   /** When the chat's topic became the agreed terms — non-null iff the topic IS the agreement. */
   topicOpenedAt: string | Date | null;
+  topicAgreementId: string | null;
+  topicEnded: boolean;
   candidateLabel: string;
   dateLabel: (value: string | Date) => string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   const { t } = useTranslation("messages");
+  const canRecord = topicOpenedAt === null || topicEnded;
   const line =
-    topicOpenedAt !== null
+    agreement?.answer === null && agreement.id !== topicAgreementId
       ? {
-          testId: "thread-agreement-topic-now",
-          text: t("thread.agreement.topicNow", { date: dateLabel(topicOpenedAt) }),
+          testId: "thread-agreement-waiting",
+          text: t(
+            agreement.origin === "proposal"
+              ? "thread.agreement.waitingProposal"
+              : "thread.agreement.waiting",
+            { date: dateLabel(agreement.recordedAt), name: candidateLabel },
+          ),
         }
-      : agreement !== null && agreement.answer === null
+      : canRecord && agreement?.answer === "decline"
         ? {
-            testId: "thread-agreement-waiting",
+            testId: "thread-agreement-declined",
             text: t(
               agreement.origin === "proposal"
-                ? "thread.agreement.waitingProposal"
-                : "thread.agreement.waiting",
-              { date: dateLabel(agreement.recordedAt), name: candidateLabel },
+                ? "thread.agreement.declinedProposal"
+                : "thread.agreement.declined",
+              { date: dateLabel(agreement.recordedAt) },
             ),
           }
-        : agreement !== null && agreement.answer === "decline"
-          ? {
-              testId: "thread-agreement-declined",
-              text: t(
-                agreement.origin === "proposal"
-                  ? "thread.agreement.declinedProposal"
-                  : "thread.agreement.declined",
-                { date: dateLabel(agreement.recordedAt) },
-              ),
-            }
-          : null;
-  const handOpen = topicOpenedAt === null && (agreement === null || agreement.answer !== null);
+        : null;
+  const handOpen = canRecord && (agreement === null || agreement.answer !== null);
   return (
     <section className="space-y-2" data-testid="thread-agreement">
       <h3 className={SECTION_HEADING_CLASSES}>{t("thread.agreement.heading")}</h3>
+      {topicOpenedAt !== null ? (
+        <p className="text-body" data-testid="thread-agreement-topic-now">
+          {t("thread.agreement.topicNow", { date: dateLabel(topicOpenedAt) })}
+        </p>
+      ) : null}
       {line === null ? null : (
         <p className="text-body" data-testid={line.testId}>
           {line.text}
@@ -2039,8 +2043,12 @@ function MessageThread({ loaderData, actionData }: Route.ComponentProps) {
   // is mutual. `pairMutual` is job-keyed (false on an agreed-terms chat),
   // so the topic and the record open the section on their own.
   const agreementTopic = detail.topic?.kind === "agreement" ? detail.topic : null;
+  const topicTerms = (detail.agreedTerms ?? []).find(
+    (terms) => terms.agreementId === agreementTopic?.agreementId,
+  );
   const pairAgreement = (detail.agreement ?? null) as PairAgreementLike | null;
   const showAgreementSection =
+    !recordOnly &&
     !roomClosed &&
     viewerCanReply &&
     detail.candidatePersonId !== null &&
@@ -2173,6 +2181,8 @@ function MessageThread({ loaderData, actionData }: Route.ComponentProps) {
         <AgreementSection
           agreement={pairAgreement}
           topicOpenedAt={agreementTopic?.openedAt ?? null}
+          topicAgreementId={agreementTopic?.agreementId ?? null}
+          topicEnded={topicTerms?.running === false}
           candidateLabel={candidateLabel}
           dateLabel={(value) => formatDate(new Date(value), effectiveTimeZone, i18n.language)}
           onSubmit={submitHand("other")}
@@ -2213,7 +2223,10 @@ function MessageThread({ loaderData, actionData }: Route.ComponentProps) {
       detail.candidatePersonId !== null &&
       ((detail.jobId !== null && (detail.pairMutual || detail.interviewSlots.length > 0)) ||
         (agreementTopic !== null &&
-          (pairAgreement?.answer === "proceed" || detail.interviewSlots.length > 0))) ? (
+          (topicTerms !== undefined ||
+            (pairAgreement?.id === agreementTopic.agreementId &&
+              pairAgreement.answer === "proceed") ||
+            detail.interviewSlots.length > 0))) ? (
         <InterviewSlotSection
           slots={detail.interviewSlots as ThreadInterviewSlot[]}
           // `?? null` on purpose: a payload predating the field has no stance to say.

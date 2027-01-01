@@ -26,7 +26,7 @@
   "refusal": {
     "already_mutual": "Interest is mutual now, so it cannot be undone.",
     "already_proposed": "This job is already proposed and awaiting their answer, or mutual.",
-    "already_proposed_terms": "Terms independent of any job posting are already proposed and awaiting their answer, or agreed and mutual.",
+    "already_proposed_terms": "These terms are awaiting an answer or selection on them is still open.",
     "cannot_propose": "Cannot propose.",
     "fallback": "Could not be recorded. Reason: {reason}",
     "job_not_accepting": "You cannot express interest in this job.",
