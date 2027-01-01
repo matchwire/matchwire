@@ -759,11 +759,9 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
   // The one armed advance confirmation at a time (D-196, the D-139 shape): a
   // forward verb opens its question in place, and arming another closes it.
   const [armedMove, setArmedMove] = useState<CandidacyState | null>(null);
-  // What the verb asks before it moves: the person, the job the offer and the
-  // decision name, and what reaches the candidate (the stage notification —
-  // mail and push too for the offer, plus the name share request when the
-  // name is still closed). The machine only ever offers these four forward
-  // verbs; the literal keys keep the catalog extractable.
+  // Candidates can check each move in their timeline. Of these four moves,
+  // only an offer can trigger email or push. The name request is separate.
+  // Keep the keys literal so the catalog extractor can find them.
   const moveQuestion = (to: CandidacyState): string | null => {
     const vars = {
       name: detail.personName,
@@ -1003,7 +1001,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                         // Every forward verb asks once in place before it
                         // moves (D-196 — the hire's armed-form shape, no
                         // modal): the idle face is the verb, the armed face
-                        // names the person and what reaches the candidate.
+                        // names the person and explains what the move does.
                         // The form submits only from the armed step, and an
                         // ACCEPTED dispatch disarms it (an ignored one keeps
                         // the question so the press is not lost).
