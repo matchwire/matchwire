@@ -25,6 +25,10 @@ describe("normalizeNumerals", () => {
     expect(normalizeNumerals("1, 2")).toBe("1, 2");
   });
 
+  it("preserves spaces between digits and before English words", () => {
+    expect(normalizeNumerals("1 2 and 45 minutes")).toBe("1 2 and 45 minutes");
+  });
+
   it("leaves digit-free text untouched", () => {
     expect(normalizeNumerals("営業、人事、有名企業")).toBe("営業、人事、有名企業");
   });
@@ -68,6 +72,43 @@ describe("hasDigit", () => {
 });
 
 describe("deterministicPin", () => {
+  it.each([
+    ["1200万", "月間 1200 万件"],
+    ["1200 万", "月間1200万件"],
+    ["1200万", "１，２００　万件"],
+    ["3名", "3 名"],
+    ["3 名", "3名"],
+    ["3人", "３ 名"],
+    ["3名", "3 人"],
+    ["3名", "13 名から3 名へ"],
+    ["3名", "人数です．3 名"],
+    ["7年", "７　年"],
+    ["2倍", "2 倍"],
+    ["4時間", "4 時間"],
+    ["20分", "20 分"],
+    ["1件", "1 件"],
+  ])("finds %s in %s despite spacing before a Japanese unit", (phrase, output) => {
+    const pin = deterministicPin(phrase);
+    expect(pin.type).toBe("javascript");
+    if (pin.type === "javascript") expect(pin.value(output)).toBe(true);
+  });
+
+  it.each([
+    ["1200万", "1300 万件"],
+    ["1200万", "11200 万件"],
+    ["1200万", "1200 億件"],
+    ["1200万", "1 200 万件"],
+    ["3名", "13 名"],
+    ["3名", "13名"],
+    ["3名", "1.3 名"],
+    ["3名", "3 件"],
+    ["45 minutes", "45minutes"],
+  ])("rejects %s when the output says %s", (phrase, output) => {
+    const pin = deterministicPin(phrase);
+    expect(pin.type).toBe("javascript");
+    if (pin.type === "javascript") expect(pin.value(output)).toBe(false);
+  });
+
   it("keeps digit-free phrases as plain icontains", () => {
     expect(deterministicPin("Kubernetes")).toEqual({ type: "icontains", value: "Kubernetes" });
     expect(deterministicPin("unmatchedTerms")).toEqual({

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.0](https://github.com/matchwire/matchwire/compare/v0.11.0...v0.12.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** The schema package no longer exports employmentSchema or EMPLOYMENT_VERSION. The three employment schema URLs now return 404.
+
+### Bug Fixes
+
+* **observability:** close answered uploads that pause during shutdown ([#82](https://github.com/matchwire/matchwire/issues/82)) ([998fd21](https://github.com/matchwire/matchwire/commit/998fd2168d66a297ff06c777cd5eaa7cfe0e3f9d))
+
+
+### Code Refactoring
+
+* **schema:** retire the employment document and validate hires on write ([#79](https://github.com/matchwire/matchwire/issues/79)) ([61df779](https://github.com/matchwire/matchwire/commit/61df779cb074bcb8e87883e63e3c8b7fe504add9))
+
 ## [0.11.0](https://github.com/matchwire/matchwire/compare/v0.10.0...v0.11.0) (2027-01-01)
 
 
