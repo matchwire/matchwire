@@ -194,7 +194,7 @@ the document.
   and reads and navigations would reach the app's error face. A submission is
   not saved by it (the target's `clientAction` itself cannot load, so the face
   is replaced and the input lost), every framework release needs the patch
-  re-rolled, and the deploy-crossing reload goes with it.
+  re-rolled, and a failed import would no longer trigger a reload.
 - **Each part declares the route it reads** — `useFetcher` is used across the app's parts;
   a forgotten declaration is a silent hole and no walk can follow targets
   built from variables.
@@ -262,11 +262,13 @@ the document.
   like any other — a breadcrumb per file, and a span where a page load is
   being traced. The reporting setup keeps the app's reads of its own build
   files out of that record (ADR-0020); this reader knows nothing of it.
-- A tab left open across a deploy is caught as before: a module that no
-  longer exists still reloads the document.
-- A part's read that fails in transport replaces the page with the error face
-  whether or not the code is held; that is the landing rule for reads, not
-  this decision, and it is tracked on its own.
+- If a release removes a route module and the browser tries to import it,
+  the failed import can still trigger a reload. A page that already has
+  the code can read fresh data without importing anything. ADR-0233
+  explains how to keep those responses compatible.
+- Reading code ahead does not change how the app handles a failed data
+  request. For example, if a panel fails to load over the network, the
+  page can stay open (design ledger D-295).
 - `apps/web-e2e/tests/offline-unloaded-code.spec.ts` pins the rule on the
   production lane: the manifest marks a resource route `false` and a page
   `true`; a document outside both roles reads no page's module; a document in
