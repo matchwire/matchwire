@@ -5,8 +5,8 @@ import { STRING_SHORT_MAX_LENGTH } from "./string-limits";
  * Reply assistance is what matchwire prepares for a person from a company's
  * messages in a chat: a draft of the person's reply, and which of those
  * messages ask for a profile section that is empty. Both send the messages to
- * the model provider, so neither runs until the person has read, on the
- * screen, what is sent, to whom and why, and has consented (ADR-0281).
+ * the model provider, so neither starts by itself until the person has
+ * consented to a notice that says what is sent, to whom and why (ADR-0281).
  *
  * The version names the notice that the person read. It is an opaque
  * identifier compared by equality only. Raise it whenever what is sent, the

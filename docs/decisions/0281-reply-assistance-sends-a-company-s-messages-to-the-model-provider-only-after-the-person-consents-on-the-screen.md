@@ -46,6 +46,10 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   whose consent stands. The preparation asks again before it reads the chat,
   so a job enqueued before a stop, or before this decision shipped, reads
   nothing.
+- **The reply box's draft button is not yet behind the consent.** A press
+  drafts as before, because a refusal there would leave the person in the
+  chat with no way to consent. The change that shows the notice in the chat
+  puts the button behind the consent and completes this record.
 - **No MCP tool grants or stops the consent.** A consent that a connected AI
   gave would be a consent to a notice the person did not read.
 - **A person who has not consented loses only the processing.** Messages are
@@ -82,8 +86,8 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
 - A message that arrived while reply assistance was off gets no preparation
   afterwards. A draft made after the consent reads the chat's recent window,
   which can include such a message, and the notice says so.
-- A change to what reply assistance sends is now a change to a notice in four
-  locales and a version, not only to a prompt.
+- A change to what reply assistance sends is now a change to a notice and a
+  version, not only to a prompt.
 - An operator still has no switch that stops reply assistance for everyone at
   once. That is a separate decision.
 - The notice names the provider that the software calls by default. An

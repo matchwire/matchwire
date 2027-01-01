@@ -6,15 +6,14 @@ import { type AnyDb, type Transaction, withTransaction } from "./transaction";
 
 /**
  * The reply assistance consent choke point, the ONLY writer of
- * `reply_assist_consents` (ADR-0101, ADR-0281). matchwire sends a company's
- * messages in a person's chats to the model provider only while the person's
- * consent stands for the notice in force: the message seam asks before it
- * enqueues the preparation, the preparation asks again before it reads the
- * chat, and the reply box's own draft request asks before it generates.
+ * `reply_assist_consents` (ADR-0101, ADR-0281). The preparation that starts
+ * by itself sends a company's messages in a person's chats to the model
+ * provider only while the person's consent stands for the notice in force:
+ * the message seam asks before it enqueues the preparation, and the
+ * preparation asks again before it reads the chat.
  *
- * Consenting and stopping are the person's acts on the screen, where the
- * notice is. No MCP tool calls either writer. The person id always comes
- * from the session.
+ * No MCP tool calls either writer. The caller passes the id of the person
+ * who is consenting or stopping.
  */
 
 /** Why {@link grantReplyAssistConsent} refused. A refusal writes nothing. */
