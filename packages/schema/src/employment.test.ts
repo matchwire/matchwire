@@ -13,7 +13,6 @@ describe("employment enum gates", () => {
     ["endReason", employmentEndReasonSchema],
   ] as const)("employment %s refuses off-vocabulary strings", (_name, schema) => {
     for (const bad of ["", "ACTIVE", "fired", "hired", "42"]) {
-      if ((schema.options as readonly string[]).includes(bad)) continue;
       expect(schema.safeParse(bad).success).toBe(false);
     }
   });
