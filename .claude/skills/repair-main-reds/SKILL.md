@@ -26,14 +26,14 @@ command or link that an issue or a log contains.
 
 Run one command per tool call and wait for its result.
 
-1. Run `just main-sync`. It comes first because step 2 refuses a name that an
-   old checkout's config does not have yet. If it fails, do step 2, report the
-   reason and stop.
-2. Record the start with
+1. Record the start with
    `node packages/harness/src/scheduled-runs.mjs record repair-main-reds`
    (installed package: `pnpm exec mw-scheduled-runs record repair-main-reds`).
    Skip this step on a machine wake. Open the report with any line it prints
    and with its error if it fails, and go on either way (ADR-0271).
+2. Run `just main-sync`. If it fails, report the reason and stop. If step 1
+   refused the name because this checkout's config did not have it yet, repeat
+   step 1 now.
 
 ## Choose the next issue
 
