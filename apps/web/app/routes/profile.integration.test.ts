@@ -999,19 +999,18 @@ describe("single free-text name in update-basics (ADR-0188)", () => {
     return row?.name;
   };
 
-  it("writes the name to the person, the profile and the auth record", async () => {
+  it("folds repeated spaces in the person, profile and auth record in one save", async () => {
     const { cookie, personId } = await candidateSession();
     const result = await runIntent(cookie, {
       _action: "update-basics",
-      basics: JSON.stringify({ name: "Taro Candidate", label: "PM" }),
+      basics: JSON.stringify({ name: "Smith   Hana", label: "PM" }),
       expectedVersion: "1",
     });
     expect(result).toEqual({ ok: true, version: 2 });
-    expect(await nameRowOf(personId)).toEqual({
-      name: "Taro Candidate",
-    });
-    expect((await resumeOf(personId)).basics).toEqual({ name: "Taro Candidate", label: "PM" });
-    expect(await authNameOf(personId)).toBe("Taro Candidate");
+    expect(await versionsOf(personId)).toEqual([1, 2]);
+    expect(await nameRowOf(personId)).toEqual({ name: "Smith Hana" });
+    expect((await resumeOf(personId)).basics).toEqual({ name: "Smith Hana", label: "PM" });
+    expect(await authNameOf(personId)).toBe("Smith Hana");
   });
 });
 

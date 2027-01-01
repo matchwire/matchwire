@@ -1809,7 +1809,8 @@ describe("headline (label) draft: apply / dismiss / edit-then-apply", () => {
 });
 
 describe("name draft: apply / dismiss / edit-then-apply + auth sync", () => {
-  const DRAFT_NAME = "Hana Import";
+  const DRAFT_NAME = "Hana   Import";
+  const SAVED_NAME = "Hana Import";
 
   async function seedNameFixture(session: { organizationId: string; personId: string }) {
     const fragment = importFragmentSchema.parse({ basics: { name: DRAFT_NAME } });
@@ -1871,12 +1872,12 @@ describe("name draft: apply / dismiss / edit-then-apply + auth sync", () => {
     });
     expect(result).toMatchObject({ ok: true, version: fixture.version + 1 });
     const resume = await resumeOf(session.personId);
-    expect(resume.basics.name).toBe(DRAFT_NAME);
+    expect(resume.basics.name).toBe(SAVED_NAME);
     // BOTH holders consumed — no sibling source resurfaces the card.
     expect(await resolvedOf(session)).toEqual(["applied", "applied"]);
-    expect(await personNameOf(session.personId)).toBe(DRAFT_NAME);
+    expect(await personNameOf(session.personId)).toBe(SAVED_NAME);
     // …and the route action fired the auth user.name one-way sync.
-    expect(await authNameOf(session.personId)).toBe(DRAFT_NAME);
+    expect(await authNameOf(session.personId)).toBe(SAVED_NAME);
     const after = await loadImportTray(session.personId, resume);
     expect(after.review).toBeNull();
   });
@@ -1893,7 +1894,7 @@ describe("name draft: apply / dismiss / edit-then-apply + auth sync", () => {
     });
     expect(result).toMatchObject({ ok: true, version: fixture.version + 1 });
     // The profile write committed; only the bookkeeping copy stayed behind.
-    expect((await resumeOf(session.personId)).basics.name).toBe(DRAFT_NAME);
+    expect((await resumeOf(session.personId)).basics.name).toBe(SAVED_NAME);
     expect(await resolvedOf(session)).toEqual(["applied", "applied"]);
     expect(await authNameOf(session.personId)).toBe("");
     updateUserSpy.mockRestore();
