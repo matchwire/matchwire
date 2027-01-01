@@ -1021,6 +1021,8 @@ it("prefills date, start and end from matching slots above the fields and hides 
   expect(byTestId("thread-slot-overlap").textContent).toContain(
     jaMessages.slots.overlapNoteInterviewer.replace("{names}", "Kotani"),
   );
+  // The button is as wide as its label in a wrapping row. No browser lane draws it, so the class is read here.
+  expect(byTestId("thread-slot-overlap-0").classList).toContain("wrap-anywhere");
   await click("thread-slot-overlap-0");
   expect(inputByTestId(container, "thread-slot-propose-date").value).toBe("2030-01-15");
   expect(inputByTestId(container, "thread-slot-propose-start").value).toBe("10:00");
