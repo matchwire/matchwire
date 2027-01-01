@@ -131,3 +131,38 @@ test("Staff password sign-in advances MCP authorization to consent", async ({ pa
   await expect(page.getByTestId("org-oauth-consent-approve")).toBeVisible();
   expectDocumentReach(seen, "/api/org-auth/oauth2/authorize", "/org/oauth/authorize");
 });
+
+test("a native consent post grants only the selected reads before scripts load", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page, `connect-${randomUUID()}@example.com`, "Read only");
+  const clientId = await registerClient(page, "/api/auth/oauth2/register");
+  const noScript = await browser.newPage({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+  try {
+    await noScript.route(`${REDIRECT_URI}**`, (route) => route.fulfill({ body: "Done" }));
+    await noScript.goto(
+      new URL(
+        authorizeUrl("/api/auth/oauth2/authorize", clientId, {
+          scope: "profile:read profile:write offline_access",
+        }),
+        page.url(),
+      ).href,
+    );
+    await noScript.locator('input[value="read"]').check();
+    await noScript.getByTestId("oauth-consent-approve").click();
+    await expect(noScript).toHaveURL(/client\.example\/callback\?.*code=/);
+    const stored = await withDb((client) =>
+      client.query<{ scopes: string[] }>(
+        "SELECT scopes FROM candidate_auth_oauth_consents WHERE client_id = $1",
+        [clientId],
+      ),
+    );
+    expect(stored.rows[0]?.scopes.sort()).toEqual(["offline_access", "profile:read"]);
+  } finally {
+    await noScript.close();
+  }
+});

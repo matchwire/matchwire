@@ -24,6 +24,7 @@ function render(overrides: Partial<Record<string, unknown>> = {}): string {
     seat: "full",
     scopes: FULL_GRANT,
     addedScopeLabels: {},
+    screen: "shown",
     grant: "client_id=codex&scope=profile%3Aread&sig=signed",
     returnHost: "claude.ai",
     ...overrides,
@@ -428,4 +429,16 @@ it.each([
       expect(markup).not.toContain('value="accept"');
     }
   }
+});
+
+it("offers a single choice of access only when the person could read and act", () => {
+  for (const scopes of [["openid"], ["evaluation:read"], ["evaluation:write"]]) {
+    expect(render({ scopes })).not.toContain('name="tier"');
+  }
+  const mixed = render({ scopes: ["extra:read", "evaluation:write"] });
+  expect(mixed.match(/name="tier"/g)).toHaveLength(2);
+  expect(mixed).toContain('name="screen" value="shown"');
+  expect(mixed.indexOf('name="tier"')).toBeLessThan(
+    mixed.indexOf('data-testid="org-oauth-consent-summary"'),
+  );
 });

@@ -207,6 +207,15 @@ async function readReflowStops(browser: Browser, face: (typeof FACES)[number]): 
       }
       await openStableTarget(page, "light", stableScanTarget(face.target));
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      const radios = page.getByRole("radio");
+      await expect(radios.first()).toBeChecked();
+      await radios.first().press("ArrowDown");
+      await expect(radios.last()).toBeChecked();
+      await expect(
+        page.locator('[data-testid*="oauth-scope-"][data-testid$="_write"]'),
+      ).toHaveCount(0);
+      await radios.last().press("ArrowUp");
+      await expect(radios.first()).toBeChecked();
       const drawn = await openEveryGroup(page, face.testIdPrefix, `${face.target} ${locale}`);
       for (const spacing of ["plain", "wide"] as const) {
         if (spacing === "wide") await page.addStyleTag({ content: TEXT_SPACING_CSS });

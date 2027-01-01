@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { useTranslation } from "react-i18next";
 import { data, redirect, useNavigation } from "react-router";
 import { grantedAddedScopeLabels } from "../auth/added-scope-labels.server";
+import { consentDecision, retryRead, signConsentScreen } from "../auth/consent-form.server";
 import { consentReturnHost } from "../auth/consent-return-host";
 import { describeGrant } from "../auth/oauth-permissions";
 import {
@@ -11,15 +12,12 @@ import {
   STAFF_CONSENT_FALLBACK_GROUP_ID,
   STAFF_CONSENT_KEEPALIVE_SCOPE,
 } from "../auth/staff-consent-groups";
-import {
-  consentDecisionForSeat,
-  evaluatorAcceptance,
-  staffConsentSeat,
-} from "../auth/staff-consent-seat.server";
+import { consentDecisionForSeat, staffConsentSeat } from "../auth/staff-consent-seat.server";
 import { MCP_OAUTH_CONSENT_ENDPOINT, verifyConsentQuery } from "../auth/mcp-oauth.server";
 import { getStaffAuth, handleStaffAuthRequest, STAFF_AUTH_BASE_PATH } from "../auth/staff.server";
 import {
   ConsentCard,
+  useConsentChoice,
   type ConsentGroupData,
   type ConsentTrustRowData,
 } from "../components/auth/consent-card";
@@ -86,10 +84,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // whose `scope` names no scope. It refuses one with `invalid_scope` on the
   // client's redirect URI (`refuseScopeThatNamesNothing`,
   // ../auth/mcp-oauth-empty-scope.integration.test.ts).
-  const grant = await verifyConsentQuery(
-    documentSearchParams(request),
-    (await getStaffAuth().$context).secret,
-  );
+  const { secret } = await getStaffAuth().$context;
+  const grant = await verifyConsentQuery(documentSearchParams(request), secret);
   if (grant === null) throw redirect(STAFF_HOME_HREF);
   const db = getDb();
   const [client] = await db
@@ -126,6 +122,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // language: the browser's copy of the vocabulary has the core scopes only.
     addedScopeLabels: grantedAddedScopeLabels("employer", getLocale(context), scopes),
     grant: grant.oauthQuery,
+    screen: signConsentScreen(secret, session, grant.oauthQuery, seat),
     returnHost: consentReturnHost(grant.redirectURI),
   };
 }
@@ -144,23 +141,13 @@ function forwardedHeaders(request: Request) {
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
-  await requireStaffSession(request);
+  const session = await requireStaffSession(request);
   const form = await request.formData();
-  const accept = form.get("_action") === "accept";
-  const grant = form.get("oauth_query");
   const { t } = getInstance(context);
-  if (typeof grant !== "string" || grant === "") {
-    return data({ error: t("auth:orgOauthConsent.failed") }, { status: 400 });
-  }
-  // The screen that was read: the evaluator's form grants the evaluator's
-  // scopes even to someone promoted since. The seat held now is asked below,
-  // in front of the endpoint, so a person demoted since is granted them
-  // whichever form they read — the narrower of the two decides.
-  const decision = !accept
-    ? { accept: false }
-    : form.get(CONSENT_SEAT_FIELD) === "evaluator"
-      ? evaluatorAcceptance(grant)
-      : { accept: true };
+  const failure = () =>
+    data({ error: t("auth:orgOauthConsent.failed"), retryRead: retryRead(form) }, { status: 400 });
+  const decision = await consentDecision(form, (await getStaffAuth().$context).secret, session);
+  if (!decision) return failure();
   // Forward the decision to better-auth's consent endpoint with the
   // caller's own headers (session cookie + Origin — the CSRF check applies
   // the same request-derived trust as every other auth form).
@@ -169,19 +156,19 @@ export async function action({ request, context }: Route.ActionArgs) {
       new Request(new URL(`${STAFF_AUTH_BASE_PATH}${MCP_OAUTH_CONSENT_ENDPOINT}`, request.url), {
         method: "POST",
         headers: forwardedHeaders(request),
-        body: JSON.stringify({ ...decision, oauth_query: grant }),
+        body: JSON.stringify(decision),
       }),
     ),
   );
   if (!response.ok) {
     // A tampered, expired or foreign grant is one uniform failure — the
     // retry path is the client starting a fresh authorization, not this page.
-    return data({ error: t("auth:orgOauthConsent.failed") }, { status: 400 });
+    return failure();
   }
   const { url } = (await response.json()) as { url: string };
   if (!isSafeConsentRedirect(url)) {
     // Same uniform failure — no oracle on why the redirect was refused.
-    return data({ error: t("auth:orgOauthConsent.failed") }, { status: 400 });
+    return failure();
   }
   return redirect(url);
 }
@@ -206,7 +193,11 @@ const GROUP_GLYPHS: Record<string, ConsentGroupData["icon"]> = {
   [EVALUATOR_CONSENT_GROUP.id]: <ConsentPipelineGlyph />,
 };
 
-export default function OrgOAuthConsent({ loaderData, actionData }: Route.ComponentProps) {
+export default function OrgOAuthConsent(props: Route.ComponentProps) {
+  return <Decision key={props.loaderData.screen} {...props} />;
+}
+
+function Decision({ loaderData, actionData }: Route.ComponentProps) {
   const { t } = useTranslation("auth");
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";
@@ -222,11 +213,16 @@ export default function OrgOAuthConsent({ loaderData, actionData }: Route.Compon
   // Grant-driven rendering: only granted scopes draw, memberless groups stay
   // out, and anything outside the mapping lands visibly in the fallback
   // group — nothing a grant carries is silently hidden.
-  const granted =
+  const eligible =
     loaderData.seat === "evaluator" &&
     !loaderData.scopes.some((scope) => scope !== STAFF_CONSENT_KEEPALIVE_SCOPE)
       ? []
       : loaderData.scopes;
+  const { granted, choice } = useConsentChoice(
+    eligible,
+    busy,
+    actionData != null && "retryRead" in actionData && actionData.retryRead === loaderData.screen,
+  );
   const { groups, purposes } = describeGrant(
     loaderData.seat,
     granted,
@@ -336,13 +332,17 @@ export default function OrgOAuthConsent({ loaderData, actionData }: Route.Compon
                 // Audit attribution: staff tokens are person-bound
                 // (staff_auth_oauth_access_tokens), so the line states whose
                 // name the connection's actions are recorded under.
-                text: t("orgOauthConsent.keepalive", { staffName: loaderData.staffName }),
+                text: granted.some((scope) => scope.endsWith(":write"))
+                  ? t("orgOauthConsent.keepalive", { staffName: loaderData.staffName })
+                  : t("oauthConsent.keepalive"),
               }
             : null
         }
         trust={trust}
         error={error}
         grant={loaderData.grant}
+        screen={loaderData.screen}
+        choice={choice}
         decisionFields={evaluator ? { [CONSENT_SEAT_FIELD]: "evaluator" } : undefined}
         approveLabel={refused ? null : t("orgOauthConsent.approve")}
         denyLabel={t(refused ? "orgOauthConsent.evaluator.close" : "orgOauthConsent.deny")}

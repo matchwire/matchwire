@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { consentOptions } from "../../auth/consent-tier";
+import { RadioGroup, Radio } from "../ui/checkbox";
 import { Form, useNavigation } from "react-router";
 import {
   SYMBOL_PADS,
@@ -57,7 +60,50 @@ export interface ConsentTrustRowData {
   text: string;
 }
 
+/** Read the browser's selection on hydration, before updating the permission list. */
+export function useConsentChoice(scopes: readonly string[], busy: boolean, retryRead: boolean) {
+  const { t } = useTranslation("auth");
+  const options = consentOptions(scopes);
+  const input = useRef<HTMLInputElement>(null);
+  const [read, setRead] = useState<boolean | null>(null);
+  useLayoutEffect(() => {
+    setRead(input.current?.checked ?? false);
+  }, []);
+  return {
+    granted: (read ?? retryRead) && options.read ? options.read : options.full,
+    choice: options.read && (
+      <RadioGroup
+        label={t("oauthConsent.choice.label")}
+        className="mb-4"
+        hint={read === null ? t("oauthConsent.choice.beforeLoad") : undefined}
+      >
+        <Radio
+          name="tier"
+          value="full"
+          defaultChecked={!retryRead}
+          disabled={busy}
+          onChange={() => setRead(false)}
+        >
+          {t("oauthConsent.choice.full")}
+        </Radio>
+        <Radio
+          ref={input}
+          name="tier"
+          value="read"
+          defaultChecked={retryRead}
+          disabled={busy}
+          onChange={() => setRead(true)}
+        >
+          {t("oauthConsent.choice.read")}
+        </Radio>
+      </RadioGroup>
+    ),
+  };
+}
+
 export interface ConsentCardProps {
+  screen: string;
+  choice: ReactNode;
   /** Prefix for the card's own testids (`oauth-consent` / `org-oauth-consent`). */
   testIdPrefix: string;
   /** Prefix for per-scope row testids (`oauth-scope` / `org-oauth-scope`). */
@@ -145,11 +191,14 @@ export function ConsentCard({
   trust,
   error,
   grant,
+  screen,
+  choice,
   decisionFields,
   approveLabel,
   denyLabel,
   busy,
 }: ConsentCardProps) {
+  const { t } = useTranslation("auth");
   const scopeTestId = (scope: string) => `${scopeTestIdPrefix}-${scope.replaceAll(":", "_")}`;
   // Which of the two hands is being sent: only that one spins and keeps the
   // focus; the other is disabled beside it.
@@ -190,12 +239,14 @@ export function ConsentCard({
         </div>
       </div>
       {/* Pane 2: permissions and the decision. */}
-      <div className="mt-5 lg:mt-0 lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
+      <Form method="post" className="mt-5 lg:mt-0 lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
+        <input type="hidden" name="screen" value={screen} />
         {error !== null ? (
           <Banner variant="error" className="mb-3">
             {error}
           </Banner>
         ) : null}
+        {choice}
         <ul data-testid={`${testIdPrefix}-summary`} className="flex flex-col gap-2.5">
           {purposes.map((purpose) => (
             <li key={purpose.id} className="flex items-start gap-2.5 text-fg text-meta">
@@ -278,19 +329,13 @@ export function ConsentCard({
             </div>
           </DisclosureContent>
         </Disclosure>
-        {/*
-          ONE form carries the whole decision: both submit buttons name it
-          through the submitter's `_action` value. `display: contents` keeps
-          the form box out of layout, so the pane's flex column (and the trust
-          frame's `lg:mt-auto`) reads exactly as before.
-        */}
-        <Form method="post" className="contents">
+        <div className="mt-4 lg:mt-auto">
           <input type="hidden" name="oauth_query" value={grant} />
           {Object.entries(decisionFields ?? {}).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           <div
-            className="mt-4 flex flex-col gap-1.5 rounded-slot border border-border-soft px-3 py-2.5 text-fg-muted text-sub lg:mt-auto"
+            className="flex flex-col gap-1.5 rounded-slot border border-border-soft px-3 py-2.5 text-fg-muted text-sub"
             data-testid={`${testIdPrefix}-trust`}
           >
             {trust.map((row) => (
@@ -310,6 +355,7 @@ export function ConsentCard({
                 </span>
               </p>
             ))}
+            {approveLabel !== null ? <p>{t("oauthConsent.choice.reconnect")}</p> : null}
           </div>
           {/* The row wraps: two buttons that do not fit one line stack, deny above approve. */}
           <div className="mt-5 flex flex-wrap gap-2.5 lg:justify-end">
@@ -340,8 +386,8 @@ export function ConsentCard({
               </Button>
             )}
           </div>
-        </Form>
-      </div>
+        </div>
+      </Form>
     </Card>
   );
 }

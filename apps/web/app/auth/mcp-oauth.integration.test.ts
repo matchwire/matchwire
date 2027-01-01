@@ -4,6 +4,7 @@ import {
   candidateAuthOauthAccessTokens,
   candidateAuthOauthClientAssertions,
   candidateAuthOauthClients,
+  candidateAuthOauthConsents,
   candidateAuthOauthRefreshTokens,
   candidateAuthSessions,
   candidateAuthUsers,
@@ -187,10 +188,21 @@ async function runConsentLoader(url: string, cookie: string): Promise<unknown> {
   return result;
 }
 
+async function screenFor(cookie: string, oauthQuery: string) {
+  return (
+    (await runConsentLoader(`${ORIGIN}/oauth/consent?${oauthQuery}`, cookie)) as { screen: string }
+  ).screen;
+}
+
 /** Runs the consent PAGE action (accept/deny form post) with the i18n middleware. */
-async function runConsentAction(cookie: string, fields: Record<string, string>): Promise<unknown> {
+async function runConsentAction(
+  cookie: string,
+  fields: Record<string, string>,
+  duplicateTier = false,
+): Promise<unknown> {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
+  if (duplicateTier) form.append("tier", "full");
   const request = new Request(`${ORIGIN}/oauth/consent`, {
     method: "POST",
     body: form,
@@ -904,9 +916,14 @@ describe("consent page: signed grant + safe redirect", () => {
     // query the server signed a code-lifetime ago no longer verifies.
     const clientId = await registerClient();
     const url = new URL(await consentUrlFor(cookie, clientId, "profile:read"));
+    const oauth_query = url.searchParams.toString();
+    const screen = await screenFor(cookie, oauth_query);
     const expiredAt = Number(url.searchParams.get("exp")) * 1000;
     vi.useFakeTimers({ now: expiredAt + 1000, toFake: ["Date"] });
     try {
+      expect(
+        await runConsentAction(cookie, { _action: "accept", screen, oauth_query }),
+      ).toMatchObject({ init: { status: 400 } });
       const expired = await refusal(url.toString(), cookie);
       expect(expired?.status).toBe(302);
       expect(expired?.headers.get("location")).toBe(CANDIDATE_HOME_HREF);
@@ -951,10 +968,79 @@ describe("consent page: signed grant + safe redirect", () => {
     );
     expect(authorizeResponse.status).toBe(302);
     const oauthQuery = signedQueryOf(authorizeResponse.headers.get("location") ?? "");
-    const result = await runConsentAction(cookie, { _action: "accept", oauth_query: oauthQuery });
+    const result = await runConsentAction(cookie, {
+      _action: "accept",
+      oauth_query: oauthQuery,
+      screen: await screenFor(cookie, oauthQuery),
+    });
     // Uniform failure, never a redirect() onto the hostile scheme.
     expect(result).not.toBeInstanceOf(Response);
     expect((result as { init?: { status?: number } }).init?.status).toBe(400);
+  });
+
+  it("rejects incomplete, repeated or substituted decisions and lets the person cancel", async () => {
+    const cookie = await signedInCookie();
+    const id = await registerClient();
+    const oauth_query = new URL(
+      await consentUrlFor(cookie, id, "profile:read profile:write"),
+    ).searchParams.toString();
+    const base = { _action: "accept", oauth_query, screen: await screenFor(cookie, oauth_query) };
+    const choice = { ...base, tier: "read" };
+    for (const fields of [
+      base,
+      { ...choice, scope: "profile:write" },
+      { ...choice, tier: "other" },
+      { ...choice, screen: "" },
+    ]) {
+      expect(await runConsentAction(cookie, fields)).toMatchObject({ init: { status: 400 } });
+    }
+    expect(await runConsentAction(cookie, choice, true)).toMatchObject({ init: { status: 400 } });
+    expect(await runConsentAction(await signedInCookie(), choice)).toMatchObject({
+      init: { status: 400 },
+    });
+    const denied = (await runConsentAction(cookie, { ...choice, _action: "deny" })) as Response;
+    expect(denied.headers.get("location")).toContain("access_denied");
+    expect(await t.db.select().from(candidateAuthOauthConsents)).toEqual([]);
+  });
+
+  it("replaces consent on a new approval without changing earlier tokens", async () => {
+    const cookie = await signedInCookie();
+    const clientId = await registerClient();
+    const scope = "profile:read profile:write offline_access";
+    async function approve(tier: string) {
+      const { challenge, verifier } = pkcePair();
+      const ask = await authorize(
+        authorizeUrl(clientId, challenge, { scope, prompt: "consent" }),
+        cookie,
+      );
+      const oauth_query = signedQueryOf(ask.headers.get("location") ?? "");
+      const approved = (await runConsentAction(cookie, {
+        _action: "accept",
+        oauth_query,
+        tier,
+        screen: await screenFor(cookie, oauth_query),
+      })) as Response;
+      const code = new URL(approved.headers.get("location") ?? "").searchParams.get("code") ?? "";
+      const issued = await exchangeToken(clientId, code, verifier);
+      const tokens = (await issued.json()) as IssuedPair;
+      const expected =
+        tier === "read" ? ["offline_access", "profile:read"] : scope.split(" ").sort();
+      expect(tokens.scope.split(" ").sort()).toEqual(expected);
+      expect(first(await t.db.select().from(candidateAuthOauthConsents)).scopes.sort()).toEqual(
+        expected,
+      );
+      const live = await resolveOAuthAccessToken(getDb(), tokens.access_token);
+      expect([...(live?.scopes ?? [])].sort()).toEqual(expected);
+      const refreshed = await refreshToken(clientId, tokens.refresh_token);
+      const next = (await refreshed.json()) as IssuedPair;
+      expect(next.scope.split(" ").sort()).toEqual(expected);
+      return next.access_token;
+    }
+    const old = await approve("full");
+    const narrow = await approve("read");
+    expect((await resolveOAuthAccessToken(getDb(), old))?.scopes).toContain("profile:write");
+    await approve("full");
+    expect((await resolveOAuthAccessToken(getDb(), narrow))?.scopes).not.toContain("profile:write");
   });
 
   it("http(s) consent redirects still flow through the page action; a tampered grant posted back is refused", async () => {
@@ -967,12 +1053,17 @@ describe("consent page: signed grant + safe redirect", () => {
     const refused = await runConsentAction(cookie, {
       _action: "accept",
       oauth_query: forged.toString(),
+      screen: await screenFor(cookie, oauthQuery),
     });
     expect(refused).not.toBeInstanceOf(Response);
     expect((refused as { init?: { status?: number } }).init?.status).toBe(400);
     expect(await t.db.select().from(candidateAuthOauthAccessTokens)).toHaveLength(0);
 
-    const result = await runConsentAction(cookie, { _action: "accept", oauth_query: oauthQuery });
+    const result = await runConsentAction(cookie, {
+      _action: "accept",
+      oauth_query: oauthQuery,
+      screen: await screenFor(cookie, oauthQuery),
+    });
     expect(result).toBeInstanceOf(Response);
     const location = (result as Response).headers.get("location") ?? "";
     expect(location.startsWith(REDIRECT_URI)).toBe(true);
@@ -993,6 +1084,7 @@ describe("consent writes no standing delegation", () => {
     const result = await runConsentAction(cookie, {
       _action: "accept",
       oauth_query: oauthQuery,
+      screen: await screenFor(cookie, oauthQuery),
     });
     expect(result).toBeInstanceOf(Response);
     const consentRedirect = (result as Response).headers.get("location") ?? "";
