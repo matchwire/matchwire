@@ -50,3 +50,5 @@ v1.617.0移除了身分提供者群組對應的自訂角色。請聯絡組織管
 自v5.0.0起，候選人透過表達興趣應徵，雙方都有興趣後才能進入甄選。自v7.0.0起，雙方在公司聊天中討論條件，無須另行提交、查看、拒絕或修改還價。[查看雙方步驟](/docs/getting-started)。
 
 個人Webhook的舊過濾條件可能包含`counter_request_received`。過去只有公司員工會收到這類通知，目前已停止傳送。`create_person_webhook_endpoint`和`update_person_webhook_endpoint`的v2版契約保留了原有工具名稱，但會拒絕包含此值的清單。你仍可查看過濾條件並輪替金鑰。只修改其他欄位時，請省略`kinds`。如要變更過濾條件，請至少選擇一種目前可選的類型。即使舊清單中只有這一項，更新時傳入`kinds: null`也會訂閱所有可選類型。
+
+如要確認目前環境的行為，請透過候選人的連線呼叫`tools/list`，查看兩個工具的`inputSchema.properties.kinds`。建立時直接查看`items.enum`，更新時查看`anyOf`中陣列類型選項下的`items.enum`。如果兩份清單都包含`counter_request_received`，就仍可選擇舊值。如果兩份清單都沒有該值，表示v2的限制已生效。輸出結構描述保留舊值，方便讀取已儲存的過濾條件。
