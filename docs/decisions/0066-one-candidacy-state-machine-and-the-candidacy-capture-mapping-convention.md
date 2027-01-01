@@ -32,8 +32,7 @@ DDL, no writers.
    by the employer's proposal, in either order; `applied` is that opening
    state, and nothing enters selection without both moves. Converting
    creates an employment (`source: "converted"`, `candidacyId` set) and
-   refuses when the person already holds an active tenure in the
-   organization — resolving an ambiguous tenure is a human decision.
+   refuses to replace an active tenure without an explicit decision from the employer.
 2. **Monotone graph with one bottleneck, plain data + pure functions.** The
    transition table (`CANDIDACY_TRANSITIONS` + `canTransitionCandidacy`) is
    the contract — no statechart runtime. Forward jumps between active states
@@ -69,6 +68,15 @@ DDL, no writers.
    (`active`/`ended`, `endDate`/`endReason` iff ended, `candidacyId` iff
    `source: "converted"`). The employment document is strict, versioned, `$id`d
    under `https://matchwire.dev/schema/<contract>/<major>` and snapshot-guarded.
+   A return or transfer requires the ID of the current employment and
+   a staff viewer who can read both selections. A key bound to no person is
+   nobody's decision, so it cannot end an employment. The writer locks the new
+   selection and the active employment. It checks the ID and access again.
+   A resignation or termination ends the previous employment before the
+   new start. An internal transfer ends it on the new start date. Neither
+   can end it before it began. Both changes commit together. The command
+   and the database column support `internal_move`. The version 3 document
+   remains unchanged. The writer uses it only for the new employment.
    The candidacy and requisition documents ended, because nothing produced or
    read one: the tables, the state machines and the shapes of the MCP answers
    hold those facts (ADR-0065 point 3 for their URIs).
@@ -108,9 +116,7 @@ DDL, no writers.
   regressions cost a new candidacy row, which keeps history honest.
 - The employment writer explicitly enabled `converted` under the
   assumptions in ADR-0093. As this ADR requires, the writer creates the employment
-  record in the same transaction and refuses a person who already holds an
-  active tenure there (the database review's decision D15 dropped the former internal-origin
-  end+start branch with the `internal` origin value: no writer ever issued
-  it).
+  record in the same transaction. The employer chooses the previous record
+  and how it ended. A conflict alone never authorizes closing it.
 - The state set is fixed vocabulary: adding a macro-state later is a major
   contract change, while organization sub-stages are additive.

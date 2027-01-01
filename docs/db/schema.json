@@ -3359,7 +3359,7 @@
           "name": "end_reason",
           "type": "text",
           "nullable": true,
-          "comment": "`resignation` / `termination`, present iff `state = 'ended'` (the CHECK below)."
+          "comment": "`resignation` / `termination` / `internal_move`, present iff `state = 'ended'` (the CHECK below)."
         },
         {
           "name": "created_at",

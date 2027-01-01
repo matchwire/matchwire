@@ -7,7 +7,12 @@ import {
 import { and, eq } from "drizzle-orm";
 import { staffRecordViewer } from "./person-record-visibility";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { CandidacyRefusedError, endSelection, transitionCandidacy } from "./candidacies";
+import {
+  CandidacyRefusedError,
+  EmploymentConflictError,
+  endSelection,
+  transitionCandidacy,
+} from "./candidacies";
 import {
   confirmInterviewSlot,
   proposeInterviewSlot,
@@ -23,7 +28,15 @@ import {
   transitionRequisition,
 } from "./pipeline";
 import { saveJobPeople } from "./job-staff";
-import { candidacies, jobs, organizations, orgMemberships, persons } from "./schema";
+import {
+  agreements,
+  requisitions,
+  candidacies,
+  jobs,
+  organizations,
+  orgMemberships,
+  persons,
+} from "./schema";
 import {
   createTestDb,
   first,
@@ -556,6 +569,79 @@ describe("listEndedCandidaciesForJob", () => {
 });
 
 describe("getCandidacyForEmployer", () => {
+  it("requires access to both the prior job and the new agreement even after discovery", async () => {
+    const { id: personId } = await seedPerson();
+    const { id: jobId } = await seedJob();
+    const { id: owner } = await seedPerson();
+    const { id: other } = await seedPerson();
+    await t.db
+      .insert(orgMemberships)
+      .values(
+        [owner, other].map((personId) => ({ organizationId, personId, role: "member" as const })),
+      );
+    const old = await openCandidacyForTest(t.db, { personId, jobId });
+    const viewer = { side: "staff" as const, personId: owner, organizationId };
+    await transitionCandidacy(t.db, viewer, { candidacyId: old.candidacy.id, to: "accepted" });
+    const { employment } = await transitionCandidacy(t.db, viewer, {
+      candidacyId: old.candidacy.id,
+      to: "converted",
+    });
+    if (!employment) throw new Error("missing employment");
+    const now = new Date();
+    const terms = { organizationId, personId, recordedAt: now, answeredAt: now };
+    const recorded = await t.db
+      .insert(agreements)
+      .values({ ...terms, origin: "proposal", answer: "proceed" })
+      .returning();
+    const seats = await t.db
+      .insert(requisitions)
+      .values({ organizationId, agreementId: first(recorded).id, state: "open" })
+      .returning();
+    const accepted = {
+      organizationId,
+      personId,
+      requisitionId: first(seats).id,
+      appliedAt: now,
+      stateChangedAt: now,
+    };
+    const { id: candidacyId } = first(
+      await t.db
+        .insert(candidacies)
+        .values({ ...accepted, state: "accepted" })
+        .returning(),
+    );
+    const read = (personId: string | null) =>
+      getCandidacyForEmployer(t.db, context(), { side: "staff", personId }, candidacyId);
+    const { id, startDate } = employment;
+    await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, jobId));
+    expect((await read(other))?.priorEmployment).toEqual({ id, startDate });
+    // An unbound key reads the selection but is handed no employment to end.
+    expect(await read(null)).toMatchObject({ candidacyId });
+    expect((await read(null))?.priorEmployment).toBeUndefined();
+    await saveJobPeople(t.db, context(), {
+      jobId,
+      actorPersonId: null,
+      people: { owners: [owner], interviewers: [] },
+    });
+    await t.db.update(jobs).set({ assigneeOnly: true }).where(eq(jobs.id, jobId));
+    expect((await read(other))?.priorEmployment).toBeUndefined();
+    expect((await read(null))?.priorEmployment).toBeUndefined();
+    expect((await read(owner))?.priorEmployment).toEqual({ id, startDate });
+    const input = {
+      candidacyId,
+      to: "converted" as const,
+      employment: {
+        startDate,
+        endPriorEmployment: { id, reason: "internal_move" as const, endDate: startDate },
+      },
+    };
+    await expectError(
+      transitionCandidacy(t.db, { ...viewer, personId: other }, input),
+      EmploymentConflictError,
+    );
+    expect((await transitionCandidacy(t.db, viewer, input)).candidacy.state).toBe("converted");
+  });
+
   it("returns the full detail: person axes, job, requisition state, oldest-first transitions, ordered slots", async () => {
     const job = await seedJob({ title: "Detail Job" });
     const person = await seedPerson({ name: "Detail Person" });

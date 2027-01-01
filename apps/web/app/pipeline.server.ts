@@ -49,6 +49,7 @@ import {
 import type {
   CandidacyState,
   DisclosureContext,
+  EndPriorEmployment,
   DocDecisionInput,
   InterviewDecisionInput,
   InterviewSlotEmployerVerdict,
@@ -472,7 +473,12 @@ export async function endSelectionForEmployer(
  */
 export async function registerHireForEmployer(
   context: DisclosureContext,
-  input: { personId: string; candidacyId: string; startDate: string },
+  input: {
+    personId: string;
+    candidacyId: string;
+    startDate: string;
+    endPriorEmployment?: EndPriorEmployment;
+  },
 ): Promise<PipelineActionResult> {
   const db = getDb();
   const actorToken = await getPersonToken(db, input.personId);
@@ -483,11 +489,17 @@ export async function registerHireForEmployer(
     return { refused: "candidacy_not_found" };
   }
   try {
-    await transitionCandidacy(db, staffRecordViewer(context), {
+    const viewer = {
+      side: "staff" as const,
+      organizationId: context.organizationId,
+      personId: input.personId,
+    };
+    const { startDate, endPriorEmployment } = input;
+    await transitionCandidacy(db, viewer, {
       candidacyId: input.candidacyId,
       to: "converted",
       actorToken,
-      employment: { startDate: input.startDate },
+      employment: { startDate, ...(endPriorEmployment && { endPriorEmployment }) },
     });
     return { ok: true };
   } catch (error) {

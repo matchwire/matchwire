@@ -65,9 +65,9 @@
     "description": "确认一个提议的面试时段。若候选人已谢绝，请另提时段或等待答复改变。此前已确认的面试尚无结论时，不能再次确认。请在开始前取消，或在结束后记录结论。请传入对应的candidacyId，或省略以按时段查找选拔记录。职位已发布时允许操作，未发布时拒绝并返回job_not_published。基于约定条件的记录不指定职位，允许操作。"
   },
   "convert_candidacy": {
-    "source": "957cbfc19a782da4f12021b93c2c79e71092647e749c49a0acbf2895d274c060",
+    "source": "ef1f75adcc970c2ba8d1e8afb43896cd840c2317f1dbef20f1ab73e3169da3b8",
     "title": "将已作出录用决定的选拔记录转为正式录用",
-    "description": "在同一事务中将已作出录用决定（accepted）的选拔记录转为正式录用，并发出已录用（hired）结果。候选人已在该公司任职时不能转换。此操作不可撤销。职位已发布时允许操作，未发布时拒绝并返回job_not_published。基于约定条件的记录不指定职位，允许操作。"
+    "description": "在同一事务中将已作出录用决定（accepted）的选拔记录转为正式录用，并发出已录用（hired）结果。只有企业明确决定结束之前的任职时，才用endPriorEmployment指定通过get_pipeline_candidacy查到的在职记录。发生冲突并不表示有权结束任职。此操作不可撤销。职位已发布时允许操作，未发布时拒绝并返回job_not_published。基于约定条件的记录不指定职位，允许操作。"
   },
   "count_jobs_in_frame": {
     "source": "6519b45d4cdf2d443f9dbc93358a38b9325fd3b3be4ce0a5991a42d08865353d",
@@ -275,9 +275,9 @@
     "description": "读取本人保存的IANA时区。返回null表示由设备推断。登记可用时间或讨论日程前请先查看。此显示设置与个人资料版本无关。"
   },
   "get_pipeline_candidacy": {
-    "source": "7280540714e500d360b400265c442ac2cf384d066ae404ef515db6d2aa6372db",
+    "source": "2bab6a6b91a8011ec5de56afff0c5cd73de01395e53575899eba7c534ef18b29",
     "title": "获取一次选拔的雇主侧详情",
-    "description": "读取基于职位或约定条件的选拔进展、面试和当前披露情况。将threadId传给get_employer_thread可读取聊天。针对职位调用request_material前请查看materialRequests，包括谢绝记录。disclosedMaterials和sharedContacts显示当前可访问的内容。slotProposal优先列出重合的时段，不披露候选人的可用时间。请用propose_interview_slot提议任一未来开始时间，并核对时段是否合适。出现cancelledInterview表示已无剩余时段。请重新提议，或用transition_candidacy谢绝。id不存在或属于其他公司时，拒绝方式相同。"
+    "description": "读取基于职位或约定条件的选拔进展、面试和当前披露情况。将threadId传给get_employer_thread可读取聊天。针对职位调用request_material前请查看materialRequests，包括谢绝记录。disclosedMaterials和sharedContacts显示当前可访问的内容。slotProposal优先列出重合的时段，不披露候选人的可用时间。请用propose_interview_slot提议任一未来开始时间，并核对时段是否合适。出现cancelledInterview表示已无剩余时段。请重新提议，或用transition_candidacy谢绝。id不存在或属于其他公司时，拒绝方式相同。对于已作出录用决定的选拔，如果有权查看其他选拔产生的在职记录，priorEmployment会返回该记录。"
   },
   "get_private_conditions": {
     "source": "44a93cfaef6516bc55de071d2dc15a96c6b27e3c1961f83875dc1d7e16f53321",

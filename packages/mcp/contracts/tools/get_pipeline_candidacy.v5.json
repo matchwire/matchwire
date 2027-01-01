@@ -1,7 +1,7 @@
 {
   "name": "get_pipeline_candidacy",
   "title": "Read a candidate's selection details",
-  "description": "Read a candidate's progress, interviews and current disclosures for a job or agreed terms. Use threadId with get_employer_thread. Check materialRequests including declines before request_material on a job. disclosedMaterials and sharedContacts show open access. slotProposal prioritizes overlap without revealing candidate availability. Use propose_interview_slot for any future start and check its fit. When cancelledInterview appears no slot remains. Propose again or decline with transition_candidacy. Missing and other companies' ids refuse identically.",
+  "description": "Read a candidate's progress, interviews and current disclosures for a job or agreed terms. For an accepted selection, priorEmployment identifies an active employment from another selection you can read. Use threadId with get_employer_thread. Check materialRequests including declines before request_material on a job. disclosedMaterials and sharedContacts show open access. slotProposal prioritizes overlap without revealing candidate availability. Use propose_interview_slot for any future start and check its fit. When cancelledInterview appears no slot remains. Propose again or decline with transition_candidacy. Missing and other companies' ids refuse identically.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -107,6 +107,27 @@
               }
             ],
             "description": "Start of the one confirmed interview that still awaits a company verdict (ISO 8601, UTC), otherwise null."
+          },
+          "priorEmployment": {
+            "description": "Active employment from a previous selection you can read. Use its ID only if the employer decides to end it when registering this hire.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "ID of the active employment. Pass it as endPriorEmployment.id to convert_candidacy."
+              },
+              "startDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "id",
+              "startDate"
+            ],
+            "additionalProperties": false
           },
           "jobId": {
             "anyOf": [

@@ -9,7 +9,7 @@ import { schemaVersionV3Schema } from "./version";
  * converts into: converting any candidacy creates an employment
  * (`source: "converted"`, `candidacyId` set), and one active tenure per
  * person per organization is structural — a conversion for a person who
- * already holds one is refused.
+ * already holds one requires an explicit decision to end it.
  */
 
 /** Employment lifecycle: current-state, two states only. */
@@ -31,6 +31,27 @@ export const employmentEndReasonSchema = z
 export type EmploymentEndReason = z.infer<typeof employmentEndReasonSchema>;
 
 const ISO_DATE = z.iso.date();
+
+// A command for conversion only. The versioned employment document stays unchanged.
+export const endPriorEmploymentSchema = z.strictObject({
+  id: z.uuid().describe("ID of the active employment to end, from candidacy.priorEmployment.id."),
+  reason: z.enum(["resignation", "termination", "internal_move"]),
+  endDate: ISO_DATE,
+});
+export type EndPriorEmployment = z.infer<typeof endPriorEmploymentSchema>;
+
+/**
+ * A transfer ends the prior employment on the day the new one starts. A
+ * departure ends it on an earlier day. The writer compares the end with the
+ * prior start, which only the stored row knows.
+ */
+export function validHireDates(end: EndPriorEmployment, startDate: string | undefined) {
+  return (
+    startDate !== undefined &&
+    ISO_DATE.safeParse(startDate).success &&
+    (end.reason === "internal_move" ? end.endDate === startDate : end.endDate < startDate)
+  );
+}
 
 /**
  * The canonical employment document (`$id` …/employment/3 — major 3 dropped

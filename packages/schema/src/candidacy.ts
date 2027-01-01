@@ -13,9 +13,8 @@ import { employmentTypeSchema } from "./job";
  * MCP) enforces it at its own boundary with the same helper.
  *
  * Converting any candidacy creates an employment (`source: "converted"`,
- * `candidacyId` set); a person who already holds an active tenure in the
- * organization is refused — resolving an ambiguous tenure is a human
- * decision, never a silent overwrite.
+ * `candidacyId` set). Replacing an active employment requires the employer
+ * to identify it and decide when and why it ended.
  */
 
 /**
@@ -198,7 +197,7 @@ export const employmentSnapshotSchema = z
     startDate: z.iso
       .date()
       .describe(
-        "Tenure start (the joining or transfer date), ISO 8601 date (YYYY-MM-DD); defaults to the conversion's UTC calendar date when not provided.",
+        "Joining or transfer date (YYYY-MM-DD). Only a hire without a prior employment can default to the conversion's UTC date.",
       ),
     title: writtenBy("company", z.string().min(1))
       .optional()
@@ -206,7 +205,7 @@ export const employmentSnapshotSchema = z
     employmentType: employmentTypeSchema.optional(),
   })
   .describe(
-    "The employment record a conversion created: always active with source: converted; a person already holding an active tenure in the organization is refused before any write.",
+    "The new active employment created by conversion. An existing active employment blocks conversion unless the employer explicitly ends it in the same operation.",
   );
 export type EmploymentSnapshotOutput = z.infer<typeof employmentSnapshotSchema>;
 

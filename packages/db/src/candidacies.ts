@@ -1,6 +1,10 @@
 import { UUID_PATTERN } from "./ids";
 import { toInterestEvent } from "./interest-events";
-import { jobVisibilityCondition } from "./job-visibility";
+import {
+  type JobPostingViewer,
+  jobVisibilityCondition,
+  seatRecordVisibleSql,
+} from "./job-visibility";
 import { openedOnlyToBeEndedSql } from "./opened-to-end";
 import { type PairWindow, pairWindowOrder } from "./pair-window";
 import { isUniqueViolation } from "./pg-errors";
@@ -18,6 +22,9 @@ import {
   EMPLOYMENT_VERSION,
   type EmploymentType,
   employmentSchema,
+  type EndPriorEmployment,
+  endPriorEmploymentSchema,
+  validHireDates,
   type MatchDeclineReasonKind,
   mutualSince,
   NOTIFICATION_EVENT_VERSION,
@@ -371,6 +378,7 @@ export interface TransitionCandidacyEmploymentInput {
   /** Role title (contract-optional; Stage 1 conversion leaves it unset). */
   title?: string;
   employmentType?: EmploymentType;
+  endPriorEmployment?: EndPriorEmployment;
 }
 
 /** Reasoned-decline details for a `declined` transition; refused on any other `to`. */
@@ -433,6 +441,13 @@ function parseTransitionInput(input: TransitionCandidacyInput) {
   if (input.employment !== undefined && to !== "converted") {
     throw new EmploymentInputError(to);
   }
+  const end = input.employment?.endPriorEmployment;
+  if (
+    end !== undefined &&
+    !validHireDates(endPriorEmploymentSchema.parse(end), input.employment?.startDate)
+  ) {
+    throw new EmploymentConflictError();
+  }
   // Same posture for decline details on a non-decline transition.
   if (input.decline !== undefined && to !== "declined") {
     throw new DeclineInputError(to);
@@ -466,8 +481,7 @@ function parseTransitionInput(input: TransitionCandidacyInput) {
  * 3. On success, atomically updates `state` and `state_changed_at`, appends exactly one
  *    `candidacy_transitions` row, and emits the capture row dictated by `CANDIDACY_CAPTURE_MAP`.
  * 4. For `converted`, inserts the `employments` row in the same transaction. A person already holding an
- *    active tenure in the organization refuses {@link EmploymentConflictError} with no writes because
- *    resolving an ambiguous tenure requires a human decision.
+ *    active tenure in the organization requires a staff decision to end that specific tenure.
  *
  * After commit, publishes one `candidacy_stage_changed` notification to the candidate (subject = the candidacy,
  * `dedupeKey` = the transition id — every transition is its own event). The stage values are deliberately NOT
@@ -478,7 +492,7 @@ function parseTransitionInput(input: TransitionCandidacyInput) {
  */
 export async function transitionCandidacy(
   db: AnyDb | Transaction,
-  viewer: PersonRecordViewer,
+  viewer: PersonRecordViewer & { personId?: string | null },
   input: TransitionCandidacyInput,
   channels: readonly NotificationChannel[] = defaultChannels(),
 ): Promise<TransitionCandidacyResult> {
@@ -1128,9 +1142,47 @@ function isInterviewPassedReach(to: CandidacyState) {
   return to === "offered" || to === "accepted" || to === "converted";
 }
 
+/**
+ * The employment that this viewer may end as it registers the next hire. Both
+ * selections must be visible together, even if the old posting has closed. An
+ * unbound key (`personId: null`) is no member of staff, so it is given none.
+ */
+export async function priorEmploymentFor(
+  tx: Transaction,
+  current: CandidacyRow,
+  viewer: JobPostingViewer,
+) {
+  if (viewer.side !== "staff" || viewer.personId === null || current.state !== "accepted") return;
+  const visible = seatRecordVisibleSql(viewer, current.organizationId, {
+    jobId: sql`${requisitions.jobId}`,
+    agreementId: sql`${requisitions.agreementId}`,
+  });
+  const visibleSeats = tx
+    .select({ id: requisitions.id })
+    .from(requisitions)
+    .where(and(eq(requisitions.organizationId, current.organizationId), visible));
+  const [prior] = await tx
+    .select({ id: employments.id, startDate: employments.startDate })
+    .from(employments)
+    .innerJoin(candidacies, eq(candidacies.id, employments.candidacyId))
+    .where(
+      and(
+        eq(employments.organizationId, current.organizationId),
+        eq(employments.personId, current.personId),
+        eq(employments.state, "active"),
+        eq(candidacies.organizationId, current.organizationId),
+        eq(candidacies.personId, current.personId),
+        eq(candidacies.state, "converted"),
+        inArray(candidacies.requisitionId, visibleSeats),
+        inArray(sql`${current.requisitionId}::uuid`, visibleSeats),
+      ),
+    );
+  return prior;
+}
+
 async function transitionCandidacyCore(
   db: AnyDb | Transaction,
-  viewer: PersonRecordViewer,
+  viewer: PersonRecordViewer & { personId?: string | null },
   input: TransitionCandidacyInput,
   to: CandidacyState,
   channels: readonly NotificationChannel[] = defaultChannels(),
@@ -1201,8 +1253,26 @@ async function transitionCandidacyCore(
         )
         .limit(1)
         .for("update");
-      if (priorActive !== undefined) {
-        throw new EmploymentConflictError();
+      const end = input.employment?.endPriorEmployment;
+      if (end === undefined) {
+        if (priorActive) throw new EmploymentConflictError();
+      } else {
+        if (
+          priorActive?.id !== end.id ||
+          end.endDate < priorActive.startDate ||
+          viewer.side !== "staff" ||
+          viewer.personId == null
+        )
+          throw new EmploymentConflictError();
+        const staff = { side: "staff" as const, personId: viewer.personId };
+        if ((await priorEmploymentFor(tx, current, staff))?.id !== end.id)
+          throw new EmploymentConflictError();
+        const ended = await tx
+          .update(employments)
+          .set({ state: "ended", endDate: end.endDate, endReason: end.reason })
+          .where(and(eq(employments.id, end.id), eq(employments.state, "active")))
+          .returning({ id: employments.id });
+        if (ended.length !== 1) throw new EmploymentConflictError();
       }
     }
 
