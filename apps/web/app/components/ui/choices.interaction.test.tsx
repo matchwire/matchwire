@@ -9,6 +9,7 @@ import { jaTestInstance } from "../../i18n/test-instance";
 import { BriefRevisionPanel } from "../brief-revision-panel";
 import { DraftValueChoiceFieldset, ConflictChoiceFieldset } from "../import-draft-parts";
 import { MaterialSourcePicker } from "../material-source-picker";
+import { DelegationLedger } from "../settings/delegation-ledger";
 import { Checkbox } from "./checkbox";
 import { ComboboxInput } from "./combobox-input";
 import { Select } from "./select";
@@ -98,7 +99,7 @@ it("holds scripted choices through attachment and keeps the native form usable",
   act(() => root.unmount());
 });
 
-it("keeps draft and material choices still while their handlers load", () => {
+it("keeps draft, material and delegation choices still while their handlers load", () => {
   const options = [{ value: "draft", sourceLabel: "Form" }];
   const stub = () => {};
   function Review() {
@@ -119,6 +120,7 @@ it("keeps draft and material choices still while their handlers load", () => {
           side="current"
           onChange={stub}
         />
+        <DelegationLedger ledger={{ dormant: true, enabled: true }} action="/api/settings-ai" />
         <MaterialSourcePicker
           shelf={[{ id: "a", label: "Example" }]}
           radioName="source"
@@ -159,11 +161,15 @@ it("keeps draft and material choices still while their handlers load", () => {
   container.innerHTML = renderToString(review);
   const choices = () =>
     container.querySelectorAll('input[type="radio"]:disabled, input[type="checkbox"]:disabled');
+  const toggle = () =>
+    container.querySelector<HTMLButtonElement>('[data-testid="ledger-toggle-slots"]');
+  expect(toggle()?.disabled).toBe(true);
   expect(choices()).toHaveLength(5);
   let root: Root;
   act(() => {
     root = hydrateRoot(container, review);
   });
+  expect(toggle()?.disabled).toBe(false);
   expect(choices()).toHaveLength(0);
   expect(
     container.querySelectorAll('input[type="radio"]:enabled, input[type="checkbox"]:enabled'),

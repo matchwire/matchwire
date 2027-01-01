@@ -1044,12 +1044,12 @@ describe("JobPostingEditor widgets", () => {
     expectNoNumericMaximum(markup);
   });
 
-  it("enables occupation input without a note below the limit", () => {
+  it("holds the occupation search without a limit note while loading", () => {
     const markup = renderEditor(RICH);
     expect(markup).not.toContain('data-testid="posting-occupations-ceiling-note"');
     const input = markup.match(/<input[^>]*data-testid="posting-occupations-input"[^>]*>/)?.[0];
     expect(input).toBeDefined();
-    expect(input).not.toContain('disabled=""');
+    expect(input).toContain('disabled=""');
   });
 
   it("shows the salary legend with USD and MONTH selected and omits JPY/YEAR guidance", () => {
