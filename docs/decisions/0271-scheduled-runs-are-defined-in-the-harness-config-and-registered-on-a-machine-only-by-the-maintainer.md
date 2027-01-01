@@ -1,6 +1,6 @@
 # 0271 — Scheduled runs are defined in the harness config and registered on a machine only by the maintainer
 
-Status: Accepted (2026-12-10), amended 2027-01-01 — a task whose definition is gone is paused
+Status: Accepted (2026-12-10), amended 2027-01-01 — a task that no definition needs is deleted
 
 ## Context
 
@@ -93,9 +93,9 @@ are the normal case, and the reason the command exists.
 The maintainer types `reconcile-schedules` in a session of the repository, and
 typing it is the agreement to everything it then does. It creates the task of
 each definition the open account lacks. It updates a task whose cron, prompt,
-title or named model differs, and resumes it when it is paused. It pauses a
-second enabled task of the same definition, and a task whose definition was
-removed or renamed. It asks nothing, waits for nothing, and ends with what it
+title or named model differs, and resumes it when it is paused. It deletes a
+second task of the same definition, and a task whose definition was removed
+or renamed. It asks nothing, waits for nothing, and ends with what it
 did. It changes the open account only, since the task tools reach no other.
 Another account gets the same from the same command typed while that account
 is open, and the command never tells the maintainer to open one, to start it
@@ -109,7 +109,7 @@ number never reaches the screen. Both forms name the same run, and a name that
 is another definition's own name belongs to that definition. Registrations of
 one definition under different accounts are not duplicates; two enabled
 registrations of one definition under one account are, and the second is
-paused. On a day when the maintainer switches accounts a run may start twice,
+deleted. On a day when the maintainer switches accounts a run may start twice,
 which the skills a definition starts already tolerate, as they tolerate a
 start by hand.
 
@@ -119,16 +119,22 @@ folder is the main checkout, and that folder is read from the record the
 application keeps of the session, not from where a shell happens to stand.
 From any other session nothing is created and the reason is said. A task of a
 definition's name whose folder lies under the main checkout was created from
-a worktree and is paused, never deleted, because a deletion cannot be undone.
+a worktree and is deleted.
 The same name in any other folder is another repository's task, since the
 prefix is not unique on a machine, and it is neither counted nor touched.
 
-An enabled task in the main checkout that has the prefix and that no
-definition owns is paused too. Until 2027-01-01 the command left it alone.
+A task in the main checkout that has the prefix and that no definition owns
+is deleted too. Until 2027-01-01 the command left it alone.
 That day `file-main-reds` and two loops left the config, and their tasks would
 have gone on starting skills that no longer exist. The prefix in this folder
 therefore belongs to the definitions, and a task registered by hand takes a
 name without it. Any other task that no definition owns is never touched.
+
+The command deletes and never pauses, because a paused task that nobody will
+resume only fills the maintainer's list. The application also refuses a
+creation whose title a listed task has, a paused one included, so the
+deletions come first. The definition in the repository can create a task
+again, and the application keeps the prompt file of a deleted one.
 
 A committed definition starts nothing. No loop unit and no scheduled run
 writes a registration, its own included: only the maintainer's typing starts
@@ -208,8 +214,8 @@ run is where a start's age is read.
   Rejected: an inventory written out by prose came out differently in each
   session, and every disagreement with the files stopped the run as
   unconfirmed.
-- **Leave a paused task paused.** Rejected: the command pauses second tasks
-  itself, so a paused task is no evidence of the maintainer's wish, and a
+- **Leave a paused task paused.** Rejected: a run that should stop is removed
+  from the config, so a pause is no lasting decision, and a
   definition that stays unstarted after the command reports success is the
   stoppage this decision exists to end.
 - **Let a scheduled run copy a registration to the account it runs under.**
@@ -222,12 +228,13 @@ run is where a start's age is read.
 - **Read and change Codex automations in the same command.** Rejected: no
   repository defines a Codex run, and the inventory would again be collected
   by the session. It is built when a definition exists to build it against.
-- **Pause every task whose name starts with the prefix and that no
+- **Delete every task whose name starts with the prefix and that no
   definition owns, whatever its folder.** Rejected: the prefix is shared by
-  other repositories. Only such a task in the main checkout is paused
+  other repositories. Only such a task in the main checkout is deleted
   (decision 2).
-- **Delete a task whose definition is gone.** Rejected: a deletion cannot be
-  undone, and a paused task starts nothing.
+- **Pause a task that no definition needs.** Rejected by the maintainer on
+  2027-01-01: it starts nothing, but it stays in the list for good and its
+  title blocks a new task.
 
 - **Drop the number from the internal name.** Rejected: the prompt folder is
   shared by every account, and the application refuses a second task of the
@@ -236,9 +243,8 @@ run is where a start's age is read.
   Rejected: such a name does not say what the run does, and the repository's
   name could come from the config or from the checkout's folder and differ
   between machines.
-- **Write the folder into the account's file, or delete a task whose folder
-  is wrong.** Rejected: a session never writes the application's files, and
-  a deletion cannot be undone where a pause can.
+- **Write the folder into the account's file.** Rejected: a session never
+  writes the application's files.
 - **Create nothing until the create control takes a folder.** Rejected: every
   repository would then end its registration with nothing created.
 - **Name one account per definition.** Rejected: the run stops whenever
@@ -314,10 +320,11 @@ run is where a start's age is read.
 - A pause made by hand does not survive the command: it resumes the task. A
   run that should stop is removed from the config.
 - A definition removed from the config leaves its task running until the
-  command is typed under that account. The task then stays in the
-  application's list, paused, until the maintainer deletes it.
+  command is typed under that account.
+- A deletion stops a run of that task that is in progress and archives the
+  sessions of its runs.
 - A task registered by hand in the main checkout under a name with the prefix
-  is paused by the command.
+  is deleted by the command.
 - A task that starts a defined skill under a name without the prefix is not
   seen.
 - The reading of the per-account files exists because the task tools show
