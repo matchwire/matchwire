@@ -165,8 +165,8 @@
     "emptyAction": "查看职位",
     "emptyNote": "轮到你作出的决定会显示在这里。",
     "emptyTitle": "目前没有需要决定的事项。",
-    "evaluatorEmptyAction": "查看评估请求",
-    "evaluatorEmptyNote": "收到评估请求后会显示在这里。",
+    "evaluatorEmptyAction": "查看评价请求",
+    "evaluatorEmptyNote": "收到评价请求后会显示在这里。",
     "verdictSkips": "无比对{total}件。原因是意向未公开或职位未发布。"
   },
   "rail": {

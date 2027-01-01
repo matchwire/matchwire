@@ -21,7 +21,7 @@
       "body": "有一項是否推進甄選的判斷正在等待處理。請在應用程式中查看並做出判斷。"
     },
     "evaluation_requested": {
-      "subject": "收到了評估請求",
+      "subject": "收到了評估邀請",
       "body": "你被請求評估應徵者。請在應用程式中查看並記錄評估。"
     },
     "evaluation_reminder": {
