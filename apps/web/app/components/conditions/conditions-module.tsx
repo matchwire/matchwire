@@ -27,6 +27,7 @@ import { SalaryRows } from "../ui/salary-rows";
 import { SECTION_HEADING_CLASSES } from "../ui/section-heading";
 import { Select } from "../ui/select";
 import { VerificationBadge } from "../ui/verification-badge";
+import { useHydrated } from "../ui/use-hydrated";
 
 /**
  * Preferred-conditions module with four sections: intent (mobility, the
@@ -134,6 +135,7 @@ export function ConditionsModule(props: ConditionsModuleProps) {
       ? cn(SECTION_CLASSES, "border-wire-solid ring-1 ring-wire-solid")
       : SECTION_CLASSES;
   const { t } = useTranslation("conditions");
+  const ready = useHydrated();
   const mobilityLevelLabels = mobilityLabels(t);
   const employmentTypeLabels = profileEmploymentTypeLabels(t);
   // The employment group is mobility-DEPENDENT and gates on the value being
@@ -200,15 +202,19 @@ export function ConditionsModule(props: ConditionsModuleProps) {
                   <div key={level} className="flex flex-col gap-0.5">
                     <label
                       className={cn(
-                        "coarse-hit-target flex cursor-pointer items-start gap-2.5 rounded-slot border px-3.5 py-option-y text-body transition motion-reduce:transition-none",
+                        "coarse-hit-target flex items-start gap-2.5 rounded-slot border px-3.5 py-option-y text-body transition motion-reduce:transition-none",
+                        ready ? "cursor-pointer" : "cursor-not-allowed",
+                        ready && !selected && "hover:bg-ink-tint",
                         selected
                           ? "border-wire bg-wire-tint text-fg"
-                          : "border-border-soft bg-surface text-fg hover:bg-ink-tint",
+                          : "border-border-soft bg-surface text-fg",
                       )}
                     >
                       <input
                         type="radio"
                         name="mobility"
+                        disabled={!ready}
+                        autoComplete="off"
                         value={level}
                         checked={selected}
                         onChange={() => onMobilityChange(level)}
@@ -266,7 +272,7 @@ export function ConditionsModule(props: ConditionsModuleProps) {
                       selected
                         ? "border-wire bg-wire-tint text-fg"
                         : "border-border bg-surface text-fg-muted",
-                      employmentOff
+                      !ready || employmentOff
                         ? "cursor-not-allowed"
                         : selected
                           ? "cursor-pointer"
@@ -276,7 +282,8 @@ export function ConditionsModule(props: ConditionsModuleProps) {
                     <input
                       type="checkbox"
                       checked={selected}
-                      disabled={employmentOff}
+                      disabled={!ready || employmentOff}
+                      autoComplete="off"
                       onChange={() => toggleEmploymentType(type)}
                       className={cn("accent-current", FOCUS_RING)}
                       data-testid={`conditions-employment-${type}`}
@@ -307,6 +314,7 @@ export function ConditionsModule(props: ConditionsModuleProps) {
               <Select
                 variant="compact"
                 id="conditions-side-job"
+                autoComplete="off"
                 aria-label={t("intent.sideJobLabel")}
                 value={sideJobDesire}
                 onChange={(event) => {
@@ -537,6 +545,7 @@ export function CurrentSalaryRow({
               amount input, so it must carry the field height. */}
           <Select
             ref={currencySelect}
+            autoComplete="off"
             aria-label={t("salary.currentCurrencyLabel")}
             value={currency}
             invalid={currencyMissing}

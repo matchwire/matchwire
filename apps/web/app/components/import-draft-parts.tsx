@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 import { cn, FOCUS_RING } from "./ui/cn";
+import { useHydrated } from "./ui/use-hydrated";
 
 /**
  * Review controls shared by both realms: apply, edit, or exclude a draft;
@@ -159,7 +160,7 @@ export function ConflictChoiceFieldset({
 }) {
   const { t } = useTranslation("import");
   return (
-    <fieldset className="m-0 flex flex-col gap-1" data-testid={testId}>
+    <fieldset disabled={!useHydrated()} className="m-0 flex flex-col gap-1" data-testid={testId}>
       <legend
         className="wrap-anywhere mb-1 text-fg-muted text-meta"
         data-testid={testId === undefined ? undefined : `${testId}-legend`}
@@ -225,7 +226,7 @@ export function DraftValueChoiceFieldset({
 }) {
   const { t } = useTranslation("import");
   return (
-    <fieldset className="m-0 flex flex-col gap-1" data-testid={testId}>
+    <fieldset disabled={!useHydrated()} className="m-0 flex flex-col gap-1" data-testid={testId}>
       <legend className="wrap-anywhere mb-1 text-fg-muted text-meta">{legend}</legend>
       {draftOptionRadios(name, options, side, onChange, t("review.draftValue"))}
     </fieldset>

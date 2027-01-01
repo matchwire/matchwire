@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { cn, FOCUS_RING } from "./cn";
+import { useHydrated } from "./use-hydrated";
 
 /** Shared native-toggle skin (§5: color is wire, focus stays visible). */
 const TOGGLE_CLASSES = cn("size-4 shrink-0 accent-wire-solid", FOCUS_RING);
@@ -33,6 +34,8 @@ export function Checkbox({
   "data-testid": testId,
   ...props
 }: CheckboxProps) {
+  const ready = useHydrated();
+  const disabled = props.disabled || (!ready && !props.name && props.checked !== undefined);
   if (children === undefined) {
     return (
       <label
@@ -44,6 +47,7 @@ export function Checkbox({
           className={cn(TOGGLE_CLASSES, className)}
           data-testid={testId}
           {...props}
+          disabled={disabled}
         />
       </label>
     );
@@ -55,6 +59,7 @@ export function Checkbox({
         className={cn(TOGGLE_CLASSES, className)}
         data-testid={testId}
         {...props}
+        disabled={disabled}
       />
       {children}
     </label>

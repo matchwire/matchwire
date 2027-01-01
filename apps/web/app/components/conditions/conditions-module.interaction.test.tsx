@@ -213,27 +213,36 @@ it("asks the browser not to put an old amount back", async () => {
   );
 });
 
-it("saves an amount with the currency on the screen when both were entered before the page's code has loaded", async () => {
-  const changes: Array<CurrentSalary | null> = [];
-  const page = (
-    <I18nextProvider i18n={jaTestInstance()}>
-      <CurrentSalaryRow
-        value={{ currency: "JPY", amount: 5_500_000, provenance: "provided" }}
-        onChange={(next) => changes.push(next)}
-      />
-    </I18nextProvider>
-  );
-  const container = document.createElement("div");
-  document.body.append(container);
-  container.innerHTML = renderToString(page);
-  currencySelect(container).value = "USD";
-  inputByTestId(container, "conditions-current-salary-amount").value = "90000";
-  let root: Root | undefined;
-  await act(async () => {
-    root = hydrateRoot(container, page);
-  });
-  expect(changes).toEqual([{ currency: "USD", amount: 90_000, provenance: "provided" }]);
-  expect(currencySelect(container).value).toBe("USD");
-  await act(async () => root?.unmount());
-  container.remove();
-});
+it.each(["JPY", "USD"])(
+  "saves an early amount with the displayed %s currency",
+  async (currency) => {
+    const changes: Array<CurrentSalary | null> = [];
+    const page = (
+      <I18nextProvider i18n={jaTestInstance()}>
+        <CurrentSalaryRow
+          value={{ currency: "JPY", amount: 5_500_000, provenance: "provided" }}
+          onChange={(next) => changes.push(next)}
+        />
+      </I18nextProvider>
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(page);
+    const select = currencySelect(container);
+    expect(select.disabled).toBe(true);
+    expect(select.getAttribute("autocomplete")).toBe("off");
+    // Also exercise a value written programmatically while the select is disabled.
+    if (currency === "USD") select.value = currency;
+    expect(inputByTestId(container, "conditions-current-salary-amount").disabled).toBe(false);
+    inputByTestId(container, "conditions-current-salary-amount").value = "90000";
+    let root: Root | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+    expect(changes).toEqual([{ currency, amount: 90_000, provenance: "provided" }]);
+    expect(currencySelect(container).value).toBe(currency);
+    expect(currencySelect(container).disabled).toBe(false);
+    await act(async () => root?.unmount());
+    container.remove();
+  },
+);

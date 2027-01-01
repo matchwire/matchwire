@@ -1,6 +1,7 @@
 import { type ComponentProps, useId } from "react";
 import { cn, FOCUS_RING, HELD_FACE } from "./cn";
 import { useHeldPress } from "./held-press";
+import { useHydrated } from "./use-hydrated";
 
 /**
  * §8 `Switch` — the ON/OFF toggle for a standing setting that acts on its own (pausing an `auto`
@@ -145,7 +146,8 @@ function ButtonSwitch({
   onKeyUp,
   ...props
 }: ButtonSwitchProps) {
-  const held = busy === true && props.disabled === true;
+  const ready = useHydrated();
+  const held = ready && busy === true && props.disabled === true;
   const heldPress = useHeldPress(held, onKeyDown, onKeyUp);
   const generatedId = useId();
   const switchId = id ?? generatedId;
@@ -164,6 +166,7 @@ function ButtonSwitch({
         className={cn(TRACK_CLASSES, checked ? "bg-wire-solid" : "bg-ink-tint", className)}
         data-testid={testId}
         {...props}
+        disabled={!ready || props.disabled}
         {...heldPress}
       >
         {/* The thumb sits at the flex start/end — position, not color, carries the state (§5). */}
