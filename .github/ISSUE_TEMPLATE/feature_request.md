@@ -6,7 +6,6 @@ type: Feature
 assignees: ""
 ---
 
-Please [report security concerns privately](https://github.com/matchwire/matchwire/security/policy).
 Use a fictional example. Omit personal data, credentials and private URLs.
 
 ## Problem
