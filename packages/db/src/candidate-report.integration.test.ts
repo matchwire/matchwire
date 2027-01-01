@@ -7,7 +7,7 @@ import { recordAgentActivityEventsIfNew } from "./agent-activity";
 import { endSelection, transitionCandidacy } from "./candidacies";
 import { getCandidateReport } from "./candidate-report";
 import { recordInterest } from "./interests";
-import { proposeInterviewSlot } from "./interview-slots";
+import { cancelInterviewSlot, proposeInterviewSlot } from "./interview-slots";
 import {
   agentActivityEvents,
   availabilitySignals,
@@ -143,19 +143,23 @@ async function seedApply(jobId: string, occurredAt: Date): Promise<string> {
   return candidacy.id;
 }
 
-/** A confirmed interview slot; the confirmation instant pins `responded_at`. */
-async function seedConfirmedSlot(candidacyId: string, confirmedAt: Date): Promise<void> {
+/** Keep the reply and last edit a day apart from the company's confirmation. */
+async function seedConfirmedSlot(candidacyId: string, confirmedAt: Date, daysAhead = 7) {
   const slot = await proposeInterviewSlot(t.db, context(), {
     candidacyId,
-    startsAt: futureSlotStart(7),
+    startsAt: futureSlotStart(daysAhead),
   });
-  // interview_slots is MUTABLE working state (no forbid_mutation): pin the
-  // instant directly — the read model derives it as responded_at ?? updated_at
-  // because `confirmed_at` does not exist.
   await t.db
     .update(interviewSlots)
-    .set({ status: "confirmed", candidateResponse: "accepted", respondedAt: confirmedAt })
+    .set({
+      status: "confirmed",
+      candidateResponse: "accepted",
+      respondedAt: new Date(confirmedAt.getTime() - 86_400_000),
+      confirmedAt,
+      updatedAt: new Date(confirmedAt.getTime() + 86_400_000),
+    })
     .where(eq(interviewSlots.id, slot.id));
+  return slot.id;
 }
 
 /** A slot the person answered without confirming it — a decision, never a stage event. */
@@ -296,7 +300,8 @@ describe("getCandidateReport", () => {
       occurredAt: at("2026-06-25T09:00:00Z"),
     });
     const candidacyId = await seedApply(jobId, at("2026-07-01T09:00:00Z"));
-    await seedConfirmedSlot(candidacyId, at("2026-07-05T09:00:00Z"));
+    const confirmedAt = at("2026-07-05T09:00:00Z");
+    await seedConfirmedSlot(candidacyId, confirmedAt);
 
     const result = await report("m1");
     expect(result).not.toBeNull();
@@ -305,10 +310,17 @@ describe("getCandidateReport", () => {
     // Events: newest first — interview (07-05), then mutual (07-01) + the
     // applied transition (07-01).
     const kinds = result?.events.items.map((item) => item.kind);
-    expect(kinds?.[0]).toBe("interview_confirmed");
+    expect(result?.events.items[0]).toEqual({
+      kind: "interview_confirmed",
+      occurredAt: confirmedAt,
+      jobId,
+      candidacyId,
+      toState: null,
+    });
     expect(kinds).toContain("candidacy_transition");
     expect(kinds).toContain("mutual");
-    expect(result?.events.totalCount).toBe(result?.events.items.length);
+    expect(result?.events.items).toHaveLength(3);
+    expect(result?.events.totalCount).toBe(3);
     const transition = result?.events.items.find((item) => item.kind === "candidacy_transition");
     expect(transition?.toState).toBe("applied");
     expect(transition?.candidacyId).toBe(candidacyId);
@@ -317,9 +329,58 @@ describe("getCandidateReport", () => {
     expect(result?.highlight?.jobId).toBe(jobId);
     expect(result?.highlight?.stage).toBe("interview_confirmed");
     expect(result?.highlight?.candidacyId).toBe(candidacyId);
+    expect(result?.highlight?.entries.at(-1)).toEqual({
+      stage: "interview_confirmed",
+      occurredAt: confirmedAt,
+    });
     const entryTimes = result?.highlight?.entries.map((entry) => entry.occurredAt.getTime()) ?? [];
     expect([...entryTimes].sort((a, b) => a - b)).toEqual(entryTimes);
     expect(result?.highlight?.entries.map((entry) => entry.stage)).toContain("considered");
+  });
+
+  it("counts confirmation at the start of the window, even if the candidate answered earlier", async () => {
+    const jobId = await seedJob();
+    const candidacyId = await seedApply(jobId, at("2026-06-01T09:00:00Z"));
+    const slotId = await seedConfirmedSlot(candidacyId, M1_START);
+
+    const result = await report();
+    expect(result?.status).toBe("normal");
+    expect(result?.highlight).toBeNull();
+    expect(result?.events).toEqual({
+      items: [
+        { kind: "interview_confirmed", occurredAt: M1_START, jobId, candidacyId, toState: null },
+      ],
+      totalCount: 1,
+    });
+
+    // Only the edit remains in the window.
+    await t.db
+      .update(interviewSlots)
+      .set({ confirmedAt: new Date(M1_START.getTime() - 1) })
+      .where(eq(interviewSlots.id, slotId));
+    const earlier = await report();
+    expect(earlier?.status).toBe("quiet");
+    expect(earlier?.events).toEqual({ items: [], totalCount: 0 });
+  });
+
+  it("keeps both confirmations after rescheduling and highlights the first one only", async () => {
+    const jobId = await seedJob();
+    const candidacyId = await seedApply(jobId, at("2026-07-01T09:00:00Z"));
+    const original = at("2026-07-05T09:00:00Z");
+    const slotId = await seedConfirmedSlot(candidacyId, original);
+    await cancelInterviewSlot(t.db, context(), { slotId });
+    await seedConfirmedSlot(candidacyId, NOW, 8);
+
+    const result = await report();
+    expect(
+      result?.events.items
+        .filter((item) => item.kind === "interview_confirmed")
+        .map((item) => item.occurredAt),
+    ).toEqual([NOW, original]);
+    expect(
+      result?.highlight?.entries.filter((entry) => entry.stage === "interview_confirmed"),
+    ).toEqual([{ stage: "interview_confirmed", occurredAt: original }]);
+    expect((await report("m1", employer.id))?.events.totalCount).toBe(0);
   });
 
   it("a person with only decisions in the window is quiet", async () => {
@@ -337,6 +398,12 @@ describe("getCandidateReport", () => {
     // …and a slot answered without confirming it (07-03) on an apply that predates the window.
     const candidacyId = await seedApply(jobC, at("2026-06-01T09:00:00Z"));
     await seedDeclinedSlotResponse(candidacyId, at("2026-07-03T09:00:00Z"));
+    // Even a confirmed status without a timestamp cannot establish when it happened.
+    const slotId = await seedConfirmedSlot(candidacyId, at("2026-07-05T09:00:00Z"));
+    await t.db
+      .update(interviewSlots)
+      .set({ confirmedAt: null })
+      .where(eq(interviewSlots.id, slotId));
 
     const result = await report("m1");
     expect(result?.status).toBe("quiet");
