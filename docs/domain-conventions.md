@@ -752,8 +752,8 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   setting for the kind and the channel through one shared read
   (`packages/jobs/src/notification-preference-recheck.ts`) and drop the send
   once the person has turned it off. The push worker also drops the send
-  once the browser is registered to another person, or once the recipient of
-  a kind that staff receive has no sign-in left that the kind can go to.
+  once the browser is registered to another person or the recipient has no
+  sign-in that can receive the notification on the addressed side (ADR-0068).
   The agent
   management face is the six candidate-realm MCP tools
   (`packages/mcp/src/person-webhook-tools.ts`): endpoint CRUD +

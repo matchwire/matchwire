@@ -101,10 +101,15 @@ A notification is also where person data most easily leaks across organizations:
   the address to be verified and not suppressed. When that sign-in is missing
   or cannot receive, nothing goes out, and no address of a seat at another
   company takes its place. That mailbox is the other company's, and the person could
-  not open the link with that sign-in. A row with no recorded side tries the
-  candidate account first. A push of a kind that only candidates receive is the
-  one send that checks no account. The message digest follows the same rule: staff get
-  one digest per company, and a candidate gets one over all companies.
+  not open the link with that sign-in. A row with no recorded side tries only
+  the accounts that can receive that kind, candidate first.
+  A person who closes their candidate account can keep a staff seat and
+  the same browser subscription (ADR-0219). On every attempt, even for a
+  notification that only candidates receive, the push worker checks that
+  the recipient can still sign in on the addressed side. It skips a queued
+  proposal after the account closes and leaves the subscription available
+  for staff notices. Staff get one message digest per company, and a
+  candidate gets one over all companies.
 - **Per-kind channel preferences are a dedicated override table.**
   `notification_preferences` is the per-kind×channel preference center this
   ADR's `subscriptions` deliberately did not become (its docstring reserved a
