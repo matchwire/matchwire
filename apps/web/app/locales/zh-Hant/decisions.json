@@ -179,15 +179,15 @@
     "door": {
       "candidacy": "開啟甄選詳情",
       "engagement": "開啟該職缺的進展",
-      "evaluation": "打開評估請求",
+      "evaluation": "打開評估邀請",
       "log": "查看歷史",
       "scout": "開啟聊天",
       "thread": "打開聊天"
     },
     "evaluation": {
-      "canceled": "評估請求已撤回。",
-      "completed": "評估請求已完成，{total}件中已完成{evaluated}件。",
-      "open": "評估請求進行中，{total}件中已完成{evaluated}件。"
+      "canceled": "評估邀請已撤回。",
+      "completed": "評估邀請已完成，{total}件中已完成{evaluated}件。",
+      "open": "評估邀請進行中，{total}件中已完成{evaluated}件。"
     },
     "threadState": "處理狀態：{status}",
     "updatedAt": "於{when}更新。",

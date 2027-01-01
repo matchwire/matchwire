@@ -327,8 +327,8 @@ const EVALUATOR: ScopeTable = {
     cancel_evaluation_request: detail(
       "cancel an open evaluation request",
       "未完了の評価依頼は取り消せます",
-      "取消您本人提出的尚未完成的评估请求",
-      "取消您本人提出的尚未完成的評估要求",
+      "取消您本人提出的尚未完成的评价请求",
+      "取消您本人提出的尚未完成的評估邀請",
     ),
     save_evaluation_request_item: summary(
       "save your evaluations",

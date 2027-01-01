@@ -179,15 +179,15 @@
     "door": {
       "candidacy": "打开选拔详情",
       "engagement": "打开该职位的进展",
-      "evaluation": "打开评估请求",
+      "evaluation": "打开评价请求",
       "log": "查看历史",
       "scout": "打开聊天",
       "thread": "打开聊天"
     },
     "evaluation": {
-      "canceled": "评估请求已撤回。",
-      "completed": "评估请求已完成，{total}件中已完成{evaluated}件。",
-      "open": "评估请求进行中，{total}件中已完成{evaluated}件。"
+      "canceled": "评价请求已撤回。",
+      "completed": "评价请求已完成，{total}件中已完成{evaluated}件。",
+      "open": "评价请求进行中，{total}件中已完成{evaluated}件。"
     },
     "threadState": "处理状态：{status}",
     "updatedAt": "于{when}更新。",
