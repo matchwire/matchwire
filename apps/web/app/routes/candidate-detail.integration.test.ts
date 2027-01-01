@@ -1760,7 +1760,7 @@ describe("proposing terms independent of jobs", () => {
     expect(statusOf(again)).toBe(400);
     expect(calls).toHaveLength(1);
     expect(errorOf(again)).toBe(
-      "Terms independent of any job posting are already proposed and awaiting their answer, or agreed and mutual.",
+      "These terms are awaiting an answer or selection on them is still open.",
     );
     expect(await t.db.select().from(agreements)).toHaveLength(1);
   });
