@@ -28,6 +28,7 @@ import {
   listDecidedRecordsPage,
 } from "./candidate-decisions";
 import { withdrawConsent } from "./consent";
+import { erasePerson } from "./delete-person";
 import { getEmployerThread, staffInboxViewer } from "./employer-inbox";
 import { listEndedEngagements, listEngagements } from "./engagements";
 import {
@@ -45,6 +46,7 @@ import {
   getInterviewSlotCalendarFacts,
   getInterviewSlotParent,
   InterestPairNotMutualError,
+  InterviewSlotNotFoundError,
   listConfirmedInterviewSlotsForInterviewers,
   proposeConversationInterviewSlot,
   recordCandidateInterviewVerdict,
@@ -730,6 +732,112 @@ describe("the readers say the seat (R5, R6, AC2)", () => {
     expect(reminded.map((row) => row.recipientToken).sort()).toEqual(
       [candidate.subjectToken, recorder.subjectToken, interviewer.subjectToken].sort(),
     );
+  });
+});
+
+describe("a company declines with a reason while the candidate deletes their account", () => {
+  // Park erasure after it takes the person but before it reaches the candidacy.
+  // Wait for the company on a third connection before letting the sweep proceed.
+  async function declineDuringErasure(decline: () => Promise<unknown>) {
+    const jobs: Promise<unknown>[] = [];
+    const hold = latch();
+    let locked = false;
+    const erasing = observe(
+      jobs,
+      erasePerson(t.other, candidate.id, {
+        deleteStoredObjects: async () => {
+          locked = true;
+          await hold.wait();
+        },
+      }),
+    );
+    try {
+      await until(async () => locked);
+      const declining = observe(jobs, decline());
+      await waitForLockWaiters(t.db, 1);
+      hold.release();
+      const [erased, declined] = await Promise.all([erasing, declining]);
+      // Either transaction can lose a deadlock. Drizzle may wrap the Postgres error.
+      const code = (error: unknown) => {
+        const pg = error as { code?: string; cause?: { code?: string } } | undefined;
+        return pg?.code ?? pg?.cause?.code;
+      };
+      expect({
+        erasure: code(erased.error) ?? erased.error,
+        decline: code(declined.error),
+      }).toEqual({
+        erasure: undefined,
+        decline: undefined,
+      });
+      expect(
+        await t.db.select({ id: persons.id }).from(persons).where(eq(persons.id, candidate.id)),
+      ).toEqual([]);
+      expect(
+        await t.db.select().from(candidacies).where(eq(candidacies.personId, candidate.id)),
+      ).toEqual([]);
+      expect(
+        await t.db.select().from(matchDeclines).where(eq(matchDeclines.personId, candidate.id)),
+      ).toEqual([]);
+      return declined.error;
+    } finally {
+      hold.release();
+      await Promise.allSettled(jobs);
+    }
+  }
+
+  const reason = () => ({
+    actorToken: recorder.subjectToken,
+    decline: { kind: "company_unfit" as const, note: "The budget was withdrawn" },
+  });
+
+  it("refuses a transition on the erased candidacy", async () => {
+    const { candidacyId } = await proposeOnAgreement();
+    const error = await declineDuringErasure(() =>
+      transitionCandidacy(t.db, staffRecordViewer(context()), {
+        candidacyId,
+        to: "declined",
+        ...reason(),
+      }),
+    );
+    expect(error).toBeInstanceOf(CandidacyRefusedError);
+    expect(error).toMatchObject({ reason: "candidacy_not_found" });
+  });
+
+  it.each(["running agreement", "first record on agreed terms", "first record on a job"])(
+    "refuses to end the selection for the erased person (%s)",
+    async (scenario) => {
+      if (scenario === "running agreement") await proposeOnAgreement();
+      const job = scenario === "first record on a job";
+      const error = await declineDuringErasure(() =>
+        endSelection(
+          t.db,
+          { side: "staff", organizationId },
+          {
+            seat: job
+              ? { kind: "job", jobId, personId: candidate.id }
+              : { kind: "agreement", agreementId },
+            ...reason(),
+          },
+        ),
+      );
+      expect(error).toBeInstanceOf(CandidacyRefusedError);
+      expect(error).toMatchObject({
+        reason: job ? "job_not_available" : "agreement_not_available",
+      });
+    },
+  );
+
+  it("refuses a verdict on the erased interview", async () => {
+    const slot = await proposeOnAgreement(hoursFromNow(-3));
+    await confirmInterviewSlot(t.db, context(), { slotId: slot.id });
+    const error = await declineDuringErasure(() =>
+      recordInterviewVerdict(t.db, context(), {
+        slotId: slot.id,
+        verdict: "declined",
+        ...reason(),
+      }),
+    );
+    expect(error).toBeInstanceOf(InterviewSlotNotFoundError);
   });
 });
 

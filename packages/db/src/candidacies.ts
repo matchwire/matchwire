@@ -7,6 +7,7 @@ import {
 } from "./job-visibility";
 import { openedOnlyToBeEndedSql } from "./opened-to-end";
 import { type PairWindow, pairWindowOrder } from "./pair-window";
+import { holdPersonRow } from "./person-anchor";
 import { isUniqueViolation } from "./pg-errors";
 import {
   ACTIVE_CANDIDACY_STATES,
@@ -568,6 +569,7 @@ async function standingTerms(
   tx: Transaction,
   ender: SelectionEnder,
   agreementId: string,
+  withReason: boolean,
 ): Promise<StandingSelection> {
   if (!UUID_PATTERN.test(agreementId)) refuse("agreement_not_available");
   const [agreement] = await tx
@@ -599,11 +601,21 @@ async function standingTerms(
     refuse("agreement_not_available");
   }
   await lockInterestPair(tx, agreement.organizationId, agreement.subjectToken);
-  // Read under the pair's lock: the closing sweep stamps the chat under it.
+  if (withReason && !(await holdPersonRow(tx, agreement.personId)))
+    refuse("agreement_not_available");
+  // The closing sweep can close the chat while we wait for the pair. Closing
+  // just the candidate account can clear the agreement but keep the person.
   const [chat] = await tx
     .select({ closedAt: threads.closedAt })
     .from(threads)
-    .where(eq(threads.id, agreement.threadId))
+    .innerJoin(agreements, eq(agreements.threadId, threads.id))
+    .where(
+      and(
+        eq(threads.id, agreement.threadId),
+        eq(agreements.id, agreementId),
+        eq(agreements.personId, agreement.personId),
+      ),
+    )
     .limit(1);
   if (chat === undefined || chat.closedAt !== null) refuse("agreement_not_available");
   return {
@@ -626,6 +638,7 @@ async function standingMutualInterest(
   tx: Transaction,
   ender: SelectionEnder,
   { jobId, personId }: { jobId: string; personId: string },
+  withReason: boolean,
 ): Promise<StandingSelection> {
   const isOwn = ender.side === "staff" || ender.personId === personId;
   if (!UUID_PATTERN.test(jobId) || !UUID_PATTERN.test(personId) || !isOwn) {
@@ -648,6 +661,7 @@ async function standingMutualInterest(
     .limit(1);
   if (job === undefined || person === undefined) refuse("job_not_available");
   await lockInterestPair(tx, job.organizationId, person.subjectToken);
+  if (withReason && !(await holdPersonRow(tx, personId))) refuse("job_not_available");
   const pairRows = await tx
     .select()
     .from(interests)
@@ -678,8 +692,9 @@ async function standingMutualInterest(
  * ends are terminal for the record (ADR-0138). On a job only the company's end
  * has a caller.
  *
- * In one transaction, in this lock order — the pair's lock, the seat row,
- * the selection record:
+ * Take the pair's lock, then the person for a decline with a reason, then
+ * the seat and the selection record. Even the first record on a seat
+ * needs the person for its foreign key.
  *
  * 1. Reads the selection as the ender's own and takes the pair's lock, so the
  *    two sides' ends and the closing sweep run one after another
@@ -720,10 +735,11 @@ export async function endSelection(
   const viewer: PersonRecordViewer =
     ender.side === "candidate" ? CANDIDATE_VIEWER : staffRecordViewer(ender);
   const written = await withTransaction(db, async (tx) => {
+    const withReason = input.decline !== undefined;
     const { organizationId, personId, seat, startedAt } =
       input.seat.kind === "job"
-        ? await standingMutualInterest(tx, ender, input.seat)
-        : await standingTerms(tx, ender, input.seat.agreementId);
+        ? await standingMutualInterest(tx, ender, input.seat, withReason)
+        : await standingTerms(tx, ender, input.seat.agreementId, withReason);
     const context: DisclosureContext = { organizationId };
 
     const [seatRow] = await tx
@@ -1189,17 +1205,22 @@ async function transitionCandidacyCore(
 ): Promise<Omit<TransitionCandidacyResult, "notifications" | "notificationsPublished">> {
   return await withTransaction(db, async (tx) => {
     if (!UUID_PATTERN.test(input.candidacyId)) refuse("candidacy_not_found");
-    const [current] = await tx
-      .select()
-      .from(candidacies)
-      .where(
-        and(
-          eq(candidacies.id, input.candidacyId),
-          personRecordOrganizationCondition(viewer, candidacies.organizationId),
-        ),
-      )
-      .limit(1)
-      .for("update");
+    const visible = and(
+      eq(candidacies.id, input.candidacyId),
+      personRecordOrganizationCondition(viewer, candidacies.organizationId),
+    );
+    // Erasure takes the person before the candidacy. Take the lock that
+    // the reason's foreign key needs now, before locking the candidacy.
+    if (input.decline !== undefined) {
+      const [person] = await tx
+        .select({ id: persons.id })
+        .from(candidacies)
+        .innerJoin(persons, eq(persons.id, candidacies.personId))
+        .where(visible)
+        .for("key share", { of: persons });
+      if (person === undefined) refuse("candidacy_not_found");
+    }
+    const [current] = await tx.select().from(candidacies).where(visible).limit(1).for("update");
     if (current === undefined) refuse("candidacy_not_found");
     // Everything this transaction WRITES belongs to the candidacy's own
     // employer, not to whoever moved it: the staff viewer's own
