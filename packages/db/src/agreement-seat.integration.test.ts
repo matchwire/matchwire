@@ -1643,7 +1643,9 @@ describe("ending a selection on agreed terms before an interview", () => {
 
   it("the person ends terms that have no selection record: one record opened at the answer and withdrawn, the person as actor, nothing sent to the company, nobody else's row touched", async () => {
     const { sameCompany, otherAgreementId } = await seedNeighbours();
-    const deliveriesBefore = (await t.db.select().from(notificationDeliveries)).length;
+    const deliveriesBefore = new Set(
+      (await t.db.select().from(notificationDeliveries)).map((row) => row.id),
+    );
     const at = new Date();
     const ended = await endSelection(
       t.db,
@@ -1684,7 +1686,11 @@ describe("ending a selection on agreed terms before an interview", () => {
     ).toHaveLength(1);
     expect(await t.db.select().from(matchDeclines)).toHaveLength(0);
     // Opening sends nothing; the end tells the person alone, in the app only.
-    const sent = (await t.db.select().from(notificationDeliveries)).slice(deliveriesBefore);
+    // By id, not by position: the table is partitioned by month, so a read
+    // without an order can return the new rows before the old ones.
+    const sent = (await t.db.select().from(notificationDeliveries)).filter(
+      (row) => !deliveriesBefore.has(row.id),
+    );
     expect(sent.map((row) => [row.kind, row.addressedTo, row.recipientToken])).toEqual(
       sent.map(() => ["candidacy_stage_changed", "candidate", candidate.subjectToken]),
     );
@@ -1698,7 +1704,7 @@ describe("ending a selection on agreed terms before an interview", () => {
 
   it("the company ends such terms with a reason: declined, the staff member as actor, the reason record on the seat, and the person is told", async () => {
     const { sameCompany, otherAgreementId } = await seedNeighbours();
-    const before = (await t.db.select().from(notificationDeliveries)).length;
+    const before = new Set((await t.db.select().from(notificationDeliveries)).map((row) => row.id));
     const ended = await endSelection(
       t.db,
       { side: "staff", organizationId },
@@ -1728,7 +1734,11 @@ describe("ending a selection on agreed terms before an interview", () => {
     expect(
       (await t.db.select().from(matchOutcomes)).filter((row) => row.kind !== "mutual_interest"),
     ).toMatchObject([{ kind: "declined", jobId: null, agreementId }]);
-    const sent = (await t.db.select().from(notificationDeliveries)).slice(before);
+    // By id, not by position: the table is partitioned by month, so a read
+    // without an order can return the new rows before the old ones.
+    const sent = (await t.db.select().from(notificationDeliveries)).filter(
+      (row) => !before.has(row.id),
+    );
     expect(sent.length).toBeGreaterThan(0);
     expect(
       new Set(sent.map((row) => `${row.kind}|${row.addressedTo}|${row.recipientToken}`)),
