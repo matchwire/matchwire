@@ -20,7 +20,7 @@ RUN apt-get update \
 # renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=11.25.0
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.352
+ARG CLAUDE_CODE_VERSION=2.1.353
 RUN npm install --global "pnpm@${PNPM_VERSION}" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
   && npm cache clean --force
 
