@@ -1,4 +1,5 @@
 import { isoDatetimeSchema } from "./iso-datetime";
+import { MESSAGE_BODY_MAX_LENGTH } from "./string-limits";
 import { z } from "zod";
 import { writtenBy } from "./text-author";
 import { slotProposalSchema } from "./slot-proposal";
@@ -246,6 +247,18 @@ export const employerThreadDetailSchema = z
     // The slot-proposal overlap (D-139) — additive optional; absent
     // whole on a subjectless thread or once the candidate is erased.
     slotProposal: slotProposalSchema.optional(),
+    interviewDraft: z
+      .strictObject({
+        body: z.string().min(1).max(MESSAGE_BODY_MAX_LENGTH),
+        source: z.strictObject({
+          kind: z.literal("interview_confirmed"),
+          occurredAt: isoDatetimeSchema(),
+        }),
+      })
+      .optional()
+      .describe(
+        "A suggested reply for the staff member who confirmed the interview. Read or edit it before sending.",
+      ),
   })
   .describe("The company's chat with its messages in chronological order and interview details.");
 export type EmployerThreadDetailOutput = z.infer<typeof employerThreadDetailSchema>;

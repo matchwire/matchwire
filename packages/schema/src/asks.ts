@@ -95,6 +95,25 @@ type DeclinePattern = { aspect: string; answer: string };
 
 const draftCatalogs = { en, ja, "zh-Hans": zhHans, "zh-Hant": zhHant };
 
+/** The saved zone travels with the text, even if the recipient lives elsewhere. */
+export function interviewDraftText(
+  startsAt: Date,
+  locale: SupportedLocale,
+  timeZone: string | null,
+): string {
+  const zone = timeZone ?? "UTC";
+  const when = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: zone,
+  }).format(startsAt);
+  return draftCatalogs[locale].interviewDraft(`${when} ${zone}`);
+}
+
 /** Callers without a display locale retain the original Japanese spelling. */
 export function declinePatternDraftText(
   source: DeclinePattern,

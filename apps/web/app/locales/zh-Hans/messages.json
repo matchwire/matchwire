@@ -125,6 +125,8 @@
     "proposeHeading": "提案 — 向{name}",
     "proposeOpen": "提案",
     "recordOnlyNote": "此聊天可作为记录查看，无法回复或修改状态。",
+    "draftSource": "根据您在{date}确认的面试拟写的草稿",
+    "insertDraft": "填入回复框",
     "replyLabel": "回复",
     "replyLockedNote": "在此聊天中，只有该职位的负责人和面试官，以及组织管理员可以回复候选人。团队所有成员均可查看聊天并修改状态。",
     "replyLockedNoteAgreement": "在此聊天中，只有记录合意的成员和组织管理员可以回复候选人。团队所有成员均可查看聊天并修改状态。",

@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
   closeDb,
+  confirmInterviewSlot,
+  openThread,
+  proposeInterviewSlot,
   createStaffInvitation,
   employerAskResponses,
   getDb,
@@ -11,13 +14,22 @@ import {
   recordShownImpressions,
   saveCompanyProfile,
 } from "@matchwire/db";
-import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
+import {
+  createTestDb,
+  first,
+  futureSlotStart,
+  openCandidacyForTest,
+  type TestDb,
+  truncateAll,
+} from "@matchwire/db/testing";
 import {
   COMPANY_PROFILE_VERSION,
+  OPEN_THREAD_INPUT_VERSION,
   type OrgMemberRole,
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
+import { eq } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { acceptInvitation, signInStaff } from "../auth/staff-actions.server";
@@ -31,7 +43,7 @@ import { action, loader } from "./report";
  * unknown or incoherent inputs without writes, maps invisible jobs to the same
  * refusal, and persists valid responses with their expected follow-up. The
  * `have` response redirects only to a catalog-derived input route, while a
- * viewed empty draft saves without redirecting.
+ * draft opens the corresponding chat only while it is still available.
  */
 
 let t: TestDb;
@@ -78,7 +90,9 @@ function cookieOf(headers: Headers): string {
     .join("; ");
 }
 
-async function staffSession(role: OrgMemberRole = "member"): Promise<{ cookie: string }> {
+async function staffSession(
+  role: OrgMemberRole = "member",
+): Promise<{ cookie: string; personId: string }> {
   const email = `staff-${randomUUID()}@example.com`;
   const password = "staff password 123";
   const created = await createStaffInvitation(
@@ -97,7 +111,12 @@ async function staffSession(role: OrgMemberRole = "member"): Promise<{ cookie: s
     password,
   });
   if (!signedIn.ok) throw new Error("staff sign-in failed");
-  return { cookie: cookieOf(signedIn.headers) };
+  return {
+    cookie: cookieOf(signedIn.headers),
+    personId: first(
+      await t.db.select({ id: persons.id }).from(persons).where(eq(persons.email, email)),
+    ).id,
+  };
 }
 
 async function seedPublishedJob(title: string): Promise<{ id: string }> {
@@ -342,17 +361,84 @@ describe("/report action — ask-respond", () => {
     expect(rows[0]).toMatchObject({ rule: "decline_pattern_tell", refKey, response: "viewed" });
   });
 
-  it("saves viewed without redirecting for the empty v1 provider", async () => {
-    const job = await seedPublishedJob("SRE");
-    const { cookie } = await staffSession();
-    await expect(
-      runAction(
-        cookie,
-        askRespond(job.id, { rule: "agent_draft", refKey: "draft:1", response: "viewed" }),
+  it("rejects an invented draft without saving or redirecting", async () => {
+    const { cookie } = await staffSession("admin");
+    const job = await seedPublishedJob("Engineering");
+    expect(
+      dataStatusOf(
+        await runAction(
+          cookie,
+          askRespond(job.id, { rule: "agent_draft", refKey: "draft:1", response: "viewed" }),
+        ),
       ),
-    ).resolves.toEqual({ ok: true, intent: "ask-respond", response: "viewed" });
-    const rows = await t.db.select().from(employerAskResponses);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ rule: "agent_draft", refKey: "draft:1", response: "viewed" });
+    ).toBe(400);
+    expect(await t.db.select().from(employerAskResponses)).toEqual([]);
+  });
+
+  it("opens the first confirmation draft for its author and suppresses only that invitation", async () => {
+    const { cookie, personId } = await staffSession("admin");
+    const { id: jobId } = await seedPublishedJob("Engineering");
+    const other = await seedPublishedJob("Design");
+    async function confirm(name: string) {
+      const candidate = first(
+        await t.db
+          .insert(persons)
+          .values({ name, resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name } } })
+          .returning(),
+      );
+      const thread = await openThread(t.db, {
+        organizationId,
+        schemaVersion: OPEN_THREAD_INPUT_VERSION,
+        subject: { kind: "job", ref: jobId },
+        participants: [
+          { personId, role: "employer" },
+          { personId: candidate.id, role: "candidate" },
+        ],
+      });
+      const { candidacy } = await openCandidacyForTest(t.db, { jobId, personId: candidate.id });
+      const slot = await proposeInterviewSlot(
+        t.db,
+        { organizationId },
+        { candidacyId: candidacy.id, startsAt: futureSlotStart(5) },
+      );
+      const { confirmedAt } = await confirmInterviewSlot(
+        t.db,
+        { organizationId },
+        { slotId: slot.id, actorPersonId: personId },
+      );
+      return { threadId: thread.id, confirmedAt };
+    }
+    const a = await confirm("Ada");
+    const b = await confirm("Kai");
+    const drafts = async (search = "") =>
+      (await runLoader(cookie, search)).asks?.items.filter(
+        (entry) => entry.rule === "agent_draft",
+      ) ?? [];
+    expect(await drafts(`?job=${other.id}`)).toEqual([]);
+    const offered = await drafts(`?job=${jobId}`);
+    expect(offered).toHaveLength(2);
+    const entry = first(
+      offered.filter((item) => item.input.kind === "thread" && item.input.threadId === a.threadId),
+    );
+    expect(entry).toEqual({
+      jobId,
+      rule: "agent_draft",
+      kind: "rework",
+      refKey: expect.stringMatching(/^[a-f0-9]{64}$/),
+      source: { type: "event", kind: "interview_confirmed", occurredAt: a.confirmedAt },
+      input: { kind: "thread", threadId: a.threadId },
+    });
+    const fields = askRespond(jobId, {
+      rule: entry.rule,
+      refKey: entry.refKey,
+      response: "viewed",
+      threadId: b.threadId,
+    });
+    const result = await runAction(cookie, fields);
+    expect((result as Response).headers.get("location")).toBe(
+      `/messages/${a.threadId}#reply-draft`,
+    );
+    expect(await drafts()).toMatchObject([{ input: { threadId: b.threadId } }]);
+    expect(dataStatusOf(await runAction(cookie, fields))).toBe(400);
   });
 });

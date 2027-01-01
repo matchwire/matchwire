@@ -161,6 +161,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         rule: askRule,
         refKey,
       });
+      if (threadHref === null) return invalid();
     }
   }
 

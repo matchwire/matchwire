@@ -1,3 +1,4 @@
+import { getDb, getInterviewDraft } from "@matchwire/db";
 import { messageThreadSlotsAsidePoint } from "@matchwire/edition";
 import {
   type CandidacyState,
@@ -219,6 +220,16 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     detail.candidatePersonId !== null &&
     detail.interviewSlots.some((slot) => slot.status === "proposed");
   return {
+    interviewDraft:
+      !recordOnly && detail.viewerCanReply && detail.closedAt === null
+        ? await getInterviewDraft(
+            getDb(),
+            { organizationId: session.organizationId },
+            session,
+            params.threadId,
+            getLocale(context),
+          )
+        : undefined,
     metaTitle: t("messages:thread.metaTitle"),
     detail,
     recordOnly,
@@ -1590,6 +1601,8 @@ function MutualJobsSection({
  * action's body refusals (`field: "body"`) land in that same box.
  */
 function ReplyComposer({
+  draft,
+  dateLabel,
   saveData,
   bodyError,
   busy,
@@ -1597,6 +1610,8 @@ function ReplyComposer({
   replying,
   onSubmit,
 }: {
+  dateLabel: (value: string) => string;
+  draft: Route.ComponentProps["loaderData"]["interviewDraft"];
   saveData: SaveData | undefined;
   /** The action's body-bound refusal (the fetcher's or the no-JS leg's), rendered under the field. */
   bodyError: string | null;
@@ -1652,6 +1667,28 @@ function ReplyComposer({
       }}
     >
       <input type="hidden" name="_action" value="reply" />
+      {draft && (
+        <div id="reply-draft" className="flex flex-col items-start gap-2">
+          <p className="text-fg-muted text-meta">
+            {t("thread.draftSource", { date: dateLabel(draft.source.occurredAt) })}
+          </p>
+          <p className="wrap-anywhere">{draft.body}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            disabled={busy || body !== ""}
+            data-testid="insert-draft"
+            onClick={() => {
+              setBody(draft.body);
+              setError(null);
+              bodyRef.current?.focus();
+            }}
+          >
+            {t("thread.insertDraft")}
+          </Button>
+        </div>
+      )}
       <Field label={t("thread.replyLabel")} error={error} errorTestId="reply-body-error">
         <Textarea
           ref={bodyRef}
@@ -2320,6 +2357,9 @@ export default function MessageThreadPage({ loaderData, actionData }: Route.Comp
           </p>
         ) : viewerCanReply ? (
           <ReplyComposer
+            key={detail.threadId}
+            dateLabel={dateLabel}
+            draft={loaderData.interviewDraft}
             saveData={saveData}
             bodyError={replyBodyError}
             busy={busy}

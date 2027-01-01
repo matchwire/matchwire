@@ -125,6 +125,8 @@
     "proposeHeading": "提案 — {name}さんに",
     "proposeOpen": "提案する",
     "recordOnlyNote": "このチャットは記録として読めます。返信と対応状況の変更はできません。",
+    "draftSource": "{date}に確定した面接の下書き",
+    "insertDraft": "返信欄に入れる",
     "replyLabel": "返信",
     "replyLockedNote": "このチャットで候補者に返信できるのは、求人の担当と面接する人、それに組織の管理者です。閲覧と対応状況の変更はチーム全員ができます。",
     "replyLockedNoteAgreement": "このチャットで候補者に返信できるのは、合意を記録した人と組織の管理者です。閲覧と対応状況の変更はチーム全員ができます。",

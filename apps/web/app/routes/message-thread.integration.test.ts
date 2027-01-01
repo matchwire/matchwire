@@ -7,6 +7,10 @@ import {
   candidacyDecisionRecords,
   candidacyTransitions,
   closeDb,
+  confirmInterviewSlot,
+  proposeInterviewSlot,
+  getConversationReplyDraft,
+  setConversationReplyDraft,
   contactShareRecords,
   createStaffInvitation,
   deletePerson,
@@ -44,9 +48,11 @@ import {
   type TestDb,
   truncateAll,
   futureSlotStart,
+  openCandidacyForTest,
 } from "@matchwire/db/testing";
 import {
   MESSAGE_BODY_MAX_LENGTH,
+  interviewDraftText,
   OPEN_THREAD_INPUT_VERSION,
   POST_MESSAGE_INPUT_VERSION,
   CANDIDATE_PROFILE_VERSION,
@@ -241,11 +247,72 @@ const statusOf = (result: unknown): number | undefined =>
   (result as { init?: { status?: number } }).init?.status;
 const dataOf = (result: unknown): unknown => (result as { data?: unknown }).data;
 
-/** A mutual scout engagement (thread + both-side interested), no candidacy — the propose form's precondition. */
+it.each(["reply", "close", "erase", "topic"])(
+  "rechecks the interview draft when the chat changes (%s)",
+  async (change) => {
+    const { cookie, personId } = await staffSession();
+    const { threadId, jobId, candidatePersonId } = await seedMutualConversation();
+    await seatAsEmployerParticipant(threadId, personId);
+    const { candidacy } = await openCandidacyForTest(t.db, { personId: candidatePersonId, jobId });
+    const startsAt = futureSlotStart(5);
+    const slot = await proposeInterviewSlot(
+      t.db,
+      { organizationId },
+      { candidacyId: candidacy.id, startsAt },
+    );
+    const { confirmedAt } = await confirmInterviewSlot(
+      t.db,
+      { organizationId },
+      { slotId: slot.id, actorPersonId: personId },
+    );
+    const read = async () => (await runLoader(threadId, cookie)).interviewDraft;
+    const before = async () => ({
+      messages: await t.db.select({ id: messages.id }).from(messages),
+      notices: await t.db
+        .select({ id: notificationDeliveries.id })
+        .from(notificationDeliveries)
+        .orderBy(notificationDeliveries.id),
+      draft: await getConversationReplyDraft(t.db, { threadId, personId: candidatePersonId }),
+    });
+    const initial = await before();
+    if (change === "reply") {
+      const messageId = first(initial.messages).id;
+      expect(
+        await setConversationReplyDraft(t.db, {
+          personId: candidatePersonId,
+          threadId,
+          messageId,
+          body: "Candidate's own draft",
+          generatedAt: new Date(),
+        }),
+      ).toBe(true);
+      initial.draft = "Candidate's own draft";
+    }
+    expect(await read()).toEqual({
+      body: interviewDraftText(startsAt, "en", null),
+      source: { kind: "interview_confirmed", occurredAt: confirmedAt?.toISOString() },
+    });
+    if (change === "reply") expect(await before()).toEqual(initial);
+    if (change === "reply")
+      await runAction(threadId, cookie, { _action: "reply", body: "Edited reply" });
+    if (change === "close")
+      await t.db.update(threads).set({ closedAt: new Date() }).where(eq(threads.id, threadId));
+    if (change === "erase") await deletePerson(getDb(), candidatePersonId);
+    if (change === "topic")
+      await switchThreadTopic(t.db, {
+        threadId,
+        topic: { kind: "job", ref: (await seedMutualConversation()).jobId },
+      });
+    expect(await read()).toBeUndefined();
+  },
+);
+
+/** A chat after mutual interest, before a candidacy opens. */
 async function seedMutualConversation(): Promise<{
   threadId: string;
   candidatePersonId: string;
   candidateToken: string;
+  jobId: string;
 }> {
   const candidate = first(
     await t.db
@@ -325,6 +392,7 @@ async function seedMutualConversation(): Promise<{
     threadId: thread.id,
     candidatePersonId: candidate.id,
     candidateToken: candidate.subjectToken,
+    jobId,
   };
 }
 

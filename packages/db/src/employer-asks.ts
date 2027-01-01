@@ -1,4 +1,11 @@
+import { createHash } from "node:crypto";
+import { inThreadTopicPeriodSql, threadTopicPeriodsSql } from "./thread-topics";
 import {
+  type EmployerThreadDetailOutput,
+  type SupportedLocale,
+  ACTIVE_CANDIDACY_STATES,
+  deriveReportBuckets,
+  interviewDraftText,
   type AskResponse,
   type AskSourceRef,
   type DisclosureContext,
@@ -12,13 +19,29 @@ import {
   employerAskResponseInputSchema,
   employerAsksSchema,
 } from "@matchwire/schema";
-import { and, eq, inArray } from "drizzle-orm";
-import { type JobPostingViewer, jobStaffVisibilitySql } from "./job-visibility";
+import { and, eq, gt, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import {
+  type JobPostingViewer,
+  jobStaffVisibilitySql,
+  threadEmployerVoiceSql,
+  threadJobVisibleSql,
+} from "./job-visibility";
 import { type EmployerReportWindowInput, eventsForJobs, flowForJobs } from "./employer-report";
 import { foldAgreedChoiceAnswers, interviewChoiceAnswerItems } from "./evaluation-requests";
 import { UUID_PATTERN } from "./ids";
 import { getJobBrief } from "./job-briefs";
-import { candidacies, employerAskResponses, jobs, requisitions } from "./schema";
+import {
+  candidacies,
+  employerAskResponses,
+  jobs,
+  requisitions,
+  interviewSlots,
+  interviewConfirmations,
+  persons,
+  threads,
+  threadParticipants,
+  messages,
+} from "./schema";
 import { type AnyDb, withTransaction } from "./transaction";
 
 /**
@@ -27,7 +50,7 @@ import { type AnyDb, withTransaction } from "./transaction";
  * Read-time evaluation, never a stored ask: {@link asksForJobs}
  * re-derives the entries on every read from the report read model (`eventsForJobs`/`flowForJobs`), the job
  * brief (`getJobBrief`), the decline-answer clusters ({@link declineClustersForJob}), and the injected draft
- * seam ({@link EmployerAskDraftSource} — the default returns no drafts). The ONLY
+ * seam ({@link EmployerAskDraftSource} — staff can review a confirmation before sending). The ONLY
  * thing persisted is the organization's response (`employer_ask_responses` — the one WRITER is {@link respondToAsk};
  * CHOKE_WRITE_PROTECTION, ADR-0101).
  *
@@ -67,7 +90,7 @@ export const ASK_DECLINE_CLUSTER_MIN = 3;
 // The draft seam
 // ---------------------------------------------------------------------------
 
-/** One rework draft ref announced by the provider — the draft itself stays in the provider's store. */
+/** One rework draft ref announced by the provider — only the chat needs the text. */
 export interface EmployerAskDraftRef {
   jobId: string;
   /** The conversation the draft belongs to (the ask's navigation target). */
@@ -83,12 +106,143 @@ export interface EmployerAskDraftSource {
   listDrafts(context: DisclosureContext, jobIds: readonly string[]): Promise<EmployerAskDraftRef[]>;
 }
 
-/** The default: no drafts. */
+/** For viewers without a staff identity. */
 export const EMPTY_EMPLOYER_ASK_DRAFT_SOURCE: EmployerAskDraftSource = {
   async listDrafts() {
     return [];
   },
 };
+
+/** Only a confirmation that belongs to this period of the chat can supply a draft.
+ * The first confirmation survives cancellation in the report, so match its instant too.
+ * Never read a message body, even to decide whether to offer the draft.
+ */
+async function interviewDrafts(
+  db: AnyDb,
+  { organizationId }: DisclosureContext,
+  viewer: { personId: string | null },
+  scope: { threadId: string } | { jobIds: readonly string[]; since?: Date },
+  now: Date,
+) {
+  if (viewer.personId === null) return [];
+  const periods = threadTopicPeriodsSql(organizationId, {
+    threadIds: sql`SELECT ${threadParticipants.threadId}`,
+  });
+  return db
+    .select({
+      slotId: interviewSlots.id,
+      jobId: jobs.id,
+      threadId: threads.id,
+      occurredAt: interviewConfirmations.occurredAt,
+      startsAt: interviewSlots.startsAt,
+      timeZone: persons.timeZone,
+    })
+    .from(interviewSlots)
+    .innerJoin(persons, eq(persons.id, interviewSlots.confirmedByPersonId))
+    .innerJoin(candidacies, eq(candidacies.id, interviewSlots.candidacyId))
+    .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
+    .innerJoin(jobs, eq(jobs.id, requisitions.jobId))
+    .innerJoin(
+      interviewConfirmations,
+      and(
+        eq(interviewConfirmations.candidacyRef, candidacies.id),
+        eq(interviewConfirmations.jobId, jobs.id),
+        eq(interviewConfirmations.occurredAt, interviewSlots.confirmedAt),
+      ),
+    )
+    .innerJoin(
+      threadParticipants,
+      and(
+        eq(threadParticipants.personId, candidacies.personId),
+        eq(threadParticipants.role, "candidate"),
+      ),
+    )
+    .innerJoin(threads, eq(threads.id, threadParticipants.threadId))
+    .where(
+      and(
+        eq(interviewSlots.organizationId, organizationId),
+        eq(interviewConfirmations.organizationId, organizationId),
+        eq(candidacies.organizationId, organizationId),
+        eq(requisitions.organizationId, organizationId),
+        eq(jobs.organizationId, organizationId),
+        eq(threadParticipants.organizationId, organizationId),
+        eq(threads.organizationId, organizationId),
+        eq(interviewSlots.confirmedByPersonId, viewer.personId),
+        eq(interviewSlots.status, "confirmed"),
+        isNull(interviewSlots.cancelledAt),
+        gt(interviewSlots.startsAt, now),
+        lte(interviewConfirmations.occurredAt, now),
+        isNotNull(jobs.publishedAt),
+        eq(requisitions.state, "open"),
+        inArray(candidacies.state, [...ACTIVE_CANDIDACY_STATES]),
+        eq(threads.subjectKind, "job"),
+        eq(threads.subjectRef, jobs.id),
+        isNull(threads.closedAt),
+        jobStaffVisibilitySql(viewer),
+        threadJobVisibleSql(viewer, organizationId),
+        threadEmployerVoiceSql(viewer),
+        "threadId" in scope ? eq(threads.id, scope.threadId) : inArray(jobs.id, [...scope.jobIds]),
+        "since" in scope && scope.since
+          ? gte(interviewConfirmations.occurredAt, scope.since)
+          : undefined,
+        sql`EXISTS (
+        SELECT 1 FROM ${periods} AS current_topic
+        WHERE current_topic.thread_id = ${threads.id}
+          AND current_topic.ends_at = 'infinity'
+          AND current_topic.opened_at <= ${interviewConfirmations.occurredAt}
+          AND NOT EXISTS (
+            SELECT 1 FROM ${messages}
+            WHERE ${messages.organizationId} = ${organizationId}
+              AND ${messages.threadId} = ${threads.id}
+              AND ${inThreadTopicPeriodSql("current_topic", messages.createdAt)}
+              AND ${messages.createdAt} >= ${interviewConfirmations.occurredAt}
+          )
+      )`,
+      ),
+    );
+}
+
+function draftKey(slotId: string): string {
+  return createHash("sha256").update(`interview-confirmation-draft:${slotId}`).digest("hex");
+}
+
+function interviewDraftSource(
+  db: AnyDb,
+  viewer: JobPostingViewer,
+  input: EmployerReportWindowInput,
+): EmployerAskDraftSource {
+  if (viewer.side !== "staff" || viewer.personId === null) return EMPTY_EMPLOYER_ASK_DRAFT_SOURCE;
+  return {
+    async listDrafts(context, jobIds) {
+      const now = input.now ?? new Date();
+      const { windowStart } = deriveReportBuckets({ ...input, now });
+      const rows = await interviewDrafts(db, context, viewer, { jobIds, since: windowStart }, now);
+      return rows.map(({ slotId, jobId, threadId, occurredAt }) => ({
+        refKey: draftKey(slotId),
+        jobId,
+        threadId,
+        source: { type: "event" as const, kind: "interview_confirmed" as const, occurredAt },
+      }));
+    },
+  };
+}
+
+/** Viewing the invitation hides it in the report. The draft remains available in the chat. */
+export async function getInterviewDraft(
+  db: AnyDb,
+  context: DisclosureContext,
+  viewer: { personId: string | null },
+  threadId: string,
+  locale: SupportedLocale,
+): Promise<EmployerThreadDetailOutput["interviewDraft"]> {
+  if (!UUID_PATTERN.test(threadId)) return undefined;
+  const [draft] = await interviewDrafts(db, context, viewer, { threadId }, new Date());
+  if (!draft) return undefined;
+  return {
+    body: interviewDraftText(draft.startsAt, locale, draft.timeZone),
+    source: { kind: "interview_confirmed", occurredAt: draft.occurredAt.toISOString() },
+  };
+}
 
 // ---------------------------------------------------------------------------
 // The decline-answer cluster: use evaluations of declined candidates
@@ -220,7 +374,7 @@ export interface EmployerAskResponseState {
 
 export interface EmployerAskFacts {
   jobs: readonly EmployerAskJobFacts[];
-  /** The draft provider's refs (empty in v1 by default). */
+  /** The draft provider's refs. */
   drafts: readonly EmployerAskDraftRef[];
   /** Stored responses for the selected jobs. */
   responses: readonly EmployerAskResponseState[];
@@ -412,7 +566,7 @@ export async function asksForJobs(
   context: DisclosureContext,
   viewer: JobPostingViewer,
   input: EmployerReportWindowInput,
-  draftSource: EmployerAskDraftSource = EMPTY_EMPLOYER_ASK_DRAFT_SOURCE,
+  draftSource: EmployerAskDraftSource = interviewDraftSource(db, viewer, input),
 ): Promise<EmployerAsks> {
   const [eventsPerJob, flow, drafts, briefs, clustersPerJob, responseRows] = await Promise.all([
     Promise.all(
@@ -517,7 +671,12 @@ export async function respondToAsk(
         ),
       )
       .limit(1);
-    if (job === undefined) {
+    const invalidDraft =
+      parsed.rule === "agent_draft" &&
+      !(await interviewDrafts(tx, context, viewer, { jobIds: [input.jobId] }, new Date())).some(
+        (row) => draftKey(row.slotId) === parsed.refKey,
+      );
+    if (job === undefined || invalidDraft) {
       throw new EmployerAskRefusedError("job_not_found", "no such job in this organization");
     }
     await tx

@@ -4,6 +4,7 @@ import {
   type EmployerThreadEntry,
   type EmployerThreadStatusCounts,
   getEmployerThread,
+  getInterviewDraft,
   getPersonToken,
   listEmployerThreadsPage,
   readEmployerThreadRecord,
@@ -19,6 +20,7 @@ import {
   ThreadWorkstateRefusedError,
 } from "@matchwire/db";
 import {
+  DEFAULT_LOCALE,
   type EmployerThreadCountsOutput,
   type EmployerThreadDetailOutput,
   type EmployerThreadEntryOutput,
@@ -368,9 +370,20 @@ export const getEmployerThreadTool = defineTool({
               viewerPersonId: ctx.credential.personId,
             }),
           );
+    const interviewDraft =
+      record.readsCurrentTopic && detail.viewerCanReply && detail.closedAt === null
+        ? await getInterviewDraft(
+            ctx.db,
+            employerViewer(ctx.viewer),
+            ctx.credential,
+            threadId,
+            ctx.locale ?? DEFAULT_LOCALE,
+          )
+        : undefined;
     return {
       thread: {
         ...toEmployerThreadDetail(detail),
+        ...(interviewDraft && { interviewDraft }),
         ...materialState,
         ...(slotProposal === undefined ? {} : { slotProposal }),
       },

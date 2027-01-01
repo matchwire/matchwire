@@ -2153,3 +2153,11 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   lose the entrance they have today. **Mock.** None: the dialog and the row
   are faces that exist (`Dialog`, the delegation ledger's row). No new
   components, tokens or colors.
+
+- **D-490** 2027-01-01 (active). The staff member who confirmed an interview
+  can open a suggested reply from the report. Show the source and full text
+  just above the reply field while D-217 and D-375 allow a reply. A secondary
+  button inserts the text into an empty field and focuses it. **Rejected.**
+  Prefilling the field could replace a reply in progress. Sending from the
+  report would skip review. **Mock.** None. The existing chat keeps one
+  primary action for sending.

@@ -4,6 +4,7 @@ import {
   type EmployerAsks,
   type EvaluationAspectAnswer,
   REPORT_EVENTS_MAX,
+  OPEN_THREAD_INPUT_VERSION,
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
@@ -12,9 +13,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   asksForJobs,
   declineClustersForJob,
-  type EmployerAskDraftSource,
+  getInterviewDraft,
   respondToAsk,
 } from "./employer-asks";
+import { openThread } from "./messaging";
+import { confirmInterviewSlot, cancelInterviewSlot, proposeInterviewSlot } from "./interview-slots";
 import { interviewChoiceAnswerItems } from "./evaluation-requests";
 import { saveJobBrief } from "./job-briefs";
 import {
@@ -25,6 +28,8 @@ import {
   impressions,
   interests,
   interviewConfirmations,
+  orgMemberships,
+  jobStaffAssignments,
   jobs,
   notificationDeliveries,
   organizations,
@@ -35,6 +40,8 @@ import {
   createTestDb,
   first,
   openCandidacyForTest,
+  futureSlotStart,
+  setRecruitmentForTest,
   type TestDb,
   truncateAll,
 } from "./testing/harness";
@@ -115,16 +122,8 @@ const windowInput = (jobIds: string[]) => ({
   now: NOW,
 });
 
-const read = (jobIds: string[], draftSource?: EmployerAskDraftSource): Promise<EmployerAsks> =>
-  draftSource === undefined
-    ? asksForJobs(t.db, context(), { side: "staff", personId: null }, windowInput(jobIds))
-    : asksForJobs(
-        t.db,
-        context(),
-        { side: "staff", personId: null },
-        windowInput(jobIds),
-        draftSource,
-      );
+const read = (jobIds: string[]): Promise<EmployerAsks> =>
+  asksForJobs(t.db, context(), { side: "staff", personId: null }, windowInput(jobIds));
 
 describe("asksForJobs derives entries per read and never stores them", () => {
   it("an in-window event × unwritten brief fires tell_unwritten end to end", async () => {
@@ -253,49 +252,149 @@ describe("asksForJobs derives entries per read and never stores them", () => {
 });
 
 describe("routes drafting rework only through a provider", () => {
-  it("the default provider is empty: fact-only, no rework entry ever", async () => {
+  it("an unbound viewer sees only facts for a job without an interview", async () => {
     const job = await seedJob();
     await seedConversation(job.id);
     const asks = await read([job.id]);
     expect(asks.items.every((entry) => entry.kind === "fact")).toBe(true);
   });
 
-  it("a provider draft ref surfaces as a rework entry, and `viewed` suppresses it", async () => {
-    const job = await seedJob();
-    const threadId = randomUUID();
-    const provider: EmployerAskDraftSource = {
-      async listDrafts() {
-        return [
-          {
-            jobId: job.id,
-            threadId,
-            refKey: "draft:1",
-            source: { type: "event", kind: "replied", occurredAt: IN_WINDOW },
-          },
-        ];
-      },
+  async function fixture(identified = true) {
+    const { id: jobId } = await seedJob();
+    const [author, colleague, candidate] = await Promise.all(
+      ["Author", "Colleague", "Candidate"].map(
+        async (name) =>
+          first(
+            await t.db
+              .insert(persons)
+              .values({
+                name,
+                resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name } },
+              })
+              .returning(),
+          ).id,
+      ),
+    );
+    if (!author || !colleague || !candidate) throw new Error("missing participant");
+    await t.db.insert(orgMemberships).values(
+      [author, colleague].map((personId) => ({
+        organizationId,
+        personId,
+        role: "admin" as const,
+      })),
+    );
+    const { id: threadId } = await openThread(t.db, {
+      organizationId,
+      schemaVersion: OPEN_THREAD_INPUT_VERSION,
+      subject: { kind: "job", ref: jobId },
+      participants: [
+        { personId: author, role: "employer" },
+        { personId: candidate, role: "candidate" },
+      ],
+    });
+    const { candidacy } = await openCandidacyForTest(t.db, { personId: candidate, jobId });
+    const confirm = async () => {
+      const { id: slotId } = await proposeInterviewSlot(t.db, context(), {
+        candidacyId: candidacy.id,
+        startsAt: futureSlotStart(70),
+      });
+      return confirmInterviewSlot(t.db, context(), {
+        slotId,
+        ...(identified && { actorPersonId: author }),
+      });
     };
-    const asks = await read([job.id], provider);
-    expect(asks.items).toEqual([
-      expect.objectContaining({
-        rule: "agent_draft",
-        kind: "rework",
-        input: { kind: "thread", threadId },
-        refKey: "draft:1",
-      }),
-    ]);
+    const slot = await confirm();
+    const offered = async (
+      personId: string | null = author,
+      now = new Date(),
+      window: "m1" | "m3" = "m1",
+    ) =>
+      (
+        await asksForJobs(
+          t.db,
+          context(),
+          { side: "staff", personId },
+          { jobIds: [jobId], timeZone: "UTC", now, window },
+        )
+      ).items.filter((row) => row.rule === "agent_draft");
+    const draft = (personId: string | null = author, ctx = context()) =>
+      getInterviewDraft(t.db, ctx, { personId }, threadId, "en");
+    return { author, colleague, jobId, threadId, slot, offered, draft, confirm };
+  }
+
+  it("offers an invitation only in the report window and keeps the draft after viewing", async () => {
+    const { slot, offered, draft, author } = await fixture();
+    const { refKey, jobId } = first(await offered());
+    const later = futureSlotStart(45);
+    expect(await offered(author, later)).toEqual([]);
+    expect(await offered(author, later, "m3")).toHaveLength(1);
+    expect(await offered(author, slot.startsAt, "m3")).toEqual([]);
     await respondToAsk(
       t.db,
       context(),
-      { personId: null },
-      {
-        jobId: job.id,
-        rule: "agent_draft",
-        refKey: "draft:1",
-        response: "viewed",
-      },
+      { personId: author },
+      { jobId, rule: "agent_draft", response: "viewed", refKey },
     );
-    await expect(read([job.id], provider)).resolves.toEqual({ items: [] });
+    expect(await offered()).toEqual([]);
+    expect(await draft()).toMatchObject({
+      source: { kind: "interview_confirmed", occurredAt: slot.confirmedAt?.toISOString() },
+    });
+  });
+
+  it("reveals nothing for a missing confirmer", async () => {
+    const { offered, draft } = await fixture(false);
+    expect(await offered()).toEqual([]);
+    expect(await draft()).toBeUndefined();
+  });
+
+  it("refuses another reader, a changed reference and lost authority without saving", async () => {
+    const { author, colleague, jobId, draft, offered } = await fixture();
+    const { refKey } = first(await offered());
+    const refused = async (personId: string | null, key = refKey, ctx = context()) => {
+      await expect(
+        respondToAsk(
+          t.db,
+          ctx,
+          { personId },
+          { jobId, rule: "agent_draft", refKey: key, response: "viewed" },
+        ),
+      ).rejects.toMatchObject({ reason: "job_not_found" });
+    };
+    await refused(author, `${refKey}0`);
+    await refused(author, refKey, otherContext());
+    expect(await draft(author, otherContext())).toBeUndefined();
+    for (const reader of [null, colleague]) {
+      expect(await offered(reader)).toEqual([]);
+      expect(await draft(reader)).toBeUndefined();
+      await refused(reader);
+    }
+    await t.db
+      .insert(jobStaffAssignments)
+      .values({ jobId, organizationId, personId: colleague, role: "owner" });
+    await t.db.update(jobs).set({ assigneeOnly: true }).where(eq(jobs.id, jobId));
+    expect(await draft()).toBeUndefined();
+    await refused(author);
+    await t.db.update(jobs).set({ assigneeOnly: false }).where(eq(jobs.id, jobId));
+    await t.db
+      .update(orgMemberships)
+      .set({ role: "member" })
+      .where(eq(orgMemberships.personId, author));
+    expect(await offered()).toEqual([]);
+    expect(await draft()).toBeUndefined();
+    await refused(author);
+    expect(await t.db.select().from(employerAskResponses)).toEqual([]);
+  });
+
+  it("drops the draft when recruiting stops or the first confirmation is cancelled or replaced", async () => {
+    const { slot, jobId, draft, confirm, author } = await fixture();
+    expect(await draft()).toBeDefined();
+    await setRecruitmentForTest(t.db, { organizationId, jobId }, "on_hold");
+    expect(await draft()).toBeUndefined();
+    await setRecruitmentForTest(t.db, { organizationId, jobId }, "open");
+    await cancelInterviewSlot(t.db, context(), { slotId: slot.id, actorPersonId: author });
+    expect(await draft()).toBeUndefined();
+    await confirm();
+    expect(await draft()).toBeUndefined();
   });
 });
 

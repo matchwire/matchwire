@@ -3,6 +3,9 @@ import {
   answerAgreement,
   answerProposal,
   contactShareRecords,
+  confirmInterviewSlot,
+  proposeInterviewSlot,
+  setPersonTimeZone,
   createCandidateProfile,
   createJobPosting,
   deletePerson,
@@ -36,6 +39,7 @@ import {
   createTestDb,
   first,
   futureSlotStart,
+  openCandidacyForTest,
   seedEngineExposure,
   type TestDb,
   truncateAll,
@@ -43,6 +47,7 @@ import {
 import {
   CANDIDATE_PROFILE_VERSION,
   type CandidateProfile,
+  interviewDraftText,
   MESSAGE_BODY_MAX_LENGTH,
   OPEN_THREAD_INPUT_VERSION,
   POST_MESSAGE_INPUT_VERSION,
@@ -446,6 +451,43 @@ describe("list_employer_threads (read, no gate, no impressions)", () => {
 });
 
 describe("get_employer_thread (read, no gate)", () => {
+  it("shares the same confirmation draft only with the confirmer's connection", async () => {
+    const { threadId, jobId } = await seedThread();
+    const { personId: colleague } = await createCandidateProfile(t.db, {
+      resume: employerResume(),
+    });
+    await t.db
+      .insert(orgMemberships)
+      .values({ organizationId, personId: colleague, role: "admin" });
+    await setPersonTimeZone(t.db, { personId: employerId, timeZone: "Asia/Tokyo" });
+    const { candidacy } = await openCandidacyForTest(t.db, { personId: candidateId, jobId });
+    const startsAt = futureSlotStart(5);
+    const slot = await proposeInterviewSlot(t.db, viewer, { candidacyId: candidacy.id, startsAt });
+    const { confirmedAt } = await confirmInterviewSlot(t.db, viewer, {
+      slotId: slot.id,
+      actorPersonId: employerId,
+    });
+    for (const personId of [employerId, colleague, null]) {
+      const { client, close } = await connectedClient({
+        ...gateContext(),
+        locale: "ja",
+        credential: { scopes: ["*"], personId, realm: "employer" },
+      });
+      try {
+        const { thread } = getOutput.parse(
+          (await call(client, "get_employer_thread", { threadId })).structuredContent,
+        );
+        if (personId === employerId)
+          expect(thread.interviewDraft).toEqual({
+            body: interviewDraftText(startsAt, "ja", "Asia/Tokyo"),
+            source: { kind: "interview_confirmed", occurredAt: confirmedAt?.toISOString() },
+          });
+        else expect(thread).not.toHaveProperty("interviewDraft");
+      } finally {
+        await close();
+      }
+    }
+  });
   it("the job's owner who was never seated replies through reply_to_candidate, reads senderSide employer, and a member who is neither staff nor admin reads viewerCanReply false", async () => {
     const { threadId, jobId } = await seedThread();
     const owner = await createCandidateProfile(t.db, {
