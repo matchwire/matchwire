@@ -130,7 +130,7 @@ follow-up or asking for a label for it.
 Retain the keys of this run's Todo filings in `agent-runtime`
 and give them to `next`, whatever the scope. While `--max-units`
 allows another start and the maintainer has not stopped the run, close
-only when each is done, held or Paused. Exclude filings that either
+only when each is done, held or waiting for an outside event. Exclude filings that either
 section below sends elsewhere (ADR-0239).
 
 ### Give a bug of the application its own label
@@ -255,7 +255,7 @@ run's own filings can fill the other slots.
 
 - A unit occupies a slot from its claim through Gate 1, build and Gate 2.
 - Free the slot when you record the result in step 5, release a duplicate
-  (ADR-0180), move the issue to the held set or set it to Paused.
+  (ADR-0180), move the issue to the held set or make it wait for an outside event.
 - If `next` finds nothing ready, stop selecting for this wake. Close under
   step 7 only when nothing is ready, you own no units and no check is running.
 

@@ -32,7 +32,7 @@ exception. Name an owner for every open question.
   and reads it, for example by dispatching the scheduled workflow on `main`.
   When nothing can start it, name the criterion as a check that leaves the
   unit: the merge owner files a check issue that says what to read and where,
-  sets it Paused with the first day to look (`agent-runtime`),
+  makes it wait for the first day to look (`agent-runtime`),
   whatever state the run files in, relates it to the unit and records the unit
   done. A later issue depends on the check issue only when it needs the
   check's result (ADR-0239).

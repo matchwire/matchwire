@@ -64,7 +64,7 @@ outside Git.
    Match the repository ID, issue ID and number. Require an open issue
    with empty `assignees`, only the expected kind among the two quality
    labels, and the status Todo. Verify label IDs and names. Reject
-   `verification-pending`, `held`, `needs-human`, local holds and any
+   `verification-pending`, `needs-human`, a Start date, local holds and any
    changed or incomplete observation. Before each new start
    require `readQualitySweepAllowance` from
    `@matchwire/evals/quality-sweep-admission` to return `ready` with positive

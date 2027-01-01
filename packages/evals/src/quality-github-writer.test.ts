@@ -427,7 +427,7 @@ test.each(["exact", "extra-label", "status-ignored"])(
     const issue = f.issues[0]!;
     expect(issue.labels).toEqual([{ id: 33, name: "quality-bug" }]);
     expect(issue.status).toEqual(status.todo);
-    if (mode === "extra-label") issue.labels.push({ id: 90, name: "held" });
+    if (mode === "extra-label") issue.labels.push({ id: 90, name: "needs-human" });
     if (mode === "status-ignored") issue.status = status.backlog;
     const result = await f.writer().run(input, original);
     expect(result.state).toBe(mode === "exact" ? "complete" : "pending");

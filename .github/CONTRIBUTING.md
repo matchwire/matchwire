@@ -35,9 +35,9 @@ Follow it by hand, or let an agent carry the maintainer's steps with
 | 6. Merge  | Answer the review.                                                               | Merge once the review and checks pass. Add `verification-pending`.                                                                           |
 | 7. Verify | Say if the problem remains.                                                      | Check the acceptance criteria on `main` and comment the result. Close the issue as completed and remove the label.                           |
 
-The issue's status shows how far it is. `held` pauses an issue, and `needs-human` marks a decision that only a
-maintainer can make. If a check fails after the merge, the issue stays open
-and the repair gets an issue of its own.
+The issue's status shows how far it is. `needs-human` marks a decision that
+only a maintainer can make. If a check fails after the merge, the issue stays
+open and the repair gets an issue of its own.
 
 ## Roadmap
 

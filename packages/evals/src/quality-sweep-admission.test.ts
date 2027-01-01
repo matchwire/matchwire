@@ -149,7 +149,6 @@ test.each<[string, State]>([
     "awaiting verification",
     { labels: ["quality-bug", "verification-pending"], status: status.started },
   ],
-  ["held in progress", { labels: ["quality-bug", "held"], status: status.started }],
 ])("holds while another unit is %s, even when no local start names it", async (_, state) => {
   expect(await github([issue(1, state), todo]).read()).toEqual(pending("owned work unresolved"));
 });

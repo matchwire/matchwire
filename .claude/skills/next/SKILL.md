@@ -32,19 +32,19 @@ URL does not resolve, report the command's sentence and stop.
 Exclude these:
 
 - an issue that the caller holds at Gate 1
-- an issue In Progress, because another driver has claimed it
+- an issue In Progress, because another driver has claimed it or it waits
+  for an event with no known day
 - an issue labelled `quality-bug` or `quality-harness`, because
   `sweep-quality-issues` carries it
 - an issue whose author cannot write to the repository
 
 Then choose in this order:
 
-1. **Due checks come first.** Among Paused issues due today or earlier,
-   pick the earliest due date regardless of blockers or `needs-human`.
-   `unit` checks the event without a draft. Skip a Paused issue with a
-   future date. Report a `held` issue in Todo that has no Start date, and
-   do not offer it (ADR-0239).
-2. **Otherwise consider Todo issues.** Require every blocker to have
+1. **Due checks come first.** An issue in Todo with a Start date waits
+   until that day. Among those due today or earlier, pick the earliest date
+   regardless of blockers or `needs-human`. `unit` checks the event without
+   a draft. Skip an issue with a future date (ADR-0239).
+2. **Otherwise consider Todo issues with no Start date.** Require every blocker to have
    cleared, including blockers outside the scope.
 
 ## 3. Rank eligible Todo issues
@@ -66,11 +66,11 @@ The label puts it last and Gate 1 can hold the draft.
 - Give the number, URL, key, title, any `Type` (PRD or Spec, Spec when the
   body names none), `docs/research` references and one line explaining the
   choice.
-- Confirm that blockers cleared. For a due check, give the due date
+- Confirm that blockers cleared. For a due check, give the Start date
   and say it is due instead.
 - With the choice, list each candidate waiting on a blocker that no
-  run takes up. Give the number and state of each such blocker (Paused,
-  Shelved or Backlog), even outside the scope.
+  run takes up. Give the number and state of each such blocker (waiting
+  or Backlog), even outside the scope.
 - Report what the command says about the scope beyond its issues: other
   repositories, an incomplete list, ignored parameters or a closed place.
 - List each Todo candidate that you left out because its author cannot

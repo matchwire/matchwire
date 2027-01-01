@@ -229,7 +229,7 @@ The writer job then ends red.
 
 To stop a sweep, end its Claude Code session. Keep the private recovery files.
 The next sweep resumes the same reservation from them. To keep an issue out of
-new repairs, add the `held` label.
+new repairs, move it to Backlog.
 
 ## When to add Python (DeepEval)
 

@@ -46,7 +46,7 @@ closed such a line when the issue moved, because the issue moved in the
 tracker. On 2026-12-19 the ledger still held open `pending` lines for
 three issues that the tracker showed as Done. The same wait was
 also written in two other places: the tracker state of the issue, which was In
-Progress, In Review, Todo or Paused from one issue to the next, and the run's
+Progress, In Review or Todo from one issue to the next, and the run's
 held set, which ends with the run. A run that waited for such an event
 stopped, and the maintainer started it again.
 
@@ -189,7 +189,7 @@ leaves git:
   learning with no unit goes there directly and has no ledger kind. The state
   "an issue WAITS" lives on the issue: its status and labels, a comment that
   says what the wait needs, and the Start date when the wait is for an outside
-  event (ADR-0239). That covers a wait for an outside event (Paused), for the maintainer's
+  event (ADR-0239). That covers a wait for an outside event, for the maintainer's
   answer (Todo with the brief as a comment, and the `needs-human` label where
   the maintainer set it) and for the maintainer's hands. A `pending` line
   records one thing: a write that an outage kept from GitHub (`LOOP.md`

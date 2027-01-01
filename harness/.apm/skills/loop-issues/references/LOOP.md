@@ -48,7 +48,7 @@ iteration. It decides eligibility. If nothing is ready, follow step 7,
 subject to the slot rules in `loop-issues`.
 
 Claim the issue as [Claim a unit](ISSUES.md#claim-a-unit) says. If another
-driver holds it, reselect. For a due check, move Paused to In Progress and
+driver holds it, reselect. For a due check, move Todo to In Progress and
 dispatch `/unit <issue> check`. It needs no claim and no start, even at zero.
 
 ### 3. Assign the draft and build to separate agents
@@ -222,7 +222,7 @@ steps before recording completion or cleaning up.
 2. Run `just progress-append done <key> <PR URL> '<summary>' --issue-url <issue URL> …`
    with about 300 characters (ADR-0110). Then
    [finish the unit](ISSUES.md#finish-a-unit) on GitHub. File any later
-   check that the spec names as Paused (`/spec`).
+   check that the spec names (`/spec`).
 3. Only after merge and builder completion run
    `just worktree-clean <qualified-name> <qualified-branch>`. Report a
    refusal and continue. Retry exit 3 later (ADR-0074).
@@ -235,7 +235,8 @@ Read the current invocation again as `agent-runtime` directs.
 ### 7. Close
 
 Report completed issues and PRs, filings, deferrals and holds with reasons.
-Include Paused issues in scope and their due dates.
+Include the issues in scope that wait for an outside event, with the day
+to check or, for one In Progress without a day, the event.
 For an autonomous run include every decision posted on an issue. Give the
 question, options, choice and reason so the maintainer can reverse it.
 Unless the maintainer stopped the run, end by asking for held decisions

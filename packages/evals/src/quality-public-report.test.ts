@@ -116,14 +116,14 @@ test.each(["status", "label-add", "comment"])(
   async (loss) => {
     const f = setup(),
       row = f.community();
-    row.labels.push({ id: 38, name: "held" });
+    row.labels.push({ id: 39, name: "needs-human" });
     f.lose.add(loss);
     expect(await f.submit()).toMatchObject({ state: "pending" });
     for (let i = 0; i < 2; i++)
       expect(await f.submit()).toEqual({ state: "complete", owner: "github:11:100:42" });
     expect(f.issues).toHaveLength(1);
     expect(row).toMatchObject({ body: "My report", assignees: [{ id: 77 }] });
-    expect(row.labels.map((l) => l.name)).toEqual(["bug", "held", "quality-bug"]);
+    expect(row.labels.map((l) => l.name)).toEqual(["bug", "needs-human", "quality-bug"]);
     expect(row.status).toEqual(status.todo);
     expect(f.calls.filter((c) => c.startsWith("PATCH"))).toHaveLength(1);
     expect(f.comments).toHaveLength(1);

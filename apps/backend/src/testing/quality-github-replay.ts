@@ -180,7 +180,6 @@ export async function replayGitHubRepair(
     if (status?.state === "done") return { state: "already-verified", owner } as const;
     if (
       status?.state !== "verification-pending" ||
-      status.held ||
       status.needsHuman ||
       issue.native.state !== "open" ||
       (issue.native.state_reason !== null && issue.native.state_reason !== "reopened")
@@ -201,7 +200,6 @@ export async function replayGitHubRepair(
       row.nativeState !== issue.native.state ||
       row.stateReason !== issue.native.state_reason ||
       row.state !== status.state ||
-      row.held ||
       row.needsHuman ||
       row.invocationHeld ||
       !row.dependenciesComplete ||
