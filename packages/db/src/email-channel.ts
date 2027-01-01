@@ -87,7 +87,7 @@ export interface NotificationEmailRecipient {
  * notification belongs to and is not read yet: the unguessable recipient
  * token alone anchors the read, and a multi-seat staff person resolves their
  * OLDEST seat, deterministically. That seat can be at another organization,
- * so a caller that prints facts of the notification's organization compares
+ * so a caller that prints the candidate's name or words compares
  * `seatOrganizationId` first. Fail closed: erased/unknown tokens and
  * unverified addresses answer `null`.
  */

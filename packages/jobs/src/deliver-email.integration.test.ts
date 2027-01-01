@@ -182,12 +182,12 @@ const deps = (send: SendNotificationMail, attempt = 1) => ({
 describe("deliver-email worker", () => {
   it("proposal_received counts the jobs still awaiting an answer — a job that completed mutual on the spot rides mutual_interest instead", async () => {
     const { person } = await seedCandidate("en");
-    const seedJob = async (title: string) =>
+    const seedJob = async (title: string, owner = organizationId) =>
       first(
         await t.db
           .insert(jobs)
           .values({
-            organizationId,
+            organizationId: owner,
             title,
             posting: {
               schemaVersion: JOB_POSTING_VERSION,
@@ -225,7 +225,27 @@ describe("deliver-email worker", () => {
         jobId,
         kind: "offered",
       })),
+      // Another organization's proposal of the same instant: a job here, terms below.
+      {
+        organizationId: olderOrganizationId,
+        provenance: "provided",
+        occurredAt: proposedAt,
+        actorToken: crypto.randomUUID(),
+        direction: "job_to_person",
+        personToken: person.subjectToken,
+        jobId: await seedJob("D", olderOrganizationId),
+        kind: "offered",
+      },
     ]);
+    const { person: recorder } = await seedStaff();
+    await t.db.insert(agreements).values({
+      organizationId: olderOrganizationId,
+      personId: person.id,
+      threadId: null,
+      origin: "proposal",
+      recordedByPersonId: recorder.id,
+      recordedAt: proposedAt,
+    });
     await publishNotification(
       t.db,
       {
@@ -1563,15 +1583,12 @@ describe("deliver-email worker — arm-split stage mail + direct landings (ADR-0
   }
 
   it("offered re-reads the transition arm: offer copy + the engagement-room landing — from a job that carries another organization's id", async () => {
-    // Foreign payload axis: the send-time subject re-reads must resolve by
-    // the delivery row's own refs.
-    const decoyOrganizationId = olderOrganizationId;
     const { person } = await seedCandidate("ja");
     const { jobId, attempt } = await seedStageAttempt(person.id, "offered");
     const { send, calls } = fakeSend();
     await deliverEmail(
       t.db,
-      { organizationId: decoyOrganizationId, emailDeliveryId: attempt.id },
+      { organizationId: olderOrganizationId, emailDeliveryId: attempt.id },
       webDeps(send),
     );
     expect(calls).toHaveLength(1);

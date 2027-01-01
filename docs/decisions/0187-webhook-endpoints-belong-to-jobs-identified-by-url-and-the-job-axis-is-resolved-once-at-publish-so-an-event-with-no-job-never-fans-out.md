@@ -140,7 +140,7 @@ know their job only at the fire point and leave no trace of it on the row.
   (the inbox, `list_notification_deliveries`) are unchanged. The email, push
   and SMS channels and the message digest left the `oldestOrganizationId` seam
   on 2027-01-01: each queues the organization that the delivery row carries,
-  and the worker that sends the message reads it from that row.
+  and a worker that needs the organization reads it from that row.
 - `webhook_endpoint_disabled` stays an in-app-only alert to the endpoint's
   creator (ADR-0106): its subject is the endpoint, whose event holds no job
   axis, and a webhook announcing its own death is the loop the kind exists

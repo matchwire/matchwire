@@ -50,9 +50,8 @@ export async function recheckRevocation(
     .where(eq(verificationAnnotations.method, "vc_reference"));
   if (pairs.length === 0) return;
 
-  // Annotations are service-global; the disclosure-context seam still wants
-  // a organization id, satisfied by the deterministic oldest organization until
-  // the context vocabulary itself is cleaned up.
+  // Annotations are service-global: the id only says whether the deployment
+  // has an organization at all, and no read below is scoped by it.
   const organizationId = await withTransaction(db, oldestOrganizationId);
   if (organizationId === undefined) return;
 

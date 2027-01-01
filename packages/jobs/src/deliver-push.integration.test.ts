@@ -281,10 +281,11 @@ describe("deliver-push worker", () => {
     );
     const attempt = first(await t.db.select().from(pushDeliveries));
     const { send, calls } = fakeSend();
-    const decoy = first(
-      await t.db.insert(organizations).values({ name: "decoy-oldest" }).returning(),
+    await deliverPush(
+      t.db,
+      { organizationId: olderOrganizationId, pushDeliveryId: attempt.id },
+      deps(send),
     );
-    await deliverPush(t.db, { organizationId: decoy.id, pushDeliveryId: attempt.id }, deps(send));
     expect(calls).toHaveLength(1);
     const payload = JSON.parse(calls[0]?.payload ?? "{}");
     expect(payload.url).toBe(`https://app.example.com/messages/${thread.id}`);
@@ -589,7 +590,7 @@ describe("deliver-push worker", () => {
     expect(payload.url).toBe(`https://app.example.com/engagements/${job.id}`);
   });
 
-  it("a proposal push counts the jobs of the organization that proposed — from a job that carries another organization's id", async () => {
+  it("a proposal push counts the proposed jobs — from a job that carries another organization's id", async () => {
     const { person } = await seedAttempt("en");
     await t.db.delete(pushDeliveries);
     const proposedAt = new Date("2026-06-01T09:00:00Z");
