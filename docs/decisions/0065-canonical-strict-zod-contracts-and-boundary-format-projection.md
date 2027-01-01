@@ -62,9 +62,9 @@ documents and external exports, can only be changed by migrating every row.
    Schema documents and are deliberately not served.
 
    A new major leaves the preceding snapshot frozen and available (point 5).
-   Of the [sixteen contracts removed from core](../../packages/schema/README.md#read-an-old-document),
-   fourteen ended outright and two moved to EE. None has a successor at the
-   old URI. When a contract ends, the frozen snapshots of its earlier
+   Of the [nineteen schema URIs retired from core](../../packages/schema/README.md#read-an-old-document),
+   seventeen belong to contracts that ended and two to contracts that moved
+   to EE. None has a successor at the old URI. When a contract ends, the frozen snapshots of its earlier
    majors end with it. `candidacy` and `requisition` are the first ended
    contracts that had one. The last snapshot could misdescribe an older
    document because the schema could change within a major. Serving a
@@ -143,13 +143,11 @@ documents and external exports, can only be changed by migrating every row.
    `visibility`. D15 also narrowed candidacy's `origin` to `external` and
    employment's `endReason` to `resignation` | `termination`. Decision D10 dropped the
    rule-presence boolean from talent-pool-entry and restricted the
-   talent-pool-member-entry `source` to `manual`. None has a persisted
-   or external old-major carrier: the employment
-   document is built and parsed in one process, and the other four are
-   never produced outside it. The v1 snapshots of employment,
-   talent-pool-entry and talent-pool-member-entry are hash-pinned and stay
-   served at their `$id`. Those of requisition and candidacy ended with
-   their contracts (point 3).
+   talent-pool-member-entry `source` to `manual`. None had a persisted
+   or external carrier of the old major. The v1 snapshots of talent-pool-entry
+   and talent-pool-member-entry remain hash-pinned and available at their
+   `$id`. Those of requisition, candidacy and employment ended with their
+   contracts (point 3).
 
    Revised 2026-09-06: CandidateProfile 3.0.0 dropped the retired
    keys (`desiredSalary`, `languages[].cefr` / `jlpt`, the side-job values of
@@ -203,12 +201,12 @@ documents and external exports, can only be changed by migrating every row.
    PR body (`packages/mcp/contracts/README.md`). The strict parse has no v1
    acceptance window; a caller sending `source` is refused at the boundary.
 
-   Revised 2026-12-27: Employment 3.0.0 has neither `organizationId` nor
-   `requisitionId`. The stored row takes its organization from the request,
-   and the application of a hire names the opening. The change follows the
-   same procedure (a)–(c): employment v2 is hash-pinned and stays served at
-   its `$id` beside v1, and there is no acceptance window, because the
-   document is still built and parsed in one process.
+   Versions 1 and 2 of the Employment schema required `organizationId` and
+   allowed an optional `requisitionId`. Version 3 omitted both fields. The
+   writer took the organization from the request and the opening from the
+   selection. It built and parsed the document in one process, so the change
+   needed no acceptance window. Both earlier snapshots remained available until the
+   document itself ended (ADR-0066, point 4). All three URIs now follow point 3.
 
    The `unit` of a desired salary in CandidateProfile is always `YEAR`, and
    no code uses the value. It stays until the next major of CandidateProfile,

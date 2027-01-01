@@ -72,7 +72,6 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 - [candidate-profile schema v4](https://matchwire.dev/schema/candidate-profile/4): JSON Schema of the candidate-profile document contract, served at its `$id`
 - [candidate-search-facets schema v2](https://matchwire.dev/schema/candidate-search-facets/2): JSON Schema of the candidate-search-facets document contract, served at its `$id`
 - [company-profile schema v2](https://matchwire.dev/schema/company-profile/2): JSON Schema of the company-profile document contract, served at its `$id`
-- [employment schema v3](https://matchwire.dev/schema/employment/3): JSON Schema of the employment document contract, served at its `$id`
 - [job-posting schema v3](https://matchwire.dev/schema/job-posting/3): JSON Schema of the job-posting document contract, served at its `$id`
 - [job-search-facets schema v1](https://matchwire.dev/schema/job-search-facets/1): JSON Schema of the job-search-facets document contract, served at its `$id`
 - [job-search-hit schema v3](https://matchwire.dev/schema/job-search-hit/3): JSON Schema of the job-search-hit document contract, served at its `$id`

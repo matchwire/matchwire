@@ -8,7 +8,6 @@ import { companyProfileSchema } from "./company-profile";
 import { candidateEvaluationSchema } from "./evaluation";
 import { candidateProfileSchema } from "./candidate";
 import { anonymousCandidateProfileSchema } from "./disclosure";
-import { employmentSchema } from "./employment";
 import { jobPostingSchema } from "./job";
 import { candidateSearchFacetsSchema } from "./candidate-facets";
 import { jobSearchFacetsSchema, jobSearchHitSchema } from "./job-search";
@@ -22,7 +21,6 @@ import {
   CANDIDATE_PROFILE_SCHEMA_ID,
   CANDIDATE_SEARCH_FACETS_SCHEMA_ID,
   COMPANY_PROFILE_SCHEMA_ID,
-  EMPLOYMENT_SCHEMA_ID,
   JOB_POSTING_SCHEMA_ID,
   JOB_SEARCH_FACETS_SCHEMA_ID,
   JOB_SEARCH_HIT_SCHEMA_ID,
@@ -84,8 +82,6 @@ const FROZEN_SNAPSHOTS: Readonly<Record<string, string>> = {
     "889bb1670e7fcc61e300a993611445e281035c7e71b5eb5740bbb687dc0d3d5b",
   "talent-pool-member-entry.v1.schema.json":
     "9d8eff4a71d669dc2b8bfedf24a66c5c6dd442a893be3e75931e99c1c602245f",
-  "employment.v1.schema.json": "6c03992735e20216b0b1122f835324b5c0b8b80b15b31c77ba2ccd502d6a860c",
-  "employment.v2.schema.json": "4ceb9f508de9863d12fa343474f9e98bd3b26bb38e76f1f70b0dba4685ab32a0",
   "talent-pool-member-entry.v2.schema.json":
     "51e85728bd4eac51b2a5585450b3d89d9263a47d42a1186bc68f99f03d5e692b",
   "candidate-profile.v2.schema.json":
@@ -272,7 +268,6 @@ const RENDERED: ReadonlyArray<
     companyProfileSchema,
     "company-profile.v2.schema.json",
   ],
-  ["Employment", EMPLOYMENT_SCHEMA_ID, employmentSchema, "employment.v3.schema.json"],
   [
     "AnonymousCandidateProfile",
     ANONYMOUS_CANDIDATE_PROFILE_SCHEMA_ID,
