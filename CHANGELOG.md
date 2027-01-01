@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/matchwire/matchwire/compare/v0.7.0...v0.7.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **notifications:** read a message's facts from the organization it is about ([#55](https://github.com/matchwire/matchwire/issues/55)) ([5c85b2b](https://github.com/matchwire/matchwire/commit/5c85b2bc15b3760a9ecd3ee79a06d362b9a02895))
+
 ## [0.7.0](https://github.com/matchwire/matchwire/compare/v0.6.0...v0.7.0) (2027-01-01)
 
 
