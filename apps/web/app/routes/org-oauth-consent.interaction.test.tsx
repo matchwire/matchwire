@@ -30,7 +30,9 @@ const LOADER_DATA = {
   organizationName: "Example Corp",
   staffName: "Taro Recruiter",
   staffEmail: "taro@example.com",
-  scopes: ["posting:write", "offline_access"],
+  seat: "evaluator",
+  screen: "shown",
+  scopes: ["evaluation:read", "evaluation:write", "offline_access"],
   addedScopeLabels: {},
   grant: "client_id=codex&scope=posting%3Awrite&sig=signed",
   returnHost: "claude.ai",
@@ -175,4 +177,31 @@ describe("spins only the selected consent action", () => {
     expectIdle("org-oauth-consent-deny");
     expect(document.activeElement).toBe(hand("org-oauth-consent-approve"));
   });
+});
+
+it("keeps the selected reads through a failed submission and retries with the same choice", async () => {
+  await mount();
+  const read = container.querySelector<HTMLInputElement>('input[value="read"]');
+  const full = container.querySelector<HTMLInputElement>('input[value="full"]');
+  if (!read || !full) throw new Error("missing choices");
+  expect(full.checked).toBe(true);
+  const row = () => container.querySelector('[data-testid="org-oauth-scope-evaluation_write"]');
+  await pressFocused("org-oauth-consent-scopes-toggle");
+  await act(async () => read.click());
+  expect(row()).toBeNull();
+  await act(async () => full.click());
+  expect(row()).not.toBeNull();
+  await act(async () => read.click());
+  expect(hand("org-oauth-consent-scopes-toggle").textContent).toContain("2件");
+  expect(
+    container.querySelector('[data-testid="org-oauth-scope-offline_access"]')?.textContent,
+  ).toBe("アプリは再確認なしで接続を更新できます。");
+  const release = hold();
+  await pressFocused("org-oauth-consent-approve");
+  expect(read.disabled).toBe(true);
+  await release();
+  expect(read.checked).toBe(true);
+  expect(row()).toBeNull();
+  await pressFocused("org-oauth-consent-approve");
+  expect(actionBodies.map((body) => body.tier)).toEqual(["read", "read"]);
 });

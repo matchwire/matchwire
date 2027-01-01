@@ -1018,6 +1018,16 @@ exception on the staff screen: that seat is shown, and granted, only the scopes
 its own tools bill and the keepalive ([app/auth/staff-consent-seat.server.ts](app/auth/staff-consent-seat.server.ts)),
 so an added scope is neither drawn nor granted there.
 
+When the eligible request includes both reads and writes, the person can
+choose **View only** instead of **View and act**. The server checks the
+signed request, account and displayed role again. It keeps requested read
+scopes, including module reads, and eligible identity and renewal scopes.
+The current staff role can narrow the grant further. A new approval
+replaces the stored consent but leaves earlier tokens valid. Revoke the
+connection in **Settings → AI agents** first to end that access. An attempt
+to write without its scope returns `403 insufficient_scope`. The client
+can request authorization again.
+
 ## Entrances an EE module imports
 
 The EE web module, installed as a package rather than checked out beside this

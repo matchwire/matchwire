@@ -119,10 +119,11 @@ function cookieOf(headers: Headers): string {
 async function staffCookie(
   email = `staff-${randomUUID()}@example.com`,
   role: "member" | "evaluator" = "member",
+  org = organizationId,
 ): Promise<string> {
   const created = await createStaffInvitation(
     getDb(),
-    { organizationId },
+    { organizationId: org },
     { email, role, invitedByPersonId: inviterId },
   );
   const accepted = await acceptInvitation(new Request(`${ORIGIN}/org/invite`), {
@@ -210,6 +211,14 @@ async function runConsentLoader(url: string, cookie: string): Promise<unknown> {
     return new Response(null);
   });
   return result;
+}
+
+async function screenFor(cookie: string, oauthQuery: string) {
+  return (
+    (await runConsentLoader(`${ORIGIN}/org/oauth/consent?${oauthQuery}`, cookie)) as {
+      screen: string;
+    }
+  ).screen;
 }
 
 /** Runs the consent PAGE action (accept/deny form post) with the i18n middleware. */
@@ -550,7 +559,11 @@ describe("consent page: acting identity, signed grant, safe redirect", () => {
     );
     expect(authorizeResponse.status).toBe(302);
     const oauthQuery = signedQueryOf(authorizeResponse.headers.get("location") ?? "");
-    const result = await runConsentAction(cookie, { _action: "accept", oauth_query: oauthQuery });
+    const result = await runConsentAction(cookie, {
+      _action: "accept",
+      oauth_query: oauthQuery,
+      screen: await screenFor(cookie, oauthQuery),
+    });
     // Uniform failure, never a redirect() onto the hostile scheme.
     expect(result).not.toBeInstanceOf(Response);
     expect((result as { init?: { status?: number } }).init?.status).toBe(400);
@@ -563,6 +576,7 @@ describe("consent page: acting identity, signed grant, safe redirect", () => {
     const result = await runConsentAction(cookie, {
       _action: "accept",
       oauth_query: new URL(url).searchParams.toString(),
+      screen: await screenFor(cookie, new URL(url).searchParams.toString()),
     });
     expect(result).toBeInstanceOf(Response);
     const location = (result as Response).headers.get("location") ?? "";
@@ -1205,6 +1219,7 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
     expect(url.searchParams.get("scope")?.split(" ").sort()).toEqual([...FULL_ASK].sort());
     return {
       url: url.toString(),
+      screen: await screenFor(cookie, url.searchParams.toString()),
       oauthQuery: url.searchParams.toString(),
       verifier,
     };
@@ -1217,12 +1232,16 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
   async function accept(
     cookie: string,
     clientId: string,
-    ask: { oauthQuery: string; verifier: string },
+    ask: { oauthQuery: string; verifier: string; screen: string },
     fields: Record<string, string> = {},
   ) {
     const result = await runConsentAction(cookie, {
       _action: "accept",
       oauth_query: ask.oauthQuery,
+      screen: ask.screen,
+      ...(new URLSearchParams(ask.oauthQuery).get("scope")?.includes(":write")
+        ? { tier: "full" }
+        : {}),
       ...fields,
     });
     expect(result).toBeInstanceOf(Response);
@@ -1246,6 +1265,55 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
     return { ...body, error: null, scopes: body.scope.split(" ").sort() };
   }
 
+  it.each(["evaluator", "member"] as const)(
+    "limits a %s read choice through exchange and refresh",
+    async (role) => {
+      const clientId = await registerClient();
+      const staff = await staffIn(role);
+      const ask = await fullAsk(staff.cookie, clientId);
+      const shown: Record<string, string> =
+        role === "evaluator" ? { consent_seat: "evaluator" } : {};
+      const changed: Record<string, string> =
+        role === "evaluator" ? {} : { consent_seat: "evaluator" };
+      const post = {
+        _action: "accept",
+        oauth_query: ask.oauthQuery,
+        screen: ask.screen,
+        tier: "read",
+      };
+      expect(await runConsentAction(staff.cookie, { ...post, ...changed })).toMatchObject({
+        init: { status: 400 },
+      });
+      const colleague = await staffCookie(undefined, role);
+      expect(await runConsentAction(colleague, { ...post, ...shown })).toMatchObject({
+        init: { status: 400 },
+      });
+      const other = first(
+        await t.db
+          .insert(organizations)
+          .values({ name: "Other", requireStaffTwoFactor: false })
+          .returning(),
+      );
+      const swapped = await staffCookie(undefined, role, other.id);
+      expect(await runConsentAction(swapped, { ...post, ...shown })).toMatchObject({
+        init: { status: 400 },
+      });
+      expect(await t.db.select().from(staffAuthOauthConsents)).toEqual([]);
+      const expected = (role === "evaluator" ? EVALUATOR_GRANT : FULL_ASK)
+        .filter((s) => s.endsWith(":read") || s === "offline_access")
+        .sort();
+      const granted = await accept(staff.cookie, clientId, ask, { ...shown, tier: "read" });
+      expect(granted.scopes).toEqual(expected);
+      expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes.sort()).toEqual(
+        expected,
+      );
+      const live = await resolveStaffOAuthAccessToken(getDb(), granted.access_token);
+      expect([...(live?.scopes ?? [])].sort()).toEqual(expected);
+      const refreshed = await refreshToken(clientId, granted.refresh_token);
+      expect(((await refreshed.json()) as IssuedPair).scope.split(" ").sort()).toEqual(expected);
+    },
+  );
+
   it("an evaluator asked for all 23 is shown 4 and granted 4: the token, the resolved credential and the refreshed token carry the seat's scopes and nothing else", async () => {
     const clientId = await registerClient();
     const evaluator = await staffIn("evaluator");
@@ -1258,6 +1326,9 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
       consent_seat: "evaluator",
     });
     expect(granted.scopes).toEqual([...EVALUATOR_GRANT].sort());
+    expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes.sort()).toEqual(
+      [...EVALUATOR_GRANT].sort(),
+    );
     const resolved = await resolveStaffOAuthAccessToken(getDb(), granted.access_token);
     expect([...(resolved?.scopes ?? [])].sort()).toEqual([...EVALUATOR_GRANT].sort());
     const refreshed = await refreshToken(clientId, granted.refresh_token);
@@ -1274,7 +1345,14 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
     const shown = await shownTo(ask.url, member.cookie);
     expect(shown.seat).toBe("full");
     expect([...shown.scopes].sort()).toEqual([...FULL_ASK].sort());
-    expect((await accept(member.cookie, clientId, ask)).scopes).toEqual([...FULL_ASK].sort());
+    const granted = await accept(member.cookie, clientId, ask);
+    const expected = [...FULL_ASK].sort();
+    expect(granted.scopes).toEqual(expected);
+    expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes.sort()).toEqual(expected);
+    const live = await resolveStaffOAuthAccessToken(getDb(), granted.access_token);
+    expect([...(live?.scopes ?? [])].sort()).toEqual(expected);
+    const refreshed = await refreshToken(clientId, granted.refresh_token);
+    expect(((await refreshed.json()) as IssuedPair).scope.split(" ").sort()).toEqual(expected);
   });
 
   it("the narrower of the screen read and the seat held at the press is granted, both ways round", async () => {
@@ -1362,7 +1440,11 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
     const refused = await accept(
       evaluator.cookie,
       clientId,
-      { oauthQuery: url.searchParams.toString(), verifier },
+      {
+        oauthQuery: url.searchParams.toString(),
+        verifier,
+        screen: await screenFor(evaluator.cookie, url.searchParams.toString()),
+      },
       { consent_seat: "evaluator" },
     );
     expect(refused.error).toBe("access_denied");

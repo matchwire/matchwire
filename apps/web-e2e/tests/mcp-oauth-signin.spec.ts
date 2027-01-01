@@ -131,3 +131,48 @@ test("Staff password sign-in advances MCP authorization to consent", async ({ pa
   await expect(page.getByTestId("org-oauth-consent-approve")).toBeVisible();
   expectDocumentReach(seen, "/api/org-auth/oauth2/authorize", "/org/oauth/authorize");
 });
+
+test("a native consent post grants only the selected reads before scripts load", async ({
+  page,
+  browser,
+}) => {
+  const clientId = await registerClient(page, "/api/auth/oauth2/register");
+  await signIn(page, `connect-${randomUUID()}@example.com`, "Read only");
+  const noScript = await browser.newPage({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+  });
+  try {
+    await noScript.goto(
+      new URL(
+        authorizeUrl("/api/auth/oauth2/authorize", clientId, {
+          scope: "profile:read profile:write offline_access",
+        }),
+        page.url(),
+      ).href,
+    );
+    await noScript.locator('input[value="read"]').check();
+    // Forward the browser's native form once. Stop at the 302 so the browser
+    // never follows a redirect to the off-origin fixture.
+    let status = 0;
+    let location = "";
+    await noScript.route("**/oauth/consent**", async (route) => {
+      const result = await route.fetch({ maxRedirects: 0 });
+      status = result.status();
+      location = result.headers().location ?? "";
+      await route.fulfill({ body: "Done" });
+    });
+    await noScript.getByTestId("oauth-consent-approve").click();
+    expect(status).toBe(302);
+    expect(location).toMatch(/^https:\/\/client\.example\/callback\?.*code=/);
+    const stored = await withDb((client) =>
+      client.query<{ scopes: string[] }>(
+        "SELECT scopes FROM candidate_auth_oauth_consents WHERE client_id = $1",
+        [clientId],
+      ),
+    );
+    expect(stored.rows[0]?.scopes.sort()).toEqual(["offline_access", "profile:read"]);
+  } finally {
+    await noScript.close();
+  }
+});

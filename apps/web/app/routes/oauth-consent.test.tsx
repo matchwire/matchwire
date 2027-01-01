@@ -20,6 +20,7 @@ function render(
     clientName: "Codex",
     scopes: FULL_GRANT,
     addedScopeLabels: {},
+    screen: "shown",
     grant: "client_id=codex&scope=profile%3Aread&sig=signed",
     returnHost: "claude.ai",
     account: { name: "Hana Verify", email: "hana@example.com" },
@@ -367,4 +368,19 @@ it("does not infer an action from identity, renewal or an unknown grant", () => 
   const markup = render({ scopes: ["openid", "email", "offline_access", "intent_write"] });
   expect(elementByTestId(markup, "oauth-consent-summary").text).toBe("");
   expect(markup).not.toContain("応募");
+});
+
+it("offers a single choice of access only when the person could read and act", () => {
+  for (const scopes of [["openid"], ["profile:read"], ["profile:write"]]) {
+    const markup = render({ scopes });
+    expect(markup).not.toContain('name="tier"');
+    expect(markup).not.toContain("権限を絞っても");
+  }
+  const mixed = render({ scopes: ["extra:read", "profile:write"] });
+  expect(mixed.match(/name="tier"/g)).toHaveLength(2);
+  expect(mixed).toContain("権限を絞っても");
+  expect(mixed).toContain('name="screen" value="shown"');
+  expect(mixed.indexOf('name="tier"')).toBeLessThan(
+    mixed.indexOf('data-testid="oauth-consent-summary"'),
+  );
 });
