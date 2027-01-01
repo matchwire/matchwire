@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -50,7 +60,9 @@ function readWorkflow() {
 function packagesWithTestInt() {
   const names = [];
   for (const dir of WORKSPACE_DIRS) {
-    for (const entry of readdirSync(join(REPO_ROOT, dir), { withFileTypes: true })) {
+    for (const entry of readdirSync(join(REPO_ROOT, dir), {
+      withFileTypes: true,
+    })) {
       if (!entry.isDirectory()) continue;
       const manifestPath = join(REPO_ROOT, dir, entry.name, "package.json");
       if (!existsSync(manifestPath)) continue;
@@ -323,4 +335,66 @@ test("a job that replays on the daily run, or a day without that run, is red", (
     delete doc.on.schedule;
   });
   assert.deepEqual(unscheduled, ["the daily run is scheduled by []"]);
+});
+
+/** Runs the judge's own script on a merge whose release side is `edit` of the bump from 0.8.1 to 0.9.0. */
+function judged(edit = (files) => files) {
+  const step = readWorkflow().jobs[JOB].steps.find((each) => each.if === RELEASE_HEAD_ONLY);
+  const filesAt = (version) => ({
+    ".release-please-manifest.json": `{\n  ".": "${version}"\n}\n`,
+    "CHANGELOG.md": `# ${version}\n`,
+    "docker/.env.example": `# MW_IMAGE_TAG=v${version} # x-release-please-version\n`,
+    "docker/compose.yaml": `image: web:v${version} # x-release-please-version\n`,
+    "package.json": `{\n  "version": "${version}",\n  "devDependencies": {\n    "a": "^0.8.15",\n    "b": "0.8.1"\n  }\n}\n`,
+    "packages/mcp/release-version.json": `{\n  "version": "${version}"\n}\n`,
+  });
+  const dir = mkdtempSync(join(tmpdir(), "mw-release-judge-"));
+  try {
+    const repo = join(dir, "repo");
+    mkdirSync(repo);
+    const git = (...args) =>
+      execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], {
+        cwd: repo,
+        stdio: "pipe",
+      });
+    const commit = (files) => {
+      for (const [path, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(repo, path)), { recursive: true });
+        writeFileSync(join(repo, path), text);
+      }
+      git("add", "-A");
+      git("-c", "commit.gpgsign=false", "commit", "-q", "--no-verify", "-m", "x");
+    };
+    git("init", "-q");
+    commit(filesAt("0.8.1"));
+    commit(edit(filesAt("0.9.0")));
+    return spawnSync("bash", ["-c", step.run], {
+      cwd: repo,
+      encoding: "utf8",
+      env: { ...process.env, BASE_REF: "main", RUNNER_TEMP: dir },
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("the judge passes a bump when a dependency's range holds the old version's digits", () => {
+  const { status, stdout, stderr } = judged();
+  assert.equal(status, 0, stdout + stderr);
+  assert.match(stdout, /^version only: 0\.8\.1 -> 0\.9\.0$/m);
+});
+
+test("the judge refuses a release PR that also moves a dependency or leaves a version behind", () => {
+  const moved = judged((files) => ({
+    ...files,
+    "package.json": files["package.json"].replace('"b": "0.8.1"', '"b": "0.9.0"'),
+  }));
+  assert.equal(moved.status, 1);
+  assert.match(moved.stdout, /package\.json differs from 0\.8\.1 replaced by 0\.9\.0/);
+  const left = judged((files) => ({
+    ...files,
+    "docker/compose.yaml": files["docker/compose.yaml"].replace("0.9.0", "0.8.1"),
+  }));
+  assert.equal(left.status, 1);
+  assert.match(left.stdout, /not a version-only change/);
 });

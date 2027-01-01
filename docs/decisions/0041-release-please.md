@@ -279,7 +279,10 @@ the branch used over 2026-11-25 to 2026-12-02; `db-int` now gives about a minute
 back, the service containers it starts on that head. `db-int`, a required context, still runs on that head, and its
 one step there checks the diff instead of the suites: the base is `main`, the manifest's version is `x.y.z` on both sides
 and different, no file outside the six changed, none was added, deleted or re-moded,
-and each of the five is the parent's file with the version replaced. A release that
+and each of the five is the parent's file with the version replaced on the lines that
+release-please writes: those marked `x-release-please-version` and a top-level version
+key. On 2027-01-01 the step replaced the version everywhere and refused 0.9.0, because
+the range `^0.8.15` of a dependency in `package.json` starts with 0.8.1. A release that
 starts moving a seventh file is red there until the list in `ci.yml` names it.
 
 The branch name only routes. Anyone can spell it, a fork included, and the author is no
