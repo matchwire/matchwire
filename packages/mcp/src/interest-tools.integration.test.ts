@@ -11,6 +11,7 @@ import {
   occupations,
   listInterestLensForPerson,
   listPairOriginsForJob,
+  listPersonMatchCards,
   matchCards,
   matchOutcomes,
   notificationDeliveries,
@@ -576,8 +577,9 @@ describe("express_interest while the job's organization is not taking new relati
     } finally {
       await employer.close();
     }
-    const cards = await t.db.select().from(matchCards);
-    expect(cards).toHaveLength(1);
+    const pendingCards = () => listPersonMatchCards(t.db, { personId: candidateId });
+    const cards = await pendingCards();
+    expect(cards).toMatchObject([{ jobId, proposalOfferedAt: expect.any(Date) }]);
     const deliveries = await interestDeliveries();
     await loadPausedOrganizations(() => false, [jobId]);
     const { client, close } = await connectedClient(candidateGateContext());
@@ -592,7 +594,7 @@ describe("express_interest while the job's organization is not taking new relati
         code: "refused",
         reason: "job_not_accepting",
       });
-      expect(await t.db.select().from(matchCards)).toEqual(cards);
+      expect(await pendingCards()).toEqual(cards);
       expect(await interestRows()).toHaveLength(1);
       expect(await interestDeliveries()).toEqual(deliveries);
       expect(await t.db.select().from(matchOutcomes)).toHaveLength(0);
