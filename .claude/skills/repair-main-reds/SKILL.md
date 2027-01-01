@@ -90,6 +90,7 @@ CI never files the failures of the workflows that `mainReds.unfiledWorkflows`
 in `harness.config.mjs` lists, so this report is where the maintainer learns of
 them. If the list has an entry, run `node packages/harness/src/main-reds.mjs 48`
 (installed package: `pnpm exec mw-main-reds 48`). Add one line to the report
-with the number of lines it printed for those workflows and the time of the
-newest. If the command exits 3, say that the count may be incomplete. Write
+for each of those workflows that it printed: the number after `red runs`, which
+counts the failed runs of that file, and the time of its newest line. If the
+command exits 3, say that the count may be incomplete. Write
 nothing about them in an issue, a comment or a PR.
