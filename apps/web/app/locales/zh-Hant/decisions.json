@@ -97,7 +97,7 @@
     "slotsHeldNote": "有{heldCount}個不在您可配合時段內的時段未列入選項。",
     "slotsNoneFit": "提議的時段都不符合您的可配合時段。",
     "slotsUnfilteredNote": "尚未登錄可配合時段，因此會原樣顯示所有提議時段。登錄後，就會縮小至適合您的時段。",
-    "termsAnsweredInterested": "您已選擇「有興趣」，雙方都有興趣。您與{companyName}的聊天話題現在是「約定的條件」。",
+    "termsAnsweredInterested": "您選擇「有興趣」時，雙方確認了彼此的意願，您與{companyName}的聊天話題變成了「約定的條件」。",
     "termsBrief": "不依賴職缺描述，條件在聊天中商談。",
     "termsTitle": "不依賴任何職缺的條件",
     "waitingSince": "於{date}送達"

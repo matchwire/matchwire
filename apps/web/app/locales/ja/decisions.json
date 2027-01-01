@@ -97,7 +97,7 @@
     "slotsHeldNote": "都合に合わない{heldCount}枠は、選択肢から外しています。",
     "slotsNoneFit": "都合に合う枠がありませんでした。",
     "slotsUnfilteredNote": "日程の都合が未登録のため、すべての候補枠をそのまま出しています。都合を入れると、合う枠だけに絞られます。",
-    "termsAnsweredInterested": "興味ありと答え、両想いになりました。{companyName}とのチャットの話題は「合意した条件」です。",
+    "termsAnsweredInterested": "「興味あり」と答えたときに両想いになり、{companyName}とのチャットの話題が「合意した条件」になりました。",
     "termsBrief": "求人票によらず、条件はチャットで話します。",
     "termsTitle": "求人によらない条件で",
     "waitingSince": "{date}に届きました"

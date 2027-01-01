@@ -861,7 +861,7 @@ describe("agreement candidacy state", () => {
       }
     });
 
-    it("keeps the ended topic and its interview state alongside a new question or refusal", () => {
+    it("keeps a new question visible even when a new interview starts on the previous terms", () => {
       const ended = terms({ state: "withdrawn", running: false });
       const detail = seatDetail({
         candidacy: { id: CANDIDACY_ID, state: "withdrawn" },
@@ -869,21 +869,23 @@ describe("agreement candidacy state", () => {
       });
       const record = 'data-testid="record-agreement"';
       expect(renderThread(detail)).toContain(record);
+      const waiting = "thread-agreement-waiting";
+      const masked = { id: AGREED_ID, answer: null, recordedAt: "2026-07-20T02:00:00Z" };
+      expect(renderThread({ ...detail, agreement: masked })).not.toContain(waiting);
+      const id = "77777777-7777-4777-8777-777777777778";
       for (const origin of ["chat", "proposal"]) {
         for (const answer of [null, "decline"]) {
-          const markup = renderThread({
-            ...detail,
-            agreement: {
-              id: EARLIER_ID,
-              origin,
-              answer,
-              recordedAt: "2026-07-21T03:00:00Z",
-            },
-          });
-          expect(markup).toContain("thread-agreement-topic-now");
-          expect(markup).toContain(
-            answer ? "thread-agreement-declined" : "thread-agreement-waiting",
+          const agreement = { id, origin, answer, recordedAt: "2026-07-21T03:00:00Z" };
+          const running = renderThread(
+            seatDetail({ agreedTerms: [terms({ state: "applied" })], agreement }),
           );
+          expect(running.includes(waiting)).toBe(answer === null);
+          expect(running).not.toContain("thread-agreement-declined");
+          expect(running).not.toContain(record);
+          expect(running).toContain("thread-agreement-topic-now");
+          const markup = renderThread({ ...detail, agreement });
+          expect(markup).toContain("thread-agreement-topic-now");
+          expect(markup).toContain(answer ? "thread-agreement-declined" : waiting);
           expect(markup).toContain(jaMessages.slots.withdrawnTermsNote);
           expect(markup.includes(record)).toBe(answer !== null);
         }

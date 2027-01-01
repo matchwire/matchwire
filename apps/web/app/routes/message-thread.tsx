@@ -1363,6 +1363,7 @@ interface PairAgreementLike {
 function AgreementSection({
   agreement,
   topicOpenedAt,
+  topicAgreementId,
   topicEnded,
   candidateLabel,
   dateLabel,
@@ -1371,6 +1372,7 @@ function AgreementSection({
   agreement: PairAgreementLike | null;
   /** When the chat's topic became the agreed terms — non-null iff the topic IS the agreement. */
   topicOpenedAt: string | Date | null;
+  topicAgreementId: string | null;
   topicEnded: boolean;
   candidateLabel: string;
   dateLabel: (value: string | Date) => string;
@@ -1379,7 +1381,7 @@ function AgreementSection({
   const { t } = useTranslation("messages");
   const canRecord = topicOpenedAt === null || topicEnded;
   const line =
-    agreement !== null && agreement.answer === null
+    agreement?.answer === null && agreement.id !== topicAgreementId
       ? {
           testId: "thread-agreement-waiting",
           text: t(
@@ -1389,7 +1391,7 @@ function AgreementSection({
             { date: dateLabel(agreement.recordedAt), name: candidateLabel },
           ),
         }
-      : agreement !== null && agreement.answer === "decline"
+      : canRecord && agreement?.answer === "decline"
         ? {
             testId: "thread-agreement-declined",
             text: t(
@@ -1409,7 +1411,7 @@ function AgreementSection({
           {t("thread.agreement.topicNow", { date: dateLabel(topicOpenedAt) })}
         </p>
       ) : null}
-      {!canRecord || line === null ? null : (
+      {line === null ? null : (
         <p className="text-body" data-testid={line.testId}>
           {line.text}
         </p>
@@ -2180,6 +2182,7 @@ function MessageThread({ loaderData, actionData }: Route.ComponentProps) {
         <AgreementSection
           agreement={pairAgreement}
           topicOpenedAt={agreementTopic?.openedAt ?? null}
+          topicAgreementId={agreementTopic?.agreementId ?? null}
           topicEnded={topicTerms?.running === false}
           candidateLabel={candidateLabel}
           dateLabel={(value) => formatDate(new Date(value), effectiveTimeZone, i18n.language)}

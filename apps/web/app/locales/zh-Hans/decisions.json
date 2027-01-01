@@ -97,7 +97,7 @@
     "slotsHeldNote": "有{heldCount}个时间段不符合你的空闲时间，因此未列入选项。",
     "slotsNoneFit": "提出的时间段均不符合你的空闲时间。",
     "slotsUnfilteredNote": "尚未登记空闲时间，因此会原样显示所有候选时间。登记空闲时间后，只会保留合适的时间段。",
-    "termsAnsweredInterested": "你已选择“感兴趣”，双方均感兴趣。你与{companyName}的聊天话题现在是“约定的条件”。",
+    "termsAnsweredInterested": "你选择“感兴趣”时，双方确认了彼此的意向，你与{companyName}的聊天话题变成了“约定的条件”。",
     "termsBrief": "不依赖职位描述，条件在聊天中商谈。",
     "termsTitle": "不依赖任何职位的条件",
     "waitingSince": "于{date}收到"

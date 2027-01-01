@@ -97,7 +97,7 @@
     "slotsHeldNote": "{heldCount, plural, one {# slot} other {# slots}} outside your availability {heldCount, plural, one {is} other {are}} left out of the choices.",
     "slotsNoneFit": "No proposed slot fits your availability.",
     "slotsUnfilteredNote": "No availability is registered, so every proposed slot is shown as-is. Register your availability and these narrow to slots that fit.",
-    "termsAnsweredInterested": "You chose “Interested”. The interest is mutual, and the topic of your chat with {companyName} is now “Agreed terms”.",
+    "termsAnsweredInterested": "When you chose “Interested”, the interest became mutual and “Agreed terms” became the topic of your chat with {companyName}.",
     "termsBrief": "The terms are not tied to a job posting and are talked about in the chat.",
     "termsTitle": "Terms independent of any job posting",
     "waitingSince": "Arrived {date}"

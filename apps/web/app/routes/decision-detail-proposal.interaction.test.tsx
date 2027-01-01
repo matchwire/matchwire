@@ -194,7 +194,7 @@ describe("switches standalone proposals to answered details immediately", () => 
     });
     expect(count("decision-proposal-answered-terms")).toBe(1);
     expect(byTestId("decision-proposal-answered-terms")?.textContent).toContain(
-      "チャットの話題は「合意した条件」です",
+      "チャットの話題が「合意した条件」になりました",
     );
     expect(byTestId("decision-proposal-chat-terms")?.getAttribute("href")).toBe(
       `/conversations/${THREAD}`,

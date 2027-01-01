@@ -1181,6 +1181,12 @@ describe("job-independent proposals under external publication C8", () => {
     );
     expect(await world()).toEqual(before);
     expect(await t.db.select().from(jobExternalPublications)).toHaveLength(1);
+
+    // A later mutual job changes the topic, but reopening Decisions still shows the earlier answer.
+    expect(await seedPairChat(preChat, other)).toBe(threadOf);
+    const after = await world();
+    expect(after.subject).toEqual({ subjectKind: "job", subjectRef: other });
+    expect(after.proposal).toEqual(before.proposal);
   });
 });
 
