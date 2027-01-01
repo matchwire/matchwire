@@ -2,6 +2,15 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { scenePersonByEmail, seedScenePublishedJob } from "../helpers/candidate-seed";
 import { withDb } from "../helpers/db";
+import {
+  collectPageMetrics,
+  PLANTED_WORD,
+  PLANTED_WORD_VIEWPORT,
+  pageOverflowPx,
+  plantedWordProblems,
+  plantUnbrokenWord,
+  TEXT_SPACING_CSS,
+} from "../helpers/reflow-geometry";
 import { personByEmail, signIn, signInStaff } from "../helpers/session";
 
 test.describe.configure({ mode: "serial" });
@@ -142,6 +151,32 @@ test("Staff propose an interview slot from the conversation (AC6)", async ({ pag
   await expect
     .poll(async () => (await interviewSlots()).map((slot) => slot.status))
     .toEqual(["proposed"]);
+});
+
+test("The proposed slot's label folds inside its row at 320px with wider text spacing", async ({
+  page,
+}) => {
+  // The label is a child of a wrapping row and as wide as its text. With a
+  // year beside a two-digit month and day it is wider than the row, a label
+  // no seeded slot has, and the reflow lane opens no thread with a slot. So
+  // the unbroken word of that lane is planted here.
+  await signInStaff(page, staffEmail, "Alex Recruiter");
+  await page.setViewportSize(PLANTED_WORD_VIEWPORT);
+  await page.goto(`/messages/${threadId}`);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  const label = page.getByTestId("thread-slots").locator("> li > span").first();
+  await expect(label).toBeVisible();
+  const testId = await label.getAttribute("data-testid");
+  expect(testId).toMatch(/^thread-slot-[0-9a-f]{8}-[0-9a-f-]{27}$/);
+  await page.addStyleTag({ content: TEXT_SPACING_CSS });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const row = { face: "the thread", testId: testId ?? "" };
+  const lines = await page.evaluate(plantUnbrokenWord, {
+    rows: [{ testId: row.testId }],
+    word: PLANTED_WORD,
+  });
+  expect(plantedWordProblems([row], lines)).toEqual([]);
+  expect(pageOverflowPx(await page.evaluate(collectPageMetrics))).toBeLessThanOrEqual(1);
 });
 
 test("The candidate responds from decisions and the job owner receives a notification (AC5)", async ({
