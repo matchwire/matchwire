@@ -394,6 +394,20 @@ describe("NOTIFICATION_WORK_CLASS (ADR-0147)", () => {
     expect(NOTIFICATION_PREFERENCE_KINDS).not.toContain("interview_result_recorded");
   });
 
+  it("notifies candidates about a sharing request but neither receipt", () => {
+    expect(NOTIFICATION_WORK_CLASS.material_request_received).toBe("decision_needed");
+    expect(isNotificationPreferenceKind("material_request_received")).toBe(true);
+    expect(NOTIFICATION_PREFERENCE_DEFAULTS.material_request_received).toEqual({
+      email: true,
+      push: true,
+      sms: false,
+    });
+    for (const kind of ["material_request_answered", "material_request_resolved"] as const) {
+      expect(NOTIFICATION_WORK_CLASS[kind]).toBe("announcement");
+      expect(isNotificationPreferenceKind(kind)).toBe(false);
+    }
+  });
+
   it("keeps candidate settings to kinds a candidate can actually receive", () => {
     expect(CANDIDATE_NOTIFICATION_PREFERENCE_KINDS).toEqual([
       "proposal_received",
@@ -405,6 +419,7 @@ describe("NOTIFICATION_WORK_CLASS (ADR-0147)", () => {
       "interview_slot_response_nudge",
       "message_received",
       "agreement_recorded",
+      "material_request_received",
     ]);
     expect(
       NOTIFICATION_PREFERENCE_KINDS.filter(
@@ -550,6 +565,7 @@ describe("staff preference rows and the slot fold", () => {
       "interview_debrief_reminder",
       "job_published",
       "agreement_recorded",
+      "material_request_received",
     ] as const) {
       expect(notificationRecipientRealmsFor(kind), kind).toEqual({ candidate: true, staff: false });
     }

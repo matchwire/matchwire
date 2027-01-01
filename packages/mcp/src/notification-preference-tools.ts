@@ -195,12 +195,8 @@ export const setNotificationPreferenceTool = defineTool({
   },
   inputSchema: {
     personId: z.uuid().describe(CONNECTED_PERSON_ID),
-    kind: z
-      .enum(CANDIDATE_NOTIFICATION_PREFERENCE_KINDS)
-      .describe("Which notification kind this cell is about."),
-    channel: z
-      .enum(NOTIFICATION_EXTERNAL_CHANNELS)
-      .describe("Which external channel this cell is about."),
+    kind: z.enum(CANDIDATE_NOTIFICATION_PREFERENCE_KINDS).describe("Notification kind."),
+    channel: z.enum(NOTIFICATION_EXTERNAL_CHANNELS).describe("Delivery channel."),
     enabled: z.boolean().describe("The value to store for this cell."),
   },
   outputSchema: {

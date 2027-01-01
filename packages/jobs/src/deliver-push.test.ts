@@ -8,6 +8,7 @@ it.each(SUPPORTED_LOCALES)(
     for (const [kind, realm, landingPath, path] of [
       ["proposal_received", "candidate", "/decisions?tab=match", "/decisions?tab=match"],
       ["proposal_received", "candidate", undefined, "/decisions"],
+      ["material_request_received", "candidate", undefined, "/decisions?tab=material"],
       [
         "interview_schedule_updated",
         "staff",

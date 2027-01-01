@@ -158,28 +158,32 @@ describe("/api/settings-notifications", () => {
     expect(data.emailConfigured).toBe(true);
   });
 
-  it("persists a toggle across reload", async () => {
-    const { cookie } = await candidateSession();
-    const result = await runAction(cookie, {
-      _action: "set",
-      kind: "mutual_interest",
-      channel: "email",
-      enabled: "false",
-    });
-    expect(result).toEqual({ ok: true, set: { kind: "mutual_interest", channel: "email" } });
-    const data = await runLoader(cookie);
-    expect(data.preferences.mutual_interest.email).toBe(false);
-    expect(data.preferences.mutual_interest.push).toBe(true);
-    // Toggle back on — the upsert updates the same row.
-    await runAction(cookie, {
-      _action: "set",
-      kind: "mutual_interest",
-      channel: "email",
-      enabled: "true",
-    });
-    const again = await runLoader(cookie);
-    expect(again.preferences.mutual_interest.email).toBe(true);
-  });
+  it.each(["mutual_interest", "material_request_received"] as const)(
+    "persists the %s email toggle across reload",
+    async (kind) => {
+      const { cookie } = await candidateSession();
+      const result = await runAction(cookie, {
+        _action: "set",
+        kind,
+        channel: "email",
+        enabled: "false",
+      });
+      expect(result).toEqual({ ok: true, set: { kind, channel: "email" } });
+      const data = await runLoader(cookie);
+      expect(data.preferences[kind].email).toBe(false);
+      expect(data.preferences[kind].push).toBe(true);
+      expect(data.preferences[kind].sms).toBe(false);
+      // Toggle back on — the upsert updates the same row.
+      await runAction(cookie, {
+        _action: "set",
+        kind,
+        channel: "email",
+        enabled: "true",
+      });
+      const again = await runLoader(cookie);
+      expect(again.preferences[kind].email).toBe(true);
+    },
+  );
 
   it("push subscribe → listed in the loader → unsubscribe roundtrip (action layer)", async () => {
     for (const key of VAPID_KEYS)

@@ -96,6 +96,19 @@ describe("resolveNotificationLanding — candidate realm", () => {
     ).resolves.toBe("/decisions");
   });
 
+  it("opens sharing requests without putting a job or agreement in the link", async () => {
+    const kind = "material_request_received";
+    const path = "/decisions?tab=material";
+    expect(notificationLandingFallbackFor(kind, "candidate")).toBe(path);
+    for (const subjectKind of ["job", "agreement"] as const) {
+      for (const subjectRef of [JOB, "malformed"]) {
+        await expect(
+          resolveNotificationLanding(input({ kind, subjectKind, subjectRef }), lookups()),
+        ).resolves.toBe(path);
+      }
+    }
+  });
+
   it("lands agreement_recorded on the agreement seat by its subject; a non-agreement subject falls back to the queue", async () => {
     const AGREEMENT = "66666666-6666-4666-8666-666666666666";
     await expect(

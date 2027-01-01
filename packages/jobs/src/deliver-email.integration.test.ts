@@ -20,6 +20,7 @@ import {
   publishNotification,
   recordEmailSuppression,
   requisitions,
+  setDisclosurePolicy,
   setNotificationPreference,
   setPersonLocale,
   setPersonTimeZone,
@@ -179,6 +180,18 @@ const deps = (send: SendNotificationMail, attempt = 1) => ({
   attempt,
   maxAttempts: DELIVER_EMAIL_MAX_ATTEMPTS,
 });
+
+async function seedDualRoleRecipient() {
+  const { person, email } = await seedStaff("en");
+  const candidateEmail = `cand-${crypto.randomUUID()}@example.com`;
+  await t.db.insert(candidateAuthUsers).values({
+    name: "Hana Recruiter",
+    email: candidateEmail,
+    emailVerified: true,
+    personId: person.id,
+  });
+  return { person, email, candidateEmail };
+}
 
 describe("deliver-email worker", () => {
   it("proposal_received counts the jobs still awaiting an answer — a job that completed mutual on the spot rides mutual_interest instead", async () => {
@@ -1559,6 +1572,12 @@ describe("deliver-email worker — arm-split stage mail + direct landings (ADR-0
 
   /** Walk a real candidacy through the choke to `to`; return its stage email attempt. */
   async function seedStageAttempt(personId: string, to: "offered" | "declined") {
+    await setDisclosurePolicy(t.db, {
+      personId,
+      actorPersonId: personId,
+      subject: "identity",
+      policy: "private",
+    });
     const jobId = await seedPublishedJob();
     const channels = [createEmailChannel(() => t.db, SMTP_ENV)];
     const { candidacy } = await openCandidacyForTest(t.db, { personId, jobId });
@@ -1580,12 +1599,22 @@ describe("deliver-email worker — arm-split stage mail + direct landings (ADR-0
       { candidacyId: candidacy.id, to },
       channels,
     );
-    return { jobId, attempt: first(await t.db.select().from(emailDeliveries)) };
+    const attempts = await t.db
+      .select({ id: emailDeliveries.id, kind: notificationDeliveries.kind })
+      .from(emailDeliveries)
+      .innerJoin(
+        notificationDeliveries,
+        eq(notificationDeliveries.id, emailDeliveries.notificationDeliveryId),
+      );
+    const attempt = first(attempts.filter((row) => row.kind === "candidacy_stage_changed"));
+    const requests = attempts.filter((row) => row.kind === "material_request_received");
+    expect(attempts).toHaveLength(to === "offered" ? 2 : 1);
+    return { jobId, attempt, request: () => first(requests) };
   }
 
   it("offered re-reads the transition arm: offer copy + the engagement-room landing — from a job that carries another organization's id", async () => {
     const { person } = await seedCandidate("ja");
-    const { jobId, attempt } = await seedStageAttempt(person.id, "offered");
+    const { jobId, attempt, request } = await seedStageAttempt(person.id, "offered");
     const { send, calls } = fakeSend();
     await deliverEmail(
       t.db,
@@ -1596,7 +1625,50 @@ describe("deliver-email worker — arm-split stage mail + direct landings (ADR-0
     expect(calls[0]?.subject).toBe(candidacyStageChangedMail("offered", { locale: "ja" }).subject);
     expect(calls[0]?.text).toContain(`https://app.example.com/engagements/${jobId}`);
     expect(calls[0]?.text).not.toContain("選考が進みました");
+
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: request().id }, webDeps(send));
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.subject).toBe(
+      notificationMailFor("material_request_received", { locale: "ja" }).subject,
+    );
+    expect(calls[1]?.text).toContain("https://app.example.com/decisions?tab=material");
   });
+
+  it.each(["muted", "login removed"])(
+    "skips a sharing request retry after a change to the candidate account (%s)",
+    async (reason) => {
+      const { person } = await seedDualRoleRecipient();
+      const { request } = await seedStageAttempt(person.id, "offered");
+      const task = { organizationId, emailDeliveryId: request().id };
+      const { send, calls } = fakeSend(new Error("temporary outage"));
+      await expect(deliverEmail(t.db, task, deps(send))).rejects.toThrow(/transient/);
+      expect(calls).toHaveLength(1);
+      if (reason === "muted") {
+        await setNotificationPreference(t.db, {
+          personId: person.id,
+          kind: "material_request_received",
+          channel: "email",
+          enabled: false,
+        });
+      } else {
+        await t.db.delete(candidateAuthUsers).where(eq(candidateAuthUsers.personId, person.id));
+      }
+      await deliverEmail(t.db, task, deps(send, 2));
+      expect(calls).toHaveLength(1);
+      const row = first(
+        await t.db
+          .select()
+          .from(emailDeliveries)
+          .where(eq(emailDeliveries.id, task.emailDeliveryId)),
+      );
+      expect(row.deliveredAt).toBeNull();
+      expect(row.lastError).toBe(
+        reason === "muted"
+          ? "material_request_received is off for email at send time"
+          : "recipient no longer resolves to a verified sign-in address for this kind",
+      );
+    },
+  );
 
   it("declined speaks the outcome: decline copy + the engagement-room landing", async () => {
     const { person } = await seedCandidate("en");
@@ -2064,18 +2136,6 @@ describe("deliver-email worker — staff recipients", () => {
     const [row] = await t.db.select().from(emailDeliveries);
     expect(row?.lastError).toContain("no longer resolves");
   });
-
-  async function seedDualRoleRecipient() {
-    const { person, email } = await seedStaff("en");
-    const candidateEmail = `cand-${crypto.randomUUID()}@example.com`;
-    await t.db.insert(candidateAuthUsers).values({
-      name: "Hana Recruiter",
-      email: candidateEmail,
-      emailVerified: true,
-      personId: person.id,
-    });
-    return { person, email, candidateEmail };
-  }
 
   it("a staff cancellation never goes to the candidate address after the staff sign-in ends", async () => {
     const { person } = await seedDualRoleRecipient();

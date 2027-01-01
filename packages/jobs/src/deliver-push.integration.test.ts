@@ -21,6 +21,7 @@ import {
   registerPushSubscription,
   removeOrgMember,
   requisitions,
+  setDisclosurePolicy,
   setNotificationPreference,
   setPersonLocale,
   staffAuthUsers,
@@ -719,8 +720,13 @@ describe("deliver-push worker", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("offered stage push re-reads the arm: offer copy + the SAME engagement-room landing the mail carries (ADR-0147)", async () => {
-    const { person } = await seedCandidateSubscriber("ja");
+  async function seedOffer(personId: string) {
+    await setDisclosurePolicy(t.db, {
+      personId,
+      actorPersonId: personId,
+      subject: "identity",
+      policy: "private",
+    });
     const job = first(
       await t.db
         .insert(jobs)
@@ -738,7 +744,7 @@ describe("deliver-push worker", () => {
         .returning(),
     );
     const channels = [createPushChannel(() => t.db, VAPID_ENV)];
-    const { candidacy } = await openCandidacyForTest(t.db, { personId: person.id, jobId: job.id });
+    const { candidacy } = await openCandidacyForTest(t.db, { personId, jobId: job.id });
     for (const step of ["screening_passed", "interviewing", "offered"] as const) {
       await transitionCandidacy(
         t.db,
@@ -747,16 +753,68 @@ describe("deliver-push worker", () => {
         channels,
       );
     }
-    // Only the offered arm wrote a push attempt (the announcement arms drop it).
-    const attempts = await t.db.select().from(pushDeliveries);
-    expect(attempts).toHaveLength(1);
-    const attempt = first(attempts);
+    const attempts = await t.db
+      .select({ id: pushDeliveries.id, kind: notificationDeliveries.kind })
+      .from(pushDeliveries)
+      .innerJoin(
+        notificationDeliveries,
+        eq(notificationDeliveries.id, pushDeliveries.notificationDeliveryId),
+      );
+    const attempt = first(attempts.filter((row) => row.kind === "candidacy_stage_changed"));
+    const requests = attempts.filter((row) => row.kind === "material_request_received");
+    expect(attempts).toHaveLength(2);
+    return { job, attempt, request: first(requests) };
+  }
+
+  it("sends the offer to the engagement and the sharing request to Decisions", async () => {
+    const { person } = await seedCandidateSubscriber("ja");
+    const { job, attempt, request } = await seedOffer(person.id);
     const { send, calls } = fakeSend();
     await deliverPush(t.db, { organizationId, pushDeliveryId: attempt.id }, deps(send));
     const payload = JSON.parse(calls[0]?.payload ?? "{}");
     expect(payload.title).toBe(candidacyStageChangedMail("offered", { locale: "ja" }).subject);
     expect(payload.url).toBe(`https://app.example.com/engagements/${job.id}`);
+
+    await deliverPush(t.db, { organizationId, pushDeliveryId: request.id }, deps(send));
+    expect(calls).toHaveLength(2);
+    expect(JSON.parse(calls[1]?.payload ?? "{}")).toMatchObject({
+      title: notificationMailFor("material_request_received", { locale: "ja" }).subject,
+      url: "https://app.example.com/decisions?tab=material",
+    });
   });
+
+  it.each(["muted", "login removed"])(
+    "skips a sharing request retry after a change to the candidate account (%s)",
+    async (reason) => {
+      const { person } = await seedDualRoleSubscriber();
+      const { request } = await seedOffer(person.id);
+      const task = { organizationId, pushDeliveryId: request.id };
+      const { send, calls } = fakeSend(statusError(503));
+      await expect(deliverPush(t.db, task, deps(send))).rejects.toThrow(/transient/);
+      expect(calls).toHaveLength(1);
+      if (reason === "muted") {
+        await setNotificationPreference(t.db, {
+          personId: person.id,
+          kind: "material_request_received",
+          channel: "push",
+          enabled: false,
+        });
+      } else {
+        await t.db.delete(candidateAuthUsers).where(eq(candidateAuthUsers.personId, person.id));
+      }
+      await deliverPush(t.db, task, deps(send, 2));
+      expect(calls).toHaveLength(1);
+      const row = first(
+        await t.db.select().from(pushDeliveries).where(eq(pushDeliveries.id, task.pushDeliveryId)),
+      );
+      expect(row.deliveredAt).toBeNull();
+      expect(row.lastError).toBe(
+        reason === "muted"
+          ? "material_request_received is off for push at send time"
+          : "recipient has no sign-in for material_request_received at send time",
+      );
+    },
+  );
 
   async function queueProposal(recipientToken: string, proposedAt: Date) {
     await publishNotification(

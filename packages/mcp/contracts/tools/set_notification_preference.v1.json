@@ -21,9 +21,10 @@
           "interview_reminder",
           "interview_slot_response_nudge",
           "message_received",
-          "agreement_recorded"
+          "agreement_recorded",
+          "material_request_received"
         ],
-        "description": "Which notification kind this cell is about."
+        "description": "Notification kind."
       },
       "channel": {
         "type": "string",
@@ -32,7 +33,7 @@
           "push",
           "sms"
         ],
-        "description": "Which external channel this cell is about."
+        "description": "Delivery channel."
       },
       "enabled": {
         "type": "boolean",
@@ -65,7 +66,8 @@
           "interview_reminder",
           "interview_slot_response_nudge",
           "message_received",
-          "agreement_recorded"
+          "agreement_recorded",
+          "material_request_received"
         ]
       },
       "channel": {
