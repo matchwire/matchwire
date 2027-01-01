@@ -119,10 +119,11 @@ function cookieOf(headers: Headers): string {
 async function staffCookie(
   email = `staff-${randomUUID()}@example.com`,
   role: "member" | "evaluator" = "member",
+  org = organizationId,
 ): Promise<string> {
   const created = await createStaffInvitation(
     getDb(),
-    { organizationId },
+    { organizationId: org },
     { email, role, invitedByPersonId: inviterId },
   );
   const accepted = await acceptInvitation(new Request(`${ORIGIN}/org/invite`), {
@@ -1283,7 +1284,14 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
       expect(await runConsentAction(staff.cookie, { ...post, ...changed })).toMatchObject({
         init: { status: 400 },
       });
-      expect(await runConsentAction(await staffCookie(), { ...post, ...shown })).toMatchObject({
+      const other = first(
+        await t.db
+          .insert(organizations)
+          .values({ name: "Other", requireStaffTwoFactor: false })
+          .returning(),
+      );
+      const swapped = await staffCookie(undefined, role, other.id);
+      expect(await runConsentAction(swapped, { ...post, ...shown })).toMatchObject({
         init: { status: 400 },
       });
       expect(await t.db.select().from(staffAuthOauthConsents)).toEqual([]);
@@ -1314,6 +1322,9 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
       consent_seat: "evaluator",
     });
     expect(granted.scopes).toEqual([...EVALUATOR_GRANT].sort());
+    expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes.sort()).toEqual(
+      [...EVALUATOR_GRANT].sort(),
+    );
     const resolved = await resolveStaffOAuthAccessToken(getDb(), granted.access_token);
     expect([...(resolved?.scopes ?? [])].sort()).toEqual([...EVALUATOR_GRANT].sort());
     const refreshed = await refreshToken(clientId, granted.refresh_token);
@@ -1330,7 +1341,14 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
     const shown = await shownTo(ask.url, member.cookie);
     expect(shown.seat).toBe("full");
     expect([...shown.scopes].sort()).toEqual([...FULL_ASK].sort());
-    expect((await accept(member.cookie, clientId, ask)).scopes).toEqual([...FULL_ASK].sort());
+    const granted = await accept(member.cookie, clientId, ask);
+    const expected = [...FULL_ASK].sort();
+    expect(granted.scopes).toEqual(expected);
+    expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes.sort()).toEqual(expected);
+    const live = await resolveStaffOAuthAccessToken(getDb(), granted.access_token);
+    expect([...(live?.scopes ?? [])].sort()).toEqual(expected);
+    const refreshed = await refreshToken(clientId, granted.refresh_token);
+    expect(((await refreshed.json()) as IssuedPair).scope.split(" ").sort()).toEqual(expected);
   });
 
   it("the narrower of the screen read and the seat held at the press is granted, both ways round", async () => {
