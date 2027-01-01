@@ -196,16 +196,15 @@ export const listProposalOptionsTool = defineTool({
   subject: { field: "actorPersonId", binding: "ifBoundElseMember" },
   title: "List the jobs you may propose to a candidate",
   description:
-    "List the visible published jobs and independent terms the company could propose to one " +
-    "candidate. " +
+    "List visible published jobs and independent terms for one candidate. " +
     TARGET_GUIDANCE +
-    "Unbound keys exclude assignee-only jobs. Check origin and current.state. A passed " +
-    "job may be proposed again. When proposable is false, propose_jobs refuses. A " +
-    "job on hold, filled or closed gives not_accepting. Any other job gives no reason. " +
-    "Terms have no flag. When selection on the latest visible terms ends, terms.current is null. " +
-    "A pass does not guarantee eligibility. cannot_propose names details.terms only for terms " +
-    "alone. Without a match, current application or earlier proposal on a visible job the " +
-    "result is empty and proposing returns pair_not_formed. " +
+    "Unbound keys exclude assignee-only jobs. Check origin and current.state. " +
+    "You can propose passed jobs again. If proposable is false, propose_jobs refuses. " +
+    "Only jobs on hold, filled or closed give a reason (not_accepting). " +
+    "Terms have no flag. A pass does not guarantee eligibility. terms.current is null " +
+    "once selection on the latest visible terms ends. cannot_propose names details.terms " +
+    "only for terms alone. Without a match, active application or prior proposal on a " +
+    "visible job, the list is empty and proposals fail with pair_not_formed. " +
     LAST_PAGE_SENTENCE +
     " " +
     OCCUPATION_ID_SENTENCE,

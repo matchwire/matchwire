@@ -420,7 +420,7 @@
     "description": "1件の求人の選考を変更日時の新しい順に、氏名、状態、プロフィールの版、確定した面談があれば開始時刻とともに返します。求人が見えない場合や存在しない場合は、選考がない場合と同じ空の一覧を返します。nextCursorがnullなら最終ページです。"
   },
   "list_proposal_options": {
-    "source": "e6c33c370aab2fb8692b29539158d248f44e109cc2252a8da95bea5b3d2506c7",
+    "source": "5f9ed9d013627450ac707e4b03da8d28c1b6789fbb0008669983a5fa3d214586",
     "title": "候補者に提案できる求人を一覧で取得する",
     "description": "候補者1人に企業が提案できる、閲覧可能な公開求人と求人によらない条件を返します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。個人に紐づかないキーでは担当者限定の求人を除きます。originとcurrent.stateを確認します。見送られた求人も再提案できます。proposableがfalseならpropose_jobsは拒否します。一時停止、充足、クローズの求人ではnot_acceptingを返し、それ以外では理由を示しません。閲覧できる最新の合意について選考が終わるとterms.currentはnullになります。見送りだけでは再提案の可否は決まりません。条件にはこのフラグがなく、cannot_proposeがdetails.termsで条件を示すのは、条件だけを提案したときに限ります。閲覧できる求人でマッチ、取り下げていない応募、過去の提案のいずれもなければ結果は空で、提案するとpair_not_formedを返します。nextCursorがnullなら最終ページです。職種はidで識別します。nameには操作の主体となる本人の保存言語を使い、本人がいなければ接続の言語を使います。"
   },

@@ -420,7 +420,7 @@
     "description": "按最近更改时间从新到旧列出一个职位的选拔记录，附姓名、状态、个人资料版本和已确认面试的开始时间（如有）。职位不可见或不存在时，与没有选拔记录的职位一样返回空列表。nextCursor为null表示已到最后一页。"
   },
   "list_proposal_options": {
-    "source": "e6c33c370aab2fb8692b29539158d248f44e109cc2252a8da95bea5b3d2506c7",
+    "source": "5f9ed9d013627450ac707e4b03da8d28c1b6789fbb0008669983a5fa3d214586",
     "title": "列出可向候选人提案的职位",
     "description": "列出公司可向一位候选人提案的可见已发布职位和独立于职位的条件。请在personToken和threadId中任选其一。可从list_matched_candidates或list_job_interests获取personToken。使用threadId时，聊天必须仍在进行中，且您能看到当前话题。可从list_employer_threads或get_employer_thread获取该值。也可使用get_pipeline_candidacy返回的非null的threadId。未绑定的密钥看不到仅负责人可见的职位。请查看origin和current.state。跳过的职位可再次提案。proposable为false时，propose_jobs会拒绝操作。暂停中、已招满或已关闭的职位返回not_accepting，其他情况不说明理由。按你能看到的最新约定条件进行的选拔结束后，terms.current为null。仅凭候选人跳过提案，无法判断能否再次提案。独立条件没有该标记。只有单独提出条件时，cannot_propose才会指出details.terms。若可见职位上没有匹配、尚未撤回的应聘或以往提案，结果为空，提案会返回pair_not_formed。nextCursor为null表示已到最后一页。请用id识别职业。名称按本次调用所代表的人保存的语言显示，未代表任何人时使用连接的语言。"
   },
