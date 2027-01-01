@@ -119,5 +119,7 @@
     "staff": "{startsAt}与{candidateName}的面谈，已由{candidateName}取消。是提出新的候选日期还是放弃，已放入待决定事项。"
   },
   "availability": "{candidateName}方便的时间段：「{note}」",
+  "company": "公司：{organizationName}",
+  "companyLogin": "请先用收到此邮件的邮箱地址登录，再打开链接。",
   "sms": "matchwire 面试提醒：预定开始时间 {startsAt}"
 }

@@ -75,12 +75,13 @@ async function seedMessageDelivery(
   recipientToken: string,
   occurredAt: Date,
   sender = organizationId,
+  addressedTo: "candidate" | "staff" = "candidate",
 ) {
   await publishNotification(
     t.db,
     {
       schemaVersion: NOTIFICATION_EVENT_VERSION,
-      addressedTo: "candidate",
+      addressedTo,
       kind: "message_received",
       organizationId: sender,
       recipientToken,
@@ -247,9 +248,11 @@ describe("message digest roll-up", () => {
     };
     const verifiedStaff = await seedStaff(true);
     const unverified = await seedStaff(false);
-    await seedMessageDelivery(verifiedStaff.subjectToken, new Date("2026-07-17T00:00:00Z"));
-    await seedMessageDelivery(unverified.subjectToken, new Date("2026-07-17T00:03:00Z"));
-    await seedMessageDelivery(verifiedStaff.subjectToken, new Date("2026-07-17T00:05:00Z"));
+    const toStaff = (token: string, at: string) =>
+      seedMessageDelivery(token, new Date(at), organizationId, "staff");
+    await toStaff(verifiedStaff.subjectToken, "2026-07-17T00:00:00Z");
+    await toStaff(unverified.subjectToken, "2026-07-17T00:03:00Z");
+    await toStaff(verifiedStaff.subjectToken, "2026-07-17T00:05:00Z");
     const now = () => new Date("2026-07-17T00:10:00Z");
 
     await publishMessageDigests(t.db, { env: SMTP_ENV, now });
@@ -261,5 +264,56 @@ describe("message digest roll-up", () => {
     // Re-scan absorbs on the same anchor for staff exactly as for candidates.
     await publishMessageDigests(t.db, { env: SMTP_ENV, now });
     expect(await t.db.select().from(emailDeliveries)).toHaveLength(1);
+  });
+
+  it("staff get one digest per organization they sign in to, beside the one they get as a candidate, on both channels", async () => {
+    const person = await seedCandidate();
+    const unopened = first(
+      await t.db.insert(organizations).values({ name: "no sign-in here" }).returning(),
+    ).id;
+    await t.db.insert(staffAuthUsers).values(
+      [organizationId, olderOrganizationId].map((seat) => ({
+        name: "Taro Candidate",
+        email: `staff-${crypto.randomUUID()}@example.com`,
+        emailVerified: true,
+        personId: person.id,
+        organizationId: seat,
+      })),
+    );
+    await registerPushSubscription(t.db, {
+      personId: person.id,
+      endpoint: `https://push.example.com/${crypto.randomUUID()}`,
+      p256dh: "key-p256dh",
+      auth: "key-auth",
+    });
+    const seed = async (minute: number, sender: string, side: "candidate" | "staff") => {
+      await seedMessageDelivery(
+        person.subjectToken,
+        new Date(Date.UTC(2026, 6, 17, 0, minute)),
+        sender,
+        side,
+      );
+      return await latestMessageDeliveryId();
+    };
+    await seed(0, olderOrganizationId, "staff");
+    await seed(1, olderOrganizationId, "candidate");
+    const olderStaff = await seed(2, olderOrganizationId, "staff");
+    const staff = await seed(3, organizationId, "staff");
+    const candidate = await seed(4, organizationId, "candidate");
+    await seed(5, unopened, "staff");
+    await publishMessageDigests(t.db, {
+      env: {
+        ...SMTP_ENV,
+        MW_VAPID_PUBLIC_KEY: "pk",
+        MW_VAPID_PRIVATE_KEY: "sk",
+        MW_VAPID_SUBJECT: "mailto:ops@example.com",
+      },
+      now: () => new Date("2026-07-17T00:10:00Z"),
+    });
+    const expected = [olderStaff, staff, candidate].sort();
+    for (const table of [emailDeliveries, pushDeliveries]) {
+      const rows = await t.db.select({ anchor: table.notificationDeliveryId }).from(table);
+      expect(rows.map((row) => row.anchor).sort()).toEqual(expected);
+    }
   });
 });

@@ -619,7 +619,9 @@ export const CANDIDATE_NOTIFICATION_FOLDED_KINDS = [
 
 /**
  * The realm(s) whose sign-in identity may satisfy one kind's external
- * delivery. Resolution order is candidate→staff (existing recipients keep
+ * delivery. The side that a notification states narrows them to one
+ * (`notificationSidesFor` in `@matchwire/db`); what follows decides alone only
+ * for a row that states none. Resolution order is candidate→staff (existing recipients keep
  * byte-identical behavior; staff resolution is a pure addition): a kind in
  * NEITHER settings vocabulary keeps
  * the legacy candidate-only resolution — unless its spec carries

@@ -615,7 +615,8 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   before pagination. Every event states the side it is addressed
   to (`addressedTo`: `candidate` or `staff`) where the code picks the
   recipient, the row keeps it in `addressed_to`, and nothing works it out
-  from the token, a membership or the kind (ADR-0068). An employer-face read of the rows
+  from the token, a membership or the kind (ADR-0068). Email and push to staff
+  use only the sign-in at the row's organization, never one at another. An employer-face read of the rows
   also names the staff member who reads (`listNotificationDeliveriesPage`
   takes `reader` with `organizationId`, or neither) and returns the rows
   whose job, chat line or seat that reader can read (ADR-0149); a

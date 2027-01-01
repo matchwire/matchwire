@@ -25,6 +25,7 @@ import {
   messageDigestMail,
   notificationMailFor,
   proposalMail,
+  pushCompanyLine,
   resolveNotificationLocale,
   staffInterviewCancelledMail,
   staffInterviewStartMail,
@@ -444,6 +445,47 @@ describe("staff mail catalog", () => {
   });
 });
 
+describe("the company in a staff mail", () => {
+  const COMPANY_LINES = {
+    en: [
+      "Company: Aoba Instruments",
+      "Log in with the address that received this email, then open the link.",
+    ],
+    ja: [
+      "会社: Aoba Instruments",
+      "リンクは、このメールが届いたアドレスでログインしてから開いてください。",
+    ],
+    "zh-Hans": ["公司：Aoba Instruments", "请先用收到此邮件的邮箱地址登录，再打开链接。"],
+    "zh-Hant": ["公司：Aoba Instruments", "請先以收到此郵件的電子郵件地址登入，再開啟連結。"],
+  } as const;
+
+  it.each(SUPPORTED_LOCALES)(
+    "%s: the first line names it, a line above the link says how to log in, and the rest stays",
+    (locale) => {
+      const options = { locale, webUrl: "https://app.example.com" };
+      const named = { ...options, organizationName: "Aoba\nInstruments" };
+      const [company, login] = COMPANY_LINES[locale];
+      const plain = staffInterviewStartMail("interview_reminder", "14:00 JST", options);
+      const mail = staffInterviewStartMail("interview_reminder", "14:00 JST", named);
+      const [body, start, ...rest] = plain.text.split("\n\n");
+      expect(mail.subject).toBe(plain.subject);
+      expect(mail.text.split("\n\n")).toEqual([company, body, start, login, ...rest]);
+      // Without a link there is nothing to open.
+      const linkless = staffMessageDigestMail(2, { locale, organizationName: "Aoba Instruments" });
+      expect(linkless.text).toBe(`${company}\n\n${staffMessageDigestMail(2, { locale }).text}`);
+    },
+  );
+
+  it("a push cuts a long name by characters, a mail keeps it", () => {
+    const name = `${"𠮷".repeat(40)}野`;
+    expect(pushCompanyLine("𠮷".repeat(40), "ja")).toBe(`会社: ${"𠮷".repeat(40)}`);
+    expect(pushCompanyLine(name, "ja")).toBe(`会社: ${"𠮷".repeat(39)}…`);
+    expect(
+      staffNotificationMailFor("mutual_interest", { locale: "ja", organizationName: name }).text,
+    ).toContain(name);
+  });
+});
+
 describe("interviewSlotIcsContent", () => {
   const values = { jobTitle: "Founding Engineer", organizationName: "matchwire" };
 
@@ -749,6 +791,8 @@ it.each(SUPPORTED_LOCALES)(
       "calendar",
       "cancelled",
       "candidate",
+      "company",
+      "companyLogin",
       "contact",
       "preference",
       "sms",
@@ -765,6 +809,8 @@ it.each(SUPPORTED_LOCALES)(
     checkMessage(catalog.start, "startsAt");
     checkMessage(catalog.contact, "contact");
     checkMessage(catalog.availability, "candidateName", "note");
+    checkMessage(catalog.company, "organizationName");
+    checkMessage(catalog.companyLogin);
     checkMessage(catalog.sms, "startsAt");
     expect(Object.keys(catalog.cancelled).sort()).toEqual(["candidate", "staff"]);
     checkMessage(catalog.cancelled.candidate, "organizationName", "startsAt");

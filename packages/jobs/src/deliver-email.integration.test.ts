@@ -15,6 +15,7 @@ import {
   notificationDeliveries,
   openThread,
   organizations,
+  orgMemberships,
   persons,
   publishNotification,
   recordEmailSuppression,
@@ -2004,18 +2005,29 @@ describe("deliver-email worker — staff recipients", () => {
     expect(calls[1]?.text).not.toContain(formatted);
   });
 
-  it("a staff member whose oldest seat is at another organization gets the plain cancellation at that address — the candidate's facts stay with the organization they belong to", async () => {
-    const { person } = await seedStaff("ja");
-    const olderSeatEmail = `staff-${crypto.randomUUID()}@example.com`;
+  /** A second, older seat of the person at the other organization, with its own sign-in. */
+  async function seedOlderSeat(personId: string) {
+    await t.db.insert(orgMemberships).values(
+      [organizationId, olderOrganizationId].map((seat) => ({
+        organizationId: seat,
+        personId,
+        role: "admin" as const,
+      })),
+    );
     await t.db.insert(staffAuthUsers).values({
       name: "Hana Recruiter",
-      email: olderSeatEmail,
+      email: `older-${crypto.randomUUID()}@example.com`,
       emailVerified: true,
-      personId: person.id,
+      personId,
       organizationId: olderOrganizationId,
       createdAt: new Date("2020-01-01T00:00:00Z"),
     });
-    const { candidacyId, seedSlot } = await seedCancelledInterviews();
+  }
+
+  it("a staff member with an older seat at another organization gets the candidate's cancellation at the address of the interview's organization, which the mail names", async () => {
+    const { person, email } = await seedStaff("ja");
+    await seedOlderSeat(person.id);
+    const { startsAt, candidacyId, seedSlot } = await seedCancelledInterviews();
     const slot = await seedSlot("candidate", "Weekday evenings");
     const attempt = await seedStaffAttempt(
       person.subjectToken,
@@ -2026,14 +2038,112 @@ describe("deliver-email worker — staff recipients", () => {
     const { send, calls } = fakeSend();
     await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, webDeps(send));
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.to).toBe(olderSeatEmail);
-    const plain = staffNotificationMailFor("interview_cancelled", {
-      locale: "ja",
-      webUrl: WEB_ENV.MW_PUBLIC_WEB_URL,
-      landingPath: `/org/decisions/schedule/${candidacyId}`,
+    expect(calls[0]?.to).toBe(email);
+    expect(calls[0]?.subject).toBe("面談が取り消されました");
+    const paragraphs = calls[0]?.text.split("\n\n") ?? [];
+    expect(paragraphs[0]).toBe("会社: mail worker organization");
+    expect(paragraphs[1]).toContain(formatInterviewStartTime(startsAt, null, "ja"));
+    expect(paragraphs[2]).toContain("「Weekday evenings」");
+    expect(paragraphs.slice(3, 5)).toEqual([
+      "リンクは、このメールが届いたアドレスでログインしてから開いてください。",
+      `https://app.example.com/org/decisions/schedule/${candidacyId}`,
+    ]);
+  });
+
+  it("a notice queued before the seat ended goes nowhere, although the person still signs in at another organization", async () => {
+    const { person } = await seedStaff("en");
+    await seedOlderSeat(person.id);
+    const attempt = await seedStaffAttempt(person.subjectToken, "candidacy_advance_pending", {
+      kind: "candidacy",
+      ref: crypto.randomUUID(),
     });
-    expect(calls[0]?.subject).toBe(plain.subject);
-    expect(calls[0]?.text).toBe(plain.text);
+    await t.db.delete(staffAuthUsers).where(eq(staffAuthUsers.organizationId, organizationId));
+    const { send, calls } = fakeSend();
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, deps(send));
+    expect(calls).toHaveLength(0);
+    const [row] = await t.db.select().from(emailDeliveries);
+    expect(row?.lastError).toContain("no longer resolves");
+  });
+
+  it("the side of the notice picks the account: staff words to the staff address of a person who is a candidate too, and a candidate notice never to a staff address", async () => {
+    const { person, email } = await seedStaff("en");
+    const candidateEmail = `cand-${crypto.randomUUID()}@example.com`;
+    await t.db.insert(candidateAuthUsers).values({
+      name: "Hana Recruiter",
+      email: candidateEmail,
+      emailVerified: true,
+      personId: person.id,
+    });
+    const toStaff = await seedStaffAttempt(person.subjectToken, "interview_cancelled", {
+      kind: "candidacy",
+      ref: crypto.randomUUID(),
+    });
+    const { send, calls } = fakeSend();
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: toStaff.id }, deps(send));
+    expect(calls.map(({ to, text }) => ({ to, text }))).toEqual([
+      {
+        to: email,
+        text: staffNotificationMailFor("interview_cancelled", { locale: "en" }).text,
+      },
+    ]);
+
+    // A mail to a candidate never names the company, whatever seats the person holds.
+    await seedOlderSeat(person.id);
+    await t.db.delete(emailDeliveries);
+    const toCandidate = await seedAttempt(person.subjectToken);
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: toCandidate.id }, deps(send));
+    expect(calls.slice(1).map(({ to, text }) => ({ to, text }))).toEqual([
+      {
+        to: candidateEmail,
+        text: notificationMailFor("interview_completed", { locale: "en" }).text,
+      },
+    ]);
+
+    await t.db.delete(emailDeliveries);
+    const afterClosing = await seedAttempt(person.subjectToken);
+    await t.db.delete(candidateAuthUsers).where(eq(candidateAuthUsers.personId, person.id));
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: afterClosing.id }, deps(send));
+    expect(calls).toHaveLength(2);
+  });
+
+  it("a digest to staff counts and opens the messages to staff of its own organization", async () => {
+    const { person, email } = await seedStaff("en");
+    await seedOlderSeat(person.id);
+    const thread = crypto.randomUUID();
+    for (const [addressedTo, sender, ref] of [
+      ["staff", olderOrganizationId, crypto.randomUUID()],
+      ["candidate", organizationId, crypto.randomUUID()],
+      ["staff", organizationId, thread],
+    ] as const) {
+      await publishNotification(
+        t.db,
+        {
+          schemaVersion: NOTIFICATION_EVENT_VERSION,
+          addressedTo,
+          kind: "message_received",
+          organizationId: sender,
+          recipientToken: person.subjectToken,
+          subject: { kind: "thread", ref },
+          occurredAt: new Date(),
+        },
+        [inAppChannel],
+      );
+    }
+    const anchor = first(
+      await t.db
+        .select({ id: notificationDeliveries.id })
+        .from(notificationDeliveries)
+        .where(eq(notificationDeliveries.subjectRef, thread)),
+    );
+    await enqueueEmailDeliveryForNotification(t.db, { organizationId }, anchor.id);
+    const attempt = first(await t.db.select().from(emailDeliveries));
+    const { send, calls } = fakeSend();
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: attempt.id }, webDeps(send));
+    expect(calls[0]?.to).toBe(email);
+    expect(calls[0]?.text).toContain(
+      "Company: mail worker organization\n\nYou have 1 new message.",
+    );
+    expect(calls[0]?.text).toContain(`https://app.example.com/messages/${thread}`);
   });
 
   it("a mail that a staff member turned off after it was queued is not sent, and the in-app notification stays", async () => {

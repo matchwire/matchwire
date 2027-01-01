@@ -119,5 +119,7 @@
     "staff": "{startsAt}の{candidateName}さんとの面談は、{candidateName}さんが取り消しました。新しい候補日を出すか、見送るかを、決めることに置きました。"
   },
   "availability": "{candidateName}さんの都合のいい時間帯: 「{note}」",
+  "company": "会社: {organizationName}",
+  "companyLogin": "リンクは、このメールが届いたアドレスでログインしてから開いてください。",
   "sms": "matchwire 面接リマインダー: 開始予定 {startsAt}"
 }

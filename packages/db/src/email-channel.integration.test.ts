@@ -3,7 +3,7 @@ import {
   type NotificationEvent,
   CANDIDATE_PROFILE_VERSION,
 } from "@matchwire/schema";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createEmailChannel } from "./email-channel";
 import { recordEmailSuppression } from "./email-suppression";
@@ -36,6 +36,7 @@ const resume = { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Test
 
 let t: TestDb;
 let organizationId: string;
+let olderOrganizationId: string;
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -48,9 +49,12 @@ beforeEach(async () => {
   await t.db.execute(sql`DELETE FROM graphile_worker._private_jobs`);
   // An older organization stands beside the one every event belongs to, so an id taken from
   // "the oldest organization" instead of the event's own shows.
-  await t.db
-    .insert(organizations)
-    .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") });
+  olderOrganizationId = first(
+    await t.db
+      .insert(organizations)
+      .values({ name: "older organization", createdAt: new Date("2020-01-01T00:00:00Z") })
+      .returning(),
+  ).id;
   organizationId = first(
     await t.db.insert(organizations).values({ name: "email organization" }).returning(),
   ).id;
@@ -234,6 +238,7 @@ describe("email channel participation", () => {
 describe("staff realm participation", () => {
   const staffEvent = (recipientToken: string, overrides: Partial<NotificationEvent> = {}) =>
     conversationEvent(recipientToken, {
+      addressedTo: "staff",
       // A staff settings row whose subject is a candidacy.
       kind: "candidacy_advance_pending",
       subject: { kind: "candidacy", ref: crypto.randomUUID() },
@@ -275,6 +280,35 @@ describe("staff realm participation", () => {
 
     expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await t.db.select().from(emailDeliveries)).toHaveLength(0);
+    expect(await queuedEmailJobs()).toHaveLength(0);
+  });
+
+  it("a notice never falls to the sign-in at another organization: unverified, suppressed or absent at its own ⇒ zero rows", async () => {
+    const withOlderSignIn = async (personId: string) => {
+      await t.db.insert(staffAuthUsers).values({
+        name: "Hana Recruiter",
+        email: `older-${crypto.randomUUID()}@example.com`,
+        emailVerified: true,
+        personId,
+        organizationId: olderOrganizationId,
+        createdAt: new Date("2020-01-01T00:00:00Z"),
+      });
+    };
+    const unverified = await seedStaff({ verified: false });
+    const suppressed = await seedStaff();
+    await recordEmailSuppression(t.db, {
+      email: suppressed.email,
+      reason: "hard_bounce",
+      source: "resend",
+      eventAt: new Date(),
+    });
+    const absent = await seedStaff();
+    await t.db.delete(staffAuthUsers).where(eq(staffAuthUsers.personId, absent.personId));
+    for (const person of [unverified, suppressed, absent]) {
+      await withOlderSignIn(person.personId);
+      await publishNotification(t.db, staffEvent(person.subjectToken), [channel()]);
+    }
+    expect(await t.db.select().from(notificationDeliveries)).toHaveLength(0);
     expect(await queuedEmailJobs()).toHaveLength(0);
   });
 

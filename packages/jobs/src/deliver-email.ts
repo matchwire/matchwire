@@ -14,7 +14,7 @@ import {
   isEmailSuppressed,
   loadEmailDeliveryAttempt,
   maskEmailAddresses,
-  notificationDeliveries,
+  organizationNameForStaffNotice,
   persons,
   recordEmailAttemptOutcome,
   resolveNotificationEmailRecipient,
@@ -32,9 +32,9 @@ import {
   resolveInterestState,
   UUID_PATTERN,
 } from "@matchwire/schema";
-import { and, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { and, eq, isNull, lte } from "drizzle-orm";
 import { createTransport, type Transporter } from "nodemailer";
-import { MESSAGE_DIGEST_LOOKBACK_HOURS } from "./message-digest";
+import { tallyMessageDigest } from "./message-digest";
 import {
   isCandidateNotificationMailKind,
   resolveNotificationLanding,
@@ -67,8 +67,6 @@ import {
   readEligibleSlotStart,
   slotSkipReason,
 } from "./notification-slot-eligibility";
-
-const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * The `notifications:deliver_email` task body makes one SMTP attempt
@@ -320,8 +318,7 @@ export async function deliverEmail(
     };
     const resolved = await resolveNotificationEmailRecipient(
       tx,
-      attempt.event.organizationId,
-      kind,
+      attempt.event,
       attempt.event.recipientToken,
     );
     if (resolved === null) {
@@ -368,9 +365,7 @@ export async function deliverEmail(
         // candidate name, the start and the candidate's words. Nothing
         // attaches: the company's calendar is not the candidate's invitation.
         // A slot that no longer reads as the candidate's cancellation sends
-        // the plain staff mail. So does an address that is another
-        // organization's seat of the same person: the candidate's facts are
-        // this organization's to read, not that mailbox's.
+        // the plain staff mail.
         const facts =
           key === null
             ? null
@@ -382,12 +377,7 @@ export async function deliverEmail(
         return {
           recipient: resolved,
           ...none,
-          staffCancel:
-            facts !== null &&
-            facts.slot.cancelledBy === "candidate" &&
-            resolved.seatOrganizationId === attempt.event.organizationId
-              ? facts
-              : null,
+          staffCancel: facts !== null && facts.slot.cancelledBy === "candidate" ? facts : null,
           landingPath: await landingOf(),
         };
       }
@@ -445,30 +435,18 @@ export async function deliverEmail(
       };
     }
     if (kind === "message_received") {
-      // Re-tally the digest window's message events at send time; a single
-      // distinct thread lands the digest on that thread's room.
-      const since = new Date(Date.now() - MESSAGE_DIGEST_LOOKBACK_HOURS * HOUR_MS);
-      const [row] = await tx
-        .select({
-          tally: sql<number>`count(*)::int`,
-          threadCount: sql<number>`count(distinct ${notificationDeliveries.subjectRef})::int`,
-          soleThreadRef: sql<string | null>`min(${notificationDeliveries.subjectRef}::text)`,
-        })
-        .from(notificationDeliveries)
-        .where(
-          and(
-            eq(notificationDeliveries.recipientToken, attempt.event.recipientToken),
-            eq(notificationDeliveries.kind, "message_received"),
-            eq(notificationDeliveries.channel, "in_app"),
-            gte(notificationDeliveries.occurredAt, since),
-          ),
-        );
-      const digestThreadRef = row !== undefined && row.threadCount === 1 ? row.soleThreadRef : null;
+      // Re-tally the digest at send time; a single distinct thread lands the
+      // digest on that thread's room.
+      const { messageCount, soleThreadRef } = await tallyMessageDigest(
+        tx,
+        attempt.event,
+        resolved.realm,
+      );
       return {
         recipient: resolved,
         ...none,
-        messageCount: row?.tally ?? 1,
-        landingPath: await landingOf(digestThreadRef),
+        messageCount,
+        landingPath: await landingOf(soleThreadRef),
       };
     }
     if (isSlotTimedKind(kind)) {
@@ -511,10 +489,18 @@ export async function deliverEmail(
   const webUrl = env.MW_PUBLIC_WEB_URL;
   const locale = resolveNotificationLocale(recipient.locale);
   const mailOptions = { locale, ...(webUrl && { webUrl }), landingPath };
+  const organizationName =
+    recipient.realm === "staff"
+      ? await organizationNameForStaffNotice(db, attempt.event.organizationId, recipient.personId)
+      : null;
+  const staffMailOptions = {
+    ...mailOptions,
+    ...(organizationName !== null && { organizationName }),
+  };
   let content: NotificationMailContent;
   let icalEvent: MailIcalEvent | undefined;
   if (typeof setting !== "string") {
-    content = addedNotificationMail(setting, mailOptions);
+    content = addedNotificationMail(setting, staffMailOptions);
   } else if (recipient.realm === "staff") {
     // The staff voice: its own catalog and landings; the shared
     // send-time facts (digest tally, slot start) were read above,
@@ -529,7 +515,7 @@ export async function deliverEmail(
       return;
     }
     if (kind === "message_received") {
-      content = staffMessageDigestMail(Math.max(messageCount, 1), mailOptions);
+      content = staffMessageDigestMail(messageCount, staffMailOptions);
     } else if (kind === "interview_reminder" || kind === "interview_slot_confirmation_nudge") {
       if (reminderStartsAt === null) {
         await recordEmailAttemptOutcome(db, payload.emailDeliveryId, {
@@ -541,7 +527,7 @@ export async function deliverEmail(
       content = staffInterviewStartMail(
         kind,
         formatInterviewStartTime(reminderStartsAt, recipient.timeZone, locale),
-        mailOptions,
+        staffMailOptions,
       );
     } else if (kind === "interview_cancelled" && staffCancel !== null) {
       // The candidate cancelled: the fact with the start in the recipient's
@@ -553,10 +539,10 @@ export async function deliverEmail(
           candidateName: staffCancel.candidateName,
           availabilityNote: staffCancel.slot.candidateAvailabilityNote,
         },
-        mailOptions,
+        staffMailOptions,
       );
     } else {
-      content = staffNotificationMailFor(kind, mailOptions);
+      content = staffNotificationMailFor(kind, staffMailOptions);
     }
   } else if (kind === "candidacy_stage_changed") {
     if (stageArm === null) {
@@ -570,7 +556,7 @@ export async function deliverEmail(
     }
     content = candidacyStageChangedMail(stageArm, mailOptions);
   } else if (kind === "message_received") {
-    content = messageDigestMail(Math.max(messageCount, 1), mailOptions);
+    content = messageDigestMail(messageCount, mailOptions);
   } else if (kind === "proposal_received") {
     content = proposalMail(proposalCount, mailOptions);
   } else if (

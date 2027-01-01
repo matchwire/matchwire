@@ -199,6 +199,123 @@ describe("deliver-push worker", () => {
     expect(payload.tag).toBe(`candidacy_advance_pending:${candidacyRef}`);
   });
 
+  it("names the organization to staff with a seat at another one, and sends nothing once the sign-in there is gone", async () => {
+    const person = first(
+      await t.db
+        .insert(persons)
+        .values({ name: "Hana Recruiter", resume, locale: "ja" })
+        .returning(),
+    );
+    const seats = [organizationId, olderOrganizationId];
+    await t.db.insert(orgMemberships).values(
+      seats.map((seat) => ({
+        organizationId: seat,
+        personId: person.id,
+        role: "admin" as const,
+      })),
+    );
+    await t.db.insert(staffAuthUsers).values(
+      seats.map((seat) => ({
+        name: "Hana Recruiter",
+        email: `staff-${crypto.randomUUID()}@example.com`,
+        emailVerified: true,
+        personId: person.id,
+        organizationId: seat,
+      })),
+    );
+    await registerPushSubscription(t.db, {
+      personId: person.id,
+      endpoint: `https://push.example.com/${crypto.randomUUID()}`,
+      p256dh: "key-p256dh",
+      auth: "key-auth",
+    });
+    const toStaff = {
+      schemaVersion: NOTIFICATION_EVENT_VERSION,
+      addressedTo: "staff",
+      organizationId,
+      recipientToken: person.subjectToken,
+    } as const;
+    // Two threads here and one at the other organization: this digest counts two.
+    for (const sender of [organizationId, organizationId, olderOrganizationId]) {
+      await publishNotification(
+        t.db,
+        {
+          ...toStaff,
+          organizationId: sender,
+          kind: "message_received",
+          subject: { kind: "thread", ref: crypto.randomUUID() },
+          occurredAt: new Date(),
+        },
+        [inAppChannel],
+      );
+    }
+    const anchor = first(
+      await t.db
+        .select({ id: notificationDeliveries.id })
+        .from(notificationDeliveries)
+        .where(eq(notificationDeliveries.organizationId, organizationId)),
+    );
+    await enqueuePushDeliveriesForNotification(
+      t.db,
+      { organizationId },
+      { notificationDeliveryId: anchor.id, personId: person.id },
+    );
+    await publishNotification(
+      t.db,
+      {
+        ...toStaff,
+        kind: "candidacy_advance_pending",
+        subject: { kind: "candidacy", ref: crypto.randomUUID() },
+        occurredAt: new Date(),
+      },
+      [createPushChannel(() => t.db, VAPID_ENV)],
+    );
+    const attempts = await t.db.select().from(pushDeliveries);
+    const digest = attempts.find((row) => row.notificationDeliveryId === anchor.id);
+    const advance = attempts.find((row) => row.notificationDeliveryId !== anchor.id);
+    if (digest === undefined || advance === undefined) throw new Error("no push delivery row");
+    const { send, calls } = fakeSend();
+    await deliverPush(t.db, { organizationId, pushDeliveryId: digest.id }, deps(send));
+    expect(JSON.parse(calls[0]?.payload ?? "{}")).toMatchObject({
+      title: "新しいメッセージが届いています",
+      body: "会社: push worker organization\n新しいメッセージが2件届いています。内容の確認と返信はアプリからできます。",
+      url: "https://app.example.com/messages",
+    });
+
+    await t.db.delete(staffAuthUsers).where(eq(staffAuthUsers.organizationId, organizationId));
+    await deliverPush(t.db, { organizationId, pushDeliveryId: advance.id }, deps(send));
+    expect(calls).toHaveLength(1);
+    const [row] = await t.db.select().from(pushDeliveries).where(eq(pushDeliveries.id, advance.id));
+    expect(row?.lastError).toBe(
+      "recipient has no sign-in for candidacy_advance_pending at send time",
+    );
+
+    // The same person as a candidate reads no company name.
+    await t.db.insert(candidateAuthUsers).values({
+      name: "Hana Recruiter",
+      email: `cand-${crypto.randomUUID()}@example.com`,
+      emailVerified: true,
+      personId: person.id,
+    });
+    await t.db.delete(pushDeliveries);
+    await publishNotification(
+      t.db,
+      {
+        ...toStaff,
+        addressedTo: "candidate",
+        kind: "interview_completed",
+        subject: { kind: "candidacy", ref: crypto.randomUUID() },
+        occurredAt: new Date(),
+      },
+      [createPushChannel(() => t.db, VAPID_ENV)],
+    );
+    const toCandidate = first(await t.db.select().from(pushDeliveries));
+    await deliverPush(t.db, { organizationId, pushDeliveryId: toCandidate.id }, deps(send));
+    expect(JSON.parse(calls[1]?.payload ?? "{}").body).toBe(
+      notificationMailFor("interview_completed", { locale: "ja" }).text.split("\n")[0],
+    );
+  });
+
   it("the advance-pending push on an agreed-terms seat opens the agreement's chat — the seat's stance home (D-069)", async () => {
     const staff = first(
       await t.db
