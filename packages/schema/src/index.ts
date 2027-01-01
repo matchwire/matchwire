@@ -968,8 +968,12 @@ export {
   materialRequestStatusSchema,
   type MaterialRequestSubjectKind,
 } from "./material-request";
+export type { AddedNotificationSettingsRow, NotificationKindSend } from "./notification-kind-send";
 export {
   addedNotificationKindDisplayNames,
+  addedNotificationKindSend,
+  addedNotificationSettingsRows,
+  addedStaffNotificationSettingsRowsFor,
   CANDIDATE_NOTIFICATION_FOLDED_KINDS,
   CANDIDATE_NOTIFICATION_PREFERENCE_KINDS,
   CANDIDATE_NOTIFICATION_RECIPIENT_KINDS,
@@ -978,6 +982,7 @@ export {
   CORE_NOTIFICATION_SUBJECT_KINDS,
   coreNotificationKindSchema,
   coreNotificationSubjectKindSchema,
+  externalNotificationSettingFor,
   installNotificationKinds,
   isDormantNotificationKind,
   isEmailExcludedNotificationKind,

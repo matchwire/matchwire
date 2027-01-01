@@ -7,6 +7,11 @@ import type { VisibilityLevel } from "./disclosure";
 import type { InterviewSlotStatus } from "./interview-slot";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "./locale";
 import {
+  type AddedNotificationSettingsRow,
+  checkedNotificationKindSend,
+  type NotificationKindSend,
+} from "./notification-kind-send";
+import {
   putNotificationKindAdditions,
   readNotificationKindAdditions,
   type StoredNotificationKindAddition,
@@ -316,8 +321,9 @@ export function notificationKindHasWorkArm(kind: NotificationKind): boolean {
 
 /**
  * The kinds that ride external channels — the rows of the
- * preference matrix. A kind ABSENT from this list never reaches email/push
- * (`participates` refuses before any row is written). Adding an employer or
+ * preference matrix. A CORE kind absent from this list never reaches email/push
+ * (`participates` refuses before any row is written). A kind a loaded module
+ * added is never in it and says in its own `send` how it goes out. Adding an employer or
  * staff kind requires explicit inclusion here, and every member must carry
  * at least one WORK arm in {@link NOTIFICATION_WORK_CLASS} — an
  * announcement-only kind (e.g. `interview_result_recorded`) stays off the
@@ -361,11 +367,11 @@ export const NOTIFICATION_PREFERENCE_KIND_FOLDS = {
 export type NotificationPreferenceFoldedKind = keyof typeof NOTIFICATION_PREFERENCE_KIND_FOLDS;
 
 /**
- * The TOTAL kind→preference-row mapping every external-channel gate and
- * preference read goes through (ADR-0147: the static gate's unit is the
- * ROW): folded kinds map to their carrying row, every other kind to itself.
- * `participates`, the send-time re-checks, and the digest consult THIS —
- * never the raw kind — so a folded kind obeys its row's switch on email and
+ * The TOTAL kind→preference-row mapping of the core kinds (ADR-0147: the
+ * static gate's unit is the ROW): folded kinds map to their carrying row,
+ * every other kind to itself. What decides email and push is asked of
+ * {@link externalNotificationSettingFor}, which goes through THIS — never the
+ * raw kind — so a folded kind obeys its row's switch on email and
  * push alike.
  */
 export function notificationPreferenceKindFor(kind: NotificationKind): NotificationKind {
@@ -464,6 +470,47 @@ export function isNotificationPreferenceKind(
   kind: NotificationKind,
 ): kind is NotificationPreferenceKind {
   return (NOTIFICATION_PREFERENCE_KINDS as readonly NotificationKind[]).includes(kind);
+}
+
+/**
+ * What decides whether one person receives `kind` by email or push: the core
+ * preference row that carries it, or how a loaded module said its own kind
+ * goes out. `null` is a kind that goes out by neither, including one this
+ * process does not know.
+ */
+export function externalNotificationSettingFor(
+  kind: NotificationKind,
+): NotificationPreferenceKind | NotificationKindSend | null {
+  const row = notificationPreferenceKindFor(kind);
+  return isNotificationPreferenceKind(row) ? row : (addedNotificationKindSend(kind) ?? null);
+}
+
+/** How a kind a loaded module added goes out by email and push; `undefined` when it does not. */
+export function addedNotificationKindSend(
+  kind: NotificationKind,
+): NotificationKindSend | undefined {
+  return readNotificationKindAdditions().find((addition) => addition.kind === kind)?.send;
+}
+
+/** The settings lines the added kinds brought with them, each once, in the order they were added. */
+export function addedNotificationSettingsRows(): readonly AddedNotificationSettingsRow[] {
+  const rows = new Map<string, AddedNotificationSettingsRow>();
+  for (const { send } of readNotificationKindAdditions()) {
+    const row = send?.control.settingsRow;
+    if (row !== undefined && !rows.has(row.key)) rows.set(row.key, row);
+  }
+  return [...rows.values()];
+}
+
+/**
+ * The added lines ONE staff member's settings carry, below the core rows of
+ * {@link staffNotificationPreferenceRowsFor}. The screen and the save both
+ * ask this function. An evaluator has none.
+ */
+export function addedStaffNotificationSettingsRowsFor(input: {
+  role: OrgMemberRole;
+}): readonly AddedNotificationSettingsRow[] {
+  return input.role === "evaluator" ? [] : addedNotificationSettingsRows();
 }
 
 /**
@@ -728,7 +775,7 @@ export interface NotificationKindSpec {
    * A module may send staff an in-app notification without a settings row. Mark that
    * recipient realm in {@link notificationKindSpec} so delivery does not fall back to a
    * candidate address or allow personal webhook subscriptions. Keep these kinds out of
-   * the staff mail and push catalog.
+   * the staff mail and push catalog: one that goes out brings its own words in `send`.
    */
   recipientRealm?: "staff";
   /**
@@ -1032,9 +1079,9 @@ export const NOTIFICATION_KIND_MAP: Readonly<Record<CoreNotificationKind, Notifi
  * entry has no field to widen it: its recipient is always the organization's
  * staff, its subject is never a person, and it passes no disclosure gate
  * because it carries nothing the gate guards. So it never reaches a
- * candidate, a candidate's own webhook endpoint, mail, push or a settings
- * row; it rides the in-app log, and a job's webhook when its subject belongs
- * to a job.
+ * candidate or a candidate's own webhook endpoint. It rides the in-app log,
+ * a job's webhook when its subject belongs to a job, and email and push only
+ * when its entry has {@link send}.
  */
 export interface NotificationKindAddition {
   /** The kind's name: lowercase letters, digits and `_`, starting with a letter; never a core kind's name. */
@@ -1053,6 +1100,8 @@ export interface NotificationKindAddition {
   readonly subjectDescription?: string;
   /** The kind's name for a person to read, in every language the product speaks: each of them, and no other. */
   readonly displayName: Readonly<Record<SupportedLocale, string>>;
+  /** How it goes out by email and push. Without it, it goes out by neither. */
+  readonly send?: NotificationKindSend;
 }
 
 const ADDITION_NAME_FORM = /^[a-z][a-z0-9_]*$/;
@@ -1063,6 +1112,7 @@ const ADDITION_FIELDS = [
   "description",
   "subjectDescription",
   "displayName",
+  "send",
 ];
 
 /** Check one entry and return it in the stored shape, or throw naming the entry. */
@@ -1071,13 +1121,15 @@ function checkedNotificationKindAddition(
   index: number,
   taken: ReadonlySet<string>,
   subjectDescriptions: ReadonlyMap<string, string>,
+  settingsLabels: ReadonlyMap<string, AddedNotificationSettingsRow["label"]>,
 ): StoredNotificationKindAddition {
   const named = isRecord(entry) && typeof entry.kind === "string" ? ` ("${entry.kind}")` : "";
   const refuse = (reason: string): never => {
     throw new Error(`Notification kind addition #${index}${named}: ${reason}`);
   };
   if (!isRecord(entry)) return refuse("an entry is an object.");
-  const { kind, workClass, subjectKind, description, subjectDescription, displayName } = entry;
+  const { kind, workClass, subjectKind, description, subjectDescription, displayName, send } =
+    entry;
   const unknownField = Object.keys(entry).find((field) => !ADDITION_FIELDS.includes(field));
   if (unknownField !== undefined) {
     return refuse(
@@ -1145,6 +1197,16 @@ function checkedNotificationKindAddition(
     description,
     ...(ownSubject && typeof subjectDescription === "string" ? { subjectDescription } : {}),
     displayName: names,
+    ...(send === undefined
+      ? {}
+      : {
+          send: checkedNotificationKindSend(send, {
+            workClass,
+            isCoreKind: isCoreNotificationKind,
+            labels: settingsLabels,
+            refuse,
+          }),
+        }),
   };
 }
 
@@ -1168,8 +1230,17 @@ export function installNotificationKinds(entries: readonly unknown[]): void {
   }
   const taken = new Set<string>();
   const subjectDescriptions = new Map<string, string>();
+  const settingsLabels = new Map<string, AddedNotificationSettingsRow["label"]>();
   const additions = entries.map((entry, index) => {
-    const addition = checkedNotificationKindAddition(entry, index, taken, subjectDescriptions);
+    const addition = checkedNotificationKindAddition(
+      entry,
+      index,
+      taken,
+      subjectDescriptions,
+      settingsLabels,
+    );
+    const settingsRow = addition.send?.control.settingsRow;
+    if (settingsRow !== undefined) settingsLabels.set(settingsRow.key, settingsRow.label);
     taken.add(addition.kind);
     if (addition.subjectDescription !== undefined) {
       subjectDescriptions.set(addition.subjectKind, addition.subjectDescription);
