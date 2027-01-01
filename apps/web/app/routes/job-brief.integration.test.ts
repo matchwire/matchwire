@@ -6,6 +6,7 @@ import {
   EMBEDDING_DIMENSIONS,
   getDb,
   getJobPeople,
+  notificationDeliveries,
   jobVersions,
   occupations,
   organizations,
@@ -22,7 +23,7 @@ import {
   STRING_SHORT_MAX_LENGTH,
   CANDIDATE_PROFILE_VERSION,
 } from "@matchwire/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { acceptInvitation, signInStaff } from "../auth/staff-actions.server";
@@ -478,6 +479,88 @@ describe("/jobs/:jobId/brief save round-trip", () => {
     expect(saved).toEqual({ ok: true, version: loaded.version + 1 });
     const people = await getJobPeople(getDb(), { organizationId }, jobId);
     expect(people.owners.map((owner) => owner.personId)).toEqual([personId]);
+  });
+
+  it("rolls back a failed publication and accepts the same edit at its original version", async () => {
+    const { cookie, personId } = await staffSession();
+    const { jobId } = await createPosting({ organizationId }, PUBLISHABLE);
+    const form = {
+      intent: "publish",
+      _panel: "1",
+      posting: JSON.stringify({ ...PUBLISHABLE, title: "Accountant", skills: ["Excel"] }),
+      expectedVersion: "1",
+      people: peopleJson([personId]),
+      assigneeOnly: "true",
+    };
+    const submit = () => runAction(jobId, cookie, form);
+    const { calls } = await recordPostingCommits();
+    const notifications = () =>
+      t.db
+        .select()
+        .from(notificationDeliveries)
+        .where(eq(notificationDeliveries.kind, "job_published"));
+    await t.db.execute(
+      sql`ALTER TABLE job_skill_terms ADD CONSTRAINT stop_publish CHECK (false) NOT VALID`,
+    );
+    try {
+      await expect(submit()).rejects.toMatchObject({
+        cause: { message: expect.stringContaining("stop_publish") },
+      });
+    } finally {
+      await t.db.execute(sql`ALTER TABLE job_skill_terms DROP CONSTRAINT stop_publish`);
+    }
+
+    expect(await runLoader(jobId, cookie)).toMatchObject({
+      version: 1,
+      posting: { title: PUBLISHABLE.title },
+      people: { owners: [] },
+      assigneeOnly: false,
+      publishedAt: null,
+    });
+    expect(calls).toEqual([]);
+    expect(await notifications()).toEqual([]);
+
+    expect(await submit()).toEqual({ ok: true, published: true });
+    expect(await runLoader(jobId, cookie)).toMatchObject({
+      version: 2,
+      posting: { title: "Accountant" },
+      people: { owners: [{ personId }] },
+      assigneeOnly: true,
+      publishedAt: expect.any(String),
+    });
+    expect(calls).toMatchObject([{ event: "published", jobId, personId }]);
+    expect(await notifications()).toMatchObject([{ subjectRef: jobId }]);
+    expect(statusOf(await submit())).toBe(409);
+  });
+
+  it("keeps the draft when publication needs more conditions or a different owner", async () => {
+    const { cookie, personId } = await staffSession();
+    const { jobId } = await createPosting({ organizationId }, PUBLISHABLE);
+    const form = {
+      intent: "publish",
+      posting: JSON.stringify({ ...PUBLISHABLE, title: "New title", laborConditions: undefined }),
+      expectedVersion: "1",
+      people: peopleJson([personId]),
+    };
+    const result = await runAction(jobId, cookie, form);
+    expect(statusOf(result)).toBe(422);
+    expect(dataOf(result)).toMatchObject({
+      unmetItems: expect.arrayContaining([expect.any(String)]),
+    });
+    expect(await runLoader(jobId, cookie)).toMatchObject({
+      version: 2,
+      posting: { title: "New title" },
+      publishedAt: null,
+    });
+    const refused = await runAction(jobId, cookie, {
+      ...form,
+      expectedVersion: "2",
+      people: peopleJson([inviterId]),
+      posting: JSON.stringify(PUBLISHABLE),
+    });
+    expect(statusOf(refused)).toBe(400);
+    expect(dataOf(refused)).toMatchObject({ peopleError: expect.any(String) });
+    expect(await runLoader(jobId, cookie)).toMatchObject({ version: 3, publishedAt: null });
   });
 
   it("publishes and republishes at once — publication is the delegation", async () => {

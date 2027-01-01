@@ -6,10 +6,13 @@ import {
   getDb,
   getJobBriefRecord,
   getJobPeople,
+  notificationDeliveries,
   getJobPosting,
   jobBriefCriteria,
   jobBriefs,
   jobStaffAssignments,
+  orgMemberships,
+  setJobAssigneeOnly,
   jobs,
   listOrgImportSources,
   organizations,
@@ -23,7 +26,7 @@ import {
   jobPostingSchema,
   CANDIDATE_PROFILE_VERSION,
 } from "@matchwire/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { acceptInvitation, signInStaff } from "../auth/staff-actions.server";
@@ -208,7 +211,7 @@ describe("/jobs/new", () => {
       { event: "created", source: "ui", jobId, personId, organizationId },
     ]);
   });
-  it("pairs each concurrent creator's two commits with only their pending preparation", async () => {
+  it("pairs each concurrent creator's two events with only their pending preparation", async () => {
     const users = [await staffSession(), await staffSession()];
     const { calls, prepared } = await recordPostingCommits();
     await Promise.all(
@@ -309,6 +312,53 @@ describe("/jobs/new", () => {
 
     const people = await getJobPeople(getDb(), { organizationId }, jobId);
     expect(people.owners.map((owner) => owner.personId)).toEqual([personId]);
+  });
+
+  it("rolls back a failed creation and publishes once on retry", async () => {
+    const { cookie, personId } = await staffSession();
+    const submit = () =>
+      runAction(cookie, {
+        intent: "create-publish",
+        posting: JSON.stringify({ ...PUBLISHABLE_DRAFT, skills: ["Excel"] }),
+      });
+    const { calls } = await recordPostingCommits();
+    const notifications = () =>
+      t.db
+        .select()
+        .from(notificationDeliveries)
+        .where(eq(notificationDeliveries.kind, "job_published"));
+    await t.db.execute(
+      sql`ALTER TABLE job_skill_terms ADD CONSTRAINT stop_publish CHECK (false) NOT VALID`,
+    );
+    try {
+      await expect(submit()).rejects.toMatchObject({
+        cause: { message: expect.stringContaining("stop_publish") },
+      });
+    } finally {
+      await t.db.execute(sql`ALTER TABLE job_skill_terms DROP CONSTRAINT stop_publish`);
+    }
+
+    expect(await t.db.select().from(jobs)).toEqual([]);
+    expect(calls).toEqual([]);
+    expect(await notifications()).toEqual([]);
+    const result = (await submit()) as Response;
+    const jobId = jobIdFrom(result.headers.get("location") ?? "");
+    expect(await t.db.select().from(jobs)).toMatchObject([
+      { id: jobId, publishedAt: expect.any(Date) },
+    ]);
+    expect(calls).toMatchObject([
+      { event: "created", jobId, personId },
+      {
+        event: "published",
+        jobId,
+        personId,
+        jobPublication: "first",
+        organizationPublication: "first",
+      },
+    ]);
+    expect(calls[0]?.transactionId).toBe(calls[1]?.transactionId);
+    expect(calls[0]?.operation).toBe(calls[1]?.operation);
+    expect(await notifications()).toMatchObject([{ subjectRef: jobId }]);
   });
 
   it("creates and publishes directly to the room", async () => {
@@ -511,6 +561,73 @@ describe("duplicating jobs on /jobs/new", () => {
     expect(
       await t.db.select().from(jobBriefCriteria).where(eq(jobBriefCriteria.jobId, newJobId)),
     ).toEqual([]);
+  });
+
+  it("rolls back the entire restricted copy when recording brief history fails", async () => {
+    const { cookie, personId } = await staffSession();
+    const sourceJobId = await seedSourceJob(cookie, personId);
+    const context = { organizationId };
+    await setJobAssigneeOnly(getDb(), context, {
+      jobId: sourceJobId,
+      actorPersonId: personId,
+      assigneeOnly: true,
+    });
+    await saveJobBrief(getDb(), context, {
+      jobId: sourceJobId,
+      brief: {
+        meetCriteria: "Monthly close",
+        declineCriteria: null,
+        salaryLatitude: null,
+        talkingPoints: null,
+      },
+    });
+    const original = await t.db.select().from(jobs);
+    const brief = await getJobBriefRecord(getDb(), context, sourceJobId);
+    const { calls } = await recordPostingCommits();
+    const submit = () => runAction(cookie, { _action: "duplicate-job", sourceJobId });
+    await t.db.execute(
+      sql`ALTER TABLE job_brief_versions ADD CONSTRAINT stop_copy CHECK (false) NOT VALID`,
+    );
+    try {
+      await expect(submit()).rejects.toMatchObject({
+        cause: { message: expect.stringContaining("stop_copy") },
+      });
+    } finally {
+      await t.db.execute(sql`ALTER TABLE job_brief_versions DROP CONSTRAINT stop_copy`);
+    }
+    expect(await t.db.select().from(jobs)).toEqual(original);
+    expect(await getJobBriefRecord(getDb(), context, sourceJobId)).toEqual(brief);
+    expect(calls).toEqual([]);
+    expect(
+      await t.db
+        .select()
+        .from(notificationDeliveries)
+        .where(eq(notificationDeliveries.kind, "job_published")),
+    ).toEqual([]);
+    const jobId = briefJobId((await submit()) as Response);
+    expect(await getJobPosting(getDb(), context, { side: "staff", personId }, jobId)).toMatchObject(
+      { assigneeOnly: true, version: 1, publishedAt: null },
+    );
+    expect(calls).toMatchObject([{ event: "created", jobId, personId }]);
+  });
+
+  it("assigns the creator when a copied owner has become an evaluator", async () => {
+    const owner = await staffSession();
+    const sourceJobId = await seedSourceJob(owner.cookie, owner.personId);
+    await t.db
+      .update(orgMemberships)
+      .set({ role: "evaluator" })
+      .where(eq(orgMemberships.personId, owner.personId));
+    expect(await getJobPeople(getDb(), { organizationId }, sourceJobId)).toMatchObject({
+      owners: [{ personId: owner.personId }],
+    });
+    const { cookie, personId } = await staffSession();
+    const jobId = briefJobId(
+      (await runAction(cookie, { _action: "duplicate-job", sourceJobId })) as Response,
+    );
+    expect(await getJobPeople(getDb(), { organizationId }, jobId)).toMatchObject({
+      owners: [{ personId }],
+    });
   });
 
   it("assigns the creator when no original owners remain eligible", async () => {

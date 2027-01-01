@@ -1106,6 +1106,7 @@ export {
 } from "./oauth-tokens";
 export {
   createJobPosting,
+  withJobPostingTransaction,
   deleteDraftJob,
   getJobFacts,
   getJobPosting,

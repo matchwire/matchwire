@@ -1,6 +1,4 @@
 import {
-  JobPostingRefusedError,
-  setJobAssigneeOnly,
   getDb,
   JobStaffRefusedError,
   OccupationUnknownError,
@@ -42,7 +40,8 @@ import {
   createPosting,
   duplicatePosting,
   beginPostingOperation,
-  setPostingPublished,
+  saveAndPublishPosting,
+  savePostingPeople,
   viewerOrganizationName,
 } from "../jobs.server";
 import { loadOrgMembers, requireFullStaff } from "../org.server";
@@ -279,69 +278,31 @@ async function actionOn(
     interviewers: [],
   };
 
-  let jobId: string;
+  const formInput = {
+    posting: parsed.data,
+    operation,
+    people,
+    ...(form.get("assigneeOnly") === "true" && { assigneeOnly: true }),
+  };
   try {
-    ({ jobId } = await createPosting(orgContext, parsed.data, {
+    if (intent === "create-publish") {
+      const saved = await saveAndPublishPosting(orgContext, session.personId, formInput);
+      // The brief lets staff complete a draft after a typed refusal.
+      return redirect("ok" in saved ? `/jobs/${saved.jobId}` : `/jobs/${saved.jobId}/brief`);
+    }
+    const { jobId } = await createPosting(orgContext, parsed.data, {
       source: "ui",
       personId: session.personId,
       operation,
-    }));
+    });
+    await savePostingPeople(getDb(), orgContext, session.personId, jobId, formInput);
+    return redirect(`/jobs/${jobId}/brief`);
   } catch (error) {
-    // An occupation number that names no row (the choke's row check): the
-    // editor never sends one, so this is a hand-built submission.
     if (error instanceof OccupationUnknownError) {
       return data({ error: t("common:error.invalidSubmission") }, { status: 400 });
     }
     throw error;
   }
-  try {
-    await saveJobPeople(getDb(), orgContext, { jobId, people, actorPersonId: session.personId });
-  } catch (error) {
-    // The draft exists; a people refusal must not strand it — land on the
-    // brief, where the people section reports through its own save.
-    if (error instanceof JobStaffRefusedError) {
-      return redirect(`/jobs/${jobId}/brief`);
-    }
-    throw error;
-  }
-
-  // Staff-side confidentiality (ADR-0149): the creation form's toggle lands
-  // through the ONE verb right after the people save. The editor enables it
-  // only while the creator is among the draft's people, so a refusal here is
-  // a race, not a path — the draft lands unflagged and the brief's toggle
-  // reports through its own save.
-  if (form.get("assigneeOnly") === "true") {
-    try {
-      await setJobAssigneeOnly(getDb(), orgContext, {
-        jobId,
-        assigneeOnly: true,
-        actorPersonId: session.personId,
-      });
-    } catch (error) {
-      if (!(error instanceof JobPostingRefusedError)) throw error;
-      return redirect(`/jobs/${jobId}/brief`);
-    }
-  }
-
-  if (intent === "create-publish") {
-    const published = await setPostingPublished(orgContext, session.personId, {
-      jobId,
-      expectedVersion: 1,
-      published: true,
-      operation,
-      actorPersonId: session.personId,
-    });
-    if ("ok" in published) {
-      // Publication is the delegation: the job is live and the
-      // agent's hands are on — nothing further to request.
-      return redirect(`/jobs/${jobId}`);
-    }
-    // The statutory gate refused server-side (the client rail should have
-    // disabled the button) — the draft exists; continue on its brief.
-    return redirect(`/jobs/${jobId}/brief`);
-  }
-
-  return redirect(`/jobs/${jobId}/brief`);
 }
 
 /** A blank draft whose organization name was resolved on the server. */

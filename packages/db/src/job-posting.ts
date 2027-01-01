@@ -672,6 +672,17 @@ export async function createJobPosting(
   context: DisclosureContext,
   input: CreateJobPostingInput,
 ): Promise<{ jobId: string; version: 1 }> {
+  const created = await writeCreation(db, context, input, observesPosting(db));
+  created.afterCommit();
+  return { jobId: created.jobId, version: 1 };
+}
+
+async function writeCreation(
+  db: AnyDb,
+  context: DisclosureContext,
+  input: CreateJobPostingInput,
+  observe: boolean,
+) {
   // Parse, then canonicalize the work-location pair (the 1.12.0 list is the
   // truth; the deprecated single field stays a truthful mirror) — every
   // stored posting carries the canonical pair.
@@ -687,7 +698,7 @@ export async function createJobPosting(
       title: posting.title,
       posting,
     });
-    const [job]: PostingResult<{ jobId: string }>[] = observesPosting(db)
+    const [job]: PostingResult<{ jobId: string }>[] = observe
       ? await insert.returning(postingStamp)
       : await insert.returning({ jobId: jobs.id });
     if (job === undefined) {
@@ -709,8 +720,12 @@ export async function createJobPosting(
     }
     return { jobId: job.jobId, stamp: job.transactionId !== undefined ? job : null };
   });
-  if (created.stamp) announcePosting("created", created.stamp, input.personId ?? null, input);
-  return { jobId: created.jobId, version: 1 };
+  return {
+    jobId: created.jobId,
+    afterCommit() {
+      if (created.stamp) announcePosting("created", created.stamp, input.personId ?? null, input);
+    },
+  };
 }
 
 /**
@@ -747,6 +762,17 @@ export async function saveJobPosting(
   viewer: JobPostingViewer,
   input: SaveJobPostingInput,
 ): Promise<{ version: number }> {
+  const saved = await writeEdit(db, context, viewer, input);
+  saved.afterCommit(db);
+  return { version: saved.version };
+}
+
+async function writeEdit(
+  db: AnyDb,
+  context: DisclosureContext,
+  viewer: JobPostingViewer,
+  input: SaveJobPostingInput,
+) {
   // Same parse-then-canonicalize-then-strip as createJobPosting (the write choke pair).
   const posting = stripOccupationNames(
     canonicalizeJobLocations(jobPostingWriteSchema.parse(input.posting)),
@@ -811,8 +837,10 @@ export async function saveJobPosting(
     });
     return { version, event };
   });
-  announceListing(db, result.event, viewer, input);
-  return { version: result.version };
+  return {
+    version: result.version,
+    afterCommit: (outer: AnyDb) => announceListing(outer, result.event, viewer, input),
+  };
 }
 
 export interface PublishJobPostingResult {
@@ -854,7 +882,18 @@ export async function publishJobPosting(
   input: PublishJobPostingInput,
   channels: readonly NotificationChannel[] = defaultChannels(),
 ): Promise<PublishJobPostingResult> {
-  const written = await withTransaction(db, async (tx) => {
+  const written = await writePublication(db, context, viewer, input, observesPosting(db));
+  return await finishPublication(db, context, viewer, input, written, channels);
+}
+
+async function writePublication(
+  db: AnyDb,
+  context: DisclosureContext,
+  viewer: JobPostingViewer,
+  input: PublishJobPostingInput,
+  observe: boolean,
+) {
+  return await withTransaction(db, async (tx) => {
     const job = await loadJobAtVersion(tx, context, viewer, input.jobId, input.expectedVersion);
     if (job.publishedAt !== null) {
       // Reindex is convergent, so an already-published no-op still enqueues;
@@ -873,7 +912,7 @@ export async function publishJobPosting(
       .update(jobs)
       .set({ publishedAt: sql`now()`, updatedAt: sql`now()` })
       .where(eq(jobs.id, input.jobId));
-    const [updated]: PostingResult<{ publishedAt: Date | null }>[] = observesPosting(db)
+    const [updated]: PostingResult<{ publishedAt: Date | null }>[] = observe
       ? await update.returning({ ...postingStamp, publishedAt: jobs.publishedAt })
       : await update.returning({ publishedAt: jobs.publishedAt });
     if (updated?.publishedAt == null) {
@@ -924,6 +963,16 @@ export async function publishJobPosting(
       publication,
     };
   });
+}
+
+async function finishPublication(
+  db: OuterDb,
+  context: DisclosureContext,
+  viewer: JobPostingViewer,
+  input: PublishJobPostingInput,
+  written: Awaited<ReturnType<typeof writePublication>>,
+  channels: readonly NotificationChannel[],
+): Promise<PublishJobPostingResult> {
   if (written.event) announceListing(db, written.event, viewer, input);
   if (written.stamp) {
     announcePosting(
@@ -948,6 +997,47 @@ export async function publishJobPosting(
       publishJobPublishedNotifications(db, context, { jobId: input.jobId, actorToken }, channels),
   );
   return { publishedAt: written.publishedAt, notifications, notificationsPublished };
+}
+
+interface PostingWrites {
+  create(input: CreateJobPostingInput): Promise<{ jobId: string }>;
+  save(viewer: JobPostingViewer, input: SaveJobPostingInput): Promise<{ version: number }>;
+  publish(viewer: JobPostingViewer, input: PublishJobPostingInput): Promise<void>;
+}
+
+/**
+ * Compose posting writes with people, visibility and brief changes. Each writer
+ * uses a savepoint so callers can handle a typed refusal and keep the draft.
+ * Only the outer commit releases hooks and best-effort notifications.
+ */
+export async function withJobPostingTransaction<T>(
+  db: OuterDb,
+  context: DisclosureContext,
+  run: (tx: Transaction, writes: PostingWrites) => Promise<T>,
+): Promise<T> {
+  if ("rollback" in db) throw new Error("Posting operations require an outer database handle");
+  const afterCommit: Array<() => unknown> = [];
+  const result = await withTransaction(db, async (tx) =>
+    run(tx, {
+      async create(input) {
+        const created = await writeCreation(tx, context, input, observesPosting(db));
+        afterCommit.push(created.afterCommit);
+        return { jobId: created.jobId };
+      },
+      async save(viewer, input) {
+        const saved = await writeEdit(tx, context, viewer, input);
+        afterCommit.push(() => saved.afterCommit(db));
+        return { version: saved.version };
+      },
+      async publish(viewer, input) {
+        const written = await writePublication(tx, context, viewer, input, observesPosting(db));
+        const channels = defaultChannels();
+        afterCommit.push(() => finishPublication(db, context, viewer, input, written, channels));
+      },
+    }),
+  );
+  for (const deliver of afterCommit) await deliver();
+  return result;
 }
 
 /**
