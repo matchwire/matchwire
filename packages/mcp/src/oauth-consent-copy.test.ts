@@ -71,6 +71,7 @@ const CANDIDATE: ScopeTable = {
   },
   conversation: {
     reply_to_conversation: summary("reply", "返信", "回复公司", "回覆公司"),
+    set_reply_draft_setting: summary("reply drafts", "返信の下書き", "回复草稿", "回覆草稿"),
     request_proposal: summary(
       "other proposals",
       "別の求人の提案を依頼する",

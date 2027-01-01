@@ -177,6 +177,7 @@ const REASON_KEYS = [
   "refused_organization",
   "rule_not_allowed",
   "seat_restricted",
+  "stale_notice",
   "subject_mismatch",
   "subject_not_member",
   "thread_closed",

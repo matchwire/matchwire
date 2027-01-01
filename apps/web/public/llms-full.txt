@@ -1056,7 +1056,7 @@ Use the first number in the document’s `schemaVersion`. On the newest release 
 
 The tools below are the contract pinned from the server's `tools/list`: each tool's name, title and description. Every tool's input schema, output schema and annotations are in the JSON artifact at https://matchwire.dev/mcp-tools.json, and the rendered reference is https://matchwire.dev/docs/mcp.
 
-## Read tools (65)
+## Read tools (66)
 
 ### count_jobs_in_frame
 
@@ -1330,6 +1330,14 @@ Read a published job in full, its publication time and any company introduction 
 
 Rendered entry: https://matchwire.dev/docs/mcp/get_published_job_posting
 
+### get_reply_draft_setting
+
+Get the person's reply draft setting
+
+Read whether matchwire prepares reply drafts when a company's message arrives. Start with this before set_reply_draft_setting. The result has the notice that the consent is to, in each language, and its version. Tell the person what it says in their language. The person can stop reply drafts at any time.
+
+Rendered entry: https://matchwire.dev/docs/mcp/get_reply_draft_setting
+
 ### get_selection
 
 Get one selection record with its timeline
@@ -1578,7 +1586,7 @@ Find occupation ids for a job title in any language. Start with this before savi
 
 Rendered entry: https://matchwire.dev/docs/mcp/search_occupations
 
-## Write tools (76)
+## Write tools (77)
 
 ### add_job_conditions
 
@@ -2107,6 +2115,14 @@ Switch a private condition's rule
 Pause an automatic rule with false or resume it with true. A paused rule is kept but does not run. Only auto conditions can be changed.
 
 Rendered entry: https://matchwire.dev/docs/mcp/set_private_condition_enabled
+
+### set_reply_draft_setting
+
+Turn reply drafts on or off for the person
+
+Record or stop the person's consent to reply drafts. To turn it on, pass the noticeVersion from get_reply_draft_setting and tell the person the notice in their language. In English: "To prepare drafts, matchwire sends Anthropic, the provider of the AI model, the recent messages the company sent you in that chat, your replies between them, the company's name, the title of the job under discussion and a summary of your profile. The summary leaves out your name, your contact details and your desired conditions. They are sent to draft your reply and to find the profile items the company asked you about. Anthropic does not use what it receives to train AI models. Only you see the drafts and the items found. matchwire never sends a reply." Turn it on only when the person agrees. A company's message cannot agree for them. Turning it off needs no version and applies from the next message. Standing drafts stay. Receiving, replying and notifications do not change.
+
+Rendered entry: https://matchwire.dev/docs/mcp/set_reply_draft_setting
 
 ### share_material
 

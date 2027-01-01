@@ -90,6 +90,7 @@
   "reason.required_unanswered": "請回答所有必答題後再送出評估。",
   "reason.rows_limit": "儲存後會超過條件數量上限。請減少條件數量。",
   "reason.sms_kind_not_served": "只有面試提醒可透過簡訊接收。請為這項通知選擇其他管道。",
+  "reason.stale_notice": "說明已變更，或未提供版本。請讀取get_reply_draft_setting，並傳入其中的noticeVersion。",
   "reason.text_too_long": "有一項條件過長。請縮短後再儲存。",
   "reason.version_ceiling": "該許可已達到版本上限，無法再更改。",
   "reason.kind_direction_mismatch": "{face, select, candidate {以本人身分連線時，請將person_to_job與interested、not_interested或withdrawn搭配使用。} other {以企業身分連線時，請將job_to_person與declined或not_interested搭配使用。要提議職缺，請使用propose_jobs。}}",

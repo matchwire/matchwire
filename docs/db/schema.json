@@ -17372,7 +17372,7 @@
           "name": "notice_version",
           "type": "text",
           "nullable": false,
-          "comment": "The version of the notice the person read when they consented."
+          "comment": "The version of the notice the person was told when they consented."
         },
         {
           "name": "granted_at",

@@ -64,6 +64,9 @@ const CANDIDATE_READ_TOOLS_WITH_FIRST_MOVE_CUE = [
   // matchwire drafts for the person: it is the only place the text in force
   // — and whether it is still the default — is visible.
   "get_drafting_instructions",
+  // The reply draft setting read is the first move before turning reply
+  // drafts on: it is the only place the notice and its version are visible.
+  "get_reply_draft_setting",
   // The draft read is the first move before sending a note with
   // express_interest: it is the only place the draft matchwire holds for the
   // job — the card's, or the one kept for a job the person found — is visible.

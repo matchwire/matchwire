@@ -596,6 +596,8 @@ describe("in the wrong realm a tool is indistinguishable from a name that never 
     "set_notification_preference",
     "get_drafting_instructions",
     "set_drafting_instruction",
+    "get_reply_draft_setting",
+    "set_reply_draft_setting",
     "get_interest_note_draft",
     "get_published_job_posting",
     // The person's own pairs, chats and selection records, read and answered

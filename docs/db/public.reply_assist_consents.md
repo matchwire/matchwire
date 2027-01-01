@@ -10,7 +10,7 @@ A person's consent to reply assistance, which sends a company's messages in the 
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
 | id | uuid | gen_random_uuid() | false |  |  |  |
 | person_id | uuid |  | false |  | [public.persons](public.persons.md) |  |
-| notice_version | text |  | false |  |  | The version of the notice the person read when they consented. |
+| notice_version | text |  | false |  |  | The version of the notice the person was told when they consented. |
 | granted_at | timestamp with time zone | now() | false |  |  |  |
 | withdrawn_at | timestamp with time zone |  | true |  |  | Set once when the person stops reply assistance; a standing consent has NULL here. |
 

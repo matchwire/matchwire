@@ -148,6 +148,7 @@ import {
   setDraftingInstructionTool,
 } from "./drafting-instruction-tools";
 import { getInterestNoteDraftTool } from "./interest-note-draft-tools";
+import { getReplyDraftSettingTool, setReplyDraftSettingTool } from "./reply-draft-setting-tools";
 import { getPublishedJobPostingTool } from "./published-job-posting-tools";
 import { listNotificationDeliveriesTool } from "./notification-tools";
 import { getPatrolDigestTool } from "./patrol-tools";
@@ -797,6 +798,10 @@ export const productTools: readonly AnyToolDefinition[] = [
   // for drafting instructions over MCP.
   getDraftingInstructionsTool,
   setDraftingInstructionTool,
+  // The person's consent to reply drafts (ADR-0281): the settings switch
+  // over MCP, with the notice the consent is to.
+  getReplyDraftSettingTool,
+  setReplyDraftSettingTool,
   // matchwire's draft of the note for ONE job: the card's while the
   // job stands as a match, else the one the person's own press kept for
   // a job they found — the job page's box over MCP. A read; nothing generates.

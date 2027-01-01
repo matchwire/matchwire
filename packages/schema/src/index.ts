@@ -927,7 +927,9 @@ export {
   staleLegalDocuments,
 } from "./legal-acceptance";
 export {
+  REPLY_ASSIST_NOTICE,
   REPLY_ASSIST_NOTICE_VERSION,
+  type ReplyAssistNotice,
   replyAssistNoticeVersionSchema,
 } from "./reply-assist-consent";
 export {

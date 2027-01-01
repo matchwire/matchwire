@@ -90,6 +90,7 @@
   "reason.required_unanswered": "Answer all required questions before submitting the evaluation.",
   "reason.rows_limit": "This would exceed the limit on saved conditions. Reduce the number of conditions.",
   "reason.sms_kind_not_served": "Only interview reminders can arrive by SMS. Choose another channel for this notification.",
+  "reason.stale_notice": "The notice changed or no version was given. Read get_reply_draft_setting and pass its noticeVersion.",
   "reason.text_too_long": "A condition is too long. Shorten it before saving.",
   "reason.version_ceiling": "this permission has reached its version ceiling and can no longer be changed",
   "reason.kind_direction_mismatch": "{face, select, candidate {On a person's connection, use person_to_job with interested, not_interested or withdrawn.} other {On a company's connection, use job_to_person with declined or not_interested. To propose jobs, use propose_jobs.}}",
