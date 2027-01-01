@@ -883,11 +883,7 @@ function InterviewSlotSection({
           <ul className="flex list-none flex-col gap-2 p-0" data-testid="thread-slots">
             {slots.map((slot) => (
               <li key={slot.id} className="flex flex-wrap items-center gap-2">
-                {/* A child of a wrapping row, as wide as its label: it folds itself. */}
-                <span
-                  className="wrap-anywhere text-body text-fg"
-                  data-testid={`thread-slot-${slot.id}`}
-                >
+                <span className="text-body text-fg" data-testid={`thread-slot-${slot.id}`}>
                   {slotLabel(slot)}
                 </span>
                 <StateChip

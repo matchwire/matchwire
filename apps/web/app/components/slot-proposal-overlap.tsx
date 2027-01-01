@@ -91,8 +91,6 @@ export function SlotOverlapList({
             <Button
               type="button"
               size="sm"
-              // As wide as its label in a wrapping row: the label folds inside a narrow form.
-              className="wrap-anywhere"
               data-testid={`${testIdPrefix}overlap-${index}`}
               onClick={() => onPick(slotFieldsOf(interval, timeZone))}
             >
