@@ -165,8 +165,8 @@
     "emptyAction": "查看職缺",
     "emptyNote": "輪到您處理的決定會依序顯示在這裡。",
     "emptyTitle": "目前沒有需要決定的事項。",
-    "evaluatorEmptyAction": "查看評估請求",
-    "evaluatorEmptyNote": "收到評估請求後會顯示在這裡。",
+    "evaluatorEmptyAction": "查看評估邀請",
+    "evaluatorEmptyNote": "收到評估邀請後會顯示在這裡。",
     "verdictSkips": "無比對{total}件。原因是意向未公開或職缺未發布。"
   },
   "rail": {

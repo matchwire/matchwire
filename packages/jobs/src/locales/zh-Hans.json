@@ -21,7 +21,7 @@
       "body": "有一项是否推进选拔的判断正在等待处理。请在应用中查看并做出判断。"
     },
     "evaluation_requested": {
-      "subject": "收到了评估请求",
+      "subject": "收到了评价请求",
       "body": "你被请求评估候选人。请在应用中查看并记录评估。"
     },
     "evaluation_reminder": {
