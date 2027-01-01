@@ -94,7 +94,7 @@ resolve the task name with the same function that proposes names at
 registration. Checking only the base name refused a scheduled turn from
 a second Claude account. Stripping every numeric suffix could instead
 admit a task that belongs to a different definition (ADR-0271). The tool
-argument must be the same single GitHub label or milestone URL. A direct
+argument must be the same single GitHub label, milestone or Project URL. A direct
 slash command takes a separate path and can still name another one.
 
 In Claude Code 2.1.345, the hook supplied the session and prompt IDs.

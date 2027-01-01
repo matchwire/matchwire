@@ -14,10 +14,10 @@ for delegation, waits and tracker writes.
 Validate the invocation in the target checkout on entry, handoff,
 resume, scheduled starts and changes of target (ADR-0239).
 
-- **Loop.** Require one HTTPS label, milestone or issue URL on `github.com`
-  in the repository that this checkout's `origin` names, or one seed. Keep the
-  filing and grouping options in `loop-issues`. For `--file-into`, require
-  the exact value `new-label`.
+- **Loop.** Require one scope URL or one seed.
+  [Resolve a scope](ISSUES.md#resolve-a-scope) says which URLs work and when to
+  stop. Keep the filing and grouping options in `loop-issues`. For
+  `--file-into`, require the exact value `new-label`.
 - **Direct calls.** Only `next` may select without a scope. An untargeted
   `unit` delegates to `next`. Otherwise `unit`, `spec` and `ship-issue`
   require one issue URL or number of this repository. `ship-issue` also

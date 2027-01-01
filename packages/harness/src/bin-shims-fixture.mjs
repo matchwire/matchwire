@@ -78,6 +78,7 @@ export const EXPECTED = {
   "mw-compact-progress": { status: 2, stderr: /could not resolve the main worktree/ },
   "mw-sync-main-checkout": { status: 2, stderr: /could not resolve the main worktree/ },
   "mw-unit-activity": { status: 2, stderr: /usage: mw-unit-activity / },
+  "mw-issue-scope": { status: 2, stderr: /^usage: mw-issue-scope <url>/m },
   "mw-unit-claim": { status: 2, stderr: /^usage: mw-unit-claim <issue-url>/m },
   "mw-neighbor-scan": { status: 2, stderr: /usage: pnpm exec mw-neighbor-scan < input\.json/ },
   // The missing ref, or usage spelled by the bin name.

@@ -1,6 +1,6 @@
-# 0239 — The tracker is the repository's own GitHub Issues, and a loop's scope is one label, milestone or issue URL
+# 0239 — The tracker is the repository's own GitHub Issues, and a loop's scope is the URL of any set of issues on GitHub
 
-Status: Accepted (2026-09-20), amended 2026-12-31 — the tracker is the GitHub Issues of the repository that `origin` names; a pushed commit claims a unit, and the loop carries only issues by authors who can write to the repository; amended 2027-01-01 — a milestone can be the scope, and GitHub's issue status holds the state
+Status: Accepted (2026-09-20), amended 2026-12-31 — the tracker is the GitHub Issues of the repository that `origin` names; a pushed commit claims a unit, and the loop carries only issues by authors who can write to the repository; amended 2027-01-01 — GitHub's issue status holds the state, any URL of a set of issues is a scope, and a GitHub Project groups work
 
 ## Context
 
@@ -48,33 +48,44 @@ follow the whole path from the issue to the merge in one place. The procedure
 is in
 [GitHub Issues as the tracker](../../harness/.apm/skills/loop-issues/references/ISSUES.md).
 
-**A scope is the URL of one label, one milestone or one issue in that
-repository.** The URL names both the kind and the identifier, so no rule has to tell spellings
-apart. The numeric repository ID is compared with that of `origin`, because a
-repository's name can change and the ID cannot. A URL that does not resolve
-stops the run. A run never falls back to the whole repository. Only `next`
-runs with no scope, because it selects and starts nothing.
+**A scope is the URL of any page that stands for a set of issues.** That is an
+issue, a label, a milestone, a Project or one of its views, an issue search, or
+a repository. The maintainer pastes the address of the page in front of them.
+Until 2027-01-01 a run refused an issue search and asked for another form of
+the address, although the search named the issues exactly. `mw-issue-scope`
+reads every form, and the procedures only call it, so the rule has one place
+and tests.
 
-**A milestone is the scope for a piece of work that ends.** It has a page that
-shows its progress, a description as long as the purpose needs, and a closed
-state. A label has none of these: its description holds at most 100
-characters, and it suits a standing kind of work, such as `bug`. An issue is
-in at most one milestone and can carry many labels, so a repository can use
-both side by side.
+**A run stops only when the URL gives no set of issues.** The address is on
+another service, the page does not exist, or the account may not read it. The
+run says which in one sentence. It never falls back to the whole repository.
+Only `next` runs with no scope, because it selects and starts nothing.
 
-**A closed milestone stops a run.** Whoever closes it says that the work is
-finished, although GitHub leaves its open issues open. A run that went on
-would work against that. `gh` also files only into an open milestone, so the
-run could not keep its own filings in the scope. The maintainer reopens the
-milestone when work is left.
+**A search goes to GitHub as it was typed.** The command adds only the
+repository, open issues and, between several repositories, the OR that the
+search API needs. The facts about each issue then come from the repository's
+own list, because the search index lags. GitHub returns at most 1,000 matches,
+and the report says when that cut the list.
+
+**A GitHub Project groups work.** It can hold issues of several repositories,
+so one piece of work has one page, one purpose and one scope wherever its
+changes land. An issue can be in several Projects. `seed-project` therefore
+creates a Project. It is a group and nothing else: the state and the priority
+are read from the issue, and the Project's `Status` column is neither read nor
+written. A label still suits a standing kind of work, such as `bug`.
+
+**A closed milestone or Project still gives its open issues.** The maintainer
+passed its URL, and GitHub leaves those issues open. The run says that the
+place is closed and files nothing new into it.
 
 **No option selects a repository.** An issue belongs to one repository, and a
-loop builds under the rules of the checkout it started in. Work in another
-repository is another run in that checkout.
+loop builds under the rules of the checkout it started in. When a scope holds
+issues of other repositories, the run carries its own and reports how many the
+others have. Each of them needs a run in its own checkout.
 
-Every entry procedure points to the same intake rule in `LOOP.md`. Checking
-only at the loop's entry would leave direct drafts, resumed work and scheduled
-starts free to act on a different target.
+Every entry procedure points to the same intake rule. Checking only at the
+loop's entry would leave direct drafts, resumed work and scheduled starts free
+to act on a different target.
 
 ### State is the issue status
 
@@ -86,7 +97,7 @@ remove one label and add another, and an issue could carry none or two.
 
 Labels keep what a status cannot say: `held`, `needs-human`,
 `verification-pending` and the kind of a defect. The priority is the Priority
-field, and a piece of work that ends is a milestone. The quality sweep reads
+field. The quality sweep reads
 the same states (ADR-0223).
 
 **Tools compare a status's category, and never write one without reading it
@@ -147,11 +158,13 @@ run has ended.
 
 ### Where a run's own filings go
 
-**A run carries the issues that it files in its scope.** With a label scope
-the filing takes that label, and with a milestone scope it goes into that
-milestone. An issue is not a container, so with a single
-issue the filing names it as related, and the run gives the filing's number to
-`next`. Runs on a single issue once left their filings to a later run. Three
+**A run carries the issues that it files.** With a label, milestone or Project
+as the scope, the filing goes into that place. A search joins them when it asks
+for exactly one such place, because the filing is then in the result too. Any
+other search, a repository or a single issue is no container. The filing then
+goes into the repository alone, and the report lists it. In every case the run
+gives the filing's number to `next`. A label that marks one issue, such as
+`held`, is never such a place, because the filing would wait for nobody. Runs on a single issue once left their filings to a later run. Three
 of them closed on 2026-12-12 and 2026-12-13 with a repair that they had just
 filed unstarted, and each time the maintainer had the same run carry it.
 
@@ -161,8 +174,8 @@ the run just shipped. It does not fit an issue that splits into further work
 that the maintainer has not yet chosen to build. On 2026-12-15 five follow-ups
 of one issue had joined the standing scope of the original, and the maintainer
 said that a standing scope should not grow that way. The option therefore
-moves the destination and removes the carrying together, whether the scope is a
-label or a milestone. The label is created
+moves the destination and removes the carrying together, whatever the
+scope is. The label is created
 at the first filing, so an issue with no follow-ups leaves no label. A label's
 name is unique in a repository, so one issue never gets two. A run that the
 maintainer scopes to the label carries the follow-ups.
@@ -340,6 +353,12 @@ maintainers only.
   issue carries exactly one of them, and GitHub's own views do not know it.
 - **Hold the state in GitHub Projects fields** — rejected: a reader would need
   the project to see it, and the issue already has a status.
+- **Group work in milestones** — rejected: a milestone belongs to one
+  repository, so work that spans several would need one in each and no page
+  would show the whole. A milestone that someone else keeps still works as a
+  scope.
+- **Accept a fixed list of addresses and ask for one of them** — rejected: the
+  maintainer already named the issues, and only the address looked different.
 - **Keep labels and statuses in step with a workflow** — rejected: two records
   of one state can disagree, and a reader could not tell which one is right.
 - **Use In review for a merged unit whose checks are left** — rejected: GitHub
@@ -350,11 +369,9 @@ maintainers only.
   reporter can edit the text afterwards.
 - **Claim by the status alone** — rejected: a status cannot be written on the
   condition that nobody else wrote first.
-- **Let the quality sweep take a milestone** — rejected: its two labels say
-  which kind of defect an issue is, and it files under them. A milestone says
-  neither.
-- **Carry the open issues of a closed milestone** — rejected: the run could
-  not tell work that was left over from work that the maintainer dropped.
+- **Let the quality sweep take any scope** — rejected: its two labels say
+  which kind of defect an issue is, and it files under them. No other scope
+  says either.
 - **An option that names the repository of a run** — rejected: the issue
   already belongs to one, and a run would build another repository's work
   under this checkout's rules.

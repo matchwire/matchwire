@@ -4,12 +4,12 @@ Status: Accepted (2026-09-03); revised in place 2026-09-04 — the
 seeded project's identity moved out of the ledger and into the loop input: the
 ledger line, its compaction carry-forward and the `seed` kind are retired;
 amended 2026-12-31 — a project is a set of GitHub issues; amended
-2027-01-01 — that set is a milestone
+2027-01-01 — that set is a GitHub Project
 
 ## Context
 
-The backlog loop (`LOOP.md`, ADR-0058) works a scope, which is one label,
-milestone or issue of the repository (ADR-0239). It takes one unit per iteration, and
+The backlog loop (`LOOP.md`, ADR-0058) works a scope, which is the URL of a set of
+issues (ADR-0239). It takes one unit per iteration, and
 every part of the chain after the first issue exists is already mechanised.
 `next` selects by cleared blockers and build order, and `unit` drives a unit. A
 research-only unit ends in an audit report plus filed improvement issues, and
@@ -35,19 +35,18 @@ implements duplicates.
 
 **A free-text instruction is seeded, not looped.** A `seed-project` procedure
 turns the instruction into issues and nothing else. It creates one
-milestone, one research-only issue per perspective, and one
+GitHub Project, one research-only issue per perspective, and one
 consolidation issue that every research issue blocks. The research issues do
 not depend on each other. Each carries the filing contract for the improvements
-that it will file: in the same milestone, related to the research issue, and
+that it will file: in the same Project, related to the research issue, and
 blocked by the consolidation issue.
 
-**A project is a milestone.** The loop takes a milestone URL as its scope
-(ADR-0239), so the milestone is both the group and the scope, and nothing else
-has to be kept in step with it. A seeded project ends, and a milestone shows its
-progress and can be closed. Its description states the purpose, which
+**A project is a GitHub Project.** The loop takes its URL as the scope
+(ADR-0239), so the Project is both the group and the scope, and nothing else
+has to be kept in step with it. Its readme states the purpose, which
 `loop-issues` reads to decide whether a finding belongs there. The
-consolidation issue holds the instruction verbatim in a code block. That is
-where a repeated seed finds it.
+consolidation issue holds the instruction verbatim in a code block and names
+the Project's URL. That is where a repeated seed finds both.
 
 **The consolidation issue is filed first and stays in Backlog.** Its blockers
 can be set only once the audits exist. If it were ready before then, another
@@ -205,8 +204,7 @@ form “set blockedBy on consolidation issue 7” backwards.
   existing gates and liveness, and a maintainer can instead run
   `seed-project` alone to create and inspect the project before looping.
 - Two loops started on the same instruction within the seed's own window
-  can still create two projects, or two issues. A milestone's title is unique, but
-  two seeds may choose two titles, and nothing makes an issue unique. The window
+  can still create two projects, or two issues. Nothing makes either unique. The window
   is one seed dispatch wide, and the second one is
   visible in the seed's report; that residue is accepted over a machine-local lock,
   which would not reach a second machine.

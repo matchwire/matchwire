@@ -74,8 +74,8 @@ A missing or stale record makes `renovate-liveness` fail.
 
 ### Maintainer: register the task in Claude
 
-Before rolling out a run that files or carries issues, check that the label
-or open milestone in its prompt exists in this repository. `file-main-reds` and
+Before rolling out a run that files or carries issues, check that the label,
+Project or milestone in its prompt exists and is open. `file-main-reds` and
 `loop-main-reds` use `main-red`. `loop-app-bugs` uses `bug`. With a missing
 target, the filing run reports it and files nothing. CI still checks each
 run's start (ADR-0271).

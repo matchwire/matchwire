@@ -5,6 +5,9 @@ import { createInterface } from "node:readline";
 import { loadHarnessConfig, readHookInput, taskOwnerFor } from "./hook-common.mjs";
 
 const skill = "file-main-reds";
+// A label or a milestone of a repository, or a Project of its owner.
+const target =
+  /^https:\/\/github\.com\/(?:[\w-]+\/[\w.-]+\/(?:labels\/[^\s/?#"'<>]+|milestone\/[1-9]\d*)|(?:orgs|users)\/[\w-]+\/projects\/[1-9]\d*)$/u;
 
 async function admitted(): Promise<boolean> {
   const input = readHookInput();
@@ -18,9 +21,7 @@ async function admitted(): Promise<boolean> {
   if (
     name !== skill ||
     typeof args !== "string" ||
-    !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/(?:labels\/[^\s/?#"'<>]+|milestone\/[1-9]\d*)$/u.test(
-      args,
-    ) ||
+    !target.test(args) ||
     !root ||
     !input.session_id ||
     !input.prompt_id ||

@@ -26,14 +26,14 @@ The goal provides continuation. Keep any narrower goal and its human gates.
 
 ## Choose the scope
 
-### An existing label, milestone or issue
+### An existing set of issues
 
-Pass the scope URL to `next` to resolve. For a single issue, carry that
+Take any URL that [Resolve a scope](references/ISSUES.md#resolve-a-scope)
+accepts and pass it to `next` unchanged. For a single issue, carry that
 issue and the Todo issues filed by this run (§Where to file new issues).
 
-A run carries only issues of the checkout's own repository. Start another
-run in the other checkout for work that belongs there. At close, list the
-issues that `next` left out because a maintainer has to restate them.
+At close, list the issues that `next` left out because a maintainer has to
+restate them.
 
 ### A new project or issue
 
@@ -121,14 +121,14 @@ every child assignment.
 
 ### Choose the destination from the scope
 
-With a label scope, give the new issue the scoped label. With a milestone
-scope, file it into that milestone. With a single issue, file without a
-scope label or milestone and name that issue as related. File only in
-this repository. Apply `seed-issue` §New issues before drafting
-any follow-up or asking for a label for it.
+Put a new issue where the scope's `filing` says (`references/ISSUES.md`
+§File an issue). When it is null, file in the repository alone and list the
+filings at close. With a single issue, also name that issue as related. File
+only in this repository. Apply `seed-issue` §New issues before drafting any
+follow-up or asking for a label for it.
 
 Retain the keys of this run's Todo filings in `agent-runtime`
-and give them to `next`, even for a single issue. While `--max-units`
+and give them to `next`, whatever the scope. While `--max-units`
 allows another start and the maintainer has not stopped the run, close
 only when each is done, held or Paused. Exclude filings that either
 section below sends elsewhere (ADR-0239).
@@ -149,13 +149,13 @@ assignment, such as a direct `unit` run, reads it the same way.
 Otherwise ask these questions for each filing, in this order:
 
 1. **Is the work part of the purpose of the scope?** The purpose is the
-   description of the scoped label or milestone, or the outcome that the
-   single issue asks for. If so, use the destination above.
+   scope's `purpose`, or the outcome that the single issue asks for. A scope
+   without one answers no. If so, use the destination above.
 2. **Does the application do something other than what a screen, a
    product document or a text for an AI client promises, and can you name
    that promise?** If so, file with the bug label. Say in the body which
    promise the behaviour breaks. Name the issue whose work found it as
-   related. Omit the scoped label or milestone and keep the `--file-as` state.
+   related. Leave it out of the scope's `filing` and keep the `--file-as` state.
 3. **Otherwise** use the destination above. A finding outside the scope
    is not a bug for that reason alone. A test, the harness, infrastructure,
    a dependency, the text of the public site and a question of policy
@@ -189,7 +189,7 @@ every child assignment.
 Set aside filings from the draft or build child and those you make from
 the unit's report, including follow-ups and learning from `LOOP.md` step 5.
 The invocation overrides a destination in an issue body, including a
-`seed-project` audit. Omit the scoped label or milestone. Keep the `--file-as` state
+`seed-project` audit. Leave the filing out of the scope's `filing`. Keep the `--file-as` state
 and the usual related issues and blockers.
 
 **When do you need the label?** Only at the first filing. Wait until
