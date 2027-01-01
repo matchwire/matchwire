@@ -387,6 +387,7 @@ erDiagram
   timestamp_with_time_zone occurred_at
   timestamp_with_time_zone created_at
   text provenance
+  uuid agreement_id
 }
 "public.agent_activity_events" {
   uuid id

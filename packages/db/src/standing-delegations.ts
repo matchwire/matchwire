@@ -25,6 +25,7 @@ import {
   organizations,
   persons,
 } from "./schema";
+import { type RequisitionSeat, seatColumns } from "./seat";
 import { type AnyDb, type Transaction, withTransaction } from "./transaction";
 
 /**
@@ -165,15 +166,13 @@ export async function listStandingDelegations(
   });
 }
 
-export interface ConsumeStandingDelegationInput {
+export type ConsumeStandingDelegationInput = {
   /** The gate ref's person axis (subject_token — the pair's person). */
   personToken: string;
-  /** The gate ref's job axis, recorded verbatim in the consumption log. */
-  jobId: string;
   /** The write surface asking (the MCP tool name). */
   toolName: string;
   verb: DelegationVerb;
-}
+} & ({ seat: RequisitionSeat; jobId?: never } | { jobId: string; seat?: never });
 
 export interface ConsumedDelegation {
   delegationId: string;
@@ -218,7 +217,7 @@ export async function consumeStandingDelegation(
         provenance: "observed",
         delegationId: delegation.id,
         personToken: input.personToken,
-        jobId: input.jobId,
+        ...seatColumns(input.seat ?? { kind: "job", jobId: input.jobId }),
         toolName: input.toolName,
         occurredAt: new Date(),
       })

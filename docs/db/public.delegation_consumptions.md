@@ -12,16 +12,18 @@ The coordinator can answer a slot without a tap from the candidate, so the answe
 | organization_id | uuid |  | false |  | [public.organizations](public.organizations.md) |  |
 | delegation_id | uuid |  | false |  |  | The consumed `candidate_standing_delegations.id` — plain uuid, no FK (capture outlives erasure). It says which row of the setting allowed the answer, so the column stays (ADR-0109). |
 | person_token | uuid |  | false |  |  |  |
-| job_id | uuid |  | false |  |  |  |
+| job_id | uuid |  | true |  |  | The job for the proposed interview, or NULL for agreed terms (ADR-0229). |
 | tool_name | text |  | false |  |  | The write surface the delegation admitted, verbatim (the coordinator's tool name; not a vocabulary column). |
 | occurred_at | timestamp with time zone |  | false |  |  | When the event happened (vs `createdAt` = when it was recorded). |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | provenance | text |  | false |  |  | How the event entered the system (`observed` / `provided` / `inferred`). Typed with `@matchwire/schema`'s capture enum so the column and the Zod gate cannot drift. A contract column of the capture layer (ADR-0064): the record of origin is kept even where no reader exists today — it is never dropped as a zero-reader column. |
+| agreement_id | uuid |  | true |  |  | The agreement for this interview, or NULL for a job. Keep the reference after erasure. |
 
 ## Constraints
 
 | Name | Type | Definition |
 | ---- | ---- | ---------- |
+| delegation_consumptions_seat_check | CHECK | CHECK ((num_nonnulls(job_id, agreement_id) = 1)) |
 | delegation_consumptions_organization_id_organizations_id_fk | FOREIGN KEY | FOREIGN KEY (organization_id) REFERENCES organizations(id) |
 | delegation_consumptions_pkey | PRIMARY KEY | PRIMARY KEY (id) |
 
@@ -56,6 +58,7 @@ erDiagram
   timestamp_with_time_zone occurred_at
   timestamp_with_time_zone created_at
   text provenance
+  uuid agreement_id
 }
 "public.organizations" {
   uuid id

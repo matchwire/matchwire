@@ -60,11 +60,13 @@ looks like.
   credential behind it, so it keeps its own attribution: one append-only
   `delegation_consumptions` row per answered slot, written in the same
   transaction as the answer and a precondition of it (no row, no answer),
-  with humans as tokens only. `interview_slots` carries no actor column, so
-  that row is the only record of whether the person or matchwire answered;
-  the person has no screen of their own for it — when the setting is on,
-  every slot inside the registered availability is matchwire's answer, so
-  the switch itself says who answered — and their connected AI reads it
+  with humans as tokens only. Each row names either the job or the agreement
+  on the proposed interview's requisition (ADR-0229). A previous job in the
+  chat would attribute the answer to the wrong selection. Across both kinds
+  of proposal, the coordinator answers the earliest one that fits the
+  person's availability and lead time, at most once per pass.
+  `interview_slots` carries no actor column, so the receipt is the only
+  record of whether the person or matchwire answered. Their connected AI reads it
   through `get_patrol_digest`'s `on_your_behalf` so it reports the answer
   instead of redoing it. The move itself is captured by its own domain
   tables.
