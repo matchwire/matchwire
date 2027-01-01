@@ -269,11 +269,11 @@ export const reindexJobEnvelope = organizationScopedEnvelope({ jobId: z.uuid() }
  * content ever rides the queue (erasure/preference changes apply up to the
  * last instant).
  *
- * No worker reads the organization from this envelope, nor from those of
- * `deliver_push` and `deliver_sms`: jobs queued by earlier releases carry the
- * oldest organization's id there, and the notification's own row names the
- * right one. The field stays because a worker of an earlier release, still
- * running during a deploy, refuses a job without it.
+ * This release's workers do not read the organization from this envelope, nor
+ * from those of `deliver_push` and `deliver_sms`: jobs queued by earlier
+ * releases carry the oldest organization's id there, and the notification's
+ * own row names the right one. The field stays because a worker of an earlier
+ * release, still running during a deploy, reads it and refuses a job without it.
  */
 export const deliverEmailEnvelope = organizationScopedEnvelope({
   emailDeliveryId: z.uuid(),
