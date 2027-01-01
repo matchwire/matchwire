@@ -78,14 +78,13 @@
                       "agreement_recorded",
                       "interview_cancelled"
                     ]
-                  },
-                  "description": "Non-empty subset of the candidate-receivable notification kinds to deliver; null/omitted = all candidate-receivable kinds. Nothing publishes profile_view, recommendation, counter_request_received or counter_request_resolved today, so an endpoint limited to them receives nothing."
+                  }
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Subscribed candidate-receivable notification kinds; null = all candidate-receivable kinds."
+              "description": "Saved filter. Null means all eligible kinds. Older filters may contain counter_request_received, which never delivers. Omit kinds on update to keep the filter."
             },
             "active": {
               "type": "boolean",

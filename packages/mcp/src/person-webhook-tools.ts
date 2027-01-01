@@ -109,10 +109,8 @@ function refusePersonWebhookErrors(error: unknown): never {
 const kindsInput = personWebhookEndpointKindsSchema
   .optional()
   .describe(
-    `${personWebhookEndpointKindsSchema.description} A staff-only kind is refused; omitting ` +
-      "kinds includes future ones too. The delivery fan-out pins events to the person's own " +
-      "notifications " +
-      "regardless.",
+    `${personWebhookEndpointKindsSchema.description} Omit kinds to subscribe to all eligible ` +
+      "kinds, including future ones. Do not send null. Only this person's notifications can arrive.",
   );
 
 export const createPersonWebhookEndpointTool = defineTool({
@@ -230,8 +228,9 @@ export const updatePersonWebhookEndpointTool = defineTool({
       .nullable()
       .optional()
       .describe(
-        "PATCH semantics: OMIT to preserve the current filter; pass null to subscribe to " +
-          "ALL candidate-receivable kinds; pass a non-empty subset to narrow.",
+        "Omit kinds to keep the saved filter. Send null to subscribe to all eligible kinds, " +
+          "including future ones. To replace the filter, send one or more current choices. " +
+          "Resending counter_request_received rejects the entire update.",
       ),
     active: z
       .boolean()

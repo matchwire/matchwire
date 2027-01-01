@@ -2339,15 +2339,19 @@ signing the moment rotation completes.
 
 ## Choosing events
 
-`create_person_webhook_endpoint` accepts an optional `kinds` filter. Supply a
-non-empty subset of the **candidate-receivable** notification kinds
-(currently 22 kinds). Omit it (or clear it with
-`update_person_webhook_endpoint { kinds: null }`) to receive **all**
-candidate-receivable kinds, including ones added in future releases.
-Parse tolerantly and route on what you know. A kind no candidate can
-receive is refused at registration. Note that `webhook_endpoint_disabled`
-itself, while in the subscribable set, is delivered in-app only and never
-arrives over a person webhook.
+`create_person_webhook_endpoint` accepts an optional `kinds` filter. Choose one
+or more of the candidate notification kinds (currently 21 kinds). To subscribe
+to all eligible kinds, including future ones, omit `kinds` when registering.
+The tool rejects `null` on creation.
+
+When changing the URL or pausing delivery with `update_person_webhook_endpoint`,
+omit `kinds` to keep the saved filter. Send a new list to replace it or
+`kinds: null` to subscribe to all eligible kinds. Both tools reject the whole
+request if the list is empty or contains an unavailable choice.
+
+Handle unknown kinds gracefully and route only the ones you recognize.
+You can select `webhook_endpoint_disabled`, but it only appears in the app
+and never arrives over a personal webhook.
 
 <!-- ===== apps/docs/content/docs/en/previous-versions.mdx ===== -->
 
@@ -2402,6 +2406,21 @@ Between v1.349.0 and v1.455.0 the tools for unsolicited messages and templates, 
 ## Applications and terms
 
 The direct selection shortcut ended in v5.0.0. Candidates express interest in a job to apply. Selection requires mutual interest. From v7.0.0 discuss terms in the company chat. There is no separate process to file, list, decline or revise a counteroffer. [Follow both roles](https://matchwire.dev/docs/getting-started).
+
+Older personal webhook filters may include `counter_request_received`.
+Only company staff received that notification, and nobody sends it now.
+Version 2 of the contracts for `create_person_webhook_endpoint` and
+`update_person_webhook_endpoint` keeps the tool names but rejects any list
+that includes this value. You can still read the filter and rotate the
+secret. Omit `kinds` on unrelated edits. To change the filter, choose at
+least one current kind. If the old value was the only one, sending
+`kinds: null` on update would subscribe you to all eligible kinds.
+
+To check your installation, call `tools/list` on a candidate connection.
+For both create and update, check the choices for the `kinds` input.
+If both lists include `counter_request_received`, the server still offers
+that choice. If both lists omit it, the v2 restriction applies. A saved
+filter can still contain the old value in either version.
 
 <!-- ===== apps/docs/content/docs/en/self-hosting.mdx ===== -->
 

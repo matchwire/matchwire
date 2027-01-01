@@ -28,7 +28,11 @@ import {
 } from "./notification";
 import { readNotificationKindAdditions } from "./notification-kind-store";
 import { NOTIFICATION_EVENT_VERSION } from "./version";
-import { personWebhookEndpointKindsSchema, personWebhookEventPayloadSchema } from "./webhook";
+import {
+  personWebhookEndpointEntrySchema,
+  personWebhookEndpointKindsSchema,
+  personWebhookEventPayloadSchema,
+} from "./webhook";
 
 /**
  * The vocabulary WITH additions. The additions are fixed from the first read
@@ -246,8 +250,8 @@ describe("the notification kinds with two added", () => {
 });
 
 describe("what a candidate can receive, with kinds added", () => {
-  it("the candidate-receivable kinds are core kinds only, the same 22", () => {
-    expect(CANDIDATE_NOTIFICATION_RECIPIENT_KINDS).toHaveLength(22);
+  it("the candidate-receivable kinds are core kinds only, the same 21", () => {
+    expect(CANDIDATE_NOTIFICATION_RECIPIENT_KINDS).toHaveLength(21);
     for (const kind of CANDIDATE_NOTIFICATION_RECIPIENT_KINDS) {
       expect(CORE_NOTIFICATION_KINDS as readonly string[], kind).toContain(kind);
     }
@@ -256,6 +260,9 @@ describe("what a candidate can receive, with kinds added", () => {
   it("a person's endpoint cannot subscribe to an added kind, and its payload cannot carry one", () => {
     for (const kind of ["test_added_kind", "test_added_record_kind"]) {
       const refused = personWebhookEndpointKindsSchema.safeParse([kind]);
+      expect(personWebhookEndpointEntrySchema.shape.kinds.safeParse([kind]).success, kind).toBe(
+        false,
+      );
       expect(refused.success, kind).toBe(false);
       expect(refused.error?.issues[0]?.message, kind).toBe("kind_not_candidate_receivable");
     }

@@ -3,6 +3,7 @@ import { CANDIDATE_NOTIFICATION_RECIPIENT_KINDS, notificationKinds } from "./not
 import { catchallType, collectObjectDefs } from "./test-helpers";
 import {
   PERSON_WEBHOOK_EVENT_VERSION,
+  personWebhookEndpointEntrySchema,
   personWebhookEndpointKindsSchema,
   personWebhookEventPayloadSchema,
 } from "./webhook";
@@ -67,6 +68,7 @@ describe("personWebhookEndpointKindsSchema", () => {
     expect(outside).toContain("candidacy_advance_pending");
     expect(outside).toContain("evaluation_requested");
     expect(outside).toContain("new_candidate");
+    expect(outside).toContain("counter_request_received");
     // A kind a loaded module adds is in the complement too — pinned beside
     // the additions in notification-kinds-added.test.ts (a person's endpoint
     // cannot subscribe to an added kind).
@@ -74,6 +76,21 @@ describe("personWebhookEndpointKindsSchema", () => {
       const result = personWebhookEndpointKindsSchema.safeParse([kind]);
       expect(result.success, kind).toBe(false);
       expect(result.error?.issues[0]?.message, kind).toBe("kind_not_candidate_receivable");
+    }
+  });
+
+  it("reads the former company notification in a saved filter but rejects the whole replacement", () => {
+    const stored = personWebhookEndpointEntrySchema.shape.kinds;
+    const mixed = ["counter_request_received", "counter_request_resolved"];
+    expect(stored.parse(mixed)).toEqual(mixed);
+    expect(personWebhookEndpointKindsSchema.safeParse(mixed).success).toBe(false);
+    expect(stored.safeParse([]).success).toBe(false);
+    expect(stored.safeParse(["unknown"]).success).toBe(false);
+    for (const kind of notificationKinds()) {
+      expect(stored.safeParse([kind]).success, kind).toBe(
+        kind === "counter_request_received" ||
+          CANDIDATE_NOTIFICATION_RECIPIENT_KINDS.includes(kind),
+      );
     }
   });
 });

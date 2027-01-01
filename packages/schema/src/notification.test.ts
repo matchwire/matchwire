@@ -420,7 +420,7 @@ describe("NOTIFICATION_WORK_CLASS (ADR-0147)", () => {
 });
 
 function expectRealmlessKindsAnswerNeitherRealm() {
-  expect([...REALMLESS_NOTIFICATION_KINDS]).toEqual(["new_candidate"]);
+  expect([...REALMLESS_NOTIFICATION_KINDS]).toEqual(["new_candidate", "counter_request_received"]);
   for (const kind of REALMLESS_NOTIFICATION_KINDS) {
     expect(notificationRecipientRealmsFor(kind), kind).toEqual({
       candidate: false,
@@ -767,7 +767,6 @@ describe("CANDIDATE_NOTIFICATION_RECIPIENT_KINDS", () => {
       "candidacy_stage_changed",
       "job_published",
       "webhook_endpoint_disabled",
-      "counter_request_received",
       "counter_request_resolved",
       "interview_completed",
       "interview_result_recorded",

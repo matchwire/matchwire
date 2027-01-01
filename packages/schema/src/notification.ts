@@ -588,19 +588,13 @@ export type NotificationAddressee = (typeof NOTIFICATION_ADDRESSEES)[number];
 export type NotificationRecipientRealm = NotificationAddressee;
 
 /**
- * DORMANT kinds whose ONLY realm retired with their fire point. A staff-facing
- * kind that left the staff vocabulary must not fall into the legacy
- * candidate-only resolution below: it never had a candidate recipient, and the
- * candidate-receivable set is a SUBSCRIPTION set (person webhooks) — the one
- * place a retired member must not enter. Such a kind resolves no realm at all.
- * `counter_request_resolved` is not here, because its recipient was the
- * candidate. `counter_request_received` is not here either: it went to the
- * company's side, but it still resolves to the candidate realm, and a person's
- * webhook can still name it.
+ * Only staff received these notifications. Without a staff settings row they
+ * would default to candidates and appear in personal webhook subscriptions.
+ * Keep `counter_request_resolved` eligible because it went to the candidate.
  */
 export const REALMLESS_NOTIFICATION_KINDS = [
-  // The application door's fan-out to the job's staff retired.
   "new_candidate",
+  "counter_request_received",
 ] as const satisfies readonly NotificationKind[];
 
 /**

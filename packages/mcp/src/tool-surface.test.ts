@@ -132,6 +132,9 @@ const TOOL_CONTRACT_MAJORS: Readonly<Record<string, number>> = {
   list_candidate_suggestions: 4,
   dismiss_suggestion: 2,
   list_notification_deliveries: 2,
+  // Personal webhooks no longer accept counter_request_received in a new filter.
+  create_person_webhook_endpoint: 2,
+  update_person_webhook_endpoint: 2,
   answer_proposal: 3,
   get_proposal: 3,
   // The material request's `jobId` became nullable and `agreementId` joined
