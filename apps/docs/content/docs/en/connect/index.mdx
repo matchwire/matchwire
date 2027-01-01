@@ -39,3 +39,13 @@ matchwire has separate candidate and hiring-team doors, and their **connection U
 To compare a read with the app, choose one you allowed that needs no ID. Candidates can check their own upcoming availability. Admins and members can check the company profile. Evaluators can list evaluation requests addressed to them. Such a read changes nothing in matchwire. An empty list can be correct.
 
 To disconnect, return to **Settings → AI agents** in the same account and organization. Under **Connected AIs**, match the client name and date, choose **Revoke** and confirm. The row disappears. This client loses its permission to read and act through that connection, including token renewal. Other clients and past actions remain. To reconnect, start OAuth again in the client.
+
+**How did your AI access matchwire?**
+
+Your AI acts as your representative AI when you connect it through MCP. Approving the connection in a browser gives it no control over that browser. Choosing **View only** limits the connection. It leaves browser permissions unchanged.
+
+If your AI operates the website in a signed-in browser, matchwire treats its actions as those of the signed-in account. The usual checks and role limits apply. The account alone cannot tell you who operated the browser. This does not authorize automation of the website. You remain responsible for actions you entrust to your AI. If you need to accept the terms of service or delete your account, do it yourself.
+
+- **MCP only.** Revoke the connection as described above. Signing out alone can leave the connection active.
+- **Browser only.** Stop the task and sign out of matchwire in the browser your AI used. Signing out of a different session can leave this one active. The task has no entry of its own under **Connected AIs**.
+- **Both.** Stop the task, sign out of that browser session and revoke the connection. Revoking it leaves the browser signed in. Ending access cannot undo past actions.
