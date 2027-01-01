@@ -1,8 +1,13 @@
 import fc from "fast-check";
 import { SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
-import { checkCredentialStatus, decodeStatusListBit, readStatusListBit } from "./status-list";
-import { createFixtureIssuer, encodeStatusList } from "./testing/fixtures";
+import {
+  checkCredentialStatus,
+  decodeStatusListBit,
+  readStatusListBit,
+  STATUS_LIST_RESPONSE_MAX_BYTES,
+} from "./status-list";
+import { createFixtureIssuer, encodeStatusList, unendingBody } from "./testing/fixtures";
 
 /**
  * These tests hold the reader. verify.test.ts tests how `verifyCredential` turns the
@@ -88,8 +93,8 @@ describe("readStatusListBit / checkCredentialStatus", () => {
       purpose: "revocation",
       setBits: [0],
     });
-    const strangerBody = await (
-      await stranger.fetcher("https://stranger.example.com/status/1")
+    const strangerBody = await new Response(
+      (await stranger.fetcher("https://stranger.example.com/status/1")).body,
     ).text();
     issuer.publishRaw(LIST_URL, strangerBody);
     expect(await readStatusListBit(ref, [issuer.jwk], { fetch: issuer.fetcher })).toEqual({
@@ -110,6 +115,34 @@ describe("readStatusListBit / checkCredentialStatus", () => {
       }),
     ).toEqual({ ok: false });
     expect(issuer.requests.length).toBe(before);
+  });
+
+  it("reads a list of exactly the size cap, and is non-committal one byte over it", async () => {
+    const issuer = await createFixtureIssuer();
+    await issuer.publishStatusList(LIST_URL, { purpose: "revocation", setBits: [0] });
+    const signed = await new Response((await issuer.fetcher(LIST_URL)).body).text();
+    const ref = { url: LIST_URL, statusListIndex: 0, statusPurpose: "revocation" } as const;
+    // The padding is trimmed before the signature is checked, so only the length differs.
+    issuer.publishRaw(LIST_URL, signed.padEnd(STATUS_LIST_RESPONSE_MAX_BYTES, " "));
+    expect(await readStatusListBit(ref, [issuer.jwk], { fetch: issuer.fetcher })).toEqual({
+      ok: true,
+      flagged: true,
+    });
+    issuer.publishRaw(LIST_URL, signed.padEnd(STATUS_LIST_RESPONSE_MAX_BYTES + 1, " "));
+    expect(await readStatusListBit(ref, [issuer.jwk], { fetch: issuer.fetcher })).toEqual({
+      ok: false,
+    });
+  });
+
+  it("stops reading a list that passes the size cap; the recheck's arm gets the same answer", async () => {
+    const issuer = await createFixtureIssuer();
+    const { body, isCancelled } = unendingBody();
+    issuer.publishRaw(LIST_URL, body);
+    const ref = { url: LIST_URL, statusListIndex: 0, statusPurpose: "revocation" } as const;
+    expect(await checkCredentialStatus(ref, issuer.issuerRef, { fetch: issuer.fetcher })).toEqual({
+      ok: false,
+    });
+    expect(isCancelled()).toBe(true);
   });
 
   it("is non-committal when the list is signed with an algorithm outside the accepted set, even under a key that verifies it", async () => {

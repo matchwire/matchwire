@@ -9,5 +9,5 @@ export default defineConfig((options) => ({
   // other's dist and a startup clean leaves a resolution gap.
   clean: !options.watch,
   treeshake: true,
-  external: ["@matchwire/schema", "zod"],
+  external: ["@matchwire/schema", "@matchwire/vc", "zod"],
 }));

@@ -1,3 +1,4 @@
+import { unendingBody } from "@matchwire/vc/testing";
 import { describe, expect, it } from "vitest";
 import {
   assertPinnedConnectorUrl,
@@ -9,7 +10,7 @@ import {
   readConnectorJson,
   readConnectorText,
 } from "./http";
-import { fakeConnectorFetch } from "./testing";
+import { type FakeConnectorResponse, fakeConnectorFetch } from "./testing";
 
 describe("assertPinnedConnectorUrl", () => {
   it("accepts exactly the pinned provider hosts over https", () => {
@@ -64,9 +65,9 @@ describe("connectorRequest", () => {
 });
 
 describe("capped reads", () => {
-  const respond = async (body: unknown, headers: Record<string, string> = {}) => {
+  const respond = async (answer: Omit<FakeConnectorResponse, "status">) => {
     const { impl } = fakeConnectorFetch({
-      "https://api.notion.com/v1/x": { status: 200, body, headers },
+      "https://api.notion.com/v1/x": { status: 200, ...answer },
     });
     return await connectorRequest(
       "https://api.notion.com/v1/x",
@@ -76,25 +77,35 @@ describe("capped reads", () => {
   };
 
   it("refuses a declared content-length over the cap", async () => {
-    const response = await respond("ok", {
-      "content-length": String(CONNECTOR_FETCH_MAX_BYTES + 1),
+    const response = await respond({
+      body: "ok",
+      headers: { "content-length": String(CONNECTOR_FETCH_MAX_BYTES + 1) },
     });
     await expect(readConnectorText(response)).rejects.toThrow(ConnectorContentTooLargeError);
   });
 
-  it("re-measures the body after buffering (text and bytes)", async () => {
-    const oversized = "a".repeat(CONNECTOR_FETCH_MAX_BYTES + 1);
-    await expect(readConnectorText(await respond(oversized))).rejects.toThrow(
+  it.each([
+    { kind: "text", read: readConnectorText },
+    { kind: "bytes", read: readConnectorBytes },
+    { kind: "JSON", read: readConnectorJson },
+  ])("stops reading $kind without a declared length at the cap", async ({ read }) => {
+    const { body: stream, isCancelled } = unendingBody();
+    await expect(read(await respond({ stream }))).rejects.toThrow(ConnectorContentTooLargeError);
+    expect(isCancelled()).toBe(true);
+  });
+
+  it("reads a body of exactly the cap, counted in bytes", async () => {
+    const full = "é".repeat(CONNECTOR_FETCH_MAX_BYTES / 2);
+    expect(await readConnectorText(await respond({ body: full }))).toBe(full);
+    await expect(readConnectorText(await respond({ body: `${full}a` }))).rejects.toThrow(
       ConnectorContentTooLargeError,
     );
-    await expect(readConnectorBytes(await respond(oversized))).rejects.toThrow(
-      ConnectorContentTooLargeError,
-    );
-    expect(await readConnectorText(await respond("small"))).toBe("small");
   });
 
   it("maps unparseable JSON to an API error", async () => {
-    await expect(readConnectorJson(await respond("not-json"))).rejects.toThrow(ConnectorApiError);
-    expect(await readConnectorJson(await respond({ ok: true }))).toEqual({ ok: true });
+    await expect(readConnectorJson(await respond({ body: "not-json" }))).rejects.toThrow(
+      ConnectorApiError,
+    );
+    expect(await readConnectorJson(await respond({ body: { ok: true } }))).toEqual({ ok: true });
   });
 });

@@ -126,18 +126,9 @@ function fakeConnectorFetch(script: Record<string, FakeConnectorAnswer | Error>)
     if (scripted instanceof Error) throw scripted;
     const text =
       typeof scripted.body === "string" ? scripted.body : JSON.stringify(scripted.body ?? {});
-    return {
+    return new Response(scripted.bytes ? new Uint8Array(scripted.bytes) : text, {
       status: scripted.status,
-      headers: { get: () => null },
-      text: async () => text,
-      arrayBuffer: async () => {
-        const bytes = scripted.bytes ?? new TextEncoder().encode(text);
-        return bytes.buffer.slice(
-          bytes.byteOffset,
-          bytes.byteOffset + bytes.byteLength,
-        ) as ArrayBuffer;
-      },
-    };
+    });
   };
   return { impl, calls };
 }
@@ -214,6 +205,25 @@ describe("google_drive_file rows", () => {
       deps({ connectorFetchImpl: oversize.impl }),
     );
     expect(await rowNow(big.id)).toMatchObject({ status: "failed", error: "content_too_large" });
+
+    // A native document has no size in its metadata, so only the read of the export measures it.
+    const doc = await seedSource("google_drive_file", "file-doc", "Long document");
+    const longExport = fakeConnectorFetch({
+      [driveMetaUrl("file-doc")]: {
+        status: 200,
+        body: { name: "Long document", mimeType: "application/vnd.google-apps.document" },
+      },
+      "https://www.googleapis.com/drive/v3/files/file-doc/export?*": {
+        status: 200,
+        body: "a".repeat(2 * 1024 * 1024 + 1),
+      },
+    });
+    await processOrgImportSource(
+      t.db,
+      { organizationId, sourceId: doc.id },
+      deps({ connectorFetchImpl: longExport.impl }),
+    );
+    expect(await rowNow(doc.id)).toMatchObject({ status: "failed", error: "content_too_large" });
 
     const sheet = await seedSource("google_drive_file", "file-sheet", "Finances.xlsx");
     const unsupported = fakeConnectorFetch({
@@ -309,12 +319,7 @@ describe("google_drive_file rows", () => {
       if (url === driveMetaUrl("file-7")) {
         metaCallCount += 1;
         if (metaCallCount === 1) {
-          return {
-            status: 401,
-            headers: { get: () => null },
-            text: async () => "{}",
-            arrayBuffer: async () => new ArrayBuffer(0),
-          };
+          return new Response("{}", { status: 401 });
         }
       }
       return await impl(url, init);
@@ -584,12 +589,7 @@ describe("a row processed while the connection is replaced under it", () => {
     let held = false;
     const answer = (status: number, body: unknown) => {
       const text = typeof body === "string" ? body : JSON.stringify(body);
-      return {
-        status,
-        headers: { get: () => null },
-        text: async () => text,
-        arrayBuffer: async () => new TextEncoder().encode(text).buffer as ArrayBuffer,
-      };
+      return new Response(text, { status });
     };
     const impl: ConnectorFetchFn = async (url, init) => {
       const isToken = url === "https://oauth2.googleapis.com/token";

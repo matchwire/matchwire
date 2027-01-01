@@ -113,12 +113,7 @@ const provider: ConnectorFetchFn = async (url, init) => {
         ? { name: "Job posting.txt", mimeType: "text/plain", size: "12" }
         : "Job posting text";
   const text = typeof body === "string" ? body : JSON.stringify(body);
-  return {
-    status: refused ? 401 : 200,
-    headers: { get: () => null },
-    text: async () => text,
-    arrayBuffer: async () => new TextEncoder().encode(text).buffer as ArrayBuffer,
-  };
+  return new Response(text, { status: refused ? 401 : 200 });
 };
 
 const fragment = jobImportFragmentSchema.parse({

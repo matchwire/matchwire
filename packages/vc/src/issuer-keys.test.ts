@@ -3,11 +3,13 @@ import type { FetchLike } from "./fetch";
 import { isRecord } from "./guards";
 import {
   didWebToUrl,
+  ISSUER_DOCUMENT_MAX_BYTES,
   ISSUER_KEY_RESOLUTION_MESSAGES,
   IssuerKeyResolutionError,
   type IssuerKeyResolutionReason,
   resolveIssuerJwks,
 } from "./issuer-keys";
+import { unendingBody } from "./testing/fixtures";
 import { UrlGuardError } from "./url-guard";
 
 /**
@@ -26,7 +28,7 @@ const FALLBACK_URL = `${ISSUER}/.well-known/jwks.json`;
 
 const KEY = { kty: "EC", crv: "P-256", x: "x", y: "y" };
 
-type Route = { status?: number; body: string };
+type Route = { body: string | ReadableStream<Uint8Array> };
 
 /** In-memory issuer: unrouted URLs 404; every fetched URL is recorded. */
 function fakeFetch(routes: Record<string, Route>): { fetch: FetchLike; fetched: string[] } {
@@ -34,15 +36,9 @@ function fakeFetch(routes: Record<string, Route>): { fetch: FetchLike; fetched: 
   const fetch: FetchLike = (url) => {
     fetched.push(url);
     const route = routes[url];
-    if (route === undefined) {
-      return Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve("not found") });
-    }
-    const status = route.status ?? 200;
-    return Promise.resolve({
-      ok: status >= 200 && status < 300,
-      status,
-      text: () => Promise.resolve(route.body),
-    });
+    return Promise.resolve(
+      route === undefined ? new Response("not found", { status: 404 }) : new Response(route.body),
+    );
   };
   return { fetch, fetched };
 }
@@ -168,6 +164,56 @@ describe("resolveIssuerJwks — post-metadata failures all propagate", () => {
   });
 });
 
+describe("resolveIssuerJwks — documents over the size cap", () => {
+  const DID_URL = `${ISSUER}/.well-known/did.json`;
+
+  it.each<{
+    document: string;
+    issuerRef: string;
+    before: Record<string, Route>;
+    url: string;
+  }>([
+    {
+      document: "a DID document",
+      issuerRef: "did:web:issuer.example.com",
+      before: {},
+      url: DID_URL,
+    },
+    // Not fallback-eligible: what was not read may be the authoritative metadata.
+    { document: "issuer metadata", issuerRef: ISSUER, before: {}, url: METADATA_URL },
+    {
+      document: "the JWKS that metadata names",
+      issuerRef: ISSUER,
+      before: { [METADATA_URL]: metadataRoute({ jwks_uri: JWKS_URI }) },
+      url: JWKS_URI,
+    },
+    {
+      document: "the fallback JWKS",
+      issuerRef: ISSUER,
+      before: { [METADATA_URL]: { body: "<html>not json</html>" } },
+      url: FALLBACK_URL,
+    },
+  ])("stops reading $document and propagates document_too_large", async (row) => {
+    const { body, isCancelled } = unendingBody();
+    const { fetch, fetched } = fakeFetch({
+      ...row.before,
+      [FALLBACK_URL]: { body: JSON.stringify({ keys: [KEY] }) },
+      [row.url]: { body },
+    });
+    expect(await reasonOf(resolveIssuerJwks(row.issuerRef, fetch))).toBe("document_too_large");
+    expect(isCancelled()).toBe(true);
+    expect(fetched).toEqual([...Object.keys(row.before), row.url]);
+  });
+
+  it("reads a document of exactly the cap", async () => {
+    const metadata = metadataRoute({ jwks: { keys: [KEY] } }).body as string;
+    const { fetch } = fakeFetch({
+      [METADATA_URL]: { body: metadata.padEnd(ISSUER_DOCUMENT_MAX_BYTES, " ") },
+    });
+    expect(await resolveIssuerJwks(ISSUER, fetch)).toEqual([KEY]);
+  });
+});
+
 describe("resolveIssuerJwks — happy paths", () => {
   it("resolves keys from an inline jwks", async () => {
     const { fetch, fetched } = fakeFetch({
@@ -225,6 +271,7 @@ describe("IssuerKeyResolutionError — vocabulary completeness", () => {
     "unsupported_scheme",
     "did_web_malformed",
     "fetch_failed",
+    "document_too_large",
     "document_malformed",
     "metadata_issuer_mismatch",
     "metadata_jwks_malformed",
