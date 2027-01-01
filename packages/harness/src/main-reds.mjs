@@ -538,6 +538,7 @@ export function ghApi(path, body) {
       encoding: "utf8",
       input: body === undefined ? "" : JSON.stringify(body),
       stdio: ["pipe", "pipe", "pipe"],
+      timeout: 60_000,
       maxBuffer: 64 * 1024 * 1024,
     });
     return JSON.parse(stdout);

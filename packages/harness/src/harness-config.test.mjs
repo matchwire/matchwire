@@ -64,9 +64,10 @@ test("no file resolves to the defaults, which are the public tree's own values",
   // No repository has a step that applies an error reader's pair by default.
   assert.deepEqual(config.errorReader, { repository: null });
   // No repository names a project for bugs of the application by default.
-  assert.deepEqual(config.filing, { bugLabel: null, unfiledWorkflows: [] });
+  assert.deepEqual(config.filing, { bugLabel: null });
   // No repository lets a `done` line name a pull request of another one by default.
   assert.deepEqual(config.ledger, { pullRequestRepositories: [] });
+  assert.deepEqual(config.mainReds, { unfiledWorkflows: [] });
   // A caller may mutate what it gets; the defaults stay frozen.
   config.agentViews.agentsMdPointers.push("x");
   assert.deepEqual(HARNESS_CONFIG_DEFAULTS.agentViews.agentsMdPointers, [
@@ -106,8 +107,9 @@ test("every default spelled out resolves to the same values as no file", async (
         schedules: { taskPrefix: "mw-", entries: {} },
         watch: { quietNotice: { afterMinutes: 60, command: null } },
         errorReader: { repository: null },
-        filing: { bugLabel: null, unfiledWorkflows: [] },
+        filing: { bugLabel: null },
         ledger: { pullRequestRepositories: [] },
+        mainReds: { unfiledWorkflows: [] },
       }),
     ),
   );
@@ -140,7 +142,7 @@ test("an unknown key, a wrong type and a non-object export are errors naming the
   // The whole list of known keys: a key the reader gains or loses is red here.
   await rejects(
     exporting({ install: "pnpm install" }),
-    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, filing, ledger\)$/,
+    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, filing, ledger, mainReds\)$/,
   );
   await rejects(exporting({ agentViews: { when: ["stack"] } }), /unknown key agentViews\.when/);
   await rejects(
@@ -976,7 +978,7 @@ test("`filing.bugLabel` — absent or null names no label, a label's name is kep
   for (const bugLabel of ["bug", "kind: bug", "不具合", "b".repeat(50)]) {
     assert.deepEqual(await loadHarnessConfig(rootWith(t, exporting({ filing: { bugLabel } }))), {
       ...HARNESS_CONFIG_DEFAULTS,
-      filing: { bugLabel, unfiledWorkflows: [] },
+      filing: { bugLabel },
     });
   }
   const shape = /filing\.bugLabel must be null or the name of a label: one line of at most 50/;
@@ -994,16 +996,8 @@ test("`filing.bugLabel` — absent or null names no label, a label's name is kep
   await rejects({ bugLabel: "" }, /filing\.bugLabel must be a non-empty string, got ""$/);
   await rejects({ bugLabel: 5 }, /filing\.bugLabel must be a non-empty string, got 5$/);
   await rejects({ bugLabel: false }, /filing\.bugLabel must be a non-empty string, got false$/);
-  await rejects(
-    { label: null },
-    /unknown key filing\.label \(known: bugLabel, unfiledWorkflows\)$/,
-  );
+  await rejects({ label: null }, /unknown key filing\.label \(known: bugLabel\)$/);
   await rejects("bug", /filing must be an object$/);
-  // A path would match no run, so the failure it means to keep back would be filed.
-  await rejects(
-    { unfiledWorkflows: [".github/workflows/deploy.yml"] },
-    /filing\.unfiledWorkflows must hold names of workflow files/,
-  );
   // The same validator, without a file: a procedure may hand it a value.
   assert.throws(() => resolveHarnessConfig({ filing: { bugLabel: "bug,todo" } }), shape);
 });
@@ -1059,4 +1053,14 @@ test("`ledger.pullRequestRepositories` — absent or empty names no repository, 
     /unknown key ledger\.repositories \(known: pullRequestRepositories\)$/,
   );
   await rejects(["acme/core"], /ledger must be an object$/);
+});
+
+test("`mainReds.unfiledWorkflows` — names are kept as written, and a path is refused, because it would match no run and the failure would be filed", async (t) => {
+  const load = (unfiledWorkflows) =>
+    loadHarnessConfig(rootWith(t, exporting({ mainReds: { unfiledWorkflows } })));
+  assert.deepEqual((await load(["deploy.yml"])).mainReds, { unfiledWorkflows: ["deploy.yml"] });
+  await assert.rejects(
+    load([".github/workflows/deploy.yml"]),
+    /mainReds\.unfiledWorkflows must hold names of workflow files/,
+  );
 });

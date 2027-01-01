@@ -201,7 +201,7 @@ The rules that keep this honest:
   operational incident content (ADR-0115). The run still reads
   `deploy-prod.yml` and says in its log only how many of its jobs it left out.
   The workflows a repository keeps out of its issues are
-  `filing.unfiledWorkflows` in its `harness.config.mjs`, and the default lists
+  `mainReds.unfiledWorkflows` in its `harness.config.mjs`, and the default lists
   none, so another repository can decide this for itself.
 - **The run asks only whether an issue names the red.** It reads no log and
   diagnoses nothing: the unit that carries the issue does. What a nightly

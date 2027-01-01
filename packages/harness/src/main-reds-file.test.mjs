@@ -173,7 +173,7 @@ test("names from outside make no markup, no mention and no second key, and two n
 });
 
 test("a failure of a workflow the config keeps out of the issues is counted without its job, and is not filed", async () => {
-  const root = rootWith('export default { filing: { unfiledWorkflows: ["deploy.yml"] } };\n');
+  const root = rootWith('export default { mainReds: { unfiledWorkflows: ["deploy.yml"] } };\n');
   const { status, posts, lines } = await run({
     root,
     reds: [failed(1, { file: "deploy.yml", name: "migrate" }), failed(2)],

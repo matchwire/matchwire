@@ -122,7 +122,7 @@ one by hand or from an agent's session.
 
 Never file a red job of `deploy-prod.yml` as an issue of this repository.
 A public history of failed production deploys is operational incident
-content (ADR-0115). `filing.unfiledWorkflows` in `harness.config.mjs` names
+content (ADR-0115). `mainReds.unfiledWorkflows` in `harness.config.mjs` names
 that workflow, and the filing only counts its failures in its log. The
 maintainer repairs a cause in this repository's code through an ordinary
 issue that describes the defect and leaves the deploy out.

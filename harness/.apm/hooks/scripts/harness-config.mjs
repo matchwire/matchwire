@@ -11,8 +11,9 @@
 // `schedules` holds the scheduled runs' definitions (docs/decisions/0271);
 // `mw-watch-pr` reads `watch` (docs/decisions/0087); `mw-error-apply` reads
 // `errorReader` (docs/decisions/0209); the filing rule of `loop-issues`
-// and the filing of the failures on `main` read `filing` (docs/decisions/0239,
-// 0262); `mw-progress-append` reads `ledger` (docs/decisions/0110); a
+// reads `filing` (docs/decisions/0239); `mw-progress-append` reads `ledger`
+// (docs/decisions/0110); `main-reds-file.mjs` reads `mainReds`
+// (docs/decisions/0262); a
 // key this module does not know cannot be spelled by a consumer, and that is
 // the point.
 //
@@ -134,11 +135,8 @@ export const HARNESS_CONFIG_DEFAULTS = Object.freeze({
   // Where a procedure files what it finds (docs/decisions/0239). `bugLabel` is
   // the GitHub label, in this repository, that takes a bug of the application
   // found by a run scoped to something else. null, the default, names no such
-  // label, and every filing goes where the scope sends it. `unfiledWorkflows`
-  // lists the workflow files whose failed jobs on `main` never become an issue
-  // of this repository (docs/decisions/0262), for a repository whose issues are
-  // public. The default lists none.
-  filing: Object.freeze({ bugLabel: null, unfiledWorkflows: Object.freeze([]) }),
+  // label, and every filing goes where the scope sends it.
+  filing: Object.freeze({ bugLabel: null }),
   // What the loop ledger accepts (docs/decisions/0110).
   // `pullRequestRepositories` lists the `owner/repo` names, other than the
   // repository of the issue, that the pull request of a `done` line may be in:
@@ -146,6 +144,11 @@ export const HARNESS_CONFIG_DEFAULTS = Object.freeze({
   // names those here. The default names none, and `mw-progress-append`
   // then refuses a pull request outside the repository of its issue.
   ledger: Object.freeze({ pullRequestRepositories: Object.freeze([]) }),
+  // What the filing of the failures on `main` leaves out (docs/decisions/0262).
+  // `unfiledWorkflows` lists the workflow files whose failed jobs never become
+  // an issue of this repository, for a repository whose issues are public. The
+  // default lists none.
+  mainReds: Object.freeze({ unfiledWorkflows: Object.freeze([]) }),
 });
 
 const isPlainObject = (value) =>
@@ -564,18 +567,35 @@ function errorReaderOf(given) {
 
 // GitHub's own limit on the length of a label's name.
 const LABEL_MAX = 50;
-const WORKFLOW_FILE = /^[^/\s]+\.ya?ml$/;
 
-/** `filing` laid over its defaults: the label of the application's bugs, the workflows not filed. */
+/** `filing` laid over its defaults: the label that takes a bug of the application. */
 function filingOf(given) {
-  const filing = structuredClone(HARNESS_CONFIG_DEFAULTS.filing);
-  if (given === undefined) return filing;
+  if (given === undefined) return structuredClone(HARNESS_CONFIG_DEFAULTS.filing);
   if (!isPlainObject(given)) fail("filing must be an object");
   expectKeys(given, Object.keys(HARNESS_CONFIG_DEFAULTS.filing), "filing.");
+  if (given.bugLabel === undefined || given.bugLabel === null) return { bugLabel: null };
+  const bugLabel = string(given.bugLabel, "filing.bugLabel");
+  // `gh` splits a list of labels at a comma.
+  if (bugLabel.length > LABEL_MAX || bugLabel !== bugLabel.trim() || /[\p{Cc},]/u.test(bugLabel)) {
+    fail(
+      `filing.bugLabel must be null or the name of a label: one line of at most ${LABEL_MAX} characters, with no comma and no space at either end, got ${JSON.stringify(bugLabel)}`,
+    );
+  }
+  return { bugLabel };
+}
+
+const WORKFLOW_FILE = /^[^/\s]+\.ya?ml$/;
+
+/** `mainReds` laid over its defaults: the workflows whose failures are not filed. */
+function mainRedsOf(given) {
+  const mainReds = structuredClone(HARNESS_CONFIG_DEFAULTS.mainReds);
+  if (given === undefined) return mainReds;
+  if (!isPlainObject(given)) fail("mainReds must be an object");
+  expectKeys(given, Object.keys(HARNESS_CONFIG_DEFAULTS.mainReds), "mainReds.");
   if ("unfiledWorkflows" in given) {
-    const at = "filing.unfiledWorkflows";
-    filing.unfiledWorkflows = stringList(given.unfiledWorkflows, at);
-    for (const file of filing.unfiledWorkflows) {
+    const at = "mainReds.unfiledWorkflows";
+    mainReds.unfiledWorkflows = stringList(given.unfiledWorkflows, at);
+    for (const file of mainReds.unfiledWorkflows) {
       // A path would match no run, and the failure would be filed in public.
       if (!WORKFLOW_FILE.test(file)) {
         fail(
@@ -584,15 +604,7 @@ function filingOf(given) {
       }
     }
   }
-  if (given.bugLabel === undefined || given.bugLabel === null) return filing;
-  const bugLabel = string(given.bugLabel, "filing.bugLabel");
-  // `gh` splits a list of labels at a comma.
-  if (bugLabel.length > LABEL_MAX || bugLabel !== bugLabel.trim() || /[\p{Cc},]/u.test(bugLabel)) {
-    fail(
-      `filing.bugLabel must be null or the name of a label: one line of at most ${LABEL_MAX} characters, with no comma and no space at either end, got ${JSON.stringify(bugLabel)}`,
-    );
-  }
-  return { ...filing, bugLabel };
+  return mainReds;
 }
 
 /** `ledger` laid over its defaults: the repositories a `done` line's pull request may be in. */
@@ -700,6 +712,7 @@ export function resolveHarnessConfig(config) {
   const errorReader = errorReaderOf(config.errorReader);
   const filing = filingOf(config.filing);
   const ledger = ledgerOf(config.ledger);
+  const mainReds = mainRedsOf(config.mainReds);
   return {
     agentViews,
     launcher,
@@ -713,6 +726,7 @@ export function resolveHarnessConfig(config) {
     errorReader,
     filing,
     ledger,
+    mainReds,
   };
 }
 

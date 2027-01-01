@@ -202,7 +202,7 @@ export async function main(argv, seams = {}) {
       const read = reading();
       out(read.count);
       for (const red of read.reds) {
-        if (config.filing.unfiledWorkflows.includes(red.file)) {
+        if (config.mainReds.unfiledWorkflows.includes(red.file)) {
           leftOut.set(red.file, (leftOut.get(red.file) ?? 0) + 1);
         } else if (INSTANT.test(red.at)) reds.push(red);
         else missing(`unread — a failure of ${keyOf(red)} has no time`);
@@ -215,7 +215,7 @@ export async function main(argv, seams = {}) {
   // The names and steps of these stay out of the log, which is as public as the issues.
   for (const [file, count] of leftOut) {
     out(
-      `main-reds-file: left out ${count} failed jobs of ${file}: filing.unfiledWorkflows keeps them out of the issues`,
+      `main-reds-file: left out ${count} failed jobs of ${file}: mainReds.unfiledWorkflows keeps them out of the issues`,
     );
   }
 
