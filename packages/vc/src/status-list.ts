@@ -2,6 +2,7 @@ import { decodeJsonSegment, isRecord } from "./guards";
 import { gunzipSync } from "node:zlib";
 import type { VcCredentialStatusRef } from "@matchwire/schema";
 import type { JWK } from "jose";
+import { readBodyCapped } from "./capped-body";
 import { type FetchLike, defaultFetch } from "./fetch";
 import { resolveIssuerJwks } from "./issuer-keys";
 import { isAcceptedProofAlg, verifyCompactJws } from "./jws";
@@ -12,10 +13,10 @@ import { assertFetchableUrl } from "./url-guard";
  * status list credential is fetched (guarded: https, public), its signature
  * verified against the SAME issuer trust rules (the credential issuer's
  * keys), its gzip+base64url bitstring decoded, and the entry's bit read
- * (MSB-first within each byte, per spec). ANY anomaly — unreachable,
- * unverifiable, purpose mismatch, undecodable, index out of range — is the
- * single non-committal outcome `{ ok: false }`; the caller decides what
- * fail-closed means (promotion refuses `status_unavailable`; the daily
+ * (MSB-first within each byte, per spec). ANY anomaly — unreachable, over
+ * the size cap, unverifiable, purpose mismatch, undecodable, index out of
+ * range — is the single non-committal outcome `{ ok: false }`; the caller
+ * decides what fail-closed means (promotion refuses `status_unavailable`; the daily
  * recheck leaves earned state untouched).
  */
 
@@ -25,6 +26,15 @@ const STATUS_UNAVAILABLE: StatusCheckResult = { ok: false };
 
 /** Decompression ceiling — a compromised issuer must not gzip-bomb the worker. */
 const MAX_STATUS_LIST_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Byte cap on the signed status list credential as it is served: a gzip stream
+ * in base64url twice, once as `encodedList` and once as the JWS payload. The
+ * spec's minimum list (131,072 entries) takes at most about 30 KiB. This cap
+ * holds 37 million entries whatever their bits, and the longest list that
+ * {@link MAX_STATUS_LIST_BYTES} allows (134 million) with 2% of them set.
+ */
+export const STATUS_LIST_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 
 /**
  * Read one bit of a gzip+base64url encodedList (optionally multibase
@@ -73,7 +83,9 @@ export async function readStatusListBit(
     assertFetchableUrl(ref.url);
     const response = await fetchImpl(ref.url);
     if (!response.ok) return STATUS_UNAVAILABLE;
-    body = (await response.text()).trim();
+    const bytes = await readBodyCapped(response, STATUS_LIST_RESPONSE_MAX_BYTES);
+    if (bytes === null) return STATUS_UNAVAILABLE;
+    body = new TextDecoder().decode(bytes).trim();
   } catch {
     return STATUS_UNAVAILABLE;
   }

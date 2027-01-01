@@ -44,10 +44,33 @@ export interface FixtureIssuer {
   signVcJwt(options?: SignCredentialOptions): Promise<string>;
   /** Publish a signed Bitstring Status List credential at `url`. */
   publishStatusList(url: string, options: PublishStatusListOptions): Promise<void>;
-  /** Publish an arbitrary body (e.g. a status list signed by a STRANGER). */
-  publishRaw(url: string, body: string): void;
+  /** Publish an arbitrary body (e.g. a status list signed by a STRANGER). A stream serves once. */
+  publishRaw(url: string, body: string | ReadableStream<Uint8Array>): void;
   /** Remove a route — simulates an unreachable endpoint. */
   unpublish(url: string): void;
+}
+
+const UNSTOPPED_READ_BYTES = 64 * 1024 * 1024;
+
+/**
+ * A body of spaces with no end and no declared length, for the callers that cap
+ * what they read. A read that nobody stops fails at 64 MiB.
+ */
+export function unendingBody(): { body: ReadableStream<Uint8Array>; isCancelled: () => boolean } {
+  const chunk = new Uint8Array(64 * 1024).fill(0x20);
+  let served = 0;
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      served += chunk.byteLength;
+      if (served > UNSTOPPED_READ_BYTES) controller.error(new Error("the read was never stopped"));
+      else controller.enqueue(chunk.slice());
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  return { body, isCancelled: () => cancelled };
 }
 
 /**
@@ -102,7 +125,7 @@ export async function createFixtureIssuer(
   const { publicKey, privateKey } = await generateKeyPair(alg, { extractable: true });
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "key-1", alg };
 
-  const routes = new Map<string, string>();
+  const routes = new Map<string, string | ReadableStream<Uint8Array>>();
   const requests: string[] = [];
   if (kind === "did-web") {
     routes.set(
@@ -130,8 +153,7 @@ export async function createFixtureIssuer(
   const fetcher: FetchLike = async (url) => {
     requests.push(url);
     const body = routes.get(url);
-    if (body === undefined) return { ok: false, status: 404, text: async () => "not found" };
-    return { ok: true, status: 200, text: async () => body };
+    return body === undefined ? new Response("not found", { status: 404 }) : new Response(body);
   };
 
   async function sign(payload: Record<string, unknown>): Promise<string> {
@@ -201,7 +223,7 @@ export async function createFixtureIssuer(
       );
     },
 
-    publishRaw(url: string, body: string): void {
+    publishRaw(url: string, body: string | ReadableStream<Uint8Array>): void {
       routes.set(url, body);
     },
 

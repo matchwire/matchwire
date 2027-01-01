@@ -860,6 +860,9 @@ importers:
       '@matchwire/schema':
         specifier: workspace:*
         version: link:../schema
+      '@matchwire/vc':
+        specifier: workspace:*
+        version: link:../vc
       zod:
         specifier: 'catalog:'
         version: 4.6.7

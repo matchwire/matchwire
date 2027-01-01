@@ -1,4 +1,5 @@
 import type { JWK } from "jose";
+import { readBodyCapped } from "./capped-body";
 import type { FetchLike } from "./fetch";
 import { isRecord } from "./guards";
 import { assertFetchableUrl } from "./url-guard";
@@ -11,6 +12,13 @@ import { assertFetchableUrl } from "./url-guard";
  * pipeline maps it to `invalid_proof` (a proof that cannot be established
  * is not a proof — deny-by-default).
  */
+
+/**
+ * Byte cap on one DID document, issuer metadata document or JWKS. The documents
+ * that large identity providers publish are 1–13 KiB, certificate chains
+ * included, so the cap is about twenty times the largest of them.
+ */
+export const ISSUER_DOCUMENT_MAX_BYTES = 256 * 1024;
 
 /**
  * Why key resolution refused, using the same reason shape as `UrlGuardError`.
@@ -27,6 +35,8 @@ export type IssuerKeyResolutionReason =
   | "did_web_malformed"
   /** Network failure or non-OK response. */
   | "fetch_failed"
+  /** Response body is over {@link ISSUER_DOCUMENT_MAX_BYTES}; the rest was not read. */
+  | "document_too_large"
   /** Response body is not a JSON object. */
   | "document_malformed"
   /** metadata.issuer does not echo the issuerRef (lying metadata). */
@@ -49,6 +59,7 @@ export const ISSUER_KEY_RESOLUTION_MESSAGES: Record<IssuerKeyResolutionReason, s
   unsupported_scheme: "issuerRef scheme is not did:web or https",
   did_web_malformed: "did:web DID is malformed",
   fetch_failed: "fetch failed or returned a non-OK status",
+  document_too_large: "response is over the size cap",
   document_malformed: "response is not a JSON object",
   metadata_issuer_mismatch: "issuer metadata does not echo the issuerRef",
   metadata_jwks_malformed: "issuer metadata jwks is not a plain JSON object",
@@ -93,18 +104,19 @@ async function fetchJson(
   fetchImpl: FetchLike,
 ): Promise<Record<string, unknown>> {
   assertFetchableUrl(url, { allowedOrigin });
-  let body: string;
+  let body: Uint8Array | null;
   try {
     const response = await fetchImpl(url);
     if (!response.ok) fail("fetch_failed", url);
-    body = await response.text();
+    body = await readBodyCapped(response, ISSUER_DOCUMENT_MAX_BYTES);
   } catch (error) {
     if (error instanceof IssuerKeyResolutionError) throw error;
     fail("fetch_failed", url);
   }
+  if (body === null) fail("document_too_large", url);
   let parsed: unknown;
   try {
-    parsed = JSON.parse(body);
+    parsed = JSON.parse(new TextDecoder().decode(body));
   } catch {
     fail("document_malformed", url);
   }
@@ -155,7 +167,8 @@ function isMetadataEndpointAbsent(error: unknown) {
  *   `/.well-known/jwks.json` on the issuer origin is the fallback for a
  *   metadata endpoint that is ABSENT (fetch failure / non-JSON-object
  *   response) — once a metadata document is obtained it is authoritative,
- *   and every later failure propagates.
+ *   and every later failure propagates. An answer over the size cap
+ *   propagates too: it may be metadata, so it does not count as absent.
  */
 export async function resolveIssuerJwks(issuerRef: string, fetchImpl: FetchLike): Promise<JWK[]> {
   if (issuerRef.startsWith("did:web:")) {
