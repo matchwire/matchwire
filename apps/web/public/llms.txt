@@ -63,7 +63,7 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 - [Connect Claude](https://matchwire.dev/docs/connect/claude): Add matchwire through a claude.ai custom connector or the Claude Code CLI. — ja: https://matchwire.dev/ja/docs/connect/claude, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/claude, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/claude
 - [Connect ChatGPT and Codex](https://matchwire.dev/docs/connect/codex): Add matchwire to the MCP configuration shared by ChatGPT desktop and Codex. — ja: https://matchwire.dev/ja/docs/connect/codex, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/codex, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/codex
 - [Connect as a hiring team](https://matchwire.dev/docs/connect/org): Connect the AI you normally use to the organization side of matchwire. — ja: https://matchwire.dev/ja/docs/connect/org, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/org, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/org
-- [Daily patrol](https://matchwire.dev/docs/connect/patrol): A recurring routine on your AI's side that starts each day with one matchwire digest call. — ja: https://matchwire.dev/ja/docs/connect/patrol, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/patrol, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/patrol
+- [Daily patrol](https://matchwire.dev/docs/connect/patrol): Candidates can check their digest. Hiring teams can check for replies and unfinished work. — ja: https://matchwire.dev/ja/docs/connect/patrol, zh-Hans: https://matchwire.dev/zh-Hans/docs/connect/patrol, zh-Hant: https://matchwire.dev/zh-Hant/docs/connect/patrol
 
 ## Reference
 
