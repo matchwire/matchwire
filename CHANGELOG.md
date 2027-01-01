@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.6](https://github.com/matchwire/matchwire/compare/v0.14.5...v0.14.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* explain how candidates can reply to job offers ([#127](https://github.com/matchwire/matchwire/issues/127)) ([925dc3b](https://github.com/matchwire/matchwire/commit/925dc3b3e812483986195cf5a7dac310d516bb7b))
+
 ## [0.14.5](https://github.com/matchwire/matchwire/compare/v0.14.4...v0.14.5) (2027-01-01)
 
 
