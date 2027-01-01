@@ -29,6 +29,10 @@ rules:
       # its condition admits only a push to `main` of this repository —
       # scripts/workflow-release.test.mjs walks the runs it refuses.
       - release.yml
+      # `development` moves only after CI is green on `main` (ADR-0035). The job
+      # that the trigger starts checks nothing out and makes one API call, and
+      # its condition admits only a push to `main` of this repository.
+      - deploy-dev.yml
       # `pull_request_target` is flagged for the same reason. The CLA gate
       # (ADR-0090) needs write permissions on fork PRs (status, comments,
       # signature commits) and never checks out or executes PR code — the

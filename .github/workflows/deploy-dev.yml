@@ -1,0 +1,105 @@
+name: deploy dev
+
+# Fast-forwards the `development` branch to a commit of `main` whose CI is
+# green (ADR-0035). The operator's dev services track that branch, so the push
+# is the deploy, as the push of `production` is in deploy-prod.yml.
+#
+# It takes two runs, because the push uses the repository's one write deploy
+# key, and the `prod-deploy` environment gives that key to runs on `production`
+# and on `v*` tags only. `request` runs on `main` when CI ends there and starts
+# this workflow again on `production`, with the commit as `sha`. `promote` is
+# that second run. A second key for this branch would be able to move
+# `production` too, because a ruleset admits every deploy key or none.
+#
+# So the copy of `promote` that runs is the one of the last release, and an edit
+# of it takes effect with the next release. The operator sets the variable
+# MW_DEV_DEPLOY to `enabled` after `production` holds this file. Without the
+# variable, in a fork included, both jobs are skipped.
+#
+# Whoever can start a workflow can start `promote` by hand. Such a run moves
+# `development` forward to a commit that `main` already has, and nothing else.
+on:
+  # Runs the definition on main and checks nothing out. A job of ci.yml would
+  # need no such trigger, but its red would be CI's, and release.yml moves the
+  # release pull request only after a green CI.
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Full SHA of the commit on main that development moves forward to."
+        required: true
+        type: string
+
+permissions: {}
+
+# No `concurrency` group: GitHub keeps one waiting run per group and cancels the
+# others whatever their order, so an older commit could cancel a newer one.
+
+jobs:
+  request:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && vars.MW_DEV_DEPLOY == 'enabled'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      actions: write # starts this workflow on `production`
+    steps:
+      - name: Start promote on production for the commit that CI found green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: gh workflow run deploy-dev.yml --repo "$GITHUB_REPOSITORY" --ref production -f sha="$SHA"
+
+  promote:
+    if: github.event_name == 'workflow_dispatch' && vars.MW_DEV_DEPLOY == 'enabled'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    environment:
+      name: prod-deploy
+      deployment: false
+    steps:
+      # The push of deploy-prod.yml's `promote`, aimed at `development`: over
+      # SSH, without force, from a fetch that brings commits without trees, with
+      # github.com's published host key pinned. That job's comment gives the
+      # reasons. The step runs git, ssh and the shell alone, no dependency code
+      # (ADR-0209). Two commits can turn green out of order, so a
+      # `development` that already contains the commit is a success, before the
+      # push and after one that lost a race.
+      - name: fast-forward development to the commit
+        env:
+          PRODUCTION_DEPLOY_KEY: ${{ secrets.PRODUCTION_DEPLOY_KEY }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::the sha input is not a full commit SHA." >&2
+            exit 1
+          fi
+          if [ -z "${PRODUCTION_DEPLOY_KEY:-}" ]; then
+            echo "::error::PRODUCTION_DEPLOY_KEY is empty: development moves with the write deploy key of the prod-deploy environment, and nothing stands in for it." >&2
+            exit 1
+          fi
+          umask 077
+          work="$(mktemp -d "${RUNNER_TEMP}/promote.XXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          printf '%s\n' "$PRODUCTION_DEPLOY_KEY" > "$work/deploy_key"
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$work/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $work/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$work/known_hosts -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes"
+          git init -q "$work/repo"
+          cd "$work/repo"
+          git remote add origin "git@github.com:${GITHUB_REPOSITORY}.git"
+          contained() {
+            git fetch --no-tags --filter=tree:0 origin "refs/heads/development:refs/remotes/origin/development" "refs/heads/main:refs/remotes/origin/main"
+            git merge-base --is-ancestor "$SHA" refs/remotes/origin/development
+          }
+          if contained; then
+            echo "development already contains $SHA"
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$SHA" refs/remotes/origin/main; then
+            echo "::error::$SHA is not a commit of main: development stays where it is." >&2
+            exit 1
+          fi
+          git push origin "$SHA:refs/heads/development" || contained
