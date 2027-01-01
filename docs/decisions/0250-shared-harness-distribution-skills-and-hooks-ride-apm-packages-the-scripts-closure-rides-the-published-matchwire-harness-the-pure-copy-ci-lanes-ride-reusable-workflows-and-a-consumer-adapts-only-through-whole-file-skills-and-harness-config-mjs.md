@@ -266,7 +266,7 @@ new series reaches major version 30.
   and need none. An audit that fails a correct install cannot be a consumer's
   acceptance gate, so apm's CI audit is not one.
 - A lock written by one apm series is refused by another, so a consumer moves
-  its lock, the apm its CI installs and its `constraints.apm` together.
+  its lock and the apm its CI installs together.
 - This repository releases several times a day, and a consumer pinning tags
   sees a Renovate PR per release unless it groups them and widens the ranges;
   the release line is the product's (ADR-0041), not the harness's.

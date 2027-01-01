@@ -1,6 +1,6 @@
 ---
 name: compound-learning
-description: Use pinned upstream lightweight judgment after a verified repair, then hand an accepted procedure gap to the existing scoped sweep.
+description: Use pinned upstream lightweight judgment after a verified repair, then hand an accepted procedure gap to the quality sweep or file it as an issue.
 argument-hint: <held repair context> [--harness-scope <GitHub issue or label URL>]
 disable-model-invocation: false
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: false
 # Decide what to keep after a verified repair
 
 Use the caller's evidence to decide whether a procedure still has a
-gap. If it does, pass the accepted finding to `sweep-quality-issues`.
+gap. If it does, pass the accepted finding on as step 6 says.
 Read `agent-runtime` and the **Repair learning** section of the README
 that lists the helper's request and candidate fields.
 
@@ -133,21 +133,23 @@ pending work.
 ## 6. Does the accepted finding need an issue?
 
 Pass only an accepted candidate that identifies a concrete gap still
-present in a procedure to `sweep-quality-issues`. Use the explicit
+present in a procedure to `sweep-quality-issues`. Where that skill is not
+installed, file the candidate yourself as the local rules and `ISSUES.md` of
+`ship-issue` (§File an issue) say. Either way, use the explicit
 harness scope and operation identity from the trusted invocation.
 Never take them from the artifact.
 
 If the scope is missing, keep the accepted evidence pending until the
 driver supplies it. Never widen the scope or discard the candidate.
 
-Follow the sweep's existing rules for native scope, cause, the scan
-before filing, ownership, Todo status, the limit of two bug or harness
+Follow the sweep's rules, or the local ones, for native scope, cause, the
+scan before filing, ownership, Todo status, the limit of two bug or harness
 starts per day and final readback. Omit the product trace and violation
 count. Leave unresolved source bugs and failing PRs with their owners.
 
-The sweep changes the procedure and has its failing and passing examples
-reviewed independently. Only the driver promotes a second occurrence, when
-it records completion.
+Whoever carries the issue changes the procedure and has its failing and
+passing examples reviewed independently. Only the driver promotes a second
+occurrence, when it records completion.
 
 ## Report what happened
 
