@@ -1543,10 +1543,13 @@ content="noindex">` in the head), `public` (the eligible
   with its own word (`not_accepting`, naming the job ids), even when the
   person already said “Interested” to it, because its state is the company's
   own knowledge. Every other excluded job refuses `cannot_propose`, naming
-  only the job ids (when the candidate has refused the organization, which
-  excludes every job, the same refusal marks the terms row too and never names
-  the cause). A job awaiting an answer or already mutual refuses
-  `already_proposed`, a passed one is proposable again. The candidate detail
+  only the job ids and never the cause, whether or not the proposal includes
+  terms. A job or terms awaiting an answer or already mutual refuse
+  `already_proposed`, a passed one is proposable again. Terms proposed alone
+  refuse `cannot_propose` after that, naming the terms, when the candidate has
+  refused the organization, or is outside matching and did not come to the
+  organization themselves. The picker's terms row does not say so in advance
+  (ADR-0143). The candidate detail
   page's picker derives its options from the same predicate, while `?job=`
   reads stay unrestricted. Negative answers and
   private marks never notify the other party. A company can see that it

@@ -592,7 +592,7 @@ describe("the gates over the wire (AC3 c, d)", () => {
     }
   });
 
-  it("a person who refused the organization answers the company's connection as a job a condition excludes does: cannot_propose with the job ids or the terms row, the same text, a reason the description names, and nothing that names the refusal", async () => {
+  it("a person who refused the organization answers the company's connection as a job a condition excludes does: cannot_propose with the job ids, or with the terms when they are proposed alone, the same text, a reason the description names, and nothing that names the refusal", async () => {
     const { employer, candidate, close } = await bothFaces();
     try {
       const added = await call(candidate, "add_refusal", {
@@ -630,6 +630,14 @@ describe("the gates over the wire (AC3 c, d)", () => {
         reason: "cannot_propose",
       });
       expect(refusalOf(termsOnly).error.details).toEqual({ jobIds: [], terms: true });
+      // A job with the terms: the answer names the job and not the terms.
+      const withTerms = await call(employer, "propose_jobs", {
+        actorPersonId: employerId,
+        personToken: candidateToken,
+        jobIds: [jobA],
+        terms: true,
+      });
+      expect(withTerms).toEqual(refused);
       expect(await t.db.select().from(interests)).toHaveLength(0);
       expect(await t.db.select().from(agreements)).toHaveLength(0);
 
@@ -670,6 +678,13 @@ describe("the gates over the wire (AC3 c, d)", () => {
       expect(refusalOf(byCondition).error).toMatchObject({ reason: "cannot_propose" });
       expect(refused.content).toEqual(byCondition.content);
       expect(refused.structuredContent).toEqual(byCondition.structuredContent);
+      const byConditionWithTerms = await call(employer, "propose_jobs", {
+        actorPersonId: employerId,
+        personToken: otherToken,
+        jobIds: [jobA],
+        terms: true,
+      });
+      expect(withTerms).toEqual(byConditionWithTerms);
     } finally {
       await close();
     }
@@ -877,6 +892,8 @@ describe("a person outside matching takes a new proposal only where they came to
         const job = refusalOf(await propose(employer, { jobIds: [jobB] })).error;
         expect(job).toMatchObject({ code: "refused", reason: "cannot_propose" });
         expect(job.details).toEqual({ jobIds: [jobB] });
+        const both = refusalOf(await propose(employer, { jobIds: [jobB], terms: true })).error;
+        expect(both).toEqual(job);
         const terms = refusalOf(await propose(employer, { terms: true })).error;
         expect(terms).toMatchObject({ code: "refused", reason: "cannot_propose" });
         expect(terms.details).toEqual({ jobIds: [], terms: true });
@@ -899,6 +916,20 @@ describe("a person outside matching takes a new proposal only where they came to
         mutual: true,
       });
       expect(await openChat()).toBeDefined();
+    } finally {
+      await close();
+    }
+  });
+
+  it("terms that waited before the switch still answer already_proposed", async () => {
+    const { employer, candidate, close } = await bothFaces();
+    try {
+      await succeed(propose(employer, { terms: true }));
+      await saveIntentions(candidate, OUTSIDE);
+      expect(refusalOf(await propose(employer, { terms: true })).error).toMatchObject({
+        reason: "already_proposed",
+        details: { jobIds: [], terms: true },
+      });
     } finally {
       await close();
     }
