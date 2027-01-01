@@ -3520,7 +3520,7 @@ A notice carries a kind, reference, time and ID. Candidates can then check the t
 
 | Client | Can it poll? | Evidence |
 | --- | --- | --- |
-| Claude Code in a local terminal | Yes, in beta | [Read](https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server) 2026-12-29 |
+| Claude Code in a local terminal | Yes, in beta | [Read](https://code.claude.com/docs/en/mcp#mcp-events) 2026-12-29 |
 | ChatGPT | Webhook only. matchwire does not offer that mode for MCP Events | [Read](https://developers.openai.com/plugins/build/mcp-events) 2026-12-29 |
 | Claude on the web or desktop, Codex | Unconfirmed | [Read](https://modelcontextprotocol.io/extensions/client-matrix) 2026-12-29 |
 
