@@ -14,7 +14,7 @@ import {
   threadEmployerVoiceSql,
   threadJobVisibleSql,
 } from "./job-visibility";
-import { agreementStaffAddressees } from "./seat-staff";
+import { agreementStaffAddressees, endedAgreementIds } from "./seat-staff";
 import { lockInterestPair } from "./pair-lock";
 import {
   findOpenThreadForPair,
@@ -112,7 +112,7 @@ export type AgreementRefusalReason =
   | "candidate_not_found"
   /** {@link recordAgreement} / {@link recordProposalTermsCore}: the pair already holds a record awaiting the person's answer. */
   | "already_recorded"
-  /** {@link recordAgreement} / {@link recordProposalTermsCore}: the chat's topic already IS an agreement. */
+  /** {@link recordAgreement} / {@link recordProposalTermsCore}: the selection on the topic's terms has not ended. */
   | "already_agreed"
   /**
    * {@link answerAgreement}: no open agreement of this person by this id —
@@ -133,7 +133,7 @@ export const AGREEMENT_REFUSAL_MESSAGES: Record<AgreementRefusalReason, string> 
   not_participant: "only the chat's employer-side participant may record an agreement",
   candidate_not_found: "the chat's candidate is gone",
   already_recorded: "a record of this pair is already awaiting the candidate's answer",
-  already_agreed: "the chat's topic is already the agreed terms",
+  already_agreed: "the selection on the current terms has not ended",
   no_open_agreement: "no open agreement of this person by that id",
 };
 
@@ -172,7 +172,7 @@ export interface RecordAgreementResult {
  * job posting. One transaction under the pair's lock — the chat is this
  * organization's and open, the actor holds the company's voice in it (the
  * same predicate the reply box reads), the
- * topic is not already an agreement, no record of the pair is still
+ * current terms have no remaining selection, no record of the pair is still
  * awaiting an answer — then ONE row (`origin = 'chat'`, the pair's
  * conversation instant as `created_at` and `recorded_at`). After commit, `agreement_recorded` reaches the
  * candidate (subject = the record; dedupe `agreement:<id>:recorded`).
@@ -185,28 +185,31 @@ export async function recordAgreement(
   channels: readonly NotificationChannel[] = defaultChannels(),
 ): Promise<RecordAgreementResult> {
   const written = await withTransaction(db, async (tx) => {
-    const [thread] = await tx
-      .select({
-        id: threads.id,
-        organizationId: threads.organizationId,
-        subjectKind: threads.subjectKind,
-        closedAt: threads.closedAt,
-        // The company's voice for THIS actor (ADR-0149's seam): the
-        // routing job's staff or an admin who can see it; on a chat that
-        // never had a job, the recorder or an admin.
-        actorVoice: sql<boolean>`${threadEmployerVoiceSql({ personId: input.actorPersonId })}`,
-      })
-      .from(threads)
-      .where(
-        and(
-          eq(threads.id, input.threadId),
-          eq(threads.organizationId, context.organizationId),
-          // ADR-0149: a chat about a job the recorder cannot see is the same
-          // answer as a chat that does not exist.
-          threadJobVisibleSql({ personId: input.actorPersonId }, context.organizationId),
-        ),
-      )
-      .limit(1);
+    const readThread = () =>
+      tx
+        .select({
+          id: threads.id,
+          subjectRef: threads.subjectRef,
+          organizationId: threads.organizationId,
+          subjectKind: threads.subjectKind,
+          closedAt: threads.closedAt,
+          // The company's voice for THIS actor (ADR-0149's seam): the
+          // routing job's staff or an admin who can see it; on a chat that
+          // never had a job, the recorder or an admin.
+          actorVoice: sql<boolean>`${threadEmployerVoiceSql({ personId: input.actorPersonId })}`,
+        })
+        .from(threads)
+        .where(
+          and(
+            eq(threads.id, input.threadId),
+            eq(threads.organizationId, context.organizationId),
+            // ADR-0149: a chat about a job the recorder cannot see is the same
+            // answer as a chat that does not exist.
+            threadJobVisibleSql({ personId: input.actorPersonId }, context.organizationId),
+          ),
+        )
+        .limit(1);
+    const [thread] = await readThread();
     if (thread === undefined) refuse("thread_not_found");
     if (thread.closedAt !== null) refuse("thread_closed");
     const participants = await tx
@@ -236,13 +239,11 @@ export async function recordAgreement(
     // Re-read the chat under the lock: a concurrent proceed may have moved
     // the topic, and the sharing-end clock — which takes this lock before it
     // closes the pair — may have closed it, lapsing every record it held.
-    const [locked] = await tx
-      .select({ subjectKind: threads.subjectKind, closedAt: threads.closedAt })
-      .from(threads)
-      .where(eq(threads.id, thread.id))
-      .limit(1);
-    if (locked !== undefined && locked.closedAt !== null) refuse("thread_closed");
-    if ((locked?.subjectKind ?? thread.subjectKind) === "agreement") refuse("already_agreed");
+    const [locked] = await readThread();
+    if (locked === undefined) refuse("thread_not_found");
+    if (locked.closedAt !== null) refuse("thread_closed");
+    if (!locked.actorVoice) refuse("not_thread_staff");
+    if (await topicBlocksTerms(tx, locked, candidate.personId)) refuse("already_agreed");
     const [open] = await tx
       .select({ id: agreements.id })
       .from(agreements)
@@ -441,8 +442,7 @@ export interface RecordProposalTermsInput {
 
 /**
  * What stands between a pair and a terms proposal: the refusal it would
- * meet — `already_agreed` when the pair's open chat already has the
- * agreement as its topic, `already_recorded` when a record of the pair
+ * meet — `already_agreed` until selection on the current terms ends, `already_recorded` when a record of the pair
  * (any origin) awaits its answer — or the ONE exception, an unanswered
  * proposal-born row whose recorder is gone, which a new proposal re-arms in
  * place (`rearmable`, its id) rather than refuses.
@@ -470,6 +470,20 @@ async function lockPersonPair(
   return await lockInterestPair(tx, pair.organizationId, person.subjectToken);
 }
 
+async function topicBlocksTerms(
+  tx: Transaction,
+  thread: Pick<Thread, "id" | "organizationId" | "subjectKind" | "subjectRef">,
+  personId: string,
+): Promise<boolean> {
+  if (thread.subjectKind !== "agreement") return false;
+  if (thread.subjectRef === null) return true;
+  const ended = await endedAgreementIds(tx, thread.organizationId, [thread.subjectRef], {
+    threadId: thread.id,
+    personId,
+  });
+  return !ended.has(thread.subjectRef);
+}
+
 async function readTermsStanding(
   tx: Transaction,
   pair: { organizationId: string; personId: string },
@@ -477,11 +491,17 @@ async function readTermsStanding(
   const openThread = await findOpenThreadForPair(tx, pair);
   if (openThread !== undefined) {
     const [thread] = await tx
-      .select({ subjectKind: threads.subjectKind })
+      .select({
+        id: threads.id,
+        organizationId: threads.organizationId,
+        subjectKind: threads.subjectKind,
+        subjectRef: threads.subjectRef,
+      })
       .from(threads)
       .where(eq(threads.id, openThread.id))
       .limit(1);
-    if (thread?.subjectKind === "agreement") return { refusal: "already_agreed", rearmable: null };
+    if (!thread || (await topicBlocksTerms(tx, thread, pair.personId)))
+      return { refusal: "already_agreed", rearmable: null };
   }
   const [open] = await tx
     .select({
@@ -524,8 +544,7 @@ export async function standingTermsRefusal(
  * AFTER its own gates (the person, the formed pair, the refusal, the pair
  * lock): terms independent of any job posting, proposed before any chat.
  * Refuses `already_recorded` while a record of the pair awaits an answer
- * and `already_agreed` when the pair's open chat already has the agreed
- * terms as its topic; the caller maps both onto its `already_proposed`.
+ * and `already_agreed` until selection on the current terms ends; the caller maps both onto its `already_proposed`.
  * One exception: an unanswered proposal-born row whose recorder is gone is
  * no standing question (the seat drops it, the answer refuses it), so a new
  * proposal RE-ARMS that row in place — new recorder, new instants — rather

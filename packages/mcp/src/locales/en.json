@@ -8,7 +8,7 @@
   "reason.binding_required": "{toolName} forbidden: this tool requires a person-bound credential.",
   "reason.start_date_required": "startDate is required when you end an employment. Add the joining or transfer date.",
   "reason.agreement_not_available": "No agreed terms are available for this person in this organization. The agreement must belong to them and they must have answered “proceed”.",
-  "reason.already_agreed": "The chat is already about the agreed terms.",
+  "reason.already_agreed": "Selection on the current terms is still open.",
   "reason.already_canceled": "the evaluation request is already canceled",
   "reason.already_mutual": "both sides have expressed interest and neither can undo it",
   "reason.already_open": "the chat already has an open request of this kind",

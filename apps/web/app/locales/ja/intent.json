@@ -26,7 +26,7 @@
   "refusal": {
     "already_mutual": "両想いになったので取り消せません。",
     "already_proposed": "この求人はすでに提案して答えを待っているか、両想いになっています。",
-    "already_proposed_terms": "求人によらない条件はすでに提案して答えを待っているか、合意して両想いになっています。",
+    "already_proposed_terms": "求人によらない条件は、回答待ちか、その条件での選考が続いています。",
     "cannot_propose": "提案できません。",
     "fallback": "記録できませんでした。理由: {reason}",
     "job_not_accepting": "この求人に興味ありを伝えることはできません。",

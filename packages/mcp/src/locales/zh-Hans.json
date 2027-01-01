@@ -8,7 +8,7 @@
   "reason.binding_required": "{toolName}需要绑定到个人的凭据。",
   "reason.start_date_required": "结束任职记录时必须提供startDate。请填写入职或调动日期。",
   "reason.agreement_not_available": "当前组织中没有该本人的约定条件。约定记录必须属于本人，且已回答“按此约定推进”。",
-  "reason.already_agreed": "聊天的话题已经是“约定的条件”。",
+  "reason.already_agreed": "当前话题所涉及的条件对应的选拔仍在进行。",
   "reason.already_canceled": "评价请求已取消。",
   "reason.already_mutual": "双方已均感兴趣，无法撤销。",
   "reason.already_open": "该聊天已有待处理的请求。",

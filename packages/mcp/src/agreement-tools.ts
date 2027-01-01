@@ -77,7 +77,7 @@ export const recordAgreementTool = defineTool({
     "reply_to_candidate may record. Refuses thread_not_found / thread_closed / " +
     "not_employer_participant (the actor is the candidate in the chat) / not_thread_staff / " +
     "candidate_not_found / already_recorded (a record already awaits the answer) / " +
-    "already_agreed (the chat's topic is already the agreed terms); every refusal writes nothing.",
+    "already_agreed (selection on the current terms has not ended). Refusals write nothing.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

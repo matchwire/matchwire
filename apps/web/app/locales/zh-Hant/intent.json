@@ -26,7 +26,7 @@
   "refusal": {
     "already_mutual": "雙方都有興趣了，無法撤銷。",
     "already_proposed": "該職缺已提案並等待回答，或雙方都有興趣。",
-    "already_proposed_terms": "不依賴職缺的條件已提案並等待回答，或已約定且雙方都有興趣。",
+    "already_proposed_terms": "獨立於職缺的條件仍待回覆，或雙方已依這些條件開始甄選，甄選尚未結束。",
     "cannot_propose": "無法提案。",
     "fallback": "無法記錄。原因：{reason}",
     "job_not_accepting": "無法對該職缺表達有興趣。",

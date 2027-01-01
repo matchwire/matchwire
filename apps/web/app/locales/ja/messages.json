@@ -18,7 +18,7 @@
   "jobGone": "求人情報なし",
   "refusal": {
     "agreement_not_available": "合意した条件が見つからないか、候補者がまだ「この合意で進める」と答えていません。",
-    "already_agreed": "もう「合意した条件」が話題です。",
+    "already_agreed": "今の話題になっている条件での選考が続いています。",
     "already_recorded": "答え待ちの合意の記録があります。",
     "assignee_not_found": "このチャットの担当に選んだメンバーが組織に見つかりません。",
     "candidate_not_found": "候補者が退会しているため、合意を記録できません。",

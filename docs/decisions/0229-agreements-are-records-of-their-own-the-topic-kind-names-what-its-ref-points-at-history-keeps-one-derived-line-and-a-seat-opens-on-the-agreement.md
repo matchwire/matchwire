@@ -66,6 +66,16 @@ only mutation is one answer written once.
    on its employer side: under the one-chat-per-pair rule (ADR-0142) an open
    chat IS the evidence the pair became mutual, so the seam reads no
    interest fold.
+   When the topic is an agreement, the company can record or propose new
+   terms once every selection on that agreement has ended. Without a
+   candidacy the selection still runs. Check the current agreement under
+   the pair lock. Another selection in the same chat can still run.
+   A new question and a negative answer both leave the topic alone.
+   Only a fresh yes changes the topic. Keep the earlier answer and outcome.
+   For the picker and ledger, choose the newest agreement the reader can
+   see before checking whether its selection ended. An end clears the
+   standing proposal without revealing an older answer or another chat.
+
 2. **The topic kind names what its ref points at.** `thread_topics.kind`
    is `job | agreement` (`ref` = `jobs.id` or `agreements.id`, a reference
    never an FK), `threads.subject_kind` shares the word with the

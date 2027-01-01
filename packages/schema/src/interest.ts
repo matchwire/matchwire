@@ -544,7 +544,7 @@ export const proposalTermsOptionOutputSchema = z
     current: proposalCurrentStateOutputSchema
       .nullable()
       .describe(
-        'The newest of the pair\'s agreement records the calling staff member holds, as the picker reads it: "waiting" (a record awaits the person\'s answer — a terms proposal, or one the company recorded in the chat), "mutual" (the person proceeded — the agreed terms are, or were, the chat\'s topic), "passed" (the person declined — you can propose again); null when nothing stands for that staff member.',
+        'The newest of the pair\'s agreement records the calling staff member holds, as the picker reads it: "waiting" (a record awaits the person\'s answer — a terms proposal, or one the company recorded in the chat), "mutual" (the person proceeded and selection on these terms is still open), "passed" (the person declined — you can propose again); null when selection on those terms has ended or nothing stands for that staff member.',
       ),
   })
   .describe(

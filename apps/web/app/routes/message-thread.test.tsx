@@ -861,6 +861,43 @@ describe("agreement candidacy state", () => {
       }
     });
 
+    it("keeps the ended topic and its interview state alongside a new question or refusal", () => {
+      const ended = terms({ state: "withdrawn", running: false });
+      const detail = seatDetail({
+        candidacy: { id: CANDIDACY_ID, state: "withdrawn" },
+        agreedTerms: [ended],
+      });
+      const record = 'data-testid="record-agreement"';
+      expect(renderThread(detail)).toContain(record);
+      for (const origin of ["chat", "proposal"]) {
+        for (const answer of [null, "decline"]) {
+          const markup = renderThread({
+            ...detail,
+            agreement: {
+              id: EARLIER_ID,
+              origin,
+              answer,
+              recordedAt: "2026-07-21T03:00:00Z",
+            },
+          });
+          expect(markup).toContain("thread-agreement-topic-now");
+          expect(markup).toContain(
+            answer ? "thread-agreement-declined" : "thread-agreement-waiting",
+          );
+          expect(markup).toContain(jaMessages.slots.withdrawnTermsNote);
+          expect(markup.includes(record)).toBe(answer !== null);
+        }
+      }
+      for (const override of [
+        { agreedTerms: [] },
+        { agreedTerms: [terms(), { ...ended, agreementId: EARLIER_ID }] },
+        { viewerCanReply: false },
+        { closedAt: "2026-07-21T03:00:00Z" },
+      ])
+        expect(renderThread({ ...detail, ...override })).not.toContain(record);
+      expect(renderThread(detail, null, null, { recordOnly: true })).not.toContain(record);
+    });
+
     it("shows the person's withdrawal as the state and draws neither the pass nor a form to propose an interview", () => {
       const markup = renderThread(
         seatDetail({

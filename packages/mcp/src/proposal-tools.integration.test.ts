@@ -74,6 +74,7 @@ import {
   passMatchCardTool,
   saveIntentTool,
 } from "./interest-tools";
+import { withdrawFromSelectionTool } from "./selection-tools";
 import { getPatrolDigestTool } from "./patrol-tools";
 import {
   answerProposalTool,
@@ -108,6 +109,7 @@ const employerResume = (): CandidateProfile => ({
 });
 
 const ALL_TOOLS = [
+  withdrawFromSelectionTool,
   listProposalOptionsTool,
   proposeJobsTool,
   getProposalTool,
@@ -1476,6 +1478,22 @@ describe("job-independent terms via propose_jobs, get_proposal and answer_propos
         answer: "pass",
       });
       expect(refusalOf(again).error).toMatchObject({ reason: "no_open_proposal" });
+      await call(candidate, "withdraw_from_selection", { personId: candidateId, agreementId });
+      const target = { actorPersonId: employerId, personToken: candidateToken };
+      const options = await call(employer, "list_proposal_options", target);
+      expect(options.structuredContent?.terms).toEqual({ current: null });
+      const next = termsIdOf(await call(employer, "propose_jobs", { ...target, terms: true }));
+      expect(next).not.toBe(agreementId);
+      expect(
+        (
+          await call(candidate, "answer_proposal", {
+            personId: candidateId,
+            organizationId,
+            agreementId: next,
+            answer: "interested",
+          })
+        ).structuredContent,
+      ).toMatchObject({ mutual: true, threadId });
     } finally {
       await close();
     }

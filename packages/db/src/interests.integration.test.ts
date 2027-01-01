@@ -32,6 +32,7 @@ import { ProfileVersionConflictError } from "./candidate-profile";
 import { addCandidateRefusal, revokeCandidateRefusal } from "./candidate-refusals";
 import { resolveCandidateIdentities } from "./candidate-visibility";
 import { grantConsent, lockConsentPair, withdrawConsent } from "./consent";
+import { endSelection } from "./candidacies";
 import { setDisclosurePolicy } from "./disclosure-policy";
 import { deletePerson } from "./delete-person";
 import { findOpenThreadForPair, postMessage } from "./messaging";
@@ -2315,6 +2316,7 @@ describe("derive terms rows in both views only from accessible agreement seats (
         answer,
       });
     }
+    return recorded.agreementId;
   }
 
   const proposeTerms = (by: Staff, person: { subjectToken: string }) =>
@@ -2415,7 +2417,7 @@ describe("derive terms rows in both views only from accessible agreement seats (
     }
 
     const threadId = await chatOn(w.held, person, w.assignee);
-    await recordIn(threadId, person, w.assignee, "proceed");
+    const agreementId = await recordIn(threadId, person, w.assignee, "proceed");
 
     for (const viewer of notAdmitted(w)) {
       expect(await termsOf(viewer, person)).toEqual(older);
@@ -2427,6 +2429,17 @@ describe("derive terms rows in both views only from accessible agreement seats (
     });
     expect(await ledgerTermsOf(staff(w.assignee), [person])).toEqual({
       [person.subjectToken]: ["mutual"],
+    });
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: person.id },
+      { seat: { kind: "agreement", agreementId } },
+    );
+    expect(await termsOf(staff(w.assignee), person)).toEqual({ current: null });
+    expect(await ledgerTermsOf(staff(w.assignee), [person])).toEqual({});
+    expect(await termsOf(staff(w.member), person)).toEqual(older);
+    expect(await ledgerTermsOf(staff(w.member), [person])).toEqual({
+      [person.subjectToken]: ["passed"],
     });
   });
 
@@ -3913,6 +3926,57 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
         answer,
         occurredAt: at(minutes),
       });
+
+    it("asks again in a mixed proposal after an end, preserving each answer and any intervening job", async () => {
+      const { person, employer, jobA } = await seedStaffProposable();
+      const personToken = person.subjectToken;
+      const topics = async () =>
+        (await t.db.select().from(threadTopics).orderBy(asc(threadTopics.openedAt))).map(
+          (t) => t.ref,
+        );
+      const first = (await proposeTerms(person, employer, [], 0)).terms?.agreementId as string;
+      const { threadId } = await answerTerms(person, first, "interested");
+      await endSelection(
+        t.db,
+        { side: "candidate", personId: person.id },
+        { seat: { kind: "agreement", agreementId: first } },
+      );
+      expect(await termsOption(personToken)).toEqual({ current: null });
+      const refusal = await addCandidateRefusal(t.db, {
+        personId: person.id,
+        refusedOrgId: organizationId,
+      });
+      await expect(proposeTerms(person, employer, [jobA.id], 2)).rejects.toMatchObject({
+        reason: "cannot_propose",
+      });
+      expect(await agreementRows()).toHaveLength(1);
+      expect(await t.db.select().from(interests)).toHaveLength(0);
+      await revokeCandidateRefusal(t.db, { personId: person.id, refusalId: refusal.id });
+      const passed = await proposeTerms(person, employer, [], 3);
+      expect(await topics()).toEqual([first]);
+      await answerTerms(person, passed.terms?.agreementId as string, "pass", 4);
+      expect(await topics()).toEqual([first]);
+      const mixed = await proposeTerms(person, employer, [jobA.id], 5);
+      const next = mixed.terms?.agreementId as string;
+      expect(await termsOption(personToken)).toMatchObject({ current: { state: "waiting" } });
+      expect(await topics()).toEqual([first]);
+      await recordInterest(t.db, context(), {
+        actorToken: personToken,
+        direction: "person_to_job",
+        kind: "interested",
+        personToken,
+        jobId: jobA.id,
+        occurredAt: at(6),
+      });
+      expect(await topics()).toEqual([first, jobA.id]);
+      expect((await answerTerms(person, next, "interested", 7)).threadId).toBe(threadId);
+      await expect(answerTerms(person, next, "pass", 8)).rejects.toMatchObject({
+        reason: "no_open_proposal",
+      });
+      expect(await topics()).toEqual([first, jobA.id, next]);
+      expect(await agreementRows()).toHaveLength(3);
+      expect(await deliveriesOf("proposal_received")).toHaveLength(3);
+    });
 
     it("keeps the proposal pending without disclosing anything until the candidate removes the exclusion", async () => {
       const { person, employer } = await seedStaffProposable();

@@ -18,7 +18,7 @@
   "jobGone": "无职位信息",
   "refusal": {
     "agreement_not_available": "找不到约定的条件，或候选人尚未选择按此约定推进。",
-    "already_agreed": "话题已经是“约定的条件”。",
+    "already_agreed": "当前话题所涉及的条件对应的选拔仍在进行。",
     "already_recorded": "已有一条等待候选人回答的记录。",
     "assignee_not_found": "在该组织中找不到你选择负责此聊天的成员。",
     "candidate_not_found": "候选人已注销，无法记录约定。",

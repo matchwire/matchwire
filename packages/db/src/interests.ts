@@ -1,6 +1,4 @@
 import {
-  type AgreementAnswer,
-  type AgreementOrigin,
   type AnonymousCandidateProfile,
   type AvailabilitySignalKind,
   CANDIDATE_PROFILE_VERSION,
@@ -81,7 +79,7 @@ import {
   switchThreadTopicCore,
 } from "./messaging";
 import { advanceConversationInstant, lockInterestPair } from "./pair-lock";
-import { latestAgreementSeatByPerson } from "./seat-staff";
+import { latestAgreementSeatByPerson, type SeatedAgreementRecord } from "./seat-staff";
 import {
   announcePairMilestone,
   announceSelectionCommit,
@@ -2685,8 +2683,7 @@ export interface ProposeJobsResult {
  *    ADR-0143);
  * 5. `already_proposed` — the jobs awaiting an answer or already mutual (a
  *    pass allows another proposal), and the terms row while a record of the
- *    pair awaits its answer or the pair's chat already has the agreed terms
- *    as its topic (`terms: true` on the refusal; a passed record allows
+ *    pair awaits its answer or selection on the chat's current terms has not ended (`terms: true` on the refusal; a passed record allows
  *    another proposal);
  * 6. `cannot_propose` for the terms row (`terms: true` on the refusal). It
  *    compares no conditions and refuses only for the two causes of step 4
@@ -3059,8 +3056,7 @@ export interface ProposalTermsOption {
    * the seat's staff), whatever its origin: `waiting` while
    * a record awaits the person's answer (a terms proposal, or a record the
    * company made in the chat — either way no new terms proposal lands),
-   * `mutual` after a proceed (the agreed terms are, or were, the chat's
-   * topic), `passed` after a decline (proposable again). Null while nothing
+   * `mutual` from a proceed until selection on those terms ends, `passed` after a decline (proposable again). Null while nothing
    * stands for this reader — including an unanswered proposal-born row whose
    * recorder is gone, which is no standing question (a new proposal re-arms
    * it). A `mutual` state names its chat only to a reader of that chat.
@@ -3117,16 +3113,10 @@ function seatViewer(viewer: JobPostingViewer): { personId: string | null } {
  * the one rule {@link loadProposalTermsOption} and the ledger
  * ({@link listProposalLedgerForPersons}) read: null for an unanswered
  * proposal-born row whose recorder is gone (no standing question), waiting
- * while unanswered, mutual after a proceed, passed after a decline.
+ * while unanswered, mutual from proceed until selection ends, passed after a decline.
  */
-function termsCurrentState(latest: {
-  origin: AgreementOrigin;
-  recordedAt: Date;
-  recordedByPersonId: string | null;
-  answer: AgreementAnswer | null;
-  answeredAt: Date | null;
-  threadId: string | null;
-}): ProposalCurrentState | null {
+function termsCurrentState(latest: SeatedAgreementRecord): ProposalCurrentState | null {
+  if (latest.selectionEnded) return null;
   if (latest.answer === null) {
     if (latest.origin === "proposal" && latest.recordedByPersonId === null) return null;
     return { state: "waiting", at: latest.recordedAt };
