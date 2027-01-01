@@ -293,7 +293,8 @@ export const proposeJobsTool = defineTool({
     "without duplicating answers.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    // Mutual interest in another job can change the topic of an open chat.
+    destructiveHint: true,
     idempotentHint: false,
     openWorldHint: false,
   },
@@ -484,7 +485,7 @@ export const answerProposalTool = defineTool({
     "another proposal. No reason is sent.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     idempotentHint: false,
     openWorldHint: false,
   },

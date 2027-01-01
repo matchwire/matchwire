@@ -457,7 +457,7 @@ export const expressInterestTool = defineTool({
     "This also sets the card aside. Otherwise omit frameAxis.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     idempotentHint: false,
     openWorldHint: false,
   },
@@ -526,7 +526,7 @@ export const passMatchCardTool = defineTool({
     "instead use express_interest with the jobId and an optional note.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     // NOT idempotent: the second call finds no open card and refuses.
     idempotentHint: false,
     openWorldHint: false,

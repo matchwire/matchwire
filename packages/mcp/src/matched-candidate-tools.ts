@@ -252,7 +252,8 @@ export const passMatchedCandidateTool = defineTool({
     "to propose another job instead.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    // A new pass can release a previous decline whose resume date has arrived.
+    destructiveHint: true,
     // NOT idempotent: the second call finds no standing pair and refuses.
     idempotentHint: false,
     openWorldHint: false,
