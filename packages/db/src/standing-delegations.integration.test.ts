@@ -184,8 +184,50 @@ describe("consumeStandingDelegation", () => {
       delegationId: granted.id,
       personToken: person.subjectToken,
       jobId,
+      agreementId: null,
       toolName: "respond_interview_slot",
     });
+  });
+
+  it("keeps the agreement reference private in the patrol digest", async () => {
+    const person = await seedPerson(disclosing);
+    await grantStandingDelegation(t.db, { personId: person.id, verb: "slots" });
+    const agreementId = crypto.randomUUID();
+    await consumeStandingDelegation(t.db, context(), {
+      personToken: person.subjectToken,
+      seat: { kind: "agreement", agreementId },
+      toolName: "respond_interview_slot",
+      verb: "slots",
+    });
+    const page = await listDelegationConsumptionsForPersonSince(t.db, {
+      personId: person.id,
+      limit: 10,
+    });
+    expect(page.rows).toEqual([
+      {
+        occurredAt: expect.any(Date),
+        verb: "slots",
+        organizationName: "organization A",
+        jobTitle: null,
+        toolName: "respond_interview_slot",
+      },
+    ]);
+  });
+
+  it.each([false, true])("requires exactly one reference (both present: %s)", async (both) => {
+    await expectDbRefusal(
+      t.db.insert(delegationConsumptions).values({
+        organizationId,
+        provenance: "observed",
+        occurredAt: new Date(),
+        delegationId: crypto.randomUUID(),
+        personToken: crypto.randomUUID(),
+        jobId: both ? crypto.randomUUID() : null,
+        agreementId: both ? crypto.randomUUID() : null,
+        toolName: "respond_interview_slot",
+      }),
+      /delegation_consumptions_seat_check/,
+    );
   });
 
   it("returns null (and logs nothing) without an active delegation and after revocation", async () => {

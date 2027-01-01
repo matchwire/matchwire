@@ -5715,7 +5715,8 @@
         {
           "name": "job_id",
           "type": "uuid",
-          "nullable": false
+          "nullable": true,
+          "comment": "The job for the proposed interview, or NULL for agreed terms (ADR-0229)."
         },
         {
           "name": "tool_name",
@@ -5740,6 +5741,12 @@
           "type": "text",
           "nullable": false,
           "comment": "How the event entered the system (`observed` / `provided` / `inferred`). Typed with `@matchwire/schema`'s capture enum so the column and the Zod gate cannot drift. A contract column of the capture layer (ADR-0064): the record of origin is kept even where no reader exists today — it is never dropped as a zero-reader column."
+        },
+        {
+          "name": "agreement_id",
+          "type": "uuid",
+          "nullable": true,
+          "comment": "The agreement for this interview, or NULL for a job. Keep the reference after erasure."
         }
       ],
       "indexes": [
@@ -5773,6 +5780,17 @@
         }
       ],
       "constraints": [
+        {
+          "name": "delegation_consumptions_seat_check",
+          "type": "CHECK",
+          "def": "CHECK ((num_nonnulls(job_id, agreement_id) = 1)) NOT VALID",
+          "table": "public.delegation_consumptions",
+          "referenced_table": "",
+          "columns": [
+            "job_id",
+            "agreement_id"
+          ]
+        },
         {
           "name": "delegation_consumptions_organization_id_organizations_id_fk",
           "type": "FOREIGN KEY",

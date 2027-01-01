@@ -61,6 +61,7 @@ import {
   requisitions,
   suggestionDismissals,
 } from "./schema";
+import { type RequisitionSeat, seatOf } from "./seat";
 import { type AnyDb, type Transaction, withTransaction } from "./transaction";
 
 const CANDIDATE_DECISIONS_PAGE_MAX_LIMIT = 100;
@@ -182,8 +183,7 @@ function slotArmSelect(arm: ArmContext, limit: number): SQL {
 /** One open proposed slot a person could still answer — the `slot` seat's supply, slot-grained. */
 export interface OpenProposedSlot {
   slotId: string;
-  /** The seat's job; null when the slot refers to the agreed terms (ADR-0229). */
-  jobId: string | null;
+  seat: RequisitionSeat;
   /**
    * The slot's OWN employer — the counterpart the delegated arm must answer
    * under. Carried on the row because the supply now spans employers and the caller has no
@@ -214,6 +214,7 @@ export async function listOpenProposedSlotsForPerson(
       SELECT
         page.slot_id AS "slotId",
         page.job_id AS "jobId",
+        page.agreement_id AS "agreementId",
         page.organization_id AS "organizationId",
         page.starts_at::text AS "startsAtText",
         page.ends_at::text AS "endsAtText"
@@ -221,6 +222,7 @@ export async function listOpenProposedSlotsForPerson(
         SELECT
           ${interviewSlots.id} AS slot_id,
           ${requisitions.jobId} AS job_id,
+          ${requisitions.agreementId} AS agreement_id,
           ${interviewSlots.organizationId} AS organization_id,
           ${interviewSlots.startsAt} AS starts_at,
           ${interviewSlots.endsAt} AS ends_at
@@ -231,13 +233,14 @@ export async function listOpenProposedSlotsForPerson(
     const rows = result.rows as unknown as {
       slotId: string;
       jobId: string | null;
+      agreementId: string | null;
       organizationId: string;
       startsAtText: string;
       endsAtText: string | null;
     }[];
     return rows.map((row) => ({
       slotId: row.slotId,
-      jobId: row.jobId,
+      seat: seatOf(row),
       organizationId: row.organizationId,
       startsAt: new Date(row.startsAtText),
       endsAt: row.endsAtText === null ? null : new Date(row.endsAtText),
