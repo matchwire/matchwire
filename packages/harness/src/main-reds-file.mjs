@@ -80,8 +80,10 @@ export function issueOf(red) {
   const file = keyPart(red.file);
   const job = keyPart(red.name);
   const none = red.name === NO_JOB;
+  // A title has no code span, so the brackets of a tag's placeholder go.
+  const plain = (text) => text.replace(/[<>]/g, "");
   return {
-    title: none ? `${file} failed without a failed job` : `The ${job} job of ${file} failed`,
+    title: plain(none ? `${file} failed without a failed job` : `The ${job} job of ${file} failed`),
     body: [
       none
         ? `A run of \`${file}\` failed, and none of its jobs did.`

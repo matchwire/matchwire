@@ -163,7 +163,7 @@ test("names from outside make no markup, no mention and no second key, and two n
   assert.equal(body.split("\n").filter((line) => line.startsWith("- Key: ")).length, 1);
   // Nothing of the name is left outside a code span, and the title holds no mention.
   assert.equal(body.replace(/`[^`\n]*`/g, "").includes("someone"), false);
-  assert.equal(/[@`\n]/.test(title), false);
+  assert.equal(/[@`<>\n]/.test(title), false);
   assert.ok(!body.includes("evil.example"));
   const keys = ["é", "è", "%C3%A9", "a#b", "a%23b", "é".repeat(90), `${"é".repeat(89)}è`].map(
     (name) => keyOf({ file: "a.yml", name }),
