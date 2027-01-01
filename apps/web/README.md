@@ -1175,7 +1175,9 @@ entry guide, not a duplicate route registry. Paths are relative to the web origi
 matchwire’s drafts live in the boxes they are sent from: the job page’s note
 box opens with the draft of the note to the company, and a candidate’s chat
 (`/conversations/:conversationId`) opens its reply box with the draft of the
-reply while the company’s latest message is unanswered. The person edits,
+reply while the company’s latest message is unanswered. matchwire prepares
+that reply draft only for a person who has read on the screen what it sends to
+the AI model’s provider and has agreed (ADR-0281). The person edits,
 replaces or sends them; loading a page neither generates nor sends anything.
 
 `/` is the candidate home whenever a candidate session exists, even beside a

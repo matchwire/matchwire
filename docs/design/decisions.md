@@ -2121,21 +2121,35 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   hire action and the existing controls and colors in all four languages.
 - **D-489** 2027-01-01 (active). A candidate reads what reply drafts send to
   the AI model's provider, and agrees, before the first one is prepared
-  (ADR-0281). **Rule.** In the settings, the AI coordinator tab (D-160) draws
-  the section "Reply drafts" between the delegation ledger and the drafting
-  instructions: the notice as paragraphs, then one row with the label, the
-  state word ("Prepared" or "Not prepared") and a `Switch`. The notice says
-  what is sent and to whom, naming the provider and what the profile summary
-  leaves out, why it is sent, that the provider does not train on it, that
-  only the person sees the result and that matchwire never sends a reply. A
-  last paragraph says that the setting can change at any time and that
-  receiving, replying and notifications stay as they are. Turning the switch
-  on is the consent, because the notice is in the section. D-143 keeps a
+  (ADR-0281). **Rule.** In the chat, the pill under the reply box stays
+  "Make a draft" (D-121) for a person who has not agreed. A press sends
+  nothing and opens a `Dialog` titled "Before matchwire prepares reply
+  drafts". Its description says what is sent and to whom, naming the
+  provider and what the profile summary leaves out. Two paragraphs say why
+  it is sent, that the provider does not train on it, that only the person
+  sees the result and that matchwire never sends a reply. A last paragraph
+  says where to stop it and that receiving, replying and notifications stay
+  as they are. The footer has one solid button, "Agree and make a draft",
+  which records the consent and makes the draft in the same press. × Close,
+  Escape and the scrim record nothing, and focus returns to the pill (§12).
+  The chat shows no card, banner or badge about the consent before the
+  press, so a person who decides not to agree reads the chat as it was. In
+  the settings, the AI coordinator tab (D-160) draws the section "Reply
+  drafts" between the delegation ledger and the drafting instructions: the
+  same notice as paragraphs, then one row with the label, the state word
+  ("Prepared" or "Not prepared") and a `Switch`. Turning it on there is the
+  same consent, because the notice is in the section. D-143 keeps a
   description out of the delegation row; this section carries one because
   the description is the notice that the consent is to. The switch shows the
   server's state, a save raises the "Saved." toast, and a refusal lands in
-  the section's `Banner`. The notice is one text (`connections:replyAssist`),
-  and a change to what it says raises `REPLY_ASSIST_NOTICE_VERSION`.
-  **Rejected.** A first-run screen at sign-up: it asks before the person has
-  a message to reply to. **Mock.** None: the row is a face that exists (the
-  delegation ledger's row). No new components, tokens or colors.
+  the section's `Banner`. The notice is one text in both places
+  (`connections:replyAssist`), and a change to what it says raises
+  `REPLY_ASSIST_NOTICE_VERSION`. **Rejected.** A standing card in every chat
+  of a person who has not agreed: it repeats a request the person already
+  declined. A checkbox beside the pill: the notice would not fit beside it,
+  and a ticked box that stays on the page reads as a setting. A first-run
+  screen at sign-up: it asks before the person has a message to reply to.
+  Hiding the pill until the person agrees in the settings: the person would
+  lose the entrance they have today. **Mock.** None: the dialog and the row
+  are faces that exist (`Dialog`, the delegation ledger's row). No new
+  components, tokens or colors.

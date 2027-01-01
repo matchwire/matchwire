@@ -81,6 +81,8 @@
   },
   "oauthClientFallback": "Connected application",
   "replyAssist": {
+    "agree": "Agree and make a draft",
+    "dialogTitle": "Before matchwire prepares reply drafts",
     "heading": "Reply drafts",
     "label": "Prepare a reply draft when a company's message arrives",
     "off": "Not prepared",
@@ -88,6 +90,7 @@
     "result": "Only you see the drafts and the items found. matchwire never sends a reply.",
     "savedToast": "Saved.",
     "staleNotice": "The explanation on this screen has changed. Reload the page, read it again, then turn this on.",
+    "stopFromChat": "You can stop this at any time under AI coordinator in Settings. Receiving messages, replying and notifications stay as they are when you do.",
     "stopHere": "You can change this setting at any time. While drafts are not prepared, receiving messages, replying and notifications stay as they are.",
     "what": "To prepare drafts, matchwire sends Anthropic, the provider of the AI model, the recent messages the company sent you in that chat, your replies between them, the company's name, the title of the job under discussion and a summary of your profile. The summary leaves out your name, your contact details and your desired conditions.",
     "why": "They are sent to draft your reply and to find the profile items the company asked you about. Anthropic does not use what it receives to train AI models."

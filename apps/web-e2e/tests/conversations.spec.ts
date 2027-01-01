@@ -585,3 +585,118 @@ test("Replying to a salary question clears the request from Home and Decisions",
   );
   expect(rows).toEqual([{ count: "1" }]);
 });
+
+test("A candidate reads the notice before the first reply draft, agrees, and stops it again in settings", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const suffix = randomUUID().slice(0, 8);
+  const candidateEmail = `reply-assist-${suffix}@example.com`;
+  await signIn(page, candidateEmail, "Reply Assist Candidate");
+  const candidate = await personByEmail(candidateEmail);
+  const employerId = await seedPerson("Acme Recruiter", `reply-assist-staff-${suffix}@example.com`);
+  await withDb(async (client) => {
+    await client.query(
+      `INSERT INTO org_memberships (organization_id, person_id, role, onboarded_at) VALUES ($1, $2, 'member', now())`,
+      [candidate.organizationId, employerId],
+    );
+  });
+  const jobId = await seedJob(
+    candidate.organizationId,
+    `Reply Assist Job ${suffix}`,
+    true,
+    employerId,
+  );
+  const threadId = await seedConversation({
+    organizationId: candidate.organizationId,
+    candidateId: candidate.id,
+    employerId,
+    jobId,
+    pitch: "Do you use English at work?",
+  });
+  /** The person's consent rows, oldest first: the notice version and whether each still stands. */
+  const consents = async () =>
+    await withDb(
+      async (client) =>
+        (
+          await client.query<{ notice_version: string; standing: boolean }>(
+            `SELECT notice_version, withdrawn_at IS NULL AS standing
+             FROM reply_assist_consents WHERE person_id = $1 ORDER BY granted_at, id`,
+            [candidate.id],
+          )
+        ).rows,
+    );
+
+  await page.goto(`/conversations/${threadId}`);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  // Nobody consents by signing up: the box opens empty and the pill offers a draft.
+  expect(await consents()).toEqual([]);
+  await expect(page.getByTestId("reply-body")).toHaveValue("");
+  const pill = page.getByTestId("reply-polish");
+  await expect(pill).toHaveAttribute("data-mode", "draft");
+
+  // The first press sends nothing: it opens the notice, which names what is
+  // sent, the provider and the purpose, and where to stop it.
+  let draftRequests = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && (request.postData() ?? "").includes("redraft")) {
+      draftRequests += 1;
+    }
+  });
+  await pill.click();
+  const notice = page.getByTestId("reply-assist-consent");
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveAttribute("role", "dialog");
+  await expect(notice).toContainText("Before matchwire prepares reply drafts");
+  await expect(notice).toContainText("Anthropic, the provider of the AI model");
+  await expect(notice).toContainText(
+    "They are sent to draft your reply and to find the profile items the company asked you about.",
+  );
+  await expect(notice).toContainText(
+    "You can stop this at any time under AI coordinator in Settings.",
+  );
+  expect(draftRequests).toBe(0);
+  expect(await consents()).toEqual([]);
+
+  // Closing it records nothing, and focus returns to the pill.
+  await notice.getByTestId("dialog-close").click();
+  await expect(notice).toHaveCount(0);
+  await expect(pill).toBeFocused();
+  expect(await consents()).toEqual([]);
+
+  // Agreeing records the consent with the request that asks for the draft.
+  await pill.click();
+  await page.getByTestId("reply-assist-agree").click();
+  await expect(notice).toHaveCount(0);
+  await expect.poll(consents).toEqual([{ notice_version: "1", standing: true }]);
+  expect(draftRequests).toBe(1);
+
+  // The settings show it on, and the same switch stops it.
+  await page.goto("/profile?settings=coordinator");
+  const setting = page.getByTestId("reply-assist-setting");
+  await expect(setting).toBeVisible();
+  await expect(page.getByTestId("reply-assist-notice")).toContainText(
+    "Anthropic, the provider of the AI model",
+  );
+  const toggle = page.getByTestId("reply-assist-toggle");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("reply-assist-state")).toHaveText("Prepared");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByTestId("reply-assist-state")).toHaveText("Not prepared");
+  await expect.poll(consents).toEqual([{ notice_version: "1", standing: false }]);
+
+  // Stopped, the chat asks again before a draft, and a reply by hand still sends.
+  await page.goto(`/conversations/${threadId}`);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  await page.getByTestId("reply-body").fill("");
+  await page.getByTestId("reply-polish").click();
+  await expect(page.getByTestId("reply-assist-consent")).toBeVisible();
+  await page.getByTestId("dialog-close").click();
+  // copy-free: the reply is user input.
+  await page.getByTestId("reply-body").fill("Yes, every day.");
+  await page.getByTestId("reply-submit").click();
+  // copy-free: the reply is user input.
+  await expect(page.getByTestId("conversation-messages")).toContainText("Yes, every day.");
+  expect(await consents()).toEqual([{ notice_version: "1", standing: false }]);
+});

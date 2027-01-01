@@ -295,8 +295,9 @@ export const CHOKE_WRITE_PROTECTION: Record<string, ChokeWriteProtection> = {
     owners: ["packages/db/src/standing-delegations.ts"],
     adr: "ADR-0109",
   },
-  // The reply assistance consent choke point: consenting and stopping go through this one writer,
-  // and the message seam and the preparation job only read it (ADR-0281).
+  // The reply assistance consent choke point: consenting and stopping are the person's acts on the screen.
+  // The settings switch grants and stops, and the reply box's draft request asks and, when the person
+  // agrees at the chat's notice, grants. The message seam and the preparation job only read it (ADR-0281).
   reply_assist_consents: {
     owners: ["packages/db/src/reply-assist-consent.ts"],
     adr: "ADR-0281",

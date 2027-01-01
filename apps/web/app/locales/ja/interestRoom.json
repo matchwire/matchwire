@@ -13,6 +13,7 @@
     "decidedNote": "決めたこと: {verb}",
     "draftEmpty": "下書きを作れませんでした。",
     "draftMade": "下書きを作りました。",
+    "draftNeedsConsent": "返信の下書きの用意に同意していないため、下書きを作れませんでした。",
     "draftRefused": "返信する先方のメッセージがないため、下書きを作れませんでした。",
     "makeDraft": "下書きを作る",
     "makeDraftAria": "matchwireに返信の下書きを作ってもらう",
