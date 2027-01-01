@@ -32,10 +32,10 @@ name: deploy prod
 #      endpoint names to that record (redeployed → the release commit itself,
 #      skipped → the release commit or an ancestor), then probes the public
 #      endpoints — including web /api/health, the web→DB path, and a real docs
-#      manual page. A red job of a tag's run is read by mw-main-reds, the
-#      daily reader of red runs, which files it for the loop that carries it, and
-#      matchwire-ee's deploy-alert watcher writes the run to its private
-#      queue (docs/decisions/0115, 0262) — this workflow sends nothing.
+#      manual page. A red job of a tag's run is never filed as an issue here:
+#      main-reds.yml leaves it out, repair-main-reds tells the maintainer of
+#      it, and matchwire-ee's deploy-alert watcher writes the run to its
+#      private queue (docs/decisions/0115, 0262) — this workflow sends nothing.
 #      Verification only — the deploy mechanism stays the git integration
 #      (ADR-0035), and there is no automatic rollback.
 #   5. tells IndexNow which documentation pages changed (ADR-0252): takes the
