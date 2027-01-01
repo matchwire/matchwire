@@ -523,9 +523,10 @@ export type ProposalOptionOutput = z.infer<typeof proposalOptionOutputSchema>;
  * Mirror of `@matchwire/db`'s `ProposalTermsOption` (the picker's terms row) with ISO dates:
  * terms independent of any job posting. No conditions are compared, so
  * there is no `proposable` field; `propose_jobs` answers `cannot_propose`
- * with `details.terms: true` when the row cannot be proposed. The row
- * carries the pair's standing state read from the newest agreement
- * record the reading staff member holds, whatever the record's origin.
+ * with `details.terms: true` when terms proposed alone cannot be proposed,
+ * and the row does not say so in advance. The row carries the pair's
+ * standing state read from the newest agreement record the reading staff
+ * member holds, whatever the record's origin.
  */
 export const proposalTermsOptionOutputSchema = z
   .strictObject({

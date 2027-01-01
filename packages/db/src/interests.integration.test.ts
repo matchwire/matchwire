@@ -3769,7 +3769,7 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
       expect(await deliveriesOf("proposal_received")).toHaveLength(0);
     });
 
-    it("a person who refused the organization answers cannot_propose for jobs and the terms row alike, writes nothing, and the same proposal lands once the refusal is removed", async () => {
+    it("a person who refused the organization answers cannot_propose, names the terms only when they are proposed alone, writes nothing, and the same proposal lands once the refusal is removed", async () => {
       const { person, employer, jobA, jobB } = await seedProposable();
       const designation = await addCandidateRefusal(t.db, {
         personId: person.id,
@@ -3800,7 +3800,38 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
 
       const both = await refusalOf(proposeTerms(person, employer, [jobA.id], 2));
       expect(both).toBeInstanceOf(InterestRefusedError);
-      expect(both).toMatchObject({ reason: "cannot_propose", jobIds: [jobA.id], terms: true });
+      expect(both).toMatchObject({ reason: "cannot_propose", jobIds: [jobA.id] });
+      expect(both?.terms).toBeUndefined();
+
+      // Another rule (an active selection record on job B) excludes job A for
+      // someone else: the same proposal gets the same answer.
+      const other = await seedPerson({ name: "Other", resume: readyResume });
+      await recordInterest(t.db, context(), {
+        actorToken: other.subjectToken,
+        direction: "person_to_job",
+        kind: "interested",
+        personToken: other.subjectToken,
+        jobId: jobB.id,
+        occurredAt: at(0),
+      });
+      await openCandidacyForTest(t.db, { personId: other.id, jobId: jobB.id });
+      const byOtherRule = await refusalOf(proposeTerms(other, employer, [jobA.id], 2));
+      expect(byOtherRule).toBeInstanceOf(InterestRefusedError);
+      expect({ ...both, message: both?.message }).toEqual({
+        ...byOtherRule,
+        message: byOtherRule?.message,
+      });
+
+      // The organization's own limit answers after the exclusion of the terms.
+      const whileLimited = await refusalOf(
+        proposeTerms(person, employer, [], 2, {
+          organizationRefusal: async () => ({
+            reason: "test_ee_org_refusal",
+            message: "test-ee refuses the organization",
+          }),
+        }),
+      );
+      expect(whileLimited).toMatchObject({ reason: "cannot_propose", terms: true });
 
       // One sentence for every cause, and it names none.
       for (const refusal of [jobsOnly, termsOnly, both]) {
@@ -3819,6 +3850,52 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
       expect(landed.terms).not.toBeNull();
       expect(await agreementRows()).toHaveLength(1);
       expect(await deliveriesOf("proposal_received")).toHaveLength(1);
+    });
+
+    it("a standing record of terms gives the same answer and the same picker row after the person refuses the organization, and a passed one answers cannot_propose", async () => {
+      const { person, employer } = await seedProposable();
+      const refuseOrganization = () =>
+        addCandidateRefusal(t.db, { personId: person.id, refusedOrgId: organizationId });
+      const answerOf = (minutes: number) =>
+        proposeTerms(person, employer, [], minutes).then(
+          () => undefined,
+          (e: unknown) => e as InterestRefusedError,
+        );
+      const optionNow = () => termsOption(person.subjectToken);
+      const standing = { reason: "already_proposed", jobIds: [], terms: true };
+
+      // Nothing stands.
+      const empty = await optionNow();
+      expect(empty).toStrictEqual({ current: null });
+      const first = await refuseOrganization();
+      expect(await optionNow()).toStrictEqual(empty);
+      await revokeCandidateRefusal(t.db, { personId: person.id, refusalId: first.id });
+
+      // A proposal of terms waits.
+      const proposed = await proposeTerms(person, employer, [], 0);
+      const waiting = await optionNow();
+      expect(waiting).toMatchObject({ current: { state: "waiting" } });
+      expect(await answerOf(1)).toMatchObject(standing);
+      const second = await refuseOrganization();
+      expect(await optionNow()).toStrictEqual(waiting);
+      expect(await answerOf(2)).toMatchObject(standing);
+
+      // The person passed: nothing stands, so the exclusion answers.
+      await answerTerms(person, proposed.terms?.agreementId as string, "pass", 3);
+      expect(await answerOf(4)).toMatchObject({
+        reason: "cannot_propose",
+        jobIds: [],
+        terms: true,
+      });
+      expect(await agreementRows()).toHaveLength(1);
+      await revokeCandidateRefusal(t.db, { personId: person.id, refusalId: second.id });
+
+      // The person accepted: the open chat has the agreed terms as its topic.
+      const again = await proposeTerms(person, employer, [], 5);
+      await answerTerms(person, again.terms?.agreementId as string, "interested", 6);
+      await refuseOrganization();
+      expect(await answerOf(7)).toMatchObject(standing);
+      expect(await agreementRows()).toHaveLength(2);
     });
 
     const grantRowsOf = (personToken: string) =>

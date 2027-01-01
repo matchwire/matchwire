@@ -190,12 +190,7 @@ function fakeFetch(script: Record<string, { status: number; body: unknown }>): {
     const scripted = key === undefined ? undefined : script[key];
     if (scripted === undefined) throw new Error(`unscripted fetch: ${url}`);
     const text = typeof scripted.body === "string" ? scripted.body : JSON.stringify(scripted.body);
-    return {
-      status: scripted.status,
-      headers: { get: () => null },
-      text: async () => text,
-      arrayBuffer: async () => new ArrayBuffer(0),
-    };
+    return new Response(text, { status: scripted.status });
   };
   return { impl, calls };
 }
@@ -320,12 +315,7 @@ describe("connector-search", () => {
       if (url.startsWith("https://www.googleapis.com/drive/v3/files?")) {
         filesCallCount += 1;
         if (filesCallCount === 1) {
-          return {
-            status: 401,
-            headers: { get: () => null },
-            text: async () => "{}",
-            arrayBuffer: async () => new ArrayBuffer(0),
-          };
+          return new Response("{}", { status: 401 });
         }
       }
       return await impl(url, init);
@@ -451,12 +441,7 @@ describe("connector-search while the connection is replaced under it", () => {
   ) {
     const bearers: string[] = [];
     let held = false;
-    const answer = (status: number, body: unknown) => ({
-      status,
-      headers: { get: () => null },
-      text: async () => JSON.stringify(body),
-      arrayBuffer: async () => new ArrayBuffer(0),
-    });
+    const answer = (status: number, body: unknown) => Response.json(body, { status });
     const impl: ConnectorFetchFn = async (url, init) => {
       const isToken = url === "https://oauth2.googleapis.com/token";
       if (!held && hold === (isToken ? "token" : "search")) {

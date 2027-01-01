@@ -332,7 +332,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
               : { ...room.profile, basics: {} },
       });
   // The picker's terms row: the pair's standing agreement record,
-  // always proposable — never on one's own page either.
+  // never on one's own page either.
   const proposalTerms = isSelf
     ? null
     : await loadProposalTermsOptionForPerson(orgContext, session.personId, {

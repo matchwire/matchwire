@@ -141,12 +141,7 @@ function fakeFetch(script: Record<string, { status: number; body: unknown } | Er
     if (scripted === undefined) throw new Error(`unscripted fetch: ${url}`);
     if (scripted instanceof Error) throw scripted;
     const text = typeof scripted.body === "string" ? scripted.body : JSON.stringify(scripted.body);
-    return {
-      status: scripted.status,
-      headers: { get: () => null },
-      text: async () => text,
-      arrayBuffer: async () => new ArrayBuffer(0),
-    };
+    return new Response(text, { status: scripted.status });
   };
   return { impl, calls };
 }

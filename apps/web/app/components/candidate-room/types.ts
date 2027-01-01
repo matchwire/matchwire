@@ -162,8 +162,9 @@ export type CandidateRoomView = RoomCore & {
   proposal: RoomProposalOption[];
   /**
    * The picker's terms row: terms independent of any job posting,
-   * always proposable, with the pair's standing state; `null` while no pair
-   * is formed and on the viewer's own page.
+   * with the pair's standing state. Only the write answers that the terms
+   * cannot be proposed (ADR-0143). `null` while no pair is formed and on the
+   * viewer's own page.
    */
   proposalTerms: RoomProposalTermsOption | null;
   requestForm: RoomRequestForm;
