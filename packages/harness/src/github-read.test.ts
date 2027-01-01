@@ -451,6 +451,9 @@ test("quota keeps its classification and wording, and is never transient", (t) =
     assert.equal(transient(result.failure), false, kind);
     assert.equal(result.calls, 1);
   }
+  // The same for a GraphQL read whose body is no JSON.
+  const page = gh(envelope("429 Too Many Requests", [], "<html></html>"), 1, "graphql");
+  assert.equal(page.failure.kind, "quota");
 });
 
 test("a 4xx is named as the answer it is and is never transient", (t) => {
