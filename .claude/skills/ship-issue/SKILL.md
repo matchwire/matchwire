@@ -11,19 +11,19 @@ Use this skill to prepare an issue's branch, commits and PR. One issue
 normally has one branch and one PR. For a stack, treat all layers as
 one series (`docs/spec-driven-development.md` §Layout).
 
-- **Builder in a loop.** Use steps 1–6 with `unit`. Hand the open PRs to
+- **Builder with a driver.** Use steps 1–6 with `unit`. Hand the open PRs to
   the driver at `unit` step 9. Never merge. If assigned fixes for a stack,
   use step 8.
-- **Driver.** Watch CI and own the merge in step 7. Use `LOOP.md` Gate 2
-  to respond to events. Use step 8 for findings across layers.
+- **Driver.** Follow [Deliver one issue](references/DELIVERY.md). Watch CI
+  and own the merge in step 7. Use its Gate 2 to respond to events. Use step 8 for findings across layers.
 - **Shipping the issue yourself.** Follow all applicable steps. Keep the
   approvals and independent review required by `unit`.
 
 ## Before you start
 
-Follow the target checkout's `AGENTS.md` index to `LOOP.md` §Issue intake
-and the local rules for `ship-issue`. If a link or required rule is missing,
-explain the gap and stop before acting.
+Apply [Issue intake](references/DELIVERY.md#issue-intake) and the local rules
+that the target checkout's `AGENTS.md` indexes for `ship-issue`. If a guide or
+required rule is missing, explain the gap and stop before acting.
 
 If `AGENTS.md` selects an external plan policy, use it for all plan
 operations and public evidence. Otherwise keep plans local.
@@ -40,7 +40,7 @@ Start from one of these two inputs (ADR-0075):
 
 If `just worktree` already put you on the issue branch, stay there.
 For an issue, claim it and create the worktree as
-[GitHub Issues as the tracker](../loop-issues/references/ISSUES.md#claim-a-unit)
+[GitHub Issues as the tracker](references/ISSUES.md#claim-a-unit)
 says. For an assigned branch, run `just worktree <name> <branch>`.
 Never check out `main` first. Another worktree uses it.
 
@@ -127,7 +127,7 @@ Immediately before creation, run `git fetch origin` and bring `main` in.
   commit on `main` (ADR-0060).
 
 For an issue, write `Refs #<number>` in the body. The merge owner closes
-the issue once its checks after the merge pass (`LOOP.md` step 5).
+the issue once its checks after the merge pass (`ISSUES.md` §Finish a unit).
 
 - **One PR.** Use `gh pr create`. If held, use
   `gh pr create --label do-not-merge` in one call. Automerge can beat a
@@ -145,7 +145,7 @@ For external plans, recheck the published body under the target's
 rules after creation and edits.
 
 After a verified repair, follow the local rules for learning. A builder
-in a loop returns the repair context to the driver (`compound-learning`
+with a driver returns the repair context to the driver (`compound-learning`
 step 1). As a builder, return to `unit` for any outstanding review and
 the handoff. Leave step 7 to the merge owner.
 

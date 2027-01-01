@@ -33,6 +33,12 @@ implements duplicates.
 
 ## Decision
 
+The procedures that plan, select and loop over issues are kept in the
+maintainers' private repository since 2027-01-01 (ADR-0239). `LOOP.md`, `loop-issues`, `next`, `seed-issue` and `seed-project`
+below name those procedures. What one issue needs from the claim to the record
+of the result is in
+[Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md).
+
 **A free-text instruction is seeded, not looped.** A `seed-project` procedure
 turns the instruction into issues and nothing else. It creates one
 GitHub Project, one research-only issue per perspective, and one

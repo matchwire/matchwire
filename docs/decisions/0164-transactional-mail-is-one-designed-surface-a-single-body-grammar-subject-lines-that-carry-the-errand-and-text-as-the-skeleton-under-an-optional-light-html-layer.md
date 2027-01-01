@@ -67,6 +67,15 @@ copy. Its rulings:
   what matchwire is to them). Candidate notification mail never puts a company
   name or job title in a subject or preview — an employed person's screen is
   read over their shoulder. Both follow from the same reader-first rule.
+- **A staff notice names its company only to a reader with seats at several.**
+  The first line of the email's body and of the push names the company, where an inbox
+  preview and a collapsed push show it. The subject keeps the errand. The
+  email also asks the reader to log in with the address that received it,
+  because a link opens the company of whichever staff account is logged in. A
+  push cuts the name at 40 characters, because a name has no limit and a push
+  has one. The core adds these lines around every staff notice, and the words
+  of a kind that a module adds stay as they are. A reader with one seat sees
+  none of them, because their notices can only be about that company.
 - **No promotion, no measurement.** Nothing that sells rides a transactional
   mail, and no open-tracking pixel or click instrumentation is embedded. The
   preference footer states only that delivery can be changed in settings.
@@ -130,9 +139,8 @@ copy. Its rulings:
   reach the readers who need them. Existing rows are deliberately not
   backfilled — a past request locale cannot be recovered, and guessing risks
   misdelivery.
-- (Revised) The email channel's address resolution is realm-aware:
-  it resolves the verified candidate OR staff sign-in address per the kind's
-  recipient-realm eligibility, candidate→staff. Staff-facing notification
+- (Revised) The email channel resolves the verified sign-in address on the
+  side that the notification is addressed to (ADR-0068). Staff-facing notification
   mail ships as its own catalog voice under this same grammar (subject
   carries the errand, no person data in body or preview, one link, the
   preference footer), so the confirmation nudge — written for the hiring

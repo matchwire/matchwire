@@ -214,9 +214,8 @@ code with our secrets.
   `sbom-scan` reds**: rejected for now. It needs a parser for
   Grype's findings with its tests, a new workflow, a write token that can open
   a pull request CI runs on, and a rule for who judges that pull request; it
-  could have carried at most five of those seventeen commits. The loop already
-  files a red `supply-chain.yml` on `main` at the head of each iteration
-  (`LOOP.md` step 1). Revisit when these repairs become frequent or the time
+  could have carried at most five of those seventeen commits. A red
+  `supply-chain.yml` on `main` is already filed as an issue (ADR-0262). Revisit when these repairs become frequent or the time
   `main` stays red becomes the problem.
 - **Gate hard from day one**: a transitive critical would block every PR before a
   baseline exists; start in report-mode and tighten.

@@ -53,6 +53,7 @@ export const issueSchema = z.object({
   body: z.string().max(65536).nullable(),
   state: z.enum(["open", "closed"]),
   state_reason: z.string().max(STRING_SHORT_MAX_LENGTH).nullable(),
+  type: z.object({ name: z.string().max(STRING_SHORT_MAX_LENGTH) }).nullish(),
   // GitHub leaves the status out of a pull request's row.
   status: z.object({ category: z.string().max(STRING_SHORT_MAX_LENGTH) }).nullish(),
   issue_field_values: z

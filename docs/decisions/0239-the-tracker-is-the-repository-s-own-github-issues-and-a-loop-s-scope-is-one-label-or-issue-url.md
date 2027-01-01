@@ -1,10 +1,10 @@
 # 0239 — The tracker is the repository's own GitHub Issues, and a loop's scope is the URL of any set of issues on GitHub
 
-Status: Accepted (2026-09-20), amended 2026-12-31 — the tracker is the GitHub Issues of the repository that `origin` names; a pushed commit claims a unit, and the loop carries only issues by authors who can write to the repository; amended 2027-01-01 — GitHub's issue status holds the state, any URL of a set of issues is a scope, and a GitHub Project groups work
+Status: Accepted (2026-09-20), amended 2026-12-31 — the tracker is the GitHub Issues of the repository that `origin` names; a pushed commit claims a unit, and the loop carries only issues by authors who can write to the repository; amended 2027-01-01 — GitHub's issue status holds the state, any URL of a set of issues is a scope, and a GitHub Project groups work; amended 2027-01-01 — an issue is written in the repository where the procedure runs, the planning loop is kept in the maintainers' private repository, GitHub's issue type names the kind, and one kind of issue by a bot may be carried
 
 ## Context
 
-The backlog loop (`LOOP.md`, ADR-0058) needs one place that says which work
+The backlog loop (ADR-0058) needs one place that says which work
 exists, who owns it, what blocks it and when it is done. It also needs a
 scope, which says which of that work one run may take.
 
@@ -46,7 +46,25 @@ that orders their findings, is neither.
 the repository that the checkout's `origin` names. An outside reader can then
 follow the whole path from the issue to the merge in one place. The procedure
 is in
-[GitHub Issues as the tracker](../../harness/.apm/skills/loop-issues/references/ISSUES.md).
+[GitHub Issues as the tracker](../../harness/.apm/skills/ship-issue/references/ISSUES.md).
+
+**An issue is written in the repository where the procedure runs.** That is the
+only routing rule. The nature of the issue, the repository of the code and the
+person who decided it play no part. Earlier rules asked for all three, and two
+of them could point to different places. An issue whose change belongs to
+another repository stays where it is, and the pull request there refers to it
+only as far as that repository's audience allows. So no issue needs a field
+that names a repository.
+
+**The planning loop runs in one repository.** The maintainers plan privately,
+so `loop-issues`, `next`, `seed-issue`, `seed-project`, `group-issues` and
+`prd` are kept in their private repository. This repository and the shared
+package hold what delivers one issue, from the claim to the record of the
+result. The sections below on scopes, selection and a run's filings describe
+that loop. They stay here because `mw-issue-scope` and the states that it reads
+are part of the package. One skill here takes more than one issue:
+`repair-main-reds` carries the failures of this repository's own `main`
+(ADR-0262).
 
 **A scope is the URL of any page that stands for a set of issues.** That is an
 issue, a label, a milestone, a Project or one of its views, an issue search, or
@@ -71,8 +89,9 @@ and the report says when that cut the list.
 so one piece of work has one page, one purpose and one scope wherever its
 changes land. An issue can be in several Projects. `seed-project` therefore
 creates a Project. It is a group and nothing else: the state and the priority
-are read from the issue, and the Project's `Status` column is neither read nor
-written. A label still suits a standing kind of work, such as `bug`.
+are read from the issue, and no procedure reads or writes the Project's `Status`
+column. A Project can follow the issue's status by itself. A label still suits
+a standing queue, such as `main-red`.
 
 **A closed milestone or Project still gives its open issues.** The maintainer
 passed its URL, and GitHub leaves those issues open. The run says that the
@@ -95,8 +114,13 @@ and every view of GitHub shows and filters it. A closed issue's state is its
 closing reason. Until 2027-01-01 labels held the state. Every change had to
 remove one label and add another, and an issue could carry none or two.
 
-Labels keep what a status cannot say: `needs-human`, `verification-pending`
-and the kind of a defect. The priority is the Priority field, and a wait is the
+**The kind of an issue is its GitHub issue type.** Bug, Feature and Task match
+the three templates one to one, and each template sets its type. Until
+2027-01-01 the labels `bug` and `enhancement` stood for two of them and the
+third had none. A type is a field with one value, and a search can ask for it.
+
+Labels keep what neither can say: `needs-human`, `verification-pending`,
+`main-red` and the two quality queues. The priority is the Priority field, and a wait is the
 Start date. The quality sweep reads
 the same states (ADR-0223).
 
@@ -117,9 +141,9 @@ merged revision pass. Closing it as completed is the record that they passed,
 so no label repeats it. The label comes off after the close. An interrupted
 finish then still shows that something is left to read.
 
-### Whose issues the loop carries
+### Whose issues an agent carries
 
-**The loop carries an issue only if its author can write to the repository,
+**An agent carries an issue only if its author can write to the repository,
 and it reads decisions only from comments by such accounts.** GitHub answers
 the question for each account, and a failed read counts as no. `mw-unit-claim`
 refuses to reserve any other issue, so this rule does not depend on an agent
@@ -131,6 +155,15 @@ A label or a status on the report is not enough. The reporter can edit
 the text after the maintainer read it, and the agent would then act on words
 that no maintainer saw. `next` lists the Todo issues that it left out for this
 reason, so a maintainer sees what is waiting to be restated.
+
+**One kind of issue by a bot is carried: `github-actions[bot]` wrote it and it
+has the label `main-red`.** A CI job without a model files the failures of
+`main` in a fixed form (ADR-0262). Nobody outside the repository can write as
+that account or set the label. The form holds the names of a workflow and a
+job, a time and the URL of a run, and an agent takes nothing else from it. The
+log behind the URL can repeat an outsider's text, so it is data like any other
+log. `mw-unit-claim` checks both conditions, and no other bot and no other label
+passes.
 
 ### How a driver claims a unit
 
@@ -180,32 +213,33 @@ at the first filing, so an issue with no follow-ups leaves no label. A label's
 name is unique in a repository, so one issue never gets two. A run that the
 maintainer scopes to the label carries the follow-ups.
 
-**A bug of the application found outside the scope gets the label in
-`filing.bugLabel`.** This key of the harness config names the label
-(ADR-0250), and this repository uses `bug`. On 2026-12-27 the maintainer moved
-about 22 issues out of one scope by hand. Fourteen were bugs or gaps of the
-application. The rest were tests, tools, dependency updates, site text and
-questions of policy. So the filer asks two questions in order:
+**A bug of the application found outside the scope stays out of the scope.** On
+2026-12-27 the maintainer moved about 22 issues out of one scope by hand.
+Fourteen were bugs or gaps of the application. The rest were tests, tools,
+dependency updates, site text and questions of policy. So the filer asks two
+questions in order:
 
 1. Is the work part of the purpose of the scope? Then it stays.
 2. Does the application do something other than what a screen, a product
    document or a text for an AI client promises, and can the filer name that
-   promise? Then it gets the bug label, and the body names the promise.
+   promise? Then the issue gets the type Bug and no place in the scope, and the
+   body names the promise.
 
 Everything else stays. The second question asks for a promise because "outside
 the scope" alone would have moved the eight issues that were no bug. With
 `--file-into new-label` the second question comes first. A repair that the
 unit needs for its own acceptance criteria is made in the unit and filed
-nowhere. A red job of `main` is never the second question, because
-`main-reds.yml` files it (ADR-0262).
+nowhere. A red job of `main` is never the second question, because CI files it
+(ADR-0262).
 
 The finding run does not carry such a bug. Otherwise a run on any scope would
-grow by every bug that it meets. A repository that names no label files as
-before. So does a run that cannot read the config or find the label, and it
-reports the failure at its close.
+grow by every bug that it meets. Until 2027-01-01 a key of the harness config
+named a label for these bugs. The type replaces both.
 
-**One daily run carries the bug label.** It is the entry `loop-app-bugs` of
-`schedules.entries` (ADR-0271). It has no limit on starts and ends when
+**One daily run carries the open issues of type Bug.** It is the entry
+`loop-app-bugs` of the private repository's `schedules.entries` (ADR-0271). Its
+search leaves out the label `main-red`. Those issues are bugs too, and
+`repair-main-reds` would otherwise compete with it for the same ones. It has no limit on starts and ends when
 nothing is ready. A first version allowed three starts a day. At that rate the
 queue of about 65 issues would have taken three weeks, and a run closed while
 bugs that it had filed itself were still waiting. A run can therefore still be
@@ -339,9 +373,9 @@ unit done. That issue waits whatever `--file-as` says, because the option
 chooses between ready and held for promotion, and a check issue becomes ready
 on its date.
 
-### The forms of a seeded issue
+### The forms of an issue
 
-**A seeded issue uses one of three templates.** They are a bug report for a
+**An issue uses one of three templates.** They are a bug report for a
 defect, a feature request for something still to be argued for, and a task for
 work already decided. A piece split out of a larger effort has no case to
 make. Its place in that effort is held by the label, the parent and the
@@ -399,12 +433,20 @@ maintainers only.
   labels.
 - **File the follow-ups with no label** — rejected: the maintainer would have
   no scope to start a run on them later.
-- **Give the bug label to whatever is outside the purpose of the scope** —
+- **Treat whatever is outside the purpose of the scope as a bug** —
   rejected: 8 of the 22 issues counted above were no bug of the application.
 - **Sort the bugs after they are filed** — rejected: the finder knows which
   promise it saw broken, and a later reader does not.
-- **Pass the bug label as a flag** — rejected: every scheduled prompt would
-  have to repeat it, and a config value works in every session.
+- **Keep the labels beside the issue type** — rejected: two records of one
+  fact can disagree.
+- **Route an issue by its nature or by where the code is** — rejected: an
+  agent had to judge the issue before it knew where to write it, and two
+  answers could both be right.
+- **Ship the planning skills to every repository** — rejected: only one
+  repository runs the loop, and the others carried skills that they must not
+  use.
+- **Trust every issue by a bot** — rejected: another workflow can copy an
+  outsider's words into an issue.
 - **Skip or hold an issue whose title says that it starts with a decision** —
   rejected: a title is no contract, and Gate 1 reads the draft.
 - **Write the feature form for a piece of a larger effort** — rejected: it
@@ -423,7 +465,7 @@ maintainers only.
   data, incidents and weaknesses stay out of them. A weakness is reported as
   `SECURITY.md` says.
 - An outsider's report waits until a maintainer restates it. The bug template
-  sets `bug` on such a report, and the daily run still leaves it alone.
+  gives such a report the type Bug, and the daily run still leaves it alone.
 - The scans still read the titles of issues that outsiders opened. They
   compare those titles and never act on them.
 - The reservation shows the unit's key and a random owner ID on a public

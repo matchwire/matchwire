@@ -42,7 +42,7 @@ layer's branch. After #602 merged on 2026-12-14, the API returned 404 for the de
   ADR-0007).
 - No merge passes `--delete-branch` and nothing deletes a branch through git
   or the API. The rail merges and stops; there is no finish step to run after
-  it, by the rail or by hand (`LOOP.md` Gate 2).
+  it, by the rail or by hand (`DELIVERY.md` Gate 2).
 - A multi-layer series stays a native stack (ADR-0150). A hand-parented child
   PR, based on another PR's branch outside a stack, still closes when its base
   merges; the procedures never open one. One that closed anyway is rebased

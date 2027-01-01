@@ -299,9 +299,9 @@ integration run without the cache, the evaluations and the dependency probe
 run every day whatever the loops are doing. One run a day reads each red once,
 whether or not a loop is running. It files under the label `main-red` of this
 repository. The label exists for these reds alone, so one scheduled run on the
-maintainer's machine can carry them. That run is defined in this repository's
-own config, not in the harness defaults, because its prompt names this
-repository's label (ADR-0271).
+maintainer's machine, `repair-main-reds`, can carry them. That run is defined
+in this repository's own config, not in the harness defaults, because each
+repository decides whether it has one (ADR-0271).
 
 The 48-hour window covers a day on which GitHub dropped the scheduled run, and
 a line read on two mornings is answered by the issue the first one filed; a red older than
@@ -395,8 +395,9 @@ requests and not lines.
   no line.
 - A red production deploy is in no issue here, and no loop carries it. It is in
   the private queue (ADR-0115), and `mw-main-reds` prints the job that stopped
-  it (`deploy-prod.yml#smoke`, for example) to whoever runs it. The daily report
-  to the maintainer that named it ended with the AI session.
+  it (`deploy-prod.yml#smoke`, for example). Each morning `repair-main-reds`
+  tells the maintainer how many such failures there were and when the newest
+  one started.
 - A red run of the release pull request's job, the merge workflow or the
   repair drafter becomes an issue by the next morning, one issue per
   workflow and job. The merge workflow's red is the same key whether a
@@ -413,10 +414,12 @@ requests and not lines.
   maintainer's machine is awake. GitHub can start a scheduled workflow late.
   An issue filed after the day's repair run has started waits for the next one.
 - One broken runner that fails four jobs at once is four issues, because each
-  job is a key of its own. Whoever reads them can close three as duplicates.
-- The issues' author is `github-actions[bot]`, which has no permission that
-  the rule of ADR-0239 accepts. The repair run has to name that author as an
-  exception, for issues with the label `main-red` alone.
+  job is a key of its own. The repair run closes three as duplicates and adds
+  their keys to the one it keeps, so that the next such failure is not filed
+  again.
+- The issues' author is `github-actions[bot]`, which cannot write to the
+  repository as a person can. ADR-0239 accepts that author as an exception,
+  for issues with the label `main-red` alone.
 - One reader files each red once, and a loop files only what its own units
   found.
 - A lane whose inputs do not move still shows the green of the day it last

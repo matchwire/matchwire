@@ -555,7 +555,7 @@ status checks are cancelled.`, three times, with no failing check and no
   here could add no safety, only a second place for the set to be wrong.
   Naming the missing context is `packages/harness/src/watch-pr.mjs`'s
   `required check missing` event (ADR-0087), and the recovery — re-running
-  the whole run once — is the attending loop's (`LOOP.md` Gate 2).
+  the whole run once — is the attending loop's (`DELIVERY.md` Gate 2).
 - **Green rows and green statuses are a green head; the gate does not wait for
   every workflow run to show its rows**. A re-run takes that workflow's rows off the head's list for
   seconds, minutes during an incident, and the gate answered `green` twice on
@@ -1057,7 +1057,7 @@ bypasses it.
   and #7522, whose squash wrote the head's own file, were merged by the same token
   within the hour. The App's token has it. No such collision has been merged with it
   yet. If one is refused, it merges when its owner brings the branch up to the default
-  branch, or by the hand `LOOP.md` Gate 2 prescribes after the watcher's
+  branch, or by the hand `DELIVERY.md` Gate 2 prescribes after the watcher's
   `automerge stalled`.
 - **An attending loop learns of a rail that is not coming two minutes later
   than three polls would tell it**. That happened once in the 139

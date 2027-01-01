@@ -1,6 +1,6 @@
 # 0053 — Portable agent commands and skills across tools
 
-Status: Accepted (2026-06-28), amended 2026-09-01 — one source tree: `agents/commands/` folded into `agents/skills/` with invocation policy as one fail-closed frontmatter bit (`invocation: model` opts in; absent = explicit-only), and the Gemini CLI view retired; amended 2026-12-13 — this repository's sources are plain `SKILL.md` files that both views copy, and the template grammar and the `invocation:` bit are retired, a consumer's own skills being plain too; amended 2026-12-13 — the source moved to one apm package at `harness/`, and `apm install` writes the views and the hooks in place of the generator; amended 2026-12-31 — scheduled filing names one GitHub label URL, and the rules for tracker writes are worded for GitHub Issues
+Status: Accepted (2026-06-28), amended 2026-09-01 — one source tree: `agents/commands/` folded into `agents/skills/` with invocation policy as one fail-closed frontmatter bit (`invocation: model` opts in; absent = explicit-only), and the Gemini CLI view retired; amended 2026-12-13 — this repository's sources are plain `SKILL.md` files that both views copy, and the template grammar and the `invocation:` bit are retired, a consumer's own skills being plain too; amended 2026-12-13 — the source moved to one apm package at `harness/`, and `apm install` writes the views and the hooks in place of the generator; amended 2026-12-31 — scheduled filing names one GitHub label URL, and the rules for tracker writes are worded for GitHub Issues; amended 2027-01-01 — CI files the failures of `main`, so the filing skill and its hook are gone
 
 ## Context
 
@@ -68,7 +68,7 @@ serves every tool only when it names procedures the same way.
 No test reads that spelling: a reader of a prefixed name still finds the
 procedure by its name, so the writer and review keep the rule. Generic
 placeholders like `/name` and URL routes are not procedure names, so the rule
-does not reach them. `LOOP.md` is
+does not reach them. `DELIVERY.md` is
 exempt: it is a runtime contract whose reference adapter is Claude Code
 desktop, and `specs/` are historical records.
 
@@ -78,33 +78,16 @@ Explicit commands pair Claude's `disable-model-invocation: true` with
 Codex's `policy.allow_implicit_invocation: false`. Skills that both tools
 can start implicitly set the Claude key to `false` and omit the Codex policy.
 
-Scheduled filing needs a different pairing. Claude received the registered
-prompt inside a scheduled task and called its Skill tool. The explicit-only
-setting blocked the call before `file-main-reds` could record its start.
-Changing the prompt would require a maintainer to register the
-task again and would still leave the tool blocked. The Claude key is therefore
-`false` for this skill. Codex retains its explicit-only policy because
-allowing implicit invocation there would do nothing for the Claude schedule.
+A scheduled task calls Claude's Skill tool with the registered prompt, and an
+explicit-only setting blocks that call. So a skill that a schedule starts, such
+as `repair-main-reds`, sets the Claude key to `false`. Its description says
+that only the maintainer or the schedule starts it.
 
-A model might mistake issue text for a request to file somewhere else.
-Instructions alone cannot prevent that. Claude's `PreToolUse` hook for
-`Skill` checks this call before loading the procedure. The checkout's
-definition supplies the runtime and full prompt. The hook and skill
-resolve the task name with the same function that proposes names at
-registration. Checking only the base name refused a scheduled turn from
-a second Claude account. Stripping every numeric suffix could instead
-admit a task that belongs to a different definition (ADR-0271). The tool
-argument must be the same single GitHub label, milestone or Project URL. A direct
-slash command takes a separate path and can still name another one.
-
-In Claude Code 2.1.345, the hook supplied the session and prompt IDs.
-The desktop scheduler's first user row identified the scheduled trigger
-and contained both IDs and the task envelope. The row ended within the
-first 8 KiB in the failed session. Reading at most 64 KiB leaves room for
-a larger preamble while limiting access to the start of this session.
-Missing or changed evidence stops filing. This check relies on the local
-runtime and its records. It does not grant tracker permissions or mediate
-other tools.
+Until 2027-01-01 a skill filed the failures of `main`, and a `PreToolUse` hook
+checked that only the configured task could start it, because a model might
+mistake issue text for a request to file somewhere else. A CI job without a
+model files them now (ADR-0262), so no text can redirect the filing. The
+repair run takes no argument and works only in the checkout's own repository.
 
 ### Deterministic committed deployment
 
@@ -191,7 +174,7 @@ The same package holds the narrowly supported runtime integration:
   commit that no remote reaches, and uses a runtime-neutral consecutive-block
   cap.
 
-`LOOP.md` holds the runtime-neutral loop contract. The `agent-runtime` skill
+`DELIVERY.md` of `ship-issue` holds the runtime-neutral contract for a driver. The `agent-runtime` skill
 holds the rules for continuation, waits, child-agent communication, connection readiness,
 tracker write recovery and asks to the maintainer (ADR-0079),
 written once in tool-neutral words for every runtime. Skills

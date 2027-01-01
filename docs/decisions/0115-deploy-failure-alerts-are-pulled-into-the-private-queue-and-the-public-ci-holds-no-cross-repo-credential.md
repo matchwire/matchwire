@@ -49,10 +49,11 @@ is reminded of fails in exactly that way.
   operational incident content. So `main-reds.yml`, which files the other
   failures, says in its log only how many jobs of `deploy-prod.yml` it left
   out (ADR-0262). `mw-main-reds` prints the red job by its key
-  (`deploy-prod.yml#smoke`, for example) to whoever runs it. Nothing reads the
+  (`deploy-prod.yml#smoke`, for example), and the daily run `repair-main-reds`
+  tells the maintainer how many there were and when the newest one started.
+  Without that, a red deploy could go unread: nothing reads the
   private queue on a schedule, and its thread per failure kind stays open, so a
-  repeated failure is one more comment on a thread that is already there and
-  can go unnoticed. The rule for the run is in
+  repeated failure is one more comment on a thread that is already there. The rule for the run is in
   [the harness guide](../rules/agent-harness.md). The workflow holds no
   credential but its own token, so the boundary below is unchanged.
 - **Credential boundary: this repo's CI holds no credential that reaches

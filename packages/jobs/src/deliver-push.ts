@@ -5,7 +5,7 @@ import {
   getCandidacyJobId,
   getCandidacyTransitionFacts,
   loadPushDeliveryAttempt,
-  notificationDeliveries,
+  organizationNameForStaffNotice,
   recordPushAttemptOutcome,
   resolveNotificationPushRealm,
   resolvePersonByToken,
@@ -22,10 +22,9 @@ import {
   type SupportedLocale,
 } from "@matchwire/schema";
 import { assertFetchableUrl } from "@matchwire/vc";
-import { and, eq, gte, sql } from "drizzle-orm";
 import { countProposalJobs } from "./deliver-email";
 import webpush from "web-push";
-import { MESSAGE_DIGEST_LOOKBACK_HOURS } from "./message-digest";
+import { tallyMessageDigest } from "./message-digest";
 import {
   isCandidateNotificationMailKind,
   notificationLandingFallbackFor,
@@ -40,6 +39,7 @@ import {
   proposalMail,
   type NotificationMailContent,
   notificationMailFor,
+  pushCompanyLine,
   resolveNotificationLocale,
   staffMessageDigestMail,
   staffNotificationMailFor,
@@ -50,8 +50,6 @@ import {
   readEligibleSlotStart,
   slotSkipReason,
 } from "./notification-slot-eligibility";
-
-const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * The `notifications:deliver_push` task body makes one Web Push attempt for one `push_deliveries` row. Every DB
@@ -158,13 +156,16 @@ export function renderPushPayload(
     stageArm?: CandidacyStageExternalArm;
     /** The recipient realm whose voice the payload speaks; defaults candidate. */
     realm?: NotificationRecipientRealm;
+    /** The organization a staff notice is about, when its reader has a seat at another one too. */
+    organizationName?: string;
   } = {},
 ): PushMessagePayload {
+  const { organizationName, ...mailOptions } = options;
   const realm = options.realm ?? "candidate";
   let content: NotificationMailContent;
   const added = addedNotificationKindSend(kind);
   if (added !== undefined) {
-    content = addedNotificationMail(added, options);
+    content = addedNotificationMail(added, mailOptions);
   } else if (realm === "staff") {
     if (!isStaffNotificationRecipientKind(kind)) {
       // Structurally unreachable behind the worker's gates — no invented copy.
@@ -172,27 +173,32 @@ export function renderPushPayload(
     }
     content =
       kind === "message_received"
-        ? staffMessageDigestMail(Math.max(options.messageCount ?? 1, 1), options)
-        : staffNotificationMailFor(kind, options);
+        ? staffMessageDigestMail(Math.max(options.messageCount ?? 1, 1), mailOptions)
+        : staffNotificationMailFor(kind, mailOptions);
   } else if (kind === "message_received") {
-    content = messageDigestMail(Math.max(options.messageCount ?? 1, 1), options);
+    content = messageDigestMail(Math.max(options.messageCount ?? 1, 1), mailOptions);
   } else if (kind === "proposal_received") {
-    content = proposalMail(Math.max(options.proposalCount ?? 1, 1), options);
+    content = proposalMail(Math.max(options.proposalCount ?? 1, 1), mailOptions);
   } else if (kind === "candidacy_stage_changed") {
     if (options.stageArm === undefined) {
       // The caller re-reads the transition first; rendering without the arm
       // would invent a generic stage mail the catalog retired.
       throw new RangeError("candidacy_stage_changed push needs its re-read stageArm");
     }
-    content = candidacyStageChangedMail(options.stageArm, options);
+    content = candidacyStageChangedMail(options.stageArm, mailOptions);
   } else if (isCandidateNotificationMailKind(kind)) {
-    content = notificationMailFor(kind, options);
+    content = notificationMailFor(kind, mailOptions);
   } else {
     // Structurally unreachable behind the worker's gates — no invented copy.
     throw new RangeError(`kind ${kind} has no candidate push catalog entry`);
   }
-  // The push body is the mail's first line — the reach signal, no detail.
-  const body = content.text.split("\n")[0] ?? content.subject;
+  // The push body is the mail's first line — the reach signal, no detail. The
+  // company's name stands above it, where a collapsed notification shows it.
+  const sentence = content.text.split("\n")[0] ?? content.subject;
+  const body =
+    organizationName === undefined
+      ? sentence
+      : `${pushCompanyLine(organizationName, resolveNotificationLocale(options.locale))}\n${sentence}`;
   const landingPath = options.landingPath ?? notificationLandingFallbackFor(kind, realm);
   return {
     title: content.subject,
@@ -277,7 +283,9 @@ export async function deliverPush(
         attempt.event.recipientToken,
       );
       const recipientRealm =
-        person === null ? null : await resolveNotificationPushRealm(tx, kind, person.personId);
+        person === null
+          ? null
+          : await resolveNotificationPushRealm(tx, attempt.event, person.personId);
       const none = {
         messageCount: 1,
         proposalCount: 1,
@@ -331,29 +339,12 @@ export async function deliverPush(
         };
       }
       if (kind === "message_received") {
-        const since = new Date(Date.now() - MESSAGE_DIGEST_LOOKBACK_HOURS * HOUR_MS);
-        const [row] = await tx
-          .select({
-            tally: sql<number>`count(*)::int`,
-            threadCount: sql<number>`count(distinct ${notificationDeliveries.subjectRef})::int`,
-            soleThreadRef: sql<string | null>`min(${notificationDeliveries.subjectRef}::text)`,
-          })
-          .from(notificationDeliveries)
-          .where(
-            and(
-              eq(notificationDeliveries.recipientToken, attempt.event.recipientToken),
-              eq(notificationDeliveries.kind, "message_received"),
-              eq(notificationDeliveries.channel, "in_app"),
-              gte(notificationDeliveries.occurredAt, since),
-            ),
-          );
-        const digestThreadRef =
-          row !== undefined && row.threadCount === 1 ? row.soleThreadRef : null;
-        return {
-          ...none,
-          messageCount: row?.tally ?? 1,
-          landingPath: await landingOf(digestThreadRef),
-        };
+        const { messageCount, soleThreadRef } = await tallyMessageDigest(
+          tx,
+          attempt.event,
+          recipientRealm,
+        );
+        return { ...none, messageCount, landingPath: await landingOf(soleThreadRef) };
       }
       if (kind === "candidacy_stage_changed") {
         // Arm re-read (ADR-0147): the dedupe key IS the transition id.
@@ -396,6 +387,14 @@ export async function deliverPush(
     });
     return;
   }
+  const organizationName =
+    realm === "staff"
+      ? await organizationNameForStaffNotice(
+          db,
+          attempt.event.organizationId,
+          attempt.subscription.personId,
+        )
+      : null;
   const message = renderPushPayload(kind, attempt.event.subjectRef, {
     locale,
     ...(webUrl && { webUrl }),
@@ -404,6 +403,7 @@ export async function deliverPush(
     landingPath,
     realm,
     ...(stageArm !== null && { stageArm }),
+    ...(organizationName !== null && { organizationName }),
   });
 
   try {

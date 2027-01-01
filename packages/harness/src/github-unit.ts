@@ -207,26 +207,33 @@ export async function prepareGitHubReservation(
   pulls = githubPullRequests,
 ): Promise<GitHubReservation> {
   const unit = reservationBinding(key, issueUrl, read);
+  // Keeps `origin/main` current for the history reading. The parent never comes from it.
   required(read, "git", ["fetch", "--quiet", "--no-tags", "origin", "refs/heads/main"]);
   // Match the existing activity/PR family, including mixed-case branch names.
   const family = new RegExp(`^refs/heads/feature/${unit.stem}(?:$|-)`, "i");
   const local = required(read, "git", ["for-each-ref", "--format=%(refname)", "refs/heads"]);
   const remote = required(read, "git", ["ls-remote", "--heads", unit.destination]);
-  const remoteRefs = remote
+  const remoteHeads = remote
     ? remote.split("\n").map((row) => {
         const [sha, ref, extra] = row.split("\t");
         if (!sha || !objectId.test(sha) || !ref?.startsWith("refs/heads/") || extra !== undefined)
           throw new Error("unreadable reservation branch family");
-        return ref;
+        return { sha, ref };
       })
     : [];
+  const remoteRefs = remoteHeads.map((head) => head.ref);
   const prs = await pulls(unit);
   if (!prs.ok) throw new Error("the unit's PR list could not be read, so no reservation was made");
   if ([...local.split("\n"), ...remoteRefs].some((ref) => family.test(ref)) || prs.prs.length)
     throw new Error("this unit already has a branch or a PR, so no reservation was made");
   refuseParallelQualityUnit(unit, read);
-  const parent = required(read, "git", ["rev-parse", "--verify", "FETCH_HEAD^{commit}"]);
-  return createReservation(key, issueUrl, parent, read);
+  // The parent is the commit that this call's own reading of origin names as `main`.
+  // FETCH_HEAD is one file for each worktree, and any other fetch in the same worktree
+  // rewrites it while the reads above wait for GitHub.
+  const main = remoteHeads.find((head) => head.ref === "refs/heads/main")?.sha;
+  if (!main) throw new Error("origin has no main branch, so no reservation was made");
+  required(read, "git", ["fetch", "--quiet", "--no-tags", unit.destination, main]);
+  return createReservation(key, issueUrl, main, read);
 }
 
 const QUALITY_LABELS = ["quality-bug", "quality-harness"];

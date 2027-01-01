@@ -68,7 +68,7 @@ the claim remains visible for explicit recovery.
   verifier), instead of relying on the second builder noticing by luck.
 - The claim squashes away at merge and keeps the worktree clean, so it cannot
   interfere with post-merge cleanup (docs/decisions/0074).
-- Build claims bind agents following `unit` and `LOOP.md`; direct manual writes
+- Build claims bind agents following `unit` and `DELIVERY.md`; direct manual writes
   remain outside that convention.
 - An abandoned claim may need manual recovery. The loop leaves that work
   in place rather than launching a second writer. ADR-0239 says how a

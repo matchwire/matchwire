@@ -51,7 +51,7 @@ import {
 } from "./neighbor-scan.mjs";
 import { repoRoot } from "./repo-root.mjs";
 
-// The public side's specs/, LOOP.md and template, under repoRoot().
+// The public side's specs/, justfile and template, under repoRoot().
 const REPO_ROOT = repoRoot();
 // A child handed stdin and awaited synchronously ends on its own timeout: no
 // test time limit reaches a body blocked in a sync child (docs/decisions/0178).
@@ -293,7 +293,7 @@ const PROBE = {
   openPrs: [
     openPr(2640, "feature/gh-10-1301-l2", [
       { path: "agents/commands/unit.md" },
-      { path: "LOOP.md" },
+      { path: "justfile" },
     ]),
     openPr(2649, "claude/quirky-napier-e92528", [{ path: "apps/web/app/routes/x.tsx" }]),
   ],
@@ -859,12 +859,12 @@ test("the crossing is computed here: a count line, then one line per PR that sha
   // And a PR number that is not one is refused rather than rendered.
   assertBadNumbersRefused();
   // Computed, not copied: moving the touched path moves the answer.
-  assert.match(linesOf({ ...PROBE, touching: ["LOOP.md"] })[1], /shared paths \(1\): LOOP\.md/);
+  assert.match(linesOf({ ...PROBE, touching: ["justfile"] })[1], /shared paths \(1\): justfile/);
   assert.deepEqual(linesOf({ ...PROBE, touching: ["nothing/here"] }), [
     "probed: compared 2 open PRs — 0 share a path with the paths to touch",
   ]);
   // Ordered by PR number, so two runs of the same probe render the same lines.
-  const both = { ...PROBE, touching: ["LOOP.md", "apps/web/app/routes/x.tsx"] };
+  const both = { ...PROBE, touching: ["justfile", "apps/web/app/routes/x.tsx"] };
   assert.deepEqual(
     linesOf({ ...both, openPrs: [...PROBE.openPrs].reverse() }).map((line) => line.slice(0, 13)),
     ["probed: compa", "probed: #2640", "probed: #2649"],

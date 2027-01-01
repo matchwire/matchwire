@@ -3,7 +3,7 @@
 // claims nothing about the whole stack's readiness or stall, so it reads the
 // review receipt only before its own self-hold line and for a red approval
 // status on its own head. The rule for the representative handoff lives in
-// LOOP.md.
+// the DELIVERY.md guide of the `ship-issue` skill.
 // Fail-closed PR watcher (docs/decisions/0087): poll one PR
 // via `gh` and WAIT FOR THE NEXT ACTIONABLE EVENT — report it, then exit.
 // The harness routes a background process's output to the session only when
@@ -2320,7 +2320,7 @@ for (;;) {
       speak(
         `watch-pr: #${pr} merge blocked by acknowledged standing checks ${names} — ` +
           `${lastSettled}+${APPROVED_LABEL}+every other judged ` +
-          `check green on ${sha7}; keep the PR open and recover the failed checks — LOOP.md Gate 2` +
+          `check green on ${sha7}; keep the PR open and recover the failed checks — DELIVERY.md Gate 2` +
           (stackInfo ? `; stacked: every open layer reads the same modulo ${names}` : ""),
       );
       eventPending ||= standingExits;
@@ -2457,7 +2457,7 @@ for (;;) {
           speak(
             `watch-pr: #${pr} required checks missing on ${sha7}: ${list(due)} required by ` +
               `${requiredBase} with no row, every workflow run of this head completed, BLOCKED ` +
-              `for ${polls} polls — ${advice.join("; ")} — LOOP.md Gate 2`,
+              `for ${polls} polls — ${advice.join("; ")} — DELIVERY.md Gate 2`,
           );
           // The answer of a review that this watch read as running is news,
           // whatever the acknowledgement still holds.

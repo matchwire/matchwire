@@ -1,6 +1,6 @@
 # 0250 — Shared harness distribution: skills and hooks ride one apm package of plain SKILL.md, the scripts closure rides the published @matchwire/harness, the review and pure-copy CI lanes ride reusable workflows, and a consumer adapts only by .apm/skills/ overrides and harness.config.mjs
 
-Status: Accepted (2026-11-02), amended 2026-12-13 — the skills and hooks are one apm package at `harness/` that this repository deploys to itself, and Codex reads the hooks from `.codex/hooks.json`; amended 2026-12-21 — the merge path rides reusable workflows too, with the merge token in each consumer's own `release` environment; amended 2026-12-24 — a consumer passes the release App's key in place of a merge token; amended 2026-12-27 — the called `renovate-liveness.yml` and `pr-title.yml` install no lockfile of the consumer: the first runs the harness's sources, the second this repository's commitlint
+Status: Accepted (2026-11-02), amended 2026-12-13 — the skills and hooks are one apm package at `harness/` that this repository deploys to itself, and Codex reads the hooks from `.codex/hooks.json`; amended 2026-12-21 — the merge path rides reusable workflows too, with the merge token in each consumer's own `release` environment; amended 2026-12-24 — a consumer passes the release App's key in place of a merge token; amended 2026-12-27 — the called `renovate-liveness.yml` and `pr-title.yml` install no lockfile of the consumer: the first runs the harness's sources, the second this repository's commitlint; amended 2027-01-01 — a consumer takes only the skills it uses, and the package holds no skill that plans or loops over issues
 
 ## Context
 
@@ -154,22 +154,33 @@ the approval that its repair needs. What a merge requires stays ADR-0004's
 and ADR-0007's, and each repository's ruleset stays its own, kept in
 matchwire-infra.
 
-**The loop is a skill reference.** Three repairs to autonomous approval
-missed local manuals. APM deploys `loop-issues/references/LOOP.md` with
-the skill to both tools. In this repository the [surface index](../../AGENTS.md#surface-index)
-links directly to issue intake in that manual. The procedure consults the
+**The driver's guide is a skill reference.** Three repairs to autonomous
+approval missed local manuals. APM deploys `ship-issue/references/DELIVERY.md`
+with the skill to both tools. In this repository the [surface index](../../AGENTS.md#surface-index)
+links directly to issue intake in that guide. The procedure consults the
 checkout's approval and merge rules where it acts on them. A pin update
 carries the next fix without a second edit to a local manual.
 
-**A consumer adapts in exactly two ways.** A skill whose text must differ is a
+**A consumer takes only the skills that it uses.** Its `apm.yml` names the
+package as an object with `git`, `path`, `ref` and a `skills` list. Until
+2027-01-01 every consumer got every skill and hid the ones it had no use for
+behind a local skill of the same name that only said so. An agent still read
+those names and had to open the file to learn that they were empty. apm 0.40.1
+installs all hooks of the package whatever the list says. A local skill that
+replaces a listed one replaces its whole folder, so the package's `references/`
+of that skill disappear. A consumer therefore never overrides `ship-issue`,
+whose references the other skills read.
+
+**The package holds no skill that plans, selects or loops over issues.** Only
+one repository runs that loop, so its skills are kept there (ADR-0239).
+
+**Apart from that list, a consumer adapts in exactly two ways.** A skill whose text must differ is a
 plain `SKILL.md` of the same name under the consumer's own `.apm/skills/`, and
 apm deploys it to both tools in place of the distributed one. Every other
 difference is a value in the consumer's `harness.config.mjs`: the hooks and the
 package's bins read it, it knows a fixed set of keys, an unknown key is an
 error, and an absent file means this repository's values. A procedure reads a
-value too, by importing the same reader: `file-main-reds` reads `schedules`
-that way, and the filing rule of `loop-issues` reads `filing.bugLabel`
-(ADR-0239). A value that a procedure needs therefore gets a key and no bin of
+value too, by importing the same reader. A value that a procedure needs therefore gets a key and no bin of
 its own. A consumer has no
 generator, and there is no capability vocabulary.
 
@@ -183,19 +194,17 @@ configuration's launcher), its ruleset and the lines that call the shared merge 
 skills and its configuration file. An ADR number in a distributed skill names
 this repository's decision, never the consumer's own record of that number.
 Each consumer's `AGENTS.md` says so in one sentence. A consumer pins one release in three places
-— the development dependency's version, the apm manifest's one string-form line
-and the workflow's SHA — and its Renovate harness group names
-`matchwire/matchwire` beside `@matchwire/harness`, so one PR moves all three. Who finishes that PR with the
-lock and the deployed skills and hooks depends on the period. While this
-repository is private, hosted Renovate cannot hand `apm install` a token, so on
-the apm side its PR changes `apm.yml` alone, without the lock or the deployed
-files, and is red, and whoever carries that repository's update pull
-requests finishes it (ADR-0209). Once this repository is public, and the consumer's lock,
-the apm its CI installs and the `constraints.apm` in its `renovate.json` are one
-apm series, Renovate writes the lock and the deployed files into the same PR
-itself. That second half was reproduced locally with a token and has not been
-seen on hosted Renovate; it stays unverified until it is seen after
-publication. A hand that has not come is announced where
+— the development dependency's version, the `ref` of the apm manifest's one
+entry and the workflow's SHA — and its Renovate harness group names
+`matchwire/matchwire` beside `@matchwire/harness`, so one PR moves all three.
+Renovate's apm manager reads only entries written as one string, and a string
+cannot name the skills to take (read in Renovate's source on 2027-01-01). So
+each consumer's `renovate.json` has a regex manager for the `ref`. That manager
+runs no `apm install`, so the PR moves `apm.yml` without the lock or the
+deployed files and is red, and whoever carries that repository's update pull
+requests finishes it (ADR-0209). The string form could have let Renovate finish
+the PR itself. That was reproduced locally and never seen on hosted Renovate,
+and taking only the skills in use was worth more. A hand that has not come is announced where
 a consumer already looks every day: its called `renovate-liveness` run also runs
 the harness's `harness-pin-age.ts`, which reads the pin from the consumer's
 `package.json` and the publish times from the registry that the consumer's
@@ -254,18 +263,13 @@ new series reaches major version 30.
 ## Consequences
 
 - Three tools are in play: apm, npm and Renovate, which moves the npm
-  dependency, the `uses:` pins and the apm line in one PR; who finishes the lock
+  dependency, the `uses:` pins and the apm `ref` in one PR; who finishes the lock
   is as above. apm is a Python tool, so updating a consumer and auditing it in
   CI need a second runtime; the hooks themselves run under Node from the bundle
   and need none. An audit that fails a correct install cannot be a consumer's
   acceptance gate, so apm's CI audit is not one.
 - A lock written by one apm series is refused by another, so a consumer moves
-  its lock, the apm its CI installs and its `constraints.apm` together. A
-  consumer rewrites its lock once when it moves to the string form.
-- A consumer that moves to the string form without a token that reads this
-  repository sees its whole Renovate run, its other updates included, abort for two hours
-  after every release: the lock update fails for want of a token, and a failed
-  lock update on a release younger than two hours aborts the run. When a consumer moves is its own migration's decision.
+  its lock and the apm its CI installs together.
 - This repository releases several times a day, and a consumer pinning tags
   sees a Renovate PR per release unless it groups them and widens the ranges;
   the release line is the product's (ADR-0041), not the harness's.

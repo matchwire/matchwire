@@ -158,6 +158,7 @@ export function nativeFixture() {
               return { ...label };
             }),
             status: statusNamed(body.status),
+            type: body.type ? { name: body.type } : null,
             title: body.title ?? "",
             body: body.body ?? "",
           };

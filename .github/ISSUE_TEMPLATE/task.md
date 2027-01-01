@@ -2,7 +2,7 @@
 name: Task
 about: Describe public work already agreed with a maintainer
 title: ""
-labels: ""
+type: Task
 assignees: ""
 ---
 

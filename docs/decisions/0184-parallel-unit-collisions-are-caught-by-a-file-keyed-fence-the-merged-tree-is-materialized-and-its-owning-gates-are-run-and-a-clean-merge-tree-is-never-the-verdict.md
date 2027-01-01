@@ -5,7 +5,7 @@ Status: Accepted (2026-08-20)
 ## Context
 
 ADR-0180 closed the hole where two ISSUE NUMBERS name one phenomenon. Every
-other fence `LOOP.md` §Parallel drivers lists is keyed the same way — on a
+other fence between drivers is keyed the same way — on a
 number, a branch, or a title: the step-2 selection claim, the ADR-0075 build
 claim, first-push-wins, and ADR-0180's own neighbour scan. **None of them is
 keyed on a FILE**, and a collision between two units editing one file is

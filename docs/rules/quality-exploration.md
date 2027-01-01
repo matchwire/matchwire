@@ -26,7 +26,7 @@ added, or the existing check that already fails on it, keeps it out.
 - Start `sweep-quality-issues` by hand for a local record or a pending
   finding. Give the exact `quality-bug` label URL or the URL of an issue
   with that label. The sweep does its own selection, repair and replay.
-  `next` and `loop-issues` leave these issues alone (ADR-0223).
+  No other skill carries these issues (ADR-0223).
 - Count new bug and harness repairs together. Resume owned work first.
   After merge, keep the issue pending until the sweep verifies the fix
   against every original record on the merged revision (ADR-0223).

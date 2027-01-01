@@ -235,7 +235,7 @@ function runConclusion(run) {
  * `acknowledged` is the watcher's ACKNOWLEDGED SET (ADR-0087): the names its
  * `--ack-standing` baseline announced as standing failures on its own head. A
  * COMPLETED non-green row carrying one of those names is not counted as failing
- * here, because LOOP.md Gate 2's rule is that a red every pull request shows
+ * here, because the rule of DELIVERY.md Gate 2 is that a red every pull request shows
  * alike — the same workflow leaving the same name red on every layer — is no
  * reason to wait, and forgiving it by NAME on a sibling is that rule read off
  * the stack. The forgiveness is narrow on purpose: a PENDING row keeps holding

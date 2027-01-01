@@ -4,7 +4,7 @@
 // hooks' copy can run before an install. The hook-side keys `launcher`,
 // `stopGate` and `formatters` are pinned here too, as are the bin-side
 // `worktree` and `repository`, the scheduled runs' `schedules`, the PR
-// watcher's `watch`, the filing rule's `filing`, and the ledger's `ledger`.
+// watcher's `watch`, and the ledger's `ledger`.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -63,8 +63,6 @@ test("no file resolves to the defaults, which are the public tree's own values",
   assert.deepEqual(config.watch, { quietNotice: { afterMinutes: 60, command: null } });
   // No repository has a step that applies an error reader's pair by default.
   assert.deepEqual(config.errorReader, { repository: null });
-  // No repository names a project for bugs of the application by default.
-  assert.deepEqual(config.filing, { bugLabel: null });
   // No repository lets a `done` line name a pull request of another one by default.
   assert.deepEqual(config.ledger, { pullRequestRepositories: [] });
   assert.deepEqual(config.mainReds, { unfiledWorkflows: [] });
@@ -107,7 +105,6 @@ test("every default spelled out resolves to the same values as no file", async (
         schedules: { taskPrefix: "mw-", entries: {} },
         watch: { quietNotice: { afterMinutes: 60, command: null } },
         errorReader: { repository: null },
-        filing: { bugLabel: null },
         ledger: { pullRequestRepositories: [] },
         mainReds: { unfiledWorkflows: [] },
       }),
@@ -142,7 +139,7 @@ test("an unknown key, a wrong type and a non-object export are errors naming the
   // The whole list of known keys: a key the reader gains or loses is red here.
   await rejects(
     exporting({ install: "pnpm install" }),
-    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, filing, ledger, mainReds\)$/,
+    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, ledger, mainReds\)$/,
   );
   await rejects(exporting({ agentViews: { when: ["stack"] } }), /unknown key agentViews\.when/);
   await rejects(
@@ -879,15 +876,15 @@ test("schedule title: an entry's own title is the name the application shows, an
         schedules: {
           taskPrefix: "mw-ee-",
           entries: {
-            "file-main-reds": { cron: "0 9 * * *", title: "File failures" },
-            "loop-main-reds": { cron: "30 9 * * *" },
+            "read-failures": { cron: "0 9 * * *", title: "File failures" },
+            "repair-main-reds": { cron: "30 9 * * *" },
           },
         },
       }),
     ),
   );
-  assert.equal(loaded.schedules.entries["file-main-reds"].title, "File failures");
-  assert.equal(loaded.schedules.entries["loop-main-reds"].title, "mw-ee-loop-main-reds");
+  assert.equal(loaded.schedules.entries["read-failures"].title, "File failures");
+  assert.equal(loaded.schedules.entries["repair-main-reds"].title, "mw-ee-repair-main-reds");
   // Eighty characters is the longest, counted as the application shows them.
   const longest = "€😀".repeat(40);
   assert.equal(
@@ -959,47 +956,6 @@ test("`watch.quietNotice` — absent is an hour and no command, a consumer's val
   rejects({ quiet: {} }, /unknown key watch\.quiet \(known: quietNotice\)/);
   rejects({ quietNotice: [] }, /watch\.quietNotice must be an object/);
   rejects([], /watch must be an object/);
-});
-
-test("`filing.bugLabel` — absent or null names no label, a label's name is kept as written, and any other value or key is an error naming the file and the key", async (t) => {
-  const rejects = async (filing, pattern) => {
-    await assert.rejects(loadHarnessConfig(rootWith(t, exporting({ filing }))), (error) => {
-      assert.match(error.message, /^harness\.config\.mjs: /);
-      assert.match(error.message, pattern);
-      return true;
-    });
-  };
-  for (const none of [{}, { filing: {} }, { filing: { bugLabel: null } }]) {
-    assert.deepEqual(
-      await loadHarnessConfig(rootWith(t, exporting(none))),
-      HARNESS_CONFIG_DEFAULTS,
-    );
-  }
-  for (const bugLabel of ["bug", "kind: bug", "不具合", "b".repeat(50)]) {
-    assert.deepEqual(await loadHarnessConfig(rootWith(t, exporting({ filing: { bugLabel } }))), {
-      ...HARNESS_CONFIG_DEFAULTS,
-      filing: { bugLabel },
-    });
-  }
-  const shape = /filing\.bugLabel must be null or the name of a label: one line of at most 50/;
-  for (const wrong of [
-    // Longer than GitHub allows, a second line, a list, and a stray space.
-    "b".repeat(51),
-    "bug\ntodo",
-    "bug\n",
-    "bug,todo",
-    " bug",
-    "bug ",
-  ]) {
-    await rejects({ bugLabel: wrong }, shape);
-  }
-  await rejects({ bugLabel: "" }, /filing\.bugLabel must be a non-empty string, got ""$/);
-  await rejects({ bugLabel: 5 }, /filing\.bugLabel must be a non-empty string, got 5$/);
-  await rejects({ bugLabel: false }, /filing\.bugLabel must be a non-empty string, got false$/);
-  await rejects({ label: null }, /unknown key filing\.label \(known: bugLabel\)$/);
-  await rejects("bug", /filing must be an object$/);
-  // The same validator, without a file: a procedure may hand it a value.
-  assert.throws(() => resolveHarnessConfig({ filing: { bugLabel: "bug,todo" } }), shape);
 });
 
 test("`ledger.pullRequestRepositories` — absent or empty names no repository, a list of `owner/repo` names is kept as written, and any other value or key is an error naming the file and the key", async (t) => {

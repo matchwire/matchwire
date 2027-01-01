@@ -2,7 +2,7 @@
 // Neighbour-unit scan (docs/decisions/0180) — the offline half of the fence
 // that catches a DIFFERENT issue number describing the SAME phenomenon.
 //
-// The claims LOOP.md §Parallel drivers names are keyed on one issue number or
+// The claims that stop a second driver are keyed on one issue number or
 // one branch: the issue claim and the ADR-0075 build claim. Neither fires when
 // two drivers hold two numbers for one repair; the collision that showed it is
 // in ADR-0180.

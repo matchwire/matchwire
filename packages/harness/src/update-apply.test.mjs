@@ -1625,7 +1625,6 @@ test("the paths a patch may touch are two root files and the trees of apps/ and 
   for (const path of [
     ".github/workflows/ci.yml",
     "AGENTS.md",
-    "LOOP.md",
     "harness/.apm/skills/unit/SKILL.md",
     "renovate.json",
     "package.json",

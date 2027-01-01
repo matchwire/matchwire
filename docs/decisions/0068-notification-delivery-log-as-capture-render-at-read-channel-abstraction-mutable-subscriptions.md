@@ -95,6 +95,16 @@ A notification is also where person data most easily leaks across organizations:
   catalog from that value (`en` on a defensive unsupported-value anomaly).
   Locale is never copied onto the delivery/attempt rows or queue payload, so a
   switch after enqueue or between retries takes effect on the next attempt.
+- **A staff notice goes out only to the sign-in at its own company.** Email and
+  push use the account on the side that the row states. For staff, that is the
+  recipient's sign-in at the company that the row belongs to. Email also needs
+  the address to be verified and not suppressed. When that sign-in is missing
+  or cannot receive, nothing goes out, and no address of a seat at another
+  company takes its place. That mailbox is the other company's, and the person could
+  not open the link with that sign-in. A row with no recorded side tries the
+  candidate account first. A push of a kind that only candidates receive is the
+  one send that checks no account. The message digest follows the same rule: staff get
+  one digest per company, and a candidate gets one over all companies.
 - **Per-kind channel preferences are a dedicated override table.**
   `notification_preferences` is the per-kind×channel preference center this
   ADR's `subscriptions` deliberately did not become (its docstring reserved a

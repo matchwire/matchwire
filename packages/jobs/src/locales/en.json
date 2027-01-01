@@ -119,5 +119,7 @@
     "staff": "The interview with {candidateName} on {startsAt} was cancelled by {candidateName}. Whether to propose new slots or to pass is now in Decisions."
   },
   "availability": "{candidateName}'s preferred times: \"{note}\"",
+  "company": "Company: {organizationName}",
+  "companyLogin": "Log in with the address that received this email, then open the link.",
   "sms": "matchwire interview reminder: scheduled start {startsAt}"
 }

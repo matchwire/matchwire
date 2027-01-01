@@ -162,7 +162,7 @@ jobs:
           if git rev-parse --quiet --verify 'HEAD^2^{commit}' > /dev/null; then
             # 0 is "no such change" and the one answer that skips the suites; a
             # diff that cannot be read runs them.
-            if git diff --quiet HEAD^1 HEAD -- scripts packages/harness justfile .claude .codex LOOP.md harness mise.toml; then
+            if git diff --quiet HEAD^1 HEAD -- scripts packages/harness justfile .claude .codex harness mise.toml; then
               run=false
             fi
           fi

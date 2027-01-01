@@ -107,7 +107,7 @@ test("subagent + `to: main` passes, including whitespace and case variants", () 
 });
 
 test("main session send to a child passes (orchestrator resume path unaffected)", () => {
-  // LOOP.md step 3 resumes a cut-off builder by messaging the SAME child; that
+  // A driver resumes a cut-off builder by messaging the SAME child; that
   // path is measured to work and must survive this guard. This is the pin that
   // goes red if the depth check is ever dropped.
   assertPasses(runGuard(hookInput({ subagent: false, toolInput: sendInput("fixture-builder") })));

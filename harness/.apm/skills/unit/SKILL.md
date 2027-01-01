@@ -1,14 +1,14 @@
 ---
 name: unit
 description: Drive one unit end-to-end — spec → implement → verify → PR — then stop. Run in a fresh session.
-argument-hint: "[<issue URL or number>] [draft|build|check]"
+argument-hint: "<issue URL or number> [draft|build|check]"
 disable-model-invocation: false
 ---
 
 # Work on one issue
 
-Run this skill in a fresh session. Choose your assignment before you
-change anything. The driver coordinates the loop and owns the merge.
+Run this skill in a fresh session and choose your assignment first.
+The driver dispatches you and owns the merge.
 
 - **`draft` (steps 1–5).** Prepare the spec and issue for approval.
   Push the draft, report the choices to the driver and stop before approval.
@@ -23,19 +23,19 @@ change anything. The driver coordinates the loop and owns the merge.
 
 ## Before any phase
 
-Follow the target checkout's `AGENTS.md` index to `LOOP.md` §Issue intake.
-Read `agent-runtime` and the indexed rules for `unit` and `ship-issue`.
-If the link or the guidance is missing, say so and stop before setup.
+Apply [Issue intake](../ship-issue/references/DELIVERY.md#issue-intake).
+Read `agent-runtime` and the rules that the target checkout's `AGENTS.md`
+indexes for `unit` and `ship-issue`. If a guide is missing, say so and stop
+before setup.
 
 If `AGENTS.md` selects an external plan policy, apply it at each step
 that reads or writes a plan, including research and restarts. Resolve
 the paths below in the selected checkout. Keep implementation, build
 claims and public evidence in the target. Otherwise use local plans.
 
-Use `next` if you have no target. Work from the issue, `docs/`, `prd/`,
-`specs/` and untracked `PROGRESS.md`. Read and change issues as
-[GitHub Issues as the tracker](../loop-issues/references/ISSUES.md) says.
-Never rebuild a unit from chat (ADR-0110).
+Without a target, ask for one and stop. Work from the issue, `docs/`, `prd/`,
+`specs/` and untracked `PROGRESS.md`. Read and change issues as `ISSUES.md`
+beside that intake says. Never rebuild a unit from chat (ADR-0110).
 
 ### Check a later event
 
@@ -60,9 +60,9 @@ filed for improvements. Skip `verify` and evaluations.
 
 ## 1. Check the blockers
 
-Read the indexed spec policy and the issue, including any `Type`, its blockers
-and `docs/research` references. If any blocker fails the test in `next`,
-report it and stop.
+Read the indexed spec policy and the issue, including any `Document:` line, its
+blockers and `docs/research` references. If any blocker has not cleared
+(`ISSUES.md` §Read and set blockers), report it and stop.
 
 ## 2. Test the assumptions and look for related work
 
@@ -146,16 +146,14 @@ If a source fails, continue. Report its missing scope and reason with
 Scan readable rows separately because `unavailable` hides them. Act on
 duplicates even in partial results.
 
-Before drafting a filing, apply `seed-issue` §New issues.
-Keep the destination and `--file-as` state from `loop-issues`. Just before
-filing, repeat the scan with the proposed issue as target (`"seat":"filing"`).
+To file an issue, follow `ISSUES.md` §File an issue with the labels and state
+from your assignment. Just before filing, repeat the scan with the proposed
+issue as target (`"seat":"filing"`).
 
 On `DUPLICATE` or a relay naming the same work, stop.
 
 - For the unit, report the collision and write nothing.
 - For a proposed filing, comment on the existing issue and file nothing.
-
-If you stall, report the issue, stage and what you need.
 
 ## 3. Prepare the worktree
 
@@ -167,15 +165,16 @@ recreate the branch. Run
 
 ## 4. Check whether you need a PRD
 
-For `Type: PRD`, run `prd` if `prd/<slug>.md` is missing. For external
-plans, use that policy's PRD path and approval process instead. Otherwise
-go straight to step 5.
+For `Document: PRD` (`Type: PRD` on older issues), draft the missing
+`prd/<number>-<slug>.md` from `prd/_template.md`, change nothing else and
+get it approved before any spec. For external plans, use that policy's PRD
+path and approval process instead. Otherwise go straight to step 5.
 
 ## 5. Draft the spec and stop for approval
 
 Use `spec` for the filename and criteria. Base the plan on what the
-blockers actually built. Include Alternatives. In a `--parallel` run,
-include `## Paths to touch` as defined in `loop-issues`.
+blockers actually built. Include Alternatives, and `## Paths to touch` if
+your assignment asks for it.
 
 - For a new CI job, check, hook, tool or standing rule, describe a break
   that happened here and that no existing guard catches. Name the end
@@ -198,7 +197,7 @@ that lets the maintainer decide without opening the draft. Stop here.
 For each decision in a draft or build report, give the options, choice
 and reason. If only the maintainer can decide, use the brief in
 `agent-runtime` §Asking the maintainer. When the maintainer is away,
-name the hold condition in `loop-issues` that applies (ADR-0079).
+name the hold condition of Gate 1 that applies (ADR-0079).
 
 ## 6. Claim the build and implement the approved spec
 
@@ -236,7 +235,7 @@ Count changed lines only in `.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.sh`,
 `.sql`, `.yml` and `.yaml` files. Keep each layer to about 600 lines or
 fewer. Use stacked PRs for several layers. Each layer must stand on its
 own. Include a required document in or below the layer that depends on it.
-After drafting, split again only if review runs out of turns (`LOOP.md` Gate 2).
+After drafting, split again only if review runs out of turns (Gate 2).
 
 For a deletion-only PR, exclude deleted lines from the count. Carry one
 parent or one issue. Split by file group past about 100 rows in the
@@ -337,13 +336,12 @@ the latest revisions, evidence and remaining work to the merge owner.
 
 After verified repair, follow local rules for learning. Report tracker
 state under `agent-runtime` §Tracker writes. Include the decisions made
-during your phase in the format from step 5. Promote a repeated lesson
-under `LOOP.md` step 5. End your report with a one-line ledger entry of
-about 300 characters (done / newly-unblocked / learning). Never commit `PROGRESS.md`.
+during your phase in the format from step 5. End your report with a
+one-line ledger entry of about 300 characters (done / newly-unblocked / learning). Never commit `PROGRESS.md`.
 
 - **Build only.** Stop with every layer's PR open and the last judgement
   returned. Remove `do-not-merge` once every reason clears. Report any
   exception from step 7 on the exit line. The driver owns CI, merge and
   completion of the issue.
-- **Full run.** Complete Gate 2 and `LOOP.md` step 5 as merge owner.
-  Stop after one unit.
+- **Full run.** As merge owner, complete Gate 2 and everything after it in
+  `DELIVERY.md`. Stop after one unit.

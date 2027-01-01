@@ -3,17 +3,25 @@ import {
   DELIVER_EMAIL_TASK,
   externalNotificationSettingFor,
   isEmailExcludedNotificationKind,
+  type NotificationAddressee,
   type NotificationChannel,
   type NotificationKind,
   type NotificationRecipientRealm,
   notificationRecipientRealmsFor,
 } from "@matchwire/schema";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, exists, ne } from "drizzle-orm";
 import { getDb } from "./client";
 import { isEmailSuppressed } from "./email-suppression";
 import { isExternalNotificationOn } from "./notification-preferences";
 import { enqueueJobInTx } from "./queue";
-import { candidateAuthUsers, emailDeliveries, persons, staffAuthUsers } from "./schema";
+import {
+  candidateAuthUsers,
+  emailDeliveries,
+  organizations,
+  orgMemberships,
+  persons,
+  staffAuthUsers,
+} from "./schema";
 import type { AnyDb, Transaction } from "./transaction";
 import { withTransaction } from "./transaction";
 
@@ -26,8 +34,8 @@ import { withTransaction } from "./transaction";
  *   preference ROW ({@link externalNotificationSettingFor} — folded kinds
  *   obey their carrying row) is in the external-channel catalog
  *   (and not `message_received`, which rides the digest cron) ∧ the
- *   recipient resolves to a verified sign-in address in a realm the kind
- *   addresses ∧ the effective (row, email) preference is
+ *   recipient resolves to a verified sign-in address on the side the event
+ *   is addressed to (for staff, at the event's organization) ∧ the effective (row, email) preference is
  *   ON. A kind a loaded module added obeys its own `send` in place of the
  *   core row. Any miss answers `false` BEFORE a delivery row is written — an
  *   SMTP-less self-host accrues NO dead `channel='email'` rows (silent
@@ -70,35 +78,51 @@ export interface NotificationEmailRecipient {
   timeZone: string | null;
   /** Which realm's sign-in identity resolved — selects copy and landing (R3). */
   realm: NotificationRecipientRealm;
-  /** The organization of the staff seat that `email` signs in to; null for a candidate. */
-  seatOrganizationId: string | null;
+}
+
+/** What decides which of a person's sign-ins one notification may go to. */
+export interface NotificationAddress {
+  /** The organization the notification belongs to. */
+  organizationId: string;
+  kind: NotificationKind;
+  /** The side the publisher stated; `null` on a row older than that record. */
+  addressedTo: NotificationAddressee | null;
 }
 
 /**
- * Resolve a recipient token to a VERIFIED sign-in address for `kind`, or
- * `null` — the realm-aware single resolver every email read shares
- * (`participates`, the send-time re-resolution, the digest scan).
- * Resolution follows the kind's recipient-realm eligibility
- * ({@link notificationRecipientRealmsFor}), candidate→staff: existing
- * candidate recipients keep byte-identical behavior and staff resolution is
- * a pure addition. `candidate_auth_users.email` / `staff_auth_users.email`
- * (verified) are deliberately the ONLY sources — `persons.email` is
- * self-declared and unverified. `_organizationId` is the organization the
- * notification belongs to and is not read yet: the unguessable recipient
- * token alone anchors the read, and a multi-seat staff person resolves their
- * OLDEST seat, deterministically. That seat can be at another organization,
- * so a caller that prints the candidate's name or words compares
- * `seatOrganizationId` first. Fail closed: erased/unknown tokens and
- * unverified addresses answer `null`.
+ * The sides whose sign-in may receive one notification: the stated side, where
+ * the kind reaches it. Without a stated side, every side that the kind reaches.
+ */
+export function notificationSidesFor({
+  kind,
+  addressedTo,
+}: Pick<NotificationAddress, "kind" | "addressedTo">): { candidate: boolean; staff: boolean } {
+  const realms = notificationRecipientRealmsFor(kind);
+  return {
+    candidate: realms.candidate && addressedTo !== "staff",
+    staff: realms.staff && addressedTo !== "candidate",
+  };
+}
+
+/**
+ * Resolve a recipient token to a VERIFIED sign-in address for one notification,
+ * or `null` — the single resolver every email read shares (`participates`, the
+ * send-time re-resolution, the digest scan). {@link notificationSidesFor} says
+ * which sides it may use, candidate first. A staff address is only ever the
+ * sign-in at the notification's own organization: a person with seats at two
+ * organizations never gets one's notice at the other's address, also when
+ * the right sign-in is unverified or gone. `candidate_auth_users.email` /
+ * `staff_auth_users.email` (verified) are deliberately the ONLY sources —
+ * `persons.email` is self-declared and unverified. Fail closed: erased/unknown
+ * tokens and unverified addresses answer `null`.
  */
 export async function resolveNotificationEmailRecipient(
   tx: Transaction,
-  _organizationId: string,
-  kind: NotificationKind,
+  address: NotificationAddress,
   recipientToken: string,
 ): Promise<NotificationEmailRecipient | null> {
-  const realms = notificationRecipientRealmsFor(kind);
-  if (realms.candidate) {
+  const sides = notificationSidesFor(address);
+  if (sides.candidate) {
     const [row] = await tx
       .select({
         personId: persons.id,
@@ -112,25 +136,54 @@ export async function resolveNotificationEmailRecipient(
         and(eq(persons.subjectToken, recipientToken), eq(candidateAuthUsers.emailVerified, true)),
       )
       .limit(1);
-    if (row !== undefined) return { ...row, realm: "candidate", seatOrganizationId: null };
+    if (row !== undefined) return { ...row, realm: "candidate" };
   }
-  if (realms.staff) {
+  if (sides.staff) {
     const [row] = await tx
       .select({
         personId: persons.id,
         email: staffAuthUsers.email,
-        seatOrganizationId: staffAuthUsers.organizationId,
         locale: persons.locale,
         timeZone: persons.timeZone,
       })
       .from(persons)
       .innerJoin(staffAuthUsers, eq(staffAuthUsers.personId, persons.id))
-      .where(and(eq(persons.subjectToken, recipientToken), eq(staffAuthUsers.emailVerified, true)))
+      .where(
+        and(
+          eq(persons.subjectToken, recipientToken),
+          eq(staffAuthUsers.organizationId, address.organizationId),
+          eq(staffAuthUsers.emailVerified, true),
+        ),
+      )
       .orderBy(asc(staffAuthUsers.createdAt), asc(staffAuthUsers.id))
       .limit(1);
     if (row !== undefined) return { ...row, realm: "staff" };
   }
   return null;
+}
+
+/**
+ * The organization's name when a staff notice has to say it: the recipient
+ * holds a seat at another organization too. `null` for everyone else, whose
+ * notices can only be about the one organization.
+ */
+export async function organizationNameForStaffNotice(
+  db: AnyDb | Transaction,
+  organizationId: string,
+  personId: string,
+): Promise<string | null> {
+  const otherSeat = db
+    .select({ id: orgMemberships.id })
+    .from(orgMemberships)
+    .where(
+      and(eq(orgMemberships.personId, personId), ne(orgMemberships.organizationId, organizationId)),
+    );
+  const [row] = await db
+    .select({ name: organizations.name })
+    .from(organizations)
+    .where(and(eq(organizations.id, organizationId), exists(otherSeat)))
+    .limit(1);
+  return row?.name ?? null;
 }
 
 /**
@@ -184,14 +237,8 @@ export function createEmailChannel(
       // the canon lives in @matchwire/schema so any future settings-surface
       // refusal reads the same seat.
       if (typeof setting === "string" && isEmailExcludedNotificationKind(setting)) return false;
-      const kind = event.kind;
       return await withTransaction(asDb(db ?? getDatabase()), async (tx) => {
-        const recipient = await resolveNotificationEmailRecipient(
-          tx,
-          event.organizationId,
-          kind,
-          event.recipientToken,
-        );
+        const recipient = await resolveNotificationEmailRecipient(tx, event, event.recipientToken);
         if (recipient === null) return false;
         // Suppressed address (ADR-0124): a provider-verdict dead recipient
         // is the same silent skip as SMTP-less/unverified/preference-OFF —

@@ -5,8 +5,8 @@ argument-hint: <issue URL or number>
 disable-model-invocation: false
 ---
 
-First apply `LOOP.md` §Issue intake through the target checkout's `AGENTS.md`
-index. If you cannot follow that link, report why and stop.
+First apply [Issue intake](../ship-issue/references/DELIVERY.md#issue-intake).
+If you cannot read it, report why and stop.
 
 If the target's `AGENTS.md`
 selects an external plan policy, follow it for setup, template,

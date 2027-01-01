@@ -593,8 +593,7 @@ maintainer in person: neither automatic merge path takes it.
 change from the maintainer’s request through review and CI. Its
 [skill directory](building-with-ai.md#choose-a-skill) helps you choose a procedure for your own work.
 
-Use `next` with the URL of any set of GitHub issues to find ready work. To inspect
-the work on one issue, run these commands in this checkout. The first
+To inspect the work on one issue, run these commands in this checkout. The first
 prints the issue's key and branch and writes nothing.
 
 ```bash
@@ -608,7 +607,7 @@ branch and its PRs. It does not transfer ownership or authorize a new build. See
 
 ## Record results and inspect neighbours
 
-The driver records the result after merge in [step 5](../../harness/.apm/skills/loop-issues/references/LOOP.md#5-verify-and-record-completion).
+The driver records the result after merge as [Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md#verify-and-record-completion) says.
 Read the latest results with `just progress-tail`. A pending line records
 a write to GitHub that an outage prevented.
 

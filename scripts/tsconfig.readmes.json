@@ -7,7 +7,6 @@
     "allowJs": true
   },
   "include": [
-    "../harness/.apm/hooks/scripts/guard-file-main-reds.mts",
     "check-core-plans.mts",
     "docs-indexnow.ts",
     "docs-indexnow.test.ts",

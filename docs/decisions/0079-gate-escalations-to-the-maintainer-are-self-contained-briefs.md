@@ -60,8 +60,8 @@ rewritten it with its background.
 
 An ask to the maintainer stands alone, asks for one decision that only the
 maintainer can make, and goes out one at a time. The rule's home is
-`agent-runtime` §Asking the maintainer, which `LOOP.md`, `loop-issues` and
-`unit` all read; `LOOP.md` Gate 1 and `unit` step 5 point to it.
+`agent-runtime` §Asking the maintainer, which `DELIVERY.md` and `unit` both
+read; `DELIVERY.md` Gate 1 and `unit` step 5 point to it.
 
 - **The ask stands alone.** Whatever single surface the tool shows — a
   question dialog's own fields, or failing that the plain final text of the
@@ -118,19 +118,20 @@ maintainer can make, and goes out one at a time. The rule's home is
 - **A request for the maintainer's hands names one step.** The agent names the
   step to do now and waits for the reply before naming the next. In an
   autonomous run the maintainer is away and no reply comes, so the run
-  carries the work up to that step and reports the step at the close
-  (`LOOP.md` step 7).
+  carries the work up to that step and reports the step at the close.
 - **An autonomous run reports each decision so that it can be overturned.**
-  `LOOP.md` Gate 1 has the run take each decision as the draft recommends and
+  `DELIVERY.md` Gate 1 has the run take each decision as the draft recommends and
   comment the decisions on the issue as decided. The issue comment is the
   durable seat: the orchestrator's chat does not survive iterations or
-  compaction, and the ledger holds results only (ADR-0110). `LOOP.md` step 7
-  has every exit report the issues done, deferred or held, and filed; an
+  compaction, and the ledger holds results only (ADR-0110). Every exit
+  reports the issues done, deferred or held, and filed; an
   autonomous run adds one entry per decision — the question, the options, the
   choice and why. The held decisions are asked at the close, so that the ask
   is the turn's last action.
 
-The `--autonomous` item of `loop-issues` carries the rest.
+Gate 1 of `DELIVERY.md` calls such a run unattended and carries the rest. Only
+the maintainer's own invocation or a scheduled task can start one. "The item"
+below is that text.
 
 - **It says that the maintainer is away.** The item tells the orchestrator
   that the maintainer is not watching the run in real time and cannot answer
@@ -153,7 +154,7 @@ The `--autonomous` item of `loop-issues` carries the rest.
   use the word. So the item states "the maintainer is away for the whole run"
   beside the guide's sentence, which stays as written; the item has every
   child dispatch carry that the maintainer is away until the run closes;
-  `LOOP.md` Gate 1 names the autonomous run as the one whose maintainer is
+  that gate names the autonomous run as the one whose maintainer is
   away; and the section on asking says what follows for a reader who is about
   to ask or to hold. The item does not carry the guide's own list of moments
   to stop (destructive actions, scope changes): this harness's stop conditions
@@ -162,7 +163,7 @@ The `--autonomous` item of `loop-issues` carries the rest.
   answer to that, since the maintainer reads each choice at the close and can
   overturn it. Nothing counts whether waits became rarer: no record separates
   these failures from a legitimate hold or question, so the maintainer reads
-  the held reasons and the decisions in the close report (`LOOP.md` step 7).
+  the held reasons and the decisions in the close report.
   The guide's sentence becomes a candidate for deletion when the guide for the
   model that runs the harness no longer describes stopping to ask permission;
   the reader is whoever re-reads the operating docs against a new model's
@@ -183,7 +184,7 @@ The `--autonomous` item of `loop-issues` carries the rest.
   drafts put part of their instruction out of scope, and the run closed with
   that part unstarted.
 
-The sentences of these rules in the skills and in `LOOP.md` name the action
+The sentences of these rules in the skills and in `DELIVERY.md` name the action
 to take: "hold a draft only when", "decide the rest and report it as
 decided". The maintainer asked for that on 2026-12-17, when the
 summary of the draft listed what does not hold a draft: no instruction of
@@ -241,7 +242,7 @@ budget.
 - A run that holds several drafts asks about all of them in one message at
   its close, so one reply can release every held decision.
 - The rule is prompt-convention, not code: it binds agents following
-  `agent-runtime`, `unit` and `LOOP.md`, tool-neutrally (no dependence on any
+  `agent-runtime`, `unit` and `DELIVERY.md`, tool-neutrally (no dependence on any
   one question UI). No check reads an ask. The maintainer reads every ask, and
   a sentence of the section is read again when the maintainer asks back what
   an ask means although it was written to that sentence, or asks to have
