@@ -36,9 +36,14 @@ description: 組織員工從平常使用的AI連線至matchwire組織端的操�
 
 ## 定期檢查
 
-第一句話還會請AI設定定期檢查。這項檢查在您自己的AI用戶端中執行，用戶端和方案帶來的限制與候選人相同，請查看[例程可以執行的組合](/docs/connect/patrol#依用戶端設定節奏)。使用Claude的Team或Enterprise方案時，需由擁有者先把連接器加入組織，成員才能連線。需要整合系統的招募團隊使用商業版的職缺Webhook，請向營運方索取相關資料。
+您可以請AI分別列出新回覆和仍需答覆的事項。管理員和成員首次連線時，AI會在授權範圍內先用`list_job_pipelines`查看招募流程，再用`get_company_profile`檢查設定。如果有`notification:read`權限，之後巡查時先用`list_notification_deliveries`讀取上次成功檢查的開始時間以來的通知。通知也可能與團隊送出的訊息有關。[招募團隊的巡查](/docs/connect/patrol#招募團隊的巡查)介紹如何在聊天中核實回覆，以及如何在沒有通知時找出待辦事項。評估人員只檢查傳給自己的評估邀請。
 
-如需在定期檢查之間接收通知，請參閱[接收通知](/docs/connect/patrol#接收通知)。
+只有您的用戶端能啟動巡查。您可以在用戶端支援的情況下[輪詢通知](/docs/connect/patrol#接收通知)或[設定定期檢查](/docs/connect/patrol#依用戶端設定節奏)。如果都不支援，請每次自行詢問AI。matchwire照常傳送通知。
+
+請查看您與AI供應商的合約。巡查只報告事實，不建議讓誰進入下一輪或淘汰誰。matchwire不會增加確認步驟。
+
+- [Anthropic](https://www.anthropic.com/legal/aup)要求具備相應專業能力且有權修改建議的人確實審查AI提出的篩選或錄用建議，之後才能據此採取行動或向他人提供建議。必須明確告知接受建議的人或決定所涉及的人，過程中使用了AI。
+- [OpenAI](https://openai.com/policies/usage-policies/)禁止在沒有人工審查的情況下自動執行對就業有重大影響的操作。如果適用[個人使用條款](https://openai.com/policies/terms-of-use/)，即使經過人工審查，也不能將涉及某人的輸出作為可能對其產生實質或法律影響的就業決策依據。
 
 ## 系統憑證不屬於本頁範圍
 
