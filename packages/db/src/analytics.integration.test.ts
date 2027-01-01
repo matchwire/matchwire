@@ -1,7 +1,7 @@
 import type { CandidateProfile } from "@matchwire/schema";
 import { sql } from "drizzle-orm";
 import { staffRecordViewer } from "./person-record-visibility";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getEmployerActivitySummary, listJobFunnelSummaries } from "./analytics";
 import { transitionCandidacy } from "./candidacies";
 import { deletePerson } from "./delete-person";
@@ -10,6 +10,7 @@ import { recordInterest } from "./interests";
 import { confirmInterviewSlot, proposeInterviewSlot } from "./interview-slots";
 import { listJobPipelineSummaries } from "./pipeline";
 import {
+  erasedSelectionCounts,
   interests,
   orgMemberships,
   availabilitySignals,
@@ -572,6 +573,16 @@ describe("listJobFunnelSummaries", () => {
 
     await deletePerson(t.db, confirmedOnly.id);
     await deletePerson(t.db, confirmedAndMoved.id);
+    await deletePerson(t.db, waiting.id);
+    expect(
+      await getEmployerActivitySummary(t.db, context(), { side: "staff", personId: null }),
+    ).toMatchObject({
+      total: { applications: 3 },
+      last30d: { applications: 3 },
+    });
+    expect(await t.db.select().from(erasedSelectionCounts)).toMatchObject([
+      { activityCount: 2, funnelCount: 1 },
+    ]);
     expect(await reached()).toMatchObject({ applied: 3, interviewing: 2 });
   });
 
@@ -692,5 +703,69 @@ describe("assignee-only jobs and the activity summary (ADR-0149)", () => {
     expect(forOwner.total.impressions).toEqual({ total: 2, bySurface: { match: 1, browse: 1 } });
     expect(forOwner.total.interestsSent).toBe(1);
     expect(forOwner.total.applications).toBe(1);
+    await deletePerson(t.db, applicant.id);
+    const hidden = { side: "staff", personId: stranger.id } as const;
+    expect(await getEmployerActivitySummary(t.db, context(), hidden)).toEqual(forStranger);
+    expect(await listJobFunnelSummaries(t.db, context(), hidden)).toEqual([]);
+    expect(
+      await getEmployerActivitySummary(t.db, context(), { side: "staff", personId: owner.id }),
+    ).toEqual(forOwner);
   });
+});
+
+it("retains three openings without stage changes after erasure, with only two still live", async () => {
+  const job = await seedJob();
+  const viewer = { side: "staff", personId: null } as const;
+  const people = await Promise.all([seedPerson(), seedPerson(), seedPerson()]);
+  for (const person of people)
+    await openCandidacyForTest(t.db, { personId: person.id, jobId: job.id });
+  const checkCounts = async () => {
+    const funnel = first(await listJobFunnelSummaries(t.db, context(), viewer));
+    const summary = await getEmployerActivitySummary(t.db, context(), viewer);
+    const { applied, ...later } = funnel.reached;
+    expect.soft(applied).toBe(3);
+    expect(Object.values(later)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect.soft(summary.total.applications).toBe(3);
+    expect.soft(summary.last30d.applications).toBe(3);
+  };
+  await checkCounts();
+  await deletePerson(t.db, first(people).id);
+  await checkCounts();
+  expect(first(await listJobPipelineSummaries(t.db, context(), viewer)).counts.applied).toBe(2);
+  expect((await getEmployerActivitySummary(t.db, otherContext(), viewer)).total.applications).toBe(
+    0,
+  );
+  expect(await listJobFunnelSummaries(t.db, otherContext(), viewer)).toEqual([]);
+});
+
+it("includes an erased opening until exactly 30 days and leaves old openings out of the window", async () => {
+  const now = Date.now();
+  vi.setSystemTime(now);
+  try {
+    const job = await seedJob();
+    for (const age of [31, 30, 1]) {
+      const person = await seedPerson();
+      await openCandidacyForTest(t.db, {
+        jobId: job.id,
+        personId: person.id,
+        occurredAt: daysAgo(age),
+      });
+      await deletePerson(t.db, person.id);
+    }
+    const viewer = { side: "staff", personId: null } as const;
+    const read = () => getEmployerActivitySummary(t.db, context(), viewer);
+    expect((await read()).last30d.applications).toBe(2);
+    expect(first(await t.db.select().from(erasedSelectionCounts)).deadlines).toEqual([
+      new Date(now),
+      daysAgo(-29),
+    ]);
+    vi.setSystemTime(now + 1);
+    expect(await read()).toMatchObject({
+      total: { applications: 3 },
+      last30d: { applications: 1 },
+    });
+    expect(first(await listJobFunnelSummaries(t.db, context(), viewer)).reached.applied).toBe(3);
+  } finally {
+    vi.useRealTimers();
+  }
 });

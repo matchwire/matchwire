@@ -181,6 +181,7 @@ viewpoints:
       - name: Candidacy
         desc: One person's run through one job, and the artifacts it accretes.
         tables:
+          - public.erased_selection_counts
           - public.candidacies
           - public.candidacy_transitions
           - public.candidacy_decision_records

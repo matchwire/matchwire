@@ -378,6 +378,10 @@ export const CHOKE_WRITE_PROTECTION: Record<string, ChokeWriteProtection> = {
     owners: ["packages/db/src/candidacies.ts", "packages/db/src/pipeline.ts"],
     adr: "ADR-0089",
   },
+  erased_selection_counts: {
+    owners: ["packages/db/src/erased-selection-counts.ts"],
+    adr: "ADR-0092",
+  },
   candidacies: { owners: ["packages/db/src/candidacies.ts"], adr: "ADR-0089" },
   candidacy_transitions: { owners: ["packages/db/src/candidacies.ts"], adr: "ADR-0089" },
   // The decision-record ledger rides the deciding verb's own transaction

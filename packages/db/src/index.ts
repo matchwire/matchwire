@@ -132,6 +132,7 @@ export {
   type SharingEndSweepResult,
   sweepEndedSharing,
 } from "./sharing-end";
+export { pruneSelectionDeadlines } from "./erased-selection-counts";
 export {
   type CandidateProposalDetail,
   getCandidateContinueDecisionForPerson,
