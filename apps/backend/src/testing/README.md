@@ -512,8 +512,9 @@ from no other response. `withdrawn-material-absent`, below, is the one independe
 check of a successful document operation; a refused one is held by
 `refusal-no-effects` to leave the document rows unchanged. Independent checks cover draft ownership, persisted
 interest and message body/sender/thread; no agreement or persuasion score exists.
-`interest-persisted` reads the row of the person the connection acts for, so a call
-that leaves `actorPersonId` out is judged like one that names them.
+A call that leaves `personId` or `actorPersonId` out acts for the person the connection
+is bound to. `interest-persisted`, `annotation-private`, `own-decision-persisted`,
+`disclosure-not-retroactive` and the thread checks judge it like one that names them.
 The relay asks of a call only the checks admission would take a claim of on it
 (`supportedCheck`), because one unanswered check keeps a whole record from passing;
 where a read below is untested for its actor, arguments or filter, a record the

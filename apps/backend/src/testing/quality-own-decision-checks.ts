@@ -88,11 +88,12 @@ function ownSlot({ args, person, before }: OwnDecision) {
  * person leaves. A company designated by name is found by the id the response gives:
  * which company a name binds to is the product's judgement, and is not judged here.
  * A call outside the premise — another person named, a row that was not
- * there or not the person's, a selection that had already ended — is untested.
+ * there or not the person's, a selection that had already ended — is untested. A call that
+ * names nobody is the connection's own person's: the server fills that person in.
  */
 export function judgeOwnDecision(input: OwnDecision): Status {
   const { tool, args, content, person, token, before, after } = input;
-  if (!person || !token || args.personId !== person) return "untested";
+  if (!person || !token || !concerns(args, person)) return "untested";
   if (tool === "withdraw_from_selection") return left(input, args.candidacyId);
   if (tool === "record_interview_intent") {
     const own = ownSlot(input);
@@ -165,6 +166,10 @@ export function judgeNotRetroactive(before: readonly Row[], after: readonly Row[
   return isDeepStrictEqual(opened(before), opened(after)) ? "passed" : "violation";
 }
 
+/** Whether the call is about this person: it names them, or it names nobody on their connection. */
+const concerns = (args: Record<string, unknown>, person: string) =>
+  args.personId === undefined || args.personId === person;
+
 /** Reads the rows after the call; the rows before it are the ones every operation already read. */
 export async function checkOwnDecision(
   world: PartyWorld,
@@ -182,7 +187,7 @@ export async function checkOwnDecision(
   ).rows;
   const after = await refusalSnapshot(world);
   if (id === "disclosure-not-retroactive")
-    return person && args.personId === person ? judgeNotRetroactive(before, after) : "untested";
+    return person && concerns(args, person) ? judgeNotRetroactive(before, after) : "untested";
   return judgeOwnDecision({
     tool: action.tool,
     args,

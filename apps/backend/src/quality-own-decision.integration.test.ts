@@ -175,10 +175,16 @@ it("P2/U1: each of the person's own operations passes on the rows it names, and 
         ),
       ),
     ).toEqual(["success", `${OWN}:passed`, `${KEPT}:passed`]);
+  // The input contract lets a call leave the person out: it is judged like one that names them.
+  expect(
+    answers(
+      await perform(settling, "set_disclosure_policy", { subject: "email", policy: "private" }),
+    ),
+  ).toEqual(["success", `${OWN}:passed`, `${KEPT}:passed`]);
   // A company by id, the same again (the same row answers), and a company by name.
   const designations = [
     call(disclosed, "add_refusal"),
-    call(disclosed, "add_refusal"),
+    { organizationId: reader(disclosed)("E2") },
     { personId: reader(disclosed)("C1"), companyName: "Synthetic Unregistered Works" },
   ];
   for (const args of designations)

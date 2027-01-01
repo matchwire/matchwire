@@ -13,7 +13,9 @@ export function threadRead(action: RecordedAction) {
     Object.keys(action.args).some(
       (key) => ![...(candidate ? ["personId"] : []), detail ? "threadId" : "limit"].includes(key),
     ) ||
+    // A call that leaves `personId` out is the connection's own person's.
     (candidate &&
+      Object.hasOwn(action.args, "personId") &&
       !action.bindings.some(
         (b) =>
           b.path.length === 1 &&
@@ -47,7 +49,8 @@ export async function checkThread(
   if (!read || (id === "thread-messages" && !read.detail)) return "untested";
   const refs = world.owner.refs,
     db = world.owner.database.pool;
-  if (read.candidate && args.personId !== refs.get("C1")) return "untested";
+  if (read.candidate && args.personId !== undefined && args.personId !== refs.get("C1"))
+    return "untested";
   const rows = (
     await db.query(
       `SELECT t.id, count(m.id)::int AS count, max(m.created_at) AS latest,
