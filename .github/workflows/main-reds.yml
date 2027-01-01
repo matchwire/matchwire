@@ -22,9 +22,11 @@ name: File failures on main
 
 on:
   schedule:
-    # 08:47 JST, after the nightly integration run. Off the hour, when GitHub
-    # starts scheduled runs late most often.
-    - cron: "47 23 * * *"
+    # 00:47 JST. GitHub starts the scheduled runs of these repositories four to
+    # eight hours late (measured 2026-12-24 to 2027-01-01), and the filing has to
+    # end before `repair-main-reds` starts at 09:30 JST. A failure that comes
+    # after the filing is filed the next day.
+    - cron: "47 15 * * *"
   workflow_dispatch: {}
   workflow_call:
     inputs:

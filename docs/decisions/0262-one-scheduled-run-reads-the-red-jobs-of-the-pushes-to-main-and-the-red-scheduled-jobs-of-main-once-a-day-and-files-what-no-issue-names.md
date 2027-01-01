@@ -4,7 +4,8 @@ Status: Accepted (2026-11-24), revised in place 2026-12-31 — the production
 deploy's red runs are read too; amended 2026-12-31 — the reds are filed as
 issues of this repository under the label `main-red`, and a red of the
 production deploy is not filed; amended 2027-01-01 — a CI workflow without a
-model files the reds
+model files the reds, and it is set hours ahead of the repair because GitHub
+starts scheduled runs late
 
 ## Context
 
@@ -114,8 +115,12 @@ only job by job.
 once a day and files each one that no issue names: the jobs of the pushes to
 `main` and of the release tags, of the runs a finished run started on `main`,
 and of the runs a schedule started.** The workflow is `main-reds.yml`. It
-starts shortly before 09:00 in the maintainer's time, after the nightly
-integration run has finished, and runs `main-reds-file.mjs` of the harness
+is set for 00:47 in the maintainer's time, because GitHub starts the scheduled
+runs of these repositories four to eight hours late (measured 2026-12-24 to
+2027-01-01) and the filing has to end before `repair-main-reds` starts at
+09:30. It does not wait for the nightly integration run, which starts as late:
+a failure that comes after the filing is filed the next day. The workflow runs
+`main-reds-file.mjs` of the harness
 package. That program takes four readings, which `mw-main-reds` also prints for
 a person. The first lists the
 `ci.yml` jobs that failed or timed out on the pushes to `main` in the last 48
