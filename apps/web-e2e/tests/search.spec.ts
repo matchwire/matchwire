@@ -4,6 +4,7 @@ import { EMBEDDING_DIMENSIONS } from "@matchwire/db";
 import { scenePersonByEmail } from "../helpers/candidate-seed";
 import { withDb } from "../helpers/db";
 import { E2E_EMBEDDING_MODEL, embeddingFor } from "../helpers/embeddings";
+import { expectHydrated } from "../helpers/hydration";
 import { rebuildJobSkillVocabulary } from "../helpers/job-skill-terms";
 import { personByEmail, signIn } from "../helpers/session";
 import { expectTypedValuesFold } from "../helpers/typed-value-fold";
@@ -324,6 +325,42 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
     "true",
   );
   await expect(page.getByTestId("search-band-emp-INTERN")).toHaveAttribute("aria-pressed", "false");
+  // Send the last digit through the keyboard. Filling the field again would
+  // refocus it and hide an overlay that stole the keystroke.
+  const read = (url: URL) => url.pathname === "/search.data";
+  await page.route(read, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  const salary = page.getByTestId("search-band-salary-min-JPY");
+  await salary.fill("800000");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  await page.keyboard.press("0");
+  await expect(salary).toBeFocused();
+  await expect(salary).toHaveValue("8000000");
+  await expect(page).toHaveURL((url) => url.searchParams.get("sal") === "JPY:8000000");
+  await expect(page.getByTestId("search-frame-count")).toHaveText("2");
+  await page.getByTestId("search-reset-overrides").click();
+  await expect(page).toHaveURL(/\/search$/);
+
+  // Keep editing across fields before the first request can settle.
+  const first = page.waitForRequest((request) => read(new URL(request.url())));
+  await page.getByTestId("search-band-emp-FULL_TIME").click();
+  await first;
+  await salary.click();
+  await salary.fill("8000000");
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get("emp") === "PART_TIME" && url.searchParams.get("sal") === "JPY:8000000",
+  );
+  await expect(page.getByTestId("search-frame-count")).toHaveText("0");
+  await expect(page.getByTestId("browse-empty")).toBeVisible();
+  await expect(page.getByTestId("browse-list")).toHaveCount(0);
+  await page.unroute(read);
+  await page.getByTestId("search-chip-remove-sal").click();
+  await expect(page.getByTestId("search-frame-count")).toHaveText("6");
+  await page.getByTestId("search-reset-overrides").click();
+  await expect(page).toHaveURL(/\/search$/);
 
   // --- Office frequency: always a range, the conditions page's rule ---------
   // No saved value = the whole scale pressed (no unset face, no reset hand).
@@ -477,6 +514,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
   // the chip alone; `skl=` is absence (not 400). That an empty value
   // among values is refused is held by `search-params.test.ts` in apps/web.
   await page.goto("/search?skl=Go&emp=FULL_TIME");
+  await expectHydrated(page);
   await expect(page.getByTestId("search-chip-skl")).toBeVisible();
   await expect(page.getByTestId("search-chip-emp")).toBeVisible();
   await expect(page.getByTestId("search-frame-count")).toHaveText("2");
@@ -494,6 +532,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
 
   // Submitted free text still excludes jobs outside the saved frame.
   await page.goto("/search");
+  await expectHydrated(page);
   await page.getByTestId("search-query").fill(matchText);
   await page.getByTestId("search-submit").click();
   await expect(page.getByTestId(`hit-${inFrame[0]}`)).toBeVisible();
@@ -522,6 +561,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
   // is the one chunk-bearing in-frame hit under either word, and a word no
   // posting lists empties the result.
   await page.goto("/search?skl=Go");
+  await expectHydrated(page);
   await page.getByTestId("search-query").fill(matchText);
   await page.getByTestId("search-submit").click();
   await expect(page).toHaveURL(/q=/);
@@ -569,6 +609,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
 
   // Empty results expose a path back to condition review.
   await page.goto("/search?sal=JPY:99000000");
+  await expectHydrated(page);
   await expect(page.getByTestId("browse-empty")).toBeVisible();
   await page.getByTestId("browse-empty-open-band").click();
   await expect(page.getByTestId("search-band")).toBeVisible();
@@ -577,6 +618,7 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
   // shared shell header is outside this surface's responsibility.
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/search");
+  await expectHydrated(page);
   await expect(page.getByTestId("browse-list")).toBeVisible();
   await page.getByTestId("search-band-toggle").click();
   await expect(page.getByTestId("search-band")).toBeVisible();
@@ -662,6 +704,7 @@ test("Saved jobs include past interests outside the frame and support removal an
 
   // Express through the UI — the ONE writer path end-to-end (ADR-0084).
   await page.goto(`/search/${inFrameJob}`);
+  await expectHydrated(page);
   await page.getByTestId("job-star").click();
   // The star turns on optimistically; the toast comes from the server's
   // answer, so it is the proof the write landed before the next goto.
@@ -670,11 +713,13 @@ test("Saved jobs include past interests outside the frame and support removal an
   // The button names its next operation (D-153): Unsave once the star is on.
   await expect(page.getByTestId("job-star")).toHaveText("Unsave");
   await page.goto(`/search/${outFrameJob}`);
+  await expectHydrated(page);
   await expect(page.getByTestId("job-star")).toHaveText("Save");
   await page.getByTestId("job-star").click();
   await expect(page.getByTestId("toast").filter({ hasText: "Saved to your list" })).toBeVisible();
   await expect(page.getByTestId("job-star")).toHaveAttribute("data-saved", "true");
   await page.goto(`/search/${stalledJob}`);
+  await expectHydrated(page);
   await page.getByTestId("verb-interested").click();
   await expect(page.getByTestId("my-verb")).toBeVisible();
 
@@ -704,6 +749,7 @@ test("Saved jobs include past interests outside the frame and support removal an
 
   // Switching tabs preserves URL condition overrides.
   await page.goto("/search?emp=FULL_TIME");
+  await expectHydrated(page);
   await page.getByTestId("search-tab-interests").click();
   await expect(page).toHaveURL(/tab=interests/);
   await expect(page).toHaveURL(/emp=FULL_TIME/);
@@ -784,6 +830,7 @@ test("Saved jobs include past interests outside the frame and support removal an
   await expect(page.getByTestId("interests-list")).toBeVisible();
 
   await page.goto(`/search/${stalledJob}`);
+  await expectHydrated(page);
   await page.getByTestId("verb-withdraw-interest").click();
   await expect(
     page.getByTestId("toast").filter({ hasText: "Withdrew your interest" }),

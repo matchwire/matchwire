@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider } from "react-i18next";
 import {
+  Link,
   createMemoryRouter,
   createRoutesStub,
   data,
@@ -232,6 +233,7 @@ async function mount(data_: LoaderData = loaderData()): Promise<void> {
 }
 
 afterEach(async () => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   table.components = {};
   // Drain the module-level toast store (close every live toast) so entries
@@ -387,6 +389,7 @@ async function mountReadingUrl(
   initialEntry: string,
   overrides: Record<string, unknown> = {},
   Component: ComponentType = Host,
+  destination: Promise<unknown> | null = null,
 ): Promise<void> {
   received = [];
   responses = [];
@@ -414,6 +417,7 @@ async function mountReadingUrl(
         HydrateFallback: () => null,
         Component,
       },
+      { path: "/org/jobs", loader: () => destination, element: <div /> },
     ],
     { initialEntries: [initialEntry] },
   );
@@ -451,6 +455,51 @@ async function settleDebounce(): Promise<void> {
 
 const searchValue = (): string => (byTestId("org-members-search") as HTMLInputElement).value;
 const urlParams = (): URLSearchParams => new URLSearchParams(router.state.location.search);
+
+it.each([
+  ["/org/members", false],
+  ["/org/members", true],
+  ["/org/members?tab=invites", false],
+  ["/org/members?tab=invites", true],
+] as const)(
+  "leaves %s without a delayed search when the next page waits: %s",
+  async (url, slow) => {
+    const destination = deferred();
+    await mountReadingUrl(
+      url,
+      {},
+      () => (
+        <>
+          <Host />
+          <Link to="/org/jobs" data-testid="jobs">
+            Jobs
+          </Link>
+        </>
+      ),
+      slow ? destination.promise : null,
+    );
+    vi.useFakeTimers();
+    await typeSearch("a");
+    await click("jobs");
+    await act(() => vi.advanceTimersByTimeAsync(301));
+    await act(async () => destination.resolve(null));
+    expect(reads).toEqual([url]);
+    expect(router.state.location.pathname).toBe("/org/jobs");
+  },
+);
+
+it("searches once 300ms after the last key", async () => {
+  await mountReadingUrl("/org/members");
+  vi.useFakeTimers();
+  await typeSearch("a");
+  await act(() => vi.advanceTimersByTimeAsync(200));
+  await typeSearch("ab");
+  await act(() => vi.advanceTimersByTimeAsync(299));
+  expect(reads).toHaveLength(1);
+  await act(() => vi.advanceTimersByTimeAsync(1));
+  expect(reads).toHaveLength(2);
+  expect(urlParams().get("q")).toBe("ab");
+});
 
 it("places only Invite at the end of the first card row without an explanation", async () => {
   await mount();
