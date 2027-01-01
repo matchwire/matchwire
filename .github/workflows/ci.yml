@@ -343,8 +343,11 @@ jobs:
           [ -z "$others" ] || refuse "it also changes ${others//$'\n'/ }"
           modes="$(git diff --no-renames --summary HEAD^1 HEAD)"
           [ -z "$modes" ] || refuse "it adds, deletes or re-modes a file: $modes"
+          # Only the lines that release-please writes: the marked ones and a
+          # top-level version key. A dependency's range can hold the same digits.
+          own='/x-release-please-version|^  "(version|\.)": /'
           for file in "${bumped[@]}"; do
-            git show "HEAD^1:$file" | sed "s/${old//./\\.}/$new/g" > "$RUNNER_TEMP/expected"
+            git show "HEAD^1:$file" | sed -E "${own}s/${old//./\\.}/$new/g" > "$RUNNER_TEMP/expected"
             git show "HEAD:$file" > "$RUNNER_TEMP/actual"
             cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual" ||
               refuse "$file differs from $old replaced by $new"
