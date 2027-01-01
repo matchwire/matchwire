@@ -1,3 +1,5 @@
+import { type CappableResponse, readBodyCapped } from "@matchwire/vc";
+
 /**
  * The one HTTP core every provider module rides (ADR-0148). Its invariant is
  * PINNING, not filtering: a request can only be constructed against the
@@ -29,12 +31,7 @@ export type ConnectorFetchFn = (
     redirect: "manual";
     signal: AbortSignal;
   },
-) => Promise<{
-  status: number;
-  headers: { get(name: string): string | null };
-  text(): Promise<string>;
-  arrayBuffer(): Promise<ArrayBuffer>;
-}>;
+) => Promise<CappableResponse & { status: number }>;
 
 export type ConnectorResponse = Awaited<ReturnType<ConnectorFetchFn>>;
 
@@ -107,26 +104,16 @@ export async function connectorRequest(
   return response;
 }
 
-/**
- * Read a text body under the byte cap (declared content-length first, then
- * the measured quantity — a chunked body without content-length is bounded
- * by the request timeout).
- */
+/** Read a text body under the byte cap. */
 export async function readConnectorText(response: ConnectorResponse): Promise<string> {
-  assertDeclaredLength(response);
-  const body = await response.text();
-  if (Buffer.byteLength(body, "utf8") > CONNECTOR_FETCH_MAX_BYTES) {
-    throw new ConnectorContentTooLargeError();
-  }
-  return body;
+  return new TextDecoder().decode(await readConnectorBytes(response));
 }
 
-/** Read a binary body under the byte cap. */
+/** Read a binary body, and stop as soon as it passes the byte cap. */
 export async function readConnectorBytes(response: ConnectorResponse): Promise<Uint8Array> {
-  assertDeclaredLength(response);
-  const buffer = await response.arrayBuffer();
-  if (buffer.byteLength > CONNECTOR_FETCH_MAX_BYTES) throw new ConnectorContentTooLargeError();
-  return new Uint8Array(buffer);
+  const body = await readBodyCapped(response, CONNECTOR_FETCH_MAX_BYTES);
+  if (body === null) throw new ConnectorContentTooLargeError();
+  return body;
 }
 
 /** Read + parse a JSON body under the byte cap; a 2xx with unparseable JSON is an API error. */
@@ -137,9 +124,4 @@ export async function readConnectorJson(response: ConnectorResponse): Promise<un
   } catch {
     throw new ConnectorApiError(response.status, "response is not JSON");
   }
-}
-
-function assertDeclaredLength(response: ConnectorResponse): void {
-  const declared = Number(response.headers.get("content-length") ?? "0");
-  if (declared > CONNECTOR_FETCH_MAX_BYTES) throw new ConnectorContentTooLargeError();
 }
