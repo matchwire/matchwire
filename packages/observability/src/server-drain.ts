@@ -59,9 +59,9 @@ import type { Socket } from "node:net";
  * A connection whose response was over while its request was still arriving
  * owes nothing and is not idle yet — a refusal written before the body was
  * read leaves one. It is closed by the same sweep when the rest of that
- * request has arrived: Node discards a body nobody began to read. A body that
- * a handler began to read and left paused is not discarded, so its request
- * never ends, and that connection is left to the keep-alive timeout.
+ * request has arrived: Node discards a body nobody began to read. If the
+ * handler read part of the body and paused, Node leaves the rest unread.
+ * At shutdown we close that connection once it owes no more responses.
  *
  * Call it once the server exists and before `server.close()`. Every request
  * is followed, whatever answers it: it listens on the server, ahead of the
@@ -78,6 +78,24 @@ export function closeConnectionsOnceAnswered(server: Server): () => void {
   // it is over — it goes when the connection does.
   const owed = new WeakMap<Socket, ServerResponse[]>();
 
+  // The latest request can outlive its response. Only that request can
+  // still be arriving on this connection.
+  const incoming = new WeakMap<Socket, IncomingMessage>();
+
+  function closePausedUpload(socket: Socket): void {
+    const request = incoming.get(socket);
+    if (
+      request?.readableDidRead &&
+      !request.complete &&
+      request.isPaused() &&
+      owed.get(socket)?.length === 0
+    ) {
+      // end() alone leaves the paused read side open. As with Node's
+      // Connection: close, finish writing and let go of both sides.
+      socket.destroySoon();
+    }
+  }
+
   const follow = (socket: Socket): ServerResponse[] => {
     let responses = owed.get(socket);
     if (responses === undefined) {
@@ -86,6 +104,7 @@ export function closeConnectionsOnceAnswered(server: Server): () => void {
       connections.add(socket);
       socket.once("close", () => {
         connections.delete(socket);
+        incoming.delete(socket);
         sweepIfOwed();
       });
     }
@@ -128,9 +147,15 @@ export function closeConnectionsOnceAnswered(server: Server): () => void {
     const socket = request.socket;
     const responses = follow(socket);
     responses.push(response);
+    incoming.set(socket, request);
+    request.on("pause", () => {
+      // Let the parser finish this chunk and enqueue any pipelined request.
+      if (stopping) queueMicrotask(() => closePausedUpload(socket));
+    });
     response.once("close", () => {
       const at = responses.indexOf(response);
       if (at !== -1) responses.splice(at, 1);
+      if (stopping) closePausedUpload(socket);
       sweepIfOwed();
     });
     // A response can be over before its request has all arrived: a handler
@@ -138,6 +163,7 @@ export function closeConnectionsOnceAnswered(server: Server): () => void {
     // and yet it is not idle for the sweep at the stop, so the sweep is asked
     // again once the rest of that request is in.
     request.once("end", () => {
+      if (incoming.get(socket) === request) incoming.delete(socket);
       if (stopping && responses.length === 0) server.closeIdleConnections();
     });
     if (stopping) endWithLast(socket);
@@ -145,6 +171,9 @@ export function closeConnectionsOnceAnswered(server: Server): () => void {
   return () => {
     if (stopping) return;
     stopping = true;
-    for (const socket of connections) endWithLast(socket);
+    for (const socket of connections) {
+      endWithLast(socket);
+      closePausedUpload(socket);
+    }
   };
 }

@@ -1,5 +1,11 @@
 import { once } from "node:events";
-import { createServer, type RequestListener, type Server, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type RequestListener,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 import { type AddressInfo, connect, type Socket } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { closeConnectionsOnceAnswered } from "./server-drain";
@@ -541,6 +547,64 @@ describe("closeConnectionsOnceAnswered", () => {
     expect(performance.now() - arrivedAt).toBeLessThan(PROMPT_MS);
     expect(head(client)).toMatch(/^HTTP\/1\.1 401 /);
   });
+
+  it.each(["before", "after"])(
+    "closes an answered upload that pauses %s the stop and waits for another upload's answer",
+    async (when) => {
+      let early: IncomingMessage | undefined;
+      let answer: (() => void) | undefined;
+      const { server, port } = await listen((request, response) => {
+        request.once("data", () => {
+          if (request.url === "/waiting") {
+            request.pause();
+            answer = () => response.end("whole answer");
+            return;
+          }
+          early = request;
+          if (when === "before") request.pause();
+          else request.once("data", () => request.pause());
+          response.end("early answer");
+        });
+      });
+      const beginStop = closeConnectionsOnceAnswered(server);
+      const upload = (path: string) =>
+        `POST ${path} HTTP/1.1\r\nHost: x\r\nContent-Length: 524288\r\n\r\nx`;
+      const rest = "a".repeat(512 * 1024 - 1);
+      const waiting = await open(port);
+      waiting.send(upload("/waiting"));
+      const answered = await open(port);
+      answered.send(upload("/early") + (when === "before" ? rest : ""));
+      await until(
+        "the server never took both uploads",
+        () => answer !== undefined && answered.received().endsWith("early answer"),
+      );
+      expect(early?.isPaused()).toBe(when === "before");
+      expect(early?.complete).toBe(false);
+      expect(early?.readableEnded).toBe(false);
+      expect(answered.socket.closed).toBe(false);
+
+      let closed = false;
+      const stoppedAt = performance.now();
+      beginStop();
+      server.close(() => {
+        closed = true;
+      });
+      if (when === "after") answered.send(rest);
+      // Closing with unread bytes can reset the socket after the complete answer.
+      await until("the answered upload stayed open", () => answered.socket.closed);
+      expect(early?.isPaused()).toBe(true);
+      expect(performance.now() - stoppedAt).toBeLessThan(PROMPT_MS);
+      expect(waiting.socket.closed).toBe(false);
+      expect(closed).toBe(false);
+
+      answer?.();
+      await until("the listener never closed", () => closed);
+      await until("the delayed answer was cut short", () =>
+        waiting.received().endsWith("whole answer"),
+      );
+      expect(performance.now() - stoppedAt).toBeLessThan(PROMPT_MS);
+    },
+  );
 
   /**
    * A handler that writes its own `Connection: keep-alive` — an event stream
