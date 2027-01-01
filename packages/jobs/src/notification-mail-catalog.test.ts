@@ -11,6 +11,7 @@ import {
   CANDIDATE_NOTIFICATION_MAIL_KINDS,
   type CandidateNotificationMailKind,
 } from "./notification-landing";
+import { renderPushPayload } from "./deliver-push";
 import { notifications } from "./notification-locales";
 import {
   candidacyStageChangedMail,
@@ -214,6 +215,22 @@ describe("notification mail catalog", () => {
         expect(declined.subject).not.toContain(retired);
         expect(declined.text).not.toContain(retired);
       }
+    },
+  );
+
+  it.each(SUPPORTED_LOCALES)(
+    "%s sends only the first line of the offer mail in a push",
+    (locale) => {
+      const landingPath = "/engagements/22222222-2222-4222-8222-222222222222";
+      const options = { locale, landingPath, webUrl: "https://app.example.com" };
+      const mail = candidacyStageChangedMail("offered", options);
+      const push = renderPushPayload("candidacy_stage_changed", "ref", {
+        ...options,
+        stageArm: "offered",
+      });
+      expect(push.body).toBe(mail.text.split("\n")[0]);
+      expect(push.body.trim()).not.toBe("");
+      expect(push.url).toBe(options.webUrl + landingPath);
     },
   );
 

@@ -1,7 +1,7 @@
 {
   "name": "list_selections",
   "title": "List a person's selection records",
-  "description": "List the person's selection records across companies, most recently changed first. Start with this for state, pinned profile version and job publication. On agreed terms the job title is null, jobPublished is false and agreementId identifies the terms. An unknown person returns no records. A null nextCursor marks the last page.",
+  "description": "List selections, newest change first. Start with this for state, pinned profile version and job publication. Agreed terms have agreementId, null jobTitle and jobPublished false. Unknown person yields none. A null nextCursor marks the last page. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.",
   "inputSchema": {
     "type": "object",
     "properties": {

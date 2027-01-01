@@ -254,6 +254,11 @@ export const withdrawFromSelectionTool = defineTool({
   },
 });
 
+const OFFER_REPLY =
+  "For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. " +
+  "Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. " +
+  "Use withdraw_from_selection to end selection.";
+
 export const listSelectionsTool = defineTool({
   kind: "read",
   name: "list_selections",
@@ -262,11 +267,11 @@ export const listSelectionsTool = defineTool({
   subject: { field: "personId", binding: "required" },
   title: "List a person's selection records",
   description:
-    "List the person's selection records across companies, most recently changed first. " +
-    "Start with this for state, pinned profile version and job publication. On agreed terms " +
-    "the job title is null, jobPublished is false and agreementId identifies the terms. An " +
-    "unknown person returns no records. " +
-    LAST_PAGE_SENTENCE,
+    "List selections, newest change first. Start with this for state, pinned profile version and job publication. " +
+    "Agreed terms have agreementId, null jobTitle and jobPublished false. Unknown person yields none. " +
+    LAST_PAGE_SENTENCE +
+    " " +
+    OFFER_REPLY,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
     personId: z.uuid().describe(CONNECTED_PERSON_ID),
@@ -294,10 +299,9 @@ export const getSelectionTool = defineTool({
   subject: { field: "personId", binding: "required" },
   title: "Get one selection record with its timeline",
   description:
-    "Read the person's selection history and interview slots for one job or agreement. Start " +
-    "with list_selections. Read the chat with get_conversation if open. Check each response " +
-    "before using respond_interview_slot. Missing and other people's records refuse " +
-    "identically.",
+    "Read selection history and slots. Start with list_selections. Read open chats with get_conversation. " +
+    "Check responses before respond_interview_slot. Missing and others' records fail alike. " +
+    OFFER_REPLY,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
     personId: z.uuid().describe(CONNECTED_PERSON_ID),

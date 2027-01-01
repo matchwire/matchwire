@@ -19,6 +19,7 @@ import {
   JOURNEY_STAGE_ORDER,
   journeyStageLabels,
   nextWhatLabel,
+  offerGuidance,
 } from "./candidate-journey-labels";
 
 /**
@@ -102,6 +103,13 @@ describe("candidate-journey-labels single source", () => {
       "比較できません",
     ]);
   });
+});
+
+it("only shows reply instructions until the company records acceptance", () => {
+  expect(offerGuidance(t, "interviewing")).toBeNull();
+  expect(offerGuidance(t, null)).toBeNull();
+  expect(offerGuidance(t, "offered")?.text).toBe(jaEngagementsCatalog.offer.reply);
+  expect(offerGuidance(t, "accepted")?.text).toBe(jaEngagementsCatalog.offer.accepted);
 });
 
 describe("nextWhatLabel", () => {

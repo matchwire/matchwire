@@ -773,10 +773,82 @@ describe("standalone engagement links (D-212)", () => {
     employerContact: null,
   };
 
+  it.each(["offered", "accepted"] as const)(
+    "keeps a missing interview answer historical when %s",
+    (candidacyState) => {
+      const page = render(
+        timelineFixture({
+          stage: "awaiting",
+          candidacyState,
+          nextActor: candidacyState === "accepted" ? "their_agent" : "you",
+          confirmedSlot,
+        }),
+      );
+      expect(page).not.toContain("engagement-pair-decide-link");
+      expect(page).not.toContain("engagement-next-actor");
+      expect(page).not.toContain(jaTestInstance().t("decisions:stage.awaiting"));
+      expect(page).toContain(
+        jaTestInstance().t(
+          candidacyState === "accepted" ? "engagements:offer.accepted" : "engagements:offer.reply",
+        ),
+      );
+      expect(page).toContain(`href="/conversations/${THREAD_ID}"`);
+    },
+  );
+
+  it("shows how to reply after choosing to continue even without a chat", () => {
+    const page = render(
+      timelineFixture({
+        stage: "awaiting",
+        candidacyState: "offered",
+        nextActor: "you",
+        threadId: null,
+        confirmedSlot: {
+          ...confirmedSlot,
+          candidateVerdict: "continue",
+          candidateVerdictAt: at(120),
+          employerVerdict: "passed",
+          employerVerdictAt: at(125),
+        },
+      }),
+    );
+    expect(page).toContain(jaTestInstance().t("engagements:offer.reply"));
+    expect(page).not.toContain("engagement-view-thread");
+    expect(page).not.toContain("engagement-handoff-note");
+    expect(page).not.toContain("engagement-pair-decide-link");
+  });
+
+  it("shows both the live meeting and the offer without a continuation link", () => {
+    const page = render(
+      timelineFixture({
+        stage: "meeting",
+        candidacyState: "offered",
+        nextActor: "you",
+        confirmedSlot: {
+          ...confirmedSlot,
+          startsAt: new Date(Date.now() - 60_000),
+          endsAt: new Date(Date.now() + 60_000),
+        },
+      }),
+    );
+    const t = jaTestInstance().t;
+    expect(page).toContain(t("decisions:stage.meeting"));
+    expect(texts(parentOfTestId(parseFragment(page), "engagement-next-what"))).toEqual([
+      t("engagements:offer.title"),
+      t("engagements:offer.reply"),
+    ]);
+    expect(page).not.toContain("engagement-pair-decide-link");
+  });
+
   it("gives job, decision, .ics and calendar links 44px targets", () => {
     const meeting = render(timelineFixture({ stage: "meeting", nextActor: "you", confirmedSlot }));
     const awaiting = render(
-      timelineFixture({ stage: "awaiting", nextActor: "you", confirmedSlot }),
+      timelineFixture({
+        stage: "awaiting",
+        candidacyState: "interviewing",
+        nextActor: "you",
+        confirmedSlot,
+      }),
     );
     const cancelled = render(
       timelineFixture({

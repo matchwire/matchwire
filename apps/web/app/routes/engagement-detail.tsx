@@ -1,4 +1,4 @@
-import type { EngagementTimeline } from "@matchwire/schema";
+import { type EngagementTimeline, PRE_OFFER_CANDIDACY_STATES } from "@matchwire/schema";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { data, Link, useFetcher } from "react-router";
@@ -10,6 +10,7 @@ import {
   journeyStageLabels,
   nextActorLabels,
   nextWhatLabel,
+  offerGuidance,
 } from "../components/candidate-journey-labels";
 import { JobContactLine } from "../components/job-contact-line";
 import { JobFactsCard } from "../components/job-facts-card";
@@ -333,8 +334,14 @@ export default function EngagementDetailPage({ loaderData }: Route.ComponentProp
     new Date(timeline.confirmedSlot.startsAt).getTime() <= Date.now()
       ? timeline.confirmedSlot
       : null;
-  const awaitingOwnResult = pairSlot !== null && pairSlot.candidateVerdict === null;
+  const offer = offerGuidance(t, timeline.candidacyState);
+  const awaitingOwnResult =
+    pairSlot !== null &&
+    timeline.stage !== "meeting" &&
+    pairSlot.candidateVerdict === null &&
+    PRE_OFFER_CANDIDACY_STATES.some((state) => state === timeline.candidacyState);
   const handedOff =
+    offer === null &&
     pairSlot !== null &&
     pairSlot.candidateVerdict === "continue" &&
     pairSlot.employerVerdict === "passed";
@@ -404,7 +411,9 @@ export default function EngagementDetailPage({ loaderData }: Route.ComponentProp
               ) : null}
               {timeline.stage !== null ? (
                 <StateChip tone="progress" data-testid="engagement-stage-chip">
-                  {stageLabels[timeline.stage]}
+                  {timeline.stage === "awaiting" && offer
+                    ? offer.title
+                    : stageLabels[timeline.stage]}
                 </StateChip>
               ) : null}
               <Chip tier="quiet" data-testid="engagement-via-chip">
@@ -421,24 +430,31 @@ export default function EngagementDetailPage({ loaderData }: Route.ComponentProp
                 className="border-fg-muted border-l-2 py-1.5 pl-3.5"
                 data-testid="engagement-nextbox"
               >
-                <p className="m-0 text-fg-faint text-sub">{t("nextBox.label")}</p>
-                <p
-                  className="m-0 font-bold text-fg text-section"
-                  data-testid="engagement-next-actor"
-                >
-                  {actorLabels[timeline.nextActor]}
-                </p>
+                {offer === null ? (
+                  <>
+                    <p className="m-0 text-fg-faint text-sub">{t("nextBox.label")}</p>
+                    <p
+                      className="m-0 font-bold text-fg text-section"
+                      data-testid="engagement-next-actor"
+                    >
+                      {actorLabels[timeline.nextActor]}
+                    </p>
+                  </>
+                ) : timeline.stage === "meeting" ? (
+                  <p className="m-0 font-semibold text-fg text-meta">{offer.title}</p>
+                ) : null}
                 <p
                   className="m-0 mt-0.5 text-fg-muted text-meta"
                   data-testid="engagement-next-what"
                 >
-                  {nextWhatLabel(t, {
-                    via: timeline.via,
-                    stage: timeline.stage,
-                    nextActor: timeline.nextActor,
-                    awaitingOwnResult: awaitingOwnResult,
-                    cancelledInterview: timeline.cancelledInterview !== null,
-                  })}
+                  {offer?.text ??
+                    nextWhatLabel(t, {
+                      via: timeline.via,
+                      stage: timeline.stage,
+                      nextActor: timeline.nextActor,
+                      awaitingOwnResult: awaitingOwnResult,
+                      cancelledInterview: timeline.cancelledInterview !== null,
+                    })}
                 </p>
                 {/* Scheduling answers live in ONE place — /decisions (the room
                   stays display + guidance): link the door when the

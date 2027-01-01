@@ -11,6 +11,7 @@ import {
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { answerAgreement, recordAgreement } from "./agreements";
+import { getCandidateContinueDecisionForPerson } from "./candidate-decisions";
 import { endSelection, transitionCandidacy } from "./candidacies";
 import { getEngagementTimeline, listEndedEngagements, listEngagements } from "./engagements";
 import { recordInterest } from "./interests";
@@ -335,6 +336,7 @@ describe("listEngagements", () => {
     expect(byJob.get(conversationJob)).toMatchObject({
       via: "interest",
       threadId: conversationId,
+      candidacyState: null,
       hasCancelledInterview: false,
       stage: "scheduling",
       nextActor: "their_agent",
@@ -429,6 +431,7 @@ describe("listEngagements", () => {
       hasPendingResultInput: true,
     });
     expect(byJob.get(offeredJob)).toMatchObject({
+      candidacyState: "offered",
       stage: "awaiting",
       nextActor: "you",
       hasPendingResultInput: false,
@@ -445,6 +448,41 @@ describe("listEngagements", () => {
       nextActor: "their_agent",
       hasPendingResultInput: false,
     });
+  });
+
+  it("closes the interview question when an offer precedes the candidate's answer", async () => {
+    const jobId = await seedJob();
+    const personId = candidate.id;
+    const { candidacy } = await openCandidacyForTest(t.db, { personId, jobId });
+    const candidacyId = candidacy.id;
+    const slot = await seedInterviewSlotForTest(t.db, context(), {
+      candidacyId,
+      startsAt: new Date(Date.now() - 5 * 86_400_000),
+    });
+    await confirmInterviewSlot(t.db, context(), { slotId: slot.id });
+
+    for (const candidacyState of ["applied", "offered", "accepted"] as const) {
+      if (candidacyState !== "applied") {
+        await transitionCandidacy(t.db, staffRecordViewer(context()), {
+          candidacyId,
+          to: candidacyState,
+        });
+      }
+      const decision = await getCandidateContinueDecisionForPerson(t.db, { personId, candidacyId });
+      expect(decision !== null).toBe(candidacyState === "applied");
+      const progress = {
+        candidacyState,
+        stage: "awaiting",
+        nextActor: candidacyState === "accepted" ? "their_agent" : "you",
+      };
+      expect(await listEngagements(t.db, { personId })).toMatchObject([
+        { ...progress, hasPendingResultInput: decision !== null },
+      ]);
+      expect(await getEngagementTimeline(t.db, { personId, jobId })).toMatchObject({
+        ...progress,
+        confirmedSlot: { id: slot.id, candidateVerdict: null },
+      });
+    }
   });
 
   it("a RUNNING interview stays stage meeting on all three spellings and flips to awaiting at the effective end", async () => {

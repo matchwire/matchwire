@@ -766,6 +766,7 @@ const engagement = (n: number, overrides: Partial<Engagement> = {}): Engagement 
   nextActor: "their_agent",
   latestEventAt: new Date("2026-07-01T00:00:00Z"),
   threadId: uuid(700 + n),
+  candidacyState: "applied",
   hasPendingResultInput: false,
   hasCancelledInterview: false,
   ...overrides,
@@ -863,12 +864,27 @@ describe("candidate home active engagements", () => {
       engagement(8, { ...awaiting, hasPendingResultInput: true }),
     ]);
     expect(onJob).toContain("この選考を続けるか答えましょう");
-    // Recorded (or an offered acceptance): the base table's own copy stands.
+    // Another reply after recording the interview result: the base table's own copy stands.
     const recorded = renderCandidateHome(top, "actively_looking", [
       engagement(9, { ...awaiting, hasPendingResultInput: false }),
     ]);
     expect(recorded).not.toContain("この選考を続けるか答えましょう");
     expect(recorded).toContain("面談を終えました。届いている確認への返答は自分の番です");
+  });
+
+  it("shows offer guidance on jobs and agreed terms without claiming the person owes a reply", () => {
+    const offered = { candidacyState: "offered", stage: "awaiting", nextActor: "you" } as const;
+    const board = renderCandidateHome(top, "actively_looking", [
+      engagement(1, { ...offered, threadId: null }),
+      engagement(2, { ...offered, jobId: null, jobTitle: null, agreementId: uuid(802) }),
+      engagement(3, { ...offered, candidacyState: "accepted", nextActor: "their_agent" }),
+    ]);
+    expect(board).toContain(`href="/engagements/${uuid(601)}"`);
+    expect(board).toContain(`href="/conversations/${uuid(702)}"`);
+    expect(board).not.toContain("次: 自分");
+    expect(board).not.toContain(jaTestInstance().t("decisions:stage.awaiting"));
+    expect(board).toContain(jaTestInstance().t("engagements:offer.accepted"));
+    expect(board.split(jaTestInstance().t("engagements:offer.reply"))).toHaveLength(3);
   });
 
   it("shows canceled interviews under scheduling with the same pending dates message as the room", () => {
