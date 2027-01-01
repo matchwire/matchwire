@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/matchwire/matchwire/compare/v0.12.2...v0.13.0) (2027-01-01)
+
+
+### Features
+
+* **report:** let staff review a draft after confirming an interview ([#91](https://github.com/matchwire/matchwire/issues/91)) ([ff3caf0](https://github.com/matchwire/matchwire/commit/ff3caf0f0a977534a58cf220aca39d101dfc84c5))
+
 ## [0.12.2](https://github.com/matchwire/matchwire/compare/v0.12.1...v0.12.2) (2027-01-01)
 
 
