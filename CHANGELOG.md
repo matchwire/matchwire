@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/matchwire/matchwire/compare/v0.4.0...v0.5.0) (2027-01-01)
+
+
+### Features
+
+* **pipeline:** record a return or transfer with the new hire ([#25](https://github.com/matchwire/matchwire/issues/25)) ([4d9a473](https://github.com/matchwire/matchwire/commit/4d9a47380b4bbc875114dd18fd664f5208d8bc65))
+
 ## [0.4.0](https://github.com/matchwire/matchwire/compare/v0.3.1...v0.4.0) (2027-01-01)
 
 

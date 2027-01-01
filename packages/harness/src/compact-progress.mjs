@@ -94,7 +94,7 @@ function plan(text) {
   }
   if (keepCount >= entries.length) return null;
 
-  const parsed = entries.map(parseEntry);
+  const parsed = entries.map((line) => parseEntry(line));
   const open = openKeys(parsed);
   const cut = entries.length - keepCount;
   const archived = [];

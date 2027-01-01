@@ -150,7 +150,7 @@ dependencies:
     .claude/hooks/harness/scripts/guard-bash-background.mjs: sha256:eb2cde94ecf33b95c2cc8bfd01e69c8b599f93288a3339a8b7277c9b747db1ac
     .claude/hooks/harness/scripts/guard-file-main-reds.mts: sha256:f10adb1c0764b6cc455e62cdd1ec93b780c6a0cb85b7379672abe026fabb4eb5
     .claude/hooks/harness/scripts/guard-subagent-sendmessage.mjs: sha256:377e9c417b7bf62517b9411eb4baa85e75d17a47d3efc9585ad714a8807c830c
-    .claude/hooks/harness/scripts/harness-config.mjs: sha256:a6e66e217ef2c8cad9f655e62033f54a541620b869417246be7a730c84c57944
+    .claude/hooks/harness/scripts/harness-config.mjs: sha256:f7d81c00253a0a380865b6606d1bceb990a967b79f295a73ff96380de6806c35
     .claude/hooks/harness/scripts/hook-common.mjs: sha256:6c29634181833751e74654013c9b73653e98d198395cf20cc60bec107a2084c3
     .claude/hooks/harness/scripts/post-write.mjs: sha256:3225d6f2a6b11bde68f2c1d437058c41e7ce6231a4582072fd3fd5df8013655b
     .claude/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
@@ -186,13 +186,13 @@ dependencies:
     .codex/hooks/harness/scripts/guard-bash-background.mjs: sha256:eb2cde94ecf33b95c2cc8bfd01e69c8b599f93288a3339a8b7277c9b747db1ac
     .codex/hooks/harness/scripts/guard-file-main-reds.mts: sha256:f10adb1c0764b6cc455e62cdd1ec93b780c6a0cb85b7379672abe026fabb4eb5
     .codex/hooks/harness/scripts/guard-subagent-sendmessage.mjs: sha256:377e9c417b7bf62517b9411eb4baa85e75d17a47d3efc9585ad714a8807c830c
-    .codex/hooks/harness/scripts/harness-config.mjs: sha256:a6e66e217ef2c8cad9f655e62033f54a541620b869417246be7a730c84c57944
+    .codex/hooks/harness/scripts/harness-config.mjs: sha256:f7d81c00253a0a380865b6606d1bceb990a967b79f295a73ff96380de6806c35
     .codex/hooks/harness/scripts/hook-common.mjs: sha256:6c29634181833751e74654013c9b73653e98d198395cf20cc60bec107a2084c3
     .codex/hooks/harness/scripts/post-write.mjs: sha256:3225d6f2a6b11bde68f2c1d437058c41e7ce6231a4582072fd3fd5df8013655b
     .codex/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
   source: local
   local_path: ./harness
-  content_hash: sha256:e1a864812af3c4af79afe78a87c79944e070142615714831b69fa604198faab3
+  content_hash: sha256:9a4e32c1bc4c10c52ced5ddc8f7d32d9f1bb744fd1dbcac48dd3452014c179c8
 deployments:
 - kind: project-relative
   target: claude
@@ -283,7 +283,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:a6e66e217ef2c8cad9f655e62033f54a541620b869417246be7a730c84c57944
+  content_hash: sha256:f7d81c00253a0a380865b6606d1bceb990a967b79f295a73ff96380de6806c35
 - kind: project-relative
   target: claude
   value: .claude/hooks/harness/scripts/hook-common.mjs
@@ -1138,7 +1138,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:a6e66e217ef2c8cad9f655e62033f54a541620b869417246be7a730c84c57944
+  content_hash: sha256:f7d81c00253a0a380865b6606d1bceb990a967b79f295a73ff96380de6806c35
 - kind: project-relative
   target: codex
   value: .codex/hooks/harness/scripts/hook-common.mjs
