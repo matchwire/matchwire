@@ -23,25 +23,42 @@ export async function isNewMatchingPaused(organizationId: string, db?: unknown):
     .accepts;
 }
 
+/** Keep the module's reasons out of discovery. Only the owner and job IDs matter. */
+export async function discoveryExclusion(
+  organizationId: string,
+  db?: unknown,
+  jobId?: string,
+): Promise<boolean | ReadonlySet<string>> {
+  const answer = await acceptsNewRelationship({
+    organizationId,
+    action: "start",
+    includeJobRefusals: true,
+    ...(jobId !== undefined && { jobId, heldPlaces: 0 }),
+    ...handle(db),
+  });
+  if (!answer.accepts) return true;
+  return answer.jobRefusals?.size ? new Set(answer.jobRefusals.keys()) : false;
+}
+
 /** The question's `db` member — present only when the caller holds a transaction. */
 function handle(db: unknown): { db?: unknown } {
   return db === undefined ? {} : { db };
 }
 
 /**
- * One request's memo of {@link isNewMatchingPaused}: the candidate's
+ * One request's memo of {@link discoveryExclusion}: the candidate's
  * discovery reads (the rail's count and the page, or the search) ask about
  * the same organizations, and a request asks the seam once per organization
  * (ADR-0133). The memo lives for the request that made it and never longer.
  * An organization is asked with the transaction of the read that asked
  * first; a later read is answered from the memo and reads nothing.
  */
-export function newMatchingPauseMemo(): (organizationId: string, db?: unknown) => Promise<boolean> {
-  const answers = new Map<string, Promise<boolean>>();
-  return (organizationId, db) => {
+export function newMatchingPauseMemo() {
+  const answers = new Map<string, ReturnType<typeof discoveryExclusion>>();
+  return (organizationId: string, db?: unknown) => {
     let answer = answers.get(organizationId);
     if (answer === undefined) {
-      answer = isNewMatchingPaused(organizationId, db);
+      answer = discoveryExclusion(organizationId, db);
       answers.set(organizationId, answer);
     }
     return answer;
@@ -54,9 +71,9 @@ export function newMatchingPauseMemo(): (organizationId: string, db?: unknown) =
  * community sends the count's plain statement. It keeps no answers: one count
  * asks about each organization once, and the next count asks again.
  */
-export function matchingPauseExclusion(): { isOrganizationExcluded?: typeof isNewMatchingPaused } {
+export function matchingPauseExclusion(): { isOrganizationExcluded?: typeof discoveryExclusion } {
   return hasExtension(organizationRelationshipGateSlot)
-    ? { isOrganizationExcluded: isNewMatchingPaused }
+    ? { isOrganizationExcluded: discoveryExclusion }
     : {};
 }
 

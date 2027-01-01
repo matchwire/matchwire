@@ -633,13 +633,20 @@ describe("candidate view at zero organization credits — paused jobs and reject
     expect((refused as { init?: { status?: number } }).init?.status).toBe(400);
     expect(payloadOf(refused)).toEqual({ error: "You cannot express interest in this job." });
     expect(await t.db.select().from(interests)).toEqual([]);
-    expect((await readPosting(cookie, open)).posting.title).toBe("New");
+    const sibling = await readPosting(cookie, open);
+    expect(sibling.posting.title).toBe("New");
+    expect(sibling.otherJobs).toEqual([]);
+    expect((await readPanel(cookie, open)).data.view).toMatchObject({
+      kind: "match",
+      otherJobs: [],
+    });
     expect(payloadOf(await postInterest(cookie, stopped, "saved"))).toEqual({
       ok: true,
       verb: "saved",
     });
     await restoreCommunityEdition();
     expect((await readPosting(cookie, stopped)).mine).toMatchObject({ weak: "saved" });
+    expect((await readPosting(cookie, open)).otherJobs.map((row) => row.jobId)).toEqual([stopped]);
   });
 
   it("unpublished jobs still return 404 even at zero credits", async () => {

@@ -29,7 +29,7 @@ import {
   supportedLocaleSchema,
 } from "@matchwire/schema";
 import { z } from "zod";
-import { isNewMatchingPaused } from "./matching-pause";
+import { discoveryExclusion } from "./matching-pause";
 import {
   fillOccupations,
   OCCUPATION_ID_SENTENCE,
@@ -293,7 +293,7 @@ export const countJobsInFrameTool = defineTool({
     "Count published jobs within the person's saved preferences, including new arrivals in " +
     "seven days and salary counts by currency. Start with this and get_candidate_profile. " +
     "The search combines occupation ids, location, salary, office frequency and employment " +
-    "type across companies accepting new relationships. Empty occupation and employment type " +
+    "type. It omits paused companies and paused jobs. Empty occupation and employment type " +
     "filters impose no restriction. A subset of types excludes unspecified ones. Recount " +
     "after save_conditions and use list_jobs_in_frame for the jobs.",
   annotations: { readOnlyHint: true, openWorldHint: false },
@@ -320,11 +320,10 @@ export const countJobsInFrameTool = defineTool({
     const frame = frameFromProfile(record.resume);
     // The credential IS the person, so it counts the whole market (ADR-0070:
     // one shared marketplace, no organization axis on the candidate face).
-    // The candidate face (ADR-0133): an organization not taking new
-    // relationships has its postings counted out, through the same seam the
-    // web /search rail passes — the read asks once per organization.
+    // The web search count asks the same question once per organization
+    // for both company and individual job pauses (ADR-0241).
     const count = await countPublishedJobsInFrame(ctx.db, frame, {
-      isOrganizationExcluded: isNewMatchingPaused,
+      isOrganizationExcluded: discoveryExclusion,
     });
     return { personId, frame, count };
   },
@@ -338,9 +337,9 @@ export const listJobsInFrameTool = defineTool({
   subject: { field: "personId", binding: "required" },
   title: "List published jobs in the person's frame",
   description:
-    "List published jobs that meet the person's saved preferences, newest first. Use " +
-    "count_jobs_in_frame for the count before temporary filters. Only companies taking new " +
-    "relationships appear. Override employmentTypes or require every skill by normalized " +
+    "List published jobs that meet the person's saved preferences, newest first. Results " +
+    "omit paused companies and paused jobs. Use count_jobs_in_frame for the count before " +
+    "temporary filters. Override employmentTypes or require every skill by normalized " +
     "exact match for this call only. Use save_conditions to change saved preferences. Each " +
     "result records an impression. Pass jobId to get_published_job_posting for details. " +
     LAST_PAGE_SENTENCE +
@@ -447,10 +446,8 @@ export const listJobsInFrameTool = defineTool({
     const page = await listJobsInFrameForBrowse(ctx.db, {
       frame,
       ...(narrowedBy !== undefined && { skills: narrowedBy.skills }),
-      // The count tool's exclusion, verbatim (ADR-0133): the candidate face
-      // leaves out the postings of an organization not taking new
-      // relationships.
-      isOrganizationExcluded: isNewMatchingPaused,
+      // Apply the count tool's exclusions before paging and logging impressions.
+      isOrganizationExcluded: discoveryExclusion,
       ...(cursor !== undefined && { cursor }),
       limit: limit ?? DEFAULT_LIST_LIMIT,
       surface: "mcp:job-frame-browse",

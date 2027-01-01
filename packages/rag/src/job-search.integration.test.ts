@@ -145,6 +145,31 @@ describe("published-only visibility (the market is the whole install)", () => {
 });
 
 describe("the organization exclusion on the candidate face", () => {
+  it.each(["dense", "name"])("filters the %s lane before the cut", async (lane) => {
+    const text = "Build the data platform with Python.";
+    const company = first(
+      await t.db.insert(organizations).values({ name: "River Works" }).returning(),
+    );
+    const firstJob = await seedJob(posting(text), { organization: company.id });
+    const secondJob = await seedJob(posting(text), { organization: company.id });
+    const query = lane === "dense" ? text : "River Works";
+    const input = { query, viewerToken: VIEWER, limit: 1 };
+    const deps = { embed: fakeEmbedder.embed };
+    const [before] = await searchJobsForViewer(t.db, input, {
+      ...deps,
+      recordImpressions: async () => undefined,
+    });
+    if (before === undefined) throw new Error("missing first result");
+    const sibling = before.jobId === firstJob.id ? secondJob : firstJob;
+    const after = await searchJobsForViewer(
+      t.db,
+      { ...input, isOrganizationExcluded: async () => new Set([before.jobId]) },
+      deps,
+    );
+    expect(after.map((hit) => hit.jobId)).toEqual([sibling.id]);
+    expect((await storedImpressions()).map((row) => row.itemRef)).toEqual([sibling.id]);
+  });
+
   it("drops an excluded organization's postings from the dense lane and the company-name lane, logs only what it returns, asks each organization once, and reads today's set with no answer handed in", async () => {
     const text = "Build the data platform with Python.";
     const visible = await seedJob(posting(text));

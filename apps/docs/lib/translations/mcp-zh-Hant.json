@@ -70,9 +70,9 @@
     "description": "將已作出錄用決定（accepted）的甄選紀錄轉為正式聘用，並在同一筆交易中發出hired結果。只有公司明確決定結束前一段任職時，才用endPriorEmployment指定透過get_pipeline_candidacy查到的在職紀錄。發生衝突不代表有權結束任職。此操作無法復原。職缺已發布時允許操作，未發布時會遭拒（job_not_published）。約定條件的紀錄不指定職缺，允許操作。"
   },
   "count_jobs_in_frame": {
-    "source": "6519b45d4cdf2d443f9dbc93358a38b9325fd3b3be4ce0a5991a42d08865353d",
+    "source": "79bd31b3900f4657cbe0b2ffd8fc237fbfb154ce2efb417331857ebd546bfc39",
     "title": "統計符合候選人條件的已發布職缺",
-    "description": "統計符合本人已儲存偏好條件的已發布職缺，包含最近7天新增的數量及依薪資幣別分類的數量。請先搭配get_candidate_profile使用本工具。在接受新關係的公司中，依職業id、地點、薪資、進辦公室頻率及雇用型態交叉篩選。職業或雇用型態清單為空時，該項不限。只選部分型態會排除未說明型態的職缺。用save_conditions後請重新統計，用list_jobs_in_frame查看職缺。"
+    "description": "統計符合本人已儲存偏好條件的已發布職缺，包含最近7天新增的數量及依薪資幣別分類的數量。請先搭配get_candidate_profile使用本工具。會排除暫停受理應徵的公司及個別暫停受理應徵的職缺。依職業id、地點、薪資、進辦公室頻率及雇用型態交叉篩選。職業或雇用型態清單為空時，該項不限。只選部分型態會排除未說明型態的職缺。用save_conditions後請重新統計，用list_jobs_in_frame查看職缺。"
   },
   "create_job_posting": {
     "source": "2b1e6992dde2109dac411e5b4d8420ff6fad25f471c13483c9f93507518a0a24",
@@ -365,9 +365,9 @@
     "description": "依最近更新時間由新到舊列出公司職缺（含草稿），附版本、發布狀態及發布準備情況。請用此工具尋找草稿。nextCursor為null表示已到最後一頁。請將get_job_posting或list_job_postings傳回的version作為expectedVersion傳入。版本過期時會因版本衝突遭拒，並指出預期版本和最新版本。請重新讀取後再試。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
   },
   "list_jobs_in_frame": {
-    "source": "075122d0cf88b8863b4b07aed065a26be73bd5c13a0f68cb748b63a12e91f6dc",
+    "source": "901515e12378be62a30def6ed296d8d64b3746aa8848dfee7cf6fda606db5fa5",
     "title": "列出符合候選人條件的已發布職缺",
-    "description": "從新到舊列出符合本人已儲存偏好條件的已發布職缺。請用count_jobs_in_frame取得套用暫時篩選條件前的數量。只列出接受新關係的公司。可只在本次呼叫覆寫employmentTypes，或要求每項技能在正規化後完全相符。變更已儲存的偏好條件請用save_conditions。每筆結果都記錄一次展示。請將jobId傳給get_published_job_posting查看詳情。nextCursor為null表示已到最後一頁。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
+    "description": "從新到舊列出符合本人已儲存偏好條件的已發布職缺。請用count_jobs_in_frame取得套用暫時篩選條件前的數量。會排除暫停受理應徵的公司及個別暫停受理應徵的職缺。可只在本次呼叫覆寫employmentTypes，或要求每項技能在正規化後完全相符。變更已儲存的偏好條件請用save_conditions。每筆結果都記錄一次展示。請將jobId傳給get_published_job_posting查看詳情。nextCursor為null表示已到最後一頁。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
   },
   "list_matched_candidates": {
     "source": "c3fcde295efbe58ab1c3ab91af639e5ed40c8a6135b3accc273342c4f51a5b2c",
@@ -610,9 +610,9 @@
     "description": "對職缺公告的文字片段做語意搜尋，傳回共享人才市場中相符程度最高的職缺公告片段，最相符的排在最前。每個傳回的符合項目都紀錄一次展示。所有連線讀取的內容都相同。公司只能透過自己的職缺公告接觸個人（match，以及候選人傳送的興趣）。"
   },
   "search_job_postings": {
-    "source": "1391a87f29b95366f69cd87b4336d93cd7a09c3a536b91a46e5f449853523f4a",
+    "source": "894f5194e0e9413658505993c5943f213fa0b6405d0307f0813c352d3b0cd09e",
     "title": "搜尋職缺公告",
-    "description": "依詞組和篩選條件搜尋已發布的職缺，按相關性排序。自由文字搜尋請先用此工具。輸入完整公司名稱時，該公司職缺會排在最前面，拼法和公司組織形式的變體也適用。若符合公司登記的名稱，會傳回matchedName。雇用型態和職業篩選會排除缺少對應值的職缺。請用search_occupations取得職業id。地點篩選納入接受該地區所在國家應徵者的完全遠端職缺。年薪下限只比較相同幣別，保留時薪、未揭露薪資和其他幣別的職缺。進辦公室頻率篩選保留模式不明的職缺。每項技能都須在正規化後完全相符。使用個人連線時，會排除不接受新關係的公司。使用個人連線依已儲存的偏好條件查詢且沒有搜尋詞時，請用list_jobs_in_frame。每筆符合項目都記錄一次展示。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
+    "description": "依詞組和篩選條件搜尋已發布的職缺，按相關性排序。自由文字搜尋請先用此工具。輸入完整公司名稱時，該公司職缺會排在最前面，拼法和公司組織形式的變體也適用。若符合公司登記的名稱，會傳回matchedName。雇用型態和職業篩選會排除缺少對應值的職缺。請用search_occupations取得職業id。地點篩選納入接受該地區所在國家應徵者的完全遠端職缺。年薪下限只比較相同幣別，保留時薪、未揭露薪資和其他幣別的職缺。進辦公室頻率篩選保留模式不明的職缺。每項技能都須在正規化後完全相符。使用個人連線時，會排除暫停受理應徵的公司及個別暫停受理應徵的職缺。使用個人連線依已儲存的偏好條件查詢且沒有搜尋詞時，請用list_jobs_in_frame。每筆符合項目都記錄一次展示。請以id識別職業。名稱使用本次操作所代表的人儲存的語言，未代表任何人時則使用連線的語言。"
   },
   "search_occupations": {
     "source": "4bf355921dd5aece14e760d0dee0d8d53ea0250cb6cbdf373000ffe4f2494b9f",
