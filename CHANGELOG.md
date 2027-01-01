@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.1](https://github.com/matchwire/matchwire/compare/v0.12.0...v0.12.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** update application times after interview actions ([#84](https://github.com/matchwire/matchwire/issues/84)) ([87f89b7](https://github.com/matchwire/matchwire/commit/87f89b76cfffd64e084a2906f895ebb428e68ff5))
+* **evals:** accept spaces before Japanese counters and reject numeric suffixes ([#83](https://github.com/matchwire/matchwire/issues/83)) ([c3d9bd8](https://github.com/matchwire/matchwire/commit/c3d9bd849a86949bd79ce9532e464bea6ba602af))
+
 ## [0.12.0](https://github.com/matchwire/matchwire/compare/v0.11.0...v0.12.0) (2027-01-01)
 
 
