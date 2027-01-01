@@ -35,8 +35,7 @@ export function seatJobId(seat: RequisitionSeat): string | null {
  * The seat's two columns as the capture tables and the request ledgers carry
  * them — exactly one non-null, which their `<table>_seat_check` enforces.
  * The ONE writer-side home of the either-or (`seatOf` is its reader-side
- * twin): every insert into the four capture tables and the two request
- * ledgers that carry the axis spreads this, never re-derives it.
+ * twin): writers spread these columns whenever they record a seat.
  */
 export function seatColumns(seat: RequisitionSeat): {
   jobId: string | null;

@@ -4338,11 +4338,18 @@ export const delegationConsumptions = pgTable(
      */
     delegationId: uuid("delegation_id").notNull(),
     personToken: uuid("person_token").notNull(),
-    jobId: uuid("job_id").notNull(),
+    /** The job for the proposed interview, or NULL for agreed terms (ADR-0229). */
+    jobId: uuid("job_id"),
+    /** The agreement for this interview, or NULL for a job. Keep the reference after erasure. */
+    agreementId: uuid("agreement_id"),
     /** The write surface the delegation admitted, verbatim (the coordinator's tool name; not a vocabulary column). */
     toolName: text("tool_name").notNull(),
   },
   (table) => [
+    check(
+      "delegation_consumptions_seat_check",
+      sql`num_nonnulls(${table.jobId}, ${table.agreementId}) = 1`,
+    ),
     // The leading column of the pair index also covers the organization foreign key.
     index("delegation_consumptions_organization_person_job_idx").on(
       table.organizationId,
