@@ -179,9 +179,9 @@ cryptography==50.0.1 \
     --hash=sha256:fd3718b960d0b5dd213cdf03f3bcb7000e69dda0de8b956061947ff6bcff5558 \
     --hash=sha256:ff838d62ec1bfce4f9ba7fa16f4a7b554cd8d0c299e6be37502161a660c84eef
     # via pyjwt
-graphifyy==0.9.130 \
-    --hash=sha256:2c591e202f0b90f5f48cd29243ecbd064673795af09d38e911c3747d38b24846 \
-    --hash=sha256:b955cb1d786e69af0026b43dfae8609b460688c61c5a2dece694164b6dc027eb
+graphifyy==0.9.131 \
+    --hash=sha256:2ca0812e5632870c11bc32c66f4904d5c35b29351cf39ad9d87aca2ccb886db5 \
+    --hash=sha256:98e332a6fa186c24e631c084f8d3525c87f5d429b5f6cc6ccd168a04ab8b24b0
     # via -r .github/graphify/requirements.in
 h11==0.16.0 \
     --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \

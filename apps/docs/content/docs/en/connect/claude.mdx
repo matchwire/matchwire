@@ -15,6 +15,10 @@ The following steps use the URL for your role. If you use both roles, keep separ
 
 Check the market, account, organization if applicable, client and requested permissions in the browser before approving OAuth. Read the full list. Permission to act can include applying or sending messages. Staff AI is limited to that member’s role. If anything differs, cancel. Refusing leaves the new connection unauthorized. Correct the account or URL and start again from the client.
 
+If the request includes both viewing and acting within your role, **View and act** is selected. Choose **View only** to keep the requested reads without allowing changes. The examples below need the corresponding permissions. Your AI can check what is missing, but saving changes to finish setup requires permission to act.
+
+A write without that permission returns `403 insufficient_scope`. The client can request authorization again. To end earlier access, revoke the connection in **Settings → AI agents** before reconnecting. A narrower approval leaves existing tokens valid.
+
 ## Steps
 
 ### claude.ai custom connector
@@ -42,7 +46,7 @@ The message below asks the AI for two things. It reads where you stand and says 
 
 For checks between scheduled visits, see [how to watch for notifications](/docs/connect/patrol#watch-for-notifications).
 
-To compare a read with the app, ask for one that needs no ID. Candidates can check their own upcoming availability. Admins and members can check the company profile. Evaluators can list evaluation requests addressed to them. An empty list can be correct.
+To compare a read with the app, choose one you allowed that needs no ID. Candidates can check their own upcoming availability. Admins and members can check the company profile. Evaluators can list evaluation requests addressed to them. An empty list can be correct.
 
 After connecting, try:
 

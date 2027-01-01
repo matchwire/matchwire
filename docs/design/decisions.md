@@ -2161,3 +2161,15 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   Prefilling the field could replace a reply in progress. Sending from the
   report would skip review. **Mock.** None. The existing chat keeps one
   primary action for sending.
+
+## Choose what a connected app may do
+
+- **D-491** 2027-01-01 (active). When a request includes both reads and
+  actions that the person can grant, show two radio buttons above the
+  permission summary on both consent screens. Select **View and act**
+  initially so the person can still approve the request in one step.
+  **View only** removes the actions from the summary and the expanded list.
+  Keep the renewal notice when requested. Explain before the buttons that
+  earlier tokens remain valid. One choice keeps the scope list readable
+  without asking for a separate decision on each item. Keep the wrapping
+  and trust information of D-291, D-297, D-353 and D-477.

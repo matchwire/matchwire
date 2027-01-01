@@ -27,7 +27,9 @@ const REFUSED = "Could not complete authorization.";
 const LOADER_DATA = {
   metaTitle: "Authorize connection — matchwire",
   clientName: "Codex",
-  scopes: ["search:read", "offline_access"],
+
+  screen: "shown",
+  scopes: ["profile:read", "profile:write", "offline_access"],
   addedScopeLabels: {},
   grant: "client_id=codex&scope=search%3Aread&sig=signed",
   returnHost: "claude.ai",
@@ -173,4 +175,31 @@ describe("spins only the selected consent action", () => {
     expectIdle("oauth-consent-deny");
     expect(document.activeElement).toBe(hand("oauth-consent-approve"));
   });
+});
+
+it("keeps the selected reads through a failed submission and retries with the same choice", async () => {
+  await mount();
+  const read = container.querySelector<HTMLInputElement>('input[value="read"]');
+  const full = container.querySelector<HTMLInputElement>('input[value="full"]');
+  if (!read || !full) throw new Error("missing choices");
+  expect(full.checked).toBe(true);
+  const row = () => container.querySelector('[data-testid="oauth-scope-profile_write"]');
+  await pressFocused("oauth-consent-scopes-toggle");
+  await act(async () => read.click());
+  expect(row()).toBeNull();
+  await act(async () => full.click());
+  expect(row()).not.toBeNull();
+  await act(async () => read.click());
+  expect(hand("oauth-consent-scopes-toggle").textContent).toContain("2件");
+  expect(container.querySelector('[data-testid="oauth-scope-offline_access"]')?.textContent).toBe(
+    "アプリは再確認なしで接続を更新できます。",
+  );
+  const release = hold();
+  await pressFocused("oauth-consent-approve");
+  expect(read.disabled).toBe(true);
+  await release();
+  expect(read.checked).toBe(true);
+  expect(row()).toBeNull();
+  await pressFocused("oauth-consent-approve");
+  expect(actionBodies.map((body) => body.tier)).toEqual(["read", "read"]);
 });

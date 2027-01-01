@@ -7,6 +7,7 @@ import {
   hashOAuthToken,
   organizations,
   persons,
+  staffAuthOauthConsents,
 } from "@matchwire/db";
 import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
 import { resetEditionState } from "@matchwire/edition/testing";
@@ -21,7 +22,10 @@ import { i18nextMiddleware } from "../i18n/i18next.server";
 import { action as apiAuthAction, loader as apiAuthLoader } from "../routes/api-auth";
 import { action as apiOrgAuthAction, loader as apiOrgAuthLoader } from "../routes/api-org-auth";
 import { loader as oauthConsentLoader } from "../routes/oauth-consent";
-import { loader as orgOauthConsentLoader } from "../routes/org-oauth-consent";
+import {
+  action as orgConsentAction,
+  loader as orgOauthConsentLoader,
+} from "../routes/org-oauth-consent";
 import { loader as asMetadataLoader } from "../routes/well-known-oauth-authorization-server";
 import { loader as orgAsMetadataLoader } from "../routes/well-known-oauth-authorization-server-org";
 import { signUpCandidate } from "./candidate-actions.server";
@@ -222,7 +226,12 @@ async function authorize(
   return response.headers.get("location") ?? "";
 }
 
-type ConsentPage = { scopes: string[]; addedScopeLabels: Record<string, string> };
+type ConsentPage = {
+  screen: string;
+  grant: string;
+  scopes: string[];
+  addedScopeLabels: Record<string, string>;
+};
 
 /** The consent PAGE loader with the i18n middleware, in one request language. */
 async function consentPage(
@@ -374,6 +383,34 @@ describe("the staff authorization server with added scopes", () => {
       "test_ee:read": "test-ee scope, employer (zh-Hant)",
       "test_ee_staff:write": "test-ee staff scope, employer (zh-Hant)",
     });
+  });
+
+  it("a read choice keeps a module read but drops the module write", async () => {
+    const cookie = await STAFF.signIn();
+    const id = await registerClient(STAFF);
+    const location = await authorize(
+      STAFF,
+      cookie,
+      id,
+      pkcePair().challenge,
+      "test_ee:read test_ee_staff:write",
+    );
+    const { grant, screen } = await consentPage(STAFF, location, cookie, "en");
+    const request = new Request(new URL(location, ORIGIN), {
+      method: "POST",
+      headers: { cookie, origin: ORIGIN },
+      body: new URLSearchParams({ _action: "accept", tier: "read", oauth_query: grant, screen }),
+    });
+    const context = new RouterContextProvider();
+    await i18nextMiddleware({ request, context, params: {} } as never, async () => {
+      expect(await orgConsentAction({ request, context, params: {} } as never)).toBeInstanceOf(
+        Response,
+      );
+      return new Response(null);
+    });
+    expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes).toEqual([
+      "test_ee:read",
+    ]);
   });
 
   it("the key-only scope is refused as invalid_scope", async () => {

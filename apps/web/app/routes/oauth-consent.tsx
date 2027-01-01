@@ -7,6 +7,7 @@ import {
   CANDIDATE_CONSENT_KEEPALIVE_SCOPE,
 } from "../auth/candidate-consent-groups";
 import { grantedAddedScopeLabels } from "../auth/added-scope-labels.server";
+import { consentDecision, retryRead, signConsentScreen } from "../auth/consent-form.server";
 import { consentReturnHost } from "../auth/consent-return-host";
 import { describeGrant } from "../auth/oauth-permissions";
 import { logAuthServerFailure } from "../auth/auth-logger.server";
@@ -14,6 +15,7 @@ import { CANDIDATE_AUTH_BASE_PATH, getCandidateAuth } from "../auth/candidate.se
 import { MCP_OAUTH_CONSENT_ENDPOINT, verifyConsentQuery } from "../auth/mcp-oauth.server";
 import {
   ConsentCard,
+  useConsentChoice,
   type ConsentGroupData,
   type ConsentTrustRowData,
 } from "../components/auth/consent-card";
@@ -76,10 +78,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // whose `scope` names no scope. It refuses one with `invalid_scope` on the
   // client's redirect URI (`refuseScopeThatNamesNothing`,
   // ../auth/mcp-oauth-empty-scope.integration.test.ts).
-  const grant = await verifyConsentQuery(
-    documentSearchParams(request),
-    (await getCandidateAuth().$context).secret,
-  );
+  const { secret } = await getCandidateAuth().$context;
+  const grant = await verifyConsentQuery(documentSearchParams(request), secret);
   if (grant === null) throw redirect(CANDIDATE_HOME_HREF);
   const [[client], profile] = await Promise.all([
     getDb()
@@ -98,6 +98,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // language: the browser's copy of the vocabulary has the core scopes only.
     addedScopeLabels: grantedAddedScopeLabels("candidate", getLocale(context), grant.scopes),
     grant: grant.oauthQuery,
+    screen: signConsentScreen(secret, session, grant.oauthQuery),
     returnHost: consentReturnHost(grant.redirectURI),
     account: {
       // The profile's manual display name; sign-up never fakes one,
@@ -129,22 +130,19 @@ function forwardedHeaders(request: Request) {
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
-  // The decision is the session person's; better-auth re-checks the same
-  // cookie downstream, so nothing here reads the session beyond the gate.
-  await requireCandidateSession(request);
+  const session = await requireCandidateSession(request);
   const form = await request.formData();
-  const accept = form.get("_action") === "accept";
-  const grant = form.get("oauth_query");
   const { t } = getInstance(context);
-  if (typeof grant !== "string" || grant === "") {
-    return data({ error: t("auth:oauthConsent.failed") }, { status: 400 });
-  }
+  const failure = () =>
+    data({ error: t("auth:oauthConsent.failed"), retryRead: retryRead(form) }, { status: 400 });
+  const decision = await consentDecision(form, (await getCandidateAuth().$context).secret, session);
+  if (!decision) return failure();
   const consentRequest = new Request(
     new URL(`${CANDIDATE_AUTH_BASE_PATH}${MCP_OAUTH_CONSENT_ENDPOINT}`, request.url),
     {
       method: "POST",
       headers: forwardedHeaders(request),
-      body: JSON.stringify({ accept, oauth_query: grant }),
+      body: JSON.stringify(decision),
     },
   );
   const response = logAuthServerFailure(
@@ -155,12 +153,12 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (!response.ok) {
     // A tampered, expired or foreign grant is one uniform failure — the
     // retry path is the client starting a fresh authorization, not this page.
-    return data({ error: t("auth:oauthConsent.failed") }, { status: 400 });
+    return failure();
   }
   const { url } = (await response.json()) as { url: string };
   if (!isSafeConsentRedirect(url)) {
     // Same uniform failure — no oracle on why the redirect was refused.
-    return data({ error: t("auth:oauthConsent.failed") }, { status: 400 });
+    return failure();
   }
   return redirect(url);
 }
@@ -186,7 +184,11 @@ const GROUP_GLYPHS: Record<string, ConsentGroupData["icon"]> = {
   [CANDIDATE_CONSENT_FALLBACK_GROUP_ID]: <ConsentKeyGlyph />,
 };
 
-export default function OAuthConsent({ loaderData, actionData }: Route.ComponentProps) {
+export default function OAuthConsent(props: Route.ComponentProps) {
+  return <Decision key={props.loaderData.screen} {...props} />;
+}
+
+function Decision({ loaderData, actionData }: Route.ComponentProps) {
   const { t } = useTranslation("auth");
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";
@@ -202,7 +204,12 @@ export default function OAuthConsent({ loaderData, actionData }: Route.Component
   // Grant-driven rendering: only granted scopes draw, memberless groups stay
   // out, and anything outside the mapping lands visibly in the fallback
   // group — nothing a grant carries is silently hidden.
-  const granted = loaderData.scopes;
+  const eligible = loaderData.scopes;
+  const { granted, choice } = useConsentChoice(
+    eligible,
+    busy,
+    actionData != null && "retryRead" in actionData && actionData.retryRead === loaderData.screen,
+  );
   const { groups, purposes } = describeGrant(
     "candidate",
     granted,
@@ -279,6 +286,8 @@ export default function OAuthConsent({ loaderData, actionData }: Route.Component
         trust={trust}
         error={error}
         grant={loaderData.grant}
+        screen={loaderData.screen}
+        choice={choice}
         approveLabel={t("oauthConsent.approve")}
         denyLabel={t("oauthConsent.deny")}
         busy={busy}
