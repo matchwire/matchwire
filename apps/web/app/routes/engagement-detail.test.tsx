@@ -833,8 +833,10 @@ describe("standalone engagement links (D-212)", () => {
     );
     const t = jaTestInstance().t;
     expect(page).toContain(t("decisions:stage.meeting"));
-    expect(page).toContain(t("engagements:offer.title"));
-    expect(page).toContain(t("engagements:offer.reply"));
+    expect(texts(parentOfTestId(parseFragment(page), "engagement-next-what"))).toEqual([
+      t("engagements:offer.title"),
+      t("engagements:offer.reply"),
+    ]);
     expect(page).not.toContain("engagement-pair-decide-link");
   });
 
