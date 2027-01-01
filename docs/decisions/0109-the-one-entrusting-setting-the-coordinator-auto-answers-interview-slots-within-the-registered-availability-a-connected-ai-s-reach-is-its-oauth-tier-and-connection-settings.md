@@ -124,3 +124,35 @@ looks like.
   person binding there is nothing a tier could attach to.
 - ADR-0073 defines the tier check, ADR-0080 the attribution, ADR-0108 the
   seat the agent answers, and ADR-0085 the interest and chat verbs.
+
+### Validate existing receipts after migration
+
+Migration `0003_delegation_agreement_seat` adds the check with `NOT VALID`.
+PostgreSQL enforces it on new writes immediately. Every existing receipt
+already identifies exactly one topic. Its job ID was required, and the
+new agreement column starts out null.
+
+Changing the columns still requires an `ACCESS EXCLUSIVE` lock and can
+wait for other transactions. Deferring the scan of existing rows keeps
+that scan out of the exclusive lock. Drizzle applies all pending
+migrations in one transaction (ADR-0035), so moving the scan to another
+statement or migration in the same run would retain the lock.
+
+The worker can start as soon as the migration commits. If you want
+PostgreSQL to verify the existing rows too, run the following command
+in a separate transaction after that commit. The scan takes a
+`SHARE UPDATE EXCLUSIVE` lock and allows ordinary reads and writes.
+
+```sql
+ALTER TABLE public.delegation_consumptions
+  VALIDATE CONSTRAINT delegation_consumptions_seat_check;
+```
+
+The following query returns one row. Expect `false` before the optional
+scan and `true` after validation commits.
+
+```sql
+SELECT convalidated FROM pg_constraint
+WHERE conrelid = 'public.delegation_consumptions'::regclass
+  AND conname = 'delegation_consumptions_seat_check';
+```

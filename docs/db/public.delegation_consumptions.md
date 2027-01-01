@@ -23,7 +23,7 @@ The coordinator can answer a slot without a tap from the candidate, so the answe
 
 | Name | Type | Definition |
 | ---- | ---- | ---------- |
-| delegation_consumptions_seat_check | CHECK | CHECK ((num_nonnulls(job_id, agreement_id) = 1)) |
+| delegation_consumptions_seat_check | CHECK | CHECK ((num_nonnulls(job_id, agreement_id) = 1)) NOT VALID |
 | delegation_consumptions_organization_id_organizations_id_fk | FOREIGN KEY | FOREIGN KEY (organization_id) REFERENCES organizations(id) |
 | delegation_consumptions_pkey | PRIMARY KEY | PRIMARY KEY (id) |
 

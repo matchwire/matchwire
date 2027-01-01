@@ -5783,7 +5783,7 @@
         {
           "name": "delegation_consumptions_seat_check",
           "type": "CHECK",
-          "def": "CHECK ((num_nonnulls(job_id, agreement_id) = 1))",
+          "def": "CHECK ((num_nonnulls(job_id, agreement_id) = 1)) NOT VALID",
           "table": "public.delegation_consumptions",
           "referenced_table": "",
           "columns": [
