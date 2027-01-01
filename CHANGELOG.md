@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/matchwire/matchwire/compare/v0.3.1...v0.4.0) (2027-01-01)
+
+
+### Features
+
+* **harness:** keep an issue's state in its GitHub issue status ([#43](https://github.com/matchwire/matchwire/issues/43)) ([3fd7e4b](https://github.com/matchwire/matchwire/commit/3fd7e4be834c7d02ce2cd0f9195ad9bfd14296ef))
+
 ## [0.3.1](https://github.com/matchwire/matchwire/compare/v0.3.0...v0.3.1) (2027-01-01)
 
 
