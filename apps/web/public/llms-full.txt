@@ -712,16 +712,18 @@ Under **When to share automatically**, choose a setting for each item. If a comp
 
 ### Answering a sharing request
 
-When a company asks for something your setting does not open automatically, the request comes as a card with **Share** and **Decline**, in Decisions and under **Sharing with this company** on the selection page and in the chat. A request for a phone number you have not registered offers **Add a phone number** in place of Share; the request for your phone number is filed when an interview is confirmed. A company may also ask for your name or a contact detail at a stage of selection that it has set; the card then says that the company asks for it at this stage of selection. The card explains why it is asking, with **You don't answer requests automatically, so please confirm here.** for a material, or, for your name, **Your setting is** followed by your current step and **Your name is not open to this company yet, so please confirm here.**
+Check **Decisions** for pending requests, whether you are applying for a job or have agreed on terms outside a job posting. Only requests for a job also appear under **Sharing with this company** on that job’s selection page and in the chat when that job is the topic.
 
-You can decline any request. Declining shares nothing. After you decline a request for your name or a contact detail, the company’s settings no longer trigger a request for that item at a selection stage. The same company can still ask for the item in four situations.
+The card explains why you’re being asked. For example, a document request can mention that you have automatic sharing turned off. A request from a staff member for your name can show the stage you chose for sharing it. If the request comes from a stage the company chose, an offer or a confirmed interview, the card names that reason.
 
-- A staff member can send a new request.
-- A job can request a document at the stage specified in the posting, even if you declined a request for that document from a staff member or for another job at the same company.
+Choose **Share** or **Decline**. For a document, first select a file to share. For a phone request, **Add a phone number** replaces **Share** if you have no number on your account. If your number is registered only for identity verification, you’ll see **Register as contact** instead. You can decline in either case. Declining shares nothing.
+
+A company can set a stage for requesting your name, email address or phone number if you haven’t shared it. This setting skips an item if any request from that company for it is pending or you’ve declined one. Other requests can still reach you.
+
+- A staff member can ask again for a job you’re a candidate for, unless the same request is pending for that job.
+- A job posting can ask for a document at a specified stage, even if you declined a request from a staff member or for another job. The same requirement at the same stage for that job does not trigger a second request.
 - When the company makes an offer, it needs your name to record your acceptance. If your name is still private, matchwire asks you to share it. For the same job, matchwire skips this request if a name request is pending or an earlier offer already triggered one. For terms agreed outside a job posting, the same rule applies per agreement. Even if you declined that offer’s request and applied again, a new offer for the same job does not repeat it.
-- When an interview is confirmed, matchwire asks for each contact detail you have not shared with the company. Once you answer, confirming another interview during that selection does not trigger another request for that detail.
-
-A request shares nothing until you choose **Share**.
+- When an interview is confirmed for a job, matchwire asks separately for your email address and phone number if you haven’t shared them with the company. This also applies if you haven’t added a phone number. For each detail, matchwire checks whether a request is pending for that job or you already answered one triggered by a previous interview for that job. In either case it skips that detail, even if you apply again. Cancelling the confirmed interview withdraws its unanswered requests. The next confirmation can trigger them again. Interviews for terms agreed outside a job posting do not trigger these requests.
 
 ### A setting change is not retroactive
 
@@ -741,7 +743,9 @@ For internal openings, search for the job and apply directly. Recognizing your c
 
 ### The record
 
-The Privacy page's rail, **Record**, shows the latest sharing events, and **See all** opens the full history: what was shared with whom, when, and whether by your setting or by your answer to a request. On the hiring team's side, the candidate detail page says only that information is disclosed at the stage the person has set, and no setting opens a name or a contact detail. On the organization page, under **Share requests**, an admin can choose the stage at which matchwire asks candidates for their name and for their contact details: **After mutual interest**, **Once scheduling starts** or, for the name, **After a passed interview**. A candidate who reaches that stage without having shared the item gets a request card and can share or decline, as with any other request. Changing the stage sends nothing at that moment; a candidate who is already past it is asked when their selection reaches its next stage.
+The Privacy page's rail, **Record**, shows the latest sharing events, and **See all** opens the full history: what was shared with whom, when, and whether by your setting or by your answer to a request. On the hiring team's side, the candidate detail page says only that information is disclosed at the stage the person has set, and no setting opens a name or a contact detail. On the organization page, under **Share requests**, an admin can choose the stage at which matchwire asks candidates for their name and for their contact details: **After mutual interest**, **Once scheduling starts** or, for the name, **After a passed interview**.
+
+At or after that stage, a candidate may get a request to share the item if it is still private. The company’s setting skips pending or declined requests for the same item across all its selections. Offers have their own rule for names. Changing the stage sends nothing immediately. If the candidate has already passed that stage, the same conditions apply the next time the selection advances.
 
 ## Dead ends and the way back
 
