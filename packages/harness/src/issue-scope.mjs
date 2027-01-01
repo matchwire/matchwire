@@ -21,6 +21,9 @@
 //               {project, owner}. Null means the repository alone.
 //   elsewhere   open issues of the scope in other repositories, as counts
 //   truncated   true when GitHub did not return every match of a search
+//   withheld    how many issues of the production error queue were left out.
+//               Their text comes from outsiders, and only the isolated reader
+//               may see it (docs/decisions/0209).
 //   ignored     parts of the URL's query that had no effect
 // Each further line is one open issue. --scope-only leaves those and the
 // counts out.
@@ -30,6 +33,7 @@ import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { QUEUE_LABEL } from "./error-apply.mjs";
 
 const USAGE = "usage: mw-issue-scope <url> [--scope-only]\n";
 const NUMBER = /^[1-9]\d{0,9}$/;
@@ -153,10 +157,11 @@ const io = (command, args) => {
   return { ok: result.status === 0, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 };
 
-const ROW = `.[] | select(.pull_request | not) | {number, title, url: .html_url, created: .created_at,
+const ROW = `.[] | select(.pull_request | not)
+  | if any(.labels[]; .name == "${QUEUE_LABEL}") then {number, withheld: true} else {number, title, url: .html_url, created: .created_at,
   author: .user.login, status: .status.name, labels: [.labels[].name]}
   + ([.issue_field_values[]? | {(.issue_field_name): (.single_select_option.name // .value)}]
-     | add // {} | {priority: .Priority, startDate: ."Start date"})`;
+     | add // {} | {priority: .Priority, startDate: ."Start date"}) end`;
 
 const PROJECT = `query($owner: String!, $number: Int!, $view: Int!, $saved: Boolean!,
   $filter: String!, $endCursor: String) {
@@ -320,6 +325,7 @@ export function resolveScope(value, { scopeOnly = false, read = io } = {}) {
     filing: null,
     elsewhere: {},
     truncated: false,
+    withheld: 0,
     ignored: asked.ignored,
   };
   let issues = [];
@@ -386,7 +392,9 @@ export function resolveScope(value, { scopeOnly = false, read = io } = {}) {
   }
   // A label or a milestone of another repository takes no issue of this one.
   if (!isOwn && !scope.filing?.project) scope.filing = null;
-  return { scope, issues };
+  const shown = issues.filter((issue) => !issue.withheld);
+  scope.withheld = issues.length - shown.length;
+  return { scope, issues: shown };
 }
 
 export function issueScope(args, read = io) {

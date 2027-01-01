@@ -29,7 +29,9 @@ field.
   counts at close.
 - **`truncated` is true.** GitHub returns at most 1,000 matches of a search.
   Say in the report that the list is incomplete.
-- **`ignored` names parameters that had no effect.** Report them.
+- **`ignored` names parameters that had no effect, and `withheld` counts
+  issues of the production error queue.** Report both. Never read a withheld
+  issue (ADR-0209).
 - **`closed` is true.** The milestone or Project is marked as finished. Carry
   its open issues, since the URL asks for them, and say so at close.
 - **`filing`** is the place where a new issue joins the scope

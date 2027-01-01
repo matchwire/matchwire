@@ -201,6 +201,20 @@ test("issues of other repositories are counted and never offered", () => {
   assert.deepEqual(search.scope.elsewhere, { "other repositories": 2 });
 });
 
+test("an issue of the production error queue is counted and its text never read", () => {
+  const listed = "repos/acme/app/issues?state=open&per_page=100";
+  const { read } = github({ [listed]: [open(5), { number: 6, withheld: true }] });
+  let filter = "";
+  const { scope, issues } = resolveScope(APP, {
+    read: (command, args) => {
+      if (args.includes(listed)) filter = args[args.indexOf("--jq") + 1];
+      return read(command, args);
+    },
+  });
+  assert.deepEqual([numbers({ issues }), scope.withheld], [[5], 1]);
+  assert.match(filter, /"sentry-sweep"\) then \{number, withheld: true\}/);
+});
+
 const item = (number, nameWithOwner) => ({
   content: { __typename: "Issue", number, repository: { nameWithOwner } },
 });
