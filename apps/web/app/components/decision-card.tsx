@@ -1692,6 +1692,7 @@ function SlotActions({
             key={slot.slotId}
             size="sm"
             intent="human-decision"
+            className="wrap-anywhere"
             data-testid={`decision-slot-choose-${slot.slotId}`}
             onClick={() =>
               decide(
