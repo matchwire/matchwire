@@ -297,12 +297,12 @@ describe("preferred occupation limit", () => {
     expect(markup).not.toContain("最大20");
   });
 
-  it("keeps input enabled without a note at 19", () => {
+  it("waits for hydration without showing a limit note at 19", () => {
     const markup = renderConditions({
       profile: { ...BASE_PROFILE, desiredOccupations: occupationsOf(19) },
     });
     expect(markup).not.toContain('data-testid="conditions-occupations-ceiling-note"');
-    expect(occupationsInputOf(markup)).not.toContain('disabled=""');
+    expect(occupationsInputOf(markup)).toContain('disabled=""');
   });
 });
 

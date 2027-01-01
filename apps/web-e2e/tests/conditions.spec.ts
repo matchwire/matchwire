@@ -126,7 +126,7 @@ test("Adding Japan suggests USD, and adding the United States turns the suggesti
 
   await page.goto("/conditions");
   await expect(page.getByTestId("conditions-rail")).toBeVisible();
-  // A choice or a search term entered before hydration is lost on React attach.
+  // Start this walk with all the page handlers attached.
   await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByTestId("conditions-locations-country")).toHaveValue("");
   await expect(page.getByTestId("conditions-current-salary-currency")).toHaveValue("");
@@ -219,7 +219,7 @@ test("Intent controls disclosure and private conditions distinguish automatic ru
   const candidate = await personByEmail(email);
 
   await page.goto("/conditions");
-  // A choice or a search term entered before hydration is lost on React attach.
+  // Start this walk with all the page handlers attached.
   await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
   // Self-signup stores open_to_move at creation, so the radio, disclosure
   // and derived summary agree before any interaction.
@@ -329,4 +329,71 @@ test("Intent controls disclosure and private conditions distinguish automatic ru
   );
   expect(page.url()).toBe(settledUrl);
   expect(await page.evaluate(() => (window as { __scrimCount?: number }).__scrimCount)).toBe(0);
+
+  // The saved rule gives us a real switch in the server document. Block
+  // scripts so even a fast machine sees what a slow connection allows.
+  const saves: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/conditions.data") {
+      saves.push(request.url());
+    }
+  });
+  let release: () => void = () => undefined;
+  const promise = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await promise;
+    await route.continue();
+  });
+  const notLooking = page.getByTestId("conditions-mobility-not_looking");
+  const side = page.getByTestId("conditions-side-job");
+  const employment = page.getByTestId("conditions-employment").getByRole("checkbox").first();
+  try {
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.getByTestId("conditions-mobility-open_to_move")).toBeChecked();
+    // A locator click would wait for the disabled radio to become enabled.
+    const label = notLooking.locator("..").locator("span").first();
+    await label.scrollIntoViewIfNeeded();
+    const box = await label.boundingBox();
+    if (!box) throw new Error("missing mobility label");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    expect(await notLooking.isChecked()).toBe(false);
+    for (const field of [notLooking, employment, side]) {
+      await expect(field).toHaveAttribute("autocomplete", "off");
+    }
+    for (const choice of [
+      notLooking,
+      employment,
+      side,
+      page.getByTestId("conditions-current-salary-currency"),
+      page.getByTestId("conditions-occupations-input"),
+      page.getByTestId("conditions-locations-country"),
+      conditionRows.first().getByRole("switch"),
+    ]) {
+      await expect(choice).toBeDisabled();
+    }
+  } finally {
+    release();
+  }
+  await expect(notLooking).toBeEnabled();
+  await expect(employment).toBeEnabled();
+  expect(saves).toHaveLength(0);
+  await notLooking.check();
+  await expect.poll(() => persistedMobility(email)).toBe("not_looking");
+  await expect(employment).toBeDisabled();
+  await side.selectOption("open");
+  await expect
+    .poll(async () => (await personByEmail(email)).resume)
+    .toMatchObject({
+      sideJobDesire: "open",
+    });
+  expect(saves).toHaveLength(2);
+  await page.goto("/profile");
+  await page.goBack();
+  await expect(side).toBeEnabled();
+  expect(saves).toHaveLength(2);
+  await page.reload();
+  await expect(notLooking).toBeChecked();
+  await expect(side).toHaveValue("open");
 });

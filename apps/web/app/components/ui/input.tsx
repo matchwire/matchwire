@@ -3,6 +3,7 @@ import { cn, FOCUS_RING, HELD_FACE } from "./cn";
 import { useFieldControl } from "./field";
 import { useHeldField } from "./held-field";
 import { useTypedBeforeReady } from "./typed-before-ready";
+import { useHydrated } from "./use-hydrated";
 
 /**
  * Shared text-control skin: radius-input, token border, §12 focus ring, and
@@ -105,6 +106,9 @@ export function Textarea({
 }: TextareaProps) {
   const { invalid, describedBy } = useFieldWiring(invalidProp, describedByProp);
   const ref = useTypedBeforeReady(callerRef, props);
+  const ready = useHydrated();
+  // React restores the initial text before any effect can read an early edit.
+  const protect = !ready && !props.name && props.value !== undefined && props.value !== "";
   return (
     <textarea
       ref={ref}
@@ -112,6 +116,7 @@ export function Textarea({
       aria-describedby={describedBy}
       className={cn(CONTROL_CLASSES, "min-h-24", controlBorder(invalid), className)}
       {...props}
+      readOnly={protect || props.readOnly}
     />
   );
 }

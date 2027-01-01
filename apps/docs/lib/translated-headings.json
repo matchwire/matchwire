@@ -90,6 +90,7 @@
   ],
   "connect/patrol": [
     ["the-patrol-shape", "巡回の仕組み", "巡查流程", "巡查流程"],
+    ["a-check-for-hiring-teams", "採用チームの巡回", "招聘团队的巡查", "招募團隊的巡查"],
     ["watch-for-notifications", "通知を受け取る", "接收通知", "接收通知"],
     [
       "setting-up-the-rhythm-by-client",

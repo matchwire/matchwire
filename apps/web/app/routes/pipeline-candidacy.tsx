@@ -23,8 +23,7 @@ import {
   slotStatusLabel,
 } from "../components/pipeline-labels";
 import {
-  EMPTY_SLOT_FIELDS,
-  type SlotFields,
+  useProposalFields,
   SlotFitNote,
   SlotOverlapList,
   useSlotFitNote,
@@ -789,25 +788,15 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
   const effectiveTimeZone = loaderData.timeZone ?? deviceTimeZone;
   const dateTimeLabel = (value: string | Date) =>
     formatZonedDateTime(new Date(value), effectiveTimeZone, i18n.language);
-  // The propose fields stay uncontrolled; this mirror feeds the per-slot
-  // word and lets a pressed overlap write the three values.
-  const [proposeFields, setProposeFields] = useState<SlotFields>(EMPTY_SLOT_FIELDS);
-  const proposeDateRef = useRef<HTMLInputElement>(null);
-  const proposeStartRef = useRef<HTMLInputElement>(null);
-  const proposeEndRef = useRef<HTMLInputElement>(null);
+  const { fields, setFields, dateRef, startRef, endRef, pickOverlap } = useProposalFields();
   const fitFace = useSlotFitNote({
     record: { candidacyId: detail.candidacyId },
-    fields: proposeFields,
+    fields,
     timeZone: effectiveTimeZone,
     locale: i18n.language,
     separator: t("profile:editor.period.rangeSeparator"),
   });
-  const pickOverlap = (picked: SlotFields) => {
-    if (proposeDateRef.current) proposeDateRef.current.value = picked.date;
-    if (proposeStartRef.current) proposeStartRef.current.value = picked.start;
-    if (proposeEndRef.current) proposeEndRef.current.value = picked.end;
-    setProposeFields(picked);
-  };
+
   const slotProposal = loaderData.slotProposal ?? null;
   const slotLabel = (slot: SlotRow) =>
     formatSlotLabel(
@@ -1386,16 +1375,16 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                 className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-5"
                 noValidate
                 onSubmit={(event) => {
-                  if ((proposeDateRef.current?.value ?? "") === "") {
+                  if ((dateRef.current?.value ?? "") === "") {
                     event.preventDefault();
                     setDateError(t("candidacy.startsAtRequired"));
-                    proposeDateRef.current?.focus();
+                    dateRef.current?.focus();
                     return;
                   }
-                  if ((proposeStartRef.current?.value ?? "") === "") {
+                  if ((startRef.current?.value ?? "") === "") {
                     event.preventDefault();
                     setStartError(t("candidacy.startsAtRequired"));
-                    proposeStartRef.current?.focus();
+                    startRef.current?.focus();
                     return;
                   }
                   submitHand("propose-slot")(event);
@@ -1427,7 +1416,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                   errorTestId="slot-propose-date-error"
                 >
                   <Input
-                    ref={proposeDateRef}
+                    ref={dateRef}
                     type="date"
                     name="date"
                     // Today in the effective zone, read at render: earlier days never leave the
@@ -1439,7 +1428,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                     invalid={dateError !== null}
                     onChange={(event) => {
                       setDateError(null);
-                      setProposeFields((current) => ({ ...current, date: event.target.value }));
+                      setFields((current) => ({ ...current, date: event.target.value }));
                     }}
                   />
                 </Field>{" "}
@@ -1450,7 +1439,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                   errorTestId="slot-propose-start-error"
                 >
                   <Input
-                    ref={proposeStartRef}
+                    ref={startRef}
                     type="time"
                     name="start"
                     step={900}
@@ -1459,7 +1448,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                     invalid={startError !== null}
                     onChange={(event) => {
                       setStartError(null);
-                      setProposeFields((current) => ({ ...current, start: event.target.value }));
+                      setFields((current) => ({ ...current, start: event.target.value }));
                     }}
                   />
                 </Field>{" "}
@@ -1468,14 +1457,14 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                 </span>{" "}
                 <Field label={t("candidacy.endLabel")} className="w-28">
                   <Input
-                    ref={proposeEndRef}
+                    ref={endRef}
                     type="time"
                     name="end"
                     step={900}
                     data-testid="slot-propose-end"
                     disabled={busy}
                     onChange={(event) =>
-                      setProposeFields((current) => ({ ...current, end: event.target.value }))
+                      setFields((current) => ({ ...current, end: event.target.value }))
                     }
                   />
                 </Field>{" "}

@@ -2173,3 +2173,15 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   earlier tokens remain valid. One choice keeps the scope list readable
   without asking for a separate decision on each item. Keep the wrapping
   and trust information of D-291, D-297, D-353 and D-477.
+
+## Choices while a page loads
+
+- **D-492** 2027-01-01 (active). While a page loads, show the saved choice
+  and disable controls that need a handler to apply a change. A candidate
+  who sees “Not looking” selected should be able to rely on that choice.
+  Let people read and select saved text in editors that need JavaScript
+  until edits can survive. Keep ordinary form submission available.
+  **Rejected.** Sending a change on load could save a choice the browser
+  restored on Back. Locking whole forms would also block typing in fields
+  that already keep early edits. **Mock.** None. Use the existing disabled
+  and read-only states.
