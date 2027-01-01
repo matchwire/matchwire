@@ -12,4 +12,4 @@
 # [sql] adds the tree-sitter SQL grammar so .sql migrations enter the graph.
 # [mcp] adds the `mcp` package that `python -m graphify.serve` (the stdio MCP
 # server the reviewer talks to) imports at startup.
-graphifyy[sql,mcp]==0.9.130
+graphifyy[sql,mcp]==0.9.131
