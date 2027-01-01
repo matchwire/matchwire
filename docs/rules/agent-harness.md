@@ -7,19 +7,17 @@ tools that write agent files. Start with the source for your task.
 
 Edit the `harness/` APM package. Use `harness/.apm/skills/` for procedures
 and `harness/.apm/hooks/` for hooks (ADR-0053).
-Edit the loop in [the skill reference](../../harness/.apm/skills/loop-issues/references/LOOP.md).
-Link to that manual from this repository's index and guides.
-Point direct callers to [Issue intake](../../harness/.apm/skills/loop-issues/references/LOOP.md#issue-intake)
-in the shared manual (ADR-0250). [GitHub Issues as the tracker](../../harness/.apm/skills/loop-issues/references/ISSUES.md)
+The package holds the skills that deliver one issue. Skills that plan, select
+or loop over issues belong to the repository that runs them (ADR-0239).
+[Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md)
+is the driver's guide. [GitHub Issues as the tracker](../../harness/.apm/skills/ship-issue/references/ISSUES.md)
 beside it defines states, claims and trusted authors for every skill.
 
 1. Write each skill in a plain `SKILL.md`. Use the name without a prefix,
    such as `review`, when referring to a procedure in a skill or document.
 2. Set `disable-model-invocation` to `true` for explicit use or `false` to
    allow Claude's Skill tool. Disable implicit invocation in
-   `agents/openai.yaml` for explicit skills and for `file-main-reds`.
-   Keep Claude's `PreToolUse` guard on `file-main-reds` so only the configured
-   scheduled turn can start it through the Skill tool.
+   `agents/openai.yaml` for explicit skills.
 3. Run `pnpm agents:sync` (`just sync`). It calls `apm install` to generate
    the committed copies in `.claude/skills/` and `.agents/skills/`, the hooks
    under `.claude/` and `.codex/`, and `apm.lock.yaml`. Never edit those
@@ -67,18 +65,16 @@ the defaults in `packages/harness/src/harness-config.mjs`.
 Record the start first with `mw-scheduled-runs record <id>`.
 A missing or stale record makes `renovate-liveness` fail.
 
-| Which skill runs?                                            | Where does the ID come from?                                                   | Example from this repository                                                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| A skill dedicated to one schedule                            | Record the skill's own name.                                                   | `file-main-reds` records `file-main-reds`.                                            |
-| A skill that takes arguments and can serve several schedules | Always pass `--scheduled-run <id>` in the prompt. Record only the supplied ID. | `loop-issues` receives `--scheduled-run loop-main-reds` and records `loop-main-reds`. |
+| Which skill runs?                                            | Where does the ID come from?                                                   | Example                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| A skill dedicated to one schedule                            | Record the skill's own name.                                                   | `repair-main-reds` records `repair-main-reds`.                               |
+| A skill that takes arguments and can serve several schedules | Always pass `--scheduled-run <id>` in the prompt. Record only the supplied ID. | A skill that is given `--scheduled-run weekly-audit` records `weekly-audit`. |
 
 ### Maintainer: register the task in Claude
 
-Before rolling out a run that files or carries issues, check that the label,
-Project or milestone in its prompt exists and is open. `file-main-reds` and
-`loop-main-reds` use `main-red`. `loop-app-bugs` uses `bug`. With a missing
-target, the filing run reports it and files nothing. CI still checks each
-run's start (ADR-0271).
+Before rolling out a run that carries issues, check that the labels it reads
+exist. `repair-main-reds` reads `main-red`. CI checks each run's start
+(ADR-0271).
 
 In a session opened in the main checkout, type `reconcile-schedules` under
 each Claude account you use on that machine. Only the open account runs
@@ -86,27 +82,17 @@ its tasks. The command applies the definitions without confirmation.
 It neither reads nor changes Codex automations.
 
 - The first account uses `<taskPrefix><id>`. Later names add `-<n>` from 2.
-  Here `mw-loop-main-reds` and `mw-loop-main-reds-2` both show
-  `mw-loop-main-reds`, the default `<taskPrefix><id>` title. An optional
+  Here `mw-repair-main-reds` and `mw-repair-main-reds-2` both show
+  `mw-repair-main-reds`, the default `<taskPrefix><id>` title. An optional
   `title` applies to every account.
 - Create only in main. Pause this checkout’s worktree tasks. Never delete them.
-
-## Name the label for bugs of the application
-
-A scoped run also meets bugs of the application that are outside the
-purpose of its scope. `loop-issues` §Where to file new issues gives
-them the label in `filing.bugLabel` of the harness config. In this
-repository that is `bug`. While the value is `null`, the default, every
-filing goes where the scope sends it. The daily run `loop-app-bugs` carries
-the label (ADR-0239).
 
 ## Keep a failed deploy out of public issues
 
 Never file a red job of `deploy-prod.yml` as an issue of this repository.
 A public history of failed production deploys is operational incident
-content (ADR-0115). `file-main-reds` prints such a line in
-its report to the maintainer and goes on with the other lines. The
-maintainer repairs a cause in this repository's code through an ordinary
+content (ADR-0115). The job that files the failures of `main` leaves it
+out. The maintainer repairs a cause in this repository's code through an ordinary
 issue that describes the defect and leaves the deploy out.
 
 ## Configure development tools

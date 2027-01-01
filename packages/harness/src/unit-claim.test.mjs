@@ -21,11 +21,11 @@ const BRANCH = "feature/gh-10-9";
 
 /**
  * `gh` for one repository (id 10) and any issue n of it (id 100 + n), whose
- * author `reporter` has `permission`. Null makes that one read fail.
+ * author `login` has `permission`. Null makes that one read fail.
  */
-const gh = (permission) => `#!/bin/sh
+const gh = (permission, { login = "reporter", labels = [] } = {}) => `#!/bin/sh
 case "$2" in
-  repos/acme/app/collaborators/reporter/permission) ${permission ? `echo ${permission}; exit 0` : "exit 1"} ;;
+  repos/acme/app/collaborators/*/permission) ${permission ? `echo ${permission}; exit 0` : "exit 1"} ;;
   repos/acme/app) body='{"id":10,"full_name":"acme/app"}'; id=10 ;;
   repos/acme/app/issues/*)
     n="\${2##*/}"; id=$((100 + n))
@@ -33,7 +33,8 @@ case "$2" in
   repos/acme/app/pulls\\?*) echo "[]"; exit 0 ;;
   *) echo "gh stub: unexpected $*" >&2; exit 1 ;;
 esac
-if [ "$4" = ".user.login" ]; then echo reporter; elif [ "$3" = "--jq" ]; then echo "$id"; else echo "$body"; fi
+case "$4" in *.user.login*) echo '${JSON.stringify({ login, labels })}'; exit 0 ;; esac
+if [ "$3" = "--jq" ]; then echo "$id"; else echo "$body"; fi
 `;
 
 function seat(t) {
@@ -51,7 +52,7 @@ function seat(t) {
       `#!/bin/sh\n${fault}\ncase "$*" in "remote get-url "*) echo "https://github.com/acme/app.git"; exit 0 ;; esac\nexec ${GIT} "$@"\n`,
     );
   wrapGit();
-  const authorHas = (permission) => script("gh", gh(permission));
+  const authorHas = (permission, issue) => script("gh", gh(permission, issue));
   authorHas("write");
   const claim = (...args) =>
     spawnSync(process.execPath, [SCRIPT, ...args], {
@@ -105,6 +106,29 @@ test("an issue whose author GitHub does not confirm as a writer is never reserve
   }
   authorHas("admin");
   assert.equal(claim(URL9, "--reserve").status, 0);
+});
+
+test("an issue by github-actions[bot] is reserved only with the label main-red, and no other bot is", (t) => {
+  const { claim, record, onOrigin, authorHas } = seat(t);
+  const bot = "github-actions[bot]";
+  for (const issue of [
+    { login: bot },
+    { login: bot, labels: ["bug"] },
+    { login: bot, labels: ["main-reds"] },
+    { login: "github-actions", labels: ["main-red"] },
+    { login: "renovate[bot]", labels: ["main-red"] },
+    { login: "reporter", labels: ["main-red"] },
+  ]) {
+    authorHas("none", issue);
+    const refused = claim(URL9, "--reserve");
+    assert.equal(refused.status, 1, JSON.stringify(issue));
+    assert.match(refused.stderr, /does not confirm that the author, .+, can write/);
+    assert.equal(onOrigin(), "");
+    assert.equal(existsSync(record), false);
+  }
+  authorHas(null, { login: bot, labels: ["bug", "main-red"] });
+  const reserved = claim(URL9, "--reserve");
+  assert.equal(reserved.status, 0, reserved.stderr);
 });
 
 test("a branch that another driver published is refused", (t) => {

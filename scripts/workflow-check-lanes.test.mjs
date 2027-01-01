@@ -476,7 +476,6 @@ test("the harness lane runs its suites when the pull request touches a surface t
     "justfile",
     ".claude/settings.json",
     ".codex/config.toml",
-    "LOOP.md",
     "harness/apm.yml",
     "mise.toml",
     "a rename out of scripts",

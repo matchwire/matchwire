@@ -1,6 +1,6 @@
 # Operating documents and rule files
 
-Use this guide when you edit `AGENTS.md`, `LOOP.md`, a skill under
+Use this guide when you edit `AGENTS.md`, a skill under
 `harness/.apm/skills/` or a rule in `docs/rules/`.
 
 ## Find the file to edit
@@ -9,16 +9,16 @@ Start with [Document kinds](../README.md#document-kinds) for a new rule.
 For an existing instruction, change the file that owns the decision.
 Link to it from other documents so readers have one rule to follow (ADR-0212).
 
-| What are you changing?                                                                                | Where to edit                                                  |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Branches, commits, PRs, stacks or merges                                                              | `ship-issue`                                                   |
-| How to check an issue's assumptions, claim it, size the change, judge the result or report completion | `unit`                                                         |
-| How the loop selects and assigns work, handles approvals or recovers                                  | `loop-issues/references/LOOP.md`                               |
-| How an issue's state, claim, blockers and author are read or changed                                  | `loop-issues/references/ISSUES.md`                             |
-| How a runtime continues, waits, contacts a child or checks a connection                               | `agent-runtime`                                                |
-| When and how to ask the maintainer for a decision                                                     | `agent-runtime`, shared by `LOOP.md`, `loop-issues` and `unit` |
-| A convention for the entire repository                                                                | `AGENTS.md`                                                    |
-| A rule specific to one path or task                                                                   | Its file under `docs/rules/`                                   |
+| What are you changing?                                                                                | Where to edit                                       |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Branches, commits, PRs, stacks or merges                                                              | `ship-issue`                                        |
+| How to check an issue's assumptions, claim it, size the change, judge the result or report completion | `unit`                                              |
+| How the driver claims and assigns one issue, handles approvals, merges or recovers                    | `ship-issue/references/DELIVERY.md`                 |
+| How an issue's state, claim, blockers and author are read or changed                                  | `ship-issue/references/ISSUES.md`                   |
+| How a runtime continues, waits, contacts a child or checks a connection                               | `agent-runtime`                                     |
+| When and how to ask the maintainer for a decision                                                     | `agent-runtime`, shared by `DELIVERY.md` and `unit` |
+| A convention for the entire repository                                                                | `AGENTS.md`                                         |
+| A rule specific to one path or task                                                                   | Its file under `docs/rules/`                        |
 
 For example, edit `harness/.apm/skills/ship-issue/SKILL.md` to change how
 to open a PR. In a prompt assigning that task to a child, name the procedure
@@ -56,10 +56,10 @@ investigation in the spec and Git history (ADR-0212).
 
 Keep each file below its limit. Never raise a limit (ADR-0212).
 
-| File                                                                                                     |  Limit in bytes | Check                                        |
-| -------------------------------------------------------------------------------------------------------- | --------------: | -------------------------------------------- |
-| `AGENTS.md`                                                                                              |          24,576 | `pnpm agents:check`                          |
-| Source and installed `LOOP.md` and `ISSUES.md`, each `harness/.apm/skills/*/SKILL.md` and each rule file | 16,384 per file | `packages/harness/src/harness-pins.test.mjs` |
+| File                                                                                                         |  Limit in bytes | Check                                        |
+| ------------------------------------------------------------------------------------------------------------ | --------------: | -------------------------------------------- |
+| `AGENTS.md`                                                                                                  |          24,576 | `pnpm agents:check`                          |
+| Source and installed `DELIVERY.md` and `ISSUES.md`, each `harness/.apm/skills/*/SKILL.md` and each rule file | 16,384 per file | `packages/harness/src/harness-pins.test.mjs` |
 
 If a clearer sentence needs more space, move evidence and history from
 that file into the ADR it cites. Keep the rule in a document that can

@@ -20,9 +20,7 @@ import {
   checkInstructionBudget,
   withoutDeployedHooks,
 } from "./agent-views.mjs";
-import { schedulesOf } from "./harness-config.mjs";
 import { repoRoot } from "./repo-root.mjs";
-import { plan } from "./scheduled-runs.mjs";
 
 // The lanes run from the repository root.
 const ROOT = repoRoot();
@@ -32,7 +30,7 @@ const readRepo = (path) => readFileSync(join(ROOT, path), "utf8");
 // --- the skill sources --------------------------------------------------------
 // Every entry of harness/.apm/skills whose SKILL.md reads is a skill. The
 // Claude key controls access through the Skill tool. Codex has its own
-// policy, which stays explicit for scheduled filing (ADR-0053).
+// policy (ADR-0053).
 const SKILLS = "harness/.apm/skills";
 const ALL_NAMES = readdirSync(join(ROOT, SKILLS))
   .filter((dir) => {
@@ -76,12 +74,9 @@ test("every source SKILL.md frontmatter is a YAML mapping with a string name and
   }
 });
 
-test("Claude and Codex invocation policies agree except for scheduled filing", () => {
-  const scheduled = "file-main-reds";
-  assert.ok(MODEL_NAMES.includes(scheduled), "Claude must be able to start file-main-reds");
+test("Claude and Codex invocation policies agree", () => {
   assert.ok(EXPLICIT_NAMES.length > 0, "no explicit skill — the policy is untested");
-  const implicit = MODEL_NAMES.filter((name) => name !== scheduled);
-  assert.ok(implicit.length > 0, "no implicit skill — the opt-in is untested");
+  assert.ok(MODEL_NAMES.length > 0, "no implicit skill — the opt-in is untested");
   for (const name of EXPLICIT_NAMES) {
     assert.equal(
       frontmatterOf(`${SKILLS}/${name}/SKILL.md`)["disable-model-invocation"],
@@ -89,11 +84,11 @@ test("Claude and Codex invocation policies agree except for scheduled filing", (
       name,
     );
   }
-  for (const name of [...EXPLICIT_NAMES, scheduled]) {
+  for (const name of EXPLICIT_NAMES) {
     const policy = parseYaml(readRepo(`${SKILLS}/${name}/agents/openai.yaml`));
     assert.equal(policy?.policy?.allow_implicit_invocation, false, name);
   }
-  for (const name of implicit) {
+  for (const name of MODEL_NAMES) {
     assert.throws(
       () => readRepo(`${SKILLS}/${name}/agents/openai.yaml`),
       /ENOENT/,
@@ -298,117 +293,6 @@ const writeConfig = (dir, config) =>
     join(dir, "harness.config.mjs"),
     `export default ${JSON.stringify(config, null, 2)};\n`,
   );
-
-test("only the configured Claude task can load scheduled filing through Skill", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "scheduled-filing-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const guard = join(ROOT, "harness/.apm/hooks/scripts/guard-file-main-reds.mts");
-  const skill = "file-main-reds";
-  const args = "https://github.com/example/app/labels/main-red";
-  const prompt = `/${skill} ${args}`;
-  const transcript = join(root, "session.jsonl");
-  const content = `<scheduled-task name="demo-${skill}" file="/fixture/SKILL.md">\nScheduled run.\n\n${prompt}\n</scheduled-task>`;
-  const turn = {
-    type: "user",
-    sessionId: "session",
-    promptId: "turn",
-    promptSource: "system",
-    rowSource: "desktop-task",
-    origin: { subkind: "scheduled-trigger" },
-    message: { role: "user", content },
-  };
-  const input = {
-    tool_name: "Skill",
-    tool_input: { skill, args },
-    cwd: root,
-    session_id: turn.sessionId,
-    prompt_id: turn.promptId,
-    transcript_path: transcript,
-  };
-  const check = (decision, payload = input) => {
-    const run = spawnSync(process.execPath, [guard], {
-      env: { ...process.env, CLAUDE_PROJECT_DIR: root },
-      encoding: "utf8",
-      input: JSON.stringify(payload),
-      timeout: 150_000,
-    });
-    assert.equal(run.status, 0, run.stderr);
-    const verdict = run.stdout ? JSON.parse(run.stdout).hookSpecificOutput : undefined;
-    assert.equal(verdict?.permissionDecision, decision);
-    if (decision) assert.equal(verdict.hookEventName, "PreToolUse");
-  };
-  const writeTurn = (row) => writeFileSync(transcript, `{}\n${JSON.stringify(row)}\n`);
-  const configure = (entry, others = {}) => {
-    const schedules = schedulesOf({
-      taskPrefix: "demo-",
-      entries: { [skill]: { cron: "0 9 * * *", ...entry }, ...others },
-    });
-    writeConfig(root, { schedules });
-    return schedules;
-  };
-
-  check(undefined, { ...input, tool_input: { skill: "review" } });
-  writeTurn(turn);
-  check("deny"); // No schedule in this checkout.
-  configure({ prompt, runtime: "codex" });
-  check("deny");
-  const schedules = configure({ prompt });
-  check(undefined);
-  // The next account must be able to start the task under the name we propose.
-  const base = schedules.taskPrefix + skill;
-  const { steps } = plan({
-    schedules,
-    stores: [{ label: "made-up/account", open: true, tasks: [] }],
-    folders: [base],
-    mainCheckout: root,
-    sessionFolder: root,
-  });
-  const proposed = steps[0].arguments.taskId;
-  assert.notEqual(proposed, base);
-  writeTurn({ ...turn, message: { role: "user", content: content.replace(base, proposed) } });
-  check(undefined);
-  configure({ prompt }, { [`${skill}-2`]: { cron: "0 10 * * *" } });
-  check("deny");
-  configure({ prompt });
-  writeTurn(turn);
-  check("deny", { ...input, prompt_id: "later" });
-  check("deny", { ...input, agent_id: "child" });
-  check("deny", { ...input, session_id: "other" });
-  check(undefined, { ...input, cwd: mkdtempSync(join(root, "worktree-")) });
-  for (const value of [undefined, `"${args}"`, `${args} extra`, `${args}-other`]) {
-    check("deny", { ...input, tool_input: { skill, args: value } });
-  }
-  // The text alone still matches when Claude lacks evidence of its origin.
-  for (const change of [{ promptSource: "user" }, { rowSource: "user" }, { origin: undefined }]) {
-    writeTurn({ ...turn, ...change });
-    check("deny");
-  }
-  for (const text of [content.replace("demo-", "other-"), content.replace(args, `${args}-other`)]) {
-    writeTurn({ ...turn, message: { role: "user", content: text } });
-    check("deny");
-  }
-  // A milestone or a Project can be the target too. Every prompt below is the
-  // configured one, so only the form of its URL decides.
-  for (const [path, decision] of [
-    ["example/app/milestone/3", undefined],
-    ["example/app/milestone/03", "deny"],
-    ["example/app/milestone/3?closed=1", "deny"],
-    ["example/app/milestones/3", "deny"],
-    ["example/app/issues/3", "deny"],
-    ["orgs/example/projects/3", undefined],
-    ["users/example/projects/3", undefined],
-    ["orgs/example/projects/3/views/1", "deny"],
-    ["teams/example/projects/3", "deny"],
-  ]) {
-    const target = `https://github.com/${path}`;
-    const line = `/${skill} ${target}`;
-    configure({ prompt: line });
-    writeTurn({ ...turn, message: { role: "user", content: content.replace(prompt, line) } });
-    check(decision, { ...input, tool_input: { skill, args: target } });
-  }
-  rmSync(transcript);
-  check("deny");
-});
 
 test("an empty pointer list passes a pointerless AGENTS.md, and a smaller budget is the red line", (t) => {
   const pointerless = budgetFixture(t, "budget-pointers-");

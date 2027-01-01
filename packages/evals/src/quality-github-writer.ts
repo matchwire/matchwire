@@ -264,6 +264,7 @@ export class GitHubWriterAdapter
     const reply = await this.transport.json("POST", `${repoPath(scope)}/issues`, {
       title,
       body: description,
+      type: "Bug",
       labels: [scope.selection.name],
       status: "Todo",
     });

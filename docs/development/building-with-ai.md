@@ -70,7 +70,7 @@ before 0.1.0, so you cannot check them in this repository.
   Its former table now has a counterpart in
   [Document kinds](../README.md#document-kinds).
 - **Who owns the next step?**
-  [The loop](../../harness/.apm/skills/loop-issues/references/LOOP.md) describes approval,
+  [Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md) describes approval,
   dispatch and merge. The `unit` and `review` entries below lead to the
   builder's and judge's instructions. The [current CI workflow](../../.github/workflows/ci.yml)
   shows how `check` combines `check-rest`, `check-backend`, `vrt` and `harness`.
@@ -91,48 +91,18 @@ The examples show a name and its inputs. They are illustrations, and some
 would write issues or open a PR. The [contribution guide](../../.github/CONTRIBUTING.md#from-a-report-to-a-verified-fix)
 shows the same path without an agent. The [spec guide](../spec-driven-development.md#where-does-the-plan-live)
 says where a plan lives. Angle brackets stand for the whole URL of a GitHub
-issue or label in this repository. `next`, `loop-issues` and `group-issues`
-take the URL of [any set of issues](../../harness/.apm/skills/loop-issues/references/ISSUES.md#resolve-a-scope),
-such as a Project or an issue search, wherever an example shows a label.
+issue or label in this repository.
+
+These skills deliver one issue that a maintainer chose. Maintainers plan and
+order the work privately, so no skill here selects the next issue.
 
 **Explicit only** means that the skill sets `disable-model-invocation: true`
 and its linked Codex policy disables implicit invocation. A caller can name
 the skill. The caller still needs the appropriate access and any approval
 the procedure requests.
 
-### Plan and select work
-
-- [seed-issue](../../harness/.apm/skills/seed-issue/SKILL.md) takes one
-  bounded request, for example `seed-issue "Fix the broken link in the setup guide"`.
-  It returns a new or existing issue URL for `loop-issues`. It stops
-  if the request is too large for one unit.
-- [seed-project](../../harness/.apm/skills/seed-project/SKILL.md) starts a
-  broader investigation, for example `seed-project "Audit setup and upgrade documentation"`.
-  It returns the URL of a GitHub Project for the loop. Research issues feed a
-  consolidation issue that fixes the implementation wave. Its draft meets
-  Gate 1 like any other draft; put the `needs-human` label on it when you
-  want an autonomous run to hold it for you. Once your answer in the
-  session settles the question, the run records it and removes the label.
-- [group-issues](../../harness/.apm/skills/group-issues/SKILL.md)
-  ([explicit only](../../harness/.apm/skills/group-issues/agents/openai.yaml))
-  combines related unstarted work. With `group-issues <label URL> --keep-states`,
-  it proposes groups and waits for approval before writing. It reports the
-  parents and members to the caller. The loop can request this with `--group`.
-- [next](../../harness/.apm/skills/next/SKILL.md) answers “What is ready?”
-  For example, `next <label URL>` reports an eligible issue and its
-  key, or explains why none qualify. Selection ends there.
-- [loop-issues](../../harness/.apm/skills/loop-issues/SKILL.md) coordinates
-  delivery. With `loop-issues <label URL> --max-units 1`, the driver
-  asks `next` for work, can start one unit and follows it through approval,
-  review and merge or reports where it stopped.
-  It carries only issues whose author can write to the repository, and
-  reports the ones that it left.
-
 ### Write down a decision or a plan
 
-- [prd](../../harness/.apm/skills/prd/SKILL.md) drafts the problem, audience
-  and success measures for an initiative. `prd <issue URL>`
-  stops at the product brief for approval before a spec.
 - [spec](../../harness/.apm/skills/spec/SKILL.md) defines one change and how
   to check it. `spec <issue URL>` returns a draft for approval or explains why a
   one-sentence change can skip it.
@@ -151,7 +121,8 @@ the procedure requests.
 - [ship-issue](../../harness/.apm/skills/ship-issue/SKILL.md) covers the
   mechanics of shipping. In the assigned checkout, `ship-issue <issue URL>`
   guides the builder through local checks, signed-off commits and PR
-  creation. The driver monitors CI for a loop-owned PR.
+  creation. The driver follows its [delivery guide](../../harness/.apm/skills/ship-issue/references/DELIVERY.md)
+  from the claim through approval, CI and merge to the record of the result.
 - [review](../../harness/.apm/skills/review/SKILL.md) checks the current
   diff. The builder gives a fresh agent the proposed PR body, the approved plan and the core checkout and asks
   for `review`. The judge runs local checks and returns blockers and minor
@@ -177,14 +148,12 @@ the procedure requests.
   failure, correction and verification result, with
   `--harness-scope <quality-harness label URL>`. A validated gap in a
   procedure goes to `sweep-quality-issues`. With no new material it stops.
-- [file-main-reds](../../harness/.apm/skills/file-main-reds/SKILL.md)
-  ([Codex policy](../../harness/.apm/skills/file-main-reds/agents/openai.yaml))
-  finds failures on `main` that no PR waits on. Claude's Skill tool can
-  start it only for the configured scheduled task. For another target,
-  invoke the slash command directly in Claude or name the skill explicitly
-  in Codex.
-  `file-main-reds <label URL>` checks for existing issues, files
-  missing ones and reports the results. A separate loop handles diagnosis.
+- [repair-main-reds](../../harness/.apm/skills/repair-main-reds/SKILL.md)
+  carries the open issues labelled `main-red`, which a CI job files when a job
+  on `main` fails and no pull request waits on it. `repair-main-reds` takes no
+  argument. A scheduled task starts it once a day, and it carries one issue
+  after another through `unit` to a merged repair. It works unattended and
+  reports the decisions that it held for the maintainer.
 - [apply-update-verdicts](../../harness/.apm/skills/apply-update-verdicts/SKILL.md)
   carries this repository's open Renovate pull requests once a day. It runs
   [`update-apply.mjs`](../../packages/harness/README.md#members) once and
@@ -211,14 +180,6 @@ the procedure requests.
   Type it in a session opened in the main checkout without a worktree: a task
   it creates keeps the folder of that session. Each task is shown by its
   definition's title.
-
-### What changed since the audit?
-
-The audit covered 16 skills. The next change to the directory kept all
-16 and added `file-main-reds` as the seventeenth. It moved the job of
-filing issues for failures on `main` from `loop-issues` to the new skill
-and taught `reconcile-schedules` to compare models. The other 14 original
-skills were unchanged.
 
 [budget]: ../decisions/0212-operating-docs-carry-rules-not-evidence-one-home-per-rule-forensics-live-in-the-adr-and-every-operating-doc-fits-one-byte-budget.md
 [coverage]: ../decisions/0264-a-guard-a-test-a-ci-job-a-check-a-hook-a-tool-or-a-standing-rule-is-added-only-for-a-break-that-no-existing-guard-reddens-and-is-retired-by-naming-the-guard-that-replaces-it-and-breaking-it.md

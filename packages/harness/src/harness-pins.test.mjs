@@ -1,6 +1,6 @@
 // Byte budgets: every operating doc stays under one red line (ADR-0212).
 // AGENTS.md keeps its own gate (checkInstructionBudget, ADR-0003); this file
-// holds LOOP.md, ISSUES.md, the skills and the surface rule files to two thirds of that
+// holds DELIVERY.md, ISSUES.md, the skills and the surface rule files to two thirds of that
 // number — the line the second compression left them under, never to be
 // raised. The rule files are under it because a budget on some documents moves
 // their growth into the documents that have none. Each file is measured alone;
@@ -23,12 +23,12 @@ export const OPERATING_DOC_BYTE_BUDGET = (AGENTS_MD_BYTE_BUDGET * 2) / 3; // 16 
 
 const SKILLS = "harness/.apm/skills";
 const OPERATING_DOCS = [
-  ".agents/skills/loop-issues/references/LOOP.md",
-  ".claude/skills/loop-issues/references/LOOP.md",
-  `${SKILLS}/loop-issues/references/LOOP.md`,
-  ".agents/skills/loop-issues/references/ISSUES.md",
-  ".claude/skills/loop-issues/references/ISSUES.md",
-  `${SKILLS}/loop-issues/references/ISSUES.md`,
+  ".agents/skills/ship-issue/references/DELIVERY.md",
+  ".claude/skills/ship-issue/references/DELIVERY.md",
+  `${SKILLS}/ship-issue/references/DELIVERY.md`,
+  ".agents/skills/ship-issue/references/ISSUES.md",
+  ".claude/skills/ship-issue/references/ISSUES.md",
+  `${SKILLS}/ship-issue/references/ISSUES.md`,
   ...readdirSync(join(ROOT, SKILLS))
     .sort()
     .map((dir) => `${SKILLS}/${dir}/SKILL.md`)

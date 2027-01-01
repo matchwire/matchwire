@@ -8,9 +8,13 @@
 // around it: the key read from the issue URL, and the record of the
 // reservation, which has to survive a lost answer and the end of a session.
 //
-// Anyone can open an issue in a public repository, and a loop acts on its text
-// with the maintainer's credentials. So --reserve first asks GitHub whether
-// the author can write to the repository. A failed read counts as no.
+// Anyone can open an issue in a public repository, and an agent acts on its
+// text with the maintainer's credentials. So --reserve first asks GitHub whether
+// the author can write to the repository. A failed read counts as no. The one
+// exception is an issue that the repository's own workflow filed about a
+// failure of `main`: github-actions[bot] wrote it and it has the label
+// `main-red` (docs/decisions/0262). Nobody can write as that account from
+// outside, and only an account with triage access can set the label.
 //
 // The record lives in the repository's common Git directory, so every worktree
 // of the checkout sees it and nothing commits it. It has the shape that
@@ -56,10 +60,16 @@ function keyOf(url) {
   return `github:${id(`repos/${repository}`)}:${id(`repos/${repository}/issues/${number}`)}:${number}`;
 }
 
-/** Refuse an issue whose author cannot write to its repository. */
+const WORKFLOW_BOT = "github-actions[bot]";
+const MAIN_RED = "main-red";
+const AUTHOR = "{login: .user.login, labels: [.labels[].name]}";
+
+/** Refuse an issue whose author cannot write to its repository, unless CI filed it about `main`. */
 function requireTrustedAuthor(url) {
   const [, repository, number] = ISSUE_URL.exec(url);
-  const login = run("gh", ["api", `repos/${repository}/issues/${number}`, "--jq", ".user.login"]);
+  const issue = run("gh", ["api", `repos/${repository}/issues/${number}`, "--jq", AUTHOR]);
+  const { login, labels } = JSON.parse(issue);
+  if (login === WORKFLOW_BOT && labels.includes(MAIN_RED)) return;
   const path = `repos/${repository}/collaborators/${encodeURIComponent(login)}/permission`;
   const { ok, stdout } = reservationIO("gh", ["api", path, "--jq", ".permission"]);
   if (!ok || !["admin", "write"].includes(stdout?.trim()))

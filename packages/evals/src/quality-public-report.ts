@@ -116,8 +116,7 @@ export class GitHubPublicIntake {
     const root = repoPath(scope);
     const labels = await lifecycleBinding(transport, scope);
     const selected = labels.find((l) => l.name === selection.name);
-    const bug = labels.find((l) => l.name === "bug");
-    requireRead(selected?.id === selection.id && bug);
+    requireRead(selected?.id === selection.id);
     const ref = (row: Row): IssueRef => ({
       repository: scope.repository,
       repositoryId: scope.repositoryId,
@@ -130,21 +129,18 @@ export class GitHubPublicIntake {
       return current;
     };
     const has = (row: Row, name: string) => row.labels.some((l) => l.name === name);
+    const isBug = (row: Row) => row.type?.name === "Bug";
     const rows = new Map<number, Row>();
-    for (const label of [selected, bug]) {
-      const listed = await pages(
-        transport,
-        `${root}/issues?state=all&labels=${encodeURIComponent(label.name)}`,
-        issue,
-        scope,
-      );
+    const inQueue = (row: Row) => row.labels.some((l) => equal(selected, l));
+    for (const [filter, matches] of [
+      [`labels=${encodeURIComponent(selected.name)}`, inQueue],
+      ["type=Bug", isBug],
+    ] as const) {
+      const listed = await pages(transport, `${root}/issues?state=all&${filter}`, issue, scope);
       for (const row of listed) {
         if (row.pull_request !== undefined) continue;
         validateIssue(row, ref(row));
-        requireRead(
-          row.labels.some((l) => equal(label, l)) &&
-            (!rows.has(row.id) || equal(rows.get(row.id), row)),
-        );
+        requireRead(matches(row) && (!rows.has(row.id) || equal(rows.get(row.id), row)));
         rows.set(row.id, row);
       }
     }
@@ -227,7 +223,8 @@ export class GitHubPublicIntake {
       if (pending === null) saveJson(path, { writer, owner: bound, pending });
     };
     const title = `Quality: ${report.cause.contract}`;
-    const create = { title, body, labels: [selection.name], status: "Todo" };
+    const type = report.queue === "quality-bug" ? "Bug" : "Task";
+    const create = { title, body, type, labels: [selection.name], status: "Todo" };
     if (!existing) {
       const url = `${root}/issues`;
       const created = issue.parse(await send("POST", url, create, 201));
@@ -258,7 +255,7 @@ export class GitHubPublicIntake {
       if (state && state !== "backlog") accept(ownerUrl, todo);
       if (has(owner, selection.name)) accept(`${ownerUrl}/labels`, label);
     };
-    if (has(owner, "bug")) reconcile();
+    if (isBug(owner)) reconcile();
     if (!owners.length) {
       const before = owner;
       const state = lifecycle(owner, labels)?.state;

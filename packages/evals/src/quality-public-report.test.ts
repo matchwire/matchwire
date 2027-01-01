@@ -15,8 +15,6 @@ function setup() {
   const f = nativeFixture(),
     dir = mkdtempSync(join(tmpdir(), "public-report-"));
   dirs.push(dir);
-  const bug = { id: 44, name: "bug" };
-  f.labels.push(bug);
   const native = f.transport();
   const transport: GitHubTransport = {
     ...native,
@@ -25,7 +23,10 @@ function setup() {
       const url = new URL(path, "https://api.github.com");
       if (url.pathname.endsWith("/issues") && method === "GET") {
         const label = url.searchParams.get("labels");
-        reply.data = f.issues.filter((i) => i.labels.some((l) => l.name === label));
+        const type = url.searchParams.get("type");
+        reply.data = f.issues.filter((i) =>
+          label ? i.labels.some((l) => l.name === label) : i.type?.name === type,
+        );
       }
       // Only the service account writes generated reports and comments.
       for (const row of Array.isArray(reply.data) ? reply.data : [reply.data])
@@ -64,7 +65,8 @@ function setup() {
   const community = () => {
     const row = {
       ...nativeIssue(100, 42),
-      labels: [bug],
+      type: { name: "Bug" },
+      labels: [] as { id: number; name: string }[],
       body: "My report",
       assignees: [{ id: 77 }],
     };
@@ -107,6 +109,7 @@ test.each(["daily-mcp", "daily-ui", "daily-api"] as const)(
     expect(await f.make().submit(f.report, digest, bytes)).toMatchObject({ state: "complete" });
     expect(f.issues[0]?.body).toContain(JSON.stringify(f.report, null, 2));
     expect(f.issues[0]?.labels.map((l) => l.name)).toEqual(["quality-bug"]);
+    expect(f.issues[0]?.type).toEqual({ name: "Bug" });
     expect(f.issues[0]?.status).toEqual(status.todo);
     expect(f.assets).toEqual([]);
   },
@@ -123,7 +126,7 @@ test.each(["status", "label-add", "comment"])(
       expect(await f.submit()).toEqual({ state: "complete", owner: "github:11:100:42" });
     expect(f.issues).toHaveLength(1);
     expect(row).toMatchObject({ body: "My report", assignees: [{ id: 77 }] });
-    expect(row.labels.map((l) => l.name)).toEqual(["bug", "needs-human", "quality-bug"]);
+    expect(row.labels.map((l) => l.name)).toEqual(["needs-human", "quality-bug"]);
     expect(row.status).toEqual(status.todo);
     expect(f.calls.filter((c) => c.startsWith("PATCH"))).toHaveLength(1);
     expect(f.comments).toHaveLength(1);
@@ -141,7 +144,7 @@ test("a later community report links to the original issue once and preserves ve
   const row = f.community();
   for (let i = 0; i < 2; i++)
     expect(await f.submit()).toMatchObject({ state: "complete", owner: "github:11:101:1" });
-  expect(row.labels.map((l) => l.name)).toEqual(["bug"]);
+  expect(row.labels).toEqual([]);
   expect(owner.labels[1]?.name).toBe("verification-pending");
   expect(f.comments.map((c) => c.body)).toEqual(["Tracking the confirmed cause in #1."]);
 });
@@ -175,7 +178,7 @@ test.each(["missing", "conflict", "disabled", "incomplete", "unknown"])(
       });
     if (fault === "incomplete")
       f.override((_, path) =>
-        path.includes("labels=bug") ? { status: 503, data: null, link: null } : undefined,
+        path.includes("type=Bug") ? { status: 503, data: null, link: null } : undefined,
       );
     if (fault === "unknown") {
       f.community();
@@ -192,7 +195,7 @@ test("triage preserves a contributor issue that is already in progress", async (
     row = f.community();
   row.status = status.started;
   expect(await f.submit()).toMatchObject({ state: "complete" });
-  expect(row.labels.map((l) => l.name)).toEqual(["bug", "quality-bug"]);
+  expect(row.labels.map((l) => l.name)).toEqual(["quality-bug"]);
   expect(row.status).toEqual(status.started);
 });
 test.each([true, false])(

@@ -1,6 +1,6 @@
 # 0054 — Execution loop: vertical-slice backlog, one unit per fresh session
 
-Status: Accepted (2026-06-28), amended 2026-12-31 — the loop, the quality sweep and public contributors all work from this repository's GitHub issues
+Status: Accepted (2026-06-28), amended 2026-12-31 — the loop, the quality sweep and public contributors all work from this repository's GitHub issues; amended 2027-01-01 — the skills that plan and select leave this repository
 
 ## Context
 
@@ -18,6 +18,12 @@ just-in-time) all point the same way. Batch-authoring all PRDs/specs up front an
 running a long single session is the documented anti-pattern.
 
 ## Decision
+
+The procedures that plan, select and loop over issues are kept in the
+maintainers' private repository since 2027-01-01 (ADR-0239). `group-issues`, `loop-issues` and `next`
+below name those procedures. What one issue needs from the claim to the record
+of the result is in
+[Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md).
 
 The loop and public contributors track changes in this repository's GitHub
 issues and pull requests (ADR-0239). The loop carries issues whose author can write to the repository.
@@ -45,9 +51,9 @@ The loop works in **vertical slices, one unit at a time**.
 - **State lives outside chat.** Recover the unit from its issue, its
   [plan](../spec-driven-development.md) and the `PROGRESS.md` ledger.
 
-Encoded as the `next` and `unit` skills authored under `harness/.apm/skills/` (per
+Encoded as the `next` skill of the private repository, the `unit` skill authored under `harness/.apm/skills/` (per
 ADR-0053, written into each tool's view by `apm install`), a `PROGRESS.md` ledger, and an
-"Execution loop" section in `AGENTS.md`. This refines ADR-0003 for backlog
+"Carry one issue" section in `AGENTS.md`. This refines ADR-0003 for backlog
 execution.
 
 ## Alternatives considered

@@ -54,15 +54,12 @@ const BRANCH = "main";
 const REMOTE = "origin";
 const REMOTE_REF = `${REMOTE}/${BRANCH}`;
 
-// The loop's own instruments — the runbooks it READS and the scripts it RUNS
+// The instruments of an agent — the runbooks it READS and the scripts it RUNS
 // (docs/decisions/0179). Drift here is the harm a stale checkout actually causes.
 const INSTRUMENTS = [
-  "LOOP.md",
-  ".agents/skills/loop-issues/references/LOOP.md",
-  ".claude/skills/loop-issues/references/LOOP.md",
-  ".agents/skills/loop-issues/references/ISSUES.md",
-  ".claude/skills/loop-issues/references/ISSUES.md",
   "AGENTS.md",
+  ".agents/skills/",
+  ".claude/skills/",
   "justfile",
   "harness/",
   ".claude/commands/",

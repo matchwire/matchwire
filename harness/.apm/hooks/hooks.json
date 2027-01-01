@@ -43,15 +43,6 @@
             "command": "node ./scripts/guard-bash-background.mjs"
           }
         ]
-      },
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ./scripts/guard-file-main-reds.mts"
-          }
-        ]
       }
     ],
     "PostToolUse": [

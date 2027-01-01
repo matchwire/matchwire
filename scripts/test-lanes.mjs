@@ -39,16 +39,16 @@ export const HARNESS_TESTS = [
   "progress-ledger", // justfile
   "required-missing", // watch-pr lib
   "stop-gate", // harness/ hook
-  "sync-main-checkout", // justfile + LOOP.md
+  "sync-main-checkout", // justfile + harness/.apm/skills (ship-issue)
   "test-int", // justfile
   "unit-activity", // github-unit lib
   "update-apply", // harness/.apm/skills (apply-update-verdicts)
   "update-reader", // .github/workflows/update-reader.yml
   "update-verdict", // update-reader lib
   "verify-stack-sync", // harness/.apm/skills (ship-issue)
-  "watch-pr", // LOOP.md
-  "watch-pr-quota", // LOOP.md
-  "watch-pr-stack", // LOOP.md
+  "watch-pr", // harness/.apm/skills (ship-issue)
+  "watch-pr-quota", // harness/.apm/skills (ship-issue)
+  "watch-pr-stack", // harness/.apm/skills (ship-issue)
   "watch-snapshot", // watch-pr transport
   "worktree-clean", // justfile
   "worktree-create", // justfile

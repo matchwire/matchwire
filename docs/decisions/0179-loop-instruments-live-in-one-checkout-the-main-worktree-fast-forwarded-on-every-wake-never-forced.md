@@ -4,7 +4,7 @@ Status: Accepted (2026-08-16), amended 2026-08-22 — P3 asks the fast-forward q
 
 ## Context
 
-The backlog loop reads its runbooks (`LOOP.md`, `AGENTS.md`,
+A driver reads its runbooks (`AGENTS.md`,
 `harness/.apm/skills/*/SKILL.md`) from the main worktree and RUNS its instruments —
 `packages/harness/src/watch-pr.mjs`, `packages/harness/src/automerge-stack.mjs`,
 `packages/harness/src/compact-progress.mjs` — from it too.
@@ -122,8 +122,8 @@ by fast-forwarding it.**
   survive one. P2 is nonetheless stricter than git's own `--ff-only`, which
   only guards files the merge touches: the point is not to move a checkout out
   from under the maintainer's work in progress.
-- **On every wake, not once per loop.** `LOOP.md` step 1 requires it at
-  rehydrate, and §Liveness self-heal gains **(d) refresh the instrument shelf**.
+- **On every wake, not once per run.** A run syncs before it reads its work,
+  and `DELIVERY.md` §Liveness self-heal gains **(d) refresh the instrument shelf**.
   Rehydrate alone is insufficient — a Gate 2 wait lasts hours and starts
   `watch-pr.mjs` again many times inside it, which is precisely the window the
   measured harm occurred in. Self-heal is the loop's only
@@ -205,7 +205,7 @@ by fast-forwarding it.**
   ledger compaction) as a script plus a test.
 - **Detect staleness in CI** — impossible by construction, as above. The guard
   can pin the script's fast-forward/refusal semantics and pin that the
-  discipline is written in `LOOP.md` and the `unit` skill; it cannot
+  discipline is written in `DELIVERY.md` and the `unit` skill; it cannot
   observe a stale checkout. That is a limit of the failure mode, not a gap in
   the guard.
 

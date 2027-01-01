@@ -39,15 +39,6 @@
             "command": "node .codex/hooks/harness/scripts/guard-bash-background.mjs"
           }
         ]
-      },
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node .codex/hooks/harness/scripts/guard-file-main-reds.mts"
-          }
-        ]
       }
     ],
     "SessionStart": [

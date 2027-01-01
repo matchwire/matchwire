@@ -57,11 +57,6 @@ Use the guides below to run, integrate or maintain it.
 The product canon defines actors, flow, and authority. Research documents
 record evidence and verification scope.
 
-Maintainers can request [group-issues](../harness/.apm/skills/group-issues/SKILL.md)
-to propose parent issues for small tasks that share one reviewable outcome,
-or opt into it within the [execution loop](../harness/.apm/skills/loop-issues/references/LOOP.md)
-with `loop-issues --group`.
-
 ## Document kinds
 
 To change an existing procedure, find its owner in
@@ -70,14 +65,14 @@ To add a rule, use the [ordered questions below](#where-a-new-rule-goes).
 
 ### Which documents set rules?
 
-| What do you need to know?                                 | Read                                                                                                  | When it applies                        |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Which conventions apply everywhere?                       | [AGENTS.md](../AGENTS.md)                                                                             | Every agent session                    |
-| Who does what next?                                       | [LOOP.md](../harness/.apm/skills/loop-issues/references/LOOP.md), [skills](../harness/.apm/skills/)   | When carrying out the procedure        |
-| Which instructions apply to this task or path?            | [Rule files](rules/)                                                                                  | Before starting that work              |
-| Which product decisions and domain constraints must hold? | [Product canon](product-canon.md) and [domain conventions](domain-conventions.md)                     | Before changing product or domain code |
-| How should a screen work?                                 | [Design guide](design/README.md) and [design decisions](design/decisions.md)                          | When working on the UI                 |
-| What will this issue deliver and how will we verify it?   | The [PR](../.github/PULL_REQUEST_TEMPLATE.md) and the maintainer's [plan](spec-driven-development.md) | Only for that unit, for its lifetime   |
+| What do you need to know?                                 | Read                                                                                                             | When it applies                        |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Which conventions apply everywhere?                       | [AGENTS.md](../AGENTS.md)                                                                                        | Every agent session                    |
+| Who does what next?                                       | [Deliver one issue](../harness/.apm/skills/ship-issue/references/DELIVERY.md), [skills](../harness/.apm/skills/) | When carrying out the procedure        |
+| Which instructions apply to this task or path?            | [Rule files](rules/)                                                                                             | Before starting that work              |
+| Which product decisions and domain constraints must hold? | [Product canon](product-canon.md) and [domain conventions](domain-conventions.md)                                | Before changing product or domain code |
+| How should a screen work?                                 | [Design guide](design/README.md) and [design decisions](design/decisions.md)                                     | When working on the UI                 |
+| What will this issue deliver and how will we verify it?   | The [PR](../.github/PULL_REQUEST_TEMPLATE.md) and the maintainer's [plan](spec-driven-development.md)            | Only for that unit, for its lifetime   |
 
 ### Where can I find the background?
 

@@ -16,7 +16,7 @@
 //
 // `EXPECTED` and `judge` are the verdict both suites that run a member from
 // an empty root share: the shim suite, and call-forms.test.mjs, which runs the
-// `pnpm exec` form of every member that the skills and LOOP.md write that way.
+// `pnpm exec` form of every member that the skills and their guides write that way.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -4,7 +4,7 @@
 // evidence, a converged ref (the accident ADR-0150 records) and a diff-empty layer
 // are named with recovery lines, and a missing ref is named as absence rather
 // than left as a bare exit 1. The procedures that tell a driver to run this
-// script live in LOOP.md, the skills and ADR-0150 and are reviewed there, not
+// script live in the skills and ADR-0150 and are reviewed there, not
 // pinned here (ADR-0220).
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
