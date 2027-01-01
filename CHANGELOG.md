@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.4](https://github.com/matchwire/matchwire/compare/v0.14.3...v0.14.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** preserve selection counts after candidate erasure ([#121](https://github.com/matchwire/matchwire/issues/121)) ([f3fd540](https://github.com/matchwire/matchwire/commit/f3fd54092dcfbbb43a66db021afe5addb30eb4fb))
+
 ## [0.14.3](https://github.com/matchwire/matchwire/compare/v0.14.2...v0.14.3) (2027-01-01)
 
 
