@@ -7,6 +7,7 @@ assignees: ""
 ---
 
 Link the discussion where a maintainer agreed to this task.
+In a public repository, link a public one.
 
 ## What needs to be done
 
