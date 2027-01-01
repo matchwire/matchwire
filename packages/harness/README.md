@@ -633,7 +633,10 @@ one line to `exports` and to `publishConfig.exports` in the same change.
 The suites sit beside their modules and run from the repository root through
 the root test lanes (`node scripts/test-lanes.mjs pr`, ADR-0220), which walk
 `scripts/` and this `src/` as one set; consumers never run them (`files` ships
-none). The lanes read no subdirectory: the repair-learning helper's suites in
+none). Run one suite from the root too, as `node --test packages/harness/src/<name>.test.mjs`:
+some read the root's files by a relative path and fail from any other folder.
+`src/watch-pr.test.mjs` takes about seven minutes and `src/watch-pr-stack.test.mjs`
+about four, so an agent starts them in the background. The lanes read no subdirectory: the repair-learning helper's suites in
 `src/learning/` use Vitest and run as this package's own `test` script
 (`pnpm --filter @matchwire/harness test`), which `pnpm test` includes. `src/bin-shims.test.mjs` spawns every `bin` from an empty root through a
 symlinked `node_modules/@matchwire/harness` path (the argv[1] pnpm's shim
