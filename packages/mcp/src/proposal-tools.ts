@@ -202,9 +202,9 @@ export const listProposalOptionsTool = defineTool({
     "Unbound keys exclude assignee-only jobs. Check origin and current.state. A passed " +
     "job may be proposed again. When proposable is false, propose_jobs refuses. A " +
     "job on hold, filled or closed gives not_accepting. Any other job gives no reason. " +
-    "Terms have no flag and a refusal names details.terms. Without a match, current " +
-    "application or earlier proposal on a visible job the result is empty and proposing " +
-    "returns pair_not_formed. " +
+    "Terms have no flag. cannot_propose names details.terms only when terms are proposed " +
+    "alone. Without a match, current application or earlier proposal on a visible job the " +
+    "result is empty and proposing returns pair_not_formed. " +
     LAST_PAGE_SENTENCE +
     " " +
     OCCUPATION_ID_SENTENCE,
@@ -285,8 +285,9 @@ export const proposeJobsTool = defineTool({
     "pass_matched_candidate first to substitute another job. Only visible jobs of this " +
     "company qualify. Unbound keys exclude assignee-only jobs. Include terms with terms " +
     "true, alone or alongside jobs. All proposals succeed together. cannot_propose " +
-    "identifies rejected proposals without reasons. already_proposed covers waiting or mutual " +
-    "proposals. Passed jobs can be proposed again. An existing application creates mutual " +
+    "identifies rejected jobs without reasons, and names terms only when they are proposed " +
+    "alone. already_proposed covers waiting or mutual proposals. " +
+    "Passed jobs can be proposed again. An existing application creates mutual " +
     "interest and opens chat immediately. Otherwise the candidate answers each item in " +
     "Decisions. Accepting terms opens chat without a job. Later proposals appear in chat " +
     "without duplicating answers.",

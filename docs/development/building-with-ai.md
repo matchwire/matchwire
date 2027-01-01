@@ -171,8 +171,8 @@ the procedure requests.
   ([explicit only](../../harness/.apm/skills/reconcile-schedules/agents/openai.yaml))
   makes a machine's registrations equal the committed definitions. It reads
   the open Claude account and every account's tasks itself, then creates,
-  updates, resumes or pauses the open account's tasks and reports what it
-  did. It also pauses a task whose definition left the config. It asks nothing. A [schedule definition](../../harness.config.mjs)
+  updates, resumes or deletes the open account's tasks and reports what it
+  did. It deletes a task that no definition needs any more. It asks nothing. A [schedule definition](../../harness.config.mjs)
   alone tells you neither whether a task was registered nor whether it ran.
   Claude keeps scheduled tasks per account and starts only those of the
   account that is open, so type `reconcile-schedules` once under each account

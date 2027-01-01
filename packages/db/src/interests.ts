@@ -215,10 +215,11 @@ export type InterestRefusalReason =
    * refusal is matching, not a judgment, and carries NO reason: only the job
    * ids ({@link InterestRefusedError.jobIds}). The person's active refusal
    * of the organization is one of those rules and excludes every job; it
-   * excludes the terms row too ({@link InterestRefusedError.terms}). So do
-   * the person's intentions when they leave the person outside matching,
-   * unless the person came to the organization themselves. Those two are the
-   * terms row's only `cannot_propose`. Nothing is written.
+   * excludes the terms row too. So do the person's intentions when they leave
+   * the person outside matching, unless the person came to the organization
+   * themselves. Those two are the terms row's only `cannot_propose`, and the
+   * refusal names the row ({@link InterestRefusedError.terms}) only when the
+   * terms were proposed alone. Nothing is written.
    */
   | "cannot_propose"
   /**
@@ -2598,7 +2599,8 @@ export interface ProposeJobsInput {
    * decision item. Nothing of the terms is written and no conditions are
    * compared: the terms row is `cannot_propose` only while the person has
    * an active refusal of the organization, or is outside matching and did
-   * not come to the organization themselves.
+   * not come to the organization themselves. A standing record of terms is
+   * answered first, with `already_proposed`.
    */
   terms?: boolean;
   /**
@@ -2678,15 +2680,19 @@ export interface ProposeJobsResult {
  *    causes that exclude every job: the person's active refusal of the
  *    organization, and intentions that leave the person outside matching
  *    while they did not come to the organization themselves), named
- *    by id and with NO reason. The terms row compares no conditions and
- *    refuses here only for those two causes (`terms: true` on the refusal).
- *    The answer never names the cause (ADR-0137, ADR-0143);
+ *    by id and with NO reason. The refusal names the jobs alone, whether or
+ *    not the proposal includes terms, and never the cause (ADR-0137,
+ *    ADR-0143);
  * 5. `already_proposed` — the jobs awaiting an answer or already mutual (a
  *    pass allows another proposal), and the terms row while a record of the
  *    pair awaits its answer or the pair's chat already has the agreed terms
  *    as its topic (`terms: true` on the refusal; a passed record allows
  *    another proposal);
- * 6. the volume gates, in order the organization's relayed refusal → the
+ * 6. `cannot_propose` for the terms row (`terms: true` on the refusal). It
+ *    compares no conditions and refuses only for the two causes of step 4
+ *    that exclude every job, so a proposal that names a job gets the answer
+ *    of step 4;
+ * 7. the volume gates, in order the organization's relayed refusal → the
  *    job's relayed refusal (both the caller's answers to the edition's one
  *    question, carried through verbatim; how the organization's own reasons
  *    rank among themselves is folded inside its one answer, on the caller's
@@ -2835,19 +2841,13 @@ export async function proposeJobsInTx(
     }
     // The person's refusal of the organization has no answer of its own
     // (ADR-0137): the eligibility predicate already excludes every job of
-    // the organization, and the terms row, which no condition reaches, joins
-    // them here. So does a person outside matching who did not come to the
-    // organization themselves (ADR-0165). One word for every cause, so the
-    // answer cannot tell them apart.
+    // the organization. The answer names the excluded jobs and leaves the
+    // terms out, so it is the same for every cause (ADR-0143).
     const byJob = await pairRowsByJob(tx, context.organizationId, input.personToken);
     const cameThemselves = await personCameToOrganization(tx, context, person.id, byJob);
-    const termsExcluded =
-      terms &&
-      ((await activeOrgRefusal(tx, person.id, context.organizationId)) !== undefined ||
-        (!cameThemselves && !(await isInMatching(tx, person.id))));
     const proposable = await proposableJobIds(tx, context, person.id, jobIds, cameThemselves);
     const excluded = jobIds.filter((jobId) => !proposable.has(jobId));
-    if (excluded.length > 0 || termsExcluded) refuse("cannot_propose", excluded, termsExcluded);
+    if (excluded.length > 0) refuse("cannot_propose", excluded);
 
     const standingJobIds: string[] = [];
     const chosen = new Set<string>();
@@ -2869,6 +2869,18 @@ export async function proposeJobsInTx(
     if (standingJobIds.length > 0 || termsStanding) {
       refuse("already_proposed", standingJobIds, termsStanding);
     }
+    // No condition reaches the terms row, so its exclusion is read here: the
+    // person's refusal of the organization, or a person outside matching who
+    // did not come to the organization themselves (ADR-0165). It is read after
+    // the standing question, so a standing record gets the same answer whether
+    // or not the row is excluded (ADR-0143). Both causes exclude every job
+    // too, so a proposal that names a job has been answered above, unless the
+    // cause was committed between the two reads: then it excludes these jobs.
+    const termsExcluded =
+      terms &&
+      ((await activeOrgRefusal(tx, person.id, context.organizationId)) !== undefined ||
+        (!cameThemselves && !(await isInMatching(tx, person.id))));
+    if (termsExcluded) refuse("cannot_propose", jobIds, jobIds.length === 0);
 
     // New org-side proposals are NEW matching; a job the person already
     // chose is exempt (the inbound-response exemption), except from an
@@ -3058,9 +3070,10 @@ export interface ProposalTermsOption {
 
 /**
  * The proposal picker's terms row: no conditions are compared, so there is
- * no `proposable` field and the checkbox is never withheld ({@link proposeJobs}
- * answers `cannot_propose` with `terms: true` when the row cannot be
- * proposed) — with the pair's standing state read from the
+ * no `proposable` field and the checkbox is never withheld. Only
+ * {@link proposeJobs} answers that the terms cannot be proposed, with
+ * `cannot_propose` and `terms: true`; the row does not say so in advance
+ * (ADR-0143). The row comes with the pair's standing state read from the
  * agreement records as this viewer holds them: the agreement seat's one rule
  * (`latestAgreementSeatByPerson` in `seat-staff.ts`) says which record is
  * theirs, and this module never restates it. `null` for a person outside the premise (no formed

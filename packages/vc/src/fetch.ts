@@ -1,3 +1,4 @@
+import type { CappableResponse } from "./capped-body";
 import { guardedFetch } from "./guarded-fetch";
 
 /**
@@ -8,10 +9,9 @@ import { guardedFetch } from "./guarded-fetch";
  * Structurally compatible with the global `fetch`.
  */
 
-interface FetchLikeResponse {
+interface FetchLikeResponse extends CappableResponse {
   ok: boolean;
   status: number;
-  text(): Promise<string>;
 }
 
 /**
