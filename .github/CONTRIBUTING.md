@@ -138,8 +138,8 @@ reviewer reads the diff against the READMEs that describe the changed behavior.
 - Claude review skips forks. After a human review, a maintainer can
   carry the commits onto a branch in this repository, preserving
   authorship and sign-offs, and link both pull requests.
-- A maintainer merges a branch after Claude approves its current
-  revision and the required checks pass. Maintainers can add
+- An eligible branch can merge automatically after Claude approves its
+  current revision and required checks pass. Maintainers can add
   `do-not-merge` when opening the pull request to hold it.
 - The rationale behind tooling and architecture choices lives in
   `docs/decisions/`. Add an ADR when you make a non-trivial decision.
