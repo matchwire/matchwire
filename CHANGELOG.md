@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/matchwire/matchwire/compare/v0.14.0...v0.14.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **web:** keep choices consistent while the page loads ([#108](https://github.com/matchwire/matchwire/issues/108)) ([fdc4be8](https://github.com/matchwire/matchwire/commit/fdc4be87c1080fcde3ca16dd8ce8a0ffa9924730))
+
 ## [0.14.0](https://github.com/matchwire/matchwire/compare/v0.13.1...v0.14.0) (2027-01-01)
 
 
