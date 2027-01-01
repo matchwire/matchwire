@@ -8,8 +8,9 @@ and add a synthetic example if you can reproduce one. Otherwise, use the
 bug report or feature request form. Contributors need only this repository.
 Please follow the [code of conduct](./CODE_OF_CONDUCT.md).
 
-Maintainers triage reports with `bug` or `enhancement`. They mark work open
-to contributors with `help wanted` and small, well-explained tasks with
+Each form sets the issue type: `Bug`, `Feature` or `Task`. Maintainers
+correct it when they triage a report. They mark work open to contributors
+with `help wanted` and small, well-explained tasks with
 `good first issue`. A report alone starts no automated work, because an
 agent acts only on an issue that a maintainer wrote. A maintainer restates
 an accepted report in their own issue and links yours.
@@ -22,18 +23,18 @@ The `quality-bug` label identifies confirmed product defects.
 ## From a report to a verified fix
 
 Everything below happens in this repository's issues and pull requests.
-Follow it by hand, or let an agent carry the maintainer's steps with
-[`loop-issues`](../harness/.apm/skills/loop-issues/SKILL.md).
+Follow it by hand, or let an agent carry the maintainer's steps from the claim
+on with [`unit`](../harness/.apm/skills/unit/SKILL.md).
 
-| Step      | Contributor                                                                      | Maintainer                                                                                                                                   |
-| --------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. File   | Open an issue from a form.                                                       | Confirm it. Restate a stranger's report in your own issue, link the report and write acceptance criteria.                                    |
-| 2. Select | Look for `help wanted` or `good first issue`.                                    | Move work that is ready to Todo. `next` picks one by priority and blockers.                                                                  |
-| 3. Claim  | Comment on the issue that you are working on it.                                 | Reserve the branch and move the issue to In progress ([Claim a unit](../harness/.apm/skills/loop-issues/references/ISSUES.md#claim-a-unit)). |
-| 4. Fix    | Work on a branch of your fork.                                                   | Work in the claimed worktree.                                                                                                                |
-| 5. Open   | Open a pull request with `Refs #<number>` and evidence that a reader can repeat. | The same.                                                                                                                                    |
-| 6. Merge  | Answer the review.                                                               | Merge once the review and checks pass. Add `verification-pending`.                                                                           |
-| 7. Verify | Say if the problem remains.                                                      | Check the acceptance criteria on `main` and comment the result. Close the issue as completed and remove the label.                           |
+| Step      | Contributor                                                                      | Maintainer                                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. File   | Open an issue from a form.                                                       | Confirm it. Restate a stranger's report in your own issue, link the report and write acceptance criteria.                                   |
+| 2. Select | Look for `help wanted` or `good first issue`.                                    | Move work that is ready to Todo. Pick by priority once its blockers clear.                                                                  |
+| 3. Claim  | Comment on the issue that you are working on it.                                 | Reserve the branch and move the issue to In progress ([Claim a unit](../harness/.apm/skills/ship-issue/references/ISSUES.md#claim-a-unit)). |
+| 4. Fix    | Work on a branch of your fork.                                                   | Work in the claimed worktree.                                                                                                               |
+| 5. Open   | Open a pull request with `Refs #<number>` and evidence that a reader can repeat. | The same.                                                                                                                                   |
+| 6. Merge  | Answer the review.                                                               | Merge once the review and checks pass. Add `verification-pending`.                                                                          |
+| 7. Verify | Say if the problem remains.                                                      | Check the acceptance criteria on `main` and comment the result. Close the issue as completed and remove the label.                          |
 
 The issue's status shows how far it is. `needs-human` marks a decision that
 only a maintainer can make. If a check fails after the merge, the issue stays

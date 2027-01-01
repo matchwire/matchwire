@@ -42,16 +42,6 @@
         }
       ],
       "_apm_source": "_local/harness"
-    },
-    {
-      "matcher": "Skill",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/harness/scripts/guard-file-main-reds.mts\""
-        }
-      ],
-      "_apm_source": "_local/harness"
     }
   ],
   "SessionStart": [

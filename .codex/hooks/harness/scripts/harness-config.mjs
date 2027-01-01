@@ -10,11 +10,9 @@
 // `worktree` and `repository`; `mw-harness-learning` reads `learning`;
 // `schedules` holds the scheduled runs' definitions (docs/decisions/0271);
 // `mw-watch-pr` reads `watch` (docs/decisions/0087); `mw-error-apply` reads
-// `errorReader` (docs/decisions/0209); the filing rule of `loop-issues`
-// reads `filing` (docs/decisions/0239); `mw-progress-append` reads `ledger`
-// (docs/decisions/0110); a
-// key this module does not know cannot be spelled by a consumer, and that is
-// the point.
+// `errorReader` (docs/decisions/0209); `mw-progress-append` reads `ledger`
+// (docs/decisions/0110); a key this module does not know cannot be spelled by a
+// consumer, and that is the point.
 //
 // `node:` built-ins only: `harness/.apm/hooks/scripts/` holds a byte copy of
 // this file beside the hooks (read through `hook-common.mjs`), which run
@@ -131,11 +129,6 @@ export const HARNESS_CONFIG_DEFAULTS = Object.freeze({
   // default, means this repository has no such step, and the bin stops before
   // it reads anything.
   errorReader: Object.freeze({ repository: null }),
-  // Where a procedure files what it finds (docs/decisions/0239). `bugLabel` is
-  // the GitHub label, in this repository, that takes a bug of the application
-  // found by a run scoped to something else. null, the default, names no such
-  // label, and every filing goes where the scope sends it.
-  filing: Object.freeze({ bugLabel: null }),
   // What the loop ledger accepts (docs/decisions/0110).
   // `pullRequestRepositories` lists the `owner/repo` names, other than the
   // repository of the issue, that the pull request of a `done` line may be in:
@@ -559,25 +552,6 @@ function errorReaderOf(given) {
   return { repository: repositoryOf(given.repository, "errorReader.repository") };
 }
 
-// GitHub's own limit on the length of a label's name.
-const LABEL_MAX = 50;
-
-/** `filing` laid over its defaults: the label that takes a bug of the application. */
-function filingOf(given) {
-  if (given === undefined) return structuredClone(HARNESS_CONFIG_DEFAULTS.filing);
-  if (!isPlainObject(given)) fail("filing must be an object");
-  expectKeys(given, Object.keys(HARNESS_CONFIG_DEFAULTS.filing), "filing.");
-  if (given.bugLabel === undefined || given.bugLabel === null) return { bugLabel: null };
-  const bugLabel = string(given.bugLabel, "filing.bugLabel");
-  // `gh` splits a list of labels at a comma.
-  if (bugLabel.length > LABEL_MAX || bugLabel !== bugLabel.trim() || /[\p{Cc},]/u.test(bugLabel)) {
-    fail(
-      `filing.bugLabel must be null or the name of a label: one line of at most ${LABEL_MAX} characters, with no comma and no space at either end, got ${JSON.stringify(bugLabel)}`,
-    );
-  }
-  return { bugLabel };
-}
-
 /** `ledger` laid over its defaults: the repositories a `done` line's pull request may be in. */
 function ledgerOf(given) {
   const ledger = structuredClone(HARNESS_CONFIG_DEFAULTS.ledger);
@@ -681,7 +655,6 @@ export function resolveHarnessConfig(config) {
   const schedules = schedulesOf(config.schedules);
   const watch = watchOf(config.watch);
   const errorReader = errorReaderOf(config.errorReader);
-  const filing = filingOf(config.filing);
   const ledger = ledgerOf(config.ledger);
   return {
     agentViews,
@@ -694,7 +667,6 @@ export function resolveHarnessConfig(config) {
     schedules,
     watch,
     errorReader,
-    filing,
     ledger,
   };
 }

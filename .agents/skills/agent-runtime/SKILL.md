@@ -39,11 +39,10 @@ If a tool is missing or the read fails:
 Use the runtime's continuation context. Never put run instructions or
 ownership details in the result ledger.
 
-- **Every run.** Keep the current invocation, explicit amendments, resolved
-  seed scope, held issues from Gate 1 and keys of issues this run filed
-  under `loop-issues` `--file-as`.
-- **Parallel work.** Retain the facts for each unit specified in
-  `loop-issues` §Parallel work.
+- **Every run.** Keep the current invocation, explicit amendments, held
+  issues from Gate 1 and keys of the issues this run filed.
+- **Every unit you own.** Keep its key, stage, child handle, worktree,
+  branch and holds with reasons.
 
 On resume, read external state again. Reconcile child handles before
 sending an assignment again. The issue's status alone cannot tell you
@@ -63,13 +62,12 @@ edit back. Say so in each assignment (ADR-0074).
 
 - Children inherit the parent's model. Keep the maintainer's choice of
   Astra or higher, or Opus or higher.
-- Independent children of one unit may run together. Use `loop-issues`
-  `--parallel` to determine how many units may run at once. Beyond that,
-  run loops side by side only when the maintainer starts another
-  (ADR-0058).
+- Independent children of one unit may run together. Own one unit at a
+  time unless the skill that the maintainer started allows more. Runs go
+  side by side only when the maintainer starts another (ADR-0058).
 - State what you are waiting for and what resumes the work. Bound a wait
   that only you can end within the wait itself. Never back it with a
-  periodic timer (`LOOP.md` §Liveness).
+  periodic timer (`DELIVERY.md` §Liveness).
 - Respect pauses, stops and human gates. On stop, cancel this run's process
   waits and never restart them.
 - Before declaring completion, account for every child and process.
@@ -80,9 +78,9 @@ edit back. Say so in each assignment (ADR-0074).
 
 If neither you nor the maintainer can make progress until an event such
 as tomorrow's scheduled run, make the issue wait. Comment what to read
-and where, and set its Start date to the day to check. `next` offers it on
+and where, and set its Start date to the day to check. It is due on
 that day. If no day can be named, leave it In Progress and list it at close
-(`loop-issues/references/ISSUES.md` §Read and change the state).
+(`ship-issue/references/ISSUES.md` §Read and change the state).
 Keep the wait out of the ledger and the held set.
 
 ## Asking the maintainer
@@ -99,8 +97,9 @@ may remove a feature nobody uses. Never remove as unused a value that a
 screen or a document promises and no code computes. The missing computation
 is a bug to repair (ADR-0079).
 
-With `--autonomous`, the maintainer is away until the run closes. Go on
-with other work and ask for what you hold at close.
+In an unattended run (`ship-issue/references/DELIVERY.md` Gate 1), the
+maintainer is away until the run closes. Go on with other work and ask for
+what you hold at close.
 
 ### How do you ask?
 
@@ -112,23 +111,23 @@ and what each answer would change. Explain each identifier.
 - Send one decision per message. Wait for the answer before asking the
   next. Ask separately about each decision in a draft that only the
   maintainer can make. Then ask for approval of the draft as one decision.
-  At the close of an `--autonomous` run, ask for everything held in one
+  At the close of an unattended run, ask for everything held in one
   message instead.
 - If you end with a one-line question, put the whole decision in that line.
 - When the maintainer must perform an action, name only the next step
-  and wait for a reply. With `--autonomous`, take the work up to that
-  step and report it at close (`LOOP.md` step 7).
+  and wait for a reply. In an unattended run, take the work up to that
+  step and report it at close.
 
 ### Who can clear `needs-human`?
 
 Only the session that received the maintainer's words may record the
 answer. A child must never do this. Accept the maintainer's own message
-in the session or the approval that `loop-issues` recognizes from
-"continue". A tracker comment alone proves nothing because runs write
+in the session. When only holds remain, a request to continue approves each
+held draft's recommendation. A tracker comment alone proves nothing because runs write
 under the maintainer's account.
 
 Record the exact words, date and decision on every issue they settle.
-Then remove its `needs-human` label so a later autonomous run can proceed
+Then remove its `needs-human` label so a later unattended run can proceed
 (ADR-0239). If any part remains open or uncertain, keep the label and
 ask about that part, quoting any record. If there is no written question,
 the open decision is draft approval.
@@ -262,9 +261,9 @@ On resume, check that expected monitors exist. If one is lost, read
 external state again and restart the wait unless quota recovery applies.
 Resolve task-output symlinks before inspection (ADR-0087).
 
-Use ScheduleWakeup for `--interval` pacing and a single observed quota
-recovery bound. Carry the invocation, generation and `[wakeup]` marker.
-Replace a resolved seed with its URL in the invocation for the next wake.
+Use ScheduleWakeup for pacing that the invocation asks for and a single
+observed quota recovery bound. Carry the invocation, the generation and the
+marker `[wakeup]`, which tells a machine wake from the maintainer.
 Send one push notification when waiting on a gate or outage and none
 after a stop.
 
@@ -285,7 +284,7 @@ request such as `/goal <objective>`. Invoking a skill alone does not request
 a goal. Keep the requested scope and completion condition (ADR-0058).
 
 Retain the current normalized invocation through compaction. Update it
-when the seed resolves or the user amends the request. Stay within the
+when the user amends the request. Stay within the
 original objective. If the amendment needs a different goal, explain
 the native controls first. Never pretend to edit an immutable objective.
 
@@ -305,11 +304,11 @@ Never add periodic checks or replace missing continuation with a detached
 `sleep`. Without a goal or authorized native wake, ending the turn ends
 the run.
 
-- With `--autonomous`, keep the turn open until step 7 or a maintainer
-  stop. Collect all waits here, including outage and quota retries.
+- In an unattended run, keep the turn open until it closes or the
+  maintainer stops it. Collect all waits here, including outage and quota retries.
   Send progress and answers within the turn. Save questions for close,
   even if you would otherwise end the turn with a question.
-- With neither a goal nor `--autonomous`, keep the run attended. Before ending
+- With neither a goal nor an unattended run, keep the run attended. Before ending
   a wait, report this limit and explain `/goal` for unattended continuation.
 
 On stop, cancel owned watchers and automations. Ignore residual wakes.

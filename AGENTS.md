@@ -173,9 +173,9 @@ For public contributions, follow the [contribution guide](.github/CONTRIBUTING.m
 and track public work in [GitHub Issues](https://github.com/matchwire/matchwire/issues).
 Contributors need only this checkout and GitHub.
 
-To carry issues with an agent, start at
-[LOOP.md §Issue intake](harness/.apm/skills/loop-issues/references/LOOP.md#issue-intake)
-in the `loop-issues` manual. [GitHub Issues as the tracker](harness/.apm/skills/loop-issues/references/ISSUES.md)
+To carry one issue with an agent, start at
+[Issue intake](harness/.apm/skills/ship-issue/references/DELIVERY.md#issue-intake)
+in the delivery guide. [GitHub Issues as the tracker](harness/.apm/skills/ship-issue/references/ISSUES.md)
 defines states, claims and whose issues an agent may carry. Issues labelled
 `quality-bug` or `quality-harness` go through
 [`sweep-quality-issues`](harness/.apm/skills/sweep-quality-issues/SKILL.md#repair-on-github)
@@ -190,7 +190,7 @@ start. All the files are in `docs/rules/`.
 | ------------------------------------------------------------------ | ------------------------------------------------------------- |
 | running `unit` after issue intake                                  | [`unit.md`](docs/rules/unit.md)                               |
 | running `ship-issue` after issue intake                            | [`ship-issue.md`](docs/rules/ship-issue.md)                   |
-| the text of `AGENTS.md`, `LOOP.md`, a skill or a rule file         | [`operating-documents.md`](docs/rules/operating-documents.md) |
+| the text of `AGENTS.md`, a skill or a rule file                    | [`operating-documents.md`](docs/rules/operating-documents.md) |
 | `harness/`, `packages/harness/`, `.claude/`, `.agents/`, `.codex/` | [`agent-harness.md`](docs/rules/agent-harness.md)             |
 | scheduled runs in `harness.config.mjs`                             | [`agent-harness.md`](docs/rules/agent-harness.md)             |
 | `.mcp.json`, a tool's config that writes agent files               | [`agent-harness.md`](docs/rules/agent-harness.md)             |
@@ -252,8 +252,8 @@ start. All the files are in `docs/rules/`.
 - If two units in this run change the same file, test the combined tree with
   `just merged-gates <ours> '<gate>' '<theirs>'`. A clean `git merge-tree`
   only tells you that Git found no conflicts (ADR-0184).
-- In the maintainer loop, follow `LOOP.md` step 5 for cleanup. Use
-  `just worktree-sweep` for leftovers (ADR-0074).
+- After a merge, clean up as `DELIVERY.md` §Verify and record completion
+  says. Use `just worktree-sweep` for leftovers (ADR-0074).
 
 ### Track one issue as a maintainer
 
@@ -293,22 +293,21 @@ A public issue keeps its plan in a comment on that issue. Work that a
 maintainer assigned privately keeps it in EE. Never add a plan to core.
 Skip the spec when one sentence describes the diff (ADR-0009).
 
-## Execution loop
+## Carry one issue
 
 Plan and implement each change as a vertical slice through PRD, spec,
 issue and implementation. Never draft all PRDs or specs up front (ADR-0051).
-The steps below describe the loop. Each unit covers one issue.
 Recover state from the tracker, files and untracked `PROGRESS.md`.
 Never depend on chat history.
 
-1. Start with the issue intake in the `loop-issues` manual (ADR-0218).
-2. Follow `LOOP.md` through `loop-issues`, including its limits on parallel
-   work and both gates for approvals and maintainer decisions.
+1. Start with the issue intake in the delivery guide. Maintainers choose
+   and order the work elsewhere, so nothing here selects an issue.
+2. As the driver, follow that guide, including both gates for approvals and
+   maintainer decisions, through the record of completion.
 3. Follow `unit` for the draft and build. Draft only after the prerequisites
    land, using what they delivered. Claim the build before implementation.
 4. Use `unit` step 7 for review and verification. For EE, choose the edition
    and checkout with `verify` step 1 (ADR-0248).
-5. As merge owner, follow `LOOP.md` step 5.
 
 ## Boundaries for autonomous agents
 

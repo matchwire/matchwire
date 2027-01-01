@@ -1,11 +1,10 @@
-# LOOP.md — matchwire backlog execution loop
+# Deliver one issue
 
-You are the driver. Take one issue through selection, a draft, approval,
-implementation and merge. Verify the result, record it and select the next
-issue. Use `loop-issues` to run this procedure. Only `loop-issues --parallel` lets you
-own more than one unit at once.
+You are the driver. Take one issue through a draft, approval, implementation
+and merge. Then verify the result and record it. `unit` covers the work of
+each child agent and `ship-issue` the branch and the pull request (PR).
 
-Read ADR numbers in this procedure against the public matchwire ledger.
+Read ADR numbers here against the public matchwire ledger.
 Read `/name` as a skill invocation (`$name` in Codex). Use `agent-runtime`
 for delegation, waits and tracker writes.
 
@@ -14,58 +13,38 @@ for delegation, waits and tracker writes.
 Validate the invocation in the target checkout on entry, handoff,
 resume, scheduled starts and changes of target (ADR-0239).
 
-- **Loop.** Require one scope URL or one seed.
-  [Resolve a scope](ISSUES.md#resolve-a-scope) says which URLs work and when to
-  stop. Keep the filing and grouping options in `loop-issues`. For
-  `--file-into`, require the exact value `new-label`.
-- **Direct calls.** Only `next` may select without a scope. An untargeted
-  `unit` delegates to `next`. Otherwise `unit`, `spec` and `ship-issue`
-  require one issue URL or number of this repository. `ship-issue` also
-  accepts the exact name of a branch that a maintainer assigned.
+`unit`, `spec` and `ship-issue` require one issue URL or number of this
+repository. `ship-issue` also accepts the exact name of a branch that a
+maintainer assigned. None of them chooses an issue.
 
-[GitHub Issues as the tracker](ISSUES.md) says how to resolve a URL, whose
-issues the loop may carry, and how to read or change a state. Reject PR
-URLs and URLs of another host or repository. Stop and explain the problem
-if that guide is missing or an input is malformed, conflicting or
-unsupported. Never turn an invalid target into an omitted one. Check
-before scheduled recording, selection, claims, setup or writes.
+[GitHub Issues as the tracker](ISSUES.md) says whose issues you may carry
+and how to read or change a state. Reject PR URLs and URLs of another host
+or repository. Stop and explain the problem if that guide is missing or an
+input is malformed, conflicting or unsupported. Never turn an invalid target
+into an omitted one. Check before any record, claim, setup or write.
 
-## Each iteration (one unit)
+## Claim the issue
 
-### 1. Read the current state
+Claim it as [Claim a unit](ISSUES.md#claim-a-unit) says. If another driver
+holds it, report that and stop. For an issue whose Start date has arrived,
+move Todo to In Progress and dispatch `/unit <issue> check`. It needs no claim.
 
-Run `just main-sync` first (ADR-0179), then `just progress-compact`.
-Read all of `just progress-tail`, `git log --oneline -15` and `AGENTS.md`.
-Do not read archives or transcripts to reconstruct the work.
-
-### 2. Select and claim the issue
-
-Resume work you own even at `--max-units 0`. Quality sweeps retain their
-ownership of starts and replays. Start a new unit only if the limit allows.
-
-Pass the scope and this run's held issues from Gate 1 to `/next` every
-iteration. It decides eligibility. If nothing is ready, follow step 7,
-subject to the slot rules in `loop-issues`.
-
-Claim the issue as [Claim a unit](ISSUES.md#claim-a-unit) says. If another
-driver holds it, reselect. For a due check, move Todo to In Progress and
-dispatch `/unit <issue> check`. It needs no claim and no start, even at zero.
-
-### 3. Assign the draft and build to separate agents
+## Assign the draft and build to separate agents
 
 Use two fresh children per unit. Never implement in the driver session.
 Use `agent-runtime` to dispatch and exchange messages. On every wake,
-handle maintainer messages first and run the four checks in §Liveness,
-starting with the work this run owns.
+handle maintainer messages first and run the checks in §Liveness.
 
 Children use their own worktrees (`/unit` step 3). They must not switch
 branches or commit in yours. If one does, restore only changes you can
 attribute to that child. Never use `reset --hard`.
 
 Relay an issue filed during a child's work. If it covers what the child
-is about to write, the child exits with `verdict: DUPLICATE` (ADR-0180).
+is about to write, the child exits with `verdict: DUPLICATE`. Add the other
+issue as a blocker, return this one to Todo and keep its claim record
+(ADR-0180).
 
-#### Draft
+### Draft
 
 Send `/unit <issue> draft` with the claim's branch and record.
 The drafter returns the draft paths and a short summary.
@@ -77,42 +56,53 @@ Otherwise use the local plan.
 For external research with no implementation PR, follow the plan
 policy for acceptance and opening the completion PR at Gate 2.
 
-#### Gate 1 — spec approval
+### Gate 1 — spec approval
 
 Ask the maintainer to approve, change or hold the draft. Include the
 summary, decisions and committed path. Follow `agent-runtime` §Asking the
 maintainer and `/unit` step 5 for exclusions. Wait for approval before
-the build unless the run explicitly uses `--autonomous` (ADR-0079).
+the build unless the run is unattended (ADR-0079).
 
-In an autonomous run, apply the holds in `loop-issues` and the approval
-rules for the proposed change in the checkout's `AGENTS.md`. Resolve
-wording consistency during implementation. A consistency check alone
-requires no approval.
+A run is unattended only when the maintainer's own invocation or a scheduled
+task starts a skill that says so. Tell every child. The maintainer is then
+away until the run closes, so never wait for a reply or end a turn on a
+question before that.
 
-- **Proceed.** Accept the draft's recommendations. Comment the decisions
-  on the issue for step 7 and dispatch the build.
-- **Hold.** Comment the reason and the decision that remains. Return
-  the issue to Todo. Keep the
-  pushed draft and the claim record. Add the issue to this run's held set
-  in the continuation context. Continue selecting. `/next` skips held issues (ADR-0223).
+- **Hold** a draft only if its issue has the `needs-human` label or the
+  draft needs a decision that the maintainer alone can make
+  (`agent-runtime` §Asking the maintainer). Also apply the approval rules
+  for the proposed change in the checkout's `AGENTS.md`.
+- **Approve** every other draft with each decision as recommended. If only
+  the maintainer can perform a step, carry the work up to that step.
 
-#### Build
+Then act on the answer:
+
+- **Proceed.** Comment the decisions on the issue and dispatch the build.
+  Resolve wording consistency during implementation. A consistency check
+  alone requires no approval.
+- **Hold.** Comment the reason and the decision that remains. Return the
+  issue to Todo. Keep the pushed draft and the claim record (ADR-0223).
+
+Cover the full request. Do not declare requested work out of scope in a
+spec. Do it in the unit or file it.
+
+### Build
 
 Send `/unit <issue> build` with the approved spec.
 Give children only their procedure and the facts of the assignment:
-worktree, phase, filing state and destination, the exit line from
+worktree, phase, labels and state for new issues, the exit line from
 `unit` step 9 and the branches of other active units in this run.
 Update the builders when that set changes (ADR-0184).
 
 Collect the result, PRs, newly unblocked issues, learning and decisions
 posted to the issue. You watch CI after the builder opens the PR.
 
-### 4. Gate 2 — watch the PR through merge
+## Gate 2 — watch the PR through merge
 
 Follow the merge rules in this checkout's `AGENTS.md` for the changed
 files. Merge only with approval and passing checks on the current head of each
 PR. Leave any PR with failed checks open. For `do-not-merge` follow `ship-issue` step 6 and `/unit` steps 6–7.
-In autonomous runs, carry each PR up to the limit of that authority.
+In an unattended run, carry each PR up to the limit of that authority.
 
 When a PR opens, set `REPO` to its base repository (`owner/repo`) for the
 watch. Start `node packages/harness/src/watch-pr.mjs <n>` through the
@@ -127,7 +117,7 @@ is unknown (ADR-0087).
 Read the exit as described in §Liveness. Use `--ack-standing` only for
 standing events. Choose the action below from the watcher's report.
 
-#### Approval and checks
+### Approval and checks
 
 - `approval withheld`: read the review. Fix and push again, or escalate.
   For several affected layers use `ship-issue` step 8.
@@ -176,7 +166,7 @@ annotation of the run that the line names:
   output. Split again into a stack only if review ran out of turns
   (ADR-0004).
 
-#### Branches and stacks
+### Branches and stacks
 
 - `DIRTY`, or `BEHIND` when the target branch requires an up-to-date
   head: merge `origin/main` as `ship-issue` step 6 says.
@@ -191,7 +181,7 @@ annotation of the run that the line names:
 - A stacked layer is still a draft: run `gh pr ready <n>`.
 - If `mergeStateStatus UNKNOWN` persists, follow `ship-issue` step 7.
 
-#### Merge outcomes
+### Merge outcomes
 
 - `automerge stalled`: confirm approval, passing checks and `CLEAN`.
   If the checkout reserves the merge for a maintainer, request it through
@@ -205,10 +195,10 @@ annotation of the run that the line names:
   the watch and let automation merge (ADR-0007).
 - Labelled `claude-approved`, required checks green, still `BLOCKED`: the
   review App's approval is missing. Rerun the review run (ADR-0007).
-- `terminal merged`: go to step 5. Investigate `closed-without-merge`
+- `terminal merged`: verify and record completion as below. Investigate `closed-without-merge`
   or `error`.
 
-### 5. Verify and record completion
+## Verify and record completion
 
 For external plans, complete the policy's verification and archive
 steps before recording completion or cleaning up.
@@ -227,20 +217,10 @@ steps before recording completion or cleaning up.
    `just worktree-clean <qualified-name> <qualified-branch>`. Report a
    refusal and continue. Retry exit 3 later (ADR-0074).
 
-### 6. Continue
-
-Use the runtime to wait for `--interval`, then return to step 1.
-Read the current invocation again as `agent-runtime` directs.
-
-### 7. Close
-
-Report completed issues and PRs, filings, deferrals and holds with reasons.
-Include the issues in scope that wait for an outside event, with the day
-to check or, for one In Progress without a day, the event.
-For an autonomous run include every decision posted on an issue. Give the
-question, options, choice and reason so the maintainer can reverse it.
-Unless the maintainer stopped the run, end by asking for held decisions
-in one message (ADR-0079).
+Report the PRs, filings and holds with reasons. For an unattended run
+include every decision posted on the issue. Give the question, options,
+choice and reason so the maintainer can reverse it. End by asking for held
+decisions in one message, unless the maintainer stopped the run (ADR-0079).
 
 ## Liveness
 
@@ -250,23 +230,20 @@ recover from external state (ADR-0087).
 
 ### Self-heal on every wake
 
-**(a) Resume this run's work.** Match the retained units to their claims,
-branches and PRs before selecting. Resume the same builder through
-`agent-runtime` (`unit` step 6). For a merged PR without a ledger entry
-resume at step 5.
-
-**(b) Check the runtime.** Reconcile continuation, child status and
-expected watches. The branch shows what a child produced. Use native
-child status or evidence of both no process and no new transcript to
-decide whether to send a resume message. Neither permits killing or cleanup.
-If a gate lacks `EXIT=` while turbo or vitest lives, wait for the result
-and child resumption before redispatch. Remind an overlong builder of its
-exit line and take over its PR watch.
-
-**(c) Check the question.** If waiting on the maintainer, confirm that
-they could see the question.
-
-**(d) Run `just main-sync` again.** Main can change while you wait.
+- **Resume this run's work.** Match the units you own to their claims,
+  branches and PRs. Resume the same builder through `agent-runtime`
+  (`unit` step 6). For a merged PR without a ledger entry, resume at
+  §Verify and record completion.
+- **Check the runtime.** Reconcile continuation, child status and
+  expected watches. The branch shows what a child produced. Use native
+  child status or evidence of both no process and no new transcript to
+  decide whether to send a resume message. Neither permits killing or cleanup.
+  If a gate lacks `EXIT=` while turbo or vitest lives, wait for the result
+  and child resumption before redispatch. Remind an overlong builder of its
+  exit line and take over its PR watch.
+- **Check the question.** If waiting on the maintainer, confirm that
+  they could see the question.
+- **Run `just main-sync` again.** Main can change while you wait.
 
 ### Watch exits and outages
 
@@ -278,33 +255,24 @@ For quota errors suspend affected connections through `agent-runtime`.
 For other connection outages, retry through the runtime. If still blocked, record missing
 writes with `just progress-append pending <dep> '<what>'`, end with a
 visible question and arrange an authorized runtime retry.
-Stop selecting. Continue unaffected Gate 2 watches. On recovery mark each
-`pending` entry `resolved` first.
+Start no other unit. Continue unaffected Gate 2 watches. On recovery mark
+each `pending` entry `resolved` first.
 
 ### Stops and waits
 
 - On stop, cancel this run's waits via `agent-runtime`. Start nothing
   again and ignore queued wakes until the maintainer personally confirms.
-  A stop naming the current task ends selection only. Keep each active
-  unit until its PR merges or closes (ADR-0058).
+  A stop naming the current task ends the start of new units only. Keep each
+  active unit until its PR merges or closes (ADR-0058).
 - Declare every wait and what will end it. Start authorized continuation
   before asking a human. Make the visible question the last action
   (ADR-0079). For waits only you can end, use `--budget-minutes`,
   `--budget-polls` or a bounded settle poll. Recover lost handles on wake.
-- Keep the input on machine wakes. Append `[wakeup]` to scheduled prompts.
-  Use `agent-runtime` for timed waits.
-
-### Parallel drivers
-
-Coordinate through reservations and `/unit` step 6 build claims.
-The neighbour scan finds two issues about the same work (`/unit` step 2,
-ADR-0180). On `verdict: DUPLICATE` add the other issue as a
-blocker, return this one to Todo, keep its claim record and reselect.
+- Keep the input on machine wakes. Use `agent-runtime` for timed waits.
 
 ## Invariants
 
-- Never batch issues. Keep the scope and filing destination and state
-  from `loop-issues`.
+- Never batch issues.
 - Use runbooks and scripts from synced main or the unit worktree. Share
   the main checkout path only after a successful sync this turn. If refused,
   read `git show origin/main:<path>`, run scripts from the unit and include
@@ -320,6 +288,5 @@ blocker, return this one to Todo, keep its claim record and reselect.
 - Never delete or weaken tests to pass. Follow `/unit` step 7 for judging
   and `/verify` (ADR-0057).
 - Only `just progress-append` writes results to `PROGRESS.md`. Use `done`,
-  `pending` and `loop-end`. Record `loop-end` at every exit. Keep waits and
-  instructions out of the ledger. `just progress-compact` keeps a rolling
-  tail (ADR-0110).
+  `pending` and `loop-end`. Keep waits and instructions out of the ledger.
+  `just progress-compact` keeps a rolling tail (ADR-0110).

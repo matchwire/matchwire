@@ -4,7 +4,7 @@ Status: Accepted (2026-08-16, revised 2026-12-12 and 2026-12-13), amended 2026-1
 
 ## Context
 
-The reservation and the build claim in `LOOP.md` §Parallel drivers protect
+The reservation (ADR-0239) and the build claim (ADR-0075) protect
 one issue. Two issues can still describe the same work. The neighbour scan
 compares them independently of the file checks within a run (ADR-0184).
 

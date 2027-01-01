@@ -6,8 +6,8 @@ disable-model-invocation: false
 ---
 
 The maintainer starts this sweep by hand (ADR-0223). The daily `Quality writer`
-job of `harness-tests.yml` files what the daily run diagnoses, and
-`file-main-reds` files the red jobs of `main`. This sweep diagnoses a local
+job of `harness-tests.yml` files what the daily run diagnoses, and a CI job
+files the red jobs of `main` under the label `main-red`. This sweep diagnoses a local
 record or what those jobs left pending. The commands and contracts are in
 `packages/evals/README.md`, `apps/backend/src/testing/README.md` and
 `apps/web-e2e/README.md`.
@@ -27,7 +27,7 @@ weaken an assertion, a threshold or the canon to turn a run green.
 
 Read `agent-runtime` for continuation and writes. Run one sweep at a time.
 Use the GitHub transport from the evals README. This sweep selects its own
-issues, so never run `next` or `loop-issues` on them. Publishing the
+issues, so no other skill carries them. Publishing the
 reservation exposes the commit with the issue key and owner UUID on the
 public branch. Keep local recovery files and write intents private and
 outside Git.

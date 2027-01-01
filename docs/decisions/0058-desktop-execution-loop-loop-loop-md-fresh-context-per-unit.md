@@ -23,6 +23,12 @@ accumulates every unit's reads and outputs rots.
 
 ## Decision
 
+The procedures that plan, select and loop over issues are kept in the
+maintainers' private repository since 2027-01-01 (ADR-0239). `LOOP.md`, `loop-issues`, `next`, `seed-issue` and `seed-project`
+below name those procedures. What one issue needs from the claim to the record
+of the result is in
+[Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md).
+
 Run the backlog from the desktop app as a **thin orchestrator loop that dispatches one
 fresh subagent per unit** — the durable form of the "ralph" loop (a coding agent re-run
 with fresh context each iteration) and Anthropic's long-running-agent harness (an

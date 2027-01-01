@@ -241,7 +241,7 @@ worktree name branch="":
 # already current, so run it unconditionally.
 #
 # A checkout too old to hold the script holds no such recipe either; the entry
-# that repairs it runs the script straight from origin/main (ADR-0179, LOOP.md).
+# that repairs it runs the script straight from origin/main (ADR-0179).
 main-sync:
     @node packages/harness/src/sync-main-checkout.mjs
 

@@ -8,7 +8,7 @@ Use these choices in the steps of `unit`.
   `node packages/harness/src/worktree-create.mjs <number>-<slug> <branch> --owned <record>`.
   The claim prints
   the branch and the record
-  ([Claim a unit](../../harness/.apm/skills/loop-issues/references/ISSUES.md#claim-a-unit)).
+  ([Claim a unit](../../harness/.apm/skills/ship-issue/references/ISSUES.md#claim-a-unit)).
 - Use `verify` step 1 to identify any additional checkout that the app
   needs. In an EE worktree that needs the app, run `just core-checkout`
   to prepare it. Skip app setup for research.
@@ -18,5 +18,5 @@ Use these choices in the steps of `unit`.
   convert the acceptance criteria into `@matchwire/evals` golden cases.
 - After a verified repair, use `compound-learning` with the held context.
   Retain the material identity in the current operation. As a build
-  child of a loop, run nothing: return the context in your report as
+  child with a driver, run nothing: return the context in your report as
   `compound-learning` step 1 says.

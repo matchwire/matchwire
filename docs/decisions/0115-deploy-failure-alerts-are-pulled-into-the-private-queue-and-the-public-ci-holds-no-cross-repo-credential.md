@@ -47,9 +47,9 @@ is reminded of fails in exactly that way.
   thread per failure kind stays open, so a repeated failure is one more comment
   on a thread that is already there and can go unnoticed. So `mw-main-reds`
   reads a red `deploy-prod.yml` run that a release tag started as it reads
-  every other tag run, and `file-main-reds` names the
-  red job by its key (`deploy-prod.yml#smoke`, for example) in its report to
-  the maintainer (ADR-0262). It files no issue for that job. The issues of this
+  every other tag run, and the run that files the failures of `main` names the
+  red job by its key (`deploy-prod.yml#smoke`, for example) and leaves it out
+  of the issues (ADR-0262). It files no issue for that job. The issues of this
   repository are public, and a public history of failed production deploys is
   operational incident content. The rule for the run is in
   [the harness guide](../rules/agent-harness.md). The reader runs on the

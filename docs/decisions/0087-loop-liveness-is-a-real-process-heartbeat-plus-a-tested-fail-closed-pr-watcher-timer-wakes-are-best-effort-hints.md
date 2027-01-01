@@ -144,7 +144,7 @@ Loop liveness is layered:
   (below), which re-reads external state and starts the missing wait again. A wait
   only the driver's own action can end — a merge held by acknowledged reds,
   the last pending row's settle — is bounded by the wait itself:
-  `--budget-minutes`, `--budget-polls`, or a bounded settle poll (`LOOP.md`
+  `--budget-minutes`, `--budget-polls`, or a bounded settle poll (`DELIVERY.md`
   §Liveness holds the rule; `agent-runtime` refers to it). The only timed waits are `--interval` pacing and one observed quota recovery
   bound through the runtime adapter; neither is a periodic polling wake.
 - **A stuck job is bounded by GitHub, not by the watcher.** GitHub's default
@@ -479,7 +479,7 @@ Loop liveness is layered:
   patience keeps it off the baseline. A report that carries the answer of a
   review that the same watch read as running exits, the first one included.
   The watcher only reports: the re-run is
-  the loop's (`LOOP.md` Gate 2 — the whole run, once, for a candidate at
+  the loop's (`DELIVERY.md` Gate 2 — the whole run, once, for a candidate at
   `attempt=1`), and an unattended pull request is ADR-0007's residue.
 - **A row the merge gate does not judge, this watcher does not judge either,
   and the exclusion reaches `mergeStateStatus` as well**. Railway's
@@ -595,7 +595,7 @@ Loop liveness is layered:
   the pool. `PROGRESS.md` is untracked and appended post-merge (ADR-0110), so
   concurrent drivers do not share a tracked ledger write.
 
-`LOOP.md` is the operator-facing contract; this ADR records why the liveness
+`DELIVERY.md` is the operator-facing contract; this ADR records why the liveness
 mechanisms have this shape. `agent-runtime` holds the generated per-runtime
 instructions used by both the loop and standalone PR sweeps. The runtime
 contracts are documented in OpenAI's [goal guide](https://learn.chatgpt.com/use-cases/follow-goals)

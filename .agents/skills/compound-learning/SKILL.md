@@ -17,10 +17,10 @@ that lists the helper's request and candidate fields.
 Use only the sanitized evidence the current caller supplies. It must
 cover the failure, the correction and how the caller verified it.
 Compute one digest of that material. Keep it in the native operation
-as `unit`, `ship-issue` and the loop pass the work along.
+as `unit`, `ship-issue` and the driver pass the work along.
 
-- **In a loop.** The driver runs this skill at `LOOP.md` step 5, one
-  unit at a time. A build child never runs it. Its report holds a
+- **With a driver.** The driver runs this skill when it records completion
+  (`ship-issue/references/DELIVERY.md`), one unit at a time. A build child never runs it. Its report holds a
   paragraph that starts with `Repair context:` and says what failed, how
   it corrected the failure and how it verified the correction, or the
   words `no verified repair`. That paragraph is the driver's material.
@@ -146,8 +146,8 @@ starts per day and final readback. Omit the product trace and violation
 count. Leave unresolved source bugs and failing PRs with their owners.
 
 The sweep changes the procedure and has its failing and passing examples
-reviewed independently. Only `LOOP.md` step 5 promotes a
-second occurrence.
+reviewed independently. Only the driver promotes a second occurrence, when
+it records completion.
 
 ## Report what happened
 

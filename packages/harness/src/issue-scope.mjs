@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Resolves the URL that scopes a run of the issue loop (docs/decisions/0239).
+// Resolves the URL of a set of issues for a skill that plans or selects work
+// (docs/decisions/0239).
 //
 // A maintainer pastes the address of the page they are looking at. This command
 // turns every GitHub page that stands for a set of issues into the open issues
@@ -160,7 +161,7 @@ const io = (command, args) => {
 
 const ROW = `.[] | select(.pull_request | not)
   | if any(.labels[]; .name == "${QUEUE_LABEL}") then {number, withheld: true} else {number, title, url: .html_url, created: .created_at,
-  author: .user.login, status: .status.name, labels: [.labels[].name]}
+  author: .user.login, type: .type.name, status: .status.name, labels: [.labels[].name]}
   + ([.issue_field_values[]? | {(.issue_field_name): (.single_select_option.name // .value)}]
      | add // {} | {priority: .Priority, startDate: ."Start date"}) end`;
 

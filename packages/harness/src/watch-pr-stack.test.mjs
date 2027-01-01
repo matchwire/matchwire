@@ -1047,7 +1047,7 @@ test("AC-10/AC-14: a sibling still pending holds line-only; its settle is the ev
   assert.equal(readyLines(result.stdout).length, 1, result.stdout);
   assert.match(
     result.stdout,
-    /acknowledged standing checks \[sbom-scan\] — BLOCKED\+claude-approved\+every other judged check green on aaaaaaa; keep the PR open and recover the failed checks — LOOP\.md Gate 2; stacked: every open layer reads the same modulo \[sbom-scan\]\n/,
+    /acknowledged standing checks \[sbom-scan\] — BLOCKED\+claude-approved\+every other judged check green on aaaaaaa; keep the PR open and recover the failed checks — DELIVERY\.md Gate 2; stacked: every open layer reads the same modulo \[sbom-scan\]\n/,
   );
   assert.doesNotMatch(result.stdout, /automerge stalled/);
   // The placement: no read on the baseline (own row still pending), one per eligible
@@ -1784,7 +1784,7 @@ test("the representative's stall refuses on its own receipt, and a follower read
 });
 
 test("actual handles join before promotion, recover membership errors and collapse to standalone", async (t) => {
-  // The fixture follows LOOP's operator steps directly over actual processes;
+  // The fixture follows the operator steps of DELIVERY.md directly over actual processes;
   // it introduces no automatic coordinator or duplicate lifecycle state machine.
   const first = runWatch(t, [roleGreen, MERGED], {
     start: true,

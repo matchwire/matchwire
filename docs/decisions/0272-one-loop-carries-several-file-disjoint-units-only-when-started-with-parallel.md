@@ -15,6 +15,12 @@ builder needs to test a combined tree (ADR-0184).
 
 ## Decision
 
+The procedures that plan, select and loop over issues are kept in the
+maintainers' private repository since 2027-01-01 (ADR-0239). `LOOP.md` and `loop-issues`
+below name those procedures. What one issue needs from the claim to the record
+of the result is in
+[Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md).
+
 **1. One option sets the number of slots.** A loop owns one unit at a
 time unless the maintainer asks for `--parallel` (ADR-0058). That option
 gives the loop two slots. An integer of at least one immediately after it

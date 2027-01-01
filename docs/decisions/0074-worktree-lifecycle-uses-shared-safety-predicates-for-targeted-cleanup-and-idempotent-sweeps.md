@@ -109,13 +109,13 @@ The lifecycle has three commands:
   window because merge-safe plus not checked out is the full proof. Concurrent
   sweeps in one repository are outside the contract.
 
-`LOOP.md` step 5 runs targeted clean after it confirms merge and updates the
+`DELIVERY.md` §Verify and record completion runs targeted clean after it confirms merge and updates the
 issue. What the loop knows at that point is WHICH UNIT MERGED, and that proves
 the branch is safe to delete — never that the worktree is unused. Confusing the two cost a builder its checkout. The cleanup ran
 while the child was still measuring in the tree, so the child's shell
 lost its cwd, fell through to another checkout, and ran `pnpm install` there.
 Ordering the clean after that child's completion notification is therefore a
-duty of the dispatcher which receives it (`LOOP.md` step 5), not a predicate
+duty of the dispatcher which receives it (`DELIVERY.md` §Verify and record completion), not a predicate
 this script can grow — see Alternatives considered. The sweep is an idempotent
 maintenance backstop for hand-cleaned or abandoned residue; it is not the
 normal post-merge trigger.
@@ -174,7 +174,7 @@ cleanup and local worktree cleanup are separate responsibilities.
   rejected as a rule. It blunts the symptom (a missed `cd`) without preventing
   the deletion, and repeated instructions to write the same preamble had
   already proved unreliable. Its content survives as the stated reason in
-  `LOOP.md` step 5: a worktree that disappears does not stop the child.
+  `DELIVERY.md` §Verify and record completion: a worktree that disappears does not stop the child.
 - **Stop at every ignored file, or at a list of them** — rejected. A list of
   what may go stops at the output of every new tool. A list of what must stay
   would hold `artifacts/`, and then the clean of a unit with screenshots would
@@ -201,7 +201,7 @@ cleanup and local worktree cleanup are separate responsibilities.
 - The division of labour is explicit. These scripts prove git safety and infer
   no owner, as above; WHEN a targeted clean may run — only after the child that
   used the worktree has reported completion — belongs to the dispatcher that
-  receives that notification (`LOOP.md` step 5). A clean fired on merge alone
+  receives that notification (`DELIVERY.md` §Verify and record completion). A clean fired on merge alone
   is a dispatcher bug and will not surface as a refusal here, so the fence has
   to live where the notification does.
 - Worktrees of one repository share its stash list, and no predicate here

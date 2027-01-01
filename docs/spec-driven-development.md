@@ -11,7 +11,7 @@ below to decide when to give full details (ADR-0009).
 
 For new product value a user would notice, draft one product requirements
 document (PRD) for the initiative. Explain the problem, audience and
-success measures. Use `prd` and get approval before drafting specs.
+success measures. Use `prd/_template.md` and get approval before drafting specs.
 Skip the PRD for tooling, infrastructure and internal work (ADR-0051).
 Plan one issue at a time as prerequisites land.
 
@@ -61,7 +61,7 @@ Anyone can follow this procedure with this checkout and GitHub alone.
 4. Give the independent judge the comment's URL. The PR describes the
    behaviour and evidence on its own, so a reader need not open the plan.
 5. After the merge, comment the results per criterion and
-   [finish the unit](../harness/.apm/skills/loop-issues/references/ISSUES.md#finish-a-unit).
+   [finish the unit](../harness/.apm/skills/ship-issue/references/ISSUES.md#finish-a-unit).
 
 ### Plan assigned work in EE
 
@@ -109,7 +109,7 @@ procedure even on restart.
 
 ### Draft and approve
 
-Use `prd` or `spec` directly in EE. Link the issue and PRD privately.
+Use EE's `prd` skill or `spec` directly in EE. Link the issue and PRD privately.
 Include the applicable core declarations and both canon declarations
 from EE's template. For each criterion give a verifier, including for
 exceptions. Probe open PRs in both repositories and run

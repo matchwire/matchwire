@@ -54,7 +54,7 @@ The distribution section identifies its audience at each source.
   titles/descriptions, a Reference section (each document contract's schema at
   its `$id`), and, when public, an Optional section for community
   documents and the ADR index.
-- Internal engineering docs — AGENTS.md, LOOP.md, `docs/domain-conventions.md`
+- Internal engineering docs — AGENTS.md, the skills, `docs/domain-conventions.md`
   and ADR bodies — are deliberately NOT inputs.
 
 **Every reference resolves by its origin, or the generator refuses.** The

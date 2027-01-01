@@ -446,10 +446,10 @@ function advanceRemoteInstrument(fx, name, contents) {
 test("a refusal reports which of the loop's own instruments have drifted", () => {
   const fx = setup();
   const manuals = [
-    "LOOP.md",
-    ".agents/skills/loop-issues/references/LOOP.md",
-    ".claude/skills/loop-issues/references/LOOP.md",
-    "harness/.apm/skills/loop-issues/references/LOOP.md",
+    "AGENTS.md",
+    ".agents/skills/ship-issue/references/DELIVERY.md",
+    ".claude/skills/unit/SKILL.md",
+    "harness/.apm/skills/ship-issue/references/DELIVERY.md",
   ];
   for (const manual of manuals) advanceRemoteInstrument(fx, manual, "newer manual\n");
   advanceRemoteInstrument(fx, "packages/harness/src/watch-pr.mjs", "// newer watcher\n");
@@ -471,7 +471,7 @@ test("a refusal reports which of the loop's own instruments have drifted", () =>
 
 test("the success paths print no drift line — a fresh checkout has nothing to report", () => {
   const fx = setup();
-  advanceRemoteInstrument(fx, "LOOP.md", "the loop runbook, newer than the checkout\n");
+  advanceRemoteInstrument(fx, "AGENTS.md", "the loop runbook, newer than the checkout\n");
 
   const ff = runScript(fx.main);
   assert.equal(ff.status, 0, ff.stderr);
@@ -525,7 +525,7 @@ test("an unreachable remote still reports the drift it can measure without the n
   // The loop's most frequent degraded wake. The drift measurement reads the
   // refs the last successful fetch left behind, so it owes an answer here.
   const fx = setup();
-  advanceRemoteInstrument(fx, "LOOP.md", "a runbook newer than the checkout\n");
+  advanceRemoteInstrument(fx, "AGENTS.md", "a runbook newer than the checkout\n");
   git(fx.main, ["fetch", "origin"]);
   git(fx.main, ["remote", "set-url", "origin", join(fx.root, "vanished.git")]);
   const before = snapshot(fx.main);
@@ -536,7 +536,7 @@ test("an unreachable remote still reports the drift it can measure without the n
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /`git fetch origin` failed/);
   assert.match(result.stderr, /the checkout is stale — 1 of the loop's own instruments differ/);
-  assert.match(result.stderr, /LOOP\.md/);
+  assert.match(result.stderr, /AGENTS\.md/);
   assert.deepEqual(snapshot(fx.main), before);
   sharedIntact(fx, sharedBefore);
 });

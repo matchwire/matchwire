@@ -885,7 +885,7 @@ test("plan as a command: it prints the checkout, the open account, the lines and
           prompt: made.prompt,
           model: made.model,
         }),
-        stored({ id: "mw-ee-file-main-reds", cwd: "/home/m/matchwire-ee", prompt: "/x" }),
+        stored({ id: "mw-ee-repair-main-reds", cwd: "/home/m/matchwire-ee", prompt: "/x" }),
       ],
     },
     { dir },

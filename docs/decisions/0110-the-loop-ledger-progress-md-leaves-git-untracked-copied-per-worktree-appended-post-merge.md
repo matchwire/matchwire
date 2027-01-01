@@ -99,10 +99,10 @@ leaves git:
   only — the same failure class this decision already accepts for a crash
   between merge and append, healed the same way (self-heal re-records any
   merged PR whose line is missing from the ledger).
-- **Entries stay small at the source.** `LOOP.md` step 5 budgets each line at
+- **Entries stay small at the source.** `DELIVERY.md` §Verify and record completion budgets each line at
   ~300 characters — the line is a pointer; the report lives in the PR body —
   and a learning about to be written for the second time is promoted to a
-  tracked home (`LOOP.md`, `AGENTS.md`, `unit`, an ADR) instead of
+  tracked home (`AGENTS.md`, `unit`, an ADR) instead of
   re-accumulating in the ledger.
 - **The promotion's vehicle is keyed on the unit's PR, never on who noticed
   the repeat first.** Where that unit's PR is still open the promotion rides
@@ -184,15 +184,15 @@ leaves git:
   (typed, above). A run's PARAMETERS — interval, scope, autonomous, stop —
   live in the loop input alone: a mid-run change is carried by rewriting the
   input the next wake starts again with, and it dies with the run, so no
-  expiry rule is needed. PERMANENT rules live in the repository (`LOOP.md`,
-  `AGENTS.md`, a skill, an ADR), reached by the promotion rule above; a
+  expiry rule is needed. PERMANENT rules live in the repository
+  (`AGENTS.md`, a skill, an ADR), reached by the promotion rule above; a
   learning with no unit goes there directly and has no ledger kind. The state
   "an issue WAITS" lives on the issue: its status and labels, a comment that
   says what the wait needs, and the Start date when the wait is for an outside
   event (ADR-0239). That covers a wait for an outside event, for the maintainer's
   answer (Todo with the brief as a comment, and the `needs-human` label where
   the maintainer set it) and for the maintainer's hands. A `pending` line
-  records one thing: a write that an outage kept from GitHub (`LOOP.md`
+  records one thing: a write that an outage kept from GitHub (`DELIVERY.md`
   §Liveness), closed with `resolved` when the write is made. The grammar
   refuses no issue key in such a line, because a write that an outage
   prevented is a write to an issue; no procedure writes a wait. A Gate 1 hold
@@ -235,7 +235,7 @@ leaves git:
   such a line says, and a second copy is the copy that goes stale.
 - **Read the repository of the change from the issue.** Rejected: the writer
   checks syntax offline and would need a call to GitHub, and the text of an
-  issue is a fact to check, never permission (`loop-issues`,
+  issue is a fact to check, never permission (`ship-issue`,
   `references/ISSUES.md`). One issue's text would widen what the ledger
   accepts.
 - **Accept a pull request of any repository.** Rejected: it gives up the
@@ -253,7 +253,7 @@ leaves git:
 - With the last shared write target gone, the single-driver rule dissolves
   into per-unit claims (the reservation commit that GitHub accepts from one
   driver only, ADR-0239, plus the ADR-0075 build claim) — concurrent loop
-  sessions are supported (`LOOP.md` §Parallel drivers; ADR-0087).
+  sessions are supported (ADR-0180, ADR-0087).
 - The record is no longer atomic with the merge: a crash between merge and
   append can lose a line. Accepted — the loop's self-heal pass finds a merged
   unit PR missing its ledger line and re-records it from the PR and the
@@ -262,13 +262,13 @@ leaves git:
   it from recent merged PRs. Contributors can follow public work in the
   GitHub issue and pull request without access to the maintainer's ledger.
 - The ledger is bounded: rehydration reads the whole file at a fixed cost
-  instead of a cost that grows with project age — the LOOP.md "rolling
+  instead of a cost that grows with project age — the "rolling
   summary" rule finally lives in a step (rehydrate) and has a trigger (the
   byte budget).
 - Recurring lessons leave the ledger via promotion, so the tail stays small
   without losing what mattered; the ledger records that a lesson moved, not
   the lesson itself.
-- `LOOP.md` step 5, `AGENTS.md` (Execution loop), `unit` step 9, and ADR-0058
+- `DELIVERY.md` §Verify and record completion, `AGENTS.md` (Carry one issue), `unit` step 9, and ADR-0058
   all use this merge-owner append contract, spelled `just progress-append`.
 - A steering change during a run is a rewrite of the loop input, never a
   ledger line; the next wake starts again from the rewritten input.
@@ -276,9 +276,9 @@ leaves git:
   waits by reading GitHub Issues, so a run in another session, or a scheduled
   one, continues from the same state.
 - The promotion branch is now decidable from one machine-readable fact, so
-  `LOOP.md` step 5 and `unit` step 9 can state it from their two sides without
+  `DELIVERY.md` §Verify and record completion and `unit` step 9 can state it from their two sides without
   a second rule to keep in sync — the drift that produced the 2026-08-20
-  duplicate. `LOOP.md` step 5 states the rule and `unit` step 9 refers to it.
+  duplicate. `DELIVERY.md` §Verify and record completion states the rule and `unit` step 9 refers to it.
   No test pins the rule in either text: the prose pins that held both sides
   and banned the retired key's spellings left with the prose-pin suite
   (ADR-0212).

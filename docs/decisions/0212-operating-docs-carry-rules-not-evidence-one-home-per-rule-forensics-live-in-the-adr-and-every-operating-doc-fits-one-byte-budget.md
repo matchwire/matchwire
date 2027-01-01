@@ -86,7 +86,7 @@ binds one path or task has its home in that surface's rule file. The
 assignment among the operating docs: `ship-issue` holds
 the rules for shipping mechanics (branch → commit → PR → stack → merge),
 `unit` for the unit lifecycle (grounding, claim, sizing, judge, exit line),
-`LOOP.md` for orchestration (selection, dispatch, gates, recovery),
+`DELIVERY.md` for the driver of one issue (claim, dispatch, gates, recovery),
 `agent-runtime` for runtime-specific continuation, waits, child communication,
 and connection readiness, and `AGENTS.md` for repo-wide conventions. A dispatch prompt names the child's procedure and the
 per-dispatch facts (unit, phase, population, takeover marker); it does not
@@ -101,7 +101,7 @@ legitimate rewording and catches no drift a reviewer would miss. What remains
 machine-enforced is the byte budget below.
 
 **Every operating doc fits one byte budget.** `AGENTS.md` keeps its existing
-gate and premise (ADR-0003). `LOOP.md`, every `harness/.apm/skills/*/SKILL.md`
+gate and premise (ADR-0003). `DELIVERY.md` and `ISSUES.md` of `ship-issue`, every `harness/.apm/skills/*/SKILL.md`
 and every surface rule file under `docs/rules/`
 share one red line, enforced in `packages/harness/src/harness-pins.test.mjs`, set at two thirds of
 `AGENTS.md`'s. Each file is measured alone. The rule files are under the line

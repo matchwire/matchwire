@@ -1,5 +1,5 @@
 // The harness-member commands this repository's own procedures write, held to
-// the manifest, and the bin form run as written. A skill or LOOP.md names a
+// the manifest, and the bin form run as written. A skill or its guide names a
 // member in one of two forms (README §Call forms): by path,
 // `node packages/harness/src/<file>`, which runs in a tree that holds the
 // package source, and through the bin, `pnpm exec mw-<bin>`, which runs only
@@ -8,7 +8,7 @@
 // workspace package (ADR-0062). A procedure read here that spells the bin
 // form alone therefore names a command nobody at this root can run.
 //
-// The suite reads every tracked `harness/.apm/skills/*/SKILL.md` and both loop files with
+// The suite reads every tracked `harness/.apm/skills/*/SKILL.md` and both guides of `ship-issue` with
 // the Markdown parser and takes the code spans and fenced blocks. Each path form
 // it finds must name a bin target of the manifest; each bin form is spawned
 // through real `pnpm exec` in a consumer-shaped temporary tree and must reach
@@ -164,11 +164,11 @@ function trackedSkillDirs(root, under) {
 
 const SKILLS = "harness/.apm/skills";
 
-const INSTALLED_LOOP = ".agents/skills/loop-issues/references/LOOP.md";
-const LOOP_REFERENCE = `${SKILLS}/loop-issues/references/LOOP.md`;
-const ISSUES_REFERENCE = `${SKILLS}/loop-issues/references/ISSUES.md`;
+const INSTALLED_DELIVERY = ".agents/skills/ship-issue/references/DELIVERY.md";
+const DELIVERY_REFERENCE = `${SKILLS}/ship-issue/references/DELIVERY.md`;
+const ISSUES_REFERENCE = `${SKILLS}/ship-issue/references/ISSUES.md`;
 
-/** Check the installed manual, its source and the tracker guide along with every tracked skill. */
+/** Check the installed delivery guide, its source and the tracker guide along with every tracked skill. */
 function procedures(root = ROOT) {
   const read = [];
   const documents = [];
@@ -177,7 +177,7 @@ function procedures(root = ROOT) {
     documents.push({ name, text: readFileSync(join(root, name), "utf8") });
     read.push(dir);
   }
-  for (const name of [ISSUES_REFERENCE, INSTALLED_LOOP, LOOP_REFERENCE]) {
+  for (const name of [ISSUES_REFERENCE, INSTALLED_DELIVERY, DELIVERY_REFERENCE]) {
     documents.push({ name, text: readFileSync(join(root, name), "utf8") });
   }
   return { read, documents };
@@ -189,23 +189,16 @@ const emptyRoot = (t) => {
   return root;
 };
 
-test("the walk reads every tracked skill and LOOP.md, and a document without a member spelling contributes nothing", () => {
+test("the walk reads every tracked skill and both guides, and a document without a member spelling contributes nothing", () => {
   const { read, documents } = procedures();
   // An independent count of the same population: apm deploys one directory
   // per skill source, and both are committed.
   assert.deepEqual(read, trackedSkillDirs(ROOT, ".claude/skills"));
   assert.ok(read.length > 0, "no tracked skill was found");
-  assert.ok(read.includes("next") && read.includes("unit"), read.join(","));
+  assert.ok(read.includes("unit") && read.includes("ship-issue"), read.join(","));
   assert.equal(documents.length, read.length + 3);
-  const rootManual = spawnSync("git", ["ls-files", "--", "LOOP.md"], {
-    cwd: ROOT,
-    encoding: "utf8",
-    env: GIT_ENV,
-  });
-  assert.equal(rootManual.status, 0, rootManual.stderr);
-  assert.equal(rootManual.stdout, "", "Keep the manual inside its skill");
-  assert.equal(documents.at(-2).name, INSTALLED_LOOP);
-  assert.equal(documents.at(-1).name, LOOP_REFERENCE);
+  assert.equal(documents.at(-2).name, INSTALLED_DELIVERY);
+  assert.equal(documents.at(-1).name, DELIVERY_REFERENCE);
   const silent = { name: "silent.md", text: "---\nname: silent\n---\n\nRun `pnpm check`.\n" };
   assert.deepEqual(spellings(silent.text), { files: [], bins: [], bare: [] });
   assert.deepEqual(problems([silent]), []);
@@ -229,8 +222,8 @@ test("the walk reads what git tracks: a stray file, an empty directory and an un
   put("harness/.apm/skills/kept/SKILL.md", "---\nname: kept\n---\n\nRun `pnpm check`.\n");
   put(".claude/skills/kept/SKILL.md", "---\nname: kept\n---\n");
   put(ISSUES_REFERENCE, "# Issues\n");
-  put(INSTALLED_LOOP, "# Loop\n");
-  put(LOOP_REFERENCE, "Run `mw-watch-pr 1`.\n");
+  put(INSTALLED_DELIVERY, "# Delivery\n");
+  put(DELIVERY_REFERENCE, "Run `mw-watch-pr 1`.\n");
   git("init", "--quiet");
   git("add", "--", "harness", ".claude", ".agents");
   // What one machine holds and the index does not.
@@ -243,10 +236,10 @@ test("the walk reads what git tracks: a stray file, an empty directory and an un
   assert.deepEqual(read, ["kept"]);
   assert.deepEqual(
     documents.map(({ name }) => name),
-    ["harness/.apm/skills/kept/SKILL.md", ISSUES_REFERENCE, INSTALLED_LOOP, LOOP_REFERENCE],
+    ["harness/.apm/skills/kept/SKILL.md", ISSUES_REFERENCE, INSTALLED_DELIVERY, DELIVERY_REFERENCE],
   );
   assert.deepEqual(problems(documents), [
-    `${LOOP_REFERENCE}: names mw-watch-pr without pnpm exec directly before it`,
+    `${DELIVERY_REFERENCE}: names mw-watch-pr without pnpm exec directly before it`,
   ]);
   assert.deepEqual(trackedSkillDirs(root, ".claude/skills"), ["kept"]);
   // A tracked skill deleted in the working tree is not read either.
@@ -259,12 +252,12 @@ test("the walk reads what git tracks: a stray file, an empty directory and an un
 
 test("a root git cannot answer for fails the walk by name, never as an empty population", (t) => {
   const root = emptyRoot(t);
-  writeFileSync(join(root, "LOOP.md"), "# Loop\n");
+  writeFileSync(join(root, "NOTES.md"), "# Delivery\n");
   assert.throws(() => procedures(root), /git ls-files in .*mw-harness-call-forms-root-/);
   // Nor does a checkout above the root lend it a population.
   const nested = join(root, "nested");
   mkdirSync(nested);
-  writeFileSync(join(nested, "LOOP.md"), "# Loop\n");
+  writeFileSync(join(nested, "NOTES.md"), "# Delivery\n");
   const init = spawnSync("git", ["init", "--quiet"], { cwd: root, encoding: "utf8", env: GIT_ENV });
   assert.equal(init.status, 0, init.stderr);
   assert.throws(() => procedures(nested), /git ls-files in /);

@@ -276,8 +276,7 @@ issues of this repository, and the invocation names each one. Both kinds of
 repair consume starts. The sweep uses the same issue for intake, reservation,
 review and verification. The reservation commit on the issue's branch
 identifies the owner even when the response to a write is lost. The sweep
-selects and repairs these issues itself and never runs `next` or `loop-issues`
-on them. Every other skill leaves issues with the two quality labels alone, so
+selects and repairs these issues itself. Every other skill leaves issues with the two quality labels alone, so
 an issue never gets a second claim (ADR-0239). The sweep takes a ready urgent
 bug first and then alternates the two kinds. The operation's existing runtime
 reference connects its current and previous scope configurations and issue
@@ -383,8 +382,8 @@ seconds, including assessment, waits and validation; immediate repair uses its
 trigger's lane. Unknown prior elapsed time prevents proving that bound, while
 unknown provider usage stays unknown without inventing exhaustion. Actual
 quota/deadline leaves incomplete work pending; there is no paid fallback or
-separate budget store. In a loop the driver runs the judgment at `LOOP.md`
-step 5, one unit at a time, on the repair context that the build child
+separate budget store. Where a driver delivers the unit, it runs the judgment when it records
+completion, one unit at a time, on the repair context that the build child
 returns, because the driver holds the continuation that carries the lane's
 time. That time is only the count that one run has kept since its local day
 began, so a run that started during the day records it on the ledger line of

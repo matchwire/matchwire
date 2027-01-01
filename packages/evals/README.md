@@ -594,8 +594,7 @@ The manual sweep selects GitHub work here. It checks the shared start
 allowance, confirms a reservation in the same repository and records
 the start on the issue before work begins. Resume the same reservation
 after an interrupted write.
-Reading a candidate alone consumes no start. Do not pass GitHub URLs to
-`next` or `loop-issues`.
+Reading a candidate alone consumes no start.
 
 `readScopeReadiness(transport, boundScope, heldSet)` returns native observations
 without an activity callback: candidate key/ref/URL, native state/reason,

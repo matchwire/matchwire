@@ -454,7 +454,7 @@ step 5; review reads the table.
 Four rules forbid removing a guard. Retirement under this policy leaves each
 one's aim intact under the condition stated, and the named reader holds it.
 
-- **"Never delete tests to pass"** (`unit` step 7, `LOOP.md`) stops a red
+- **"Never delete tests to pass"** (`unit` step 7, `DELIVERY.md`) stops a red
   being turned green by deleting what turned red. That brake stays. A deletion
   is not that when all three hold: **the PR is deletion-only; every test it
   deletes was green on `main` before the PR; and its body names, per test, the
@@ -614,7 +614,7 @@ mechanism rule 8.
 
 The policy reaches the moment when a mechanism is added through one sentence
 in `unit` step 5, the moment when a learning is promoted through one sentence
-in `LOOP.md` step 5, the moment when a PR is read through one 🟡 line in
+in `DELIVERY.md` §Verify and record completion, the moment when a PR is read through one 🟡 line in
 `.claude/REVIEW.md`, and every reader of `AGENTS.md` through its Testing
 sentences. The kinds of test that may be retired, the procedure that decides
 a retirement and the guard rules that a retirement leaves standing are
@@ -635,8 +635,7 @@ it, so it is not the watch over guards that this record refuses below.
 
 Three sentences in the operating documents push toward adding:
 
-- **Promoting a learning that is seen a second time** (`LOOP.md` step 5,
-  which `unit` step 9 follows) takes a stop condition: the learning goes into
+- **Promoting a learning that is seen a second time** (`DELIVERY.md` §Verify and record completion) takes a stop condition: the learning goes into
   an existing sentence first, in the order and under the conditions of the
   mechanism rules above. One spec says that a tool and ADR-0184 were filed
   because of this sentence.

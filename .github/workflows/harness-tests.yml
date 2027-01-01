@@ -12,8 +12,8 @@ name: Harness tests
 # where the required `check` waits for it. No schedule starts them: a red that
 # no listed path reaches shows on the next PR that runs them (ADR-0220).
 # The `17 10 * * *` schedule starts only the daily quality jobs below; a red of
-# one is read the next morning by the `file-main-reds` run, which files it when
-# no issue names the job (ADR-0262).
+# one is read by main-reds.yml, which files it when no issue names the job
+# (ADR-0262).
 # The quality modes run on `main` only. Each job that reads a stored token names
 # the environment `claude`, which admits `main` alone. On any other ref GitHub
 # refuses the job before its first step. A refused run leaves a red check on

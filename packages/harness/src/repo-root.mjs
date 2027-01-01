@@ -1,8 +1,8 @@
 // The repository a harness script operates on, read off the cwd with one
 // explicit seam (docs/decisions/0250).
 //
-// Every launcher runs these scripts from the repository root — `just`,
-// `LOOP.md`, `automerge.yml` and the test lanes — and `gh` and `git` read the
+// Every launcher runs these scripts from the repository root — `just`, the
+// skills, `automerge.yml` and the test lanes — and `gh` and `git` read the
 // cwd the same way. What must NOT be read is the script's own parent
 // directory: under `@matchwire/harness` a script runs from
 // `node_modules/@matchwire/harness/dist/`, whose parent holds no

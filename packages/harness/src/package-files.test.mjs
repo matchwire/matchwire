@@ -71,7 +71,6 @@ export const HOOK_NAMES = [
   // The PreToolUse guards.
   "guard-agent-background",
   "guard-bash-background",
-  "guard-file-main-reds",
   "guard-subagent-sendmessage",
   // The SessionStart install gate and the hooks' shared helpers.
   "ensure-deps",

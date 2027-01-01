@@ -94,10 +94,10 @@ const ROUND_TRIPS = [
   },
   {
     kind: "done",
-    fields: { ...DONE, unblocked: "github:20:200:7", learning: "promoted → LOOP.md" },
+    fields: { ...DONE, unblocked: "github:20:200:7", learning: "promoted → AGENTS.md" },
     line: (day) =>
-      `- ${day}: ${DONE_LINE} delivered / newly-unblocked: github:20:200:7 / learning: promoted → LOOP.md`,
-    parsed: { ...DONE, unblocked: "github:20:200:7", learning: "promoted → LOOP.md" },
+      `- ${day}: ${DONE_LINE} delivered / newly-unblocked: github:20:200:7 / learning: promoted → AGENTS.md`,
+    parsed: { ...DONE, unblocked: "github:20:200:7", learning: "promoted → AGENTS.md" },
   },
   {
     kind: "pending",
@@ -272,7 +272,7 @@ test("progress-append refuses a malformed body with exit 2 and writes nothing", 
 test("progress-append appends one typed line per call and prints it", () => {
   const dir = makeDir();
   const calls = [
-    doneArgs("a summary", "--unblocked", "github:20:200:7", "--learning", "promoted → LOOP.md"),
+    doneArgs("a summary", "--unblocked", "github:20:200:7", "--learning", "promoted → AGENTS.md"),
     ["pending", "gh", "an issue is not yet closed"],
     ["pending", "gh", "resolved", "recovered"],
     ["loop-end", "maintainer stop"],
@@ -288,7 +288,7 @@ test("progress-append appends one typed line per call and prints it", () => {
   assert.deepEqual(
     written.map((line) => line.slice(14)),
     [
-      `${DONE_LINE} a summary / newly-unblocked: github:20:200:7 / learning: promoted → LOOP.md`,
+      `${DONE_LINE} a summary / newly-unblocked: github:20:200:7 / learning: promoted → AGENTS.md`,
       "pending gh — an issue is not yet closed",
       "pending gh resolved — recovered",
       "loop-end — maintainer stop",

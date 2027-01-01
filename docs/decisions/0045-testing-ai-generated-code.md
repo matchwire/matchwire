@@ -158,7 +158,7 @@ mutate`) and in `.github/workflows/mutation.yml`, with `workflow_dispatch`
 - Snapshots sparingly; never let an agent blind-update them (`-u`).
 - **No test asserts over a namespace it shares with concurrent checkouts** — the
   system temp root, a fixed port, a well-known filename. Sibling unit worktrees
-  from separate sessions are common here (`LOOP.md` §Parallel drivers), so a
+  from separate sessions are common here (ADR-0180), so a
   before/after set difference taken over `tmpdir()` measures a SIBLING session's
   churn and reports it as this run's leak. Own a parent the run created
   (`mkdtemp`) and assert an absolute over it instead. Measured: a

@@ -2789,7 +2789,7 @@ test("AC-1/AC-8: the last pending row going green but for the acked red is the e
   assert.equal(readyLines(result.stdout).length, 1, result.stdout);
   assert.match(
     result.stdout,
-    /merge blocked by acknowledged standing checks \[sbom-scan\] — BLOCKED\+claude-approved\+every other judged check green on aaaaaaa; keep the PR open and recover the failed checks — LOOP\.md Gate 2\n/,
+    /merge blocked by acknowledged standing checks \[sbom-scan\] — BLOCKED\+claude-approved\+every other judged check green on aaaaaaa; keep the PR open and recover the failed checks — DELIVERY\.md Gate 2\n/,
   );
   assert.doesNotMatch(result.stdout, /stacked:/);
   endsOnOneTerminalLine(result.stdout, /terminal event/);
@@ -3017,7 +3017,7 @@ test("missing required check: a fan-in job that never started is named with the 
     summary,
     new RegExp(
       `re-run candidates: run=${CI_RUN} attempt=1 \\(\\.github/workflows/ci\\.yml, failure\\); ` +
-        "re-run one WHOLE with `gh run rerun <id>` \\(not `--failed`\\) — LOOP\\.md Gate 2$",
+        "re-run one WHOLE with `gh run rerun <id>` \\(not `--failed`\\) — DELIVERY\\.md Gate 2$",
     ),
   );
   assert.equal((summary.match(/run=\d+/g) ?? []).length, 1, summary);
@@ -3274,7 +3274,7 @@ test("missing required check: an unreadable run set warns once per head and repo
   assert.equal(green.status, 6, green.stdout);
   assert.match(
     missingSummaries(green.stdout)[0],
-    /re-run candidates: none among this head's runs; find the workflow that emits the missing context and re-run it WHOLE with `gh run rerun <id>` \(not `--failed`\) — LOOP\.md Gate 2$/,
+    /re-run candidates: none among this head's runs; find the workflow that emits the missing context and re-run it WHOLE with `gh run rerun <id>` \(not `--failed`\) — DELIVERY\.md Gate 2$/,
   );
   // A re-run that did not help is named with its attempt, which is what tells
   // the loop to stop re-running.
@@ -3431,7 +3431,7 @@ test("missing required check: any other answer of the review reports claude-appr
       summary,
       "watch-pr: #12 required checks missing on aaaaaaa: [claude-approved] required by main " +
         "with no row, every workflow run of this head completed, BLOCKED for 3 polls — " +
-        `${FROM_REVIEW}${answer} — LOOP.md Gate 2`,
+        `${FROM_REVIEW}${answer} — DELIVERY.md Gate 2`,
     );
     assert.doesNotMatch(result.stdout, /re-run|gh run rerun/, state);
     assert.equal(admissionsOf(result), 1, state);
