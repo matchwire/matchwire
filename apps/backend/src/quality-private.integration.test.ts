@@ -112,7 +112,9 @@ it("records both directions and the actual panel, preserving private checks thro
     await perform("C1", "annotate_interest", candidate(world, kind));
   }
   await perform("S1", "list_job_interests", { jobId: world.owner.refs.get("A") });
-  await perform("C1", "annotate_interest", candidate(world, "saved", "B"));
+  // The input contract lets a call leave the acting person out: it is judged the same way.
+  const { actorPersonId: _, ...unnamed } = candidate(world, "saved", "B");
+  await perform("C1", "annotate_interest", unnamed);
   await perform("S1", "list_job_interests", { jobId: world.owner.refs.get("B") });
   await session.finish();
   const evidence = readEvidence(JSON.parse(saved.at(-1)!));
