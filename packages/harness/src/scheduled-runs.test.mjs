@@ -799,8 +799,32 @@ test("plan: a task of the definition's name in a worktree of this checkout is pa
       String(cwd),
     );
   }
-  // A task no definition owns is never touched, whatever it starts.
-  assert.deepEqual(planned({ [OPEN]: [stored(), stored({ id: "mw-by-hand" })] }).steps, []);
+});
+
+test("plan: a task in the main checkout that has the prefix and no definition is paused, and any other task no definition owns is never touched", () => {
+  const retired = planned({
+    [OPEN]: [stored(), stored({ id: "mw-gone" }), stored({ id: "mw-gone-2", enabled: false })],
+  });
+  assert.deepEqual(retired, {
+    lines: [EQUAL, "retired mw-gone — no definition has this name any more; pause it"],
+    steps: [
+      {
+        definition: null,
+        tool: "update_scheduled_task",
+        arguments: { taskId: "mw-gone", enabled: false },
+      },
+    ],
+    unconverged: 0,
+  });
+  for (const over of [
+    { id: "by-hand" },
+    { id: "mw-gone", cwd: "/home/m/matchwire-site" },
+    { id: "mw-gone", cwd: undefined },
+  ]) {
+    assert.deepEqual(planned({ [OPEN]: [stored(), stored(over)] }).steps, [], JSON.stringify(over));
+  }
+  // Another account is out of reach.
+  assert.deepEqual(planned({ [OPEN]: [stored()], [OTHER]: [stored({ id: "mw-gone" })] }).steps, []);
 });
 
 test("plan: a session whose folder is not the main checkout creates nothing and says why, and still updates and pauses", () => {

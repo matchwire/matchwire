@@ -38,10 +38,11 @@
 // definitions, the main checkout, the account the application has open (it
 // tells every session, in two environment values), the file the application
 // keeps per account and organization, and the folder the session was opened
-// in. It prints one line per definition, then one `step` per call that makes
-// the open account equal the definitions — the tool and its exact arguments —
-// and one line per other account, named by the first eight characters of its
-// two identifiers. `reconcile-schedules` carries the steps out and asks
+// in. It prints one line per definition, one `retired` line per task whose
+// definition is gone, then one `step` per call that makes the open account
+// equal the definitions — the tool and its exact arguments — and one line per
+// other account, named by the first eight characters of its two identifiers.
+// `reconcile-schedules` carries the steps out and asks
 // nobody: the maintainer typing that command is the agreement (ADR-0271).
 // The command writes nothing: exit 0 nothing to do, 1 steps or a definition
 // this session cannot register, 2 an account, a file or a config it cannot
@@ -458,14 +459,19 @@ const UPDATE = "update_scheduled_task";
 /**
  * What makes the open account's registrations of this repository equal the
  * definitions: the calls to make, each with its exact arguments, and one line
- * per definition and per other account. It reads what it is given and writes
- * nothing.
+ * per definition, per retired task and per other account. It reads what it is
+ * given and writes nothing.
  *
  * A task is a definition's when a definition owns its name (`<taskPrefix><id>`,
  * or that and `-<n>` for a further account) and its folder is the main
  * checkout. The same name in a folder under the main checkout was created
  * from a worktree and is paused; in any other folder it is another
  * repository's, since the prefix is not unique on a machine, and is left out.
+ *
+ * A task in the main checkout whose name starts with the prefix and that no
+ * definition owns belongs to a definition that was removed or renamed. It
+ * would go on starting a skill that may be gone, so it is paused. Its step
+ * carries `definition: null`.
  *
  * @param {{schedules: {taskPrefix: string, entries: Record<string, object>},
  *   stores: Array<{label: string, open?: true, tasks?: object[], reason?: string}>,
@@ -571,6 +577,13 @@ export function plan({ schedules, stores, folders = [], mainCheckout, sessionFol
         pause(task, `was created in the worktree ${task.cwd}, not in the main checkout`);
       }
     }
+  }
+
+  for (const task of open.tasks) {
+    if (!task.enabled || ownerOf(task) !== undefined) continue;
+    if (!task.id.startsWith(taskPrefix) || !sameFolder(task.cwd, mainCheckout)) continue;
+    lines.push(`retired ${task.id} — no definition has this name any more; pause it`);
+    steps.push({ definition: null, tool: UPDATE, arguments: { taskId: task.id, enabled: false } });
   }
 
   // Other accounts are shown and never counted: no tool here reaches them.
