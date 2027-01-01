@@ -72,7 +72,6 @@ export function nativeFixture() {
     { id: 33, name: "quality-bug" },
     { id: 34, name: "todo" },
     { id: 36, name: "verification-pending" },
-    { id: 38, name: "held" },
     { id: 39, name: "needs-human" },
   ];
   const contents = new Map<number, Buffer>(),

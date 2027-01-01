@@ -166,8 +166,8 @@ test.each<[string, string[], Partial<NativeIssue>]>([
   ["Todo and awaiting verification", ["verification-pending"], {}],
   ["awaiting verification", ["verification-pending"], { status: status.started }],
   ["in progress", [], { status: status.started }],
-  ["held", ["held"], {}],
-  ["labelled twice", ["held", "held"], {}],
+  ["waiting for its Start date", [], { issue_field_values: [{ issue_field_name: "Start date" }] }],
+  ["labelled twice", ["needs-human", "needs-human"], {}],
 ])("an issue %s is withheld with zero mutations", async (_, names, native) => {
   const f = service();
   f.issues[0] = issue(1, names, native);
@@ -196,14 +196,13 @@ test.each(["active", "unknown", "unclaimed", "", "other"])(
 test("stale activity is selectable without taking over", async () => {
   expect((await service().read("stale")).selected?.key).toBe(key);
 });
-test.each(["open", "not_planned", "pending", "complete", "held", "unreadable"])(
+test.each(["open", "not_planned", "pending", "complete", "unreadable"])(
   "outside-scope dependency %s is read natively",
   async (state) => {
     const f = service(),
       dependency = issue(2, state === "pending" ? ["verification-pending"] : []);
     dependency.state = state === "open" ? "open" : "closed";
     dependency.state_reason = state === "not_planned" ? "not_planned" : "completed";
-    if (state === "held") dependency.labels.push(label("held"));
     f.issues.push(dependency);
     f.overrides.set(
       `${path}/issues/1/dependencies/blocked_by?per_page=100&page=1`,
@@ -302,12 +301,12 @@ test("owned readiness observes bound scope without pretending absent activity", 
     nativeState: "open",
     state: "in-progress",
     dependenciesComplete: true,
-    held: false,
+    waiting: false,
     invocationHeld: false,
     eligible: false,
   });
-  f.issues[0]!.labels.push(label("held"));
-  expect((await readScopeReadiness(f.transport, scope)).candidates[0]?.held).toBe(true);
+  f.issues[0]!.issue_field_values = [{ issue_field_name: "Start date" }];
+  expect((await readScopeReadiness(f.transport, scope)).candidates[0]?.waiting).toBe(true);
   f.issues[0]!.labels = [];
   expect((await readScopeReadiness(f.transport, scope)).candidates).toEqual([]);
   const single = await scopeFromUrl(f.transport, `${url}/issues/1`);

@@ -143,7 +143,7 @@ export async function scopeFromUrl(transport: GitHubTransport, value: string) {
 /** Labels that qualify a status. An open issue's state itself is its GitHub issue status. */
 export const githubLifecycleLabels = {
   order: ["foundation", "stage1", "mcp", "stage2", "stage3"],
-  workflow: ["verification-pending", "held", "needs-human"],
+  workflow: ["verification-pending", "needs-human"],
 } as const;
 export const githubPriorities = ["Urgent", "High", "Medium", "Low"] as const;
 type Label = z.infer<typeof labelSchema>;
@@ -197,7 +197,9 @@ export function lifecycle(issue: NativeIssue, binding: Label[]) {
     selected !== undefined && group.includes(selected) ? group.indexOf(selected) : group.length;
   return {
     state,
-    held: names.includes("held"),
+    /** A Start date marks an issue that waits for an outside event (ADR-0239). */
+    waiting:
+      issue.issue_field_values?.some((row) => row.issue_field_name === "Start date") ?? false,
     needsHuman: names.includes("needs-human"),
     buildOrder: rank(githubLifecycleLabels.order, order[0]),
     priority: rank(githubPriorities, priority),
@@ -265,7 +267,7 @@ export async function readScopeReadiness(
         dependency,
       );
       const status = lifecycle(native, bindings.get(dependency.repository) ?? []);
-      if (status?.state !== "done" || status.held) dependenciesComplete = false;
+      if (status?.state !== "done") dependenciesComplete = false;
     }
     const reason: string | null = !state
       ? "lifecycle-unknown"
@@ -273,11 +275,13 @@ export async function readScopeReadiness(
           state.state !== "todo" ||
           (issue.state_reason !== null && issue.state_reason !== "reopened")
         ? "not-todo"
-        : state.held || held.has(key)
-          ? "held"
-          : !dependenciesComplete
-            ? "dependencies-pending"
-            : null;
+        : state.waiting
+          ? "waiting"
+          : held.has(key)
+            ? "held"
+            : !dependenciesComplete
+              ? "dependencies-pending"
+              : null;
     candidates.push({
       ref,
       key,

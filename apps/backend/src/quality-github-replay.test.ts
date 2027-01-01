@@ -183,7 +183,7 @@ it("withholds replay when the owner, scope, dependencies or complete inventory c
     ({ repair }) => {
       repair.destination.selection.id++;
     },
-    ({ issue }) => issue.labels.push({ id: 38, name: "held" }),
+    ({ issue }) => issue.labels.push({ id: 39, name: "needs-human" }),
     ({ github }) => {
       github.issues.push(nativeIssue(102, 2));
       github.blocks.set(102, [101]);
