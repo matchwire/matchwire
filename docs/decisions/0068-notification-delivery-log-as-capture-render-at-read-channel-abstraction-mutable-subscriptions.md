@@ -102,7 +102,8 @@ A notification is also where person data most easily leaks across organizations:
   or cannot receive, nothing goes out, and no address of a seat at another
   company takes its place. That mailbox is the other company's, and the person could
   not open the link with that sign-in. A row with no recorded side tries the
-  candidate account first. The message digest follows the same rule: staff get
+  candidate account first. A push of a kind that only candidates receive is the
+  one send that checks no account. The message digest follows the same rule: staff get
   one digest per company, and a candidate gets one over all companies.
 - **Per-kind channel preferences are a dedicated override table.**
   `notification_preferences` is the per-kind×channel preference center this

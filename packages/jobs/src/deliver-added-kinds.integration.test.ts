@@ -122,15 +122,13 @@ async function queueFor(
     personId: person.id,
     organizationId: seats.signInAt ?? organizationId,
   });
-  if (seats.alsoAt !== undefined) {
-    await t.db.insert(orgMemberships).values(
-      [organizationId, seats.alsoAt].map((seat) => ({
-        organizationId: seat,
-        personId: person.id,
-        role: "admin" as const,
-      })),
-    );
-  }
+  await t.db.insert(orgMemberships).values(
+    [organizationId, ...(seats.alsoAt === undefined ? [] : [seats.alsoAt])].map((seat) => ({
+      organizationId: seat,
+      personId: person.id,
+      role: "admin" as const,
+    })),
+  );
   await registerPushSubscription(t.db, {
     personId: person.id,
     endpoint: "https://push.example.com/one",

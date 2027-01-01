@@ -2144,6 +2144,32 @@ describe("deliver-email worker — staff recipients", () => {
       "Company: mail worker organization\n\nYou have 1 new message.",
     );
     expect(calls[0]?.text).toContain(`https://app.example.com/messages/${thread}`);
+
+    // A row older than the record of the side is a digest of its own.
+    const unstated = first(
+      await t.db
+        .insert(notificationDeliveries)
+        .values({
+          provenance: "observed",
+          organizationId,
+          recipientToken: person.subjectToken,
+          kind: "message_received",
+          channel: "in_app",
+          subjectKind: "thread",
+          subjectRef: crypto.randomUUID(),
+          occurredAt: new Date(),
+        })
+        .returning(),
+    );
+    await enqueueEmailDeliveryForNotification(t.db, { organizationId }, unstated.id);
+    const second = first(
+      await t.db
+        .select()
+        .from(emailDeliveries)
+        .where(eq(emailDeliveries.notificationDeliveryId, unstated.id)),
+    );
+    await deliverEmail(t.db, { organizationId, emailDeliveryId: second.id }, webDeps(send));
+    expect(calls[1]?.text).toContain("You have 1 new message.");
   });
 
   it("a mail that a staff member turned off after it was queued is not sent, and the in-app notification stays", async () => {

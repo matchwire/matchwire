@@ -23,11 +23,13 @@ import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
  * OFF for `message_received` (`participates` refuses) — instead this
  * 15-minute cron (a stateless scan with a generous lookback, idempotent
  * by a UNIQUE anchor) groups the window's
- * `channel='in_app'` message deliveries per recipient and anchors
- * ONE external delivery per channel on the group's LATEST
- * `notification_deliveries.id`. The attempt tables' UNIQUE anchors absorb
+ * `channel='in_app'` message deliveries into digests and anchors
+ * ONE external delivery per digest and channel on its LATEST
+ * `notification_deliveries.id`. A candidate has one digest over every
+ * organization, staff have one per organization, and a person who is both has
+ * them side by side. The attempt tables' UNIQUE anchors absorb
  * re-scans: a digest goes out only when a NEW message moved the anchor, so
- * the effective rate is at most one per 15 minutes per person per channel.
+ * the effective rate is at most one per 15 minutes per digest per channel.
  * Bodies re-tally at send time (`deliver-email.ts` / `deliver-push.ts`).
  */
 
