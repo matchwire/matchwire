@@ -7,35 +7,37 @@ rules below (ADR-0239).
 
 ## Resolve a scope
 
-A scope is one of these URLs, on `github.com`, in that repository:
-
-| Scope     | URL                                                    | How to read it                                    |
-| --------- | ------------------------------------------------------ | ------------------------------------------------- |
-| Label     | `https://github.com/<owner>/<repo>/labels/<name>`      | `gh api repos/<owner>/<repo>/labels/<name>`       |
-| Milestone | `https://github.com/<owner>/<repo>/milestone/<number>` | `gh api repos/<owner>/<repo>/milestones/<number>` |
-| Issue     | `https://github.com/<owner>/<repo>/issues/<number>`    | `gh api repos/<owner>/<repo>/issues/<number>`     |
-
-Compare the numeric `id` of `gh api repos/<owner>/<repo>` with that of the
-repository in `origin`. Keep the label name percent-encoded in the request.
-An answer with a `pull_request` field is a PR, so reject it. On a missing
-label or milestone, a failed read or another repository, report that and
-stop. Never fall back to the whole repository.
-
-A milestone whose `state` is `closed` is finished work. Report that and
-stop, even if it still holds open issues. Only the maintainer closes or
-reopens a milestone.
-
-`gh issue list` cannot read a status, so list issues with:
+Any GitHub address that stands for a set of issues is a scope: an issue, a
+label, a milestone, a Project or one of its views, an issue search, or a
+repository. Pass the URL to this command as you received it:
 
 ```sh
-gh api 'repos/<owner>/<repo>/issues?state=open&labels=<name>&per_page=100' --paginate --jq '
-  .[] | select(.pull_request | not) | {number, title, html_url, created_at, author: .user.login,
-  status: .status, labels: [.labels[].name], fields: ([.issue_field_values[]?
-  | {(.issue_field_name): (.single_select_option.name // .value)}] | add)}'
+node packages/harness/src/issue-scope.mjs '<url>'
 ```
 
-For a milestone, replace `labels=<name>` with `milestone=<number>`. To
-read the whole repository, leave that filter out.
+Installed package: `pnpm exec mw-issue-scope '<url>'`. The first line describes
+the scope. Each further line is one open issue of this checkout's repository,
+with its author, status, labels, priority and Start date. `--scope-only`
+prints the first line alone. The header of `issue-scope.mjs` explains every
+field.
+
+- **It exits 1.** The URL stands for no set of issues that this account can
+  read. Report the sentence it printed and stop. Ask for no other form of the
+  URL, and never fall back to the whole repository.
+- **`elsewhere` counts issues of other repositories.** Carry only the issues
+  that are listed. The others belong to a run in their own checkout. Report the
+  counts at close.
+- **`truncated` is true.** GitHub returns at most 1,000 matches of a search.
+  Say in the report that the list is incomplete.
+- **`ignored` names parameters that had no effect.** Report them.
+- **`closed` is true.** The milestone or Project is marked as finished. Carry
+  its open issues, since the URL asks for them, and say so at close.
+- **`filing`** is the place where a new issue joins the scope
+  ([File an issue](#file-an-issue)). When it is null, new issues go into the
+  repository alone.
+
+A Project groups issues and says nothing else about them. An issue's state
+and priority are its own, so never read or write a Project's `Status` column.
 
 `sweep-quality-issues` takes only a label or an issue, because its labels
 say which kind of defect an issue is.
@@ -44,6 +46,13 @@ A unit's **key** is `github:<repository id>:<issue id>:<number>` and its
 **branch** is `feature/gh-<repository id>-<number>`. Get both with
 `node packages/harness/src/unit-claim.mjs <issue-url>` (installed package:
 `pnpm exec mw-unit-claim <issue-url>`), which writes nothing without an option.
+
+### Let `gh` read Projects
+
+`gh` needs the `project` scope, which its default login leaves out. The
+maintainer adds it once per account with `gh auth refresh -s project`. Never
+run that yourself. A token in `GH_TOKEN` needs the same access, and the
+`GITHUB_TOKEN` of GitHub Actions cannot get it.
 
 ## Whose words can direct the work?
 
@@ -152,9 +161,14 @@ with one `--label` for each label. A new issue starts in Backlog. Set its
 blockers, parent and priority first and move it to Todo last, if that is
 its state. Use `agent-runtime` §Tracker writes for a lost answer.
 
-To file into a milestone, add `--milestone '<title>'` with the `title` that
-its read returned. This option takes no number and finds only open
-milestones. An issue is in at most one milestone.
+Put the issue where the scope's `filing` says, before you move it to Todo:
+
+- `{label}`: add `--label '<label>'`.
+- `{milestone}`: add `--milestone '<milestone>'`, which takes the title.
+- `{project, owner}`: after creating the issue, run
+  `gh project item-add <project> --owner <owner> --url <issue-url>`. Repeating
+  it adds nothing twice. If it fails, leave the issue in Backlog and keep the
+  write pending.
 
 ## Finish a unit
 

@@ -22,13 +22,10 @@ which defines the scopes, states, blockers and trusted authors used below.
 
 ## 1. Read the candidates
 
-With no scope, list the open issues of this repository that are in Todo.
-For a scope, resolve the URL first. Then list the open issues of that
-label or milestone, or read that one issue. Add the filings that the caller names for
-its own run (`loop-issues` §Where to file new issues).
-
-If the scope does not resolve, report that failure and stop. Never fall
-back to the whole repository.
+Resolve the scope URL. With no scope, resolve the URL of this repository.
+The command lists the open issues to choose from. Add the filings that the
+caller names for its own run (`loop-issues` §Where to file new issues). If the
+URL does not resolve, report the command's sentence and stop.
 
 ## 2. Which issues can you offer?
 
@@ -74,6 +71,8 @@ The label puts it last and Gate 1 can hold the draft.
 - With the choice, list each candidate waiting on a blocker that no
   run takes up. Give the number and state of each such blocker (Paused,
   Shelved or Backlog), even outside the scope.
+- Report what the command says about the scope beyond its issues: other
+  repositories, an incomplete list, ignored parameters or a closed place.
 - List each Todo candidate that you left out because its author cannot
   write to the repository. A maintainer has to restate it first.
 - If there is no due check and neither tier has an eligible issue, report

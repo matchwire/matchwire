@@ -91,9 +91,9 @@ The examples show a name and its inputs. They are illustrations, and some
 would write issues or open a PR. The [contribution guide](../../.github/CONTRIBUTING.md#from-a-report-to-a-verified-fix)
 shows the same path without an agent. The [spec guide](../spec-driven-development.md#where-does-the-plan-live)
 says where a plan lives. Angle brackets stand for the whole URL of a GitHub
-issue, label or milestone in this repository. `next`, `loop-issues`,
-`group-issues` and `file-main-reds` take a milestone URL wherever an example
-shows a label.
+issue or label in this repository. `next`, `loop-issues` and `group-issues`
+take the URL of [any set of issues](../../harness/.apm/skills/loop-issues/references/ISSUES.md#resolve-a-scope),
+such as a Project or an issue search, wherever an example shows a label.
 
 **Explicit only** means that the skill sets `disable-model-invocation: true`
 and its linked Codex policy disables implicit invocation. A caller can name
@@ -108,7 +108,7 @@ the procedure requests.
   if the request is too large for one unit.
 - [seed-project](../../harness/.apm/skills/seed-project/SKILL.md) starts a
   broader investigation, for example `seed-project "Audit setup and upgrade documentation"`.
-  It returns the URL of a milestone for the loop. Research issues feed a
+  It returns the URL of a GitHub Project for the loop. Research issues feed a
   consolidation issue that fixes the implementation wave. Its draft meets
   Gate 1 like any other draft; put the `needs-human` label on it when you
   want an autonomous run to hold it for you. Once your answer in the

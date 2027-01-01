@@ -387,16 +387,20 @@ test("only the configured Claude task can load scheduled filing through Skill", 
     writeTurn({ ...turn, message: { role: "user", content: text } });
     check("deny");
   }
-  // A milestone can be the target too. Every prompt below is the configured
-  // one, so only the form of its URL decides.
+  // A milestone or a Project can be the target too. Every prompt below is the
+  // configured one, so only the form of its URL decides.
   for (const [path, decision] of [
-    ["milestone/3", undefined],
-    ["milestone/03", "deny"],
-    ["milestone/3?closed=1", "deny"],
-    ["milestones/3", "deny"],
-    ["issues/3", "deny"],
+    ["example/app/milestone/3", undefined],
+    ["example/app/milestone/03", "deny"],
+    ["example/app/milestone/3?closed=1", "deny"],
+    ["example/app/milestones/3", "deny"],
+    ["example/app/issues/3", "deny"],
+    ["orgs/example/projects/3", undefined],
+    ["users/example/projects/3", undefined],
+    ["orgs/example/projects/3/views/1", "deny"],
+    ["teams/example/projects/3", "deny"],
   ]) {
-    const target = `https://github.com/example/app/${path}`;
+    const target = `https://github.com/${path}`;
     const line = `/${skill} ${target}`;
     configure({ prompt: line });
     writeTurn({ ...turn, message: { role: "user", content: content.replace(prompt, line) } });
