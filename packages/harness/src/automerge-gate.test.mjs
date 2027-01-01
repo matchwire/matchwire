@@ -596,20 +596,24 @@ test("a newer success run of a DIFFERENT workflow does not supersede a same-name
   assert.match(result.stdout, /not superseded \(no later success run, workflow=7\)/);
 });
 
-// AC18 — the symmetry fixture: matchwire-ee#90's head as REST reported it, four
+// AC18 — the symmetry fixture: a consumer's pull request head as REST reported it, four
 // `PR title` runs on one SHA (cancelled, cancelled, failure, success, in run-id
 // order). `packages/harness/src/watch-pr.test.mjs` runs the same four through the watcher.
-const EE90_WORKFLOW = 396770278;
-const EE90 = [
+const RETITLE_WORKFLOW = 396770278;
+const RETITLE_RUNS = [
   [40313529195, "cancelled"],
   [40313540541, "cancelled"],
   [40313562211, "failure"],
   [40313742814, "success"],
 ];
-test("the ee#90 head: two cancelled fossils and one failed one, all forgiven by the last success", (t) => {
+test("the four-run retitle head: two cancelled fossils and one failed one, all forgiven by the last success", (t) => {
   const result = runGate(makeFixture(t), {
-    runs: EE90.map(([run, conclusion]) => checkRun("commitlint", "completed", conclusion, run)),
-    workflowRuns: EE90.map(([run, conclusion]) => workflowRun(run, EE90_WORKFLOW, run, conclusion)),
+    runs: RETITLE_RUNS.map(([run, conclusion]) =>
+      checkRun("commitlint", "completed", conclusion, run),
+    ),
+    workflowRuns: RETITLE_RUNS.map(([run, conclusion]) =>
+      workflowRun(run, RETITLE_WORKFLOW, run, conclusion),
+    ),
   });
   assert.equal(result.status, 0, result.stdout);
   assert.equal((result.stdout.match(/superseded cancelled check-run/g) ?? []).length, 2);
@@ -619,7 +623,7 @@ test("the ee#90 head: two cancelled fossils and one failed one, all forgiven by 
   );
 });
 
-test("the ee#90 head with the success run numbered BEFORE the failure stays red", (t) => {
+test("the four-run retitle head with the success run numbered BEFORE the failure stays red", (t) => {
   // The same four conclusions; the success now carries the smallest id.
   const reordered = [
     [40313529195, "success"],
@@ -632,7 +636,7 @@ test("the ee#90 head with the success run numbered BEFORE the failure stays red"
       checkRun("commitlint", "completed", conclusion, run),
     ),
     workflowRuns: reordered.map(([run, conclusion]) =>
-      workflowRun(run, EE90_WORKFLOW, run, conclusion),
+      workflowRun(run, RETITLE_WORKFLOW, run, conclusion),
     ),
   });
   assert.equal(result.status, 1, result.stdout);

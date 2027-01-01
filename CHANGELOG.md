@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.0](https://github.com/matchwire/matchwire/compare/v0.10.0...v0.11.0) (2027-01-01)
+
+
+### Features
+
+* **harness:** delete a scheduled task that no definition needs ([#75](https://github.com/matchwire/matchwire/issues/75)) ([3579de2](https://github.com/matchwire/matchwire/commit/3579de2605744a4422489dc025f8caf785e69cf4))
+
+
+### Bug Fixes
+
+* **db:** name excluded terms only when they are proposed alone ([#76](https://github.com/matchwire/matchwire/issues/76)) ([b180848](https://github.com/matchwire/matchwire/commit/b18084845a33848430f43205b734b8e02754991c))
+* **harness:** repeat the start record of a repair run after an old checkout is synced ([#70](https://github.com/matchwire/matchwire/issues/70)) ([253db10](https://github.com/matchwire/matchwire/commit/253db101a065d12ffcc0dd2a686944449c938817))
+* **vc:** stop reading an external response at its size cap ([#73](https://github.com/matchwire/matchwire/issues/73)) ([e4b6741](https://github.com/matchwire/matchwire/commit/e4b6741c76fa82573f601a7fb01eaf47cb40ff00))
+
 ## [0.10.0](https://github.com/matchwire/matchwire/compare/v0.9.0...v0.10.0) (2027-01-01)
 
 
