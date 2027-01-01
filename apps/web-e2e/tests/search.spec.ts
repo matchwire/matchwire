@@ -4,6 +4,7 @@ import { EMBEDDING_DIMENSIONS } from "@matchwire/db";
 import { scenePersonByEmail } from "../helpers/candidate-seed";
 import { withDb } from "../helpers/db";
 import { E2E_EMBEDDING_MODEL, embeddingFor } from "../helpers/embeddings";
+import { expectHydrated } from "../helpers/hydration";
 import { rebuildJobSkillVocabulary } from "../helpers/job-skill-terms";
 import { personByEmail, signIn } from "../helpers/session";
 import { expectTypedValuesFold } from "../helpers/typed-value-fold";
@@ -698,6 +699,7 @@ test("Saved jobs include past interests outside the frame and support removal an
 
   // Express through the UI — the ONE writer path end-to-end (ADR-0084).
   await page.goto(`/search/${inFrameJob}`);
+  await expectHydrated(page);
   await page.getByTestId("job-star").click();
   // The star turns on optimistically; the toast comes from the server's
   // answer, so it is the proof the write landed before the next goto.
@@ -706,11 +708,13 @@ test("Saved jobs include past interests outside the frame and support removal an
   // The button names its next operation (D-153): Unsave once the star is on.
   await expect(page.getByTestId("job-star")).toHaveText("Unsave");
   await page.goto(`/search/${outFrameJob}`);
+  await expectHydrated(page);
   await expect(page.getByTestId("job-star")).toHaveText("Save");
   await page.getByTestId("job-star").click();
   await expect(page.getByTestId("toast").filter({ hasText: "Saved to your list" })).toBeVisible();
   await expect(page.getByTestId("job-star")).toHaveAttribute("data-saved", "true");
   await page.goto(`/search/${stalledJob}`);
+  await expectHydrated(page);
   await page.getByTestId("verb-interested").click();
   await expect(page.getByTestId("my-verb")).toBeVisible();
 
@@ -820,6 +824,7 @@ test("Saved jobs include past interests outside the frame and support removal an
   await expect(page.getByTestId("interests-list")).toBeVisible();
 
   await page.goto(`/search/${stalledJob}`);
+  await expectHydrated(page);
   await page.getByTestId("verb-withdraw-interest").click();
   await expect(
     page.getByTestId("toast").filter({ hasText: "Withdrew your interest" }),
