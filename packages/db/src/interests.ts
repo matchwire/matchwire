@@ -2683,7 +2683,8 @@ export interface ProposeJobsResult {
  *    ADR-0143);
  * 5. `already_proposed` — the jobs awaiting an answer or already mutual (a
  *    pass allows another proposal), and the terms row while a record of the
- *    pair awaits its answer or selection on the chat's current terms has not ended (`terms: true` on the refusal; a passed record allows
+ *    pair awaits its answer or selection on the chat's current terms has not
+ *    ended (`terms: true` on the refusal; a passed record allows
  *    another proposal);
  * 6. `cannot_propose` for the terms row (`terms: true` on the refusal). It
  *    compares no conditions and refuses only for the two causes of step 4
@@ -3056,7 +3057,8 @@ export interface ProposalTermsOption {
    * the seat's staff), whatever its origin: `waiting` while
    * a record awaits the person's answer (a terms proposal, or a record the
    * company made in the chat — either way no new terms proposal lands),
-   * `mutual` from a proceed until selection on those terms ends, `passed` after a decline (proposable again). Null while nothing
+   * `mutual` from a proceed until selection on those terms ends,
+   * `passed` after a decline (proposable again). Null while nothing
    * stands for this reader — including an unanswered proposal-born row whose
    * recorder is gone, which is no standing question (a new proposal re-arms
    * it). A `mutual` state names its chat only to a reader of that chat.

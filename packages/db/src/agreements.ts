@@ -442,7 +442,8 @@ export interface RecordProposalTermsInput {
 
 /**
  * What stands between a pair and a terms proposal: the refusal it would
- * meet — `already_agreed` until selection on the current terms ends, `already_recorded` when a record of the pair
+ * meet — `already_agreed` until selection on the current terms ends,
+ * `already_recorded` when a record of the pair
  * (any origin) awaits its answer — or the ONE exception, an unanswered
  * proposal-born row whose recorder is gone, which a new proposal re-arms in
  * place (`rearmable`, its id) rather than refuses.
@@ -542,9 +543,10 @@ export async function standingTermsRefusal(
 /**
  * The jobless proposal's write — the tx-composable core `proposeJobs` calls
  * AFTER its own gates (the person, the formed pair, the refusal, the pair
- * lock): terms independent of any job posting, proposed before any chat.
+ * lock): terms independent of a job posting, with or without an open chat.
  * Refuses `already_recorded` while a record of the pair awaits an answer
- * and `already_agreed` until selection on the current terms ends; the caller maps both onto its `already_proposed`.
+ * and `already_agreed` until selection on the current terms ends. The caller
+ * maps both to `already_proposed`.
  * One exception: an unanswered proposal-born row whose recorder is gone is
  * no standing question (the seat drops it, the answer refuses it), so a new
  * proposal RE-ARMS that row in place — new recorder, new instants — rather

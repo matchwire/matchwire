@@ -97,7 +97,7 @@
     "slotsHeldNote": "{heldCount, plural, one {# slot} other {# slots}} outside your availability {heldCount, plural, one {is} other {are}} left out of the choices.",
     "slotsNoneFit": "No proposed slot fits your availability.",
     "slotsUnfilteredNote": "No availability is registered, so every proposed slot is shown as-is. Register your availability and these narrow to slots that fit.",
-    "termsAnsweredInterested": "You answered interested, and it is mutual. Your chat with {companyName} opened with “Agreed terms” as its topic.",
+    "termsAnsweredInterested": "You chose “Interested”. The interest is mutual, and the topic of your chat with {companyName} is now “Agreed terms”.",
     "termsBrief": "The terms are not tied to a job posting and are talked about in the chat.",
     "termsTitle": "Terms independent of any job posting",
     "waitingSince": "Arrived {date}"
@@ -158,7 +158,7 @@
     "hintDismiss": "Don't show this again",
     "hintFact": "Whether to write it is yours to decide. “None” stops asking about this fact. “Later” brings it back in 7 days.",
     "hintFrame": "The frame is yours to set. Revisit the condition, put just one job up for consultation, or pass for now. If things change later, this will come up again.",
-    "hintProposal": "“Interested” makes it mutual and opens the chat with the company, with “Agreed terms” as its topic from the start. “Pass” tells them no reason and enters no record; they may propose again.",
+    "hintProposal": "Choose “Interested” to make the interest mutual. “Agreed terms” becomes the chat topic. If you pass, the company can propose again. Your reason stays private and the pass stays out of the chat history.",
     "hintSlot": "Your pick reaches the company, and the interview goes on both calendars once they confirm it.",
     "jobGone": "The job posting has been removed.",
     "jobHeading": "Job",

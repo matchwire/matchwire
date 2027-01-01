@@ -914,8 +914,8 @@ describe("a selection on agreed terms in the pair's clock", () => {
     expect(await readClock()).toMatchObject({ allEnded: true, lastEndedAt: endedAt });
   });
 
-  it("lapses a fresh chat question when closure wins, but a proposal can open another chat", async () => {
-    const { agreementId, threadId } = await seedProposedTerms();
+  it("lapses a fresh chat question when closure wins the race to answer", async () => {
+    const { agreementId } = await seedProposedTerms();
     const personToken = candidate.subjectToken;
     await seedEndedTermsSelection(agreementId, daysAgo(SHARING_END_GRACE_DAYS + 1));
     const pending = await seedChatTerms(null);
@@ -927,13 +927,21 @@ describe("a selection on agreed terms in the pair's clock", () => {
     expect(closed).toMatchObject({ status: "fulfilled", value: { closedThreads: 1 } });
     expect(answered).toMatchObject({ status: "rejected", reason: { reason: "no_open_agreement" } });
     expect(await nameLevel()).toEqual(["none"]);
+  });
+
+  it("keeps an unbound proposal through closure and opens a separate chat only on interest", async () => {
+    const { agreementId, threadId } = await seedProposedTerms();
+    const personToken = candidate.subjectToken;
+    await seedEndedTermsSelection(agreementId, daysAgo(SHARING_END_GRACE_DAYS + 1));
     const proposed = await proposeJobs(t.db, context(), {
       actorToken: employer.subjectToken,
       personToken,
       jobIds: [],
       terms: true,
     });
+    expect(await sweepEndedSharing(t.db)).toMatchObject({ closedThreads: 1 });
     expect(await nameLevel()).toEqual(["none"]);
+    const grants = await t.db.select().from(consentRecords);
     const result = await answerProposal(t.db, {
       organizationId,
       personToken,
@@ -941,7 +949,9 @@ describe("a selection on agreed terms in the pair's clock", () => {
       answer: "interested",
     });
     expect(result.threadId).not.toBe(threadId);
-    expect((await chatClosedAts()).filter(Boolean)).toHaveLength(1);
+    expect(await chatClosedAts()).toEqual(expect.arrayContaining([null, expect.any(Date)]));
+    expect(await nameLevel()).toEqual(["full"]);
+    expect(await t.db.select().from(consentRecords)).toEqual(expect.arrayContaining(grants));
   });
 
   it("a pair only on agreed terms closes 14 days after that selection ended, and not a millisecond earlier", async () => {

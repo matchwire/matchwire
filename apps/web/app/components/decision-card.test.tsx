@@ -752,7 +752,7 @@ describe("proposal cards (D-059, D-125)", () => {
       },
     });
     expect(interested).toContain('data-testid="decision-proposal-answered-terms"');
-    expect(interested).toContain("「合意した条件」の話題で開きました");
+    expect(interested).toContain("チャットの話題は「合意した条件」です");
     expect(interested).toContain('data-testid="decision-proposal-chat-terms"');
     expect(classesByTestId(interested, "decision-proposal-chat-terms")).toEqual(
       expect.arrayContaining([...STANDALONE_LINK_BOX, "text-meta"]),

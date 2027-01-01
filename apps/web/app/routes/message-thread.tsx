@@ -2222,7 +2222,8 @@ function MessageThread({ loaderData, actionData }: Route.ComponentProps) {
       ((detail.jobId !== null && (detail.pairMutual || detail.interviewSlots.length > 0)) ||
         (agreementTopic !== null &&
           (topicTerms !== undefined ||
-            pairAgreement?.answer === "proceed" ||
+            (pairAgreement?.id === agreementTopic.agreementId &&
+              pairAgreement.answer === "proceed") ||
             detail.interviewSlots.length > 0))) ? (
         <InterviewSlotSection
           slots={detail.interviewSlots as ThreadInterviewSlot[]}
