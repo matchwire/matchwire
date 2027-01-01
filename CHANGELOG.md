@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/matchwire/matchwire/compare/v0.3.0...v0.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **search:** suggest only skills that a recruiting job lists ([#33](https://github.com/matchwire/matchwire/issues/33)) ([cd43754](https://github.com/matchwire/matchwire/commit/cd437545e59c4a4bec7b5a3c370e5598b3d87210))
+
 ## [0.3.0](https://github.com/matchwire/matchwire/compare/v0.2.0...v0.3.0) (2027-01-01)
 
 

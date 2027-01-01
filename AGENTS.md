@@ -273,7 +273,7 @@ section (ADR-0053).
 
 Merge only through PRs. A server rule protects `main` (ADR-0078).
 Claude sets `claude-approved` when the review passes (ADR-0004).
-The maintainer merges an approved PR once its checks pass (ADR-0007).
+An approved PR merges automatically once its checks pass (ADR-0007).
 
 | Task                          | Procedure                                           |
 | ----------------------------- | --------------------------------------------------- |
