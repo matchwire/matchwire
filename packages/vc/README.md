@@ -34,7 +34,11 @@ checked address — the thumbnail browser's network gate in `@matchwire/jobs`.
 
 `readBodyCapped` ([source](src/capped-body.ts)) reads the body of such an
 answer up to a byte cap and cancels the rest, whatever `Content-Length` says.
-The worker's URL imports and the web app's favicon proxy read through it.
+The worker's URL imports, the web app's favicon proxy, the requests of
+`@matchwire/connectors`, and this package's own fetches read through it. A
+credential whose issuer serves key documents over the cap is refused as
+`invalid_proof`. One whose status list is over the cap is refused as
+`status_unavailable`, and the daily recheck leaves such a claim as it is.
 
 This package does not persist credentials or determine whether an issuer is
 accepted by an organization. The database layer's `verifyExternalCredential`

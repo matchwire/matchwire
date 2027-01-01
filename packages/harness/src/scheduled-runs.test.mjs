@@ -562,6 +562,11 @@ const update = (taskId, changes) => ({
   tool: "update_scheduled_task",
   arguments: { taskId, ...changes },
 });
+const remove = (taskId, definition = ID) => ({
+  definition,
+  tool: "delete_scheduled_task",
+  arguments: { taskId },
+});
 const EQUAL = `definition ${ID} — ${NAME} equals the definition (${JSON.stringify(TITLE)}, 0 7 * * *)`;
 
 test("open account: it is the two identifiers the application hands the session, and anything else is no account", () => {
@@ -758,33 +763,33 @@ test("plan: a task that differs is one update carrying only the fields that diff
   }
 });
 
-test("plan: of several tasks of one definition under the open account one is kept — enabled before paused, equal before differing, the lower name first — and every other enabled one is paused", () => {
-  const pause = (taskId) => update(taskId, { enabled: false });
+test("plan: of several tasks of one definition under the open account one is kept — enabled before paused, equal before differing, the lower name first — and every other one is deleted", () => {
   const two = planned({ [OPEN]: [stored({ id: `${NAME}-2` }), stored()] });
-  assert.deepEqual(two.steps, [pause(`${NAME}-2`)]);
+  assert.deepEqual(two.steps, [remove(`${NAME}-2`)]);
   assert.deepEqual(two.lines, [
     EQUAL,
-    `definition ${ID} — ${NAME}-2 is a second task of the definition under the open account; pause it`,
+    `definition ${ID} — ${NAME}-2 is a second task of the definition under the open account; delete it`,
   ]);
   // The equal one is kept over the lower name that differs.
   const differing = planned({
     [OPEN]: [stored({ cronExpression: "0 8 * * *" }), stored({ id: `${NAME}-2` })],
   });
-  assert.deepEqual(differing.steps, [pause(NAME)]);
-  // An enabled one that differs is kept over a paused one that equals, and the paused one stays paused.
+  assert.deepEqual(differing.steps, [remove(NAME)]);
+  // An enabled one that differs is kept over a paused one that equals.
   const paused = planned({
     [OPEN]: [stored({ enabled: false }), stored({ id: `${NAME}-2`, displayName: undefined })],
   });
-  assert.deepEqual(paused.steps, [update(`${NAME}-2`, { title: TITLE })]);
+  assert.deepEqual(paused.steps, [remove(NAME), update(`${NAME}-2`, { title: TITLE })]);
 });
 
-test("plan: a task of the definition's name in a worktree of this checkout is paused, and one in any other folder is another repository's and is left out", () => {
+test("plan: a task of the definition's name in a worktree of this checkout is deleted before the main checkout gets its own, and one in any other folder is another repository's and is left out", () => {
   const WORKTREE = `${MAIN}/.claude/worktrees/mw-1`;
   const stray = planned({ [OPEN]: [stored({ cwd: WORKTREE })] });
-  assert.deepEqual(stray.steps, [create(`${NAME}-2`), update(NAME, { enabled: false })]);
-  assert.match(stray.lines[1], /mw-sweep-renovate-prs was created in the worktree .*; pause it$/);
-  // Paused already: nothing to pause, and the main checkout still gets its task.
+  assert.deepEqual(stray.steps, [remove(NAME), create(`${NAME}-2`)]);
+  assert.match(stray.lines[1], /mw-sweep-renovate-prs was created in the worktree .*; delete it$/);
+  // A paused one goes too: its title would refuse the creation.
   assert.deepEqual(planned({ [OPEN]: [stored({ cwd: WORKTREE, enabled: false })] }).steps, [
+    remove(NAME),
     create(`${NAME}-2`),
   ]);
   // The prefix is not unique on a machine: the same name in another checkout is not this run.
@@ -801,19 +806,17 @@ test("plan: a task of the definition's name in a worktree of this checkout is pa
   }
 });
 
-test("plan: a task in the main checkout that has the prefix and no definition is paused, and any other task no definition owns is never touched", () => {
+test("plan: a task in the main checkout that has the prefix and no definition is deleted, and any other task no definition owns is never touched", () => {
   const retired = planned({
     [OPEN]: [stored(), stored({ id: "mw-gone" }), stored({ id: "mw-gone-2", enabled: false })],
   });
   assert.deepEqual(retired, {
-    lines: [EQUAL, "retired mw-gone — no definition has this name any more; pause it"],
-    steps: [
-      {
-        definition: null,
-        tool: "update_scheduled_task",
-        arguments: { taskId: "mw-gone", enabled: false },
-      },
+    lines: [
+      EQUAL,
+      "retired mw-gone — no definition has this name any more; delete it",
+      "retired mw-gone-2 — no definition has this name any more; delete it",
     ],
+    steps: [remove("mw-gone", null), remove("mw-gone-2", null)],
     unconverged: 0,
   });
   for (const over of [
@@ -827,7 +830,7 @@ test("plan: a task in the main checkout that has the prefix and no definition is
   assert.deepEqual(planned({ [OPEN]: [stored()], [OTHER]: [stored({ id: "mw-gone" })] }).steps, []);
 });
 
-test("plan: a session whose folder is not the main checkout creates nothing and says why, and still updates and pauses", () => {
+test("plan: a session whose folder is not the main checkout creates nothing and says why, and still updates", () => {
   const WORKTREE = `${MAIN}/.claude/worktrees/mw-1`;
   const { lines, steps, unconverged } = planned({ [OPEN]: [] }, { session: WORKTREE });
   assert.deepEqual(steps, []);

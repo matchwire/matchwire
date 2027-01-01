@@ -56,7 +56,7 @@ DDL, no writers.
    Acceptance records `agreed`. Conversion records `hired` when the writer
    creates the employment record. Withdrawal and decline record `withdrawn`
    and `declined`, respectively.
-4. **Requisition is a lifecycle; employment is a canonical contract.** Requisition =
+4. **Requisitions and employments track current state.** Requisition =
    the Workday-style seat lifecycle (`open` ⇄ `on_hold` → `filled`/`closed`,
    reopenable — mutable current-state, not capture) wrapping the canonical
    `JobPosting`-bearing `jobs` row, or the agreed-terms record (ADR-0229:
@@ -66,8 +66,11 @@ DDL, no writers.
    material and evaluation requests — carries the same `job_id` /
    `agreement_id` pair). Employment = the durable tenure record
    (`active`/`ended`, `endDate`/`endReason` iff ended, `candidacyId` iff
-   `source: "converted"`). The employment document is strict, versioned, `$id`d
-   under `https://matchwire.dev/schema/<contract>/<major>` and snapshot-guarded.
+   `source: "converted"`). The writer validates the IDs, start date and any
+   title or employment type before it inserts the row. It used to build a
+   versioned document just to copy those fields. Nothing stores or exchanges
+   that document. The screen and MCP use the row, so the three schema URIs
+   now return 404 (ADR-0065, point 3).
    A return or transfer requires the ID of the current employment and
    a staff viewer who can read both selections. A key bound to no person is
    nobody's decision, so it cannot end an employment. The writer locks the new
@@ -75,8 +78,7 @@ DDL, no writers.
    A resignation or termination ends the previous employment before the
    new start. An internal transfer ends it on the new start date. Neither
    can end it before it began. Both changes commit together. The command
-   and the database column support `internal_move`. The version 3 document
-   remains unchanged. The writer uses it only for the new employment.
+   and the database column support `internal_move`.
    The candidacy and requisition documents ended, because nothing produced or
    read one: the tables, the state machines and the shapes of the MCP answers
    hold those facts (ADR-0065 point 3 for their URIs).

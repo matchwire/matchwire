@@ -205,12 +205,7 @@ function fakeFetch(script: Record<string, { status: number; body: unknown } | Er
     if (scripted === undefined) throw new Error(`unscripted fetch: ${url}`);
     if (scripted instanceof Error) throw scripted;
     const text = typeof scripted.body === "string" ? scripted.body : JSON.stringify(scripted.body);
-    return {
-      status: scripted.status,
-      headers: { get: () => null },
-      text: async () => text,
-      arrayBuffer: async () => new ArrayBuffer(0),
-    };
+    return new Response(text, { status: scripted.status });
   };
   return { impl, calls };
 }
@@ -241,12 +236,7 @@ const FREEBUSY_URL = "https://www.googleapis.com/calendar/v3/freeBusy";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
 function jsonResponse(status: number, body: unknown) {
-  return {
-    status,
-    headers: { get: () => null },
-    text: async () => JSON.stringify(body),
-    arrayBuffer: async () => new ArrayBuffer(0),
-  };
+  return Response.json(body, { status });
 }
 
 describe("dark environment (env pair unset)", () => {
@@ -532,12 +522,7 @@ describe("busy union", () => {
       const bearer = init.headers.authorization?.replace("Bearer ", "") ?? "";
       const body = answers.get(bearer);
       if (body === undefined) throw new Error(`unscripted bearer: ${bearer}`);
-      return {
-        status: 200,
-        headers: { get: () => null },
-        text: async () => JSON.stringify(body),
-        arrayBuffer: async () => new ArrayBuffer(0),
-      };
+      return Response.json(body);
     };
     const union = await loadCalendarBusyUnion(
       personId,

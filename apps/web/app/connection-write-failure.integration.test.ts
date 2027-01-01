@@ -100,12 +100,7 @@ const leaked = (texts: string[]) =>
   texts.filter((text) => text.includes(FAKE_TOKEN_NOT_A_CREDENTIAL));
 
 function answer(status: number, body: unknown) {
-  return {
-    status,
-    headers: { get: () => null },
-    text: async () => JSON.stringify(body),
-    arrayBuffer: async () => new ArrayBuffer(0),
-  };
+  return Response.json(body, { status });
 }
 
 /**
