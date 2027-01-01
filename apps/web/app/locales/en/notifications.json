@@ -7,7 +7,7 @@
     "agreement_answered": "When a candidate answers an agreement",
     "agreement_recorded": "When a company records an agreement",
     "candidacy_advance_pending": "When a selection decision is needed",
-    "candidacy_stage_changed": "When your selection moves forward",
+    "candidacy_stage_changed": "When the company makes a job offer or ends your selection",
     "evaluation_requested": "When you are asked to evaluate",
     "interview_completed": "When an interview has taken place",
     "interview_reminder": "Before a confirmed interview starts",
@@ -27,7 +27,7 @@
       "unknownAgent": "Unknown browser"
     },
     "heading": "Push notifications",
-    "notConfigured": "Push notifications are unavailable in this environment. You can still configure email notifications.",
+    "notConfigured": "Push notifications are unavailable in this environment.",
     "state": {
       "checking": "Checking this browser…",
       "denied": "Notifications are blocked in this browser. Allow them in the browser settings to receive pushes.",

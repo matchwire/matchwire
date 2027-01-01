@@ -2762,13 +2762,16 @@ A first consent shows neither the dates nor the summary. After you edit
 
 ## Notifications
 
-Candidates can receive notifications outside the app about mutual interest,
-interview schedule changes, selection stages and interview outcomes. They can
-also receive a message digest every 15 minutes. Candidates choose which
-notifications to receive on the notifications tab in settings. Both channels are **optional** and degrade silently when
-unconfigured. An unconfigured email channel shows its column
-as honestly disabled; an unconfigured push channel is simply absent from the
-notifications tab.
+Candidates can receive email or push notifications about mutual interest
+and interview schedule changes. After an interview, they can get a prompt
+to choose whether to continue or withdraw. For changes in selection stage,
+only a job offer or the company's decision to end selection can trigger
+email or push. Candidates can also receive a message digest every 15 minutes.
+
+Candidates choose which notifications to receive on the Notifications tab
+in Settings. Both channels are **optional**. If you leave email unconfigured,
+the email column is disabled. If you leave push unconfigured, the push
+column is hidden.
 
 **Email** rides the same SMTP configuration as auth mail: set
 `MW_SMTP_URL` + `MW_SMTP_FROM`. Optionally set `MW_PUBLIC_WEB_URL` (the

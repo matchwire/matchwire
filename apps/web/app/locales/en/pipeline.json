@@ -44,10 +44,10 @@
     "moveConfirm": "Yes, move to {state}",
     "movedNote": "Moved to {state}.",
     "moveQuestion": {
-      "accepted": "This moves {name} to {state} for {job}. The candidate is told. Stages only move forward and cannot be undone.",
-      "interviewing": "This moves {name} to {state}. The candidate is told the selection advanced. Stages only move forward and cannot be undone.",
-      "offered": "This moves {name} to {state} for {job}. The candidate is told by email and push as well, and a request to share their name reaches them if it is still undisclosed. Stages only move forward and cannot be undone.",
-      "screening_passed": "This moves {name} to {state}. The candidate is told the selection advanced. Stages only move forward and cannot be undone."
+      "accepted": "This moves {name} to {state} for {job}. The candidate can see the change in their selection timeline. This change sends no email or push notification. You cannot undo this move.",
+      "interviewing": "This moves {name} to {state}. The candidate can see the change in their selection timeline. This change sends no email or push notification. You cannot undo this move.",
+      "offered": "This moves {name} to {state} for {job}. The candidate can see the offer in their selection timeline. They may also get an email or push notification, depending on their settings and which channels are available. If their name is private, your company requests it separately unless a request is already pending. You cannot undo this move.",
+      "screening_passed": "This moves {name} to {state}. The candidate can see the change in their selection timeline. This change sends no email or push notification. You cannot undo this move."
     },
     "movesHeading": "Next moves",
     "notFound": "Selection process not found.",
