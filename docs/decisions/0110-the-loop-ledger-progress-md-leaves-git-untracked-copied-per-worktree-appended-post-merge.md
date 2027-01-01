@@ -11,7 +11,9 @@ to be seated on was measured in the eighth; revised in place 2026-09-04
 state got exactly one home (the ninth and tenth Decision bullets); revised in
 place 2026-12-13 — the recipe that repaired a unit checkout's
 missing copy was removed, since nothing called it; amended 2026-12-31
-— a `done` line names its unit by the canonical key of a GitHub issue
+— a `done` line names its unit by the canonical key of a GitHub issue;
+amended 2027-01-01 — a `done` line may name a pull request of a sibling
+repository that the harness config lists
 
 ## Context
 
@@ -157,10 +159,26 @@ leaves git:
   `github:<repositoryId>:<issueId>:<number>`, so a line stays bound to its
   issue when the repository is renamed. The writer is called as
   `just progress-append done <key> <PR URL> '<summary>' --issue-url <issue URL>`
-  and refuses a key, an issue URL and a PR URL that do not agree with each
-  other. An earlier version named units by a Linear key. Those lines are
-  untyped now and rotate by age. Child handles and start counts stay in the
-  runtime.
+  and refuses a key and an issue URL that do not name one issue. An earlier
+  version named units by a Linear key. Those lines are untyped now and rotate
+  by age. Child handles and start counts stay in the runtime.
+- **The pull request of a `done` line is in the repository of its issue, or
+  in a sibling that the config names.** A repository's issues may track a
+  change that lands in a sibling repository, for example when one repository
+  holds the plans for several. Such a repository lists the siblings as
+  `owner/repo` names in `ledger.pullRequestRepositories` of its
+  `harness.config.mjs` (ADR-0250). The writer accepts a pull request in the
+  repository of the issue or in a listed one, and refuses every other with a
+  message that names both repositories and the key. The default lists none,
+  so a repository that sets nothing keeps the refusal whole: it catches a
+  pull request URL pasted from an unrelated repository. The writer reads the
+  config beside the ledger, in the main worktree, so a unit's branch cannot
+  widen the list for its own line. Names are compared as written. The
+  rotation passes no list, because it decides from `pending` lines alone and
+  rotates a `done` line by age whether or not it can type it. ADOPTED
+  2027-01-01: until then the writer refused every such line, and a unit whose
+  change landed in a sibling repository ended with a `pending` line in place
+  of its result.
 - **Each kind of state has exactly one home.** The ledger holds RESULTS
   (typed, above). A run's PARAMETERS — interval, scope, autonomous, stop —
   live in the loop input alone: a mid-run change is carried by rewriting the
@@ -214,6 +232,15 @@ leaves git:
   outage prevented is a write to an issue, so the line names one.
 - **Keep the Gate 1 hold lines.** Rejected: the issue already holds all that
   such a line says, and a second copy is the copy that goes stale.
+- **Read the repository of the change from the issue.** Rejected: the
+  writer checks syntax offline and would need a call to GitHub, and the text
+  of an issue is a fact to check, never permission (ADR-0239). One issue's
+  text would widen what the ledger accepts.
+- **Accept a pull request of any repository.** Rejected: it gives up the
+  check against a pasted URL, for repositories that never need the width.
+- **A flag of the command that names the repository.** Rejected: the caller
+  that pastes the wrong URL would pass the flag with it, so the check would
+  guard nothing.
 - **Distill a prose summary at compaction time.** Rejected: rotation must stay
   a dumb script runnable on every rehydrate, and a machine-written summary of
   superseded facts would be a second cache to doubt.

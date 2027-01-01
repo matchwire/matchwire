@@ -4,10 +4,15 @@
 // to the main worktree's PROGRESS.md in a single append — no read-modify-write,
 // so parallel loops may append concurrently. Anything off the grammar exits 2
 // before the file is touched; the written line goes to stdout so the caller
-// can carry it into a report verbatim.
+// can carry it into a report verbatim. A `done` line's pull request may be
+// outside the repository of its issue only in a repository that
+// `ledger.pullRequestRepositories` names in the `harness.config.mjs` of the
+// ledger's directory: the main worktree, so a unit's branch cannot widen the
+// list for its own line.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
+import { loadHarnessConfig } from "./harness-config.mjs";
 import {
   formatEntry,
   KINDS,
@@ -18,6 +23,8 @@ import {
 
 const USAGE = `usage: just progress-append <kind> …   (kinds: ${KINDS.join(" | ")})
   done     github:<repositoryId>:<issueId>:<number> <pr-url> '<summary>' --issue-url <issue-url> [--unblocked '<…>'] [--learning '<…>']
+           — the PR is in the repository of the issue, or in one that
+             ledger.pullRequestRepositories of harness.config.mjs names
   pending  <dep> '<what>'            — an update that could not be written
   pending  <dep> resolved ['<note>']  — closes it
   loop-end '<reason>'                — a run's exit
@@ -64,6 +71,15 @@ function fieldsFor(kind, args) {
   }
 }
 
+/** The sibling repositories that the config beside the ledger names. */
+async function ledgerOptions(ledgerDir) {
+  try {
+    return (await loadHarnessConfig(ledgerDir)).ledger;
+  } catch (error) {
+    throw new LedgerError(error.message);
+  }
+}
+
 const [kind, ...args] = process.argv.slice(2);
 if (kind === undefined || !KINDS.includes(kind))
   fail(`unknown kind: ${JSON.stringify(kind ?? "")}`);
@@ -71,8 +87,13 @@ if (kind === undefined || !KINDS.includes(kind))
 let line;
 let ledgerPath;
 try {
-  line = formatEntry(kind, fieldsFor(kind, args));
-  ledgerPath = join(resolveLedgerDir(), LEDGER_NAME);
+  const fields = fieldsFor(kind, args);
+  const ledgerDir = resolveLedgerDir();
+  // Only a `done` line reads the config, so a broken file cannot keep a run
+  // from recording its exit or a write that an outage prevented.
+  const options = kind === "done" ? await ledgerOptions(ledgerDir) : {};
+  line = formatEntry(kind, fields, options);
+  ledgerPath = join(ledgerDir, LEDGER_NAME);
 } catch (error) {
   if (error instanceof LedgerError) fail(error.message);
   throw error;

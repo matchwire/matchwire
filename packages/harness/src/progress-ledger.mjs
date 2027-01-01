@@ -47,11 +47,19 @@ function validDep(dep) {
   }
 }
 
-/** Throw unless the key, the issue URL and the PR URL name one repository's work. */
-function assertDone(issue, issueUrl, pr) {
+/**
+ * Throw unless the key and the issue URL name one issue, and the PR is in the
+ * repository of that issue or in one that `pullRequestRepositories` names
+ * (`ledger.pullRequestRepositories` of the harness config): a repository's
+ * issues may track a change that lands in a sibling repository.
+ */
+function assertDone(issue, issueUrl, pr, pullRequestRepositories = []) {
   const repository = githubIssueUrl(issueUrl, githubUnit(issue));
-  if (githubPrUrl(pr).repository !== repository)
-    throw new TypeError("GitHub PR repository mismatch");
+  const changed = githubPrUrl(pr).repository;
+  if (changed !== repository && !pullRequestRepositories.includes(changed))
+    throw new TypeError(
+      `GitHub PR repository mismatch: ${changed} is neither ${repository}, the repository of the issue, nor named in ledger.pullRequestRepositories of harness.config.mjs`,
+    );
 }
 
 export class LedgerError extends Error {}
@@ -62,8 +70,11 @@ const untyped = (line) => ({ kind: null, raw: line });
  * Read one ledger line. Typed lines come back with their fields; anything
  * else — old prose, a header, a typed kind with a body off its spelling —
  * comes back as `{ kind: null, raw }`, which no rotation carries forward.
+ * `pullRequestRepositories` is the writer's list of sibling repositories.
+ * A reader that passes none does not type a `done` line whose PR is in one.
+ * The rotation passes none, because it decides from `pending` lines alone.
  */
-export function parseEntry(line) {
+export function parseEntry(line, { pullRequestRepositories } = {}) {
   const m = ENTRY.exec(line);
   if (!m) return untyped(line);
   const [, date, kind, body = ""] = m;
@@ -73,7 +84,7 @@ export function parseEntry(line) {
       if (!d) return untyped(line);
       const [, issue, issueUrl, pr, rest] = d;
       try {
-        assertDone(issue, issueUrl, pr);
+        assertDone(issue, issueUrl, pr, pullRequestRepositories);
       } catch {
         return untyped(line);
       }
@@ -122,26 +133,30 @@ function optionalText(name, value) {
  * its spelling, and on a line that would not read back as the fields it was
  * built from (a summary carrying ` / learning: ` would otherwise be re-read as
  * a learning); the CLI turns both into exit 2 and writes nothing.
+ * `pullRequestRepositories` lists the repositories, other than that of the
+ * issue, that the PR of a `done` line may be in; without it, none.
  */
-export function formatEntry(kind, fields = {}) {
+export function formatEntry(kind, fields = {}, { pullRequestRepositories } = {}) {
   if (!KINDS.includes(kind)) throw new LedgerError(`unknown kind: ${JSON.stringify(kind)}`);
-  const { body, expected } = bodyFor(kind, fields);
+  const { body, expected } = bodyFor(kind, fields, pullRequestRepositories);
   const date = new Date().toISOString().slice(0, 10);
   const line = `- ${date}: ${kind} ${body}`;
-  if (!isDeepStrictEqual(parseEntry(line), { kind, date, ...expected })) {
+  if (
+    !isDeepStrictEqual(parseEntry(line, { pullRequestRepositories }), { kind, date, ...expected })
+  ) {
     throw new LedgerError(`line does not read back as its fields: ${line}`);
   }
   return line;
 }
 
-function bodyFor(kind, fields) {
+function bodyFor(kind, fields, pullRequestRepositories) {
   switch (kind) {
     case "done": {
       const issue = text("issue", fields.issue);
       const issueUrl = text("issue-url", fields.issueUrl);
       const pr = text("pr", fields.pr);
       try {
-        assertDone(issue, issueUrl, pr);
+        assertDone(issue, issueUrl, pr, pullRequestRepositories);
       } catch (error) {
         throw new LedgerError(error.message);
       }

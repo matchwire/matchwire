@@ -4,7 +4,7 @@
 // hooks' copy can run before an install. The hook-side keys `launcher`,
 // `stopGate` and `formatters` are pinned here too, as are the bin-side
 // `worktree` and `repository`, the scheduled runs' `schedules`, the PR
-// watcher's `watch`, and the filing rule's `filing`.
+// watcher's `watch`, the filing rule's `filing`, and the ledger's `ledger`.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -65,6 +65,8 @@ test("no file resolves to the defaults, which are the public tree's own values",
   assert.deepEqual(config.errorReader, { repository: null });
   // No repository names a project for bugs of the application by default.
   assert.deepEqual(config.filing, { bugLabel: null });
+  // No repository lets a `done` line name a pull request of another one by default.
+  assert.deepEqual(config.ledger, { pullRequestRepositories: [] });
   // A caller may mutate what it gets; the defaults stay frozen.
   config.agentViews.agentsMdPointers.push("x");
   assert.deepEqual(HARNESS_CONFIG_DEFAULTS.agentViews.agentsMdPointers, [
@@ -105,6 +107,7 @@ test("every default spelled out resolves to the same values as no file", async (
         watch: { quietNotice: { afterMinutes: 60, command: null } },
         errorReader: { repository: null },
         filing: { bugLabel: null },
+        ledger: { pullRequestRepositories: [] },
       }),
     ),
   );
@@ -137,7 +140,7 @@ test("an unknown key, a wrong type and a non-object export are errors naming the
   // The whole list of known keys: a key the reader gains or loses is red here.
   await rejects(
     exporting({ install: "pnpm install" }),
-    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, filing\)$/,
+    /unknown key install \(known: agentViews, launcher, stopGate, formatters, worktree, repository, learning, schedules, watch, errorReader, filing, ledger\)$/,
   );
   await rejects(exporting({ agentViews: { when: ["stack"] } }), /unknown key agentViews\.when/);
   await rejects(
@@ -995,4 +998,44 @@ test("`filing.bugLabel` — absent or null names no label, a label's name is kep
   await rejects("bug", /filing must be an object$/);
   // The same validator, without a file: a procedure may hand it a value.
   assert.throws(() => resolveHarnessConfig({ filing: { bugLabel: "bug,todo" } }), shape);
+});
+
+test("`ledger.pullRequestRepositories` — absent or empty names no repository, a list of `owner/repo` names is kept as written, and any other value or key is an error naming the file and the key", async (t) => {
+  const rejects = async (ledger, pattern) => {
+    await assert.rejects(loadHarnessConfig(rootWith(t, exporting({ ledger }))), (error) => {
+      assert.match(error.message, /^harness\.config\.mjs: /);
+      assert.match(error.message, pattern);
+      return true;
+    });
+  };
+  for (const none of [{}, { ledger: {} }, { ledger: { pullRequestRepositories: [] } }]) {
+    assert.deepEqual(
+      await loadHarnessConfig(rootWith(t, exporting(none))),
+      HARNESS_CONFIG_DEFAULTS,
+    );
+  }
+  const pullRequestRepositories = ["acme/core", "acme/site.v2"];
+  assert.deepEqual(
+    await loadHarnessConfig(rootWith(t, exporting({ ledger: { pullRequestRepositories } }))),
+    { ...HARNESS_CONFIG_DEFAULTS, ledger: { pullRequestRepositories } },
+  );
+  const list = /ledger\.pullRequestRepositories must be a list of strings, got /;
+  for (const wrong of ["acme/core", null, [5], { 0: "acme/core" }]) {
+    await rejects({ pullRequestRepositories: wrong }, list);
+  }
+  for (const wrong of ["acme", "acme/core/x", "https://github.com/acme/core", "../..", ""]) {
+    await rejects(
+      { pullRequestRepositories: ["acme/core", wrong] },
+      /ledger\.pullRequestRepositories must list "<owner>\/<repo>" names, got "/,
+    );
+  }
+  await rejects(
+    { pullRequestRepositories: ["acme/core", "acme/core"] },
+    /ledger\.pullRequestRepositories lists "acme\/core" twice$/,
+  );
+  await rejects(
+    { repositories: [] },
+    /unknown key ledger\.repositories \(known: pullRequestRepositories\)$/,
+  );
+  await rejects(["acme/core"], /ledger must be an object$/);
 });

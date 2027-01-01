@@ -11,7 +11,8 @@
 // `schedules` holds the scheduled runs' definitions (docs/decisions/0271);
 // `mw-watch-pr` reads `watch` (docs/decisions/0087); `mw-error-apply` reads
 // `errorReader` (docs/decisions/0209); the filing rule of `loop-issues`
-// reads `filing` (docs/decisions/0239); a
+// reads `filing` (docs/decisions/0239); `mw-progress-append` reads `ledger`
+// (docs/decisions/0110); a
 // key this module does not know cannot be spelled by a consumer, and that is
 // the point.
 //
@@ -135,6 +136,13 @@ export const HARNESS_CONFIG_DEFAULTS = Object.freeze({
   // found by a run scoped to something else. null, the default, names no such
   // label, and every filing goes where the scope sends it.
   filing: Object.freeze({ bugLabel: null }),
+  // What the loop ledger accepts (docs/decisions/0110).
+  // `pullRequestRepositories` lists the `owner/repo` names, other than the
+  // repository of the issue, that the pull request of a `done` line may be in:
+  // a repository whose issues track changes that land in sibling repositories
+  // names those here. The default names none, and `mw-progress-append`
+  // then refuses a pull request outside the repository of its issue.
+  ledger: Object.freeze({ pullRequestRepositories: Object.freeze([]) }),
 });
 
 const isPlainObject = (value) =>
@@ -563,6 +571,28 @@ function filingOf(given) {
   return { bugLabel };
 }
 
+/** `ledger` laid over its defaults: the repositories a `done` line's pull request may be in. */
+function ledgerOf(given) {
+  const ledger = structuredClone(HARNESS_CONFIG_DEFAULTS.ledger);
+  if (given === undefined) return ledger;
+  if (!isPlainObject(given)) fail("ledger must be an object");
+  expectKeys(given, Object.keys(HARNESS_CONFIG_DEFAULTS.ledger), "ledger.");
+  if ("pullRequestRepositories" in given) {
+    const at = "ledger.pullRequestRepositories";
+    const repositories = stringList(given.pullRequestRepositories, at);
+    const seen = new Set();
+    for (const repository of repositories) {
+      if (!REPOSITORY.test(repository)) {
+        fail(`${at} must list "<owner>/<repo>" names, got ${JSON.stringify(repository)}`);
+      }
+      if (seen.has(repository)) fail(`${at} lists ${JSON.stringify(repository)} twice`);
+      seen.add(repository);
+    }
+    ledger.pullRequestRepositories = repositories;
+  }
+  return ledger;
+}
+
 /** `formatters` validated row by row; a catch-all row only at the end. */
 function formattersOf(given) {
   if (given === undefined) return structuredClone(HARNESS_CONFIG_DEFAULTS.formatters);
@@ -645,6 +675,7 @@ export function resolveHarnessConfig(config) {
   const watch = watchOf(config.watch);
   const errorReader = errorReaderOf(config.errorReader);
   const filing = filingOf(config.filing);
+  const ledger = ledgerOf(config.ledger);
   return {
     agentViews,
     launcher,
@@ -657,6 +688,7 @@ export function resolveHarnessConfig(config) {
     watch,
     errorReader,
     filing,
+    ledger,
   };
 }
 
