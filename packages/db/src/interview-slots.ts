@@ -2019,28 +2019,37 @@ export interface RecordInterviewVerdictInput {
 async function lockVerdictCandidacy(
   tx: Transaction,
   slotId: string,
-  actor: { organizationId: string } | { personId: string },
+  actor: { organizationId: string; withReason: boolean } | { personId: string },
 ): Promise<void> {
   if (!UUID_PATTERN.test(slotId)) throw new InterviewSlotNotFoundError();
-  const [row] = await tx
-    .select({ id: candidacies.id })
-    .from(interviewSlots)
-    .innerJoin(
-      candidacies,
-      and(
-        eq(candidacies.id, interviewSlots.candidacyId),
-        eq(candidacies.organizationId, interviewSlots.organizationId),
-      ),
-    )
-    .where(
-      and(
-        eq(interviewSlots.id, slotId),
-        "personId" in actor
-          ? eq(candidacies.personId, actor.personId)
-          : eq(interviewSlots.organizationId, actor.organizationId),
-      ),
-    )
-    .for("update", { of: candidacies });
+  const visible = () =>
+    tx
+      .select({ id: candidacies.id })
+      .from(interviewSlots)
+      .innerJoin(
+        candidacies,
+        and(
+          eq(candidacies.id, interviewSlots.candidacyId),
+          eq(candidacies.organizationId, interviewSlots.organizationId),
+        ),
+      )
+      .where(
+        and(
+          eq(interviewSlots.id, slotId),
+          "personId" in actor
+            ? eq(candidacies.personId, actor.personId)
+            : eq(interviewSlots.organizationId, actor.organizationId),
+        ),
+      );
+  // The transition that saves the reason runs after the verdict. Waiting
+  // until then to protect the person would reverse the order of erasure.
+  if ("organizationId" in actor && actor.withReason) {
+    const [person] = await visible()
+      .innerJoin(persons, eq(persons.id, candidacies.personId))
+      .for("key share", { of: persons });
+    if (person === undefined) throw new InterviewSlotNotFoundError();
+  }
+  const [row] = await visible().for("update", { of: candidacies });
   if (row === undefined) throw new InterviewSlotNotFoundError();
 }
 
@@ -2093,7 +2102,10 @@ export async function recordInterviewVerdict(
     input.decision === undefined ? undefined : interviewDecisionInputSchema.parse(input.decision);
   const updated = await withTransaction(db, async (tx) => {
     if (input.verdict === "declined" || decision?.decidingNote !== undefined) {
-      await lockVerdictCandidacy(tx, input.slotId, { organizationId: context.organizationId });
+      await lockVerdictCandidacy(tx, input.slotId, {
+        organizationId: context.organizationId,
+        withReason: input.decline !== undefined,
+      });
     }
     const slot = await lockSlot(tx, context, input.slotId);
     if (!isInterviewDone(slot)) throw new InterviewNotDoneError();

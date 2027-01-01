@@ -27,7 +27,9 @@ import {
   listCandidateDecisionsPage,
   listDecidedRecordsPage,
 } from "./candidate-decisions";
+import { deleteCandidateAccount } from "./candidate-account";
 import { withdrawConsent } from "./consent";
+import { erasePerson } from "./delete-person";
 import { getEmployerThread, staffInboxViewer } from "./employer-inbox";
 import { listEndedEngagements, listEngagements } from "./engagements";
 import {
@@ -45,6 +47,7 @@ import {
   getInterviewSlotCalendarFacts,
   getInterviewSlotParent,
   InterestPairNotMutualError,
+  InterviewSlotNotFoundError,
   listConfirmedInterviewSlotsForInterviewers,
   proposeConversationInterviewSlot,
   recordCandidateInterviewVerdict,
@@ -70,6 +73,7 @@ import {
   candidacies,
   candidacyDecisionRecords,
   candidacyTransitions,
+  candidateAuthUsers,
   employments,
   evaluationRequestItems,
   evaluationRequests,
@@ -86,6 +90,7 @@ import {
   type Person,
   persons,
   requisitions,
+  staffAuthUsers,
   threads,
 } from "./schema";
 import { readAgreementSeatAs, seatStaffAddressees } from "./seat-staff";
@@ -730,6 +735,243 @@ describe("the readers say the seat (R5, R6, AC2)", () => {
     expect(reminded.map((row) => row.recipientToken).sort()).toEqual(
       [candidate.subjectToken, recorder.subjectToken, interviewer.subjectToken].sort(),
     );
+  });
+});
+
+describe("ending a selection while the candidate deletes their account", () => {
+  async function expectNoSelection() {
+    expect({
+      records: await t.db
+        .select({ id: candidacies.id })
+        .from(candidacies)
+        .where(eq(candidacies.personId, candidate.id)),
+      reasons: await t.db
+        .select({ id: matchDeclines.id })
+        .from(matchDeclines)
+        .where(eq(matchDeclines.personId, candidate.id)),
+    }).toEqual({ records: [], reasons: [] });
+  }
+
+  // Park erasure after it takes the person but before it reaches the candidacy.
+  // Wait for the writer on a third connection before letting the sweep proceed.
+  async function endDuringErasure(
+    end: () => Promise<unknown>,
+    scope: "person" | "candidate" = "person",
+  ) {
+    const jobs: Promise<unknown>[] = [];
+    const hold = latch();
+    let locked = false;
+    const edges = {
+      deleteStoredObjects: async () => {
+        locked = true;
+        await hold.wait();
+      },
+    };
+    const erasing = observe<unknown>(
+      jobs,
+      scope === "person"
+        ? erasePerson(t.other, candidate.id, edges)
+        : deleteCandidateAccount(t.other, candidate.id, edges),
+    );
+    try {
+      await until(async () => locked);
+      const ending = observe(jobs, end());
+      await waitForLockWaiters(t.db, 1);
+      hold.release();
+      const [erased, ended] = await Promise.all([erasing, ending]);
+      // Either transaction can lose a deadlock. Drizzle may wrap the Postgres error.
+      const code = (error: unknown) => {
+        const pg = error as { code?: string; cause?: { code?: string } } | undefined;
+        return pg?.code ?? pg?.cause?.code;
+      };
+      expect({
+        erasure: code(erased.error) ?? erased.error,
+        end: code(ended.error),
+      }).toEqual({
+        erasure: undefined,
+        end: undefined,
+      });
+      if (scope === "candidate") {
+        expect(erased.value).toEqual({ outcome: "closed" });
+        expect(
+          await t.db
+            .select({ id: candidateAuthUsers.id })
+            .from(candidateAuthUsers)
+            .where(eq(candidateAuthUsers.personId, candidate.id)),
+        ).toEqual([]);
+      }
+      expect(
+        await t.db.select({ id: persons.id }).from(persons).where(eq(persons.id, candidate.id)),
+      ).toEqual(scope === "person" ? [] : [{ id: candidate.id }]);
+      await expectNoSelection();
+      return ended.error;
+    } finally {
+      hold.release();
+      await Promise.allSettled(jobs);
+    }
+  }
+
+  const reason = () => ({
+    actorToken: recorder.subjectToken,
+    decline: { kind: "company_unfit" as const, note: "The budget was withdrawn" },
+  });
+
+  it("refuses a transition on the erased candidacy", async () => {
+    const { candidacyId } = await proposeOnAgreement();
+    const error = await endDuringErasure(() =>
+      transitionCandidacy(t.db, staffRecordViewer(context()), {
+        candidacyId,
+        to: "declined",
+        ...reason(),
+      }),
+    );
+    expect(error).toBeInstanceOf(CandidacyRefusedError);
+    expect(error).toMatchObject({ reason: "candidacy_not_found" });
+  });
+
+  // Either a staff login or an organization membership keeps the person
+  // when the candidate account closes. Seed just one at a time.
+  async function seedBothAccounts(access: "membership" | "login") {
+    const org = first(
+      await t.db.insert(organizations).values({ name: "Other Company" }).returning(),
+    );
+    const login = { personId: candidate.id, name: "Candidate", email: "candidate@example.com" };
+    await t.db.insert(candidateAuthUsers).values(login);
+    if (access === "membership") {
+      await t.db
+        .insert(orgMemberships)
+        .values({ organizationId: org.id, personId: candidate.id, role: "member" });
+    } else {
+      await t.db.insert(staffAuthUsers).values({ ...login, organizationId: org.id });
+    }
+    return org.id;
+  }
+
+  describe.each(["staff pass with a reason", "staff pass without a reason", "withdrawal"])(
+    "%s on agreed terms",
+    (action) => {
+      const endTerms = () => {
+        const seat = { kind: "agreement", agreementId } as const;
+        if (action === "withdrawal") {
+          return endSelection(
+            t.db,
+            { side: "candidate", personId: candidate.id },
+            { seat, actorToken: candidate.subjectToken },
+          );
+        }
+        return endSelection(
+          t.db,
+          { side: "staff", organizationId },
+          {
+            seat,
+            ...(action === "staff pass with a reason"
+              ? reason()
+              : { actorToken: recorder.subjectToken }),
+          },
+        );
+      };
+
+      it.each([
+        { record: "first", scope: "person" },
+        { record: "running", scope: "person" },
+        { record: "first", scope: "candidate" },
+      ] as const)(
+        "refuses the $record record when deletion wins (scope: $scope)",
+        async ({ record, scope }) => {
+          const orgId = scope === "candidate" ? await seedBothAccounts("membership") : undefined;
+          if (record === "running") await proposeOnAgreement();
+          const error = await endDuringErasure(endTerms, scope);
+          expect(error).toBeInstanceOf(CandidacyRefusedError);
+          expect(error).toMatchObject({ reason: "agreement_not_available" });
+          if (orgId !== undefined) {
+            expect(
+              await t.db
+                .select({ organizationId: orgMemberships.organizationId })
+                .from(orgMemberships)
+                .where(eq(orgMemberships.personId, candidate.id)),
+            ).toEqual([{ organizationId: orgId }]);
+          }
+        },
+      );
+    },
+  );
+
+  describe.each(["with a reason", "without a reason"])("a staff pass on a job %s", (mode) => {
+    const withReason = mode === "with a reason";
+    const declineJob = () =>
+      endSelection(
+        t.db,
+        { side: "staff", organizationId },
+        {
+          seat: { kind: "job", jobId, personId: candidate.id },
+          ...(withReason ? reason() : { actorToken: recorder.subjectToken }),
+        },
+      );
+
+    it.each([
+      { record: "first", access: "none" },
+      { record: "running", access: "none" },
+      { record: "first", access: "membership" },
+      { record: "running", access: "membership" },
+      { record: "first", access: "login" },
+    ] as const)(
+      "refuses the $record job record when deletion wins (staff access: $access)",
+      async ({ record, access }) => {
+        const orgId = access === "none" ? undefined : await seedBothAccounts(access);
+        if (record === "running") {
+          await withTransaction(t.db, (tx) =>
+            ensureCandidacyCore(tx, context(), {
+              personId: candidate.id,
+              seat: { kind: "job", jobId },
+              occurredAt: new Date(),
+            }),
+          );
+        }
+        const error = await endDuringErasure(
+          declineJob,
+          access === "none" ? "person" : "candidate",
+        );
+        expect(error).toBeInstanceOf(CandidacyRefusedError);
+        expect(error).toMatchObject({ reason: "job_not_available" });
+        if (access !== "none") {
+          // A fresh request can still find the original mutual interest.
+          await expectRefused(declineJob(), "job_not_available");
+          await expectNoSelection();
+          const staff = access === "membership" ? orgMemberships : staffAuthUsers;
+          expect(
+            await t.db
+              .select({ organizationId: staff.organizationId })
+              .from(staff)
+              .where(eq(staff.personId, candidate.id)),
+          ).toEqual([{ organizationId: orgId }]);
+        }
+      },
+    );
+
+    it.each(["membership", "login"] as const)(
+      "allows a pass when the candidate also has a staff %s",
+      async (access) => {
+        await seedBothAccounts(access);
+        const result = await declineJob();
+        expect(result.candidacy.state).toBe("declined");
+        expect(await t.db.select().from(matchDeclines)).toMatchObject(
+          withReason ? [{ jobId, personId: candidate.id, decidedBy: recorder.id }] : [],
+        );
+      },
+    );
+  });
+
+  it("refuses a verdict on the erased interview", async () => {
+    const slot = await proposeOnAgreement(hoursFromNow(-3));
+    await confirmInterviewSlot(t.db, context(), { slotId: slot.id });
+    const error = await endDuringErasure(() =>
+      recordInterviewVerdict(t.db, context(), {
+        slotId: slot.id,
+        verdict: "declined",
+        ...reason(),
+      }),
+    );
+    expect(error).toBeInstanceOf(InterviewSlotNotFoundError);
   });
 });
 
@@ -1757,6 +1999,10 @@ describe("ending a selection on agreed terms before an interview", () => {
         actorToken: recorder.subjectToken,
       },
     );
+    expect(await t.db.select().from(candidacyTransitions)).toMatchObject([
+      { toState: "declined", actorToken: recorder.subjectToken, jobId: null, agreementId },
+    ]);
+    expect(await t.db.select().from(matchDeclines)).toHaveLength(0);
     const slot = await proposeOnAgreement();
     expect(slot.candidacyId).not.toBe(first1.candidacy.id);
     const passedAt = first(
