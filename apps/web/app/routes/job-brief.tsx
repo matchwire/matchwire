@@ -1,6 +1,5 @@
 import {
-  JobPostingRefusedError,
-  setJobAssigneeOnly,
+  type JobPostingRefusedError,
   adoptOrgBriefDefaults,
   ASSESSMENT_RUN_LOCALE,
   approveBriefRevisionProposal,
@@ -18,9 +17,8 @@ import {
   getOrgBriefDefaultsAtVersion,
   JobBriefProhibitedError,
   JobBriefRefusedError,
-  JobStaffRefusedError,
+  type JobStaffRefusedError,
   resolveBriefRevisionEvidence,
-  saveJobPeople,
 } from "@matchwire/db";
 import {
   composeEffectiveJobBrief,
@@ -877,7 +875,11 @@ async function actionOn(
   };
 
   const operation = beginPostingOperation(request, session);
+  const assigneeOnly = form.get("assigneeOnly") === "true";
   const saved = await savePosting(orgContext, session.personId, {
+    publish: intent === "publish",
+    people,
+    ...(assigneeOnly !== gatedRecord.assigneeOnly && { assigneeOnly }),
     operation,
     jobId: params.jobId,
     posting,
@@ -900,53 +902,17 @@ async function actionOn(
     return data({ error: t("jobs:brief.closed.note") }, { status: 409 });
   }
 
-  try {
-    await saveJobPeople(getDb(), orgContext, {
-      jobId: params.jobId,
-      people,
-      actorPersonId: session.personId,
-    });
-  } catch (error) {
-    if (error instanceof JobStaffRefusedError) {
-      return data({ peopleError: peopleErrorMessage(t, error.reason) }, { status: 400 });
-    }
-    throw error;
+  if ("peopleRefused" in saved) {
+    return data({ peopleError: peopleErrorMessage(t, saved.peopleRefused) }, { status: 400 });
   }
-
-  // Staff-side confidentiality (ADR-0149): apply the toggle AFTER the people
-  // save so a same-submit owner change and the flag land in choke order; the
-  // verb's typed refusals map to the same field-level message slot.
-  const assigneeOnlyDraft = form.get("assigneeOnly") === "true";
-  if (assigneeOnlyDraft !== gatedRecord.assigneeOnly) {
-    try {
-      await setJobAssigneeOnly(getDb(), orgContext, {
-        jobId: params.jobId,
-        assigneeOnly: assigneeOnlyDraft,
-        actorPersonId: session.personId,
-      });
-    } catch (error) {
-      if (error instanceof JobPostingRefusedError) {
-        return data(
-          { peopleError: assigneeOnlyErrorMessage(t, error.reason) },
-          { status: error.reason === "job_not_found" ? 404 : 400 },
-        );
-      }
-      throw error;
-    }
+  if ("visibilityRefused" in saved) {
+    return data(
+      { peopleError: assigneeOnlyErrorMessage(t, saved.visibilityRefused) },
+      { status: saved.visibilityRefused === "job_not_found" ? 404 : 400 },
+    );
   }
 
   if (intent === "publish") {
-    const published = await setPostingPublished(orgContext, session.personId, {
-      jobId: params.jobId,
-      expectedVersion: saved.version,
-      published: true,
-      ...(operation && { operation }),
-      actorPersonId: session.personId,
-    });
-    if ("conflict" in published) return data({ error: t("jobs:edit.conflict") }, { status: 409 });
-    if ("notPublishable" in published) {
-      return data({ unmetItems: published.notPublishable }, { status: 422 });
-    }
     // Publication is the delegation: the room is live immediately.
     // The confirmed publish rides the page's publish rail: a
     // `_panel`-marked fetcher post answers JSON, and the route fires the

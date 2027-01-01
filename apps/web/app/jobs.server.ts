@@ -5,6 +5,9 @@ import {
   hasExtension,
 } from "@matchwire/edition";
 import {
+  type AnyDb,
+  type Transaction,
+  withJobPostingTransaction,
   countMatchExclusions,
   createJobPosting,
   deleteDraftJob,
@@ -38,6 +41,7 @@ import {
 import {
   type DisclosureContext,
   type JobPosting,
+  type SaveJobPeopleInput,
   type JobPostingPublishItemId,
   type MatchDeclineKind,
   type MatchFitByAxis,
@@ -266,64 +270,75 @@ export async function duplicatePosting(
     copyTitle: (title: string) => string;
   },
 ): Promise<{ jobId: string; title: string } | null> {
-  const source = await loadJobPosting(context, input.creatorPersonId, input.sourceJobId);
-  if (source === null) return null;
-  const posting: JobPosting = { ...source.posting, title: input.copyTitle(source.posting.title) };
-  let jobId: string;
-  try {
-    ({ jobId } = await createPosting(context, posting, {
-      source: "ui",
-      personId: input.creatorPersonId,
-      operation: input.operation,
-    }));
-  } catch (error) {
-    // A stored reference whose row has since gone cannot be copied: the same
-    // refusal the route gives a missing source.
-    if (error instanceof OccupationUnknownError) return null;
-    throw error;
-  }
+  if (!UUID_PATTERN.test(input.sourceJobId)) return null;
+  return await withJobPostingTransaction(getDb(), context, async (tx, writes) => {
+    const source = await getJobPosting(
+      tx,
+      context,
+      { side: "staff", personId: input.creatorPersonId },
+      input.sourceJobId,
+    );
+    if (source === null) return null;
+    const posting: JobPosting = { ...source.posting, title: input.copyTitle(source.posting.title) };
+    let jobId: string;
+    try {
+      ({ jobId } = await writes.create({
+        posting,
+        source: "ui",
+        personId: input.creatorPersonId,
+        operation: input.operation,
+      }));
+    } catch (error) {
+      // A stored reference whose row has since gone cannot be copied: the same
+      // refusal the route gives a missing source.
+      if (error instanceof OccupationUnknownError) return null;
+      throw error;
+    }
 
-  const sourcePeople = await getJobPeople(getDb(), context, input.sourceJobId);
+    await copyJobDetails(tx, context, input, jobId, source.assigneeOnly);
+    return { jobId, title: posting.title };
+  });
+}
+
+async function copyJobDetails(
+  tx: Transaction,
+  context: DisclosureContext,
+  input: { sourceJobId: string; creatorPersonId: string },
+  jobId: string,
+  assigneeOnly: boolean,
+) {
+  const sourcePeople = await getJobPeople(tx, context, input.sourceJobId);
   const owners = sourcePeople.owners.map((person) => person.personId);
   const people = {
     owners: owners.length === 0 ? [input.creatorPersonId] : owners,
     interviewers: sourcePeople.interviewers.map((person) => person.personId),
   };
   try {
-    await saveJobPeople(getDb(), context, { jobId, people, actorPersonId: input.creatorPersonId });
+    await saveJobPeople(tx, context, { jobId, people, actorPersonId: input.creatorPersonId });
   } catch (error) {
-    if (!(error instanceof JobStaffRefusedError)) throw error;
+    if (!(error instanceof JobStaffRefusedError) || error.reason === "job_not_found") throw error;
     // A copied person no longer assignable (role changed):
     // fall back to the creator so the new draft still lands owned.
-    try {
-      await saveJobPeople(getDb(), context, {
-        jobId,
-        people: { owners: [input.creatorPersonId], interviewers: [] },
-        actorPersonId: input.creatorPersonId,
-      });
-    } catch (fallbackError) {
-      // The draft exists; the brief people section surfaces refusal on save.
-      if (!(fallbackError instanceof JobStaffRefusedError)) throw fallbackError;
-    }
+    await saveJobPeople(tx, context, {
+      jobId,
+      people: { owners: [input.creatorPersonId], interviewers: [] },
+      actorPersonId: input.creatorPersonId,
+    });
   }
 
-  if (source.assigneeOnly) {
-    // Inherit the confidentiality flag through the ONE toggle
-    // verb: the creator is an assignee of the new draft by construction
-    // (their copied role, or the owner fallback above), so the verb's
-    // standing checks pass. A refusal here propagates loudly — a failed
-    // confidential duplicate must not silently land as a visible copy.
-    await setJobAssigneeOnly(getDb(), context, {
+  if (assigneeOnly) {
+    // A failed restriction must roll back the copy.
+    await setJobAssigneeOnly(tx, context, {
       jobId,
       assigneeOnly: true,
       actorPersonId: input.creatorPersonId,
     });
   }
 
-  const brief = await getJobBrief(getDb(), context, input.sourceJobId);
+  const brief = await getJobBrief(tx, context, input.sourceJobId);
   if (brief !== null) {
     try {
-      await saveJobBrief(getDb(), context, { jobId, brief });
+      await saveJobBrief(tx, context, { jobId, brief });
     } catch (error) {
       // A stored brief that no longer passes the save-time lint (a pre-gate
       // row): the duplicate still lands — posting and people are copied,
@@ -333,7 +348,6 @@ export async function duplicatePosting(
       if (!(error instanceof JobBriefProhibitedError)) throw error;
     }
   }
-  return { jobId, title: posting.title };
 }
 
 export type DiscardDraftResult = { ok: true } | { conflict: string } | { refused: "draft_in_use" };
@@ -372,42 +386,102 @@ interface NotPublishableResult {
   notPublishable: JobPostingPublishItemId[];
 }
 
-export type SavePostingResult =
-  | { ok: true; version: number }
-  | { conflict: string }
-  | NotPublishableResult
-  | { closed: true }
-  | { invalid: string };
+interface PostingForm {
+  posting: JobPosting;
+  operation: object | null;
+  people: SaveJobPeopleInput;
+  /** Omitted when the toggle did not change. */
+  assigneeOnly?: boolean;
+}
 
-/**
- * Save through the choke point (reindex enqueued in-tx). Typed results for
- * the three user-facing rejections: a stale `expectedVersion` (reload), the
- * statutory gate on a published posting (unmet item ids), and the
- * closed-seat refusal (the choke's `job_closed` — the loader's replacement
- * page is UX, this refusal is the truth).
- */
+type AssignmentRefusal =
+  | { peopleRefused: JobStaffRefusedError["reason"] }
+  | { visibilityRefused: JobPostingRefusedError["reason"] };
+
+export async function savePostingPeople(
+  db: AnyDb,
+  context: DisclosureContext,
+  actorPersonId: string,
+  jobId: string,
+  { people, assigneeOnly }: Pick<PostingForm, "people" | "assigneeOnly">,
+): Promise<AssignmentRefusal | null> {
+  try {
+    await saveJobPeople(db, context, { jobId, people, actorPersonId });
+  } catch (error) {
+    if (error instanceof JobStaffRefusedError) return { peopleRefused: error.reason };
+    throw error;
+  }
+  // Apply the toggle against the new assignments (ADR-0149).
+  if (assigneeOnly !== undefined) {
+    try {
+      await setJobAssigneeOnly(db, context, { jobId, assigneeOnly, actorPersonId });
+    } catch (error) {
+      if (error instanceof JobPostingRefusedError) return { visibilityRefused: error.reason };
+      throw error;
+    }
+  }
+  return null;
+}
+
+/** Expected refusals keep the saved draft. An unexpected error aborts the request. */
+export async function saveAndPublishPosting(
+  context: DisclosureContext,
+  personId: string,
+  form: PostingForm,
+  existing?: { jobId: string; expectedVersion: number },
+) {
+  const viewer = { side: "staff", personId } as const;
+  const origin = { source: "ui", operation: form.operation } as const;
+  return await withJobPostingTransaction(getDb(), context, async (tx, writes) => {
+    const { jobId, version } = existing
+      ? {
+          jobId: existing.jobId,
+          ...(await writes.save(viewer, { ...existing, ...origin, posting: form.posting })),
+        }
+      : { version: 1, ...(await writes.create({ ...origin, posting: form.posting, personId })) };
+    const refused = await savePostingPeople(tx, context, personId, jobId, form);
+    if (refused) return { jobId, ...refused };
+    const actorToken = await getPersonToken(tx, personId);
+    try {
+      await writes.publish(viewer, {
+        jobId,
+        expectedVersion: version,
+        ...origin,
+        ...(actorToken !== null && { actorToken }),
+      });
+    } catch (error) {
+      const refusal = translate(error);
+      if (refusal) return { jobId, ...refusal };
+      throw error;
+    }
+    return { ok: true as const, jobId, version };
+  });
+}
+
 export async function savePosting(
   context: DisclosureContext,
-  viewerPersonId: string,
-  input: { jobId: string; posting: JobPosting; expectedVersion: number; operation?: object | null },
-): Promise<SavePostingResult> {
-  let version: number;
+  personId: string,
+  input: PostingForm & { jobId: string; expectedVersion: number; publish: boolean },
+) {
+  const { jobId, expectedVersion, posting, operation } = input;
   try {
-    ({ version } = await saveJobPosting(
+    if (input.publish)
+      return await saveAndPublishPosting(context, personId, input, { jobId, expectedVersion });
+    const { version } = await saveJobPosting(
       getDb(),
       context,
-      { side: "staff", personId: viewerPersonId },
-      { ...input, source: "ui" },
-    ));
+      { side: "staff", personId },
+      { jobId, expectedVersion, posting, operation, source: "ui" },
+    );
+    const refused = await savePostingPeople(getDb(), context, personId, jobId, input);
+    return refused ?? { ok: true as const, version };
   } catch (error) {
     if (error instanceof JobPostingRefusedError) return { closed: true };
-    // The choke's row check (ADR-0237): see createPosting.
     if (error instanceof OccupationUnknownError) return { invalid: error.message };
     const typed = translate(error);
     if (typed !== undefined) return typed;
     throw error;
   }
-  return { ok: true, version };
 }
 
 export type PublishPostingResult =
