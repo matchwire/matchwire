@@ -35,6 +35,7 @@ import {
 } from "@matchwire/schema";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
 import { z } from "zod";
+import { holdsOrganizationSeat } from "./candidate-account";
 import { textArray } from "./candidate-decisions";
 import { holdAnswersToAspects } from "./evaluation-requests";
 import { aspectsForEvaluationRequest } from "./job-evaluation-forms";
@@ -50,6 +51,7 @@ import {
   personRecordOrganizationCondition,
   staffRecordViewer,
 } from "./person-record-visibility";
+import { hasCandidateAccount } from "./self-erasure-eligibility";
 import { defaultChannels } from "./notification-channels";
 import {
   publishNotification,
@@ -661,7 +663,15 @@ async function standingMutualInterest(
     .limit(1);
   if (job === undefined || person === undefined) refuse("job_not_available");
   await lockInterestPair(tx, job.organizationId, person.subjectToken);
-  if (withReason && !(await holdPersonRow(tx, personId))) refuse("job_not_available");
+  if (withReason) {
+    if (!(await holdPersonRow(tx, personId))) refuse("job_not_available");
+    // Closing a candidate account can leave the staff identity and its
+    // mutual interest history intact. Check again after waiting for the
+    // person so that history cannot reopen a selection for a staff-only account.
+    if (!(await hasCandidateAccount(tx, personId)) && (await holdsOrganizationSeat(tx, personId))) {
+      refuse("job_not_available");
+    }
+  }
   const pairRows = await tx
     .select()
     .from(interests)

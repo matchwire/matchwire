@@ -27,6 +27,7 @@ import {
   listCandidateDecisionsPage,
   listDecidedRecordsPage,
 } from "./candidate-decisions";
+import { deleteCandidateAccount } from "./candidate-account";
 import { withdrawConsent } from "./consent";
 import { erasePerson } from "./delete-person";
 import { getEmployerThread, staffInboxViewer } from "./employer-inbox";
@@ -72,6 +73,7 @@ import {
   candidacies,
   candidacyDecisionRecords,
   candidacyTransitions,
+  candidateAuthUsers,
   employments,
   evaluationRequestItems,
   evaluationRequests,
@@ -738,18 +740,24 @@ describe("the readers say the seat (R5, R6, AC2)", () => {
 describe("a company declines with a reason while the candidate deletes their account", () => {
   // Park erasure after it takes the person but before it reaches the candidacy.
   // Wait for the company on a third connection before letting the sweep proceed.
-  async function declineDuringErasure(decline: () => Promise<unknown>) {
+  async function declineDuringErasure(
+    decline: () => Promise<unknown>,
+    scope: "person" | "candidate" = "person",
+  ) {
     const jobs: Promise<unknown>[] = [];
     const hold = latch();
     let locked = false;
-    const erasing = observe(
+    const edges = {
+      deleteStoredObjects: async () => {
+        locked = true;
+        await hold.wait();
+      },
+    };
+    const erasing = observe<unknown>(
       jobs,
-      erasePerson(t.other, candidate.id, {
-        deleteStoredObjects: async () => {
-          locked = true;
-          await hold.wait();
-        },
-      }),
+      scope === "person"
+        ? erasePerson(t.other, candidate.id, edges)
+        : deleteCandidateAccount(t.other, candidate.id, edges),
     );
     try {
       await until(async () => locked);
@@ -769,15 +777,28 @@ describe("a company declines with a reason while the candidate deletes their acc
         erasure: undefined,
         decline: undefined,
       });
+      if (scope === "candidate") {
+        expect(erased.value).toEqual({ outcome: "closed" });
+        expect(
+          await t.db
+            .select({ id: candidateAuthUsers.id })
+            .from(candidateAuthUsers)
+            .where(eq(candidateAuthUsers.personId, candidate.id)),
+        ).toEqual([]);
+      }
       expect(
         await t.db.select({ id: persons.id }).from(persons).where(eq(persons.id, candidate.id)),
-      ).toEqual([]);
-      expect(
-        await t.db.select().from(candidacies).where(eq(candidacies.personId, candidate.id)),
-      ).toEqual([]);
-      expect(
-        await t.db.select().from(matchDeclines).where(eq(matchDeclines.personId, candidate.id)),
-      ).toEqual([]);
+      ).toEqual(scope === "person" ? [] : [{ id: candidate.id }]);
+      expect({
+        records: await t.db
+          .select({ id: candidacies.id })
+          .from(candidacies)
+          .where(eq(candidacies.personId, candidate.id)),
+        reasons: await t.db
+          .select({ id: matchDeclines.id })
+          .from(matchDeclines)
+          .where(eq(matchDeclines.personId, candidate.id)),
+      }).toEqual({ records: [], reasons: [] });
       return declined.error;
     } finally {
       hold.release();
@@ -826,6 +847,56 @@ describe("a company declines with a reason while the candidate deletes their acc
       });
     },
   );
+
+  async function giveCandidateAnotherAccount() {
+    const org = first(
+      await t.db.insert(organizations).values({ name: "Other Company" }).returning(),
+    );
+    await t.db
+      .insert(orgMemberships)
+      .values({ organizationId: org.id, personId: candidate.id, role: "member" });
+    await t.db
+      .insert(candidateAuthUsers)
+      .values({ personId: candidate.id, name: "Candidate", email: "candidate@example.com" });
+  }
+
+  const declineJob = () =>
+    endSelection(
+      t.db,
+      { side: "staff", organizationId },
+      {
+        seat: { kind: "job", jobId, personId: candidate.id },
+        ...reason(),
+      },
+    );
+
+  it.each(["first", "running"])(
+    "refuses the %s job record after only the candidate account closes",
+    async (record) => {
+      await giveCandidateAnotherAccount();
+      if (record === "running") {
+        await withTransaction(t.db, (tx) =>
+          ensureCandidacyCore(tx, context(), {
+            personId: candidate.id,
+            seat: { kind: "job", jobId },
+            occurredAt: new Date(),
+          }),
+        );
+      }
+      const error = await declineDuringErasure(declineJob, "candidate");
+      expect(error).toBeInstanceOf(CandidacyRefusedError);
+      expect(error).toMatchObject({ reason: "job_not_available" });
+    },
+  );
+
+  it("allows a decline while the candidate also works for another company", async () => {
+    await giveCandidateAnotherAccount();
+    const result = await declineJob();
+    expect(result.candidacy.state).toBe("declined");
+    expect(await t.db.select().from(matchDeclines)).toMatchObject([
+      { jobId, personId: candidate.id, decidedBy: recorder.id },
+    ]);
+  });
 
   it("refuses a verdict on the erased interview", async () => {
     const slot = await proposeOnAgreement(hoursFromNow(-3));
