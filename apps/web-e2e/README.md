@@ -1058,7 +1058,13 @@ candidate chooses a proposed slot on `candidate-home`. It prints the same
 label with no other word, in a wrapping row too, and wears the class for the
 same reason. Its English label can be wider than the row when it carries a year
 beside a two-digit month and day, a label the seeded slot never has, so the
-planted word alone reads this button's fold. The last ten rows name the tags
+planted word alone reads this button's fold. Two more elements print that
+label as wide as their text in a wrapping row, and no face of this lane draws
+either. One is the slot's row in a staff thread: `tests/conversation-slots.spec.ts`
+plants the same word in it at 320 with the text spacing widened. The other is
+the button that offers a time when the company and the candidate are both
+free, above the fields that propose a slot: no browser lane draws it, and
+`message-thread.interaction.test.tsx` reads its class alone. The last ten rows name the tags
 that carry a typed name — a person's, a job owner's, a decision's addressee's,
 a skill's — which fold instead of holding one line (D-310). The row after them
 names a pool's kind tag on `find-pool-detail`, whose one sentence carries a
