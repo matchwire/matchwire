@@ -35,7 +35,7 @@
     "otplib": "13.6.0",
     "pg": "8.23.1",
     "typescript": "catalog:",
-    "@playwright/mcp": "0.0.80",
+    "@playwright/mcp": "0.0.88",
     "quality-playwright": "npm:playwright-core@1.63.0-alpha-2026-08-31",
     "playwright-core": "catalog:",
     "yaml": "catalog:",
