@@ -53,6 +53,8 @@ import {
   type EmploymentSnapshotOutput,
   employmentSnapshotSchema,
   employmentTypeSchema,
+  endPriorEmploymentSchema,
+  validHireDates,
   interviewSlotEmployerVerdictSchema,
   interviewSlotContactWriteSchema,
   interviewSlotSnapshotSchema,
@@ -174,6 +176,7 @@ function toEmploymentSnapshot(employment: EmploymentRow): EmploymentSnapshotOutp
 function toPipelineCandidacyDetail(detail: EmployerCandidacyDetail): PipelineCandidacyDetailOutput {
   return {
     ...toPipelineCandidacyEntry(detail),
+    ...(detail.priorEmployment && { priorEmployment: detail.priorEmployment }),
     jobId: detail.jobId,
     jobTitle: detail.jobTitle,
     jobPublished: detail.jobPublished,
@@ -387,7 +390,7 @@ export const getPipelineCandidacyTool = defineTool({
   title: "Read a candidate's selection details",
   description:
     "Read a candidate's progress, interviews and current disclosures for a job or agreed " +
-    "terms. Use threadId with get_employer_thread. Check materialRequests including declines " +
+    "terms. For an accepted selection, priorEmployment identifies an active employment from another selection you can read. Use threadId with get_employer_thread. Check materialRequests including declines " +
     "before request_material on a job. disclosedMaterials and sharedContacts show open " +
     "access. slotProposal prioritizes overlap without revealing candidate availability. Use " +
     "propose_interview_slot for any future start and check its fit. When cancelledInterview " +
@@ -693,7 +696,8 @@ export const convertCandidacyTool = defineTool({
   title: "Register an accepted candidate as hired",
   description:
     "Register a hire after acceptance. " +
-    "Active employment in this company prevents conversion. This is final. " +
+    "Omit endPriorEmployment unless the employer explicitly chooses to end the active employment identified by get_pipeline_candidacy. " +
+    "A conflict alone does not authorize ending it. This is final. " +
     EMPLOYER_PUBLISHED_JOB_SENTENCE +
     " " +
     AGREED_TERMS_SEAT_CLAUSE,
@@ -712,8 +716,7 @@ export const convertCandidacyTool = defineTool({
       .date()
       .optional()
       .describe(
-        "The joining or transfer date, ISO 8601 (YYYY-MM-DD); omit to default to the conversion's UTC " +
-          "calendar date.",
+        "Joining or transfer date (YYYY-MM-DD). Required with endPriorEmployment. Otherwise defaults to the conversion's UTC date.",
       ),
     title: z
       .string()
@@ -721,6 +724,11 @@ export const convertCandidacyTool = defineTool({
       .max(STRING_SHORT_MAX_LENGTH)
       .optional()
       .describe("Role title for the employment record (non-empty); omit to leave unset."),
+    endPriorEmployment: endPriorEmploymentSchema
+      .optional()
+      .describe(
+        "Use candidacy.priorEmployment.id from get_pipeline_candidacy. Supply startDate. For internal_move set endDate to startDate. For resignation or termination use the departure date before startDate. Never end an employment before it began. Unbound keys cannot end one.",
+      ),
     employmentType: employmentTypeSchema.optional(),
   },
   outputSchema: {
@@ -738,25 +746,54 @@ export const convertCandidacyTool = defineTool({
     try {
       // The edge is fixed by the verb; date and tenure semantics remain in
       // the database seam.
-      result = await transitionCandidacy(ctx.db, staffRecordViewer(employerViewer(ctx.viewer)), {
+      const staff = staffJobViewer(ctx);
+      if (input.endPriorEmployment) {
+        // Said from the call alone, before any employment is read.
+        if (staff.personId === null) {
+          throw new ToolRefusedError(
+            "ending an employment requires a person-bound credential",
+            { code: "forbidden", reason: "binding_required" },
+            { key: "end_employment_needs_person" },
+          );
+        }
+        if (input.startDate === undefined) {
+          throw new ToolRefusedError("startDate is required with endPriorEmployment", {
+            code: "refused",
+            reason: "start_date_required",
+          });
+        }
+        if (!validHireDates(input.endPriorEmployment, input.startDate)) {
+          throw new EmploymentConflictError();
+        }
+      }
+      const viewer = {
+        ...staff,
+        organizationId: employerViewer(ctx.viewer).organizationId,
+      };
+      result = await transitionCandidacy(ctx.db, viewer, {
         candidacyId: input.candidacyId,
         to: "converted",
         actorToken: ctx.viewer.viewerToken,
         employment: {
+          ...(input.endPriorEmployment && { endPriorEmployment: input.endPriorEmployment }),
           ...(input.startDate !== undefined && { startDate: input.startDate }),
           ...(input.title !== undefined && { title: input.title }),
           ...(input.employmentType !== undefined && { employmentType: input.employmentType }),
         },
       });
     } catch (error) {
-      // The seam's typed refusals are stable and non-leaky by construction.
-      // Invalid edges name from/to; all are zero-write, so surface them verbatim.
       if (
         error instanceof InvalidCandidacyTransitionError ||
         error instanceof EmploymentConflictError ||
         error instanceof CandidacyRefusedError
       ) {
-        throw new ToolRefusedError(error.message, toolErrorPayloadFromDbError(error));
+        throw new ToolRefusedError(
+          error.message,
+          toolErrorPayloadFromDbError(error),
+          error instanceof EmploymentConflictError && input.endPriorEmployment
+            ? { key: "cannot_end_employment" }
+            : undefined,
+        );
       }
       throw error;
     }

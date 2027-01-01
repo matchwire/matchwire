@@ -108,6 +108,19 @@ export type PipelineCandidacyEntryOutput = z.infer<typeof pipelineCandidacyEntry
 export const pipelineCandidacyDetailSchema = z
   .strictObject({
     ...pipelineCandidacyEntrySchema.shape,
+    priorEmployment: z
+      .strictObject({
+        id: z
+          .uuid()
+          .describe(
+            "ID of the active employment. Pass it as endPriorEmployment.id to convert_candidacy.",
+          ),
+        startDate: z.iso.date(),
+      })
+      .optional()
+      .describe(
+        "Active employment from a previous selection you can read. Use its ID only if the employer decides to end it when registering this hire.",
+      ),
     jobId: z.uuid().nullable().describe("Job ID for this selection, null for agreed terms."),
     jobTitle: writtenBy("company", z.string())
       .nullable()

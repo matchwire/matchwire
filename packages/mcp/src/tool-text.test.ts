@@ -132,6 +132,8 @@ describe("MCP human-facing ICU catalog", () => {
       invalid_conditions: { key: "invalid_conditions", values: { issues: "invalid" } },
       not_found: { key: "not_found", values: { resource: "person" } },
       search_unavailable: { key: "search_unavailable", values: { surface: "jobs" } },
+      cannot_end_employment: { key: "cannot_end_employment" },
+      end_employment_needs_person: { key: "end_employment_needs_person" },
       material_already_open: { key: "material_already_open" },
       material_already_resolved: { key: "material_already_resolved" },
       material_invalid_url: { key: "material_invalid_url" },

@@ -9,7 +9,7 @@ import {
   TERMINAL_CANDIDACY_STATES,
 } from "@matchwire/schema";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import { CandidacyRefusedError } from "./candidacies";
+import { CandidacyRefusedError, priorEmploymentFor } from "./candidacies";
 import { announceListing, appendJobPublicationEvent } from "./job-publication-outbox";
 import {
   candidateDisplayName,
@@ -405,6 +405,7 @@ export interface EmployerCandidacyDetail extends EmployerCandidacyEntry {
   slots: InterviewSlot[];
   /** The employment this candidacy converted into; `null` before conversion. */
   employment: { startDate: string } | null;
+  priorEmployment?: { id: string; startDate: string };
 }
 
 /** A detail on a JOB seat — what the job-keyed consumers (the pipeline page, the pipeline tools) read. */
@@ -532,7 +533,9 @@ export async function getCandidacyForEmployer(
         ),
       )
       .limit(1);
+    const priorEmployment = await priorEmploymentFor(tx, row.candidacy, viewer);
     return {
+      ...(priorEmployment && { priorEmployment }),
       candidacyId: row.candidacy.id,
       personId: row.candidacy.personId,
       personName: candidateDisplayName(identity, row.candidacy.personId, row.personName),
