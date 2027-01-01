@@ -1,5 +1,6 @@
 import {
   getDb,
+  JobPostingRefusedError,
   JobStaffRefusedError,
   OccupationUnknownError,
   listJobPostingSelectors,
@@ -227,9 +228,14 @@ async function actionOn(
       creatorPersonId: session.personId,
       operation: beginPostingOperation(request, session),
       copyTitle: (title) => t("jobs:new.duplicate.copyTitle", { title }),
+    }).catch((error: unknown) => {
+      // Only handle a refused assignment or restriction after the copy has rolled back.
+      if (error instanceof JobStaffRefusedError || error instanceof JobPostingRefusedError)
+        return null;
+      throw error;
     });
     if (duplicated === null) {
-      // Invisible = missing; a cross-organization id gets the same refusal.
+      // Missing, invisible and refused copies get the same response.
       return data({ error: t("common:error.invalidSubmission") }, { status: 400 });
     }
     // The JS hand posts with the `_panel` marker and lands on

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  changeOrgMemberRole,
   closeDb,
   createOrgImportSources,
   createStaffInvitation,
@@ -17,6 +18,7 @@ import {
   listOrgImportSources,
   organizations,
   persons,
+  removeOrgMember,
   saveJobBrief,
 } from "@matchwire/db";
 import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
@@ -628,6 +630,35 @@ describe("duplicating jobs on /jobs/new", () => {
     expect(await getJobPeople(getDb(), { organizationId }, jobId)).toMatchObject({
       owners: [{ personId }],
     });
+  });
+
+  it("refuses the copy without creating a draft when the fallback owner loses membership", async () => {
+    const owner = await staffSession();
+    const sourceJobId = await seedSourceJob(owner.cookie, owner.personId);
+    await changeOrgMemberRole(
+      getDb(),
+      { organizationId },
+      { personId: owner.personId, role: "evaluator" },
+    );
+    const { cookie, personId } = await staffSession();
+    const original = await t.db.select().from(jobs);
+    const { calls } = await recordPostingCommits();
+    // Revoke the creator's membership after the route's full-staff check.
+    const duplicate = postings.duplicatePosting;
+    const copy = vi
+      .spyOn(postings, "duplicatePosting")
+      .mockImplementationOnce(async (context, input) => {
+        await removeOrgMember(getDb(), context, { personId });
+        return duplicate(context, input);
+      });
+    onTestFinished(() => copy.mockRestore());
+
+    const result = await runAction(cookie, { _action: "duplicate-job", sourceJobId, _panel: "1" });
+
+    expect(dataStatusOf(result)).toBe(400);
+    expect(dataOf(result)).toEqual({ error: expect.any(String) });
+    expect(await t.db.select().from(jobs)).toEqual(original);
+    expect(calls).toEqual([]);
   });
 
   it("assigns the creator when no original owners remain eligible", async () => {
