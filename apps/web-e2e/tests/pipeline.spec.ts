@@ -479,6 +479,10 @@ test("The employer follows the Pipeline tab through scheduling, acceptance and h
   await expect(page.getByTestId("hire-section")).toContainText(
     `on ${hireStartDate} and start the new one on ${start}`,
   );
+  // As above: Escape counts only once focus has reached cancel.
+  await expect(
+    page.getByTestId("hire-section").locator("[data-confirm-cancel='true']"),
+  ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
   await open.click();
