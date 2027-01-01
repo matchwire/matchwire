@@ -115,6 +115,29 @@ A notification is also where person data most easily leaks across organizations:
   the scout flow retired) and hiring-side-only
   `interview_slot_confirmation_nudge`; its API rejects either rather than
   persisting an override that cannot affect the signed-in candidate.
+- **A kind that a module adds says itself how it goes out.** The core list of
+  preference kinds and the core copy catalog know core kinds only. An added
+  kind goes out by email and push when its entry has `send`: the subject and
+  the body in every language, the page that the link opens, and one way to
+  stop the notice. Without `send` the kind stays in the log. The way to stop
+  it is one of two. `settingsRow` is a line in the staff notification
+  settings, on by default, which several kinds can share. Its choices are
+  rows of `notification_preferences` under the line's own key, written by
+  `setNotificationPreference`. `askedFor` is for a notice that the person
+  asked for on another screen: no setting is read, and the email ends with
+  the sentence that says how to stop it (ADR-0147). `send` is plain data, so
+  the core keeps the recipient check, the suppression ledger, the retries and
+  the dedupe for every kind, and a module cannot send past them.
+- **A recorded event of an added kind is never sent later.** A module's
+  periodic work publishes the same event again under the same key, and the
+  lock is per channel. Without a further rule, a kind that gains `send`, or a
+  person who turns a channel on, would receive events recorded long before.
+  So `publishNotification` adds no email or push to a key of such a kind that
+  already has a row, and a publish that loses the record's lock to another
+  one takes no lock for email or push. The rows of one publish are written in
+  one transaction, so a send that stopped after its row was written is still
+  picked up by the next publish. Core kinds keep the behaviour described
+  under Consequences.
 - **Subscriptions are a mutable preference, never capture.** `subscriptions`
   is erasable by design — `person_id` ON DELETE CASCADE —
   because a preference must die with its owner; its _effects_ (deliveries,
@@ -153,6 +176,13 @@ A notification is also where person data most easily leaks across organizations:
 - **Per-feature delivery tables** — exactly the loose collection this seam exists to prevent.
 - **Append-only subscriptions** — a preference must be erasable; only its effects
   are capture.
+- **Let the module send its own email for the kinds it adds** — no release of
+  the core would be needed, but the module could offer neither push nor a
+  settings line, and the retries and the suppression check would exist twice.
+- **Pass functions in `send`, for example to ask the module at send time
+  whether the person still wants the notice** — an entry could then no longer
+  be compared, frozen and checked at boot. The cost of plain data is small: a
+  notice already queued when the person stops it can still arrive.
 - **Declare the side on the kind, and ask the event only for the kinds that
   reach both sides** — fewer publishers change, but a publisher of such a kind
   that forgets the field is refused only at run time, inside a publish that
@@ -208,3 +238,4 @@ A notification is also where person data most easily leaks across organizations:
   `(recipient, kind, channel, dedupe_key)`. Changing only the organization
   cannot create a second delivery row. If another channel starts participating
   later, publishing the same event again can add a row for that channel.
+  Email and push of an added kind are the exception described under Decision.

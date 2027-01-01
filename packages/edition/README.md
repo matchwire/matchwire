@@ -422,8 +422,9 @@ notification kinds an EE module adds beside the core ones. An item,
 An entry may also have `send`, which says how the kind goes out by email and
 push.
 
-This version checks `send` when the server starts and does nothing with it yet:
-the channels, the send workers and the settings know the core kinds only.
+Do not ship a kind with `send` on this version yet. The channels queue its
+notices, but the send workers cannot write them: they send nothing and record
+that the kind has no copy. The staff settings do not show its line either.
 
 ```ts
 send: {
@@ -444,8 +445,9 @@ send: {
   The module publishes only to people who still ask for it. A `workClass` of
   `announcement` goes out this way only.
 
-Without `send`
-the kind stays in the log and a job's webhook
+An event that is already recorded under its `dedupeKey` is never sent by email
+or push later, so a periodic publish may repeat the key. Without `send` the
+kind stays in the log and a job's webhook
 ([ADR-0068](../../docs/decisions/0068-notification-delivery-log-as-capture-render-at-read-channel-abstraction-mutable-subscriptions.md)).
 This package declares the slot and the item type, spelled with strings, and
 nothing else: the vocabulary and its checks live in `@matchwire/schema`, which

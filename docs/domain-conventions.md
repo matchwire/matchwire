@@ -659,7 +659,10 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   is first read — every boot that loads the edition calls it as its next
   statement (`scripts/edition-boot-points.test.mjs`) — and an added kind is always addressed to staff, never about a
   person, and ungated — what a candidate can receive is derived from the core
-  kinds alone. Read a kind's spec with `notificationKindSpec` and the list
+  kinds alone. An added kind goes out by email and push only when its entry
+  has `send`, and email or push never joins a key of such a kind that is
+  already recorded. Ask `externalNotificationSettingFor` what decides email
+  and push for a kind, never the core list of preference kinds. Read a kind's spec with `notificationKindSpec` and the list
   with `notificationKinds()`, never from module scope: the additions are
   fixed from the first read on. The page read of the log
   (`listNotificationDeliveriesPage`) leaves out a row whose kind is not in

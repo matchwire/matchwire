@@ -12,6 +12,7 @@ import {
 } from "@matchwire/edition";
 import { toConsentEvent } from "./consent";
 import {
+  addedNotificationKindSend,
   canDisclose,
   type ConsentState,
   type DisclosureDecision,
@@ -19,6 +20,7 @@ import {
   type NotificationAddressee,
   type NotificationChannelName,
   type NotificationEvent,
+  NOTIFICATION_EXTERNAL_CHANNELS,
   type NotificationKind,
   type NotificationSubjectKind,
   notificationEventSchema,
@@ -229,6 +231,10 @@ export async function resolveNotificationJobId(
   }
 }
 
+function goesOutside({ name }: NotificationChannel): boolean {
+  return (NOTIFICATION_EXTERNAL_CHANNELS as readonly string[]).includes(name);
+}
+
 /** Internal sentinel: rolls back the publish transaction on a lost dedupe race. */
 class DeduplicatedError extends Error {
   constructor() {
@@ -252,7 +258,9 @@ class DeduplicatedError extends Error {
  *    axis (ADR-0068). The dedupe
  *    scope is per channel; when EVERY requested channel already
  *    delivered, writes nothing and returns `deduplicated` (idempotent
- *    publish — safe for job retries).
+ *    publish — safe for job retries). A kind a loaded module added is held
+ *    to more: once any row of the key exists, email and push never join it,
+ *    because its publishers repeat old events under the same key.
  * 4. In one transaction: one delivery row per requested channel. No
  *    disclosure receipt is written — the gate's consent read is the
  *    crossing's own record (ADR-0067 convention).
@@ -346,6 +354,7 @@ export async function publishNotification(
   // dedupe-keyed event fans out to in_app AND webhook without
   // double-delivering either.
   let publishChannels: readonly NotificationChannel[] = participating;
+  const isAddedKind = addedNotificationKindSend(parsed.kind) !== undefined;
   // Channels whose row already exists for this dedupe key, paired with that
   // row: re-DISPATCHED below (never re-inserted). This is the at-least-once
   // recovery seam: on a pool-db publish the capture row commits
@@ -366,7 +375,11 @@ export async function publishNotification(
         ),
       );
     const deliveredByChannel = new Map(existing.map((row) => [row.channel, row]));
-    publishChannels = participating.filter((channel) => !deliveredByChannel.has(channel.name));
+    const isTooLate = (channel: NotificationChannel) =>
+      isAddedKind && existing.length > 0 && goesOutside(channel);
+    publishChannels = participating.filter(
+      (channel) => !deliveredByChannel.has(channel.name) && !isTooLate(channel),
+    );
     for (const channel of participating) {
       const delivery = deliveredByChannel.get(channel.name);
       if (delivery !== undefined) redispatch.push({ channel, delivery });
@@ -391,19 +404,31 @@ export async function publishNotification(
       let wonChannels = publishChannels;
       if (parsed.dedupeKey !== undefined) {
         const dedupeKey = parsed.dedupeKey;
-        const locks = await tx
-          .insert(notificationDedupe)
-          .values(
-            publishChannels.map((channel) => ({
-              recipientToken: parsed.recipientToken,
-              kind: parsed.kind,
-              channel: channel.name,
-              dedupeKey,
-            })),
-          )
-          .onConflictDoNothing()
-          .returning();
-        const lockedChannels = new Set(locks.map((lock) => lock.channel));
+        const lock = async (wanted: readonly NotificationChannel[]) =>
+          wanted.length === 0
+            ? []
+            : await tx
+                .insert(notificationDedupe)
+                .values(
+                  wanted.map((channel) => ({
+                    recipientToken: parsed.recipientToken,
+                    kind: parsed.kind,
+                    channel: channel.name,
+                    dedupeKey,
+                  })),
+                )
+                .onConflictDoNothing()
+                .returning();
+        // The same rule against a concurrent publish: take the record's locks
+        // first, and email's and push's only when none of those was lost.
+        const first = isAddedKind
+          ? publishChannels.filter((channel) => !goesOutside(channel))
+          : publishChannels;
+        const locks = await lock(first);
+        if (first.length < publishChannels.length && locks.length === first.length) {
+          locks.push(...(await lock(publishChannels.filter(goesOutside))));
+        }
+        const lockedChannels = new Set(locks.map(({ channel }) => channel));
         wonChannels = publishChannels.filter((channel) => lockedChannels.has(channel.name));
         if (wonChannels.length === 0) {
           // A concurrent publish with the same dedupeKey won the race. Throw
