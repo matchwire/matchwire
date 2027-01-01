@@ -1,6 +1,6 @@
 # 0271 — Scheduled runs are defined in the harness config and registered on a machine only by the maintainer
 
-Status: Accepted (2026-12-10)
+Status: Accepted (2026-12-10), amended 2027-01-01 — a task whose definition is gone is paused
 
 ## Context
 
@@ -94,11 +94,12 @@ The maintainer types `reconcile-schedules` in a session of the repository, and
 typing it is the agreement to everything it then does. It creates the task of
 each definition the open account lacks. It updates a task whose cron, prompt,
 title or named model differs, and resumes it when it is paused. It pauses a
-second enabled task of the same definition. It asks nothing, waits for
-nothing, and ends with what it did. It changes the open account only, since
-the task tools reach no other. Another account gets the same from the same
-command typed while that account is open, and the command never tells the
-maintainer to open one, to start it again or to wait.
+second enabled task of the same definition, and a task whose definition was
+removed or renamed. It asks nothing, waits for nothing, and ends with what it
+did. It changes the open account only, since the task tools reach no other.
+Another account gets the same from the same command typed while that account
+is open, and the command never tells the maintainer to open one, to start it
+again or to wait.
 
 The first registration on a machine is named `<taskPrefix><id>`. A further
 account's registration is named `<taskPrefix><id>-<n>`, with `n` from 2,
@@ -120,8 +121,14 @@ From any other session nothing is created and the reason is said. A task of a
 definition's name whose folder lies under the main checkout was created from
 a worktree and is paused, never deleted, because a deletion cannot be undone.
 The same name in any other folder is another repository's task, since the
-prefix is not unique on a machine, and it is neither counted nor touched. A
-task whose name no definition owns is never touched.
+prefix is not unique on a machine, and it is neither counted nor touched.
+
+An enabled task in the main checkout that has the prefix and that no
+definition owns is paused too. Until 2027-01-01 the command left it alone.
+That day `file-main-reds` and two loops left the config, and their tasks would
+have gone on starting skills that no longer exist. The prefix in this folder
+therefore belongs to the definitions, and a task registered by hand takes a
+name without it. Any other task that no definition owns is never touched.
 
 A committed definition starts nothing. No loop unit and no scheduled run
 writes a registration, its own included: only the maintainer's typing starts
@@ -216,8 +223,11 @@ run is where a start's age is read.
   repository defines a Codex run, and the inventory would again be collected
   by the session. It is built when a definition exists to build it against.
 - **Pause every task whose name starts with the prefix and that no
-  definition owns.** Rejected: the prefix is shared by other repositories and
-  by tasks the maintainer made by hand.
+  definition owns, whatever its folder.** Rejected: the prefix is shared by
+  other repositories. Only such a task in the main checkout is paused
+  (decision 2).
+- **Delete a task whose definition is gone.** Rejected: a deletion cannot be
+  undone, and a paused task starts nothing.
 
 - **Drop the number from the internal name.** Rejected: the prompt folder is
   shared by every account, and the application refuses a second task of the
@@ -303,9 +313,12 @@ run is where a start's age is read.
   account is where it is read.
 - A pause made by hand does not survive the command: it resumes the task. A
   run that should stop is removed from the config.
-- A definition removed from the config leaves its task registered. The
-  command reads only names a definition owns.
-- A task that starts a defined skill under a name no definition owns is not
+- A definition removed from the config leaves its task running until the
+  command is typed under that account. The task then stays in the
+  application's list, paused, until the maintainer deletes it.
+- A task registered by hand in the main checkout under a name with the prefix
+  is paused by the command.
+- A task that starts a defined skill under a name without the prefix is not
   seen.
 - The reading of the per-account files exists because the task tools show
   one account. It knows the layout of one application on macOS and the names

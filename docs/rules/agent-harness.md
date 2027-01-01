@@ -85,7 +85,8 @@ It neither reads nor changes Codex automations.
   Here `mw-repair-main-reds` and `mw-repair-main-reds-2` both show
   `mw-repair-main-reds`, the default `<taskPrefix><id>` title. An optional
   `title` applies to every account.
-- Create only in main. Pause this checkout’s worktree tasks. Never delete them.
+- Create only in main. Pause this checkout’s worktree tasks and the tasks whose
+  definition is gone. Never delete them.
 
 ## Let CI file the failures on `main`
 
