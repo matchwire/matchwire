@@ -201,10 +201,11 @@ documents and external exports, can only be changed by migrating every row.
    PR body (`packages/mcp/contracts/README.md`). The strict parse has no v1
    acceptance window; a caller sending `source` is refused at the boundary.
 
-   Employment v3 dropped `organizationId` and `requisitionId`. The writer
-   took the organization from the request and the opening from the selection.
-   It built and parsed the document in one process, so the change needed no
-   acceptance window. Both earlier snapshots remained available until the
+   Versions 1 and 2 of the Employment schema required `organizationId` and
+   allowed an optional `requisitionId`. Version 3 omitted both fields. The
+   writer took the organization from the request and the opening from the
+   selection. It built and parsed the document in one process, so the change
+   needed no acceptance window. Both earlier snapshots remained available until the
    document itself ended (ADR-0066, point 4). All three URIs now follow point 3.
 
    The `unit` of a desired salary in CandidateProfile is always `YEAR`, and
