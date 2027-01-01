@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.7](https://github.com/matchwire/matchwire/compare/v0.14.6...v0.14.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** answer delegated interview proposals on agreed terms ([#128](https://github.com/matchwire/matchwire/issues/128)) ([bb05fcb](https://github.com/matchwire/matchwire/commit/bb05fcbd357310bb6502384b409840291a2861c1))
+
 ## [0.14.6](https://github.com/matchwire/matchwire/compare/v0.14.5...v0.14.6) (2027-01-01)
 
 
