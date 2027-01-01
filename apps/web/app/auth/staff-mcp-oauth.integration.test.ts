@@ -1284,6 +1284,10 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
       expect(await runConsentAction(staff.cookie, { ...post, ...changed })).toMatchObject({
         init: { status: 400 },
       });
+      const colleague = await staffCookie(undefined, role);
+      expect(await runConsentAction(colleague, { ...post, ...shown })).toMatchObject({
+        init: { status: 400 },
+      });
       const other = first(
         await t.db
           .insert(organizations)
