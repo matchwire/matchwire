@@ -6,9 +6,24 @@ import {
   orgMembersRowMenuPoint,
 } from "@matchwire/edition";
 import { ORG_MEMBER_ROLES, type OrgMemberRole } from "@matchwire/schema";
-import { type CSSProperties, type FormEvent, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type FormEvent,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
-import { data, Form, useLocation, useNavigate, useNavigation, useSearchParams } from "react-router";
+import {
+  data,
+  Form,
+  UNSAFE_DataRouterContext,
+  useLocation,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { FragmentPoint, webFragmentData } from "../components/fragment-point";
 import { InPageLens } from "../components/in-page-lens";
 import { orgActionErrorLabel } from "../components/org-action-labels";
@@ -895,7 +910,8 @@ function MembersToolRow({
 }) {
   const { t } = useTranslation("org");
   const navigate = useNavigate();
-  const { state: moving } = useNavigation();
+  const { state: moving, location: destination } = useNavigation();
+  const router = useContext(UNSAFE_DataRouterContext)?.router;
   const [draft, setDraft] = useState<{ q: string; role: string } | null>(null);
   const { key: landing, pathname } = useLocation();
   // biome-ignore lint/correctness/useExhaustiveDependencies: the location key IS the signal that a landing happened, even one that carried the same q/role
@@ -907,6 +923,15 @@ function MembersToolRow({
         : null,
     );
   }, [landing, moving, q, role, debounceRef]);
+  const leaving = destination !== undefined && destination.pathname !== pathname;
+  useLayoutEffect(() => {
+    const cancel = () => {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = undefined;
+    };
+    if (leaving) cancel();
+    return cancel;
+  }, [debounceRef, leaving]);
   const shown = draft ?? { q, role: role ?? "" };
   const search = (form: HTMLFormElement) => {
     clearTimeout(debounceRef.current);
@@ -955,7 +980,13 @@ function MembersToolRow({
           const form = event.currentTarget.form;
           setDraft({ q: event.currentTarget.value, role: shown.role });
           clearTimeout(debounceRef.current);
+          if (leaving) return;
           debounceRef.current = setTimeout(() => {
+            debounceRef.current = undefined;
+            // A departure can start before React draws its pending state.
+            const state = router?.state;
+            if (state && (state.navigation.location ?? state.location).pathname !== pathname)
+              return;
             if (form !== null) search(form);
           }, 300);
         }}

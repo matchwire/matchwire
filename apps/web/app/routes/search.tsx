@@ -6,17 +6,29 @@ import {
   frameFromProfile,
   FULL_OFFICE_FREQUENCY,
   type JobFacts,
+  salaryRowsAfterLocationChange,
 } from "@matchwire/schema";
 import {
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
-  useEffect,
+  useContext,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { data, Form, Link, redirect, useSearchParams } from "react-router";
+import {
+  data,
+  Form,
+  Link,
+  redirect,
+  useSearchParams,
+  useLocation,
+  useNavigation,
+  type NavigateOptions,
+  UNSAFE_DataRouterContext,
+} from "react-router";
 import { CONDITIONS_EMPLOYMENT_TYPE_ORDER } from "../components/conditions/conditions-module";
 import { InPageLens } from "../components/in-page-lens";
 import { landingOptions } from "../components/landing-focus";
@@ -24,7 +36,7 @@ import { employmentTypeLabel, remoteWorkOptions, salaryLabel } from "../componen
 import { isImeCommitEnter } from "../components/search/ime-guard";
 import { jobLocationsLabel, locationPreferenceLabel } from "../components/location-labels";
 import { salaryAmountLabel } from "../components/salary-labels";
-import { inPageMoveLinkProps, useInPageTabMove } from "../lib/in-page-move";
+import { inPageMoveOptions, inPageMoveLinkProps, useInPageTabMove } from "../lib/in-page-move";
 import { formatNumber } from "../lib/intl-format";
 import { pageRailHeight } from "../lib/page-rail-height";
 import { interestAgoLabel, publishedAgoLabel } from "../lib/published-time";
@@ -35,6 +47,7 @@ import { ChipRemoveButton } from "../components/ui/chip";
 import { cn, FOCUS_RING, STANDALONE_LINK_CLASSES } from "../components/ui/cn";
 import { Disclosure, DisclosureContent, DisclosureTrigger } from "../components/ui/disclosure";
 import { EmptyState } from "../components/ui/empty-state";
+import { Spinner } from "../components/ui/icons";
 import { Input } from "../components/ui/input";
 import { officeFrequencyRangeLabel } from "../components/ui/office-frequency-range";
 import { PageHeader } from "../components/ui/page-header";
@@ -56,7 +69,6 @@ import {
   BROWSE_PAGE_SIZE,
   familyTokens,
   legacySearchRedirect,
-  OVERLAY_FAMILIES,
   type OverlayFamily,
   paramsAfterFamilyEdit,
   parseSearchOverlay,
@@ -170,11 +182,12 @@ export async function loader({ request, context: routerContext }: Route.LoaderAr
       },
       overridden: effective.overridden,
       anyOverride: effective.anyOverride,
+      // The salary baseline depends on the locations in the next search.
+      savedSalaryRows: saved.salaryRows.map(({ currency, min, unit }) => ({ currency, min, unit })),
       // Canonical-form baselines for rebuilding the URL on the client.
       baselineTokens: {
         occ: familyTokens("occ", { occupationIds: saved.occupationIds }),
         loc: familyTokens("loc", { locations: saved.locations }),
-        sal: familyTokens("sal", { salaryRows: effective.salaryBaseline }),
         office: familyTokens("office", { officeFrequency: saved.officeFrequency }),
         emp: familyTokens("emp", { employmentTypes: saved.employmentTypes }),
         // Skills have no saved value (ADR-0242): the baseline is always empty.
@@ -267,46 +280,137 @@ function JobRowCard({
   );
 }
 
+type BandDraft = {
+  occ?: OccupationSelection[];
+  loc?: string[];
+  sal?: DesiredSalaryRow[];
+  office?: DesiredOfficeFrequency;
+  emp?: EmploymentType[];
+  skl?: string[];
+};
+
 /**
- * One overlay family's value with a debounced URL write: local draft for
- * responsive typing, `setSearchParams(..., { replace: true })` after the
- * debounce — the loader re-run is the ONE source that updates every reader.
+ * Every edit starts with the preceding edit's URL, including one still
+ * loading. Only the controls show the draft. The loader owns chips, counts
+ * and rows, and supplies normalized controls when the last read settles.
  */
-function useFamilyDraft<Value>(
-  loaderValue: Value,
-  write: (next: Value) => void,
-): [Value, (next: Value) => void, () => void] {
-  const [draft, setDraft] = useState(loaderValue);
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const loaderKey = JSON.stringify(loaderValue);
-  // Adopt navigation-driven values unless a local edit is still pending.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: loaderKey is the serialized loaderValue
-  useEffect(() => {
-    if (pending.current === null) setDraft(loaderValue);
-  }, [loaderKey]);
-  useEffect(
-    () => () => {
-      if (pending.current !== null) clearTimeout(pending.current);
-    },
-    [],
-  );
-  const edit = (next: Value) => {
-    setDraft(next);
-    if (pending.current !== null) clearTimeout(pending.current);
-    pending.current = setTimeout(() => {
-      pending.current = null;
-      write(next);
+function useBandDraft(
+  search: URLSearchParams,
+  setSearch: ReturnType<typeof useSearchParams>[1],
+  baseline: Route.ComponentProps["loaderData"]["baselineTokens"],
+  savedSalaryRows: DesiredSalaryRow[],
+) {
+  const router = useContext(UNSAFE_DataRouterContext)?.router;
+  const location = useLocation();
+  const navigation = useNavigation();
+  const [draft, setDraft] = useState<BandDraft>({});
+  type Batch = {
+    origin: string;
+    params: URLSearchParams;
+    fields: BandDraft;
+    timer?: ReturnType<typeof setTimeout>;
+    sent?: object;
+  };
+  const pending = useRef<Batch | null>(null);
+  const current = (): Batch =>
+    pending.current ?? { origin: location.key, params: search, fields: {} };
+
+  // React can still be drawing the old page after the router starts a move.
+  // Check the router itself again when the timer fires.
+  useLayoutEffect(() => () => clearTimeout(pending.current?.timer), []);
+  useLayoutEffect(() => {
+    const batch = pending.current;
+    if (
+      !batch ||
+      router?.state.location.key !== location.key ||
+      router.state.navigation.location !== navigation.location
+    )
+      return;
+    if (navigation.location) {
+      if (navigation.location.state === batch.sent) return;
+    } else if (
+      batch.timer !== undefined &&
+      (location.state === batch.sent || location.key === batch.origin)
+    ) {
+      return;
+    }
+    clearTimeout(batch.timer);
+    pending.current = null;
+    setDraft({});
+  }, [location, navigation, router]);
+
+  // A location edit can remove or restore a saved salary. Compare an
+  // edited salary with the default for the pending URL, in either edit order.
+  const syncSalary = (batch: Batch) => {
+    if (batch.fields.sal === undefined) return;
+    const locations = batch.params.has("loc")
+      ? batch.params.getAll("loc").filter(Boolean)
+      : baseline.loc;
+    const salaryRows = salaryRowsAfterLocationChange(savedSalaryRows, baseline.loc, locations);
+    batch.params = paramsAfterFamilyEdit(
+      batch.params,
+      "sal",
+      familyTokens("sal", { salaryRows: batch.fields.sal }),
+      familyTokens("sal", { salaryRows }),
+    );
+  };
+
+  const syncEdit = (batch: Batch, family: OverlayFamily) => {
+    if (family !== "sal") {
+      const { occ, loc, emp, office, skl } = batch.fields;
+      const tokens = familyTokens(family, {
+        occupationIds: occ && [...new Set(occ.map((entry) => entry.id))],
+        locations: loc,
+        employmentTypes: emp,
+        officeFrequency: office,
+        skills: skl,
+      });
+      batch.params = paramsAfterFamilyEdit(batch.params, family, tokens, baseline[family]);
+    }
+    if (family === "loc" || family === "sal") syncSalary(batch);
+  };
+
+  const edit = <K extends OverlayFamily>(family: K, value: Required<BandDraft>[K]) => {
+    const batch = current();
+    clearTimeout(batch.timer);
+    batch.fields = { ...batch.fields, [family]: value };
+    syncEdit(batch, family);
+    pending.current = batch;
+    setDraft(batch.fields);
+    batch.timer = setTimeout(() => {
+      delete batch.timer;
+      const state = router?.state;
+      if (
+        state &&
+        (state.navigation.location ?? state.location).key !== location.key &&
+        (state.navigation.location ?? state.location).state !== batch.sent
+      )
+        return;
+      const options = inPageMoveOptions();
+      batch.sent = { ...options.state, searchConditions: true };
+      setSearch(batch.params, { ...options, state: batch.sent, replace: true });
     }, BAND_DEBOUNCE_MS);
   };
-  // Cancel pending timers before chip removal or reset navigation so stale edits
-  // cannot overwrite the navigated URL.
-  const cancel = () => {
-    if (pending.current !== null) {
-      clearTimeout(pending.current);
-      pending.current = null;
-    }
+
+  // Removing a chip commits the other edits in the same navigation so a
+  // later timer cannot restore the removed chip or steal the focus landing.
+  const remove = (options: NavigateOptions, family?: OverlayFamily) => {
+    const batch = current();
+    clearTimeout(batch.timer);
+    delete batch.timer;
+    batch.params = family
+      ? paramsWithoutFamily(batch.params, family)
+      : paramsWithoutOverrides(search);
+    batch.fields = family ? { ...batch.fields } : {};
+    if (family) delete batch.fields[family];
+    if (family === "loc") syncSalary(batch);
+    batch.sent = { ...options.state };
+    pending.current = batch;
+    setDraft(batch.fields);
+    setSearch(batch.params, { ...options, state: batch.sent });
   };
-  return [draft, edit, cancel];
+
+  return { draft, edit, remove, refreshing: navigation.location?.state?.searchConditions === true };
 }
 
 export default function SearchPage({ loaderData }: Route.ComponentProps) {
@@ -335,12 +439,8 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
   // before the verdict is heard here as another hand's (D-248) — the pressed
   // star or button is still on the page and is its retry.
   const sendFailed = useSendFailed(undefined);
-  // A tab switch or a browse page turn is an in-page move (D-242): the root
-  // scrim stays away, the pressed tab's underline moves at once, and the
-  // search column wears the wait — not the rail, whose frame count does not
-  // change with the tab or the page and reads aloud (`aria-live`). The
-  // resolver is total: every destination names a tab, the default included.
-  // The keyword box's submission carries formData and stays the scrim's.
+  // Tabs and pages leave the count alone. Automatic condition changes
+  // refresh both columns. The keyword form still uses the global overlay.
   const move = useInPageTabMove((search) =>
     new URLSearchParams(search).get("tab") === "interests" ? "interests" : "browse",
   );
@@ -370,42 +470,13 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
       .filter((part): part is string => part !== null)
       .join(t("job.otherSeparator"));
 
-  const writeFamily = (family: OverlayFamily, tokens: string[]) => {
-    setSearchParams(
-      (previous) => paramsAfterFamilyEdit(previous, family, tokens, baselineTokens[family]),
-      { replace: true, preventScrollReset: true },
-    );
-  };
-
-  const [occDraft, editOccupations, cancelOcc] = useFamilyDraft<OccupationSelection[]>(
-    band.occupations,
-    // `occ` carries occupation numbers; the loader resolves their names back.
-    (next) =>
-      writeFamily(
-        "occ",
-        familyTokens("occ", { occupationIds: [...new Set(next.map((entry) => entry.id))] }),
-      ),
+  const { draft, edit, remove, refreshing } = useBandDraft(
+    searchParams,
+    setSearchParams,
+    baselineTokens,
+    loaderData.savedSalaryRows,
   );
-  const [locDraft, editLocations, cancelLoc] = useFamilyDraft<string[]>(band.locations, (next) =>
-    writeFamily("loc", familyTokens("loc", { locations: next })),
-  );
-  const [salDraft, editSalaryRows, cancelSal] = useFamilyDraft<DesiredSalaryRow[]>(
-    band.salaryRows,
-    (next) => writeFamily("sal", familyTokens("sal", { salaryRows: next })),
-  );
-  // The band's control always holds a range: no saved value is the whole
-  // scale here, while the condition row below shows no preference.
-  const [officeDraft, editOfficeFrequency, cancelOffice] = useFamilyDraft<DesiredOfficeFrequency>(
-    band.officeFrequency ?? FULL_OFFICE_FREQUENCY,
-    (next) => writeFamily("office", familyTokens("office", { officeFrequency: next })),
-  );
-  const [empDraft, editEmploymentTypes, cancelEmp] = useFamilyDraft<EmploymentType[]>(
-    band.employmentTypes,
-    (next) => writeFamily("emp", familyTokens("emp", { employmentTypes: next })),
-  );
-  const [sklDraft, editSkills, cancelSkl] = useFamilyDraft<string[]>(band.skills, (next) =>
-    writeFamily("skl", familyTokens("skl", { skills: next })),
-  );
+  const countBusy = move.busy && refreshing;
 
   // ---- Condition row: overridden families use chips; inherited families use
   // quiet text — except a family with no saved baseline, which says nothing
@@ -481,15 +552,6 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
     },
   ];
 
-  const cancelPendingEdits: Record<OverlayFamily, () => void> = {
-    occ: cancelOcc,
-    loc: cancelLoc,
-    sal: cancelSal,
-    office: cancelOffice,
-    emp: cancelEmp,
-    skl: cancelSkl,
-  };
-
   /**
    * A condition chip and the reset to saved preferences button disappear once
    * the changed URL loads. The chip takes its remove button with it, and
@@ -509,13 +571,11 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
     family: OverlayFamily,
     press: { currentTarget: HTMLElement; detail: number },
   ) => {
-    cancelPendingEdits[family]();
-    setSearchParams((previous) => paramsWithoutFamily(previous, family), condRowMove(press));
+    remove(condRowMove(press), family);
   };
 
   const resetOverrides = (press: { currentTarget: HTMLElement; detail: number }) => {
-    for (const family of OVERLAY_FAMILIES) cancelPendingEdits[family]();
-    setSearchParams((previous) => paramsWithoutOverrides(previous), condRowMove(press));
+    remove(condRowMove(press));
   };
 
   // Hidden inputs keep the override layer through the GET submit (q change
@@ -799,19 +859,25 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
                     <DisclosureContent className="mt-3 border-border-soft border-t pt-3">
                       {bandOpen ? (
                         <SearchBand
-                          occupations={occDraft}
-                          onOccupationsChange={editOccupations}
-                          locations={locDraft}
-                          onLocationsChange={editLocations}
-                          salaryRows={salDraft}
-                          onSalaryRowsChange={editSalaryRows}
-                          officeFrequency={officeDraft}
-                          onOfficeFrequencyChange={editOfficeFrequency}
+                          occupations={draft.occ ?? band.occupations}
+                          onOccupationsChange={(occupations) => edit("occ", occupations)}
+                          locations={draft.loc ?? band.locations}
+                          onLocationsChange={(locations) => edit("loc", locations)}
+                          salaryRows={draft.sal ?? band.salaryRows}
+                          onSalaryRowsChange={(salaryRows) => edit("sal", salaryRows)}
+                          officeFrequency={
+                            draft.office ?? band.officeFrequency ?? FULL_OFFICE_FREQUENCY
+                          }
+                          onOfficeFrequencyChange={(officeFrequency) =>
+                            edit("office", officeFrequency)
+                          }
                           employmentOptions={employmentOptions}
-                          employmentTypes={empDraft}
-                          onEmploymentTypesChange={editEmploymentTypes}
-                          skills={sklDraft}
-                          onSkillsChange={editSkills}
+                          employmentTypes={draft.emp ?? band.employmentTypes}
+                          onEmploymentTypesChange={(employmentTypes) =>
+                            edit("emp", employmentTypes)
+                          }
+                          skills={draft.skl ?? band.skills}
+                          onSkillsChange={(skills) => edit("skl", skills)}
                         />
                       ) : null}
                     </DisclosureContent>
@@ -986,7 +1052,12 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
             className="flex min-w-0 flex-col gap-3 min-[981px]:page-rail"
             aria-label={t("rail.label")}
           >
-            <div className={CARD_CLASSES} aria-live="polite" data-testid="search-count-card">
+            <div
+              className={CARD_CLASSES}
+              aria-live="polite"
+              aria-busy={countBusy || undefined}
+              data-testid="search-count-card"
+            >
               <p className="m-0 font-semibold text-fg-muted text-meta">{t("rail.kicker")}</p>
               <p className="m-0 mt-1">
                 <strong
@@ -996,6 +1067,7 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
                   {formatNumber(count.total, locale)}
                 </strong>
                 <span className="ml-1 text-fg-muted text-meta">{t("rail.countUnit")}</span>
+                {countBusy && move.overdue ? <Spinner className="ml-1 text-fg-muted" /> : null}
               </p>
               <p className="m-0 mt-1 text-fg-muted text-meta">{t("rail.countNote")}</p>
               {count.byCurrency.length >= 2 ? (
