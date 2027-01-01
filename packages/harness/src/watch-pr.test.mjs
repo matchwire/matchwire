@@ -1982,7 +1982,7 @@ test("the degradation warns once per head however many reads fail on it", (t) =>
 });
 
 // ---------------------------------------------------------------------------
-// The FAILED fossil on the run-set path. The retitle shape as ee#90
+// The FAILED fossil on the run-set path. The retitle shape as a consumer pull request
 // had it — `pr-title.yml` ran again on `edited` and passed, and the earlier
 // failed run stayed on the head — is forgiven by the gate's own key: the same
 // `workflow_id`, a LARGER run id, conclusion `success`. Everything narrower
@@ -2127,20 +2127,21 @@ test("a FAILURE-only head reads the run set once per poll until forgiven, then n
 // set reported it — four `PR title` runs, cancelled, cancelled, failure,
 // success, in run-id order. `automerge-gate.test.mjs` runs the same
 // four through the gate; both forgive three fossils and answer green.
-const EE90 = [
+const RETITLE_RUNS = [
   [40313529195, "CANCELLED"],
   [40313540541, "CANCELLED"],
   [40313562211, "FAILURE"],
   [40313742814, "SUCCESS"],
 ];
-const ee90Rollup = (rows) => rows.map(([run, conclusion]) => jobRow("commitlint", conclusion, run));
-const ee90Runs = (rows) =>
+const retitleRollup = (rows) =>
+  rows.map(([run, conclusion]) => jobRow("commitlint", conclusion, run));
+const retitleRunSet = (rows) =>
   rows.map(([run, conclusion]) =>
     wfRun(run, { workflow: PR_TITLE_WORKFLOW, conclusion: conclusion.toLowerCase() }),
   );
-test("the ee#90 head: two cancelled fossils and one failed one, all forgiven, failing-checks empty", (t) => {
-  const result = runWatch(t, [payload({ checks: ee90Rollup(EE90) }), MERGED], {
-    runs: ee90Runs(EE90),
+test("the four-run retitle head: two cancelled fossils and one failed one, all forgiven, failing-checks empty", (t) => {
+  const result = runWatch(t, [payload({ checks: retitleRollup(RETITLE_RUNS) }), MERGED], {
+    runs: retitleRunSet(RETITLE_RUNS),
   });
   assert.equal(result.status, 0, result.stdout);
   assert.doesNotMatch(result.stdout, /check FAILED/, result.stdout);
@@ -2156,15 +2157,15 @@ test("the ee#90 head: two cancelled fossils and one failed one, all forgiven, fa
   assert.match(result.stdout, /watch-pr: #12 baseline [^\n]*failing-checks=\[\]/, result.stdout);
 });
 
-test("the ee#90 head with the success run numbered BEFORE the failure stays check FAILED", (t) => {
+test("the four-run retitle head with the success run numbered BEFORE the failure stays check FAILED", (t) => {
   const reordered = [
     [40313529195, "SUCCESS"],
     [40313540541, "CANCELLED"],
     [40313562211, "CANCELLED"],
     [40313742814, "FAILURE"],
   ];
-  const result = runWatch(t, [payload({ checks: ee90Rollup(reordered) })], {
-    runs: ee90Runs(reordered),
+  const result = runWatch(t, [payload({ checks: retitleRollup(reordered) })], {
+    runs: retitleRunSet(reordered),
   });
   assert.equal(result.status, 6, result.stdout);
   assert.match(result.stdout, /watch-pr: #12 check FAILED: commitlint/, result.stdout);
