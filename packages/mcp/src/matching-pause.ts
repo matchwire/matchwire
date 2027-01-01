@@ -21,6 +21,21 @@ export async function isNewMatchingPaused(organizationId: string, db?: unknown):
     .accepts;
 }
 
+/** Keep the module's reasons out of discovery. Only the owner and job IDs matter. */
+export async function discoveryExclusion(
+  organizationId: string,
+  db?: unknown,
+): Promise<boolean | ReadonlySet<string>> {
+  const answer = await acceptsNewRelationship({
+    organizationId,
+    action: "start",
+    includeJobRefusals: true,
+    ...handle(db),
+  });
+  if (!answer.accepts) return true;
+  return answer.jobRefusals?.size ? new Set(answer.jobRefusals.keys()) : false;
+}
+
 /** The question's `db` member — present only when the caller holds a transaction. */
 function handle(db: unknown): { db?: unknown } {
   return db === undefined ? {} : { db };

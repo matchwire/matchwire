@@ -1163,6 +1163,37 @@ describe("the organization exclusion on the candidate face", () => {
     return { otherOrganizationId, ownIds, otherIds };
   }
 
+  it("applies a job stop only to its owner before counting or taking offset and cursor pages", async () => {
+    const { ownIds, otherIds } = await seedTwoEmployers();
+    // Include a foreign job deliberately. This owner cannot stop it.
+    const isOrganizationExcluded = async (id: string) =>
+      id === organizationId ? new Set([first(ownIds), first(otherIds)]) : false;
+    const options = { isOrganizationExcluded };
+    const frame = listFrame();
+    expect(await countPublishedJobsInFrame(t.db, frame, options)).toEqual({
+      total: 5,
+      newLast7Days: 5,
+      byCurrency: [{ currency: "JPY", count: 5, applied: "matched", bandSatisfied: 5 }],
+    });
+    const page = await listPublishedJobsInFrame(t.db, { frame, limit: 2 }, options);
+    expect(page.total).toBe(5);
+    expect(page.rows.map((row) => row.jobId)).toEqual([otherIds[0], ownIds[1]]);
+    if (page.nextCursor === null) throw new Error("missing continuation");
+    for (const boundary of [{ offset: 2 }, { cursor: page.nextCursor }]) {
+      const next = await listPublishedJobsInFrame(t.db, { frame, limit: 2, ...boundary }, options);
+      expect(next.rows.map((row) => row.jobId)).toEqual([otherIds[1], ownIds[2]]);
+    }
+    const hidden = await seed({ ...inFramePosting("Stopped"), skills: ["Go"] });
+    await publish(hidden);
+    const visible = await seed({ ...inFramePosting("Open"), skills: ["Go"] });
+    await publish(visible);
+    const narrowed = { isOrganizationExcluded: async () => new Set([hidden]) };
+    const skills = ["Go"];
+    expect((await countPublishedJobsInFrame(t.db, frame, { skills, ...narrowed })).total).toBe(1);
+    const result = await listPublishedJobsInFrame(t.db, { frame, skills }, narrowed);
+    expect(result.rows.map((row) => row.jobId)).toEqual([visible]);
+  });
+
   it("the count and the page drop the SAME organizations, the total and newLast7Days fall by the same number, the page fills to limit, and each organization is asked exactly once per read", async () => {
     const { otherOrganizationId, ownIds } = await seedTwoEmployers();
     const asked: string[] = [];

@@ -29,7 +29,7 @@ import {
   supportedLocaleSchema,
 } from "@matchwire/schema";
 import { z } from "zod";
-import { isNewMatchingPaused } from "./matching-pause";
+import { discoveryExclusion } from "./matching-pause";
 import {
   fillOccupations,
   OCCUPATION_ID_SENTENCE,
@@ -324,7 +324,7 @@ export const countJobsInFrameTool = defineTool({
     // relationships has its postings counted out, through the same seam the
     // web /search rail passes — the read asks once per organization.
     const count = await countPublishedJobsInFrame(ctx.db, frame, {
-      isOrganizationExcluded: isNewMatchingPaused,
+      isOrganizationExcluded: discoveryExclusion,
     });
     return { personId, frame, count };
   },
@@ -450,7 +450,7 @@ export const listJobsInFrameTool = defineTool({
       // The count tool's exclusion, verbatim (ADR-0133): the candidate face
       // leaves out the postings of an organization not taking new
       // relationships.
-      isOrganizationExcluded: isNewMatchingPaused,
+      isOrganizationExcluded: discoveryExclusion,
       ...(cursor !== undefined && { cursor }),
       limit: limit ?? DEFAULT_LIST_LIMIT,
       surface: "mcp:job-frame-browse",

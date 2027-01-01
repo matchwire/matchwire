@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import {
   CANDIDATE_OR_ENGINE_VIEWER,
   type AnyDb,
+  type IsOrganizationExcluded,
   getJobPostingsByIds,
   JOB_POSTING_KEYED_FETCH_MAX_IDS,
   type JobPostingRecord,
@@ -57,9 +58,10 @@ export interface SearchJobsForViewerInput {
    * answer, asked once per owning organization of the loaded postings and
    * applied where the published-only belt is — before facets, the cut and
    * the log — on BOTH lanes, so an excluded company's name query and its
-   * dense hits alike come back silent. Absent = nothing is asked.
+   * dense hits alike come back silent. A set excludes only those jobs from
+   * that owner. Absent = nothing is asked.
    */
-  isOrganizationExcluded?: (organizationId: string) => Promise<boolean>;
+  isOrganizationExcluded?: (organizationId: string) => ReturnType<IsOrganizationExcluded>;
 }
 
 /** Injectable seams (defaults are the real ones), the `MatchDeps` pattern. */
@@ -190,17 +192,18 @@ export async function searchJobsForViewer(
   // organization of the published rows is asked exactly once, and its
   // postings leave the pool before facets, the cut and the log see them.
   const published = owners.filter((row) => row.publishedAt !== null);
-  const excludedOrganizations = new Set<string>();
+  const exclusions = new Map<string, boolean | ReadonlySet<string>>();
   if (input.isOrganizationExcluded !== undefined) {
     for (const organizationId of new Set(published.map((row) => row.organizationId))) {
-      if (await input.isOrganizationExcluded(organizationId)) {
-        excludedOrganizations.add(organizationId);
-      }
+      exclusions.set(organizationId, await input.isOrganizationExcluded(organizationId));
     }
   }
   const postings = new Map(
     published
-      .filter((row) => !excludedOrganizations.has(row.organizationId))
+      .filter(({ organizationId, jobId }) => {
+        const excluded = exclusions.get(organizationId);
+        return !excluded || (excluded !== true && !excluded.has(jobId));
+      })
       .map((row) => [row.jobId, row.posting] as const),
   );
   const admitted = (jobId: string) => {

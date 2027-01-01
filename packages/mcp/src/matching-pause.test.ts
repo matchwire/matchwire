@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertAcceptsNewRelationshipForJob,
   assertNewMatchingNotPaused,
+  discoveryExclusion,
   isJobExcluded,
   isNewMatchingPaused,
   matchingPauseRefusal,
@@ -346,4 +347,23 @@ it("asks for job refusals only when a person chose first and preserves both answ
   ]);
   await loadGate(oneRelationshipGate(() => ACCEPTS));
   expect(await check(tx, true)).toBeNull();
+});
+
+it("keeps reasons private and propagates gate errors on discovery", async () => {
+  const tx = {};
+  const gate = oneRelationshipGate(() => ({
+    accepts: true,
+    jobRefusals: new Map([["stop", JOB_REFUSES.refusal]]),
+  }));
+  await loadGate(gate);
+  expect(await discoveryExclusion("owner", tx)).toEqual(new Set(["stop"]));
+  expect(gate.calls).toEqual([
+    { organizationId: "owner", action: "start", db: tx, includeJobRefusals: true },
+  ]);
+  await loadGate(
+    oneRelationshipGate(() => {
+      throw new Error("unavailable");
+    }),
+  );
+  await expect(discoveryExclusion("owner")).rejects.toThrow("unavailable");
 });

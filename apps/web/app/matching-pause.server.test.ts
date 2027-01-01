@@ -14,6 +14,7 @@ import {
 } from "@matchwire/edition/testing";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  discoveryExclusion,
   isJobExcluded,
   isNewMatchingPaused,
   matchingPauseExclusion,
@@ -109,7 +110,9 @@ describe("the option that leaves paused organizations out of a count", () => {
     const { isOrganizationExcluded } = matchingPauseExclusion();
     const tx = { rollback: () => undefined };
     expect(await isOrganizationExcluded?.(organizationId, tx)).toBe(true);
-    expect(gate.calls).toEqual([{ organizationId, action: "start", db: tx }]);
+    expect(gate.calls).toEqual([
+      { organizationId, action: "start", db: tx, includeJobRefusals: true },
+    ]);
   });
 });
 
@@ -206,4 +209,37 @@ it("asks for job refusals only when a person chose first and preserves both answ
   ]);
   await loadGate(oneRelationshipGate(() => ACCEPTS));
   expect(await check(tx, true)).toBeNull();
+});
+
+it("keeps reasons private and propagates gate errors on discovery", async () => {
+  const tx = {};
+  const gate = oneRelationshipGate(() => ({
+    accepts: true,
+    jobRefusals: new Map([["stop", JOB_REFUSES.refusal]]),
+  }));
+  await loadGate(gate);
+  expect(await discoveryExclusion("owner", tx)).toEqual(new Set(["stop"]));
+  expect(gate.calls).toEqual([
+    { organizationId: "owner", action: "start", db: tx, includeJobRefusals: true },
+  ]);
+  await loadGate(
+    oneRelationshipGate(() => {
+      throw new Error("unavailable");
+    }),
+  );
+  await expect(discoveryExclusion("owner")).rejects.toThrow("unavailable");
+});
+
+it("reuses a job pause within a request and asks again on the next request", async () => {
+  const gate = oneRelationshipGate(() => ({
+    accepts: true,
+    jobRefusals: new Map([["stop", JOB_REFUSES.refusal]]),
+  }));
+  await loadGate(gate);
+  const request = newMatchingPauseMemo();
+  expect(await request("owner")).toEqual(new Set(["stop"]));
+  expect(await request("owner")).toEqual(new Set(["stop"]));
+  expect(gate.calls).toHaveLength(1);
+  await loadGate(oneRelationshipGate(() => ACCEPTS));
+  expect(await newMatchingPauseMemo()("owner")).toBe(false);
 });

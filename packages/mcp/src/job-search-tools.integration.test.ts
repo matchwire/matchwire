@@ -325,7 +325,8 @@ describe("search_job_postings leaves out an organization not taking new relation
       await t.db.insert(organizations).values({ name: "stopped organization" }).returning(),
     ).id;
     const hidden = await seedJob(posting(text), { organization: stoppedOrg });
-    const { asked } = await loadPausedOrganizations((id) => id === stoppedOrg);
+    const sibling = await seedJob(posting(text));
+    const { asked } = await loadPausedOrganizations((id) => id === stoppedOrg, [sibling.id]);
 
     const person = await connectedClient({
       credential: { scopes: ["*"], personId: null, realm: "candidate" },
@@ -346,7 +347,7 @@ describe("search_job_postings leaves out an organization not taking new relation
     try {
       const result = await call(employer.client, "search_job_postings", { query: text });
       expect(new Set(hitsOf(result).map((hit) => hit.jobId))).toEqual(
-        new Set([visible.id, hidden.id]),
+        new Set([visible.id, hidden.id, sibling.id]),
       );
       // The postings are two companies', so the staff member's agent reads
       // another party's text too, behind the mark.

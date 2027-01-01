@@ -719,6 +719,33 @@ describe("loadDiscovery at zero — the stopped employer's postings leave the pa
     return { stoppedOrganizationId, own, stopped };
   }
 
+  it("keeps a sibling in browse and text search, with one answer per request and only displayed impressions", async () => {
+    const person = await seedPerson({ index: false });
+    const open = await seedPublishedJob();
+    const stopped = await seedPublishedJob();
+    const { asked } = await loadPausedOrganizations(() => false, [stopped.id]);
+    const input = {
+      personId: person.id,
+      effective: defaultEffective(resumeDoc),
+      lens: "browse" as const,
+    };
+    const browse = await loadDiscovery({ ...input, query: "" });
+    expect(browse?.count.total).toBe(1);
+    expect(browse?.browse?.rows.map((row) => row.jobId)).toEqual([open.id]);
+    expect(asked).toEqual([organizationId]);
+    const search = await loadDiscovery(
+      { ...input, query: SHARED_TEXT },
+      { queryEmbeddings: { forPerson: () => fakeEmbedder.embed } },
+    );
+    expect(search?.count.total).toBe(1);
+    expect(search?.search).toMatchObject({ hits: [{ jobId: open.id }] });
+    expect(asked).toEqual([organizationId, organizationId]);
+    expect((await t.db.select().from(impressions)).map((row) => row.itemRef)).toEqual([
+      open.id,
+      open.id,
+    ]);
+  });
+
   it("AC1: the page and the count drop the stopped employer's posting, the request asks the gate once per organization, the rows shown are the rows logged; with balance the next read is today's", async () => {
     const person = await seedPerson({ index: false });
     const { stoppedOrganizationId, own, stopped } = await seedTwoEmployers();

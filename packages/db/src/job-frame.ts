@@ -441,21 +441,16 @@ function jobSatisfiesDesiredBand(rows: readonly DesiredSalaryRow[]): SQL {
 }
 
 /**
- * The candidate face's organization exclusion (ADR-0133): whether an
- * organization is taking new relationships now is the CALLER's answer —
- * resolved above this package, where the edition seam lives. Each read finds
- * the organizations holding a published posting inside its predicates and
- * asks each exactly once. The list turns the ones answered true into one more
- * arm of the WHERE its total and its page share, and the count leaves their
- * rows out of every number, so the total, the page and the rail's numbers
- * move as one and a page never comes back short. Absent = nothing is asked and no
- * extra statement is issued (today's SQL verbatim). Each read asks inside
- * its own transaction and hands it over, so an answer that has to be read is
- * read through it and never on a second connection (ADR-0265).
+ * A caller can exclude an organization (true), admit it (false), or
+ * exclude only the named jobs of that owner. Ask inside the reader's
+ * transaction so the gate needs no second connection (ADR-0265).
  */
-export type IsOrganizationExcluded = (organizationId: string, tx: Transaction) => Promise<boolean>;
+export type IsOrganizationExcluded = (
+  organizationId: string,
+  tx: Transaction,
+) => Promise<boolean | ReadonlySet<string>>;
 
-/** The list's `organization_id NOT IN (...)` arm for the organizations the caller's answer excludes; `undefined` when none. */
+/** Use the same exclusions before counts, pagination and impression logging. */
 async function excludedOrganizationsArm(
   tx: Transaction,
   predicates: readonly SQL[],
@@ -467,40 +462,18 @@ async function excludedOrganizationsArm(
     .from(jobs)
     .where(and(...predicates));
   const excluded: string[] = [];
-  for (const owner of owners) {
-    if (await isOrganizationExcluded(owner.organizationId, tx)) excluded.push(owner.organizationId);
-  }
-  return excluded.length === 0 ? undefined : notInArray(jobs.organizationId, excluded);
-}
-
-/**
- * The count's rows without the organizations the caller's answer excludes, added up by currency. The rows
- * themselves name the organizations to ask, so the person's conditions are evaluated in one statement.
- */
-async function acceptedCurrencyRows(
-  tx: Transaction,
-  rows: readonly (FrameCountRow & { organizationId: string })[],
-  isOrganizationExcluded: IsOrganizationExcluded,
-): Promise<FrameCountRow[]> {
-  const excluded = new Map<string, boolean>();
-  const byCurrency = new Map<string | null, FrameCountRow>();
-  for (const { organizationId, ...row } of rows) {
-    let isExcluded = excluded.get(organizationId);
-    if (isExcluded === undefined) {
-      isExcluded = await isOrganizationExcluded(organizationId, tx);
-      excluded.set(organizationId, isExcluded);
-    }
-    if (isExcluded) continue;
-    const sum = byCurrency.get(row.currency);
-    if (sum === undefined) {
-      byCurrency.set(row.currency, row);
-    } else {
-      sum.count += row.count;
-      sum.newCount += row.newCount;
-      sum.bandCount += row.bandCount;
+  const filters: SQL[] = [];
+  for (const { organizationId } of owners) {
+    const answer = await isOrganizationExcluded(organizationId, tx);
+    if (answer === true) excluded.push(organizationId);
+    else if (answer !== false && answer.size > 0) {
+      filters.push(
+        sql`(${jobs.organizationId} <> ${organizationId} OR ${jobs.id} <> ALL(${sql.param([...answer])}::uuid[]))`,
+      );
     }
   }
-  return [...byCurrency.values()];
+  if (excluded.length > 0) filters.push(notInArray(jobs.organizationId, excluded));
+  return and(...filters);
 }
 
 /**
@@ -508,9 +481,9 @@ async function acceptedCurrencyRows(
  * fall within the five-axis frame — total, per-currency breakdown, and the
  * fixed 7-day new-posting window — in one `GROUP BY` statement (the
  * ADR-0100 bounded-aggregate shape: O(matching set) in SQL, row transfer =
- * currency groups only, no posting document is Zod-parsed). With
- * `isOrganizationExcluded` the same statement also groups by organization, and
- * {@link acceptedCurrencyRows} adds up the rows that stay. The
+ * currency groups only, no posting document is Zod-parsed). When a caller
+ * supplies `isOrganizationExcluded`, first read the distinct owners in the
+ * frame and apply their answers to the aggregate in SQL. The
  * `count(*) FILTER` column shares the statement's WHERE, so "does
  * `newLast7Days` count the same frame?" is structure, not a checklist item.
  *
@@ -552,7 +525,7 @@ async function acceptedCurrencyRows(
  * so a job that only a lower salary lets in never satisfies the band. The
  * matching-facing faces (the report's market tiles, the home status row) pass
  * all three options; no other caller passes any of them. `isOrganizationExcluded`
- * is about the organization, not the person, and Search and the agent's count
+ * is about the organization and its jobs. Search and the agent's count
  * pass it too.
  * A `rejectFor.personId` that is not a UUID is refused before any query,
  * like the list input's own `organizationId` shape check. The band-only
@@ -620,18 +593,14 @@ export async function countPublishedJobsInFrame(
     // so it adds no extra row transfer.
     bandCount: sql<number>`count(*) FILTER (WHERE ${bandPredicate})::int`,
   };
-  const visible = and(isNotNull(jobs.publishedAt), jobRecruitingSql(), ...predicates);
-  const { isOrganizationExcluded } = options;
+  const visible = [isNotNull(jobs.publishedAt), jobRecruitingSql(), ...predicates];
   const rows: FrameCountRow[] = await withTransaction(db, async (tx) => {
-    if (isOrganizationExcluded === undefined) {
-      return tx.select(columns).from(jobs).where(visible).groupBy(currency);
-    }
-    const owned = await tx
-      .select({ organizationId: jobs.organizationId, ...columns })
+    const filter = await excludedOrganizationsArm(tx, visible, options.isOrganizationExcluded);
+    return tx
+      .select(columns)
       .from(jobs)
-      .where(visible)
-      .groupBy(jobs.organizationId, currency);
-    return acceptedCurrencyRows(tx, owned, isOrganizationExcluded);
+      .where(and(...visible, filter))
+      .groupBy(currency);
   });
 
   const rowCurrencies = new Set(parsed.salaryRows.map((row) => row.currency));

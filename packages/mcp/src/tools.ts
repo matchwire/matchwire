@@ -4,7 +4,7 @@ import {
   assertAcceptsNewRelationshipForJob,
   assertJobRecruiting,
   assertNewMatchingNotPaused,
-  isNewMatchingPaused,
+  discoveryExclusion,
 } from "./matching-pause";
 import { getJobPosting } from "@matchwire/db";
 import {
@@ -521,7 +521,7 @@ export const searchJobPostingsTool = defineTool({
         // taking new relationships now leave the result before the cut and
         // the log, through the same seam the web search passes.
         ...(ctx.credential.realm === "candidate" && {
-          isOrganizationExcluded: isNewMatchingPaused,
+          isOrganizationExcluded: discoveryExclusion,
         }),
       });
       const name = await occupationNamer(
