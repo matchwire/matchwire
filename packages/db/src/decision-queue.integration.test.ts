@@ -1594,6 +1594,37 @@ describe("newest-first order and counts", () => {
     ]);
   });
 
+  it("pages simultaneous replies by reference and rejects invalid offsets", async () => {
+    const personId = hoshino.id;
+    const jobId = await seedJob({ owners: [personId] });
+    const ids = [];
+    for (let i = 0; i < 3; i++) {
+      const candidate = await seedPerson(`Candidate ${i}`);
+      ids.push(await seedReplyDecision({ personId: candidate.id, jobId, waitingSince: at(1) }));
+    }
+    ids.sort();
+    for (const offset of [0, 2]) {
+      const result = await listEmployerDecisionsPage(t.db, context(), {
+        personId,
+        kind: "reply",
+        limit: 2,
+        offset,
+      });
+      expect(result.entries.map((entry) => entry.ref)).toEqual(ids.slice(offset, offset + 2));
+    }
+    await expect(
+      listEmployerDecisionsPage(t.db, context(), { personId, offset: 0 }),
+    ).rejects.toThrow(RangeError);
+    for (const offset of [-1, 1.5, Number.MAX_SAFE_INTEGER]) {
+      await expect(
+        listEmployerDecisionsPage(t.db, context(), { personId, kind: "reply", offset }),
+      ).rejects.toThrow(RangeError);
+      await expect(
+        listEmployerDecidedRecordsPage(t.db, context(), { viewerPersonId: personId, offset }),
+      ).rejects.toThrow(RangeError);
+    }
+  });
+
   it("refuses an out-of-range limit (cap 1..50), typed", async () => {
     for (const limit of [0, 51, 2.5]) {
       await expect(page(hoshino.id, { limit })).rejects.toThrow(RangeError);
@@ -1999,6 +2030,20 @@ describe("decision history", () => {
       },
     ]);
 
+    await t.db
+      .update(interviewSlots)
+      .set({ confirmedAt: cancelled.cancelledAt })
+      .where(eq(interviewSlots.id, slot.id));
+    for (const [offset, outcome] of ["cancelled", "confirmed"].entries()) {
+      const page = await listEmployerDecidedRecordsPage(t.db, context(), {
+        viewerPersonId: hoshino.id,
+        limit: 1,
+        offset,
+      });
+      expect(page.entries).toMatchObject([{ ref: slot.id, outcome }]);
+      expect(page.total).toBe(2);
+    }
+
     // The candidate's cancellation is the counterpart's fact: the confirmation
     // stays with its status, and no cancellation row lists.
     const second = await proposeInterviewSlot(t.db, context(), {
@@ -2167,6 +2212,14 @@ describe("decision history", () => {
     // The total is the organization's own five at every limit — the other
     // organization's record never counts.
     expect(whole.total).toBe(5);
+    for (const offset of [0, 2, 4]) {
+      const page = await listEmployerDecidedRecordsPage(t.db, context(), {
+        viewerPersonId: hoshino.id,
+        limit: 2,
+        offset,
+      });
+      expect(page).toEqual({ entries: whole.entries.slice(offset, offset + 2), total: 5 });
+    }
     for (const limit of [1, 2, 3]) {
       const start = await listEmployerDecidedRecordsPage(t.db, context(), {
         viewerPersonId: hoshino.id,

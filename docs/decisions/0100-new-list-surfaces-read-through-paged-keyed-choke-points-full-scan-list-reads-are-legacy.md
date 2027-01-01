@@ -32,20 +32,29 @@ surfaces migrate:
   grows without breaking callers. A page position has two spellings, each
   for one kind of reader: offset is the shape behind a person's numbered
   pager (the candidate's browse page and their own bounded lists, D-155, and
-  company staff's lists — the job ledger, the organization's members and
+  company staff's lists — the organization's members and
   pending invitations, a job's ended candidacies, the message inbox and the
   evaluation requests, D-180, D-181 and D-182 — and the anonymous job index,
   D-183), and
   keyset the shape of an agent's walk (`list_jobs_in_frame`, the scan),
   which must stay stable under concurrent writes and constant in depth. A
-  read only people page through carries offset alone. The Decisions page is
-  an exception. Its two histories and every tab except the company's matched
-  candidates carry no position. `listCandidateDecisionsPage`,
-  `listDecidedRecordsPage`, `listEmployerDecisionsPage` and
-  `listEmployerDecidedRecordsPage` take a `limit` and no offset: page N asks
-  for the first N × 10 rows and shows those after the first (N − 1) × 10.
-  The cost grows with N, so the page stops at ten pages for the candidate and
-  at five for the company (D-180), and it does not show the rows after them.
+  read only people page through carries offset alone.
+
+  Both Decisions pages let people reach every counted item (D-180).
+  `listCandidateDecisionsPage` and `listEmployerDecisionsPage` accept an
+  offset for one kind at a time. Each query skips rows in arrival order
+  before the app loads details. The candidate's frame, fact and match cards
+  come from other reads. The app slices those cards in their existing order,
+  as it does for matched candidates on the staff side. Mixed queues still
+  read from the start because derived cards can fall between SQL rows.
+  `listDecidedRecordsPage` and `listEmployerDecidedRecordsPage` page the
+  combined history, newest first. Each bounded query feeding that history
+  must supply up to offset plus limit rows in the same order.
+
+  The Jobs page is an exception. `listJobLedgerRows` returns all visible
+  jobs. The route needs them to build the owner choices and count the jobs
+  in each tab for the selected owner. It slices the selected tab in memory.
+
   A new list that people page through uses offset. A choke point both
   kinds of reader use serves both from one predicate set and refuses both
   spellings at once, so the two readers never disagree about what matches
@@ -55,6 +64,7 @@ surfaces migrate:
   sort key is COMPUTED — `COALESCE(latest message created_at, thread
 created_at)` via a `LEFT JOIN LATERAL` latest-1 probe, DESC/DESC row-value
   continuation — the precedent for paging an order no stored column carries.
+
 - **Keyed fetch** — `getCandidateProfilesByIds`: exactly
   `WHERE id IN (…) AND organization_id = ?`, bounded (≤500 ids, `RangeError`
   beyond), unknown and cross-organization ids silently omitted (the fail-closed

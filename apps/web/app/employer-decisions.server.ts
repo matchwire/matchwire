@@ -78,7 +78,7 @@ const context = (session: StaffSession) => ({ organizationId: session.organizati
 /** The session person's decision queue, newest first — one kind's tab when `kind` names it. */
 export async function listStaffDecisionsPage(
   session: StaffSession,
-  input: { limit?: number; kind?: EmployerDecisionKind } = {},
+  input: { offset?: number; limit?: number; kind?: EmployerDecisionKind } = {},
 ): Promise<EmployerDecisionsPage> {
   return await listEmployerDecisionsPage(getDb(), context(session), {
     personId: session.personId,
@@ -158,7 +158,7 @@ export interface StaffDecidedRecordsPage {
 /** The organization's shared decision log, newest first. */
 export async function listStaffDecidedRecords(
   session: StaffSession,
-  input: { limit?: number } = {},
+  input: { offset?: number; limit?: number } = {},
 ): Promise<StaffDecidedRecordsPage> {
   const page = await listEmployerDecidedRecordsPage(getDb(), context(session), {
     viewerPersonId: session.personId,

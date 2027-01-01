@@ -560,6 +560,32 @@ describe("listCandidateDecisionsPage", () => {
     }
   });
 
+  it("pages tied slots by reference and refuses an offset on a mixed queue", async () => {
+    const personId = candidate.id;
+    const refs = [];
+    for (let i = 0; i < 3; i++)
+      refs.push((await seedSlotDecision({ personId, waitingSince: at(1) })).candidacyId);
+    refs.sort();
+    for (const offset of [0, 2]) {
+      const page = await listCandidateDecisionsPage(t.db, {
+        personId,
+        kind: "slot",
+        limit: 2,
+        offset,
+      });
+      expect(page.entries.map((entry) => entry.ref)).toEqual(refs.slice(offset, offset + 2));
+    }
+    await expect(listCandidateDecisionsPage(t.db, { personId, offset: 0 })).rejects.toThrow(
+      RangeError,
+    );
+    for (const offset of [-1, 1.5, Number.MAX_SAFE_INTEGER]) {
+      await expect(
+        listCandidateDecisionsPage(t.db, { personId, kind: "slot", offset }),
+      ).rejects.toThrow(RangeError);
+      await expect(listDecidedRecordsPage(t.db, { personId, offset })).rejects.toThrow(RangeError);
+    }
+  });
+
   it("kind narrows the page to one arm with the same order, and a derived kind's tab reads only its own cards", async () => {
     await seedBusyWeek();
     const top = await listCandidateDecisionsTop(t.db, { personId: candidate.id, perKind: 1 });
@@ -709,6 +735,13 @@ describe("one decision per active fact uses its ID as ref and latest record as w
     const all = ["skills", "languages", "education", "certificates"];
     const tab = await listCandidateDecisionsPage(t.db, { personId: candidate.id, kind: "fact" });
     expect(tab.entries.map((entry) => entry.ref)).toEqual(all);
+    const later = await listCandidateDecisionsPage(t.db, {
+      personId: candidate.id,
+      kind: "fact",
+      offset: 2,
+      limit: 2,
+    });
+    expect(factRefs(later.entries)).toEqual(all.slice(2));
     const mixed = await listCandidateDecisionsPage(t.db, { personId: candidate.id });
     expect(factRefs(mixed.entries)).toEqual(all);
   });
@@ -1062,6 +1095,13 @@ describe("match cards with proposals inside and outside a round", () => {
     ];
     const tab = await listCandidateDecisionsPage(t.db, { personId: person.id, kind: "match" });
     expect(cardsOf(tab.entries)).toEqual(expected);
+    const window = await listCandidateDecisionsPage(t.db, {
+      personId: person.id,
+      kind: "match",
+      offset: 1,
+      limit: 2,
+    });
+    expect(cardsOf(window.entries)).toEqual(expected.slice(1, 3));
     const top = await listCandidateDecisionsTop(t.db, { personId: person.id, perKind: 3 });
     expect(top.match.totalCount).toBe(4);
     expect(cardsOf(top.match.entries)).toEqual(expected.slice(0, 3));
@@ -1213,6 +1253,16 @@ describe("listDecidedRecordsPage — the slot line's status and the interview ar
       }),
     ]);
     expect(after.total).toBe(before.total + 1);
+
+    await t.db
+      .update(interviewSlots)
+      .set({ respondedAt: cancelled.cancelledAt })
+      .where(eq(interviewSlots.id, own.id));
+    for (const [offset, recordType] of ["interview", "slot"].entries()) {
+      const page = await listDecidedRecordsPage(t.db, { personId: candidate.id, limit: 1, offset });
+      expect(page.entries).toMatchObject([{ ref: own.id, recordType }]);
+      expect(page.total).toBe(after.total);
+    }
 
     // The company's cancellation is the counterpart's fact: no interview line.
     const theirs = await proposeInterviewSlot(t.db, context(), {
