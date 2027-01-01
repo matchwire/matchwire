@@ -27,7 +27,7 @@ What the coordinator did on its own.
 | Name | Columns | Comment | Type |
 | ---- | ------- | ------- | ---- |
 | [public.candidate_standing_delegations](public.candidate_standing_delegations.md) | 4 | A candidate can delegate slot answers to the coordinator. Keep one setting per person and verb. A connected agent acts through its own authorization (ADR-0109). | BASE TABLE |
-| [public.delegation_consumptions](public.delegation_consumptions.md) | 9 | The coordinator can answer a slot without a tap from the candidate, so the answer must fail if the same transaction cannot record who acted. Keep identifying details out of the receipt. The slot records the actual answer (ADR-0109). | BASE TABLE |
+| [public.delegation_consumptions](public.delegation_consumptions.md) | 10 | The coordinator can answer a slot without a tap from the candidate, so the answer must fail if the same transaction cannot record who acted. Keep identifying details out of the receipt. The slot records the actual answer (ADR-0109). | BASE TABLE |
 | [public.agent_activity_events](public.agent_activity_events.md) | 8 | Agent activity event: the candidate-side job scan's pre-funnel activity — `considered` (entered consideration) / `frame_matched` (conditions matched) — feeding the candidate report's funnel head. CAPTURE (ADR-0064): append-only via the shared `forbid_mutation()` trigger (migration 0048), PII-free — the person appears only as an opaque `person_token`, deliberately with no persons FK. The choke point accepts `person_id` and resolves the token before writing. The only writer is `recordAgentActivityEventsIfNew` (`packages/db/src/agent-activity.ts`, ADR-0101-registered); the production writers are two paths — the daily scan (`candidate-agent-scan.ts`) and the job-publish fan-out (`candidate-agent-job-fan.ts`). | BASE TABLE |
 
 ### Ledgers
@@ -848,6 +848,7 @@ erDiagram
   timestamp_with_time_zone occurred_at
   timestamp_with_time_zone created_at
   text provenance
+  uuid agreement_id
 }
 "public.agent_activity_events" {
   uuid id

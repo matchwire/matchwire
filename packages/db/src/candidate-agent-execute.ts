@@ -96,12 +96,10 @@ type RunState = CandidateAgentExecuteRunState;
 const canMove = (run: RunState, budget: PersonBudget, verb: "slots"): boolean =>
   run.totalMoves < MAX_MOVES_PER_RUN && budget.moves[verb] < MAX_MOVES_PER_PERSON_PER_RUN;
 
-type JobSlot = OpenProposedSlot & { jobId: string };
-
 async function lockEligibleSlot(
   tx: Transaction,
   personId: string,
-  pick: JobSlot,
+  pick: OpenProposedSlot,
   boundary: Date,
 ): Promise<boolean> {
   // Registering availability from a note can change the calendar before stamping
@@ -144,7 +142,7 @@ async function runMoveEnvelope(
   db: AnyDb,
   person: PersonRow,
   run: RunState,
-  pick: JobSlot,
+  pick: OpenProposedSlot,
   boundary: Date,
 ): Promise<"executed" | "not_live" | "failed"> {
   try {
@@ -155,7 +153,7 @@ async function runMoveEnvelope(
         { organizationId: pick.organizationId },
         {
           personToken: person.subjectToken,
-          jobId: pick.jobId,
+          seat: pick.seat,
           toolName: SLOTS_TOOL,
           verb: "slots",
         },
@@ -211,15 +209,9 @@ async function processSlots(
   const counters = run.result.slots;
   // ONE cross-employer read: the supply is the person's, and each
   // slot carries its own employer for the move that answers it.
-  const open: OpenProposedSlot[] = await listOpenProposedSlotsForPerson(db, {
+  const supply = await listOpenProposedSlotsForPerson(db, {
     personId: person.id,
   });
-  // The entrusted move's ledger (`delegation_consumptions`) is job-keyed: a
-  // slot on an agreed-terms seat (ADR-0229) is left to the person until the
-  // ledger's axis widens — skipped here, never a failed move that would also
-  // stall the job seats behind it.
-  const supply = open.filter((slot): slot is JobSlot => slot.jobId !== null);
-  counters.skipped += open.length - supply.length;
   if (supply.length === 0) return;
   const availability = await listAvailabilitySlots(db, person.id);
   // Match the screen's lead time in the stored time zone, defaulting to UTC because

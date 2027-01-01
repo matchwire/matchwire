@@ -16,7 +16,8 @@ import {
   deleteAvailabilitySlot,
   listAvailabilitySlots,
 } from "./availability-slots";
-import { ensureCandidacyCore } from "./candidacies";
+import { answerProposalTermsCore, recordProposalTermsCore } from "./agreements";
+import { listCandidateDecisionsPage } from "./candidate-decisions";
 import { runCandidateAgentExecute } from "./candidate-agent-execute";
 import { setPersonInterviewLeadTime, setPersonTimeZone } from "./candidate-profile";
 import {
@@ -28,7 +29,6 @@ import { recordInterest } from "./interests";
 import { saveJobPeople } from "./job-staff";
 import { openThread, postMessage } from "./messaging";
 import {
-  agreements,
   candidatePrivateConditions,
   delegationConsumptions,
   interests,
@@ -536,67 +536,107 @@ describe("slots — the earliest fit, accepted only (AC11/AC13, R7)", () => {
     expect(rows[0]?.provenance).toBe("observed");
   });
 
-  it("skips a slot on an agreed-terms seat (its ledger is job-keyed) and still answers the job seat's slot behind it", async () => {
-    const { person, jobId } = await seedSlotReady();
-    const [thread] = await listConversationsForPerson(t.db, person.id);
-    if (thread === undefined) throw new Error("the scout thread must exist");
-    // The agreed terms this person proceeded with, and the seat they open —
-    // seeded directly (the record's own seams are pinned elsewhere).
-    const [agreement] = await t.db
-      .insert(agreements)
-      .values({
-        organizationId,
+  async function proposeOnTerms(person: Person) {
+    const company = first(
+      await t.db.insert(organizations).values({ name: "Terms Ltd." }).returning(),
+    );
+    const staff = await seedPerson({ onboardedAt: null });
+    await t.db
+      .insert(orgMemberships)
+      .values({ organizationId: company.id, personId: staff.id, role: "admin" });
+    const { agreementId } = await withTransaction(t.db, (tx) =>
+      recordProposalTermsCore(tx, {
+        organizationId: company.id,
         personId: person.id,
-        threadId: thread.threadId,
-        origin: "chat",
-        recordedAt: new Date(),
-        answer: "proceed",
-        answeredAt: new Date(),
-      })
-      .returning();
-    if (agreement === undefined) throw new Error("agreement seed failed");
-    const { candidacy } = await withTransaction(t.db, (tx) =>
-      ensureCandidacyCore(tx, context(), {
-        personId: person.id,
-        seat: { kind: "agreement", agreementId: agreement.id },
+        actorPersonId: staff.id,
         occurredAt: new Date(),
       }),
     );
-    const [agreedSlot] = await t.db
-      .insert(interviewSlots)
-      .values({
-        organizationId,
-        candidacyId: candidacy.id,
+    await withTransaction(t.db, (tx) =>
+      answerProposalTermsCore(tx, {
+        agreementId,
+        personId: person.id,
+        answer: "interested",
+      }),
+    );
+    const slot = await proposeConversationInterviewSlot(
+      t.db,
+      { organizationId: company.id },
+      {
+        topic: { kind: "agreement", agreementId },
+        personId: person.id,
         startsAt: daysAhead(1, 10),
         endsAt: daysAhead(1, 11),
-      })
-      .returning();
-    const jobSlot = await proposeConversationInterviewSlot(t.db, context(), {
-      topic: { kind: "job", jobId },
+      },
+    );
+    return { slot, agreementId, company };
+  }
+
+  const coverTerms = (person: Person) =>
+    addAvailabilitySlot(t.db, {
       personId: person.id,
-      startsAt: daysAhead(2, 10),
-      endsAt: daysAhead(2, 11),
+      startsAt: daysAhead(1, 9),
+      endsAt: daysAhead(1, 12),
+      source: "manual",
     });
-    for (const day of [1, 2]) {
-      await addAvailabilitySlot(t.db, {
-        personId: person.id,
-        startsAt: daysAhead(day, 9),
-        endsAt: daysAhead(day, 12),
-        source: "manual",
-      });
-    }
 
-    const result = await runCandidateAgentExecute(t.db);
+  it.each([true, false])(
+    "answers the earliest fit across companies and topics (earlier agreement fits: %s)",
+    async (fits) => {
+      const { person, jobId } = await seedSlotReady(undefined, { delegated: false });
+      const grant = await grantStandingDelegation(t.db, { personId: person.id, verb: "slots" });
+      const { slot, agreementId, company } = await proposeOnTerms(person);
+      const jobSlotId = await seedFittingSlot(person, jobId);
+      if (fits) await coverTerms(person);
 
-    expect(result.slots.executed).toBe(1);
-    expect(result.slots.skipped).toBe(1);
-    expect(result.failed).toBe(0);
-    const slots = await slotRows();
-    expect(slots.find((slot) => slot.id === agreedSlot?.id)?.candidateResponse).toBeNull();
-    expect(slots.find((slot) => slot.id === jobSlot.id)?.candidateResponse).toBe("accepted");
-    const rows = await consumptionRows();
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.jobId).toBe(jobId);
+      const result = await runCandidateAgentExecute(t.db);
+
+      expect(result.slots).toEqual({ executed: 1, skipped: 0 });
+      expect(result.failed).toBe(0);
+      const slots = await slotRows();
+      expect(slots.find((row) => row.id === slot.id)?.candidateResponse).toBe(
+        fits ? "accepted" : null,
+      );
+      expect(slots.find((row) => row.id === jobSlotId)?.candidateResponse).toBe(
+        fits ? null : "accepted",
+      );
+      expect(await consumptionRows()).toMatchObject([
+        {
+          delegationId: grant.id,
+          organizationId: fits ? company.id : organizationId,
+          personToken: person.subjectToken,
+          toolName: "respond_interview_slot",
+          provenance: "observed",
+          jobId: fits ? null : jobId,
+          agreementId: fits ? agreementId : null,
+        },
+      ]);
+    },
+  );
+
+  it("answers a proposal without any job once and leaves confirmation to the company", async () => {
+    const person = await seedPerson();
+    await grantStandingDelegation(t.db, { personId: person.id, verb: "slots" });
+    const { slot, agreementId, company } = await proposeOnTerms(person);
+    const decisions = async () =>
+      (await listCandidateDecisionsPage(t.db, { personId: person.id })).entries.filter(
+        (entry) => entry.kind === "slot",
+      );
+    expect(await decisions()).toMatchObject([{ agreementId }]);
+    await coverTerms(person);
+    expect((await runCandidateAgentExecute(t.db)).slots.executed).toBe(1);
+    expect((await runCandidateAgentExecute(t.db)).slots.executed).toBe(0);
+    expect(await slotRows()).toMatchObject([
+      { id: slot.id, candidateResponse: "accepted", status: "proposed" },
+    ]);
+    expect(await consumptionRows()).toMatchObject([{ jobId: null, agreementId }]);
+    expect(await decisions()).toEqual([]);
+    const confirmed = await confirmInterviewSlot(
+      t.db,
+      { organizationId: company.id },
+      { slotId: slot.id },
+    );
+    expect(confirmed.status).toBe("confirmed");
   });
 
   it("does not respond when nothing fits, or when the calendar is unset (AC11)", async () => {
