@@ -2266,7 +2266,14 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   own screen acts: the OAuth authorization IS the act that CREATES the
   agent's authority, and an agent cannot perform it (§Authority). This is a
   circularity ruling, not a "consent is human" ruling — disclosure consent
-  has full MCP parity (ADR-0093). No ask verb exists: an agent that wants
+  has full MCP parity (ADR-0093). The consent to reply assistance has
+  no tool either, for a reason of its own: matchwire sends a company's messages
+  in a person's chats to the model provider, to draft the reply and to find
+  the profile sections those messages ask for, only while the person's row
+  in `reply_assist_consents` stands for the notice in force, and no tool
+  grants or stops that consent (ADR-0281). The message seam and the
+  preparation job each ask `reply-assist-consent.ts` before a message
+  leaves, and each fails closed. No ask verb exists: an agent that wants
   a wider mandate is re-authorized by the person on a fresh authorization
   screen at another tier (ADR-0109). PATROLLING is the agent's read-side
   entrance (`get_patrol_digest`, docs/decisions/0204): one call

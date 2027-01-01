@@ -6,6 +6,7 @@ import {
   CANDIDATE_PROFILE_VERSION,
   OPEN_THREAD_INPUT_VERSION,
   POST_MESSAGE_INPUT_VERSION,
+  REPLY_ASSIST_NOTICE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import { createHash, randomUUID } from "node:crypto";
@@ -52,6 +53,7 @@ import { recordSmsAttemptOutcome } from "./sms-delivery";
 import { recordSmsAttempt } from "./sms-spend-ledger";
 import { registerMatchDeclineCore } from "./match-declines";
 import { type Transaction, withTransaction } from "./transaction";
+import { grantReplyAssistConsent } from "./reply-assist-consent";
 import { grantStandingDelegation } from "./standing-delegations";
 import {
   agentActivityEvents,
@@ -672,6 +674,11 @@ async function seedFullFixture() {
   await grantStandingDelegation(t.db, {
     personId: person.id,
     verb: "slots",
+  });
+  // erased_cascade: reply_assist_consents / the consent to reply assistance dies with the person.
+  await grantReplyAssistConsent(t.db, {
+    personId: person.id,
+    noticeVersion: REPLY_ASSIST_NOTICE_VERSION,
   });
   // Private preferences disappear with the person.
   await t.db.insert(candidatePrivateConditions).values({
@@ -1470,6 +1477,8 @@ function erasedRowCounts(fixture: {
       count(
         sql`SELECT count(*) AS count FROM candidate_standing_delegations WHERE person_id = ${personId}`,
       ),
+    reply_assist_consents: () =>
+      count(sql`SELECT count(*) AS count FROM reply_assist_consents WHERE person_id = ${personId}`),
     candidate_private_conditions: () =>
       count(
         sql`SELECT count(*) AS count FROM candidate_private_conditions WHERE person_id = ${personId}`,

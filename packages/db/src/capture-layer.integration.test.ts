@@ -308,6 +308,8 @@ describe("capture read-model indexes (schema metadata)", () => {
       conversation_reply_drafts_thread_person_unique: ["thread_id", "person_id"],
       conversation_reply_drafts_person_id_idx: ["person_id"],
       conversation_reply_drafts_message_id_idx: ["message_id"],
+      reply_assist_consents_active_unique: ["person_id"],
+      reply_assist_consents_person_id_idx: ["person_id"],
       interest_note_drafts_person_job_unique: ["person_id", "job_id"],
       interest_note_drafts_job_id_idx: ["job_id"],
       conversation_asked_facts_person_message_section_unique: [

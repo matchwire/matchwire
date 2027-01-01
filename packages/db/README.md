@@ -54,7 +54,8 @@ First-admin creation and disposable sample data are covered in the
 
 ### Upgrading through the initial migration
 
-A fresh installation runs [one migration](drizzle/0000_initial_schema.sql).
+A fresh installation starts with [one initial migration](drizzle/0000_initial_schema.sql)
+and then runs the migrations that follow it.
 An existing installation must first finish the old journal through
 `0293_delete_assessment_leftovers` on `v71.2.2`, the last release that
 carries it. The command checks every receipt in ID order. It accepts the

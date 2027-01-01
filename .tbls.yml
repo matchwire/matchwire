@@ -269,6 +269,7 @@ viewpoints:
           - public.contact_share_records
           - public.legal_acceptances
           - public.disclosure_events
+          - public.reply_assist_consents
       - name: Delegation
         desc: What the coordinator did on its own.
         tables:

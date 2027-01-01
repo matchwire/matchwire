@@ -27,6 +27,7 @@ import {
 } from "./notifications";
 import { lockConversation, lockInterestPair } from "./pair-lock";
 import { enqueueJobInTx } from "./queue";
+import { replyAssistConsentStandsSql } from "./reply-assist-consent";
 import {
   type Message,
   messages,
@@ -633,12 +634,21 @@ export async function postMessageCore(
     // pending job per chat and push its run time back, so a burst costs one
     // generation and an exchange the person's side answers within the wait
     // costs none (the run re-reads the chat and drafts only for a message
-    // that is still unanswered).
+    // that is still unanswered). That draft is asked for only while the
+    // person's consent to reply assistance stands (ADR-0281): without it the
+    // message is stored, delivered and notified as ever, and no job that
+    // would send its body to the model provider is enqueued. The column is
+    // passed inside `sql` so that it keeps its table name: a bare column in a
+    // selection without a join is written unqualified, and the consent's
+    // subquery would then compare its own `person_id` with itself.
     const replyDraftRunAt = new Date(
       Date.now() + CONVERSATION_REPLY_DRAFT_DELAY_SECONDS * SECOND_MS,
     );
     const candidateParticipants = await tx
-      .select({ personId: threadParticipants.personId })
+      .select({
+        personId: threadParticipants.personId,
+        replyAssist: replyAssistConsentStandsSql(sql`${threadParticipants.personId}`),
+      })
       .from(threadParticipants)
       .where(
         and(
@@ -653,6 +663,7 @@ export async function postMessageCore(
         { personId: candidateParticipant.personId },
         { jobKey: personCycleJobKey(candidateParticipant.personId) },
       );
+      if (!candidateParticipant.replyAssist) continue;
       await enqueueJobInTx(
         tx,
         CONVERSATION_REPLY_DRAFT_TASK,

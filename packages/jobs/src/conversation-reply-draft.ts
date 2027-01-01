@@ -11,6 +11,7 @@ import {
   type AnyDb,
   ASSESSMENT_RUN_LOCALE,
   type ConversationReplyMaterial,
+  hasReplyAssistConsent,
   type LlmSpendLane,
   listPermanentlyDeclinedFactRefs,
   persons,
@@ -48,6 +49,11 @@ import { spendLlmAttempt } from "./llm-spend";
  *   what the person's side said between them — and writes the draft through
  *   the one writer. An attempt that yields nothing writes nothing.
  *
+ * Neither arm runs unless the person's consent to reply assistance stands
+ * when the run starts (ADR-0281): the run asks before it reads the chat, so a
+ * job enqueued before the person stopped, or before the consent existed,
+ * reads no message and calls no model.
+ *
  * The run decides from the chat as it is NOW, and neither arm runs when there
  * is nothing unanswered: the chat is gone or not the person's, the room is
  * closed, the newest message is the person's own (already answered — by hand
@@ -82,11 +88,8 @@ export interface ConversationReplyDraftDeps {
 
 /** Why a run drafted nothing without calling the model. */
 type ConversationReplyDraftSkip =
-  | "not_found"
-  | "closed"
-  | "already_replied"
-  | "passed"
-  | "draft_stands";
+  /** The person's consent to reply assistance does not stand — the chat is not read. */
+  "no_consent" | "not_found" | "closed" | "already_replied" | "passed" | "draft_stands";
 
 /** The draft arm's outcome. */
 type ConversationReplyDraftOutcome =
@@ -113,6 +116,7 @@ export async function runConversationReplyDraft(
     ...skipped(reason),
     askedFacts: 0,
   });
+  if (!(await hasReplyAssistConsent(db, payload.personId))) return nothing("no_consent");
   const material = await readConversationReplyMaterial(db, payload);
   if (material === null) return nothing("not_found");
   if (material.closed) return nothing("closed");

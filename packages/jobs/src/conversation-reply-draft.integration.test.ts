@@ -8,6 +8,7 @@ import {
   conversationReplyDrafts,
   dismissSuggestion,
   getConversationReplyDraft,
+  grantReplyAssistConsent,
   jobStaffAssignments,
   jobs,
   llmSpendLedger,
@@ -22,6 +23,7 @@ import {
   recordInterest,
   setConversationReplyDraft,
   threads,
+  withdrawReplyAssistConsent,
 } from "@matchwire/db";
 import {
   createTestDb,
@@ -34,6 +36,7 @@ import {
   type CandidateProfile,
   OPEN_THREAD_INPUT_VERSION,
   POST_MESSAGE_INPUT_VERSION,
+  REPLY_ASSIST_NOTICE_VERSION,
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
@@ -158,7 +161,18 @@ async function seedJob(title = "SRE"): Promise<string> {
   return jobId;
 }
 
-async function seedChat(person: Person): Promise<{ threadId: string; jobId: string }> {
+const consent = async (person: Person): Promise<void> =>
+  await grantReplyAssistConsent(t.db as AnyDb, {
+    personId: person.id,
+    noticeVersion: REPLY_ASSIST_NOTICE_VERSION,
+  });
+
+/** A chat whose candidate consented to reply assistance, unless `consents: false` leaves them as a new person is. */
+async function seedChat(
+  person: Person,
+  options: { consents?: boolean } = {},
+): Promise<{ threadId: string; jobId: string }> {
+  if (options.consents !== false) await consent(person);
   const jobId = await seedJob();
   const thread = await openThread(t.db as AnyDb, {
     schemaVersion: OPEN_THREAD_INPUT_VERSION,
@@ -361,9 +375,45 @@ describe("runConversationReplyDraft — every case that must end without calling
   it("the person is gone, the chat is not theirs, or the chat does not exist", async () => {
     const { person, threadId } = await unanswered();
     const stranger = await seedPerson({ name: "Different user" });
+    await consent(stranger);
     await expectSilent({ threadId, personId: stranger.id }, "not_found");
     await expectSilent({ threadId: crypto.randomUUID(), personId: person.id }, "not_found");
-    await expectSilent({ threadId, personId: crypto.randomUUID() }, "not_found");
+    // Nobody consented under an id that names no person.
+    await expectSilent({ threadId, personId: crypto.randomUUID() }, "no_consent");
+  });
+
+  it("the person never consented to reply assistance: neither arm reads the chat", async () => {
+    const person = await seedPerson({ empty: ["desiredSalaries"] });
+    const { threadId } = await seedChat(person, { consents: false });
+    await say(threadId, "employer", employer.id, "What salary would you prefer?");
+    await expectSilent({ threadId, personId: person.id }, "no_consent");
+    expect(await t.db.select().from(conversationAskedFacts)).toHaveLength(0);
+  });
+
+  it("the person stopped reply assistance after the job was enqueued, and a run after they consent again drafts", async () => {
+    const { person, threadId } = await unanswered();
+    await withdrawReplyAssistConsent(t.db as AnyDb, { personId: person.id });
+    await expectSilent({ threadId, personId: person.id }, "no_consent");
+    await consent(person);
+    const deps = seams();
+    expect(
+      await runConversationReplyDraft(t.db as AnyDb, { threadId, personId: person.id }, deps),
+    ).toMatchObject({ outcome: "drafted" });
+  });
+
+  it("a draft that stood before the person stopped is left as it was", async () => {
+    const { person, threadId } = await unanswered();
+    await runConversationReplyDraft(t.db as AnyDb, { threadId, personId: person.id }, seams());
+    await withdrawReplyAssistConsent(t.db as AnyDb, { personId: person.id });
+    const deps = seams("Another draft");
+    expect(
+      await runConversationReplyDraft(t.db as AnyDb, { threadId, personId: person.id }, deps),
+    ).toEqual({ outcome: "skipped", reason: "no_consent", askedFacts: 0 });
+    expect(deps.generate).not.toHaveBeenCalled();
+    expect(deps.detect).not.toHaveBeenCalled();
+    expect(await getConversationReplyDraft(t.db as AnyDb, { personId: person.id, threadId })).toBe(
+      "Understood. I would like to hear more.",
+    );
   });
 });
 
@@ -529,6 +579,7 @@ describe("runConversationReplyDraft — the asked-fact arm", () => {
       answer: "interested",
     });
     const threadId = answered.threadId as string;
+    await consent(person);
     await say(threadId, "employer", employer.id, "What is your desired salary?");
     const deps = seams(undefined, () => [{ messageRef: "msg-a", sectionId: "desiredSalary" }]);
     expect(

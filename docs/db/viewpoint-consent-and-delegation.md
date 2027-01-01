@@ -18,6 +18,7 @@ The person's consent, disclosure and acceptance records.
 | [public.legal_acceptances](public.legal_acceptances.md) | 10 | Append-only legal-acceptance stream: one row per document a person explicitly accepted on the consent face of their first session (creation itself asks for nothing, ADR-0201) — who (`person_token`, FK-less, erasure-unlinkable), when (`occurred_at`, server-fixed), and WHICH document (`document_kind` + the opaque `document_version` identifier + the `document_url` shown at acceptance time, kept verbatim as evidence). Deliberately its OWN stream beside `consent_records` (disclosure consent, ADR-0067) — the two vocabularies never mix, which is why the name avoids the word "consent". Written ONLY by the `legal-acceptance.ts` choke (`recordLegalAcceptance`); no dedupe — a re-acceptance appends, and the pure fold `latestAcceptedVersions` (`@matchwire/schema`) makes the newest row win. "No row = not accepted" is the data guarantee the re-consent flow builds on. | BASE TABLE |
 | [public.disclosure_policy_records](public.disclosure_policy_records.md) | 7 | Keep policy events separate from recorded openings. A change in policy governs later milestones and must not rewrite the history of access (ADR-0200). | BASE TABLE |
 | [public.contact_share_records](public.contact_share_records.md) | 8 | Append-only contact-share ledger: one grant row per `(person_token, grantee_organization_id, subject)` — the moment a contact channel was shared with a company, and why. Grant-only by design (D-010 — a delivered contact does not come back; there is no withdrawal verb), and value-free (D-006 — the granted thing is "reach me by this channel"; a rotated value flows as the same channel's current state, so readers always resolve the CURRENT value on `persons`). NOT a `consent_records` rider: that stream's rows speak the name = whole-profile vocabulary (`granted`/`full`) and its idempotence guard is pair-scoped — a shareable on a different axis gets its own ledger, the `material_consent_records` precedent. Written ONLY by `contact-share.ts` — two grant arms, the milestone seam arm `recordContactAutoOpens` and the person's own answer `recordContactGrantByAnswer` (`grant_trigger = 'request'`), and no withdrawal verb; policy loosening and later number registration write nothing here (non-retroactivity is structural). Same capture discipline as `consent_records` (append-only trigger, PII-free, person token not FK, organization FK ON DELETE no action). | BASE TABLE |
+| [public.reply_assist_consents](public.reply_assist_consents.md) | 5 | A person's consent to reply assistance, which sends a company's messages in the person's chats to the model provider, to draft the person's reply and to find the profile sections those messages ask for (ADR-0281). A row stands while `withdrawn_at` is NULL, and it counts only for the notice version it names: a consent given to an earlier notice no longer counts. Stopping sets `withdrawn_at` once; consenting again appends a NEW row, so the times of each consent and each stop stay readable while the person lives. No row means the person never consented, which is every person's state until they consent. MUTABLE, ERASABLE, person-owned preference, deliberately NOT capture (the `candidate_standing_delegations` posture): the rows die with their person. Written ONLY by `reply-assist-consent.ts` (ADR-0101). | BASE TABLE |
 
 ### Delegation
 
@@ -361,6 +362,7 @@ erDiagram
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_users" : ""
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_oauth_clients" : ""
 "public.job_publication_deliveries" }o--|| "public.organizations" : ""
+"public.reply_assist_consents" }o--|| "public.persons" : ""
 
 "public.organizations" {
   uuid id
@@ -1813,6 +1815,13 @@ erDiagram
   timestamp_with_time_zone accepted_at
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
+}
+"public.reply_assist_consents" {
+  uuid id
+  uuid person_id
+  text notice_version
+  timestamp_with_time_zone granted_at
+  timestamp_with_time_zone withdrawn_at
 }
 ```
 

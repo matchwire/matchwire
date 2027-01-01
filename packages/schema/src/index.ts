@@ -927,6 +927,10 @@ export {
   staleLegalDocuments,
 } from "./legal-acceptance";
 export {
+  REPLY_ASSIST_NOTICE_VERSION,
+  replyAssistNoticeVersionSchema,
+} from "./reply-assist-consent";
+export {
   canDiscloseMaterial,
   defaultMaterialConsentMaterialState,
   type MaterialCompanyShareState,
