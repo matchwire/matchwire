@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  addCandidateRefusal,
   agreements,
   setDisclosurePolicy,
   matchCards,
@@ -455,6 +456,25 @@ describe("answers to terms without a job create a mutual match on interest and n
     );
     return proposed.terms?.agreementId as string;
   }
+
+  it("tells the candidate why interest was refused and keeps the proposal in Decisions", async () => {
+    const session = await signedInCandidate();
+    const agreementId = await seedOwnTerms(session);
+    await addCandidateRefusal(t.db, { personId: session.personId, refusedOrgId: organizationId });
+    expect(
+      await decide(session.cookie, {
+        kind: "proposal",
+        organizationId,
+        agreementId,
+        answer: "interested",
+      }),
+    ).toEqual({ refused: "refused_organization" });
+    const queue = await loadDecisions(session.cookie);
+    expect(queue.entries.find((entry) => entry.kind === "proposal")).toMatchObject({
+      ref: organizationId,
+      terms: { agreementId, answer: null },
+    });
+  });
 
   it("turns interest in terms into an agreement topic, clears the decision, records the proposal and sends one agreement_answered notice", async () => {
     const session = await signedInCandidate();

@@ -50,19 +50,20 @@ must not be expressed through it.
   spell it (ADR-0205). Authority for the add is the
   OAuth tier the person granted, never a per-verb gate — a designation is a
   narrowing of the person's own match exposure whose worst failure is a lost
-  opportunity the person can undo on their screen at any time. The person's
-  own Express interest toward a designated organization's job is refused at the one
-  door: an ACTIVE, org-bound designation makes the Express interest write
-  (`recordInterest`, `person_to_job` × `interested`) refuse typed
-  (`refused_organization`), writing nothing — the person hears
-  “You excluded this company from matching. To express interest you must remove
-  the exclusion” on web and MCP alike, never a silent failure. The gate reads the person's own explicit designation and nothing
-  broader: a name-only row (unbound words) and the derived current-employer
-  exclusion (ADR-0205 — no row, nothing removable) never gate the person's
-  own hand (ADR-0135: contact starts with the candidate; only their own
-  explicit designation, which they can remove on their own screen, closes
-  their own door). For everything short of an explicit
-  designation, the person's own Express interest stays ungated.
+  opportunity the person can undo on their screen at any time.
+  An active exclusion bound to a company prevents the candidate and their
+  representative AI from expressing interest in a job at that company
+  (`recordInterest`) or answering “Interested” to its proposal of terms
+  (`answerProposal`). Both actions can open a chat and disclose the
+  candidate's name. The exclusion applies even when the company proposed
+  the terms first. If the company has paused new relationships, the
+  candidate still sees the pause first when answering proposed terms.
+  Otherwise both actions return `refused_organization` without writing
+  anything. Web and MCP tell the candidate how to remove the exclusion.
+  The proposal stays open so the company cannot infer the exclusion from
+  a withdrawal. The candidate can still pass, or remove the exclusion and
+  answer the same proposal. An unbound name and the automatic exclusion of
+  a current employer leave both forms of interest available (ADR-0205).
 - **The refusal is invisible to employers in every representation — absence
   is the contract.** No wire field, no notification, no employer-facing MCP
   tool, no

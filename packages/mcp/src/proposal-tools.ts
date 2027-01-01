@@ -480,7 +480,10 @@ export const answerProposalTool = defineTool({
     "records only independence from a posting. The name opens by default subject to " +
     "disclosure settings and prior choices. A pass adds no history or notification. The " +
     "company can propose again. Only open proposals qualify and interested requires the " +
-    "company to accept new relationships. No reason is sent.",
+    "company to accept new relationships. If the person excluded the company from matching, " +
+    "interested returns refused_organization and leaves the proposal open. As with a job, " +
+    "only the person can remove the exclusion on their screen. They can still pass. " +
+    "No reason is sent.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

@@ -1,7 +1,7 @@
 {
   "name": "answer_proposal",
   "title": "Answer a company's proposal of terms independent of any job posting",
-  "description": "Answer a company's proposal of terms independent of a job. Use proposal.terms.agreementId from get_proposal. For jobs use express_interest or pass_match_card on a match in get_patrol_digest. Choosing interested makes interest mutual, opens or retargets the chat to agreed terms and notifies the company. History records only independence from a posting. The name opens by default subject to disclosure settings and prior choices. A pass adds no history or notification. The company can propose again. Only open proposals qualify and interested requires the company to accept new relationships. No reason is sent.",
+  "description": "Answer a company's proposal of terms independent of a job. Use proposal.terms.agreementId from get_proposal. For jobs use express_interest or pass_match_card on a match in get_patrol_digest. Choosing interested makes interest mutual, opens or retargets the chat to agreed terms and notifies the company. History records only independence from a posting. The name opens by default subject to disclosure settings and prior choices. A pass adds no history or notification. The company can propose again. Only open proposals qualify and interested requires the company to accept new relationships. If the person excluded the company from matching, interested returns refused_organization and leaves the proposal open. As with a job, only the person can remove the exclusion on their screen. They can still pass. No reason is sent.",
   "inputSchema": {
     "type": "object",
     "properties": {
