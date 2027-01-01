@@ -84,6 +84,7 @@ export function readScopeUrl(value) {
     const mine = { created: "author", mentioned: "mentions", assigned: "assignee" };
     const person = mine[second ?? "assigned"];
     if (q || person) return search({ query: q || `${person}:@me` });
+    throw new Error("is a view of issues whose filter is not in the address: add it as q=");
   }
   if (["orgs", "organizations", "users"].includes(first) && OWNER.test(second ?? "")) {
     if (third === "projects" && NUMBER.test(fourth ?? "")) {
@@ -379,9 +380,9 @@ export function resolveScope(value, { scopeOnly = false, read = io } = {}) {
     const open = (...filters) =>
       [query && `(${query})`, ...filters, "is:issue", "is:open"].filter(Boolean).join(" ");
     Object.assign(scope, readPlace(place, repository, github));
-    const bound = asked.repository ? [`repo:${repository}`] : [];
-    const everywhere = github.search(open(...bound), 1).total;
     if (!scopeOnly) {
+      const bound = asked.repository ? [`repo:${repository}`] : [];
+      const everywhere = github.search(open(...bound), 1).total;
       const mine = isOwn ? github.search(open(`repo:${own.full_name}`), 100) : null;
       issues = among(mine?.numbers ?? []);
       scope.truncated = mine?.truncated ?? false;

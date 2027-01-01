@@ -106,6 +106,7 @@ test("an address that stands for no issues is refused with one sentence and noth
     ["https://github.com/acme", /names no issue/],
     ["https://github.com/search?q=x&type=code", /not one for issues/],
     [`${APP}/labels/%`, /cannot be decoded/],
+    ["https://github.com/issues/participating", /filter is not in the address/],
   ]) {
     const { read, calls } = github();
     const { code, error, output } = issueScope([address], read);
@@ -303,7 +304,9 @@ test("a token without access to Projects ends the read and names the reason", ()
 
 test("--scope-only describes the scope without listing an issue", () => {
   const { read, calls } = github();
-  const { output } = issueScope(["--scope-only", `${APP}/labels/bug`], read);
-  assert.equal(output.trim().split("\n").length, 1);
-  assert.ok(calls.every(({ path }) => !path.includes("/issues?")));
+  for (const address of [`${APP}/labels/bug`, `${APP}/issues?q=label%3Abug`]) {
+    const { output } = issueScope(["--scope-only", address], read);
+    assert.equal(output.trim().split("\n").length, 1);
+  }
+  assert.ok(calls.every(({ path }) => !/\/issues(?:\?|$)/.test(path)));
 });
