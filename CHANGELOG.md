@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.2](https://github.com/matchwire/matchwire/compare/v0.12.1...v0.12.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** respect exclusions when answering proposed terms ([#86](https://github.com/matchwire/matchwire/issues/86)) ([08df3d3](https://github.com/matchwire/matchwire/commit/08df3d30273977a4b75fa86f72e42b9c33eb8ece))
+* **i18n:** use the Chinese list names for evaluation requests ([#89](https://github.com/matchwire/matchwire/issues/89)) ([24025d3](https://github.com/matchwire/matchwire/commit/24025d338488b499a9719dc10bf05d520c224e1d))
+
 ## [0.12.1](https://github.com/matchwire/matchwire/compare/v0.12.0...v0.12.1) (2027-01-01)
 
 
