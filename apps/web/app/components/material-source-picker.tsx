@@ -10,6 +10,7 @@ import {
 } from "../lib/import-documents";
 import { Banner } from "./ui/banner";
 import { cn, STANDALONE_LINK_CLASSES } from "./ui/cn";
+import { useHydrated } from "./ui/use-hydrated";
 
 /**
  * The upload input's seat: drawn only where there is object storage, on the
@@ -79,6 +80,7 @@ export function MaterialSourcePicker({
   /** False where no file can be handed over; the profile door takes the input's seat. */
   canUploadFile?: boolean;
 }) {
+  const ready = useHydrated();
   const { t } = useTranslation("decisions");
   const { t: tImport } = useTranslation("import");
   /** The file last refused when it was picked, and why; cleared by the next choice. */
@@ -119,6 +121,7 @@ export function MaterialSourcePicker({
               <input
                 type="radio"
                 name={radioName}
+                disabled={!ready}
                 value={entry.id}
                 checked={sourceId === entry.id}
                 onChange={() => onPickSource(entry.id)}

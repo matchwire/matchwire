@@ -104,7 +104,7 @@ jobs:
       # Without `owner` and `repositories` the token is for this repository alone.
       - name: Mint the release App's token for this repository
         id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           # The input takes the App's ID as readily as its client ID.
           client-id: ${{ vars.RELEASE_APP_ID }}
@@ -167,7 +167,7 @@ jobs:
       # workflow file, as they can when a later push makes the tag.
       - name: Mint the release App's token for this repository
         id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           # The input takes the App's ID as readily as its client ID.
           client-id: ${{ vars.RELEASE_APP_ID }}
@@ -265,7 +265,7 @@ jobs:
             echo "::notice::release: the token's ${waited_for} quota is short and resets at $(iso "$wait_until"); waiting ${seconds}s before the one release-please call"
             sleep "$seconds"
           fi
-      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
@@ -335,7 +335,7 @@ jobs:
       - name: Mint the release App's token for this repository
         id: app
         if: steps.head.outputs.current == 'true'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           # The input takes the App's ID as readily as its client ID.
           client-id: ${{ vars.RELEASE_APP_ID }}
@@ -387,7 +387,7 @@ jobs:
             sleep "$seconds"
           fi
       - if: steps.head.outputs.current == 'true'
-        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
