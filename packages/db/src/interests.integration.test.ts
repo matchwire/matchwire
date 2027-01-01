@@ -2742,6 +2742,40 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
     expect(await t.db.select().from(interests)).toHaveLength(before + 2);
   });
 
+  it("rechecks the canonical job before accepting a standing offer and leaves no side effects on refusal", async () => {
+    const { person, employer, jobA } = await seedProposable();
+    await proposeJobs(t.db, context(), {
+      actorToken: employer.subjectToken,
+      personToken: person.subjectToken,
+      jobIds: [jobA.id],
+      occurredAt: at(0),
+    });
+    const before = await t.db.select().from(notificationDeliveries);
+    const disclosures = await t.db.select().from(disclosureEvents);
+    const answer = (paused: boolean) =>
+      recordInterest(t.db, null, {
+        actorToken: person.subjectToken,
+        personToken: person.subjectToken,
+        jobId: jobA.id.toUpperCase(),
+        direction: "person_to_job",
+        kind: "interested",
+        occurredAt: at(1),
+        organizationMatchingPaused: async (owner, tx, id) => {
+          expect([owner, id]).toEqual([organizationId, jobA.id]);
+          expect(typeof tx.rollback).toBe("function");
+          return paused;
+        },
+      });
+    await expectRefusal(answer(true), "job_not_accepting");
+    expect(await t.db.select().from(interests)).toHaveLength(1);
+    expect(await t.db.select().from(matchOutcomes)).toHaveLength(0);
+    expect(await t.db.select().from(threads)).toHaveLength(0);
+    expect(await t.db.select().from(notificationDeliveries)).toEqual(before);
+    expect(await t.db.select().from(disclosureEvents)).toEqual(disclosures);
+    expect((await answer(false)).state.mutual).toBe(true);
+    expect(await t.db.select().from(matchOutcomes)).toHaveLength(1);
+  });
+
   it("already_proposed blocks waiting and mutual pairs while a new offer reopens a passed pair", async () => {
     const { person, employer, jobA, jobB } = await seedProposable();
     const propose = (jobIds: string[], minutes: number) =>
@@ -3002,6 +3036,37 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
       expect(await t.db.select().from(threads)).toHaveLength(0);
     });
 
+    it("rejects the whole batch on a chosen job stop even alongside an unmarked refusal", async () => {
+      const { person, employer, jobA, jobB } = await seedProposable();
+      await chooses(person, jobB, 0);
+      const jobStop = { reason: "job_stop", message: "Paused" };
+      const jobRefusals = new Map([[jobB.id, jobStop]]);
+      const hold = { reason: "hold", message: "Waiting" };
+      for (const refusal of [null, hold, MARKED]) {
+        const error = await refusalFrom(
+          proposeJobs(t.db, context(), {
+            actorToken: employer.subjectToken,
+            personToken: person.subjectToken,
+            jobIds: [jobB.id, jobA.id],
+            terms: true,
+            occurredAt: at(1),
+            organizationRefusal: async (_, hasChosenJobs) => {
+              expect(hasChosenJobs).toBe(true);
+              return { refusal, jobRefusals };
+            },
+          }),
+        );
+        expect(error).toMatchObject({
+          reason: refusal === MARKED ? MARKED.reason : jobStop.reason,
+          jobIds: [jobB.id],
+          relayed: true,
+        });
+      }
+      expect(await offeredRows()).toHaveLength(0);
+      expect(await t.db.select().from(agreements)).toHaveLength(0);
+      expect(await t.db.select().from(threads)).toHaveLength(0);
+    });
+
     it("lets a chosen job through for a pair already mutual on another job, and still refuses a job the person did not choose", async () => {
       const { person, employer, jobA, jobB, jobC } = await seedProposable();
       const propose = (jobId: string, minutes: number, refuses: boolean) =>
@@ -3010,7 +3075,12 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
           personToken: person.subjectToken,
           jobIds: [jobId],
           occurredAt: at(minutes),
-          ...(refuses && { organizationRefusal: async () => MARKED }),
+          ...(refuses && {
+            organizationRefusal: async () => ({
+              refusal: MARKED,
+              jobRefusals: new Map([[jobId, MARKED]]),
+            }),
+          }),
         });
       await chooses(person, jobA, 0);
       expect((await propose(jobA.id, 1, false)).jobs[0]?.state).toBe("mutual");
@@ -3045,7 +3115,10 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
         ...by,
         jobIds: [jobA.id],
         occurredAt: at(3),
-        organizationRefusal: async () => MARKED,
+        organizationRefusal: async () => ({
+          refusal: MARKED,
+          jobRefusals: new Map([[jobA.id, MARKED]]),
+        }),
       });
       expect(answered.jobs[0]?.state).toBe("mutual");
     });
@@ -3069,7 +3142,8 @@ describe("proposal flow through proposeJobs, answerProposal, picker and origins"
               personToken: person.subjectToken,
               occurredAt: at(1),
               ...proposal,
-              organizationRefusal: async (handle) => {
+              organizationRefusal: async (handle, hasChosenJobs) => {
+                expect(hasChosenJobs).toBe(proposal.jobIds.includes(jobA.id));
                 handles.push(handle);
                 return MARKED;
               },

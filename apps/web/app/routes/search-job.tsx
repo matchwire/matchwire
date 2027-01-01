@@ -15,7 +15,6 @@ import {
   passMatchCard,
   getDb,
   getPersonToken,
-  getRequisitionState,
   InterestRefusedError,
   jobCounterpartOrganizationId,
   undoMatchCardAnswer,
@@ -54,7 +53,6 @@ import { redraftMatchNote } from "../decisions.server";
 import { loadEngagementTimeline } from "../engagements.server";
 import { getInstance, getLocale } from "../i18n/i18next.server";
 import { expressInterest } from "../intent.server";
-import { isNewMatchingPaused } from "../matching-pause.server";
 import { handleRewriteField } from "../rewrite-action.server";
 import { jobViewContext } from "../lib/job-view-context";
 import {
@@ -122,34 +120,16 @@ export async function loader({ request, params, context: routerContext }: Route.
     throw data(t("search:job.notFound"), { status: 404 });
   }
   const context = { organizationId: counterpartOrganizationId };
-  const view = await loadCandidatePostingView(context, {
+  const posting = await loadCandidatePostingView(context, {
     personId: session.personId,
     jobId: params.jobId,
     locale: getLocale(routerContext),
   });
-  if (view === null) {
+  if (posting === null) {
     if (panelRead) return data(panelAnswer(null), { status: 404 });
     throw data(t("search:job.notFound"), { status: 404 });
   }
-  // The seat's current state (ADR-0234): a recruitment that ended or is on
-  // hold shows two lines with one link to find other jobs
-  // — no posting body, no interest card, no other jobs. Read after the
-  // posting so an unpublished job stays the 404 above (no existence oracle
-  // for drafts); `open` and the missing seat row draw the posting.
-  const seat = await getRequisitionState(getDb(), context, params.jobId);
-  // An open seat whose organization is not taking new relationships now
-  // (ADR-0133) wears the SAME paused face the seat on hold wears — read after
-  // the seat so a stopped recruitment keeps its own face, and nothing about
-  // the organization's state reaches the person; the anonymous public page
-  // is untouched by design.
-  const face =
-    seat !== "open"
-      ? seat === "on_hold"
-        ? ("paused" as const)
-        : ("closed" as const)
-      : (await isNewMatchingPaused(counterpartOrganizationId))
-        ? ("paused" as const)
-        : null;
+  const { inactiveFace: face, ...view } = posting;
   if (face !== null) {
     if (panelRead) {
       return panelAnswer({

@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertAcceptsNewRelationshipForJob,
   assertNewMatchingNotPaused,
+  discoveryExclusion,
   isJobExcluded,
   isNewMatchingPaused,
   matchingPauseRefusal,
@@ -330,4 +331,39 @@ describe("matchingPauseRefusal", () => {
     });
     await expect(matchingPauseRefusal("org-1", "job-1")).rejects.toBe(outage);
   });
+});
+
+it("asks for job refusals only when a person chose first and preserves both answers", async () => {
+  const jobRefusals = new Map([["job", JOB_REFUSES.refusal]]);
+  const gate = oneRelationshipGate(() => ({ ...REFUSES, jobRefusals }));
+  await loadGate(gate);
+  const check = proposalOrganizationRefusalFor("org");
+  const tx = {};
+  expect(await check(tx, true)).toEqual({ refusal: REFUSES.refusal, jobRefusals });
+  expect(await check(tx, false)).toEqual(REFUSES.refusal);
+  expect(gate.calls).toEqual([
+    { organizationId: "org", action: "propose", db: tx, includeJobRefusals: true },
+    { organizationId: "org", action: "propose", db: tx },
+  ]);
+  await loadGate(oneRelationshipGate(() => ACCEPTS));
+  expect(await check(tx, true)).toBeNull();
+});
+
+it("keeps reasons private and propagates gate errors on discovery", async () => {
+  const tx = {};
+  const gate = oneRelationshipGate(() => ({
+    accepts: true,
+    jobRefusals: new Map([["stop", JOB_REFUSES.refusal]]),
+  }));
+  await loadGate(gate);
+  expect(await discoveryExclusion("owner", tx)).toEqual(new Set(["stop"]));
+  expect(gate.calls).toEqual([
+    { organizationId: "owner", action: "start", db: tx, includeJobRefusals: true },
+  ]);
+  await loadGate(
+    oneRelationshipGate(() => {
+      throw new Error("unavailable");
+    }),
+  );
+  await expect(discoveryExclusion("owner")).rejects.toThrow("unavailable");
 });

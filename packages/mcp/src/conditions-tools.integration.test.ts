@@ -1353,6 +1353,23 @@ describe("count_jobs_in_frame / list_jobs_in_frame leave out an organization not
     return { ownJobId, rivalOrganizationId, rivalJobId };
   }
 
+  it("keeps an open sibling and a second employer in both the total and the list", async () => {
+    const { ownJobId, rivalJobId } = await seedTwoEmployerMarket();
+    const stopped = await seedPublished({ title: "Stopped", jobLocation: "JP-13" }, new Date());
+    await loadPausedOrganizations(() => false, [stopped]);
+    const { client, close } = await connectedClient();
+    try {
+      expect(
+        (await call(client, "count_jobs_in_frame", { personId })).structuredContent,
+      ).toMatchObject({ count: { total: 2 } });
+      expect(
+        (await call(client, "list_jobs_in_frame", { personId })).structuredContent,
+      ).toMatchObject({ total: 2, rows: [{ jobId: ownJobId }, { jobId: rivalJobId }] });
+    } finally {
+      await close();
+    }
+  });
+
   it("the person's count and list drop the stopped employer's posting and keep the other's; each read asks the seam once per organization", async () => {
     const { ownJobId, rivalOrganizationId, rivalJobId } = await seedTwoEmployerMarket();
     const { asked } = await loadPausedOrganizations((id) => id === organizationId);

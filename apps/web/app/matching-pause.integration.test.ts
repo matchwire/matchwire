@@ -327,14 +327,23 @@ describe("the proposal while paused", () => {
     expect(await countInterests(jobId)).toBe(2);
   });
 
-  it("a refusal marked for chosen jobs stops the answer too: 409 with the module's own sentence, no offer, and no pass on the matched job left out", async () => {
+  it.each(["organization", "job"])("a %s pause keeps the omitted card", async (source) => {
     const marked = { ...REFUSES.refusal, appliesToChosenJobs: true } as const;
-    const gate = oneRelationshipGate(() => ({ accepts: false, refusal: marked }));
+    const chosenJob = await seedPublishedJob();
+    const gate = oneRelationshipGate(({ includeJobRefusals }) =>
+      source === "organization"
+        ? { accepts: false, refusal: marked }
+        : {
+            accepts: true,
+            ...(includeJobRefusals && {
+              jobRefusals: new Map([[chosenJob, JOB_REFUSES.refusal]]),
+            }),
+          },
+    );
     await loadGate(gate);
     const sentence = "test-ee: This proposal is currently unavailable.";
     fragments.texts = { [proposalRefusalTextPoint.id]: () => sentence };
     const matchedJob = await seedPublishedJob();
-    const chosenJob = await seedPublishedJob();
     const candidate = await seedCandidate("Nao Applicant");
     await seedEngineExposure(
       t.db,
@@ -742,7 +751,7 @@ describe("the candidate's faces at zero credit", () => {
   const staffToken = async (): Promise<string> =>
     first(await t.db.select().from(persons).where(eq(persons.id, staffPersonId))).subjectToken;
 
-  it("AC6: the company's proposal stands a card; at zero the person's interested on it is job_not_accepting and the card keeps standing with the proposal; with balance the same card answers mutual", async () => {
+  it.each(["organization", "job"])("a %s pause preserves an offer", async (source) => {
     const jobId = await seedPublishedJob();
     const person = await signedInCandidate();
     await seedEngineExposure(t.db, { organizationId }, { personToken: person.subjectToken, jobId });
@@ -752,13 +761,24 @@ describe("the candidate's faces at zero credit", () => {
     expect(standing.map((card) => card.jobId)).toEqual([jobId]);
     expect(standing[0]?.proposalOfferedAt).not.toBeNull();
 
-    await loadGate(gateStub(true));
+    const gate =
+      source === "organization"
+        ? gateStub(true)
+        : oneRelationshipGate((q) => (q.jobId === jobId ? JOB_REFUSES : ACCEPTS));
+    await loadGate(gate);
     const refused = await decideCandidateDecision(person.request(), {
       kind: "match",
       jobId,
       answer: "interested",
     });
     expect(refused).toEqual({ refused: "job_not_accepting" });
+    expect(gate.calls.at(-1)).toMatchObject({
+      organizationId,
+      jobId,
+      action: "start",
+      heldPlaces: 0,
+    });
+    expect(typeof (gate.calls.at(-1)?.db as { rollback?: unknown })?.rollback).toBe("function");
     expect(await listPersonMatchCards(getDb(), { personId: person.personId })).toEqual(standing);
     expect(await countInterests(jobId)).toBe(1);
     expect(await t.db.select().from(matchOutcomes)).toHaveLength(0);

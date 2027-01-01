@@ -618,6 +618,37 @@ describe("candidate view at zero organization credits — paused jobs and reject
     expect(payloadOf(landed)).toEqual({ ok: true, verb: "interested", mutual: false });
   });
 
+  it("pauses only one job on the page and panel and rechecks a stale application", async () => {
+    const { cookie } = await signedInCandidate();
+    const stopped = await seedPublishedJob("Old");
+    const open = await seedPublishedJob("New");
+    expect((await readPosting(cookie, stopped)).posting.title).toBe("Old");
+    await loadPausedOrganizations(() => false, [stopped]);
+    expect(await readJob(cookie, stopped)).toMatchObject({ face: "paused" });
+    expect((await readPanel(cookie, stopped)).data.view).toMatchObject({
+      kind: "match-face",
+      face: "paused",
+    });
+    const refused = await postInterest(cookie, stopped, "interested");
+    expect((refused as { init?: { status?: number } }).init?.status).toBe(400);
+    expect(payloadOf(refused)).toEqual({ error: "You cannot express interest in this job." });
+    expect(await t.db.select().from(interests)).toEqual([]);
+    const sibling = await readPosting(cookie, open);
+    expect(sibling.posting.title).toBe("New");
+    expect(sibling.otherJobs).toEqual([]);
+    expect((await readPanel(cookie, open)).data.view).toMatchObject({
+      kind: "match",
+      otherJobs: [],
+    });
+    expect(payloadOf(await postInterest(cookie, stopped, "saved"))).toEqual({
+      ok: true,
+      verb: "saved",
+    });
+    await restoreCommunityEdition();
+    expect((await readPosting(cookie, stopped)).mine).toMatchObject({ weak: "saved" });
+    expect((await readPosting(cookie, open)).otherJobs.map((row) => row.jobId)).toEqual([stopped]);
+  });
+
   it("unpublished jobs still return 404 even at zero credits", async () => {
     const owner = await signedInCandidate();
     const jobId = await seedPublishedJob();

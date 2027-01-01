@@ -1076,7 +1076,7 @@ The tools below are the contract pinned from the server's `tools/list`: each too
 
 Count published jobs in the person's frame
 
-Count published jobs within the person's saved preferences, including new arrivals in seven days and salary counts by currency. Start with this and get_candidate_profile. The search combines occupation ids, location, salary, office frequency and employment type across companies accepting new relationships. Empty occupation and employment type filters impose no restriction. A subset of types excludes unspecified ones. Recount after save_conditions and use list_jobs_in_frame for the jobs.
+Count published jobs within the person's saved preferences, including new arrivals in seven days and salary counts by currency. Start with this and get_candidate_profile. The search combines occupation ids, location, salary, office frequency and employment type. It omits paused companies and paused jobs. Empty occupation and employment type filters impose no restriction. A subset of types excludes unspecified ones. Recount after save_conditions and use list_jobs_in_frame for the jobs.
 
 Rendered entry: https://matchwire.dev/docs/mcp/count_jobs_in_frame
 
@@ -1436,7 +1436,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/list_job_postings
 
 List published jobs in the person's frame
 
-List published jobs that meet the person's saved preferences, newest first. Use count_jobs_in_frame for the count before temporary filters. Only companies taking new relationships appear. Override employmentTypes or require every skill by normalized exact match for this call only. Use save_conditions to change saved preferences. Each result records an impression. Pass jobId to get_published_job_posting for details. A null nextCursor marks the last page. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.
+List published jobs that meet the person's saved preferences, newest first. Results omit paused companies and paused jobs. Use count_jobs_in_frame for the count before temporary filters. Override employmentTypes or require every skill by normalized exact match for this call only. Use save_conditions to change saved preferences. Each result records an impression. Pass jobId to get_published_job_posting for details. A null nextCursor marks the last page. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.
 
 Rendered entry: https://matchwire.dev/docs/mcp/list_jobs_in_frame
 
@@ -1588,7 +1588,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/search
 
 Search job postings
 
-Search published jobs by phrase and filters, ranked by relevance. Start with this for free text. A whole company name puts its jobs first, allowing spelling and legal form variants. A declared name returns matchedName. Employment type and occupation filters exclude missing values. Get occupation ids from search_occupations. Location includes fully remote jobs accepting the region's country. The annual pay floor compares only its currency, keeping hourly, undisclosed and other currencies. Office frequency keeps unknown modes. Every skill must match exactly after normalization. On a person's connection, companies taking no new relationships are omitted. On a person's connection, use list_jobs_in_frame for saved preferences without a query. Each hit records an impression. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.
+Search published jobs by phrase and filters, ranked by relevance. Start with this for free text. A whole company name puts its jobs first, allowing spelling and legal form variants. A declared name returns matchedName. Employment type and occupation filters exclude missing values. Get occupation ids from search_occupations. Location includes fully remote jobs accepting the region's country. The annual pay floor compares only its currency, keeping hourly, undisclosed and other currencies. Office frequency keeps unknown modes. Every skill must match exactly after normalization. On a person's connection, results omit paused companies and paused jobs. On a person's connection, use list_jobs_in_frame for saved preferences without a query. Each hit records an impression. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.
 
 Rendered entry: https://matchwire.dev/docs/mcp/search_job_postings
 

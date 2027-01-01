@@ -84,6 +84,26 @@ describe("acceptsNewRelationship — community accepts", () => {
 });
 
 describe("acceptsNewRelationship — a registered module answers", () => {
+  it("can return individual refusals with either organization verdict", async () => {
+    const jobRefusals = new Map([["job", REFUSED.refusal]]);
+    await loadWith({
+      accepts: async ({ action, includeJobRefusals }) => ({
+        ...(action === "start" ? { accepts: true as const } : REFUSED),
+        ...(includeJobRefusals && { jobRefusals }),
+      }),
+      acceptsForJobs: async () => new Map(),
+    });
+    for (const action of ["start", "propose"] as const) {
+      const answer = await acceptsNewRelationship({
+        organizationId: "org",
+        action,
+        includeJobRefusals: true,
+      });
+      expect(answer.jobRefusals).toBe(jobRefusals);
+      expect(answer.accepts).toBe(action === "start");
+    }
+  });
+
   it("hands the question over as given and returns the module's answer as given", async () => {
     const asked: RelationshipQuestion[] = [];
     await loadWith({

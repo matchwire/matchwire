@@ -1,7 +1,7 @@
 {
   "name": "list_jobs_in_frame",
   "title": "List published jobs in the person's frame",
-  "description": "List published jobs that meet the person's saved preferences, newest first. Use count_jobs_in_frame for the count before temporary filters. Only companies taking new relationships appear. Override employmentTypes or require every skill by normalized exact match for this call only. Use save_conditions to change saved preferences. Each result records an impression. Pass jobId to get_published_job_posting for details. A null nextCursor marks the last page. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
+  "description": "List published jobs that meet the person's saved preferences, newest first. Results omit paused companies and paused jobs. Use count_jobs_in_frame for the count before temporary filters. Override employmentTypes or require every skill by normalized exact match for this call only. Use save_conditions to change saved preferences. Each result records an impression. Pass jobId to get_published_job_posting for details. A null nextCursor marks the last page. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
   "inputSchema": {
     "type": "object",
     "properties": {
