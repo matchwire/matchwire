@@ -213,7 +213,9 @@ show would break that symmetry.
   two narrowings as explicit, person-scoped options beside the organization
   options; the report and home derivation (`countMarketJobsNow`) takes the
   person, reads their enabled rules and derives the lens from the saved intent
-  axes. `JobFrame`, `frameFromProfile` and both MCP contracts stay the same.
+  axes. `JobFrame` and `frameFromProfile` stay the same. The descriptions of
+  `count_jobs_in_frame`, `list_jobs_in_frame` and `search_job_postings` explain
+  company and job pauses. Their input and output schemas stay the same.
 - The home status row's gate moves from the job-change axis alone to the
   two-axis derivation the report already uses, so a side-job-only person sees
   their lensed count instead of only the intent row.
