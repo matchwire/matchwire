@@ -1,6 +1,6 @@
 # 0007 — Merge automation is a fail-closed happy path inside the server-side ruleset
 
-Status: Accepted (2026-06-23), amended 2026-07-27 — cancelled-row supersession; amended 2026-08-03 — cron backstop + stall reporting; amended 2026-08-05 — order-agnostic green-sibling supersession + non-forgiveness reason logging; amended 2026-08-15 — failure rows stay unforgiven, and a check that judges mutable PR metadata must read it live; amended 2026-08-15 — supersession is one shared implementation the PR watcher applies too; amended 2026-08-16 — the watcher's stall detector reads the last settled `mergeStateStatus`; amended 2026-08-17 — deploy-preview commit statuses are excluded from the merge decision; amended 2026-08-17 — that exclusion is one shared implementation the PR watcher applies too, `mergeStateStatus` included; amended 2026-08-17 — no workflow re-derives greenness: renovate-ai-merge delegates to the gate too; amended 2026-08-20 — renovate-ai-merge no longer merges at all, so this workflow and the stack script are the only automatic merge paths into `main`; amended 2026-08-22 — supersession is a relaxation of JUDGEMENT, not a claim made to GitHub, so the stack merge path repaints the cancelled required rows it forgave; amended 2026-08-22 — the watcher resolves cancelled lineage through the head's workflow-run set, the gate's own numeric key; amended 2026-09-05 — the merge loop's routing moves from workflow shell to `packages/harness/src/automerge-loop.mjs`; the workflow is one `node` line; amended 2026-09-11 — the `workflow_run` trigger list is every workflow that runs on a PR head, and the cron's bound is GitHub's measured delivery interval; amended 2026-09-20 — GitHub reads the newest check suite per required name, the repaint targets only that row and depends on the merge PAT's Actions permission, measurable by a permission-probe dispatch; the watcher names the held layer and row; amended 2026-10-29 — a `failure` row is forgiven by a LATER `success` run of the same workflow on the same head (ordered supersession, the run id as the order), one shared rule for the gate, the watcher and the stack's sibling-layer read; the 2026-08-15 never-forgiven ruling is superseded; amended 2026-11-27 — a merge refused with `Merge already in progress` is followed by a read of the pull request, and one found merged is finished instead of failed; amended 2026-11-28 — a merge refused because the pull request conflicts with the default branch is a notice and no failure, except on the release pull request; amended 2026-11-30 — a merge GitHub's gateway answered with a 5xx is followed by a read of the pull request and of the default branch, and a pull request whose changes reached `main` but which stayed open is merged once more under a subject that says so; amended 2026-11-30 — the watcher leaves the moment a pull request turns approved and green to the rail, and asks for a hand only after seven polls unmerged; amended 2026-12-04 — a merge the branch policy refused is followed by a read of the required checks and of the head's rows, and a required check with no row is a notice and no failure, except on the release pull request; amended 2026-12-06 — green rows are a green head only when every workflow run on the head is finished and shows its rows; amended 2026-12-06 — the watcher asks the same of its own head before a line that asks a hand to merge, settling a run its rollup does not carry by that run's job list; amended 2026-12-06 — `pr-title.yml` drops its concurrency group, so the retitle recovery no longer leaves a cancelled row; amended 2026-12-09 — the watcher's wait before `automerge stalled` is five polls and two per layer of the stack, at most twenty, seven for a pull request in no stack; amended 2026-12-13 — a stack refused for a cancelled required check whose repaint re-ran every run it chose is a notice and no failure, and a repaint that chose nothing or lost one re-run stays red; amended 2026-12-14 — the `pull_request_review` trigger, the rule that green rows wait for every run to show its rows and the permission-probe dispatch retire: a review changes none of the gate's inputs, the ruleset already refuses a merge whose required row is missing, and one re-run after a token renewal measures the PAT; amended 2026-12-14 — nothing runs after a merge: GitHub's delete-branch-on-merge setting deletes the head branch, and the rail no longer runs the finish script; amended 2026-12-15 — a merge refused because the pull request and the default branch both changed one workflow file is a notice and no failure, read after the token-scope refusal and after a branch-policy refusal with every required check present; either refusal with no such file stays red; amended 2026-12-20 — a pull request in which a commit carries an update reader's patch is never merged by the automation; amended 2026-12-21 — GitHub's own auto-merge lands an approved pull request that is in no stack, the sweep handles native stacks alone, and the rules for a refused merge of any other pull request retire with it; amended 2026-12-21 — a calling repository turns on the same auto-merge job with an input of the shared review and sweeps its stacks by calling the shared `automerge.yml`; amended 2026-12-24 — both merge paths write with a token of the release App and no longer with the maintainer's PAT, and a review's approval does not wait for that token; amended 2026-12-26 — the release pull request lands by a fast-forward of the default branch and no longer by auto-merge (ADR-0041); amended 2027-01-01 — this repository was created with GitHub's auto-merge off, and a maintainer merged each pull request by hand until the setting was turned on later that day
+Status: Accepted (2026-06-23), amended 2026-07-27 — cancelled-row supersession; amended 2026-08-03 — cron backstop + stall reporting; amended 2026-08-05 — order-agnostic green-sibling supersession + non-forgiveness reason logging; amended 2026-08-15 — failure rows stay unforgiven, and a check that judges mutable PR metadata must read it live; amended 2026-08-15 — supersession is one shared implementation the PR watcher applies too; amended 2026-08-16 — the watcher's stall detector reads the last settled `mergeStateStatus`; amended 2026-08-17 — deploy-preview commit statuses are excluded from the merge decision; amended 2026-08-17 — that exclusion is one shared implementation the PR watcher applies too, `mergeStateStatus` included; amended 2026-08-17 — no workflow re-derives greenness: renovate-ai-merge delegates to the gate too; amended 2026-08-20 — renovate-ai-merge no longer merges at all, so this workflow and the stack script are the only automatic merge paths into `main`; amended 2026-08-22 — supersession is a relaxation of JUDGEMENT, not a claim made to GitHub, so the stack merge path repaints the cancelled required rows it forgave; amended 2026-08-22 — the watcher resolves cancelled lineage through the head's workflow-run set, the gate's own numeric key; amended 2026-09-05 — the merge loop's routing moves from workflow shell to `packages/harness/src/automerge-loop.mjs`; the workflow is one `node` line; amended 2026-09-11 — the `workflow_run` trigger list is every workflow that runs on a PR head, and the cron's bound is GitHub's measured delivery interval; amended 2026-09-20 — GitHub reads the newest check suite per required name, the repaint targets only that row and depends on the merge PAT's Actions permission, measurable by a permission-probe dispatch; the watcher names the held layer and row; amended 2026-10-29 — a `failure` row is forgiven by a LATER `success` run of the same workflow on the same head (ordered supersession, the run id as the order), one shared rule for the gate, the watcher and the stack's sibling-layer read; the 2026-08-15 never-forgiven ruling is superseded; amended 2026-11-27 — a merge refused with `Merge already in progress` is followed by a read of the pull request, and one found merged is finished instead of failed; amended 2026-11-28 — a merge refused because the pull request conflicts with the default branch is a notice and no failure, except on the release pull request; amended 2026-11-30 — a merge GitHub's gateway answered with a 5xx is followed by a read of the pull request and of the default branch, and a pull request whose changes reached `main` but which stayed open is merged once more under a subject that says so; amended 2026-11-30 — the watcher leaves the moment a pull request turns approved and green to the rail, and asks for a hand only after seven polls unmerged; amended 2026-12-04 — a merge the branch policy refused is followed by a read of the required checks and of the head's rows, and a required check with no row is a notice and no failure, except on the release pull request; amended 2026-12-06 — green rows are a green head only when every workflow run on the head is finished and shows its rows; amended 2026-12-06 — the watcher asks the same of its own head before a line that asks a hand to merge, settling a run its rollup does not carry by that run's job list; amended 2026-12-06 — `pr-title.yml` drops its concurrency group, so the retitle recovery no longer leaves a cancelled row; amended 2026-12-09 — the watcher's wait before `automerge stalled` is five polls and two per layer of the stack, at most twenty, seven for a pull request in no stack; amended 2026-12-13 — a stack refused for a cancelled required check whose repaint re-ran every run it chose is a notice and no failure, and a repaint that chose nothing or lost one re-run stays red; amended 2026-12-14 — the `pull_request_review` trigger, the rule that green rows wait for every run to show its rows and the permission-probe dispatch retire: a review changes none of the gate's inputs, the ruleset already refuses a merge whose required row is missing, and one re-run after a token renewal measures the PAT; amended 2026-12-14 — nothing runs after a merge: GitHub's delete-branch-on-merge setting deletes the head branch, and the rail no longer runs the finish script; amended 2026-12-15 — a merge refused because the pull request and the default branch both changed one workflow file is a notice and no failure, read after the token-scope refusal and after a branch-policy refusal with every required check present; either refusal with no such file stays red; amended 2026-12-20 — a pull request in which a commit carries an update reader's patch is never merged by the automation; amended 2026-12-21 — GitHub's own auto-merge lands an approved pull request that is in no stack, the sweep handles native stacks alone, and the rules for a refused merge of any other pull request retire with it; amended 2026-12-21 — a calling repository turns on the same auto-merge job with an input of the shared review and sweeps its stacks by calling the shared `automerge.yml`; amended 2026-12-24 — both merge paths write with a token of the release App and no longer with the maintainer's PAT, and a review's approval does not wait for that token; amended 2026-12-26 — the release pull request lands by a fast-forward of the default branch and no longer by auto-merge (ADR-0041); amended 2027-01-01 — this repository was created with GitHub's auto-merge off, and a maintainer merged each pull request by hand until the setting was turned on later that day; amended 2027-01-01 — a stack that waits for a review conversation is held before its gates, with a notice and no failure
 
 ## Context
 
@@ -32,6 +32,9 @@ whole:
 
 - The sweep merges a stack only when every open layer is a non-draft PR with
   `claude-approved` and no `do-not-merge`, `hold`, or `wip` label.
+- Where a rule of the target branch requires review conversations to be resolved,
+  the sweep merges a stack only when no open layer has an unresolved one. It looks
+  before it judges any layer's checks.
 - Neither path merges a pull request in which a commit carries the trailer of an
   update reader's patch (`Update-Reader-Patch:`, spelled in
   `approval-convention.mjs`), or one whose commits it cannot read on one page:
@@ -649,7 +652,7 @@ automerge trigger re-evaluates`, and a later run of the rail merged the
   that the next trigger re-evaluates — and goes on to the next stack.
   Everything else stays the failure it was: a repaint that chose nothing,
   stopped on a read, hit the cap or lost one of its re-runs, and every other
-  refusal. The repeat is bounded by the fences that were already there: a
+  refusal except the one in the next entry. The repeat is bounded by the fences that were already there: a
   re-run moves its run to attempt 2, which the rule never chooses again, so a
   second refusal on the same head can choose only what the insurance widens to,
   and a third finds nothing and is red. One head yields at most two such
@@ -657,11 +660,31 @@ automerge trigger re-evaluates`, and a later run of the rail merged the
   changes is the colour of a run and its annotation: the gate, the
   forgiveness rule, the target set and the merge are untouched, and no read or
   write is added.
+- **A stack that waits for a review conversation is no failure either, and it is
+  held before its gates**. `main` requires every review conversation to be
+  resolved (`required_review_thread_resolution`), and GitHub refuses the merge
+  of a stack while one is open. On 2027-01-01, between 06:01 and 08:22 UTC, 47
+  runs ended red on such a refusal of one stack. Nothing was broken, and each
+  run judged all four layers again before it was refused. So once every layer
+  has passed the label, draft and head checks, `automerge-stack.mjs` reads the
+  review threads of all open layers in one GraphQL request
+  (`packages/harness/src/open-conversations.ts`). Every unresolved thread counts,
+  an outdated one too. With none open it goes on and reads nothing more. With one
+  open it reads the rules of the branch that the bottom layer targets. If a
+  `pull_request` rule there requires resolution, the driver prints one
+  `::notice::` with the stack, the pull requests and how many conversations each
+  has open, and exits 1, which the loop already counts as "not ready". If no
+  rule requires it, the driver goes on.
+  A conversation can also be opened after that read. When the whole refusal is
+  `A conversation must be resolved before this pull request can be merged.`, the
+  driver reads the threads again. It ends with the same notice if one is open,
+  and with exit 4 if none is. When GitHub names another reason beside that
+  sentence, the run is red, because the other reason can be a real failure.
 - **A read GitHub transiently failed to answer is read again, and one still
   unanswered is a red run**. Every read from the candidate list up
   to the merge — the loop's list, every read of the gate, the review admission
   except the download of its receipt, and the stack driver's bottom pull request,
-  open list and layer commits — goes
+  open list, review conversations, branch rules and layer commits — goes
   through the bounded reader (`packages/harness/src/github-read.ts`), whose
   `transient` is the one definition of a failure worth reading again: a 5xx, or no
   response at all. The receipt's zip download (`packages/harness/src/review-receipt.ts`)
@@ -687,7 +710,10 @@ automerge trigger re-evaluates`, and a later run of the rail merged the
   at the end. A quiet skip in a green run would leave an approved, green stack
   waiting for the sweep with nothing red to say so. A 4xx, a count that disagrees
   and a malformed payload stay the quiet skip, because those are answers about the
-  request and reading again does not change them. An exhausted quota is not
+  request and reading again does not change them. The review conversations and the
+  branch rules are the exception: any failure of these two reads is exit 3. If the
+  merge token lacked a permission for them, a quiet skip would hold every stack on
+  green runs, and nobody would be told. An exhausted quota is not
   retried here either; it has its own rule (below). A refused write is
   never written again — not the stack merge submit, not the repaint's re-run: it
   carries GitHub's own sentence, and that sentence is the evidence.
@@ -786,6 +812,20 @@ bypasses it.
   attempt instead of only after a refusal, on the quota whose exhaustion is
   the largest cause of red runs here, and a wrong newest-suite guess
   still falls back to the refusal.
+- **Look for open conversations after the gates, or only after a refusal** —
+  every run would judge all the layers again while the stack waits, which spends
+  the quota of reads for nothing.
+- **Hold a stack for an open conversation whatever the branch requires** —
+  other repositories run this driver, and an open conversation would start to
+  block merges that their rules allow.
+- **Read classic branch protection for the requirement too** — the rules
+  endpoint is documented for rulesets alone. Where classic protection requires
+  resolution, the refusal still ends in the notice, after the layers were judged.
+- **Count a refusal that names a conversation and another reason as the same
+  wait** — the notice would hide the other reason.
+- **Leave outdated threads out** — GitHub's documentation asks for all
+  conversations to be resolved and names no exception. If GitHub did ignore
+  them, counting them costs a wait with a visible notice and never a wrong merge.
 - **Count a repaint that lost some of its re-runs as answered** — a
   run left cancelled keeps the stack refused, so the notice would announce a
   repair that did not happen.
@@ -1032,6 +1072,10 @@ bypasses it.
   that the repaint answered in full leaves a `::notice::` on a green run
   instead of a red one, so such refusals are counted from the
   notices, and the red run is left to the refusals it could not answer.
+- **A stack that waits for a review conversation leaves no red run**. The notice
+  on each run names the pull requests. GitHub Actions has no trigger for a resolved
+  conversation, so the stack merges on the next completed workflow, on the
+  schedule or on a run started by hand.
 - **The repaint works only while the merge token carries Actions write**.
   From 2026-08-22 to 2026-09-20 the PAT of that time could not read a run, so the
   repaint had never re-run anything and the merge waited for a hand each time, and

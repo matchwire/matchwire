@@ -21,6 +21,11 @@
 // which re-runs their CI and review for no benefit when the stack is meant to
 // merge together (ADR-0150: restack rounds cost hours).
 //
+// Before the first gate the driver reads the layers' review conversations. When
+// one is open and the base branch requires them resolved, GitHub would refuse
+// the merge, so the run ends there with a notice and exit 1 (ADR-0007). Another
+// repository's branch may not require it, and an open one holds nothing there.
+//
 // The synchronous merge endpoints cannot merge a stacked pull request;
 // the Stacks merge API is asynchronous — submit, then poll the returned uuid
 // until merged/failed (public preview; see docs/decisions/0150 for the
@@ -36,13 +41,15 @@
 // write — `gh run rerun` GETs the run before it POSTs, and a token without the
 // permission fails that GET with 403 (ADR-0007).
 //
-// Exit codes: 0 = stack merged; 1 = skip (not ready, reason printed);
+// Exit codes: 0 = stack merged; 1 = skip (not ready, reason printed), or a wait
+// for a review conversation, printed as a `::notice::`;
 // 2 = usage; 3 = unread — a read on the way to the merge (the bottom pull
 // request, the open list, a layer's commits, its gate or its admission) that
 // GitHub transiently failed to answer even after `read-retry.ts` read it
 // again, or one of this script's own reads under the merge token (the bottom
-// pull request, the open list, a layer's commits) that found no quota left;
-// the loop counts either as a failure. A quota spent at a layer's gate or its
+// pull request, the open list, a layer's commits) that found no quota left, or
+// a read of the conversations or the branch rules that failed in any way;
+// the loop counts each as a failure. A quota spent at a layer's gate or its
 // admission, which read under GATE_TOKEN, is the skip of exit 1
 // (docs/decisions/0007); 4 = merge submit/poll failed
 // (message printed — the next automerge trigger re-evaluates from scratch);
@@ -100,7 +107,8 @@ import {
   retryingTransport,
   transientRead,
 } from "./read-retry.ts";
-import { transient } from "./github-read.ts";
+import { GitHubReadError, transient } from "./github-read.ts";
+import { openConversations, requiresResolution } from "./open-conversations.ts";
 // The repaint rule (its fences, its reason codes, its recipe) lives in one
 // module; this file only adapts REST payloads to it and writes the log lines.
 import {
@@ -135,6 +143,10 @@ const SECOND_MS = 1000;
 // The merge was refused and the repaint answered the refusal in full (see the
 // exit codes above); `automerge-loop.mjs`'s `stackOutcome` reads it.
 const REPAINTED_EXIT = 5;
+// GitHub's whole refusal when an open conversation is the only reason. With a
+// second reason the text goes on after this sentence, and that is a failure.
+const CONVERSATION_REFUSAL =
+  "A conversation must be resolved before this pull request can be merged.";
 
 function usage() {
   console.error(
@@ -369,6 +381,42 @@ for (const row of layers) {
   const holdReason = layerHoldReason(row);
   if (holdReason !== null) skip(`layer #${row.number} ${holdReason}`);
 }
+
+// Any failure is red, a 4xx too: a quiet skip over a permission that the merge
+// token lacks would hold every stack on green runs.
+function readOrUnread(what, read) {
+  try {
+    return read();
+  } catch (error) {
+    const why = error instanceof GitHubReadError ? error.message : "the answer is unusable";
+    console.log(`automerge-stack: unread: ${noteUnread({ reason: `${what}: ${why}` })}`);
+    process.exit(UNREAD_EXIT);
+  }
+}
+const readOpenConversations = () =>
+  readOrUnread("review conversations", () =>
+    openConversations(
+      repo,
+      layers.map((row) => row.number),
+      (fields) => readJson("graphql", process.env, fields),
+    ),
+  );
+function waitForConversations(waiting) {
+  const list = waiting.map(({ number, open }) => `#${number} (${open})`).join(", ");
+  console.log(
+    `::notice::automerge-stack: stack #${stack.number} (PR #${bottomPr}) waits for review ` +
+      `conversations to be resolved: ${list} — not counted as a failure; the next automerge ` +
+      "trigger looks again",
+  );
+  process.exit(1);
+}
+const openAtStart = readOpenConversations();
+if (
+  openAtStart.length > 0 &&
+  readOrUnread("branch rules", () => requiresResolution(repo, layers[0].base?.ref, readJson))
+)
+  waitForConversations(openAtStart);
+
 for (const row of layers) {
   const gate = spawnSync(process.execPath, [GATE_SCRIPT, "--sha", row.head.sha], {
     encoding: "utf8",
@@ -604,14 +652,21 @@ for (;;) {
   }
   if (status === "failed") {
     // The FAILED line is printed for every refusal, and exit 4 stays the
-    // contract for every refusal the repaint did not answer in full (the loop
-    // turns it into an `::error::` and a red run). The repaint runs only for
-    // the one rejection class it can repair — every other message costs not
-    // one extra API call — and only a full repaint ends in exit 5.
+    // contract for every refusal that neither the repaint answered in full nor
+    // an open conversation explains (the loop turns it into an `::error::` and a
+    // red run). The repaint runs only for the one rejection class it can repair
+    // — every message but these two costs not one extra API call — and only a
+    // full repaint ends in exit 5.
     const message = mergePoll?.details?.message;
     console.log(`automerge-stack: FAILED: merge ${uuid} failed: ${message ?? "(no message)"}`);
     if (matchesCancelledRequiredCheckRejection(message) && repaintCancelledRequiredRows())
       process.exit(REPAINTED_EXIT);
+    // A conversation opened after the first read. GitHub has just applied the
+    // requirement, so the rules are not read.
+    if (message === CONVERSATION_REFUSAL) {
+      const openNow = readOpenConversations();
+      if (openNow.length > 0) waitForConversations(openNow);
+    }
     process.exit(4);
   }
   if (status !== "pending" && status !== "enqueued")

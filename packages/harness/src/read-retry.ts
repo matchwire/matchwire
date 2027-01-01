@@ -104,9 +104,17 @@ export function retrying<T>(read: () => T, policy: RetryPolicy = retryPolicy()):
   }
 }
 
-/** One GitHub read as JSON under `env`'s token, read again as above. */
-export function readJson(path: string, env: NodeJS.ProcessEnv = process.env): unknown {
-  return JSON.parse(retrying(() => githubRead(path, undefined, env), retryPolicy(env)).toString());
+/**
+ * One GitHub read as JSON under `env`'s token, read again as above. `fields`
+ * are those of a GraphQL query, never of a mutation: it may be sent again.
+ */
+export function readJson(
+  path: string,
+  env: NodeJS.ProcessEnv = process.env,
+  fields: Record<string, string> = {},
+): unknown {
+  const read = () => githubRead(path, undefined, env, undefined, fields);
+  return JSON.parse(retrying(read, retryPolicy(env)).toString());
 }
 
 /** A transport whose reads are read again as above; its download and writes are untouched. */

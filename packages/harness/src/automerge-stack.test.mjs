@@ -78,6 +78,14 @@ case "$*" in
     id="\${args#*run rerun }"; id="\${id%% *}"
     if [ -f "$STACK_TEST_DIR/rerun-fails-$id" ]; then echo "HTTP 500: run $id" >&2; exit 1; fi
     echo "Requested rerun" ;;
+  "api graphql"*)
+    # The review conversations. \`threads-after.json\` answers every read but the first.
+    if [ -f "$STACK_TEST_DIR/threads-fail" ]; then cat "$STACK_TEST_DIR/threads-fail" >&2; exit 1; fi
+    if [ -f "$STACK_TEST_DIR/threads-seen" ] && [ -f "$STACK_TEST_DIR/threads-after.json" ]; then
+      cat "$STACK_TEST_DIR/threads-after.json"; exit 0
+    fi
+    touch "$STACK_TEST_DIR/threads-seen"
+    cat "$STACK_TEST_DIR/threads.json" ;;
   *"rules/branches"*)
     if [ -f "$STACK_TEST_DIR/rules-fail" ]; then echo "gh: HTTP 404" >&2; exit 1; fi
     cat "$STACK_TEST_DIR/rules.json" ;;
@@ -304,6 +312,26 @@ const CANCELLED_REJECTION = {
   details: { message: "3 of 4 required status checks are cancelled." },
 };
 
+// The review conversations of the layers: `open` counts the unresolved ones by
+// pull request number, each beside a resolved one.
+const threadsAnswer = (open = {}, rows = READY_STACK) => ({
+  data: {
+    repository: Object.fromEntries(
+      rows.map(({ number }) => [
+        `pr${number}`,
+        {
+          reviewThreads: {
+            nodes: [true, ...Array(open[number] ?? 0).fill(false)].map((isResolved) => ({
+              isResolved,
+            })),
+            pageInfo: { hasNextPage: false, endCursor: null },
+          },
+        },
+      ]),
+    ),
+  },
+});
+
 function runStack(
   t,
   {
@@ -326,6 +354,9 @@ function runStack(
     pulls,
     commits,
     commitsFailFor = [],
+    threads = threadsAnswer(),
+    threadsAfter,
+    threadsFail,
     submit,
     submit409,
     mpolls = [],
@@ -365,6 +396,9 @@ function runStack(
   if (checkRunsAfter !== undefined) {
     writeFileSync(join(fixture.dir, "cr-partial-after"), String(checkRunsAfter));
   }
+  write("threads.json", threads);
+  if (threadsAfter) write("threads-after.json", threadsAfter);
+  if (threadsFail) writeFileSync(join(fixture.dir, "threads-fail"), threadsFail);
   write("rules.json", rules);
   if (rulesFail) writeFileSync(join(fixture.dir, "rules-fail"), "");
   if (checkRunsFailAfter !== undefined) {
@@ -1324,4 +1358,117 @@ test("a layer's review admission GitHub keeps answering 503 is read three times 
   assert.equal(readFileSync(ledger, "utf8"), `wait 0\nwait 0\nunread ${unread}\n`);
   assert.doesNotMatch(result.stdout, /automerge-stack: skip:/);
   assert.doesNotMatch(result.ghLog, /--method PUT/);
+});
+
+// docs/decisions/0007: GitHub refuses a merge while a review conversation is
+// open and the branch requires them resolved, so the driver looks first.
+const RESOLUTION_REQUIRED = [
+  ...REQUIRED_CHECKS_RULES,
+  { type: "pull_request", parameters: { required_review_thread_resolution: true } },
+];
+const CONVERSATION_REFUSAL =
+  "A conversation must be resolved before this pull request can be merged.";
+const waitNotice = (list) =>
+  "::notice::automerge-stack: stack #7 (PR #55) waits for review conversations to be resolved: " +
+  `${list} — not counted as a failure; the next automerge trigger looks again`;
+const readyRun = (t, overrides) =>
+  runStack(t, {
+    bottom: layer(55, 1),
+    openPulls: READY_STACK,
+    submit: SUBMIT_OK,
+    mpolls: [{ status: "merged", details: { sha: "deadbeef" } }],
+    ...overrides,
+  });
+
+test("an open conversation on an upper layer ends the run with a notice before any gate, where the branch requires resolution", (t) => {
+  const result = readyRun(t, { threads: threadsAnswer({ 56: 2 }), rules: RESOLUTION_REQUIRED });
+  assert.equal(result.status, 1, result.stdout);
+  assert.equal(result.stdout.trim().split("\n").at(-1), waitNotice("#56 (2)"));
+  assert.doesNotMatch(result.stdout, /skip:/);
+  assert.doesNotMatch(result.ghLog, /check-runs|--method PUT/);
+  assert.match(result.ghLog, /^api graphql \[tok=pat-token\]$/m);
+  assert.match(result.ghLog, /rules\/branches\/main\S* \[tok=pat-token\]$/m);
+});
+
+test("the same conversation holds nothing where no rule requires resolution, and with none open the rules are not read", (t) => {
+  for (const required of [undefined, false]) {
+    const rules = [...REQUIRED_CHECKS_RULES];
+    if (required === false)
+      rules.push({
+        type: "pull_request",
+        parameters: { required_review_thread_resolution: false },
+      });
+    const free = readyRun(t, { threads: threadsAnswer({ 56: 2 }), rules });
+    assert.equal(free.status, 0, free.stdout);
+  }
+  const none = readyRun(t, { rules: RESOLUTION_REQUIRED });
+  assert.equal(none.status, 0, none.stdout);
+  assert.doesNotMatch(none.ghLog, /rules\/branches/);
+});
+
+test("a conversation or rule read that fails in any way is exit 3, names the read and submits nothing", (t) => {
+  const open = { threads: threadsAnswer({ 56: 1 }) };
+  for (const [what, overrides, sentence] of [
+    [
+      "503",
+      { threadsFail: "gh: HTTP 503" },
+      "review conversations: GitHub answered 503 for graphql",
+    ],
+    [
+      "403",
+      { threadsFail: "gh: HTTP 403" },
+      "review conversations: GitHub answered 403 for graphql",
+    ],
+    [
+      "malformed",
+      { threads: { data: { repository: { pr55: null, pr56: null } } } },
+      "review conversations: GitHub response unreadable for graphql (unexpected shape)",
+    ],
+    [
+      "rules 404",
+      { ...open, rulesFail: true },
+      "branch rules: GitHub answered 404 for repos/acme/widgets/rules/branches/main",
+    ],
+    [
+      "malformed rules",
+      { ...open, rules: { message: "no list" } },
+      "branch rules: GitHub response unreadable for repos/acme/widgets/rules/branches/main (unexpected shape)",
+    ],
+  ]) {
+    const result = readyRun(t, overrides);
+    assert.equal(result.status, 3, `${what}: ${result.stdout}`);
+    assert.ok(result.stdout.endsWith(`automerge-stack: unread: ${sentence}\n`), result.stdout);
+    assert.doesNotMatch(result.ghLog, /check-runs|--method PUT/, what);
+  }
+});
+
+test("a refusal for an open conversation alone is the same wait when a second read finds one, and red otherwise", (t) => {
+  const refused = (message, overrides) =>
+    readyRun(t, { mpolls: [{ status: "failed", details: { message } }], ...overrides });
+  const opened = { threadsAfter: threadsAnswer({ 55: 1, 56: 2 }) };
+
+  const wait = refused(CONVERSATION_REFUSAL, opened);
+  assert.equal(wait.status, 1, wait.stdout);
+  assert.ok(
+    wait.stdout.endsWith(
+      `automerge-stack: FAILED: merge u-1 failed: ${CONVERSATION_REFUSAL}\n${waitNotice("#55 (1), #56 (2)")}\n`,
+    ),
+    wait.stdout,
+  );
+  assert.doesNotMatch(wait.ghLog, /rules\/branches/);
+
+  const none = refused(CONVERSATION_REFUSAL);
+  assert.equal(none.status, 4, none.stdout);
+  assert.doesNotMatch(none.stdout, /::notice::/);
+
+  const unread = refused(CONVERSATION_REFUSAL, { threadsAfter: { data: null } });
+  assert.equal(unread.status, 3, unread.stdout);
+
+  // GitHub appends a second reason to the same sentence.
+  const combined = refused(
+    `${CONVERSATION_REFUSAL}, 12 of 12 required status checks are expected.`,
+    opened,
+  );
+  assert.equal(combined.status, 4, combined.stdout);
+  assert.doesNotMatch(combined.stdout, /::notice::/);
 });

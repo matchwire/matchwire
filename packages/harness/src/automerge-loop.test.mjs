@@ -66,6 +66,7 @@ case "$*" in
     n="$*"; n="\${n##*pulls/}"; n="\${n%%/*}"
     if [ -f "$D/submit-fail-$n" ]; then echo "gh: HTTP 422" >&2; exit 1; fi
     echo '{"status":"merged","details":{"sha":"deadbeef"}}' ;;
+  "api graphql"*) cat "$D/threads.json" ;;
   *"/check-runs?"*)
     echo '{"total_count":1,"check_runs":[{"name":"check","status":"completed","conclusion":"success","check_suite":{"id":1},"app":{"slug":"github-actions"}}]}' ;;
   *"/status") echo '{"state":"success","statuses":[]}' ;;
@@ -138,6 +139,15 @@ function stacksFixture(t, stacks = [[1, 7]]) {
   fixture.list(layers.filter((row) => row.stack.position === 1));
   fixture.json("open-pulls.json", layers);
   for (const row of layers) fixture.json(`pull-${row.number}.json`, row);
+  // No layer has an open review conversation.
+  const reviewThreads = { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } };
+  fixture.json("threads.json", {
+    data: {
+      repository: Object.fromEntries(
+        layers.map(({ number }) => [`pr${number}`, { reviewThreads }]),
+      ),
+    },
+  });
   return fixture;
 }
 

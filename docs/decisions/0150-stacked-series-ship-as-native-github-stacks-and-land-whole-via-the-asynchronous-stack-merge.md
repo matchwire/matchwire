@@ -79,7 +79,9 @@ When the open layers of a stack are not contiguous, the merge driver reads the P
   together anyway. `packages/harness/src/automerge-stack.mjs` judges EVERY unmerged layer
   — non-draft, `claude-approved` (ADR-0004), no opt-out label, automerge-gate
   green on its head, and the driver's own read of its commits and of its current
-  native PASS receipt (ADR-0007). It rereads membership/head/base and each receipt before submission;
+  native PASS receipt (ADR-0007). Before the gates it also holds a stack with an
+  unresolved review conversation on any open layer, where the target branch
+  requires them to be resolved (ADR-0007). It rereads membership/head/base and each receipt before submission;
   these observations do not atomically fence lower-layer races. Only then it submits
   `PUT /repos/{owner}/{repo}/pulls/{top}/merge-async` (`merge_method=squash`,
   `sha` pinned to the top head) and polls the returned uuid to
