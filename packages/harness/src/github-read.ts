@@ -290,7 +290,10 @@ export function githubRead(
         target,
       ),
     );
+  const ok = response.status >= 200 && response.status < 300;
   if (path === "graphql" || fields.query !== undefined) {
+    // A gateway's 5xx can be an HTML page: its status is the answer, not its body.
+    if (!ok) throw answered();
     let payload: { errors?: unknown };
     try {
       payload = JSON.parse(response.body.toString());
@@ -319,9 +322,8 @@ export function githubRead(
     remembering.keep(key, remembered.etag, remembered.body);
     return Buffer.from(remembered.body);
   }
-  if (result.status !== 0 && response.status >= 200 && response.status < 300)
-    throw unreadable(target, "gh failed on a 2xx answer", { host });
-  if (result.status !== 0 || response.status < 200 || response.status >= 300) throw answered();
+  if (result.status !== 0 && ok) throw unreadable(target, "gh failed on a 2xx answer", { host });
+  if (!ok) throw answered();
   if (remembering !== undefined) {
     const [etag] = validators;
     if (response.status === 200 && validators.length === 1 && etag && VALIDATOR.test(etag))
