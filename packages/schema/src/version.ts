@@ -42,13 +42,6 @@ export const JOB_POSTING_SCHEMA_ID = `${MATCHWIRE_SCHEMA_URI_BASE}/job-posting/3
 export const COMPANY_PROFILE_SCHEMA_ID = `${MATCHWIRE_SCHEMA_URI_BASE}/company-profile/2`;
 
 /**
- * `$id` of the canonical employment contract, `<contract>/<major>`. Major 3
- * (2026-12-27) dropped `organizationId` and `requisitionId`; v1 and v2 stay
- * served frozen.
- */
-export const EMPLOYMENT_SCHEMA_ID = `${MATCHWIRE_SCHEMA_URI_BASE}/employment/3`;
-
-/**
  * `$id` of the pseudonymous (anonymous-level) candidate profile projection,
  * `<contract>/<major>`. No companion `*_VERSION` constant: the projection is
  * never written fresh — it preserves the source document's `schemaVersion`.
@@ -380,13 +373,6 @@ export const JOB_POSTING_VERSION = "3.0.0";
 export const COMPANY_PROFILE_VERSION = "2.0.0";
 
 /**
- * The version new canonical employments are written with.
- * 3.0.0: `organizationId` and `requisitionId` dropped. No v2 acceptance
- * window: the document is built and parsed in one process.
- */
-export const EMPLOYMENT_VERSION = "3.0.0";
-
-/**
  * The version new notification events are written with.
  * 5.0.0: two kinds that nothing sent left the kind vocabulary (ADR-0172). No v4
  * acceptance window: the contract is an in-process boundary parse with no
@@ -431,7 +417,7 @@ export const schemaVersionSchema = schemaVersionForMajor(1);
 /** The major-2 `schemaVersion` gate (company profile, open-thread input, post-message input). */
 export const schemaVersionV2Schema = schemaVersionForMajor(2);
 
-/** The major-3 `schemaVersion` gate (job posting, employment). */
+/** The major-3 `schemaVersion` gate (job posting). */
 export const schemaVersionV3Schema = schemaVersionForMajor(3);
 
 /** The major-4 `schemaVersion` gate (candidate profile). */

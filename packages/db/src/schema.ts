@@ -5104,17 +5104,11 @@ export const personCalendarConnections = pgTable(
 );
 
 /**
- * The durable person↔organization tenure record (ADR-0066 employment
- * contract). MUTABLE current-state like
- * `requisitions`/`candidacies`, deliberately NOT capture (no `forbid_mutation`
- * trigger): the fact-of-record is the `candidacy_transitions` row plus the
- * `match_outcomes` `hired` label; this row is the erasable tenure state.
- * Written ONLY by `transitionCandidacy`'s `converted` step (`source:
- * "converted"`; `imported` is a future unit). `person_id` CASCADEs so the
- * tenure record joins the person-erasure sweep. CHECKs mirror the locked
- * `employmentSchema` refinements; the partial unique makes "one current
- * tenure per person per organization" structural (relaxing to concurrent
- * tenures later is an additive index drop).
+ * One row per tenure with an organization (ADR-0066). When staff record a
+ * hire, `transitionCandidacy` can end the previous tenure and insert the new
+ * one in a single transaction. The partial unique index permits only one
+ * active tenure per person and organization. Deleting the person erases
+ * their tenures. Transition history and the hired outcome record the event.
  */
 export const employments = pgTable(
   "employments",
@@ -5148,7 +5142,6 @@ export const employments = pgTable(
     index("employments_organization_id_idx").on(table.organizationId),
     index("employments_person_id_idx").on(table.personId),
     index("employments_candidacy_id_idx").on(table.candidacyId),
-    // Mirror the locked employmentSchema refinements at the database boundary.
     check(
       "employments_ended_end_date_check",
       sql`(${table.state} = 'ended') = (${table.endDate} IS NOT NULL)`,

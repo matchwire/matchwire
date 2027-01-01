@@ -836,7 +836,6 @@ export {
   type EndPriorEmployment,
   endPriorEmploymentSchema,
   validHireDates,
-  employmentSchema,
   type EmploymentSource,
   type EmploymentState,
 } from "./employment";
@@ -1513,7 +1512,6 @@ export {
 export {
   CANDIDATE_PROFILE_VERSION,
   COMPANY_PROFILE_VERSION,
-  EMPLOYMENT_VERSION,
   JOB_POSTING_VERSION,
   MATCHWIRE_SCHEMA_URI_BASE,
   NOTIFICATION_EVENT_VERSION,

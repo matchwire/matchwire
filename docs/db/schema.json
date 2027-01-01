@@ -3300,7 +3300,7 @@
     {
       "name": "public.employments",
       "type": "BASE TABLE",
-      "comment": "The durable person↔organization tenure record (ADR-0066 employment contract). MUTABLE current-state like `requisitions`/`candidacies`, deliberately NOT capture (no `forbid_mutation` trigger): the fact-of-record is the `candidacy_transitions` row plus the `match_outcomes` `hired` label; this row is the erasable tenure state. Written ONLY by `transitionCandidacy`'s `converted` step (`source: \"converted\"`; `imported` is a future unit). `person_id` CASCADEs so the tenure record joins the person-erasure sweep. CHECKs mirror the locked `employmentSchema` refinements; the partial unique makes \"one current tenure per person per organization\" structural (relaxing to concurrent tenures later is an additive index drop).",
+      "comment": "One row per tenure with an organization (ADR-0066). When staff record a hire, `transitionCandidacy` can end the previous tenure and insert the new one in a single transaction. The partial unique index permits only one active tenure per person and organization. Deleting the person erases their tenures. Transition history and the hired outcome record the event.",
       "columns": [
         {
           "name": "id",
