@@ -11,6 +11,7 @@ import { type AnyPgColumn, unionAll } from "drizzle-orm/pg-core";
 import {
   candidacies,
   candidacyTransitions,
+  erasedSelectionCounts,
   impressions,
   interests,
   interviewConfirmations,
@@ -18,7 +19,7 @@ import {
   matchOutcomes,
   requisitions,
 } from "./schema";
-import { type AnyDb, withTransaction } from "./transaction";
+import { type AnyDb, type Transaction, withTransaction } from "./transaction";
 
 /**
  * The employer analytics read models are read-only, organization-scoped
@@ -32,6 +33,35 @@ import { type AnyDb, withTransaction } from "./transaction";
  */
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+function visibleErasedCounts(tx: Transaction, organizationId: string, viewer: JobPostingViewer) {
+  return tx
+    .select({
+      job: requisitions.jobId,
+      activity: erasedSelectionCounts.activityCount,
+      funnel: erasedSelectionCounts.funnelCount,
+      deadlines: erasedSelectionCounts.deadlines,
+    })
+    .from(erasedSelectionCounts)
+    .innerJoin(
+      requisitions,
+      and(
+        eq(requisitions.id, erasedSelectionCounts.requisitionId),
+        eq(requisitions.organizationId, erasedSelectionCounts.organizationId),
+      ),
+    )
+    .where(
+      and(
+        eq(erasedSelectionCounts.organizationId, organizationId),
+        viewer.side === "staff"
+          ? seatRecordVisibleSql(viewer, organizationId, {
+              jobId: sql`${requisitions.jobId}`,
+              agreementId: sql`${requisitions.agreementId}`,
+            })
+          : undefined,
+      ),
+    );
+}
 
 function zeroOutcomes(): Record<MatchOutcomeKind, number> {
   return { mutual_interest: 0, agreed: 0, hired: 0, withdrawn: 0, declined: 0 };
@@ -69,8 +99,7 @@ export interface EmployerActivityWindow {
   /** The organization's own outbound interest verbs (`job_to_person`: `offered`, with its historical spelling `interested`). */
   interestsSent: number;
   /**
-   * Distinct candidacies ever created: live `candidacies` rows ∪ erased-but-
-   * transitioned `candidacy_transitions` ids — erasure never shrinks it.
+   * Distinct selection openings, including those counted on erasure.
    */
   applications: number;
   /** Zero-filled over the locked 5-kind `match_outcomes` vocabulary. */
@@ -95,8 +124,8 @@ interface WindowedCount {
  * `count(…) FILTER (WHERE …)`; exposure counts distinct `viewer_token`s, once
  * per surface and once across surfaces, so a re-read page or a repeated agent
  * call never inflates it (ADR-0072). Applications use the candidacy's `applied_at`
- * for live rows and the earliest transition `occurred_at` for erased ones
- * (the erasure-proof applied union).
+ * for live rows and the earliest transition for erased records with history.
+ * Erasure preserves the remaining openings in counts per seat.
  */
 export async function getEmployerActivitySummary(
   db: AnyDb,
@@ -177,11 +206,10 @@ export async function getEmployerActivitySummary(
         )
         .groupBy(interests.direction);
 
-    // The erasure-proof applied union uses live candidacies keyed by
-    // `applied_at` and erased ones from the
-    // earliest surviving transition — merged in memory (live wins the key).
-    const liveRows = await tx
-      .select({ candidacyId: candidacies.id, at: candidacies.appliedAt })
+    // Read all sources in one snapshot so an erasure cannot put an opening
+    // on both sides of the handoff. A live opening overrides its transitions.
+    const live = tx
+      .select({ id: candidacies.id, at: candidacies.appliedAt })
       .from(candidacies)
       .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
       .where(
@@ -190,9 +218,9 @@ export async function getEmployerActivitySummary(
           seatGate(sql`${requisitions.jobId}`, sql`${requisitions.agreementId}`),
         ),
       );
-    const erasedRows: Array<{ candidacyId: string; at: Date }> = await tx
+    const history = tx
       .select({
-        candidacyId: candidacyTransitions.candidacyId,
+        id: candidacyTransitions.candidacyId,
         at: sql<Date>`min(${candidacyTransitions.occurredAt})`,
       })
       .from(candidacyTransitions)
@@ -203,17 +231,18 @@ export async function getEmployerActivitySummary(
         ),
       )
       .groupBy(candidacyTransitions.candidacyId);
-    const applicationAt = new Map<string, Date>();
-    for (const row of erasedRows) {
-      applicationAt.set(row.candidacyId, row.at instanceof Date ? row.at : new Date(row.at));
-    }
-    for (const row of liveRows) {
-      applicationAt.set(row.candidacyId, row.at);
-    }
-    const applications: WindowedCount = { total: applicationAt.size, last30d: 0 };
-    for (const at of applicationAt.values()) {
-      if (at.getTime() >= cutoff.getTime()) applications.last30d += 1;
-    }
+    const extras = visibleErasedCounts(tx, context.organizationId, viewer);
+    const {
+      rows: [applications],
+    } = await tx.execute<WindowedCount & Record<string, unknown>>(sql`
+      with live(id, opened) as (${live}), history(id, moved) as (${history}),
+           extras(job, activity, funnel, deadlines) as (${extras})
+      select (count(*) + (select coalesce(sum(activity),0) from extras))::int as total,
+             (count(*) filter (where coalesce(opened, moved) >= ${cutoff})
+              + (select count(*) from extras, unnest(deadlines) d where d >= ${now}))::int as "last30d"
+      from live full join history using (id)
+    `);
+    if (!applications) throw new Error("Expected one row of selection counts");
 
     const outcomeRows: Array<{ kind: string } & WindowedCount> = await tx
       .select({ kind: matchOutcomes.kind, ...windowed(matchOutcomes.occurredAt) })
@@ -273,8 +302,7 @@ export interface JobFunnelSummary {
   published: boolean;
   /**
    * Distinct candidacies that ever REACHED each state, zero-filled over all
-   * 8 states. `applied` = the union of live, transitioned and confirmed
-   * candidacies. `interviewing` = a transition to that state or a first
+   * 8 states. `applied` also includes openings counted on erasure. `interviewing` = a transition to that state or a first
    * confirmed interview (`interview_confirmations`), one per candidacy.
    * The other 6 derive ONLY from the append-only `candidacy_transitions`
    * history. Both histories are append-only, so person erasure never
@@ -324,53 +352,43 @@ export async function listJobFunnelSummaries(
         })
         .from(interviewConfirmations)
         .where(eq(interviewConfirmations.organizationId, context.organizationId)),
-    ).as("milestones");
-    const reachedRows: Array<{ jobId: string | null; toState: CandidacyState; count: number }> =
-      await tx
-        .select({
-          jobId: milestones.jobId,
-          toState: milestones.toState,
-          count: sql<number>`count(distinct ${milestones.candidacyId})::int`,
-        })
-        .from(milestones)
-        .groupBy(milestones.jobId, milestones.toState);
-
-    // `reached.applied` uses the erasure-proof union per job: live candidacies count fresh
-    // `applied` rows with no transitions yet; transitioned and confirmed ids keep
-    // erased candidacies countable. The opening core writes no initial transition
-    // row, so the histories alone cannot carry this.
-    const liveRows = await tx
+    );
+    const live = tx
       .select({ jobId: requisitions.jobId, candidacyId: candidacies.id })
       .from(candidacies)
       .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
       .where(eq(candidacies.organizationId, context.organizationId));
-    const milestoneRows = await tx
-      .selectDistinct({ jobId: milestones.jobId, candidacyId: milestones.candidacyId })
-      .from(milestones);
-    const appliedByJob = new Map<string, Set<string>>();
-    for (const row of [...liveRows, ...milestoneRows]) {
-      // An agreement seat's record belongs to no job's funnel (ADR-0229).
-      if (row.jobId === null) continue;
-      const set = appliedByJob.get(row.jobId) ?? new Set<string>();
-      set.add(row.candidacyId);
-      appliedByJob.set(row.jobId, set);
-    }
-
+    // Group all stages and all distinct openings in one snapshot. The
+    // aggregate contributes once per seat, regardless of live row count.
+    const extras = visibleErasedCounts(tx, context.organizationId, viewer);
+    const { rows: reachedRows } = await tx.execute<{
+      job: string;
+      stage: CandidacyState;
+      count: number;
+    }>(sql`
+      with milestones(job, id, stage) as (${milestones}),
+           live(job, id) as (${live}),
+           extras(job, activity, funnel, deadlines) as (${extras}),
+           openings as (
+             select job, id, 0 as extra from live
+             union all select job, id, 0 from milestones
+             union all select job, null, funnel from extras
+           )
+      select job, stage, count(distinct id)::int as count from milestones
+      where job is not null and stage <> 'applied' group by job, stage
+      union all
+      select job, 'applied', (count(distinct id) + sum(extra))::int
+      from openings where job is not null group by job
+    `);
     const reachedByJob = new Map<string, Record<CandidacyState, number>>();
     for (const row of reachedRows) {
-      // An agreement seat's history belongs to no job's funnel (ADR-0229).
-      if (row.jobId === null) continue;
-      const reached = reachedByJob.get(row.jobId) ?? zeroReached();
-      // `applied` is initial-only (no inbound edge); the union below owns it.
-      if (row.toState !== "applied") {
-        reached[row.toState] = row.count;
-      }
-      reachedByJob.set(row.jobId, reached);
+      const reached = reachedByJob.get(row.job) ?? zeroReached();
+      reached[row.stage] = row.count;
+      reachedByJob.set(row.job, reached);
     }
 
     return jobRows.map((row) => {
       const reached = reachedByJob.get(row.jobId) ?? zeroReached();
-      reached.applied = appliedByJob.get(row.jobId)?.size ?? 0;
       return {
         jobId: row.jobId,
         title: row.title,

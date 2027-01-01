@@ -3930,6 +3930,33 @@ export const requisitions = pgTable(
 );
 
 /**
+ * Openings lost from the activity and job counts on erasure (ADR-0092).
+ * The seat's creation time is the start of these counts. Each recent opening
+ * contributes one deadline, sorted without any link to the original record.
+ */
+export const erasedSelectionCounts = pgTable(
+  "erased_selection_counts",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    requisitionId: uuid("requisition_id")
+      .notNull()
+      .references(() => requisitions.id, { onDelete: "cascade" }),
+    activityCount: integer("activity_count").notNull(),
+    funnelCount: integer("funnel_count").notNull(),
+    deadlines: timestamp("deadlines", { withTimezone: true }).array().notNull(),
+    ...createdAtOnly,
+  },
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.requisitionId] }),
+    index("erased_selection_counts_expiry_idx")
+      .on(sql`(${table.deadlines}[1])`)
+      .where(sql`${table.deadlines}[1] is not null`),
+  ],
+);
+
+/**
  * One person's pursuit of one seat (ADR-0066 candidacy contract) — MUTABLE
  * current-state written ONLY by the `ensureCandidacyCore`/`transitionCandidacy` choke
  * points. Carries no PII itself; `person_id` is a real FK ON DELETE CASCADE

@@ -1,4 +1,9 @@
-import { type AnyDb, type SharingEndSweepResult, sweepEndedSharing } from "@matchwire/db";
+import {
+  type AnyDb,
+  pruneSelectionDeadlines,
+  type SharingEndSweepResult,
+  sweepEndedSharing,
+} from "@matchwire/db";
 import { JOB_PRIORITY } from "@matchwire/schema";
 
 /**
@@ -27,5 +32,10 @@ export const SHARING_END_SWEEP_CRON = `${SHARING_END_SWEEP_SCHEDULE} ${SHARING_E
 
 /** Run one sweep (the task body). Returns the observable outcome for the worker log. */
 export async function runSharingEndSweep(db: AnyDb): Promise<SharingEndSweepResult> {
-  return await sweepEndedSharing(db);
+  try {
+    return await sweepEndedSharing(db);
+  } finally {
+    // Expired opening times must go even when no pair closes or a closure fails.
+    await pruneSelectionDeadlines(db);
+  }
 }

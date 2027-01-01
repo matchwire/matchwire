@@ -1,3 +1,4 @@
+import { behindUncommitted } from "./testing/lock-race";
 import {
   type JobExternalPublicationReference,
   withJobExternalPublicationAuthority,
@@ -129,12 +130,15 @@ import {
   threadWorkstates,
   agreements,
   proposalRequests,
+  erasedSelectionCounts,
+  requisitions,
   EMBEDDING_DIMENSIONS,
 } from "./schema";
 import {
   createTestDb,
   first,
   openCandidacyForTest,
+  seedJob,
   futureSlotStart,
   type TestDb,
   surfaceForTest,
@@ -2426,6 +2430,58 @@ describe("deleteCandidateAccount — the candidate door (ADR-0219)", () => {
     expect(erase.calls).toHaveLength(0);
     expect(storedObjectCalls).toHaveLength(0);
     expect(await count(sql`SELECT count(*) AS count FROM persons`)).toBe(before);
+  });
+
+  it("counts a candidate-only close once, even after rollback, retry and full erasure", async () => {
+    const person = await seedSeatHolder("Closing");
+    const jobId = await seedJob(t.db, organizationId);
+    const opened = new Date(Date.now() - 60_000);
+    await openCandidacyForTest(t.db, { personId: person.id, jobId, occurredAt: opened });
+    const seat = first(await t.db.select().from(requisitions));
+    const expected = [
+      {
+        organizationId,
+        requisitionId: seat.id,
+        createdAt: seat.createdAt,
+        activityCount: 1,
+        funnelCount: 1,
+        deadlines: [new Date(opened.getTime() + 30 * 86400000)],
+      },
+    ];
+    const abort = new Error("rollback");
+    await expect(
+      withTransaction(t.db, async (tx) => {
+        await erasePerson(tx, person.id, noopErasureEdges);
+        expect(await tx.select().from(erasedSelectionCounts)).toEqual(expected);
+        throw abort;
+      }),
+    ).rejects.toBe(abort);
+    expect(await t.db.select().from(erasedSelectionCounts)).toEqual([]);
+    expect(await deleteCandidateAccount(t.db, person.id, noopErasureEdges)).toEqual({
+      outcome: "closed",
+    });
+    expect(await t.db.select().from(erasedSelectionCounts)).toEqual(expected);
+    await erasePerson(t.db, person.id, noopErasureEdges);
+    expect(await t.db.select().from(erasedSelectionCounts)).toEqual(expected);
+  });
+
+  it("serializes two erasures on one seat and preserves equal deadlines", async () => {
+    const jobId = await seedJob(t.db, organizationId);
+    const a = await seedPerson();
+    const b = await seedPerson();
+    const occurredAt = new Date();
+    for (const { id: personId } of [a, b])
+      await openCandidacyForTest(t.db, { personId, jobId, occurredAt });
+    const race = await behindUncommitted(
+      t,
+      (tx) => erasePerson(tx, a.id, noopErasureEdges),
+      (db) => erasePerson(db, b.id, noopErasureEdges),
+    );
+    expect(race.outcome.error).toBeUndefined();
+    const deadline = new Date(occurredAt.getTime() + 30 * 86400000);
+    expect(await t.db.select().from(erasedSelectionCounts)).toMatchObject([
+      { activityCount: 2, funnelCount: 2, deadlines: [deadline, deadline] },
+    ]);
   });
 
   /** A person standing on both sides: a member seat and a candidate login. */
