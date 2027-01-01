@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/matchwire/matchwire/compare/v0.5.0...v0.6.0) (2027-01-01)
+
+
+### Features
+
+* **harness:** let a done line name a pull request of a sibling repository ([#48](https://github.com/matchwire/matchwire/issues/48)) ([8e3c4be](https://github.com/matchwire/matchwire/commit/8e3c4befa565afafc7d6e27e4223dd7ea613007e))
+
 ## [0.5.0](https://github.com/matchwire/matchwire/compare/v0.4.0...v0.5.0) (2027-01-01)
 
 
