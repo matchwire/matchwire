@@ -1,16 +1,4 @@
 import { z } from "zod";
-import { employmentTypeSchema } from "./job";
-import { schemaVersionV3Schema } from "./version";
-
-/**
- * Canonical employment contract (ADR-0066).
- *
- * The durable person↔organization tenure record the candidacy machine
- * converts into: converting any candidacy creates an employment
- * (`source: "converted"`, `candidacyId` set), and one active tenure per
- * person per organization is structural — a conversion for a person who
- * already holds one requires an explicit decision to end it.
- */
 
 /** Employment lifecycle: current-state, two states only. */
 export const employmentStateSchema = z
@@ -32,7 +20,7 @@ export type EmploymentEndReason = z.infer<typeof employmentEndReasonSchema>;
 
 const ISO_DATE = z.iso.date();
 
-// A command for conversion only. The versioned employment document stays unchanged.
+// A transfer is available only when recording the next hire.
 export const endPriorEmploymentSchema = z.strictObject({
   id: z.uuid().describe("ID of the active employment to end, from candidacy.priorEmployment.id."),
   reason: z.enum(["resignation", "termination", "internal_move"]),
@@ -52,51 +40,3 @@ export function validHireDates(end: EndPriorEmployment, startDate: string | unde
     (end.reason === "internal_move" ? end.endDate === startDate : end.endDate < startDate)
   );
 }
-
-/**
- * The canonical employment document (`$id` …/employment/3 — major 3 dropped
- * `organizationId` and `requisitionId`). Refinements:
- * `endDate` and `endReason` are present iff `state = "ended"`;
- * `startDate ≤ endDate`; `candidacyId` is required iff `source =
- * "converted"`.
- */
-export const employmentSchema = z
-  .strictObject({
-    schemaVersion: schemaVersionV3Schema,
-    personId: z.uuid().describe("The employed person (persons.id, never PII)."),
-    title: z.string().min(1).optional().describe("Role title (non-empty)."),
-    employmentType: employmentTypeSchema.optional(),
-    startDate: ISO_DATE.describe("Tenure start, ISO 8601 date (YYYY-MM-DD)."),
-    endDate: ISO_DATE.optional().describe(
-      'Tenure end, ISO 8601 date (YYYY-MM-DD). Present iff state = "ended".',
-    ),
-    state: employmentStateSchema,
-    source: employmentSourceSchema,
-    candidacyId: z
-      .uuid()
-      .optional()
-      .describe(
-        'The candidacy that converted into this employment. Required iff source = "converted".',
-      ),
-    endReason: employmentEndReasonSchema.optional(),
-  })
-  .refine((doc) => (doc.state === "ended") === (doc.endDate !== undefined), {
-    message: 'endDate must be present iff state = "ended"',
-    path: ["endDate"],
-  })
-  .refine((doc) => (doc.state === "ended") === (doc.endReason !== undefined), {
-    message: 'endReason must be present iff state = "ended"',
-    path: ["endReason"],
-  })
-  .refine((doc) => doc.endDate === undefined || doc.startDate <= doc.endDate, {
-    message: "startDate must be <= endDate",
-    path: ["endDate"],
-  })
-  .refine((doc) => (doc.source === "converted") === (doc.candidacyId !== undefined), {
-    message: 'candidacyId must be present iff source = "converted"',
-    path: ["candidacyId"],
-  })
-  .describe(
-    "Canonical matchwire employment (strict at every nesting level; unknown keys rejected): the durable person-organization tenure record — one active tenure per person per organization.",
-  );
-export type Employment = z.infer<typeof employmentSchema>;

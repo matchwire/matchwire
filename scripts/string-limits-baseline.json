@@ -29,7 +29,6 @@
   "packages/schema/src/employer-import.ts": 1,
   "packages/schema/src/employer-inbox.ts": 4,
   "packages/schema/src/employer-report.ts": 5,
-  "packages/schema/src/employment.ts": 1,
   "packages/schema/src/engagement.ts": 7,
   "packages/schema/src/import-source.ts": 1,
   "packages/schema/src/impression.ts": 4,
