@@ -1720,7 +1720,12 @@ function ReplyComposer({
   );
 }
 
-export default function MessageThreadPage({ loaderData, actionData }: Route.ComponentProps) {
+export default function MessageThreadPage(props: Route.ComponentProps) {
+  // The reply field and the pending retry belong to the same chat.
+  return <MessageThread key={props.loaderData.detail.threadId} {...props} />;
+}
+
+function MessageThread({ loaderData, actionData }: Route.ComponentProps) {
   const { t, i18n } = useTranslation("messages");
   const { detail, viewerPersonId, sharedContacts } = loaderData;
   const deviceTimeZone = useDeviceTimeZone();
@@ -2357,7 +2362,6 @@ export default function MessageThreadPage({ loaderData, actionData }: Route.Comp
           </p>
         ) : viewerCanReply ? (
           <ReplyComposer
-            key={detail.threadId}
             dateLabel={dateLabel}
             draft={loaderData.interviewDraft}
             saveData={saveData}

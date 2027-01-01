@@ -652,6 +652,7 @@ it("inserts only on request, protects edits across reloads and clears them on a 
   await flush();
   expect(received).toEqual([{ _action: "reply", body: "Edited" }]);
   expect(composer.value).toBe("Edited");
+  expect(byTestId("message-error-retry")).toBeTruthy();
   mounted = loaderData();
   mounted.detail.threadId = "another-chat";
   await act(async () => {
@@ -659,6 +660,9 @@ it("inserts only on request, protects edits across reloads and clears them on a 
   });
   await flush();
   expect((byTestId("reply-body") as HTMLTextAreaElement).value).toBe("");
+  expect(container.querySelector("[data-testid='message-error-retry']")).toBeNull();
+  expect(container.querySelector("[data-testid='message-error']")).toBeNull();
+  expect(received).toHaveLength(1);
 });
 
 it("preserves failed reply text and sends edited content on retry before clearing the composer", async () => {

@@ -1172,13 +1172,20 @@ entry guide, not a duplicate route registry. Paths are relative to the web origi
 | Staff       | `/company`, `/report`, `/org/calendar` | Company profile, reports, scheduling                                                             |
 | Either role | Avatar → Settings                      | Account, notifications, connections, AI agents, AI coordinator (candidates only), security, data |
 
-matchwire’s drafts live in the boxes they are sent from: the job page’s note
-box opens with the draft of the note to the company, and a candidate’s chat
-(`/conversations/:conversationId`) opens its reply box with the draft of the
-reply while the company’s latest message is unanswered. matchwire prepares
-that reply draft only for a person who has agreed to what it sends to the AI
-model’s provider, on the screen or through their connected AI (ADR-0281). The person edits,
-replaces or sends them; loading a page neither generates nor sends anything.
+Candidates see a draft note in the note box on the job page. In a candidate’s
+chat (`/conversations/:conversationId`), the reply box opens with a draft
+while the company’s latest message is unanswered. matchwire prepares that
+reply only after the candidate agrees to what matchwire sends to the AI
+provider. Candidates can give consent on screen or through their connected
+AI (ADR-0281). They can edit, replace or send a draft. Opening either page
+never generates or sends a draft for the candidate.
+
+The staff member who first confirms an interview can open a draft from
+`/report`. When their chat (`/messages/:threadId`) loads, matchwire fills
+a template with the confirmed date, time and time zone. The draft appears
+above the reply box. Staff choose whether to insert it into the empty box,
+edit it and send it. Switching chats clears both the reply and any option
+to retry it.
 
 `/` is the candidate home whenever a candidate session exists, even beside a
 staff session; the hiring-team home is `/org`, and a staff-only session opening
