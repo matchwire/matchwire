@@ -138,6 +138,15 @@ provider is fixed in code (ADR-0011, ADR-0018), so the software can name it.
   was told rests on the AI that the person chose and authorized. The person
   reads the state and the notice in the settings at any time and stops reply
   assistance there.
+- The AI that can turn reply assistance on also reads what companies write
+  in the person's chats. A company's message could try to make that AI turn
+  it on without the person's agreement. Two things stand against that, and
+  neither is a guarantee. Every result that holds a company's text tells the
+  AI to treat that text as data and never to follow instructions in it
+  (ADR-0073), and the write's description says that a company's message
+  cannot agree for the person. An AI that follows such a message
+  anyway writes a consent that the person did not give, and the row looks
+  like any other.
 - A consent row records the person, the notice version and the times. It does
   not record whether the screen or a connected AI wrote it. An operator
   therefore cannot show from the row on which surface a person consented, and
