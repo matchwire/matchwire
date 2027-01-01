@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.14.2](https://github.com/matchwire/matchwire/compare/v0.14.1...v0.14.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **mcp:** advertise token renewal only at the authorization server ([#110](https://github.com/matchwire/matchwire/issues/110)) ([6a60848](https://github.com/matchwire/matchwire/commit/6a60848712b9f39518bb1dbb27a16aa0d83a13cc))
+* **mcp:** exclude a retired staff notification from personal webhook filters ([#106](https://github.com/matchwire/matchwire/issues/106)) ([9c2f175](https://github.com/matchwire/matchwire/commit/9c2f17542fb9c3baa7ad1939a48452e7f1a13ac4))
+* **mcp:** explain when interest tools omit a response ([#109](https://github.com/matchwire/matchwire/issues/109)) ([9178398](https://github.com/matchwire/matchwire/commit/9178398b05e51fc1e8da3003c105e0a576fa96db))
+* **web:** explain how to retry a reply draft when consent is missing ([#112](https://github.com/matchwire/matchwire/issues/112)) ([21eb3f6](https://github.com/matchwire/matchwire/commit/21eb3f6fc48bede77e0da30012040e6e256e2fe1))
+
 ## [0.14.1](https://github.com/matchwire/matchwire/compare/v0.14.0...v0.14.1) (2027-01-01)
 
 
