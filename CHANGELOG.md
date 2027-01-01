@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/matchwire/matchwire/compare/v0.6.0...v0.7.0) (2027-01-01)
+
+
+### Features
+
+* **harness:** take any GitHub issue URL as the scope of a run ([#46](https://github.com/matchwire/matchwire/issues/46)) ([afc3138](https://github.com/matchwire/matchwire/commit/afc31383202bd39b6720776b446ffd0251cd974b))
+
+
+### Bug Fixes
+
+* **web:** fold an interview slot label in the staff thread and the overlap button ([#52](https://github.com/matchwire/matchwire/issues/52)) ([707d080](https://github.com/matchwire/matchwire/commit/707d080fd5a50b68d6aa32f29d632033fd0bc1a4))
+
 ## [0.6.0](https://github.com/matchwire/matchwire/compare/v0.5.0...v0.6.0) (2027-01-01)
 
 
