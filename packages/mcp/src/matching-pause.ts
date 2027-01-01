@@ -1,8 +1,4 @@
-import {
-  acceptsNewRelationship,
-  type RelationshipRefusal,
-  type RelationshipRefusalOfChosenJobs,
-} from "@matchwire/edition";
+import { acceptsNewRelationship, type RelationshipRefusal } from "@matchwire/edition";
 import { type AnyDb, getDb, getRequisitionState } from "@matchwire/db";
 import { ToolRefusedError } from "./tool";
 import type { ToolErrorPayload } from "./tool-error";
@@ -46,24 +42,25 @@ export async function startRefusalForOrganization(
 }
 
 /**
- * The proposal writer's organization arm (`proposeJobs`'s
- * `organizationRefusal`): the same one question, asked for the act of
- * proposing with no job axis. Read by `propose_jobs` alone, once per call.
- * `null` accepts; a refusal is handed to the writer as the module gave it,
- * its mark for chosen jobs included, and the writer throws it verbatim,
- * relayed — which word answers (the organization's stop or its hold) and in
- * what order is the module's own rule, folded inside this one answer.
+ * Ask once per proposal. The answer can include job refusals for a
+ * candidate who chose first, even when the organization also refuses.
  */
 export async function proposalRefusalForOrganization(
   organizationId: string,
   db?: unknown,
-): Promise<OrganizationRefusal | null> {
-  const answer = await acceptsNewRelationship({ organizationId, action: "propose", ...handle(db) });
-  return answer.accepts ? null : answer.refusal;
+  hasChosenJobs = false,
+) {
+  const answer = await acceptsNewRelationship({
+    organizationId,
+    action: "propose",
+    ...handle(db),
+    ...(hasChosenJobs && { includeJobRefusals: true }),
+  });
+  const refusal = answer.accepts ? null : answer.refusal;
+  return hasChosenJobs && answer.jobRefusals !== undefined
+    ? { refusal, jobRefusals: answer.jobRefusals }
+    : refusal;
 }
-
-/** What the organization's arm refuses with: the module's refusal, marked for chosen jobs or not. */
-type OrganizationRefusal = RelationshipRefusal | RelationshipRefusalOfChosenJobs;
 
 /**
  * {@link proposalRefusalForOrganization} for one organization, in the shape
@@ -71,10 +68,9 @@ type OrganizationRefusal = RelationshipRefusal | RelationshipRefusalOfChosenJobs
  * twin of {@link proposalJobRefusalFor}, handed over as it is for the same
  * reason.
  */
-export function proposalOrganizationRefusalFor(
-  organizationId: string,
-): (db?: unknown) => Promise<OrganizationRefusal | null> {
-  return (db) => proposalRefusalForOrganization(organizationId, db);
+export function proposalOrganizationRefusalFor(organizationId: string) {
+  return (db?: unknown, hasChosenJobs = false) =>
+    proposalRefusalForOrganization(organizationId, db, hasChosenJobs);
 }
 
 /**

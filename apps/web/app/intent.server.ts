@@ -33,7 +33,7 @@ import type {
 } from "@matchwire/schema";
 import { anonymousHandleOf, assessCandidateAgainstPosting } from "@matchwire/schema";
 import {
-  isNewMatchingPaused,
+  isJobExcluded,
   proposalJobRefusalFor,
   proposalOrganizationRefusalFor,
 } from "./matching-pause.server";
@@ -143,13 +143,9 @@ export async function expressInterest(input: {
             rationale: input.rationale,
           }),
         ...(input.note !== undefined && input.note !== "" && { note: input.note }),
-        // The candidate's own hand meets the organization arm of the
-        // recruitment gate (ADR-0133): the choke asks the seam for the job's
-        // organization on `interested` alone and refuses with the seat's
-        // reason, so every door — the job page, the match card, the
-        // proposal's card — shows the one `job_not_accepting` sentence.
+        // Answering a card uses no reservation. Keep the reason private.
         ...(input.direction === "person_to_job" && {
-          organizationMatchingPaused: isNewMatchingPaused,
+          organizationMatchingPaused: (owner, tx, job) => isJobExcluded(owner, job, 0, tx),
         }),
       },
     );

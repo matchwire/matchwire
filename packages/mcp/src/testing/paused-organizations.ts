@@ -21,21 +21,24 @@ import {
  */
 export async function loadPausedOrganizations(
   isPaused: (organizationId: string) => boolean,
+  stopped: readonly string[] = [],
 ): Promise<{ asked: string[] }> {
   const asked: string[] = [];
   await loadInlineEdition((registry) => {
     registry.register(editionMetadataSlot, { name: "test-ee", version: "0.0.0" });
     registry.register(
       organizationRelationshipGateSlot,
-      oneRelationshipGate(({ organizationId, action }) => {
+      oneRelationshipGate(({ organizationId, action, jobId, includeJobRefusals }) => {
         if (action !== "start") return { accepts: true };
         asked.push(organizationId);
-        return isPaused(organizationId)
-          ? {
-              accepts: false,
-              refusal: { reason: "test_ee_refusal", message: "test-ee refuses this one" },
-            }
-          : { accepts: true };
+        const refusal = { reason: "test_ee_refusal", message: "test-ee refuses this one" };
+        if (isPaused(organizationId) || (jobId !== undefined && stopped.includes(jobId))) {
+          return { accepts: false, refusal };
+        }
+        return {
+          accepts: true,
+          ...(includeJobRefusals && { jobRefusals: new Map(stopped.map((id) => [id, refusal])) }),
+        };
       }),
     );
   });
