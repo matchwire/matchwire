@@ -2,9 +2,10 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
-import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { createMemoryRouter, RouterProvider, useLoaderData } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LANDING_STATE_KEY } from "../components/landing-focus";
+import { NavigationProgress } from "../components/navigation-progress";
 import { Toaster } from "../components/ui/toast";
 import { jaTestInstance } from "../i18n/test-instance";
 import type { Route } from "./+types/search";
@@ -103,6 +104,7 @@ function mount(overrides: Partial<typeof loaderData> = {}): void {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   act(() => {
     root.unmount();
   });
@@ -356,4 +358,184 @@ describe("clear the keyword from empty results", () => {
       expect(router.state.location.search, key).toBe("?q=zzz");
     }
   });
+});
+
+describe("condition edits", () => {
+  function deferred() {
+    let resolve!: () => void;
+    const promise = new Promise<void>((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
+  }
+  const salaryId = "search-band-salary-min-JPY";
+  const employmentId = "search-band-emp-INTERN";
+  const click = async (id: string) => act(async () => byTestId(id)?.click());
+  const advance = async (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+  const salary = () => byTestId(salaryId) as HTMLInputElement;
+  const typeSalary = async (value: string) =>
+    act(async () => {
+      salary().focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+        salary(),
+        value,
+      );
+      salary().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+  async function setup(entry = "/search", destination: Promise<void> | null = null) {
+    const reads: URLSearchParams[] = [];
+    const waits: Promise<void>[] = [];
+    function Search() {
+      const data = useLoaderData();
+      return (
+        <>
+          <NavigationProgress />
+          <SearchPage {...({ loaderData: data } as Route.ComponentProps)} />
+        </>
+      );
+    }
+    router = createMemoryRouter(
+      [
+        {
+          path: "/search",
+          Component: Search,
+          HydrateFallback: () => null,
+          loader: async ({ request }) => {
+            const params = new URL(request.url).searchParams;
+            reads.push(params);
+            await waits.shift();
+            const min = params.get("sal")?.split(":")[1];
+            return {
+              ...loaderData,
+              band: {
+                ...loaderData.band,
+                locations: ["JP-13"],
+                employmentTypes: params.getAll("emp"),
+                salaryRows: min ? [{ currency: "JPY", min: Number(min), unit: "YEAR" }] : [],
+              },
+              overridden: {
+                ...loaderData.overridden,
+                emp: params.has("emp"),
+                sal: params.has("sal"),
+              },
+              anyOverride: params.has("emp") || params.has("sal"),
+              count: { ...loaderData.count, total: min ? 0 : 1 },
+            };
+          },
+        },
+        {
+          path: "/search/:jobId",
+          loader: async () => {
+            await destination;
+            return null;
+          },
+          element: <div />,
+        },
+      ],
+      { initialEntries: ["/search", entry] },
+    );
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <I18nextProvider i18n={jaTestInstance()}>
+          <RouterProvider router={router} />
+        </I18nextProvider>,
+      );
+    });
+    vi.useFakeTimers();
+    await click("search-band-toggle");
+    reads.length = 0;
+    return { reads, waits };
+  }
+
+  it.each([false, true])(
+    "opens a job without a delayed search when the job waits: %s",
+    async (slow) => {
+      const job = deferred();
+      const { reads } = await setup("/search", slow ? job.promise : null);
+      await click(employmentId);
+      await click(`browse-title-${JOB_ID}`);
+      await advance(301);
+      await act(async () => job.resolve());
+      expect(reads).toHaveLength(0);
+      expect(router.state.location.pathname).toBe(`/search/${JOB_ID}`);
+    },
+  );
+
+  it.each([false, true])(
+    "keeps both edits when the first read finishes before the second starts: %s",
+    async (early) => {
+      const { reads, waits } = await setup("/search?q=jobs&page=2");
+      const first = deferred();
+      const second = deferred();
+      waits.push(first.promise, second.promise);
+      await click(employmentId);
+      await advance(300);
+      await typeSalary("800000");
+      await advance(100);
+      await typeSalary("8000000");
+      if (early) await act(async () => first.resolve());
+      await advance(299);
+      expect(reads).toHaveLength(1);
+      await advance(1);
+      if (!early) await act(async () => first.resolve());
+      expect(salary().value).toBe("8000000");
+      expect(byTestId(employmentId)?.getAttribute("aria-pressed")).toBe("true");
+      expect(reads.map((params) => Object.fromEntries(params))).toEqual([
+        { q: "jobs", emp: "INTERN" },
+        { q: "jobs", emp: "INTERN", sal: "JPY:8000000" },
+      ]);
+      await act(async () => second.resolve());
+      expect(router.state.historyAction).toBe("REPLACE");
+      expect(router.state.preventScrollReset).toBe(true);
+      expect(salary().value).toBe("8000000");
+      expect(byTestId(employmentId)?.getAttribute("aria-pressed")).toBe("true");
+    },
+  );
+
+  it("keeps focus and the previous rows while the list and count wait together", async () => {
+    const { waits } = await setup();
+    const answer = deferred();
+    waits.push(answer.promise);
+    await typeSalary("800000");
+    await advance(300);
+    const card = byTestId("search-count-card");
+    const busy = () =>
+      [byTestId("search-lens"), card].map((node) => node?.getAttribute("aria-busy"));
+    expect(card?.getAttribute("aria-live")).toBe("polite");
+    expect(busy()).toEqual(["true", "true"]);
+    await advance(199);
+    expect(byTestId("tab-pending")).toBeNull();
+    expect(card?.querySelector(".animate-spin")).toBeNull();
+    await advance(1);
+    expect(byTestId("navigation-progress")).toBeNull();
+    expect(document.activeElement).toBe(salary());
+    expect(byTestId(`browse-${JOB_ID}`)).not.toBeNull();
+    expect(byTestId("tab-pending")).not.toBeNull();
+    expect(card?.querySelector(".animate-spin")?.getAttribute("aria-hidden")).toBe("true");
+    await act(async () => answer.resolve());
+    expect(busy()).toEqual(["false", null]);
+    expect(byTestId("tab-pending")).toBeNull();
+    expect(card?.querySelector(".animate-spin")).toBeNull();
+    expect(byTestId("search-frame-count")?.textContent).toBe("0");
+  });
+
+  it.each(["search-chip-remove-emp", "search-reset-overrides", "Back"])(
+    "honors %s while edits are waiting",
+    async (action) => {
+      await setup("/search?emp=FULL_TIME");
+      await click(employmentId);
+      await typeSalary("800000");
+      if (action === "Back") await act(async () => router.navigate(-1));
+      else await click(action);
+      await advance(301);
+      expect(router.state.location.search).toBe(
+        action === "search-chip-remove-emp" ? "?sal=JPY%3A800000" : "",
+      );
+      expect(byTestId(employmentId)?.getAttribute("aria-pressed")).toBe("false");
+    },
+  );
 });

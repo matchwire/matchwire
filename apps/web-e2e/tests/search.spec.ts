@@ -324,6 +324,42 @@ test("Search uses saved preferences, paginates matching jobs and resets filter o
     "true",
   );
   await expect(page.getByTestId("search-band-emp-INTERN")).toHaveAttribute("aria-pressed", "false");
+  // Send the last digit through the keyboard. Filling the field again would
+  // refocus it and hide an overlay that stole the keystroke.
+  const read = (url: URL) => url.pathname === "/search.data";
+  await page.route(read, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  const salary = page.getByTestId("search-band-salary-min-JPY");
+  await salary.fill("800000");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  await page.keyboard.press("0");
+  await expect(salary).toBeFocused();
+  await expect(salary).toHaveValue("8000000");
+  await expect(page).toHaveURL((url) => url.searchParams.get("sal") === "JPY:8000000");
+  await expect(page.getByTestId("search-frame-count")).toHaveText("2");
+  await page.getByTestId("search-reset-overrides").click();
+  await expect(page).toHaveURL(/\/search$/);
+
+  // Keep editing across fields before the first request can settle.
+  const first = page.waitForRequest((request) => read(new URL(request.url())));
+  await page.getByTestId("search-band-emp-FULL_TIME").click();
+  await first;
+  await salary.click();
+  await salary.fill("8000000");
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get("emp") === "PART_TIME" && url.searchParams.get("sal") === "JPY:8000000",
+  );
+  await expect(page.getByTestId("search-frame-count")).toHaveText("0");
+  await expect(page.getByTestId("browse-empty")).toBeVisible();
+  await expect(page.getByTestId("browse-list")).toHaveCount(0);
+  await page.unroute(read);
+  await page.getByTestId("search-chip-remove-sal").click();
+  await expect(page.getByTestId("search-frame-count")).toHaveText("6");
+  await page.getByTestId("search-reset-overrides").click();
+  await expect(page).toHaveURL(/\/search$/);
 
   // --- Office frequency: always a range, the conditions page's rule ---------
   // No saved value = the whole scale pressed (no unset face, no reset hand).
