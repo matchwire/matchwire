@@ -458,14 +458,19 @@ const UPDATE = "update_scheduled_task";
 /**
  * What makes the open account's registrations of this repository equal the
  * definitions: the calls to make, each with its exact arguments, and one line
- * per definition and per other account. It reads what it is given and writes
- * nothing.
+ * per definition, per retired task and per other account. It reads what it is
+ * given and writes nothing.
  *
  * A task is a definition's when a definition owns its name (`<taskPrefix><id>`,
  * or that and `-<n>` for a further account) and its folder is the main
  * checkout. The same name in a folder under the main checkout was created
  * from a worktree and is paused; in any other folder it is another
  * repository's, since the prefix is not unique on a machine, and is left out.
+ *
+ * A task in the main checkout whose name starts with the prefix and that no
+ * definition owns belongs to a definition that was removed or renamed. It
+ * would go on starting a skill that may be gone, so it is paused. Its step
+ * carries `definition: null`.
  *
  * @param {{schedules: {taskPrefix: string, entries: Record<string, object>},
  *   stores: Array<{label: string, open?: true, tasks?: object[], reason?: string}>,
@@ -571,6 +576,13 @@ export function plan({ schedules, stores, folders = [], mainCheckout, sessionFol
         pause(task, `was created in the worktree ${task.cwd}, not in the main checkout`);
       }
     }
+  }
+
+  for (const task of open.tasks) {
+    if (!task.enabled || ownerOf(task) !== undefined) continue;
+    if (!task.id.startsWith(taskPrefix) || !sameFolder(task.cwd, mainCheckout)) continue;
+    lines.push(`retired ${task.id} — no definition has this name any more; pause it`);
+    steps.push({ definition: null, tool: UPDATE, arguments: { taskId: task.id, enabled: false } });
   }
 
   // Other accounts are shown and never counted: no tool here reaches them.

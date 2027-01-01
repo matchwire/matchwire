@@ -580,7 +580,12 @@ is what to pass it, unchanged.
 - The same name in a folder under the main checkout was created from a
   worktree and is paused. In any other folder it is another repository's task,
   since the prefix is not unique on a machine, and is neither counted nor
-  touched. A task whose name no definition owns is never touched.
+  touched.
+- An enabled task in the main checkout whose name starts with `<taskPrefix>`
+  and that no definition owns is a retired one: its definition was removed or
+  renamed. It gets one `retired` line and is paused, by a step with
+  `"definition":null`. A task you register by hand in this folder needs a name
+  without the prefix. Any other task that no definition owns is never touched.
 - A definition with `runtime: "codex"` is one line. The command neither reads
   nor changes Codex automations.
 - Another account is one line and never a step or a count: how many

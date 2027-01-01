@@ -94,8 +94,9 @@ The maintainer types `reconcile-schedules` in a session of the repository, and
 typing it is the agreement to everything it then does. It creates the task of
 each definition the open account lacks. It updates a task whose cron, prompt,
 title or named model differs, and resumes it when it is paused. It pauses a
-second enabled task of the same definition. It asks nothing, waits for
-nothing, and ends with what it did. It changes the open account only, since
+second enabled task of the same definition, and a task whose definition was
+removed or renamed. It asks nothing, waits for nothing, and ends with what it
+did. It changes the open account only, since
 the task tools reach no other. Another account gets the same from the same
 command typed while that account is open, and the command never tells the
 maintainer to open one, to start it again or to wait.
@@ -120,8 +121,14 @@ From any other session nothing is created and the reason is said. A task of a
 definition's name whose folder lies under the main checkout was created from
 a worktree and is paused, never deleted, because a deletion cannot be undone.
 The same name in any other folder is another repository's task, since the
-prefix is not unique on a machine, and it is neither counted nor touched. A
-task whose name no definition owns is never touched.
+prefix is not unique on a machine, and it is neither counted nor touched.
+
+An enabled task in the main checkout that has the prefix and that no
+definition owns is paused too. Until 2027-01-01 the command left it alone.
+That day `file-main-reds` and two loops left the config, and their tasks would
+have gone on starting skills that no longer exist. The prefix in this folder
+therefore belongs to the definitions, and a task registered by hand takes a
+name without it. Any other task that no definition owns is never touched.
 
 A committed definition starts nothing. No loop unit and no scheduled run
 writes a registration, its own included: only the maintainer's typing starts
