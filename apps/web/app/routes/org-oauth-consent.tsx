@@ -12,7 +12,11 @@ import {
   STAFF_CONSENT_FALLBACK_GROUP_ID,
   STAFF_CONSENT_KEEPALIVE_SCOPE,
 } from "../auth/staff-consent-groups";
-import { consentDecisionForSeat, staffConsentSeat } from "../auth/staff-consent-seat.server";
+import {
+  consentDecisionForSeat,
+  evaluatorAcceptance,
+  staffConsentSeat,
+} from "../auth/staff-consent-seat.server";
 import { MCP_OAUTH_CONSENT_ENDPOINT, verifyConsentQuery } from "../auth/mcp-oauth.server";
 import { getStaffAuth, handleStaffAuthRequest, STAFF_AUTH_BASE_PATH } from "../auth/staff.server";
 import {
@@ -146,8 +150,18 @@ export async function action({ request, context }: Route.ActionArgs) {
   const { t } = getInstance(context);
   const failure = () =>
     data({ error: t("auth:orgOauthConsent.failed"), retryRead: retryRead(form) }, { status: 400 });
-  const decision = await consentDecision(form, (await getStaffAuth().$context).secret, session);
-  if (!decision) return failure();
+  const checked = await consentDecision(form, (await getStaffAuth().$context).secret, session);
+  if (!checked) return failure();
+  // Only a staff approval can need the evaluator cap. Keep the seat on the
+  // signed form binding even when this member has since been promoted.
+  const accept = form.get("_action") === "accept";
+  const decision =
+    accept && form.get(CONSENT_SEAT_FIELD) === "evaluator"
+      ? {
+          ...evaluatorAcceptance(checked.oauth_query, checked.scope),
+          oauth_query: checked.oauth_query,
+        }
+      : checked;
   // Forward the decision to better-auth's consent endpoint with the
   // caller's own headers (session cookie + Origin — the CSRF check applies
   // the same request-derived trust as every other auth form).

@@ -5,7 +5,7 @@ import { consentReturnHost } from "./consent-return-host";
 import { consentOptions } from "./consent-tier";
 import { verifyConsentQuery } from "./mcp-oauth.server";
 import { evaluatorConsentScopes } from "./staff-consent-groups";
-import { evaluatorAcceptance, type StaffConsentSeat } from "./staff-consent-seat.server";
+import type { StaffConsentSeat } from "./staff-consent-seat.server";
 
 type Actor = { personId: string } | StaffSession;
 
@@ -61,8 +61,5 @@ export async function consentDecision(form: FormData, secret: string, actor: Act
   if ((options.read !== null) !== (tier !== undefined)) return null;
   const selected = options[tier ?? "full"];
   if (!selected) return null;
-  const scope = selected.join(" ");
-  const decision =
-    seat === "evaluator" ? evaluatorAcceptance(oauth_query, scope) : { accept: true, scope };
-  return { ...decision, oauth_query };
+  return { accept: true, scope: selected.join(" "), oauth_query };
 }
