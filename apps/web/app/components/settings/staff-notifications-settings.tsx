@@ -30,7 +30,8 @@ import { isTransportFailed } from "../../lib/transport-failure";
  * kind×channel matrix whose ROWS come from the loader — the same pure
  * function (`staffNotificationPreferenceRowsFor`) the action's refusal
  * consults, so a switch for a kind this person cannot receive never renders
- * (P14: evaluators see only the evaluation row). The push
+ * (P14: evaluators see only the evaluation row). The lines a loaded EE module
+ * added follow the core rows, under the names the server sends. The push
  * column and section reuse the candidate tab's shipped mechanics verbatim
  * (`./notification-push` — honest OFF, subscribe-launch gate, one machine),
  * with two staff-canon differences: no above-table gate-note slot (v7-1 —
@@ -48,6 +49,8 @@ export interface StaffNotificationsSettingsData {
     StaffNotificationPreferenceKind,
     Record<NotificationExternalChannel, boolean>
   >;
+  /** The lines a loaded EE module added, named in the reader's language. */
+  addedRows: ReadonlyArray<{ key: string; label: string; email: boolean; push: boolean }>;
   emailConfigured: boolean;
   pushConfigured: boolean;
   vapidPublicKey: string | null;
@@ -73,8 +76,15 @@ export function StaffNotificationsSettings({
   active?: boolean;
 }) {
   const { t, i18n } = useTranslation("notifications");
-  const { rows, preferences, emailConfigured, pushConfigured, vapidPublicKey, subscriptions } =
-    data;
+  const {
+    rows,
+    preferences,
+    addedRows,
+    emailConfigured,
+    pushConfigured,
+    vapidPublicKey,
+    subscriptions,
+  } = data;
   // One shared write fetcher for matrix toggles and row removals; its typed
   // 400 shows in the single banner slot the body always has.
   const toggleFetcher = useFetcher<{ error?: string }>();
@@ -97,14 +107,14 @@ export function StaffNotificationsSettings({
     subscriptions,
     active: active && pushEnabled,
   });
-  const [launchingKind, setLaunchingKind] = useState<StaffNotificationPreferenceKind | null>(null);
+  const [launchingKind, setLaunchingKind] = useState<string | null>(null);
   const launchingRef = useRef(false);
 
   // Toggle-on from an unsubscribed browser = ONE operation: the shared
   // subscribe flow, then — only on success — that kind's ordinary preference
   // write through the shared toggle fetcher (a 400 lands in the banner slot
   // like any toggle's). Denial or failure writes nothing.
-  async function launchSubscribe(kind: StaffNotificationPreferenceKind): Promise<void> {
+  async function launchSubscribe(kind: string): Promise<void> {
     if (launchingRef.current || push.pending) return;
     launchingRef.current = true;
     setLaunchingKind(kind);
@@ -134,6 +144,16 @@ export function StaffNotificationsSettings({
     proposal_requested: t("kinds.proposal_requested"),
     agreement_answered: t("kinds.agreement_answered"),
   };
+
+  const lines = [
+    ...rows.map((kind) => ({
+      kind: kind as string,
+      label: kindLabels[kind],
+      email: preferences[kind].email,
+      push: preferences[kind].push,
+    })),
+    ...addedRows.map(({ key, ...line }) => ({ kind: key, ...line })),
+  ];
 
   // A column takes width whether it holds switches or notes: every drawn
   // channel column counts.
@@ -181,10 +201,10 @@ export function StaffNotificationsSettings({
             </TableRow>
           </TableHead>
           <TableBody className={shape.body}>
-            {rows.map((kind) => (
+            {lines.map(({ kind, label, email, push: pushOn }) => (
               <TableRow key={kind} data-testid={`notification-row-${kind}`} className={shape.row}>
                 <TableCell className={shape.kindCell}>
-                  <span className="text-fg">{kindLabels[kind]}</span>
+                  <span className="text-fg">{label}</span>
                   {kind === "message_received" ? (
                     <span className="block text-fg-faint text-meta" data-testid="digest-note">
                       {t("digestNote")}
@@ -201,8 +221,8 @@ export function StaffNotificationsSettings({
                       action={action}
                       kind={kind}
                       channel="email"
-                      enabled={preferences[kind].email}
-                      label={t("toggleEmail", { kind: kindLabels[kind] })}
+                      enabled={email}
+                      label={t("toggleEmail", { kind: label })}
                     />
                   ) : (
                     <span className="text-fg-faint text-sub" data-testid={`email-disabled-${kind}`}>
@@ -221,14 +241,14 @@ export function StaffNotificationsSettings({
                         action={action}
                         kind={kind}
                         channel="push"
-                        enabled={preferences[kind].push}
-                        label={t("togglePush", { kind: kindLabels[kind] })}
+                        enabled={pushOn}
+                        label={t("togglePush", { kind: label })}
                       />
                     ) : (
                       <GatedPushToggle
                         kind={kind}
-                        enabled={preferences[kind].push}
-                        label={t("togglePush", { kind: kindLabels[kind] })}
+                        enabled={pushOn}
+                        label={t("togglePush", { kind: label })}
                         state={push.state}
                         pending={push.pending}
                         launchingKind={launchingKind}

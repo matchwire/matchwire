@@ -228,6 +228,7 @@ async function mount(
     preferences: Object.fromEntries(
       STAFF_NOTIFICATION_PREFERENCE_KINDS.map((kind) => [kind, { email: true, push: true }]),
     ),
+    addedRows: [],
     emailConfigured: true,
     pushConfigured: false,
     vapidPublicKey: null,

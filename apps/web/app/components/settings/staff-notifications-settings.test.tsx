@@ -59,6 +59,7 @@ function render(loaderData: {
   const data = {
     rows,
     preferences: loaderData.preferences ?? preferencesFor(rows),
+    addedRows: [],
     emailConfigured: loaderData.emailConfigured,
     pushConfigured: loaderData.pushConfigured ?? false,
     vapidPublicKey: loaderData.vapidPublicKey ?? null,

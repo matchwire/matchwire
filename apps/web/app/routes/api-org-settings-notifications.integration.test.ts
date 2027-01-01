@@ -3,12 +3,17 @@ import {
   closeDb,
   createStaffInvitation,
   getDb,
+  notificationPreferences,
   organizations,
   persons,
   pushSubscriptions,
 } from "@matchwire/db";
 import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
-import { STAFF_NOTIFICATION_PREFERENCE_KINDS, CANDIDATE_PROFILE_VERSION } from "@matchwire/schema";
+import {
+  CANDIDATE_PROFILE_VERSION,
+  installNotificationKinds,
+  STAFF_NOTIFICATION_PREFERENCE_KINDS,
+} from "@matchwire/schema";
 import { eq } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -16,6 +21,24 @@ import { signUpCandidate } from "../auth/candidate-actions.server";
 import { acceptInvitation, signInStaff } from "../auth/staff-actions.server";
 import { i18nextMiddleware } from "../i18n/i18next.server";
 import { action, loader } from "./api-org-settings-notifications";
+
+// A module's line beside the core rows. The core rows every case below reads stay as they are.
+const label = { en: "Added line", ja: "足した行", "zh-Hans": "添加的行", "zh-Hant": "新增的列" };
+const words = { subject: "A subject", body: "A body." };
+installNotificationKinds([
+  {
+    kind: "test_sent_kind",
+    workClass: "deadline",
+    subjectKind: "organization",
+    description: "a kind a test added.",
+    displayName: label,
+    send: {
+      copy: { en: words, ja: words, "zh-Hans": words, "zh-Hant": words },
+      path: "/org/test",
+      control: { settingsRow: { key: "test_added_row", label } },
+    },
+  },
+]);
 
 const VAPID_KEYS = ["MW_VAPID_PUBLIC_KEY", "MW_VAPID_PRIVATE_KEY", "MW_VAPID_SUBJECT"] as const;
 
@@ -126,9 +149,15 @@ async function candidateSession(): Promise<{ cookie: string }> {
 
 type Middleware = Parameters<typeof loader>[0];
 
-async function runLoader(cookie?: string): Promise<{ result?: unknown; thrown?: Response }> {
+async function runLoader(
+  cookie?: string,
+  acceptLanguage?: string,
+): Promise<{ result?: unknown; thrown?: Response }> {
   const request = new Request("http://localhost/api/org-settings-notifications", {
-    headers: cookie === undefined ? {} : { cookie },
+    headers: {
+      ...(cookie !== undefined && { cookie }),
+      ...(acceptLanguage !== undefined && { "accept-language": acceptLanguage }),
+    },
   });
   const context = new RouterContextProvider();
   const out: { result?: unknown; thrown?: Response } = {};
@@ -175,6 +204,7 @@ const statusOf = (result: unknown): number | undefined =>
 interface LoaderShape {
   rows: string[];
   preferences: Record<string, { email: boolean; push: boolean }>;
+  addedRows: Array<{ key: string; label: string; email: boolean; push: boolean }>;
   emailConfigured: boolean;
   pushConfigured: boolean;
   vapidPublicKey: string | null;
@@ -239,6 +269,42 @@ describe("/api/org-settings-notifications action", () => {
     const shape = (await runLoader(staff.cookie)).result as LoaderShape;
     expect(shape.preferences.mutual_interest?.email).toBe(false);
     expect(shape.preferences.mutual_interest?.push).toBe(true);
+  });
+
+  it("offers a module's line in the reader's language and keeps each channel's choice", async () => {
+    const staff = await staffSession("member");
+    const saved = await runAction(staff.cookie, {
+      _action: "set",
+      kind: "test_added_row",
+      channel: "push",
+      enabled: "false",
+    });
+    expect(saved.result).toEqual({ ok: true, set: { kind: "test_added_row", channel: "push" } });
+    for (const [language, name] of [
+      ["en", "Added line"],
+      ["ja", "足した行"],
+    ] as const) {
+      const shape = (await runLoader(staff.cookie, language)).result as LoaderShape;
+      expect(shape.addedRows).toEqual([
+        { key: "test_added_row", label: name, email: true, push: false },
+      ]);
+    }
+  });
+
+  it("neither shows a module's line to an evaluator nor saves it, and refuses an unknown line and sms", async () => {
+    const evaluator = await staffSession("evaluator");
+    const member = await staffSession("member");
+    expect(((await runLoader(evaluator.cookie)).result as LoaderShape).addedRows).toEqual([]);
+    const set = { _action: "set", kind: "test_added_row", channel: "email", enabled: "false" };
+    for (const [cookie, fields] of [
+      [evaluator.cookie, set],
+      [member.cookie, { ...set, kind: "test_unknown_row" }],
+      [member.cookie, { ...set, kind: "test_sent_kind" }],
+      [member.cookie, { ...set, channel: "sms" }],
+    ] as const) {
+      expect(statusOf((await runAction(cookie, fields)).result), JSON.stringify(fields)).toBe(400);
+    }
+    expect(await t.db.select().from(notificationPreferences)).toEqual([]);
   });
 
   it("rejects staff SMS changes with 400 even for visible rows", async () => {

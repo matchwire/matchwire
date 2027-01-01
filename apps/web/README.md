@@ -980,6 +980,12 @@ kind still reads through `jobScopedNotificationKinds()`) and the added
 kinds' display names in the request's language, and the panel renders that
 list. Community has no such face, and nothing in this app lists kinds.
 
+The staff notification settings show the lines that added kinds with
+`send.control.settingsRow` brought, below the core rows (D-487). The loader of
+`api-org-settings-notifications` sends each line's key, its name in the
+request's language and the person's choices, and the save checks the key with
+the same function. The candidate settings show core rows only.
+
 ## API scopes an EE module adds
 
 The server takes a loaded EE module's API scopes in at the same boot, as the

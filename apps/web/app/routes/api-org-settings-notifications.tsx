@@ -1,5 +1,7 @@
 import { getDb, getOrgMembership } from "@matchwire/db";
 import {
+  type AddedNotificationSettingsRow,
+  addedStaffNotificationSettingsRowsFor,
   NOTIFICATION_EXTERNAL_CHANNELS,
   type NotificationExternalChannel,
   type StaffNotificationPreferenceKind,
@@ -8,12 +10,13 @@ import {
 import { UrlGuardError } from "@matchwire/vc";
 import { data } from "react-router";
 import { isMailerConfigured } from "../auth/mailer.server";
-import { getInstance } from "../i18n/i18next.server";
+import { getInstance, getLocale } from "../i18n/i18next.server";
 import {
   PUSH_ENDPOINT_MAX_LENGTH,
   PUSH_KEY_MAX_LENGTH,
   PUSH_USER_AGENT_MAX_LENGTH,
   isPushConfigured,
+  loadAddedNotificationPreferences,
   loadNotificationPreferences,
   loadPushSubscriptions,
   registerPushSubscriptionForPerson,
@@ -34,36 +37,50 @@ import type { Route } from "./+types/api-org-settings-notifications";
  * session's person (the preference chokes are person-keyed and
  * realm-neutral). The loader and the `set` refusal consult the SAME pure
  * function, so the UI and the server cannot hold different truths: a kind
- * outside this person's visible rows is a typed 400.
+ * outside this person's visible rows is a typed 400. The lines a loaded EE
+ * module added follow the core rows under the same rule; the browser's copy of
+ * the vocabulary never has them, so the loader sends their names.
  * An unconfigured mailer reports itself honestly; an unconfigured push
  * channel (VAPID unset) is absent from the rendered table. No default
  * export: this is wire, never a rendered page.
  */
 
 /** The visible rows for this staff member — the ONE render/refusal truth. */
-async function visibleRows(
-  session: StaffSession,
-): Promise<ReadonlyArray<StaffNotificationPreferenceKind>> {
+async function visibleRows(session: StaffSession): Promise<{
+  rows: ReadonlyArray<StaffNotificationPreferenceKind>;
+  added: ReadonlyArray<AddedNotificationSettingsRow>;
+}> {
   const context = { organizationId: session.organizationId };
   const membership = await getOrgMembership(getDb(), context, { personId: session.personId });
   // A staff session without a membership row is structurally out of band —
   // fail closed to zero rows (the action refuses every set identically).
-  if (membership === null) return [];
-  return staffNotificationPreferenceRowsFor({ role: membership.role });
+  if (membership === null) return { rows: [], added: [] };
+  return {
+    rows: staffNotificationPreferenceRowsFor({ role: membership.role }),
+    added: addedStaffNotificationSettingsRowsFor({ role: membership.role }),
+  };
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await requireStaffSession(request);
-  const rows = await visibleRows(session);
+  const { rows, added } = await visibleRows(session);
   const allPreferences = await loadNotificationPreferences(session.personId);
   const preferences = Object.fromEntries(
     rows.map((kind) => [kind, allPreferences[kind]]),
   ) as Record<StaffNotificationPreferenceKind, Record<NotificationExternalChannel, boolean>>;
+  const addedPreferences = await loadAddedNotificationPreferences(session.personId);
+  const locale = getLocale(context);
   const pushConfigured = isPushConfigured();
   const subscriptionRows = pushConfigured ? await loadPushSubscriptions(session.personId) : [];
   return {
     rows,
     preferences,
+    addedRows: added.map(({ key, label }) => ({
+      key,
+      label: label[locale],
+      email: addedPreferences[key]?.email === true,
+      push: addedPreferences[key]?.push === true,
+    })),
     emailConfigured: isMailerConfigured(),
     pushConfigured,
     // The VAPID PUBLIC key is not a secret (it rides every subscription
@@ -105,10 +122,11 @@ export async function action({ request, context }: Route.ActionArgs) {
     // The refusal reads the SAME row function as the loader: a role-foreign
     // kind is a client problem, never a save (the UI is guidance; the
     // server is the gate).
-    const rows = await visibleRows(session);
+    const { rows, added } = await visibleRows(session);
+    const isAdded = added.some(({ key }) => key === kind);
     if (
       typeof kind !== "string" ||
-      !(rows as readonly string[]).includes(kind) ||
+      !(isAdded || (rows as readonly string[]).includes(kind)) ||
       !isExternalChannel(channel) ||
       (enabled !== "true" && enabled !== "false")
     ) {
@@ -122,7 +140,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
     await saveNotificationPreference({
       personId: session.personId,
-      kind: kind as StaffNotificationPreferenceKind,
+      ...(isAdded ? { addedRow: kind } : { kind: kind as StaffNotificationPreferenceKind }),
       channel,
       enabled: enabled === "true",
     });
