@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.8](https://github.com/matchwire/matchwire/compare/v0.14.7...v0.14.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** date interview events when the company confirms each slot ([#131](https://github.com/matchwire/matchwire/issues/131)) ([d59c383](https://github.com/matchwire/matchwire/commit/d59c3832c9430f44209f6f2144af152747af62cb))
+
 ## [0.14.7](https://github.com/matchwire/matchwire/compare/v0.14.6...v0.14.7) (2027-01-01)
 
 
