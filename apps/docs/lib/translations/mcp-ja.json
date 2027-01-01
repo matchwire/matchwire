@@ -420,9 +420,9 @@
     "description": "1件の求人の選考を変更日時の新しい順に、氏名、状態、プロフィールの版、確定した面談があれば開始時刻とともに返します。求人が見えない場合や存在しない場合は、選考がない場合と同じ空の一覧を返します。nextCursorがnullなら最終ページです。"
   },
   "list_proposal_options": {
-    "source": "f2eb0964ec19a8e12613313e3adda3d1489ce1aa6dd900af60dc2df583f33182",
+    "source": "7777d82ff1f25c9968be41c5c842ef326f07f0c7c4ed393c832abd1790922d97",
     "title": "候補者に提案できる求人を一覧で取得する",
-    "description": "候補者1人に企業が提案できる、閲覧可能な公開求人と求人によらない条件を返します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。個人に紐づかないキーでは担当者限定の求人を除きます。originとcurrent.stateを確認します。見送られた求人も再提案できます。proposableがfalseならpropose_jobsは拒否します。一時停止、充足、クローズの求人ではnot_acceptingを返し、それ以外では理由を示しません。条件にはこのフラグがなく、拒否時はdetails.termsで示します。閲覧できる求人でマッチ、取り下げていない応募、過去の提案のいずれもなければ結果は空で、提案するとpair_not_formedを返します。nextCursorがnullなら最終ページです。職種はidで識別します。nameには操作の主体となる本人の保存言語を使い、本人がいなければ接続の言語を使います。"
+    "description": "候補者1人に企業が提案できる、閲覧可能な公開求人と求人によらない条件を返します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。個人に紐づかないキーでは担当者限定の求人を除きます。originとcurrent.stateを確認します。見送られた求人も再提案できます。proposableがfalseならpropose_jobsは拒否します。一時停止、充足、クローズの求人ではnot_acceptingを返し、それ以外では理由を示しません。条件にはこのフラグがなく、cannot_proposeがdetails.termsで条件を示すのは、条件だけを提案したときに限ります。閲覧できる求人でマッチ、取り下げていない応募、過去の提案のいずれもなければ結果は空で、提案するとpair_not_formedを返します。nextCursorがnullなら最終ページです。職種はidで識別します。nameには操作の主体となる本人の保存言語を使い、本人がいなければ接続の言語を使います。"
   },
   "list_refusals": {
     "source": "954d73a6f79ef9ac56d70970cd077301d56ea8386bd438b9f9e12fd46bae8d35",
@@ -470,9 +470,9 @@
     "description": "進行中の選考の状態を変えずに、今後の面談日時を1つ提案します。まずget_pipeline_candidacyのslotProposalを確認します。将来の開始時刻なら指定できます。candidateAvailabilityFitで空き時間との重なりを確認します。候補者が回答し、企業がconfirm_interview_slotを使います。求人の公開中だけ実行でき、非公開ならjob_not_publishedで拒否します。合意した条件での選考には求人がなく、この確認を通ります。"
   },
   "propose_jobs": {
-    "source": "87438e01d81e3f9291014696396fc940864a48fa78975bb82d33de476022a10b",
+    "source": "6815452ef0763efe350301fcb388dcd686a573f60e337dbb5942a3093b276ee3",
     "title": "公開求人や求人票によらない条件を候補者に提案する",
-    "description": "対象の候補者にメッセージを添えず、1件以上の公開求人または求人によらない条件を提案します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。閲覧可能な求人でのマッチ、取り下げていない応募、過去の提案のいずれかが必要です。別の求人を代わりに提案するには、先にpass_matched_candidateでマッチした求人を見送ります。閲覧できる自社の求人だけが対象です。個人に紐づかないキーでは担当者限定の求人を除きます。termsをtrueにすると条件を単独で、または求人と一緒に提案できます。すべての提案がまとめて成立するか、すべて失敗します。cannot_proposeは理由を示さずに拒否した提案を特定します。waitingかmutualの提案はalready_proposedになります。見送られた求人も再提案できます。応募済みならすぐ両想いになりチャットが開きます。それ以外は候補者が「決めること」で各項目に回答します。条件に同意すると求人なしでチャットが開きます。その後の提案は回答を重複させずにチャットに出ます。"
+    "description": "対象の候補者にメッセージを添えず、1件以上の公開求人または求人によらない条件を提案します。personTokenとthreadIdのどちらか一方を指定します。personTokenはlist_matched_candidatesかlist_job_interestsから取得します。threadIdには、現在の話題を閲覧できる、開いているチャットのIDを使います。list_employer_threadsかget_employer_threadから取得できます。get_pipeline_candidacyが返すthreadIdも、nullでなければ使えます。閲覧可能な求人でのマッチ、取り下げていない応募、過去の提案のいずれかが必要です。別の求人を代わりに提案するには、先にpass_matched_candidateでマッチした求人を見送ります。閲覧できる自社の求人だけが対象です。個人に紐づかないキーでは担当者限定の求人を除きます。termsをtrueにすると条件を単独で、または求人と一緒に提案できます。すべての提案がまとめて成立するか、すべて失敗します。cannot_proposeは理由を示さずに拒否した求人を特定します。条件を示すのは、条件だけを提案したときに限ります。waitingかmutualの提案はalready_proposedになります。見送られた求人も再提案できます。応募済みならすぐ両想いになりチャットが開きます。それ以外は候補者が「決めること」で各項目に回答します。条件に同意すると求人なしでチャットが開きます。その後の提案は回答を重複させずにチャットに出ます。"
   },
   "publish_job_posting": {
     "source": "397c3fa173d3447b790d50dcb8459f73142c70d6c98a67e94218639b0de189d0",
