@@ -559,8 +559,10 @@ definitions, and a closing line. A step is a JSON object:
 step {"definition":"<id>","tool":"create_scheduled_task","arguments":{…}}
 ```
 
-`tool` is `create_scheduled_task` or `update_scheduled_task`, and `arguments`
-is what to pass it, unchanged.
+`tool` is `create_scheduled_task`, `update_scheduled_task` or
+`delete_scheduled_task`, and `arguments` is what to pass it, unchanged. The
+deletions come first, because the application refuses a creation whose title a
+listed task already has.
 
 - A task is a definition's when its name is `<taskPrefix><id>` or
   `<taskPrefix><id>-<n>` (`n` from 2: a further account's, because every
@@ -576,15 +578,15 @@ is what to pass it, unchanged.
 - With one or more, one is kept: enabled before paused, equal before
   differing, the lower name first. It gets one update carrying only the fields
   that differ — `cronExpression`, `prompt`, `title`, `model` when the
-  definition names one, `enabled: true` when it is paused. Every other enabled
-  one is paused.
+  definition names one, `enabled: true` when it is paused. Every other one
+  is deleted.
 - The same name in a folder under the main checkout was created from a
-  worktree and is paused. In any other folder it is another repository's task,
+  worktree and is deleted. In any other folder it is another repository's task,
   since the prefix is not unique on a machine, and is neither counted nor
   touched.
-- An enabled task in the main checkout whose name starts with `<taskPrefix>`
+- A task in the main checkout whose name starts with `<taskPrefix>`
   and that no definition owns is a retired one: its definition was removed or
-  renamed. It gets one `retired` line and is paused, by a step with
+  renamed. It gets one `retired` line and is deleted, by a step with
   `"definition":null`. A task you register by hand in this folder needs a name
   without the prefix. Any other task that no definition owns is never touched.
 - A definition with `runtime: "codex"` is one line. The command neither reads
@@ -633,7 +635,10 @@ one line to `exports` and to `publishConfig.exports` in the same change.
 The suites sit beside their modules and run from the repository root through
 the root test lanes (`node scripts/test-lanes.mjs pr`, ADR-0220), which walk
 `scripts/` and this `src/` as one set; consumers never run them (`files` ships
-none). The lanes read no subdirectory: the repair-learning helper's suites in
+none). Run one suite from the root too, as `node --test packages/harness/src/<name>.test.mjs`:
+some read the root's files by a relative path and fail from any other folder.
+`src/watch-pr.test.mjs` takes about seven minutes and `src/watch-pr-stack.test.mjs`
+about four, so an agent starts them in the background. The lanes read no subdirectory: the repair-learning helper's suites in
 `src/learning/` use Vitest and run as this package's own `test` script
 (`pnpm --filter @matchwire/harness test`), which `pnpm test` includes. `src/bin-shims.test.mjs` spawns every `bin` from an empty root through a
 symlinked `node_modules/@matchwire/harness` path (the argv[1] pnpm's shim

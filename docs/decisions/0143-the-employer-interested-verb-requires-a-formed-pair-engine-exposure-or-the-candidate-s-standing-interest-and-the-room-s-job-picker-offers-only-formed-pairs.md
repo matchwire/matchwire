@@ -1,6 +1,6 @@
 # 0143 — The employer's proposal requires a candidate the organization may see — engine exposure or the candidate's own Express interest — and offers any of its published jobs
 
-Status: Accepted (2026-08-01, revised 2026-12-14 — the organization's standing proposal on a job the staff member can see is the third arm; revised 2026-12-23 — a proposal to a candidate who refused the organization is refused as `cannot_propose`, the terms row included; revised 2026-12-31 — a person outside matching takes a new proposal only where they came to the organization themselves)
+Status: Accepted (2026-08-01, revised 2026-12-14 — the organization's standing proposal on a job the staff member can see is the third arm; revised 2026-12-23 — a proposal to a candidate who refused the organization is refused as `cannot_propose`, the terms row included; revised 2026-12-31 — a person outside matching takes a new proposal only where they came to the organization themselves; revised 2027-01-01 — `cannot_propose` names the terms only when they were proposed alone and no record of terms stands)
 
 ## Context
 
@@ -122,14 +122,15 @@ composition.
   formed or proposed only on a job the staff member cannot see — no refusal
   oracle. A candidate the organization was shown and who then refused it
   stays inside the premise and is answered per row, below.
-  The per-row refusal is `cannot_propose`, naming only the rows — the job
-  ids, and the terms row when it is among them — and it too carries no
-  reason: `proposeJobs` decides a job with the engine's own eligibility
-  predicate (`matchEligibilitySql`), so a job the engine would never show is
-  a job the employer cannot propose, and a whole batch lands or nothing
-  does. A job that is on hold, filled or closed is refused before that and
-  with its own word, `not_accepting`, because its state is the company's own
-  knowledge (ADR-0234), and the picker shows “Cannot propose” on it too.
+  The per-row refusal is `cannot_propose`, naming only the rows — the
+  excluded job ids, or the terms row when the terms were proposed alone —
+  and it too carries no reason: `proposeJobs` decides a job with the
+  engine's own eligibility predicate (`matchEligibilitySql`), so a job the
+  engine would never show is a job the employer cannot propose, and a whole
+  batch lands or nothing does. A job that is on hold, filled or closed is
+  refused before that and with its own word, `not_accepting`, because its
+  state is the company's own knowledge (ADR-0234), and the picker shows
+  “Cannot propose” on it too.
 - **The picker lists the organization's published jobs.** The candidate
   detail page derives its picker from the same premise on the candidate
   axis: for a candidate inside the premise, every published job the staff
@@ -154,10 +155,31 @@ composition.
   is refused through the same rule and with the same word as any job the
   matching rules exclude (`cannot_propose`). The terms row compares no
   condition, so `proposeJobs` reads the refusal for it and refuses it with
-  the same word, marking the row, because rejection of the company
+  the same word, because rejection of the company
   prevents further proposals and a pass does not (product canon §3 4.). The answer never names
   the refusal: to the organization it reads as any other excluded row
   (ADR-0137).
+- **`cannot_propose` names the terms only when they were proposed alone.**
+  Once the premise holds and every proposed job is recruiting, `proposeJobs`
+  answers in this order, and the first answer that applies is the whole
+  answer:
+  1. `cannot_propose` with the excluded job ids. It says nothing of the
+     terms, whether or not the proposal includes them, so it is the same for
+     every cause.
+  2. `already_proposed` with the jobs and the terms that wait or are mutual.
+     A standing record of terms gets this answer whether or not the terms
+     could be proposed again.
+  3. `cannot_propose` with the terms, for the two causes that exclude them:
+     the candidate's refusal of the organization, and a person outside
+     matching (next item). Both exclude every job too, so this answer is
+     reached only by terms proposed alone.
+  4. The limits of the organization and of the job (ADR-0133). They come
+     last, so the organization is never told to lift a limit for a proposal
+     that would be refused anyway.
+
+  The picker's terms row carries no mark when step 3 would refuse the terms.
+  The refusal has no field on the wire (ADR-0137), so only the write answers.
+
 - **A person outside matching takes a new proposal only where they came to the
   organization themselves.** A person who wants neither a new job nor side
   work, or who has not chosen, is outside matching (ADR-0165), so every job

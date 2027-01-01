@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseCredential } from "./parse";
-import { createFixtureIssuer, type FixtureAlg } from "./testing/fixtures";
+import { createFixtureIssuer, type FixtureAlg, unendingBody } from "./testing/fixtures";
 import { verifyCredential } from "./verify";
 
 const LIST_URL = "https://issuer.example.com/status/1";
@@ -113,6 +113,23 @@ describe("verifyCredential — typed failures", () => {
         fetch: issuer.fetcher,
       }),
     ).toEqual({ ok: false, reason: "invalid_proof" });
+  });
+
+  it("yields invalid_proof on an oversized key document and status_unavailable on an oversized list", async () => {
+    const issuer = await createFixtureIssuer();
+    const credential = await issuer.signSdJwtVc({
+      status: { url: LIST_URL, index: 0, purpose: "revocation" },
+    });
+    issuer.publishRaw(LIST_URL, unendingBody().body);
+    expect(await verifyCredential(credential, { fetch: issuer.fetcher })).toEqual({
+      ok: false,
+      reason: "status_unavailable",
+    });
+    issuer.publishRaw("https://issuer.example.com/.well-known/did.json", unendingBody().body);
+    expect(await verifyCredential(credential, { fetch: issuer.fetcher })).toEqual({
+      ok: false,
+      reason: "invalid_proof",
+    });
   });
 
   it("yields invalid_proof when the issuer's keys cannot be resolved or the alg is off-list", async () => {

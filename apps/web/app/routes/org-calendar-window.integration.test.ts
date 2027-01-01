@@ -297,19 +297,13 @@ describe("/org/calendar/window", () => {
     vi.stubGlobal("fetch", async (url: string, init: { headers: Record<string, string> }) => {
       expect(url).toBe("https://www.googleapis.com/calendar/v3/freeBusy");
       dialed.push(init.headers.authorization ?? "");
-      return {
-        status: 200,
-        headers: { get: () => null },
-        text: async () =>
-          JSON.stringify({
-            calendars: {
-              primary: {
-                busy: [{ start: busyStart.toISOString(), end: busyEnd.toISOString() }],
-              },
-            },
-          }),
-        arrayBuffer: async () => new ArrayBuffer(0),
-      };
+      return Response.json({
+        calendars: {
+          primary: {
+            busy: [{ start: busyStart.toISOString(), end: busyEnd.toISOString() }],
+          },
+        },
+      });
     });
 
     const data = await runLoader(
@@ -323,12 +317,7 @@ describe("/org/calendar/window", () => {
 
   describe("AC6: what the union is not — a window a live calendar left unread, an expired connection", () => {
     const TOKEN_URL = "https://oauth2.googleapis.com/token";
-    const answer = (status: number, body: unknown) => ({
-      status,
-      headers: { get: () => null },
-      text: async () => JSON.stringify(body),
-      arrayBuffer: async () => new ArrayBuffer(0),
-    });
+    const answer = (status: number, body: unknown) => Response.json(body, { status });
 
     /** Google answering free/busy with `status`; the token endpoint refuses every refresh as revoked. */
     function google(status: number): string[] {

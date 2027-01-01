@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@matchwire/schema": "workspace:*",
+    "@matchwire/vc": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

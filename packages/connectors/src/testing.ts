@@ -1,17 +1,18 @@
 import type { ConnectorFetchFn } from "./http";
 
-/** One scripted answer; `body` is JSON-stringified unless it is already a string or bytes. */
+/** One scripted answer: `stream`, else `bytes`, else `body`, JSON-stringified unless a string. */
 export interface FakeConnectorResponse {
   status: number;
   headers?: Record<string, string>;
   body?: unknown;
   bytes?: Uint8Array;
+  stream?: ReadableStream<Uint8Array>;
 }
 
 /**
  * A recording fake fetch answering per-URL scripted responses (the worker
- * tests' `fakeFetch` shape, widened with `arrayBuffer`). Script keys match on
- * the exact URL, or as a prefix when they end with `*`.
+ * tests' `fakeFetch` shape). Script keys match on the exact URL, or as a
+ * prefix when they end with `*`.
  */
 export function fakeConnectorFetch(script: Record<string, FakeConnectorResponse | Error>) {
   const calls: Array<{
@@ -28,23 +29,13 @@ export function fakeConnectorFetch(script: Record<string, FakeConnectorResponse 
     const scripted = key === undefined ? undefined : script[key];
     if (scripted === undefined) throw new Error(`unscripted connector fetch: ${url}`);
     if (scripted instanceof Error) throw scripted;
-    const headers = new Map(
-      Object.entries(scripted.headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]),
-    );
     const text =
       typeof scripted.body === "string" ? scripted.body : JSON.stringify(scripted.body ?? {});
-    return {
+    const bytes = scripted.bytes && new Uint8Array(scripted.bytes);
+    return new Response(scripted.stream ?? bytes ?? text, {
       status: scripted.status,
-      headers: { get: (name: string) => headers.get(name.toLowerCase()) ?? null },
-      text: async () => text,
-      arrayBuffer: async () => {
-        const bytes = scripted.bytes ?? new TextEncoder().encode(text);
-        return bytes.buffer.slice(
-          bytes.byteOffset,
-          bytes.byteOffset + bytes.byteLength,
-        ) as ArrayBuffer;
-      },
-    };
+      headers: scripted.headers,
+    });
   };
   return { impl, calls };
 }
