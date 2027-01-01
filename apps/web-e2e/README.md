@@ -1053,7 +1053,12 @@ confirms a proposed interview slot on `staff-decisions`, whose label carries
 the slot's date and time. The button is a child of a wrapping row and as wide
 as its label, so it wears the class itself. The seeded slot's own label is
 wider than the row only at the turn of a year, when it carries the year, and
-the planted word is wider on every day. The last ten rows name the tags
+the planted word is wider on every day. A third is the button with which a
+candidate chooses a proposed slot on `candidate-home`. It prints the same
+label with no other word, in a wrapping row too, and wears the class for the
+same reason. Its English label can be wider than the row when it carries a year
+beside a two-digit month and day, a label the seeded slot never has, so the
+planted word alone reads this button's fold. The last ten rows name the tags
 that carry a typed name — a person's, a job owner's, a decision's addressee's,
 a skill's — which fold instead of holding one line (D-310). The row after them
 names a pool's kind tag on `find-pool-detail`, whose one sentence carries a

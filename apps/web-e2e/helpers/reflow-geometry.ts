@@ -655,7 +655,12 @@ export const PLANTED_WORD_WIDE_VIEWPORT = { width: 1280, height: 800 } as const;
  * time. The button is a child of a wrapping row and as wide as its label, so
  * it wears the class itself. The seeded slot's own label is wider than the
  * row only at the turn of a year, when it carries the year, and the planted
- * word is wider on every day. Other rows name the tags that carry a typed
+ * word is wider on every day. A third is the button with which a candidate
+ * chooses a proposed slot. It prints the same label with no other word, in a
+ * wrapping row too, and wears the class for the same reason. Its English
+ * label can be wider than the row when it carries a year beside a two-digit
+ * month and day, a label the seeded slot never has, so the planted word
+ * alone reads this button's fold. Other rows name the tags that carry a typed
  * name — the
  * person's, a job's owner's, a decision's addressee's, a skill's — where the
  * tag folds and the name inside it wears the class (D-310). The row after
@@ -699,6 +704,7 @@ export const PLANTED_WORD_ROWS: readonly PlantedWordRow[] = [
   { face: "candidate-home", testId: "decision-heading" },
   { face: "candidate-home", testId: "decision-job-title" },
   { face: "candidate-home", testId: "decision-match-job-link" },
+  { face: "candidate-home", testId: "decision-slot-choose-", prefix: true },
   { face: "search-decisions-fact", testId: "decision-heading" },
   { face: "candidate-profile", testId: "work-group-0-name" },
   { face: "candidate-profile", testId: "work-entry-0-position" },
