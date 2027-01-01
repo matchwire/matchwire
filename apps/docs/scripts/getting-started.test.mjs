@@ -116,7 +116,7 @@ const PINS = [
   ["profile", "materials.shareWithdraw"],
   ["engagements", "ended.contactsRemain"],
   ["auth", "errors.emailNotVerified"],
-  ["decisions", "refusal.refused_organization"],
+  ["intent", "refusal.refused_organization"],
   ["decisions", "refusal.contact_not_registered"],
   ["intent", "refusal.pair_not_formed"],
   ["connections", "connect.firstWordNote"],
