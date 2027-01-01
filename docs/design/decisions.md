@@ -2095,3 +2095,12 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   Connections tab already owns that act. **Mock.** None:
   the employer settings mockup draws no such lines, and every part is
   a face that exists. No new components, tokens or colors.
+
+- **D-487** 2026-12-31 (active). Extend D-196 and D-227 for a return or transfer.
+  The Decisions card links to the selection, where the hiring team can
+  identify the prior employment by its start date. The form leaves the
+  reason blank. A departure needs a date. A transfer uses the new start
+  date for both records. Show both dates in the existing confirmation.
+  Changing a date, reason or record cancels the confirmation. Focus the
+  first invalid field and explain the error there. Keep the ordinary
+  hire action and the existing controls and colors in all four languages.

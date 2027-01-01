@@ -185,7 +185,8 @@ test("The employer follows the Pipeline tab through scheduling, acceptance and h
   await signOutViaShell(page);
   await expect(page).toHaveURL(/\/signin$/);
 
-  await signInBoth(page, `pipeline-employer-${suffix}@example.com`, "Pipeline Employer");
+  const employerEmail = `pipeline-employer-${suffix}@example.com`;
+  await signInBoth(page, employerEmail, "Pipeline Employer");
 
   // Browser navigation stays on the tab and shows the pipeline section.
   await page.goto(`/jobs/${jobId}/pipeline`);
@@ -439,6 +440,75 @@ test("The employer follows the Pipeline tab through scheduling, acceptance and h
     const overflow = pageOverflowPx(await page.evaluate(collectPageMetrics));
     expect(overflow, `${colorScheme} @375px`).toBeLessThanOrEqual(0);
   }
+  // A later selection at the same company has reached the Decisions reminder.
+  const next = await seedPublishedJob(candidate.organizationId, "Return");
+  const owner = await personByEmail(employerEmail);
+  await withDb((client) =>
+    client.query(
+      "INSERT INTO job_staff_assignments (organization_id, job_id, person_id, role) VALUES ($1, $2, $3, 'owner')",
+      [candidate.organizationId, next, owner.id],
+    ),
+  );
+  const { candidacyId: target } = await seedApplicationWithSlot({
+    candidate: await scenePersonByEmail(candidateEmail),
+    jobId: next,
+    appliedDaysAgo: 20,
+  });
+  await withDb((client) =>
+    client.query(
+      "UPDATE candidacies SET state='accepted',state_changed_at=now()-interval '15 days' WHERE id=$1",
+      [target],
+    ),
+  );
+  await page.goto("/org/decisions");
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  const href = `/jobs/${next}/pipeline/${target}#hire`;
+  await page.locator(`a[href="${href}"]`).click();
+  await expect(page).toHaveURL(href);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  const open = page.getByTestId("hire-open");
+  const confirm = page.getByTestId("hire-confirm");
+  const reason = page.getByRole("combobox", { name: /Employment that began/ });
+  const start = utcDayOf(futureSlotStart(3));
+  await page.getByTestId("hire-start-date").fill(start);
+  await open.press("Enter");
+  await expect(reason).toBeFocused();
+  await reason.selectOption("resignation");
+  await page.getByLabel("Departure date").fill(hireStartDate);
+  await open.click();
+  await expect(page.getByTestId("hire-section")).toContainText(
+    `on ${hireStartDate} and start the new one on ${start}`,
+  );
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await open.click();
+  await reason.selectOption("internal_move");
+  await expect(confirm).toHaveCount(0);
+  await open.click();
+  expect(pageOverflowPx(await page.evaluate(collectPageMetrics))).toBeLessThanOrEqual(0);
+  // Invalidate the observed ID while the question is open.
+  await withDb((client) =>
+    client.query("UPDATE employments SET id=gen_random_uuid() WHERE person_id=$1", [candidate.id]),
+  );
+  await confirm.click();
+  await expect(page.getByTestId("candidacy-error")).toContainText("could not end");
+  await page.reload();
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  await page.getByTestId("hire-start-date").fill(start);
+  await reason.selectOption("internal_move");
+  await open.click();
+  await confirm.click();
+  await expect(page.getByTestId("candidacy-employment-start")).toHaveText(start);
+  const rows = await withDb((client) =>
+    client.query(
+      "SELECT state,start_date::text,end_date::text,end_reason FROM employments WHERE person_id=$1 ORDER BY start_date",
+      [candidate.id],
+    ),
+  );
+  expect(rows.rows).toEqual([
+    { state: "ended", start_date: hireStartDate, end_date: start, end_reason: "internal_move" },
+    { state: "active", start_date: start, end_date: null, end_reason: null },
+  ]);
 });
 
 test("Passing in two steps ends the candidacy and the ended list links back to it", async ({

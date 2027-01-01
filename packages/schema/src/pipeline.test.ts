@@ -154,6 +154,7 @@ describe("pipelineCandidacyDetailSchema", () => {
     expect(Object.keys(pipelineCandidacyDetailSchema.shape).sort()).toEqual(
       [
         ...Object.keys(detail()),
+        "priorEmployment",
         "materialRequests",
         "disclosedMaterials",
         "sharedContacts",
@@ -163,6 +164,18 @@ describe("pipelineCandidacyDetailSchema", () => {
     );
     expect(
       pipelineCandidacyDetailSchema.safeParse({ ...detail(), extraField: "unexpected" }).success,
+    ).toBe(false);
+  });
+
+  it("only exposes the prior employment ID and start date", () => {
+    const priorEmployment = { id: UUID, startDate: ISO.slice(0, 10) };
+    const value = { ...detail(), state: "accepted", priorEmployment };
+    expect(pipelineCandidacyDetailSchema.parse(value)).toEqual(value);
+    expect(
+      pipelineCandidacyDetailSchema.safeParse({
+        ...value,
+        priorEmployment: { ...priorEmployment, personToken: UUID },
+      }).success,
     ).toBe(false);
   });
 

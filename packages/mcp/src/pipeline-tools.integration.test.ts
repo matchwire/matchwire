@@ -827,6 +827,52 @@ describe("convert_candidacy", () => {
     return rows.map((row) => row.kind).sort();
   }
 
+  it("discovers and replaces one employment only with an explicit, complete choice on a published job", async () => {
+    await acceptCandidacy();
+    const { jobId: next } = await createJobPosting(t.db, viewer, {
+      posting: publishablePosting("New job"),
+    });
+    await publishJobPosting(
+      t.db,
+      viewer,
+      { side: "staff", personId: null },
+      { jobId: next, expectedVersion: 1 },
+    );
+    const { candidacy } = await openCandidacyForTest(t.db, { personId: candidateId, jobId: next });
+    await reachMutualForTest(t.db, { personId: candidateId, jobId: next });
+    await acceptCandidacy(candidacy.id);
+    const { client, close } = await connectedClient();
+    try {
+      const startDate = "2025-02-28";
+      await call(client, "convert_candidacy", { candidacyId, startDate });
+      const target = { candidacyId: candidacy.id };
+      const { id } = first(await employmentRows());
+      const result = await call(client, "get_pipeline_candidacy", target);
+      expect(detailOutput.parse(result.structuredContent).candidacy.priorEmployment).toEqual({
+        id,
+        startDate,
+      });
+      const endPriorEmployment = { id, reason: "internal_move", endDate: startDate };
+      const hire = { ...target, startDate, endPriorEmployment };
+      for (const input of [
+        target,
+        { ...target, endPriorEmployment },
+        { ...hire, endPriorEmployment: { id } },
+        { ...hire, endPriorEmployment: { ...endPriorEmployment, extra: true } },
+      ]) {
+        expect((await call(client, "convert_candidacy", input)).isError).toBe(true);
+      }
+      await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, next));
+      expect((await call(client, "convert_candidacy", hire)).isError).toBe(true);
+      expect(await employmentRows()).toHaveLength(1);
+      await t.db.update(jobs).set({ publishedAt: new Date() }).where(eq(jobs.id, next));
+      const converted = await call(client, "convert_candidacy", hire);
+      expect(convertOutput.parse(converted.structuredContent).employment).toEqual({ startDate });
+    } finally {
+      await close();
+    }
+  });
+
   it("happy path: converts an accepted candidacy with schema-valid output; converted state + history row (credential as actor) + hired outcome + employment row land in one call; startDate defaults to the conversion's UTC date and title/employmentType store verbatim", async () => {
     await acceptCandidacy();
     const { client, close } = await connectedClient();

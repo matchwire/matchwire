@@ -9,6 +9,7 @@ import type { ToolErrorCode, ToolErrorPayload } from "./tool-error";
 
 /** MCP-owned human-facing copy. Discovery, schemas, and domain data never use this catalog. */
 export const TOOL_DISPLAY_KEYS = [
+  "cannot_end_employment",
   "invalid_conditions",
   "not_found",
   "search_unavailable",
@@ -222,6 +223,7 @@ type NotFoundDisplayResource =
 
 /** Key-specific display arguments keep call sites typed; raw prose is never accepted here. */
 export type ToolDisplayText =
+  | { key: "cannot_end_employment"; values?: undefined }
   | { key: "invalid_conditions"; values: { issues: PrimitiveType } }
   | { key: "not_found"; values: { resource: NotFoundDisplayResource } }
   | { key: "search_unavailable"; values: { surface: "jobs" | "candidates" } }

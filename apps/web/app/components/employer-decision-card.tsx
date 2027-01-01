@@ -1608,6 +1608,11 @@ function HireRecordActions({
             {t("action.recordHireConfirm")}
           </Button>
         </Confirm>
+        {decision.jobId !== null && (
+          <ButtonLink size="sm" to={`/jobs/${decision.jobId}/pipeline/${decision.ref}#hire`}>
+            {t("pipeline:candidacy.repeatHire")}
+          </ButtonLink>
+        )}
       </div>
     </div>
   );

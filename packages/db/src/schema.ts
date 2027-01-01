@@ -46,7 +46,7 @@ import type {
   ConsentEventKind,
   DelegationVerb,
   DraftingMoment,
-  EmploymentEndReason,
+  EndPriorEmployment,
   EmploymentSource,
   EmploymentState,
   EmploymentType,
@@ -5093,8 +5093,8 @@ export const employments = pgTable(
     endDate: date("end_date"),
     state: text("state").$type<EmploymentState>().notNull(),
     source: text("source").$type<EmploymentSource>().notNull(),
-    /** `resignation` | `termination`, present iff `state = 'ended'` (the CHECK below). */
-    endReason: text("end_reason").$type<EmploymentEndReason>(),
+    /** `resignation` | `termination` | `internal_move`, present iff `state = 'ended'` (the CHECK below). */
+    endReason: text("end_reason").$type<EndPriorEmployment["reason"]>(),
     ...createdAtOnly,
   },
   (table) => [

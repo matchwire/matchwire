@@ -503,6 +503,126 @@ describe("transitionCandidacy", () => {
     expect(row?.state).toBe("accepted");
   });
 
+  async function repeatHire() {
+    const { person, candidacy } = await seedAccepted("Returning");
+    const viewer = { side: "staff" as const, organizationId, personId: null };
+    const firstHire = await transitionCandidacy(t.db, viewer, {
+      candidacyId: candidacy.id,
+      to: "converted",
+      employment: { startDate: "2024-02-29" },
+    });
+    const prior = firstHire.employment;
+    if (!prior) throw new Error("missing first hire");
+    async function next() {
+      const job = await seedJob();
+      const { candidacy } = await openCandidacyForTest(t.db, {
+        jobId: job.id,
+        personId: person.id,
+      });
+      await transitionCandidacy(t.db, viewer, { candidacyId: candidacy.id, to: "accepted" });
+      return candidacy.id;
+    }
+    const candidacyId = await next();
+    const endPriorEmployment = {
+      id: prior.id,
+      reason: "resignation" as const,
+      endDate: "2025-02-28",
+    };
+    const employment = { startDate: "2025-03-01", endPriorEmployment };
+    return { viewer, prior, next, input: { candidacyId, to: "converted" as const, employment } };
+  }
+
+  it.each(["resignation", "termination", "internal_move"] as const)(
+    "records only the chosen end (%s) and one new hire",
+    async (reason) => {
+      const { viewer, prior, input } = await repeatHire();
+      const before = await tableCounts();
+      await expectError(
+        transitionCandidacy(t.db, viewer, { candidacyId: input.candidacyId, to: "converted" }),
+        EmploymentConflictError,
+      );
+      const endDate =
+        reason === "internal_move"
+          ? input.employment.startDate
+          : input.employment.endPriorEmployment.endDate;
+      const command = {
+        ...input,
+        employment: { ...input.employment, endPriorEmployment: { id: prior.id, reason, endDate } },
+      };
+      const hired = await transitionCandidacy(t.db, viewer, command);
+      expect(hired.employment).toMatchObject({
+        state: "active",
+        startDate: input.employment.startDate,
+      });
+      await expectError(
+        transitionCandidacy(t.db, viewer, command),
+        InvalidCandidacyTransitionError,
+      );
+      expect(await tableCounts()).toEqual({
+        ...before,
+        employments: 2,
+        activeEmployments: 1,
+        transitions: before.transitions + 1,
+        outcomes: before.outcomes + 1,
+      });
+      expect(
+        first(await t.db.select().from(employments).where(eq(employments.id, prior.id))),
+      ).toEqual({ ...prior, state: "ended", endDate, endReason: reason });
+      expect((await t.db.select().from(candidacies)).map((c) => c.state)).toEqual([
+        "converted",
+        "converted",
+      ]);
+    },
+  );
+
+  it("rejects wrong records and dates and rolls back an invalid new hire after the update", async () => {
+    const { viewer, prior, input } = await repeatHire();
+    const imported = {
+      startDate: prior.startDate,
+      state: "active" as const,
+      source: "imported" as const,
+    };
+    const foreign = await t.db
+      .insert(employments)
+      .values([
+        { ...imported, organizationId: otherOrganizationId, personId: prior.personId },
+        { ...imported, organizationId, personId: (await seedPerson()).id },
+      ])
+      .returning();
+    const end = input.employment.endPriorEmployment;
+    const before = await tableCounts();
+    for (const employment of [
+      { endPriorEmployment: end },
+      { ...input.employment, title: "" },
+      ...[
+        ...foreign.map(({ id }) => ({ id })),
+        { endDate: "2024-02-28" },
+        { endDate: "2025-02-29" },
+        { endDate: "2025-03-01" },
+        { id: crypto.randomUUID() },
+      ].map((change) => ({ ...input.employment, endPriorEmployment: { ...end, ...change } })),
+    ])
+      await expect(transitionCandidacy(t.db, viewer, { ...input, employment })).rejects.toThrow();
+    await expectError(transitionCandidacy(t.db, CANDIDATE_VIEWER, input), EmploymentConflictError);
+    expect(await tableCounts()).toEqual(before);
+    expect(
+      first(await t.db.select().from(employments).where(eq(employments.id, prior.id))),
+    ).toEqual(prior);
+  });
+
+  it("two simultaneous conversions cannot both end one observed employment", async () => {
+    const { viewer, input, next } = await repeatHire();
+    const ids = [input.candidacyId, await next()];
+    const results = await Promise.allSettled(
+      ids.map((candidacyId) => transitionCandidacy(t.db, viewer, { ...input, candidacyId })),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.find((r) => r.status === "rejected")?.reason).toBeInstanceOf(
+      EmploymentConflictError,
+    );
+    expect(await tableCounts()).toMatchObject({ employments: 2, activeEmployments: 1 });
+  });
+
   it("defaults startDate to occurredAt and refuses employment input on a non-converted transition", async () => {
     const dated = await seedAccepted("Default Date");
     const result = await transitionCandidacy(t.db, staffRecordViewer(context()), {

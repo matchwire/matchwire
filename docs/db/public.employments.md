@@ -18,7 +18,7 @@ The durable person↔organization tenure record (ADR-0066 employment contract). 
 | end_date | date |  | true |  |  |  |
 | state | text |  | false |  |  |  |
 | source | text |  | false |  |  |  |
-| end_reason | text |  | true |  |  | `resignation` / `termination`, present iff `state = 'ended'` (the CHECK below). |
+| end_reason | text |  | true |  |  | `resignation` / `termination` / `internal_move`, present iff `state = 'ended'` (the CHECK below). |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
 ## Viewpoints

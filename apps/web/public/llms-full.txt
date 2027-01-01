@@ -1301,7 +1301,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/get_person_time_zone
 
 Read a candidate's selection details
 
-Read a candidate's progress, interviews and current disclosures for a job or agreed terms. Use threadId with get_employer_thread. Check materialRequests including declines before request_material on a job. disclosedMaterials and sharedContacts show open access. slotProposal prioritizes overlap without revealing candidate availability. Use propose_interview_slot for any future start and check its fit. When cancelledInterview appears no slot remains. Propose again or decline with transition_candidacy. Missing and other companies' ids refuse identically.
+Read a candidate's progress, interviews and current disclosures for a job or agreed terms. For an accepted selection, priorEmployment identifies an active employment from another selection you can read. Use threadId with get_employer_thread. Check materialRequests including declines before request_material on a job. disclosedMaterials and sharedContacts show open access. slotProposal prioritizes overlap without revealing candidate availability. Use propose_interview_slot for any future start and check its fit. When cancelledInterview appears no slot remains. Propose again or decline with transition_candidacy. Missing and other companies' ids refuse identically.
 
 Rendered entry: https://matchwire.dev/docs/mcp/get_pipeline_candidacy
 
@@ -1687,7 +1687,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/confirm_interview_slot
 
 Register an accepted candidate as hired
 
-Register a hire after acceptance. Active employment in this company prevents conversion. This is final. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.
+Register a hire after acceptance. Omit endPriorEmployment unless the employer explicitly chooses to end the active employment identified by get_pipeline_candidacy. A conflict alone does not authorize ending it. This is final. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.
 
 Rendered entry: https://matchwire.dev/docs/mcp/convert_candidacy
 

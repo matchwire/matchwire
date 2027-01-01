@@ -65,9 +65,9 @@
     "description": "提案済みの面談日時を1つ確定します。候補者が断った場合は別の日時を提案するか、回答の変更を待ちます。確定済みで結果が未記録の面談があると次を確定できません。開始前にキャンセルするか、終了後に結果を記録します。対応するcandidacyIdを渡すか、省略して面談枠から選考を特定します。求人の公開中だけ実行でき、非公開ならjob_not_publishedで拒否します。合意した条件での選考には求人がなく、この確認を通ります。"
   },
   "convert_candidacy": {
-    "source": "957cbfc19a782da4f12021b93c2c79e71092647e749c49a0acbf2895d274c060",
-    "title": "承諾済みの選考から採用を記録する",
-    "description": "企業が採用を決めた選考（accepted）を雇用に切り替え、同じ処理で成約の結果（hired）を記録します。この企業で雇用が続いている場合は切り替えられません。元に戻せません。求人の公開中だけ実行でき、非公開ならjob_not_publishedで拒否します。合意した条件での選考には求人がなく、この確認を通ります。"
+    "source": "ef1f75adcc970c2ba8d1e8afb43896cd840c2317f1dbef20f1ab73e3169da3b8",
+    "title": "企業が採用を決めた選考から成約を記録する",
+    "description": "企業が採用を決めた選考（accepted）を雇用に切り替え、同じ処理で成約の結果（hired）を記録します。企業が以前の在籍を終えると明示した場合だけ、get_pipeline_candidacyで確認した在籍をendPriorEmploymentで指定します。競合だけを理由に在籍を終了しないでください。元に戻せません。求人の公開中だけ実行でき、非公開ならjob_not_publishedで拒否します。合意した条件での選考には求人がなく、この確認を通ります。"
   },
   "count_jobs_in_frame": {
     "source": "6519b45d4cdf2d443f9dbc93358a38b9325fd3b3be4ce0a5991a42d08865353d",
@@ -275,9 +275,9 @@
     "description": "本人が保存したIANAタイムゾーンを読みます。端末で推定する場合はnullです。空き時間の登録や日時の相談の前にまず使います。この表示設定はプロフィールの版に影響しません。"
   },
   "get_pipeline_candidacy": {
-    "source": "7280540714e500d360b400265c442ac2cf384d066ae404ef515db6d2aa6372db",
+    "source": "2bab6a6b91a8011ec5de56afff0c5cd73de01395e53575899eba7c534ef18b29",
     "title": "企業向けに選考の詳細を1件取得する",
-    "description": "求人または合意した条件での選考について、進み具合、面談、現在の開示状況を読みます。get_employer_threadにはthreadIdを渡します。求人についてrequest_materialを使う前に、辞退を含めてmaterialRequestsを確認します。閲覧可能な内容はdisclosedMaterialsとsharedContactsで分かります。slotProposalは候補者の空き時間を明かさずに重なる時間帯を優先します。将来の開始時刻をpropose_interview_slotで提案し、適合状況を確認します。cancelledInterviewがあれば面談枠は残っていません。再提案するかtransition_candidacyで見送ります。存在しないidと他社のidは同じように拒否します。"
+    "description": "求人または合意した条件での選考について、進み具合、面談、現在の開示状況を読みます。get_employer_threadにはthreadIdを渡します。求人についてrequest_materialを使う前に、辞退を含めてmaterialRequestsを確認します。閲覧可能な内容はdisclosedMaterialsとsharedContactsで分かります。slotProposalは候補者の空き時間を明かさずに重なる時間帯を優先します。将来の開始時刻をpropose_interview_slotで提案し、適合状況を確認します。cancelledInterviewがあれば面談枠は残っていません。再提案するかtransition_candidacyで見送ります。存在しないidと他社のidは同じように拒否します。企業が採用を決めた選考で、別の選考から続く在籍を閲覧できる場合はpriorEmploymentに返します。"
   },
   "get_private_conditions": {
     "source": "44a93cfaef6516bc55de071d2dc15a96c6b27e3c1961f83875dc1d7e16f53321",

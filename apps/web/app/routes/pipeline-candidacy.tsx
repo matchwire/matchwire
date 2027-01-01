@@ -1,6 +1,8 @@
 import {
   type CandidacyState,
   candidacyStateSchema,
+  endPriorEmploymentSchema,
+  validHireDates,
   type InterviewSlotEmployerVerdict,
   interviewSlotEmployerVerdictSchema,
   type InterviewSlotResponse,
@@ -40,6 +42,7 @@ import {
 } from "../interview-slot-contact-form";
 import { JobContactLine } from "../components/job-contact-line";
 import { Input } from "../components/ui/input";
+import { Select } from "../components/ui/select";
 import { useFieldRefusal } from "../components/ui/use-field-refusal";
 import { PageHeader } from "../components/ui/page-header";
 import { StateChip } from "../components/ui/state-chip";
@@ -129,6 +132,10 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const orgContext = { organizationId: session.organizationId };
   const form = await request.formData();
   const intent = form.get("_action");
+  const endsEmployment = ["id", "reason", "endDate"].some((name) => form.has(name));
+  if (endsEmployment && intent !== "register-hire") {
+    return data({ error: t("common:error.invalidSubmission") }, { status: 400 });
+  }
 
   // The ok leg echoes its verb (and the toast-relevant discriminators) so the
   // page's fetcher rail can pick the verb-specific completion toast — an
@@ -142,7 +149,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   ) =>
     "refused" in result
       ? data(
-          { error: pipelineRefusalLabel(t, result.refused), refused: result.refused },
+          {
+            error:
+              endsEmployment && result.refused === "employment_conflict"
+                ? t("pipeline:candidacy.cannotEnd")
+                : pipelineRefusalLabel(t, result.refused),
+            refused: result.refused,
+          },
           { status: 400 },
         )
       : // The cancel's answer (`interview`) rides along for the terminal report.
@@ -305,11 +318,22 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         { status: 400 },
       );
     }
+    const { _action, startDate: _startDate, ...endFields } = Object.fromEntries(form);
+    const end = endsEmployment ? endPriorEmploymentSchema.safeParse(endFields) : undefined;
+    if (
+      [...form.keys()].some((key) => form.getAll(key).length !== 1) ||
+      (end
+        ? !end.success || !validHireDates(end.data, startDate)
+        : Object.keys(endFields).length > 0)
+    ) {
+      return data({ error: t("common:error.invalidSubmission") }, { status: 400 });
+    }
     return refusedOr(
       await registerHireForEmployer(orgContext, {
         personId: session.personId,
         candidacyId: params.candidacyId,
         startDate,
+        ...(end?.success && { endPriorEmployment: end.data }),
       }),
       { intent: "register-hire" as const },
     );
@@ -424,12 +448,14 @@ function buildTimeline(detail: {
  * terminal.
  */
 function HireSection({
+  prior,
   submitSave,
   busy,
   sending,
   refusal,
   answer,
 }: {
+  prior: { id: string; startDate: string } | undefined;
   submitSave: (event: FormEvent<HTMLFormElement>) => boolean;
   /** The rail's in-flight face (§8): every hand and the date disable while any send runs. */
   busy: boolean;
@@ -442,7 +468,15 @@ function HireSection({
 }) {
   const { t } = useTranslation("pipeline");
   const [confirming, setConfirming] = useState(false);
-  const today = todayDateInputValue();
+  const [startDate, setStartDate] = useState(todayDateInputValue);
+  const [reason, setReason] = useState("");
+  const [departure, setDeparture] = useState("");
+  const transfer = reason === "internal_move";
+  const endDate = transfer ? startDate : departure;
+  const [reasonError, setReasonError] = useFieldRefusal(null, answer);
+  const [endError, setEndError] = useFieldRefusal(null, answer);
+  const reasonRef = useRef<HTMLSelectElement>(null);
+  const endRef = useRef<HTMLInputElement>(null);
   // The empty check before the send (D-216 (g), D-227): the browser's bubble
   // never speaks (`noValidate`, no native `required` — the required badge is the
   // `Field`'s); a date the person cleared gets the catalog's sentence under
@@ -450,12 +484,18 @@ function HireSection({
   const [startDateError, setStartDateError] = useFieldRefusal(refusal, answer);
   const startDateRef = useRef<HTMLInputElement>(null);
   return (
-    <section className={RAIL_SECTION_CLASSES} data-testid="hire-section">
+    <section className={RAIL_SECTION_CLASSES} data-testid="hire-section" id="hire">
       <h2 className={RAIL_HEADING_CLASSES}>{t("candidacy.hireHeading")}</h2>
       <Form
         method="post"
         className="flex flex-col gap-3"
         noValidate
+        onChange={() => {
+          setConfirming(false);
+          setEndError(null);
+          setReasonError(null);
+          setStartDateError(null);
+        }}
         onSubmit={(event) => {
           // Prevent implicit Enter submission from bypassing terminal confirmation.
           if (!confirming) {
@@ -474,7 +514,9 @@ function HireSection({
           // not lost — the forward verbs' rule (D-196).
           // Enter on the date keeps focus outside the face: when the section
           // leaves, the heading takes it, as after the pressed confirm.
-          const onTheDate = document.activeElement === startDateRef.current;
+          const onTheDate =
+            document.activeElement === startDateRef.current ||
+            document.activeElement === endRef.current;
           if (!submitSave(event)) return;
           if (onTheDate) watchHandPressedOnPage();
           setConfirming(false);
@@ -492,14 +534,70 @@ function HireSection({
             type="date"
             name="startDate"
             data-testid="hire-start-date"
-            defaultValue={today}
+            value={startDate}
             disabled={busy}
-            onChange={() => setStartDateError(null)}
+            onChange={(event) => setStartDate(event.target.value)}
           />
         </Field>
+        {prior && (
+          <>
+            <input type="hidden" name="id" value={prior.id} />
+            <Field
+              label={t("candidacy.prior", { date: prior.startDate })}
+              required
+              error={reasonError}
+            >
+              <Select
+                ref={reasonRef}
+                name="reason"
+                disabled={busy}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              >
+                <option value="">{t("candidacy.choose")}</option>
+                <option value="resignation">{t("candidacy.resignation")}</option>
+                <option value="termination">{t("candidacy.termination")}</option>
+                <option value="internal_move">{t("candidacy.transfer")}</option>
+              </Select>
+            </Field>
+            {transfer ? (
+              <input type="hidden" name="endDate" value={startDate} />
+            ) : (
+              reason && (
+                <Field label={t("candidacy.departure")} required error={endError}>
+                  <Input
+                    ref={endRef}
+                    type="date"
+                    name="endDate"
+                    value={departure}
+                    disabled={busy}
+                    onChange={(event) => setDeparture(event.target.value)}
+                  />
+                </Field>
+              )
+            )}
+          </>
+        )}
         <Confirm
           armed={confirming}
-          onArmedChange={setConfirming}
+          question={prior && t("candidacy.replace", { endDate, startDate })}
+          onArmedChange={(armed) => {
+            if (armed && prior) {
+              if (!startDate || (transfer && startDate < prior.startDate)) {
+                setStartDateError(t("candidacy.validStart", { date: prior.startDate }));
+                return startDateRef.current?.focus();
+              }
+              if (!reason) {
+                setReasonError(t("candidacy.choose"));
+                return reasonRef.current?.focus();
+              }
+              if (!transfer && (endDate < prior.startDate || endDate >= startDate)) {
+                setEndError(t("candidacy.validEnd", { date: prior.startDate, startDate }));
+                return endRef.current?.focus();
+              }
+            }
+            setConfirming(armed);
+          }}
           cancelLabel={t("candidacy.cancel")}
           trigger={
             <Button disabled={busy} busy={sending} data-testid="hire-open">
@@ -1039,6 +1137,8 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
 
             {detail.state === "accepted" ? (
               <HireSection
+                key={detail.candidacyId + (detail.priorEmployment?.id ?? "")}
+                prior={detail.priorEmployment}
                 submitSave={submitHand("hire")}
                 busy={busy}
                 sending={pressed === "hire"}

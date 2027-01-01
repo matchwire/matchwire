@@ -833,6 +833,9 @@ export {
 } from "./analytics";
 export {
   type EmploymentEndReason,
+  type EndPriorEmployment,
+  endPriorEmploymentSchema,
+  validHireDates,
   employmentSchema,
   type EmploymentSource,
   type EmploymentState,

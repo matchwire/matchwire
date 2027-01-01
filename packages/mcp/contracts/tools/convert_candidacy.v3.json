@@ -1,7 +1,7 @@
 {
   "name": "convert_candidacy",
   "title": "Register an accepted candidate as hired",
-  "description": "Register a hire after acceptance. Active employment in this company prevents conversion. This is final. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.",
+  "description": "Register a hire after acceptance. Omit endPriorEmployment unless the employer explicitly chooses to end the active employment identified by get_pipeline_candidacy. A conflict alone does not authorize ending it. This is final. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -11,7 +11,7 @@
         "description": "Accepted selection ID from list_pipeline_candidacies candidacies[].candidacyId."
       },
       "startDate": {
-        "description": "The joining or transfer date, ISO 8601 (YYYY-MM-DD); omit to default to the conversion's UTC calendar date.",
+        "description": "Joining or transfer date (YYYY-MM-DD). Required with endPriorEmployment. Otherwise defaults to the conversion's UTC date.",
         "type": "string",
         "format": "date",
         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
@@ -21,6 +21,36 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 256
+      },
+      "endPriorEmployment": {
+        "description": "Use candidacy.priorEmployment.id from get_pipeline_candidacy. Supply startDate. For internal_move set endDate to startDate. For resignation or termination use the departure date before startDate. Never end an employment before it began.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the active employment to end, from candidacy.priorEmployment.id."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "resignation",
+              "termination",
+              "internal_move"
+            ]
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "endDate"
+        ],
+        "additionalProperties": false
       },
       "employmentType": {
         "type": "string",
@@ -184,7 +214,7 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "Tenure start (the joining or transfer date), ISO 8601 date (YYYY-MM-DD); defaults to the conversion's UTC calendar date when not provided."
+            "description": "Joining or transfer date (YYYY-MM-DD). Only a hire without a prior employment can default to the conversion's UTC date."
           },
           "title": {
             "description": "Role title (non-empty), when provided.",
@@ -207,7 +237,7 @@
           "startDate"
         ],
         "additionalProperties": false,
-        "description": "The employment record a conversion created: always active with source: converted; a person already holding an active tenure in the organization is refused before any write."
+        "description": "The new active employment created by conversion. An existing active employment blocks conversion unless the employer explicitly ends it in the same operation."
       }
     },
     "required": [

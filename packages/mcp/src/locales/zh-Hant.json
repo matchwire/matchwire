@@ -134,6 +134,7 @@
   "display.invalid_conditions": "請修正下列欄位後再試一次。{issues}",
   "display.not_found": "{resource, select, person {{face, select, candidate {沒有該使用者。} other {目前組織中沒有該使用者。}}} person_or_job {{face, select, candidate {沒有該使用者或職缺。} other {目前組織中沒有該使用者或職缺。}}} person_or_selection {沒有該使用者或甄選紀錄。} job_posting {目前組織中沒有該職缺。} candidacy {目前組織中沒有該甄選。} candidacy_or_slot {目前組織中沒有該甄選或面試時間。} interview_slot {沒有該面試時間。} person_or_conversation {沒有該使用者或聊天。} conversation_engagement {目前組織中沒有與該候選人及話題相符的聊天。} thread {目前組織中沒有該聊天。} replyable_thread {目前組織中沒有符合條件的聊天，須有候選人參與且話題為職缺。} evaluation_request {目前組織中沒有該評估邀請。} webhook_endpoint {本人沒有該Webhook端點。} availability_slot {沒有該可用時間段。} material_request {沒有該資料請求。} material {本人沒有該資料。} condition {本人沒有該條件。} proposal {該公司沒有向本人提出提議。} agreement {本人沒有該約定記錄。} published_job {沒有該已發布的職缺。} other {找不到請求的資源。}}",
   "display.search_unavailable": "{surface, select, jobs {{face, select, candidate {職缺搜尋暫時不可用，請稍後重試，或使用list_jobs_in_frame瀏覽已發布的職缺。} other {職缺搜尋暫時不可用，請稍後重試，或使用list_job_postings瀏覽本組織的職缺。}}} other {搜尋暫時不可用。}}",
+  "display.cannot_end_employment": "無法結束所選的任職紀錄。請核對日期並重新開啟甄選紀錄。",
   "display.material_already_open": "同類資料請求已在等待候選人處理。",
   "display.material_already_resolved": "該資料請求已有回覆。",
   "display.material_invalid_url": "該資料網址不允許使用。請提供公開的HTTPS網址（不支援http、不含憑證、不可為內網或迴環位址）。",
