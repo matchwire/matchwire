@@ -165,7 +165,7 @@ export const answerAgreementTool = defineTool({
     "thread_closed when the chat is a closed record.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     idempotentHint: false,
     openWorldHint: false,
   },

@@ -256,7 +256,7 @@ export const applyJobBriefRevisionProposalTool = defineTool({
     "dismiss or wait for a new proposal. Read back with get_job_brief.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     // NOT idempotent: the second call finds no pending proposal and refuses.
     idempotentHint: false,
     openWorldHint: false,
@@ -316,7 +316,7 @@ export const dismissJobBriefRevisionProposalTool = defineTool({
     "not_found for a proposal that is not this job's pending one.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     // NOT idempotent: the second call finds no pending proposal and refuses.
     idempotentHint: false,
     openWorldHint: false,

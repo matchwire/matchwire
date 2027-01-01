@@ -407,7 +407,7 @@ export const adoptOrgBriefDefaultsTool = defineTool({
     "Override, suppress or correct prohibited criteria before retrying.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     // Idempotent: the same toVersion a second time finds the pin already
     // there, changes nothing effective, and returns effectiveChanged false.
     idempotentHint: true,
@@ -499,7 +499,7 @@ export const saveJobBriefOrgOverrideTool = defineTool({
     "gives prohibited_criteria.",
   annotations: {
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     idempotentHint: true,
     openWorldHint: false,
   },
