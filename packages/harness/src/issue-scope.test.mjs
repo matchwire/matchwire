@@ -195,6 +195,12 @@ test("issues of other repositories are counted and never offered", () => {
   const label = resolveScope("https://github.com/acme/other/labels/bug", github());
   assert.deepEqual([label.issues, label.scope.elsewhere], [[], { "acme/other": 1 }]);
   assert.equal(label.scope.filing, null);
+  // The label that a search of the other repository names is that repository's own.
+  const bound = resolveScope(
+    "https://github.com/acme/other/issues?q=label%3Abug",
+    github(searches(found(1))),
+  );
+  assert.deepEqual([bound.scope.purpose, bound.scope.filing], [null, null]);
   const wide = searches(({ q }) => (q.includes("repo:acme/app") ? found(5) : found(5, 1, 2)));
   const search = resolveScope("https://github.com/search?q=crash&type=issues", github(wide));
   assert.deepEqual(numbers(search), [5]);

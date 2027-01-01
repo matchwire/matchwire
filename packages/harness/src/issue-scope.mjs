@@ -378,7 +378,7 @@ export function resolveScope(value, { scopeOnly = false, read = io } = {}) {
     const { query, place } = readSearch(asked.query);
     const open = (...filters) =>
       [query && `(${query})`, ...filters, "is:issue", "is:open"].filter(Boolean).join(" ");
-    Object.assign(scope, readPlace(place, own.full_name, github));
+    Object.assign(scope, readPlace(place, repository, github));
     const bound = asked.repository ? [`repo:${repository}`] : [];
     const everywhere = github.search(open(...bound), 1).total;
     if (!scopeOnly) {

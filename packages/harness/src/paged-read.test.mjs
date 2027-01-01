@@ -259,7 +259,9 @@ test("the envelope paging rule has exactly one implementation in the closure", (
   // The near-miss: no file reads a total_count envelope without paging.
   assert.deepEqual(
     production.filter((name) => halves.get(name)[0] && !halves.get(name)[1]),
-    [],
+    // A scope may be a search that GitHub cuts at 1,000 matches. `gh` follows
+    // the pages, and the resolver reports the cut instead of refusing it.
+    ["issue-scope.mjs"],
     "reads a total_count envelope without paging — name it here with why one request is enough",
   );
 });
