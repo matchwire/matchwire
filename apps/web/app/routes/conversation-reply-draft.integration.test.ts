@@ -231,7 +231,17 @@ describe("reply composer loader data (AC9)", () => {
   it("returns the current draft or null and indicates whether a message needs a reply", async () => {
     const { cookie, personId } = await candidateSession();
     const { threadId, messageId } = await seedChat(personId);
-    expect(await load(cookie, threadId)).toMatchObject({ replyDraft: null, awaitsReply: true });
+    expect(await load(cookie, threadId)).toMatchObject({
+      replyDraft: null,
+      awaitsReply: true,
+      // Nobody consents by signing up (ADR-0281).
+      replyAssist: false,
+    });
+    await grantReplyAssistConsent(t.db, {
+      personId,
+      noticeVersion: REPLY_ASSIST_NOTICE_VERSION,
+    });
+    expect(await load(cookie, threadId)).toMatchObject({ replyAssist: true });
 
     await standingDraft(threadId, personId, messageId, "I use it at a business level.");
     expect(await load(cookie, threadId)).toMatchObject({

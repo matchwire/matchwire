@@ -1,4 +1,8 @@
-import { type CandidacyState, MESSAGE_BODY_MAX_LENGTH } from "@matchwire/schema";
+import {
+  type CandidacyState,
+  MESSAGE_BODY_MAX_LENGTH,
+  REPLY_ASSIST_NOTICE_VERSION,
+} from "@matchwire/schema";
 import { type CSSProperties, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { data, Form, Link, useLocation } from "react-router";
@@ -8,6 +12,7 @@ import { interestVerbLabel } from "../components/intent-labels";
 import { JobFactsCard } from "../components/job-facts-card";
 import { DraftOrPolishButton, useRedraft } from "../components/match-note-box";
 import { MaterialRoomSection } from "../components/material-room-section";
+import { ReplyAssistConsentDialog } from "../components/reply-assist-consent-dialog";
 import { candidateMessageActorLabel, jobGoneLabel } from "../components/message-labels";
 import { RewriteButton, useRewriteField } from "../components/rewrite-parts";
 import { TopicRow } from "../components/thread-topic-row";
@@ -59,6 +64,7 @@ import {
 } from "../conversations.server";
 import { loadMaterialRoomView } from "../material-room.server";
 import { handleRewriteField } from "../rewrite-action.server";
+import { loadReplyAssistConsent } from "../reply-assist.server";
 import { requireCandidateSession } from "../session.server";
 import type { Route } from "./+types/conversation";
 
@@ -104,6 +110,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     openAgreement,
     replyDraft,
     agreedTerms,
+    replyAssist,
   ] = await Promise.all([
     hasNoJobAxis ? null : loadEngagementTimeline({ personId: session.personId, jobId }),
     // A chat without a job (agreed terms, or no topic) has no timeline to
@@ -131,6 +138,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     // The chat's agreed terms, the current topic and earlier ones alike, each
     // with whether its selection still runs: the rail's withdrawal and its end.
     loadAgreedTermsSelections({ personId: session.personId, threadId: detail.threadId }),
+    loadReplyAssistConsent(session.personId),
   ]);
   // Offer to draft a reply only when the chat's
   // newest message is the company's (the composer itself hides on a closed
@@ -199,6 +207,9 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     materialRoom,
     replyDraft,
     awaitsReply,
+    // Whether the person's consent to reply assistance stands: without it
+    // Create draft shows the notice first (ADR-0281).
+    replyAssist,
     openAgreement:
       openAgreement === null
         ? null
@@ -376,6 +387,7 @@ function ReplyComposer({
   onSubmit,
   draft,
   awaitsReply,
+  replyAssist,
 }: {
   saveData: SaveData | undefined;
   /** The rail is busy with any send: the body closed to edits and the button refusing. */
@@ -387,6 +399,8 @@ function ReplyComposer({
   draft: string | null;
   /** Whether there are words to reply to (the chat's newest message is the company's) — the only state that offers Create draft. */
   awaitsReply: boolean;
+  /** Whether the person's consent to reply assistance stands; without it Create draft opens the notice first. */
+  replyAssist: boolean;
 }) {
   const { t } = useTranslation("interestRoom");
   const bodyId = useId();
@@ -406,7 +420,21 @@ function ReplyComposer({
     action,
     toasts: { redrafted: t("thread.draftMade"), empty: t("thread.draftEmpty") },
   });
-  const toolBusy = polish.busy || regenerate.busy;
+  // The same request carrying the notice version the person agreed to: the
+  // route records the consent first, then drafts (ADR-0281). The loader's
+  // revalidation after it turns `replyAssist` on, so the next press is plain.
+  const agreeAndDraft = useRedraft({
+    fields: { consent: REPLY_ASSIST_NOTICE_VERSION },
+    value: body,
+    setValue: setBody,
+    action,
+    toasts: { redrafted: t("thread.draftMade"), empty: t("thread.draftEmpty") },
+  });
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const draftControl = replyAssist
+    ? regenerate
+    : { busy: agreeAndDraft.busy, run: () => setNoticeOpen(true) };
+  const toolBusy = polish.busy || regenerate.busy || agreeAndDraft.busy;
   const replied = saveData !== undefined && "ok" in saveData && saveData.intent === "reply";
   // The rail's response outlives this box: the page keeps it while the room
   // turns to another chat, and the keyed box mounts again with that chat's
@@ -427,59 +455,70 @@ function ReplyComposer({
     } else clear();
   }, [saveData]);
   return (
-    <Form
-      method="post"
-      className="flex flex-col gap-3 rounded-card border border-border-soft bg-surface p-5 shadow-card"
-      onSubmit={(event) => {
-        if (onSubmit(event)) announce(t("thread.replySending"));
-      }}
-    >
-      <input type="hidden" name="_action" value="reply" />
-      <div>
-        <label htmlFor={bodyId} className="mb-1 block text-fg-muted text-sub">
-          {t("thread.replyLabel")}
-        </label>
-        <Textarea
-          id={bodyId}
-          name="body"
-          data-testid="reply-body"
-          rows={3}
-          required
-          disabled={busy}
-          readOnly={toolBusy}
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder={t("thread.replyPlaceholder")}
-        />
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          {awaitsReply ? (
-            <DraftOrPolishButton
-              value={body}
-              polish={polish}
-              draft={regenerate}
-              draftLabel={t("thread.makeDraft")}
-              draftAriaLabel={t("thread.makeDraftAria")}
-              testId="reply-polish"
-            />
-          ) : (
-            <RewriteButton control={polish} testId="reply-polish" />
-          )}
+    <>
+      <Form
+        method="post"
+        className="flex flex-col gap-3 rounded-card border border-border-soft bg-surface p-5 shadow-card"
+        onSubmit={(event) => {
+          if (onSubmit(event)) announce(t("thread.replySending"));
+        }}
+      >
+        <input type="hidden" name="_action" value="reply" />
+        <div>
+          <label htmlFor={bodyId} className="mb-1 block text-fg-muted text-sub">
+            {t("thread.replyLabel")}
+          </label>
+          <Textarea
+            id={bodyId}
+            name="body"
+            data-testid="reply-body"
+            rows={3}
+            required
+            disabled={busy}
+            readOnly={toolBusy}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder={t("thread.replyPlaceholder")}
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {awaitsReply ? (
+              <DraftOrPolishButton
+                value={body}
+                polish={polish}
+                draft={draftControl}
+                draftLabel={t("thread.makeDraft")}
+                draftAriaLabel={t("thread.makeDraftAria")}
+                testId="reply-polish"
+              />
+            ) : (
+              <RewriteButton control={polish} testId="reply-polish" />
+            )}
+          </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="submit"
-          variant="solid"
-          busy={sending}
-          disabled={busy || toolBusy}
-          data-testid="reply-submit"
-        >
-          {t("thread.replySubmit")}
-        </Button>
-        <p className="m-0 text-fg-faint text-sub">{t("thread.replyNote")}</p>
-        {statusRegion}
-      </div>
-    </Form>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="submit"
+            variant="solid"
+            busy={sending}
+            disabled={busy || toolBusy}
+            data-testid="reply-submit"
+          >
+            {t("thread.replySubmit")}
+          </Button>
+          <p className="m-0 text-fg-faint text-sub">{t("thread.replyNote")}</p>
+          {statusRegion}
+        </div>
+      </Form>
+      {/* Outside the form: nothing in the notice is a field of the reply (ADR-0281, D-489). */}
+      <ReplyAssistConsentDialog
+        open={noticeOpen}
+        onOpenChange={setNoticeOpen}
+        onAgree={() => {
+          setNoticeOpen(false);
+          agreeAndDraft.run();
+        }}
+      />
+    </>
   );
 }
 
@@ -917,6 +956,7 @@ export default function ConversationPage({ loaderData, actionData }: Route.Compo
                 onSubmit={submitHand("reply")}
                 draft={loaderData.replyDraft ?? null}
                 awaitsReply={loaderData.awaitsReply === true}
+                replyAssist={loaderData.replyAssist === true}
               />
             )}
 

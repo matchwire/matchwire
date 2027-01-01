@@ -11,9 +11,10 @@ import {
   useLoaderData,
   useRouteError,
 } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { RouteErrorContent } from "../components/shell/route-error";
 import { thrownRouteError } from "../components/shell/route-error-test-fixture";
+import { overlayIsClosing } from "../components/ui/overlay-closing";
 import { Toaster } from "../components/ui/toast";
 import { jaTestInstance } from "../i18n/test-instance";
 import { CANDIDATE_HOME_HREF } from "../lib/candidate-home";
@@ -33,10 +34,17 @@ const JOB_ID = "77777777-7777-4777-8777-777777777777";
 const EMPLOYER_ID = "11111111-1111-4111-8111-111111111111";
 
 /** What the next loader run adds on top of the base room — the reply draft and whether the company's words are unanswered. */
-let roomExtras: { replyDraft: string | null; awaitsReply: boolean; agreedTerms?: unknown[] };
+let roomExtras: {
+  replyDraft: string | null;
+  awaitsReply: boolean;
+  agreedTerms?: unknown[];
+  /** Whether the person's consent to reply assistance stands; a room that does not say consents. */
+  replyAssist?: boolean;
+};
 
 function loaderData(threadId: string = THREAD_ID): LoaderData {
   return {
+    replyAssist: true,
     ...roomExtras,
     metaTitle: "Chat — matchwire",
     detail: {
@@ -110,7 +118,7 @@ function deferred(): { promise: Promise<unknown>; resolve: (value: unknown) => v
 }
 
 async function mount(
-  extras: { replyDraft: string | null; awaitsReply: boolean; agreedTerms?: unknown[] } = {
+  extras: typeof roomExtras = {
     replyDraft: null,
     awaitsReply: true,
   },
@@ -177,6 +185,9 @@ afterEach(async () => {
     root.unmount();
   });
   container.remove();
+  // The consent notice that a test closed starts a closing interval; the next
+  // test's error banner would stay quiet inside it.
+  await act(() => vi.waitFor(() => expect(overlayIsClosing()).toBe(false)));
 });
 
 /** Let the router process a response/revalidation before asserting. */
@@ -372,6 +383,79 @@ it("requests an undoable draft after a company message, reports empty results an
   expect(container.textContent).toContain("Try again later.");
   // None of it sent a reply, and none of it asked for a polish.
   expect(received.map((entry) => entry._action)).toEqual(["redraft", "redraft", "redraft"]);
+});
+
+/** The consent face is a portal on the body, outside the test's container. */
+const notice = (): HTMLElement | null =>
+  document.body.querySelector<HTMLElement>("[data-testid='reply-assist-consent']");
+
+it("shows the notice instead of sending when the person has not consented, and agreeing sends the draft request with the notice version (ADR-0281)", async () => {
+  await mount({ replyDraft: null, awaitsReply: true, replyAssist: false });
+  expect(pill().dataset.mode).toBe("draft");
+  expect(pill().textContent).toContain("下書きを作る");
+  expect(notice()).toBeNull();
+
+  await click("reply-polish");
+  await flush();
+  // Nothing left the page: the press opened the notice.
+  expect(received).toEqual([]);
+  const face = notice();
+  expect(face?.getAttribute("role")).toBe("dialog");
+  expect(face?.textContent).toContain("返信の下書きを用意する前に");
+  expect(face?.textContent).toContain("AIモデルを提供するAnthropicへ送ります");
+  expect(face?.textContent).toContain("氏名、連絡先、希望条件は含めません");
+  expect(face?.textContent).toContain("企業から尋ねられたプロフィールの項目を見つけること");
+  expect(face?.textContent).toContain("自分にだけ表示されます");
+  expect(face?.textContent).toContain("設定の「AIコーディネーター」でいつでも止められます");
+
+  // The route records the consent with this request; the revalidated room then says it stands.
+  roomExtras = { ...roomExtras, replyAssist: true };
+  responses.push({ ok: true, draft: "Generated draft" });
+  await act(async () => {
+    document.body.querySelector<HTMLElement>("[data-testid='reply-assist-agree']")?.click();
+  });
+  await flush();
+  expect(received).toEqual([{ _action: "redraft", consent: "1" }]);
+  expect(notice()).toBeNull();
+  expect(replyBox().value).toBe("Generated draft");
+  expect(byTestId("toast").textContent).toContain("下書きを作りました。");
+
+  // Consent stands now: the next press on an empty box sends at once, with no notice and no version.
+  await setTextareaValue("reply-body", "");
+  responses.push({ ok: true, draft: "Second draft" });
+  await click("reply-polish");
+  await flush();
+  expect(notice()).toBeNull();
+  expect(received[1]).toEqual({ _action: "redraft" });
+});
+
+it("closing the notice records nothing, sends nothing and leaves the reply box usable (ADR-0281)", async () => {
+  await mount({ replyDraft: null, awaitsReply: true, replyAssist: false });
+  await click("reply-polish");
+  await flush();
+  expect(notice()).not.toBeNull();
+  await act(async () => {
+    document.body.querySelector<HTMLElement>("[data-testid='dialog-close']")?.click();
+  });
+  await flush();
+  expect(notice()).toBeNull();
+  expect(received).toEqual([]);
+  expect(pill().disabled).toBe(false);
+
+  // Polishing the person's own text and sending a reply need no consent.
+  await setTextareaValue("reply-body", "Best wishes");
+  responses.push({ ok: true, text: "Best regards." });
+  await click("reply-polish");
+  await flush();
+  expect(received).toEqual([
+    {
+      _action: "rewrite-field",
+      kind: "beautify",
+      field: "conversation.reply",
+      text: "Best wishes",
+    },
+  ]);
+  expect(notice()).toBeNull();
 });
 
 it("switches to rewrite-field with any input after a company message (D-121)", async () => {
