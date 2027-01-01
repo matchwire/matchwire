@@ -80,9 +80,9 @@ edit back. Say so in each assignment (ADR-0074).
 
 If neither you nor the maintainer can make progress until an event such
 as tomorrow's scheduled run, make the issue wait. Comment what to read
-and where, and set its Start date to the day to check, or the day to ask
-again if the event has no date (`loop-issues/references/ISSUES.md` §Read and change the state).
-`next` offers the issue when it is due.
+and where, and set its Start date to the day to check. `next` offers it on
+that day. If no day can be named, leave it In Progress and list it at close
+(`loop-issues/references/ISSUES.md` §Read and change the state).
 Keep the wait out of the ledger and the held set.
 
 ## Asking the maintainer

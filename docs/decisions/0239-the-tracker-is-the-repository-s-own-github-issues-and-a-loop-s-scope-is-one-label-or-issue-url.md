@@ -290,8 +290,9 @@ eligibility reads this condition.
 
 ### Waiting for an outside event
 
-**A waiting issue is in Todo with a Start date, the day to check.** The date is
-the only mark. GitHub's statuses are fixed and none of them means paused. Until
+**An issue that waits for a known day is in Todo with a Start date, the day to
+check. One whose event has no known day stays In progress.** The date is the
+only mark. GitHub's statuses are fixed and none of them means paused. Until
 2027-01-01 a label, `held`, stood for it beside the date. It repeated what the
 date says, and the two could disagree, so no procedure reads or writes it now.
 An issue that still carries the label keeps it, and nothing follows from it.
@@ -303,8 +304,10 @@ answer is not one. Before this rule the same wait was written in the ledger,
 in the issue's state and in the run's memory. A run waited for the event and
 stopped, and the ledger still had three open lines for issues that were
 already done (ADR-0110). So the issue is the one home. The run that makes it
-wait comments what to read and where, and sets the day to look, or the day to ask
-again when the event has no date. An outsider cannot set the field, so its
+wait comments what to read and where, and sets the day to look when it
+can name one. The maintainer ruled on 2027-01-01 that not every wait can have a
+date, and that such an issue may stay In progress. No run selects it there, so
+the run lists it at close with the event. An outsider cannot set the field, so its
 value needs no check of an author. The run then goes on (ADR-0058, ADR-0272).
 
 `next` offers an issue whose Start date has come before any other issue,
@@ -331,8 +334,8 @@ to Todo.
 A unit whose acceptance criterion needs a later event does not wait for it.
 Its spec says how the merge owner starts the event after the merge, for
 example by dispatching the scheduled workflow on `main`. When nothing can
-start it, the merge owner files a check issue with a Start date and records
-the unit done. That issue waits whatever `--file-as` says, because the option
+start it, the merge owner files a check issue that waits and records the
+unit done. That issue waits whatever `--file-as` says, because the option
 chooses between ready and held for promotion, and a check issue becomes ready
 on its date.
 

@@ -32,7 +32,8 @@ URL does not resolve, report the command's sentence and stop.
 Exclude these:
 
 - an issue that the caller holds at Gate 1
-- an issue In Progress, because another driver has claimed it
+- an issue In Progress, because another driver has claimed it or it waits
+  for an event with no known day
 - an issue labelled `quality-bug` or `quality-harness`, because
   `sweep-quality-issues` carries it
 - an issue whose author cannot write to the repository
@@ -69,7 +70,7 @@ The label puts it last and Gate 1 can hold the draft.
   and say it is due instead.
 - With the choice, list each candidate waiting on a blocker that no
   run takes up. Give the number and state of each such blocker (waiting
-  for a date, or Backlog), even outside the scope.
+  or Backlog), even outside the scope.
 - Report what the command says about the scope beyond its issues: other
   repositories, an incomplete list, ignored parameters or a closed place.
 - List each Todo candidate that you left out because its author cannot

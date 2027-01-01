@@ -86,7 +86,8 @@ date field add what the status cannot say.
 | Backlog             | `Backlog`, or no status on an issue older than statuses          |
 | Todo                | `Todo`                                                           |
 | In Progress         | `In progress`, or `In review`, which GitHub sets for a linked PR |
-| Waiting             | `Todo` with a Start date, the day to check                       |
+| Waiting, with a day | `Todo` with a Start date, the day to check                       |
+| Waiting, no day     | `In progress`, with a comment that names the event               |
 | Merged, checks left | `In progress` with `verification-pending`                        |
 | Done                | Closed as completed                                              |
 | Canceled, Duplicate | Closed as not planned, closed as duplicate                       |
@@ -97,9 +98,10 @@ date field add what the status cannot say.
 - Never assign an issue. GitHub moves an assigned issue from Backlog to Todo.
 - Add a label before the status that it qualifies, and remove it after.
   No other run can then select the issue in between.
-- To make an issue wait, comment what to read and where, set the Start
-  date, then set `Todo`. The date alone marks the wait, so remove it when the
-  wait ends. `gh api orgs/<owner>/issue-fields --jq '.[] | {id, name}'`
+- To make an issue wait, comment what to read and where. If you can name
+  the day to check, set the Start date, then set `Todo`. The date alone marks
+  the wait, so remove it when the wait ends. If you cannot, leave the issue
+  In Progress. Never invent a date. `gh api orgs/<owner>/issue-fields --jq '.[] | {id, name}'`
   prints the ID of the field. Set it with
   `gh api repos/<owner>/<repo>/issues/<number>/issue-field-values -F 'issue_field_values[][field_id]=<id>' -f 'issue_field_values[][value]=YYYY-MM-DD'`.
   Remove it with `gh api -X DELETE repos/<owner>/<repo>/issues/<number>/issue-field-values/<id>`.

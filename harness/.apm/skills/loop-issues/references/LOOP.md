@@ -222,7 +222,7 @@ steps before recording completion or cleaning up.
 2. Run `just progress-append done <key> <PR URL> '<summary>' --issue-url <issue URL> …`
    with about 300 characters (ADR-0110). Then
    [finish the unit](ISSUES.md#finish-a-unit) on GitHub. File any later
-   check that the spec names, with its Start date (`/spec`).
+   check that the spec names (`/spec`).
 3. Only after merge and builder completion run
    `just worktree-clean <qualified-name> <qualified-branch>`. Report a
    refusal and continue. Retry exit 3 later (ADR-0074).
@@ -235,7 +235,8 @@ Read the current invocation again as `agent-runtime` directs.
 ### 7. Close
 
 Report completed issues and PRs, filings, deferrals and holds with reasons.
-Include the issues in scope that wait for a Start date, with the dates.
+Include the issues in scope that wait for an outside event, with the day
+to check or, for one In Progress without a day, the event.
 For an autonomous run include every decision posted on an issue. Give the
 question, options, choice and reason so the maintainer can reverse it.
 Unless the maintainer stopped the run, end by asking for held decisions
