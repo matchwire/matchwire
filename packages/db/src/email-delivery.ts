@@ -71,9 +71,13 @@ const LAST_ERROR_MAX_LENGTH = 500;
  * choke masks every such shape BEFORE storage rather than trusting upstream
  * messages to stay address-free. A domain part needs a dot only so that an
  * incidental `@` (`interview_reminder@2`) is not swallowed; anything closer to
- * an address is masked, since a false negative survives erasure.
+ * an address is masked, since a false negative survives erasure. The lookbehind
+ * lets a match start only where a run of address characters starts: a start
+ * further in could not match either, and trying each one makes the time grow
+ * with the square of the run's length.
  */
-const EMAIL_ADDRESS_PATTERN = /[^\s<>()[\]:;,"@]+@[^\s<>()[\]:;,"@]+\.[^\s<>()[\]:;,"@]+/g;
+const EMAIL_ADDRESS_PATTERN =
+  /(?<![^\s<>()[\]:;,"@])[^\s<>()[\]:;,"@]+@[^\s<>()[\]:;,"@]+\.[^\s<>()[\]:;,"@]+/g;
 
 /**
  * Replace every email-address shape in transport text with `[email]`: the one

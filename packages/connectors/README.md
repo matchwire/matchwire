@@ -33,9 +33,11 @@ token or an invalid mark writes nothing and the call continues on the token the
 row holds now.
 
 Requests use pinned provider hosts, explicit redirect handling, timeouts, and
-response-size limits through [the HTTP boundary](src/http.ts). Calendar access
-uses free/busy scopes; it does not read event titles or create calendar events.
-Import authorization does not publish the imported material.
+response-size limits through [the HTTP boundary](src/http.ts). A response over
+the 2 MiB limit is not read to its end, and an import of such a file fails as
+`content_too_large` without a retry. Calendar access uses free/busy scopes; it
+does not read event titles or create calendar events. Import authorization does
+not publish the imported material.
 
 ## Checks
 
