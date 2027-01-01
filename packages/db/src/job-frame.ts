@@ -20,7 +20,7 @@ import {
   type PrivateConditionRule,
   relaxFrame,
 } from "@matchwire/schema";
-import { and, desc, eq, isNotNull, notInArray, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   InvalidCursorError,
@@ -451,7 +451,7 @@ export type IsOrganizationExcluded = (
 ) => Promise<boolean | ReadonlySet<string>>;
 
 /** Use the same exclusions before counts, pagination and impression logging. */
-async function excludedOrganizationsArm(
+async function admittedJobsArm(
   tx: Transaction,
   predicates: readonly SQL[],
   isOrganizationExcluded: IsOrganizationExcluded | undefined,
@@ -461,19 +461,21 @@ async function excludedOrganizationsArm(
     .selectDistinct({ organizationId: jobs.organizationId })
     .from(jobs)
     .where(and(...predicates));
-  const excluded: string[] = [];
+  const admitted: string[] = [];
   const filters: SQL[] = [];
   for (const { organizationId } of owners) {
     const answer = await isOrganizationExcluded(organizationId, tx);
-    if (answer === true) excluded.push(organizationId);
-    else if (answer !== false && answer.size > 0) {
+    if (answer === true) continue;
+    admitted.push(organizationId);
+    if (answer !== false && answer.size > 0) {
       filters.push(
         sql`(${jobs.organizationId} <> ${organizationId} OR ${jobs.id} <> ALL(${sql.param([...answer])}::uuid[]))`,
       );
     }
   }
-  if (excluded.length > 0) filters.push(notInArray(jobs.organizationId, excluded));
-  return and(...filters);
+  // Another owner can publish its first job while the gate runs. Only owners
+  // we checked can enter a later statement. An empty array admits no jobs.
+  return and(sql`${jobs.organizationId} = ANY(${sql.param(admitted)}::uuid[])`, ...filters);
 }
 
 /**
@@ -552,7 +554,7 @@ export async function countPublishedJobsInFrame(
     rejectFor?: { personId: string };
     /** Keep only postings listing EVERY named skill (the search band's all-of condition, ADR-0242). */
     skills?: readonly string[];
-    /** Drop the postings of every organization this answers true for — the candidate face's exclusion ({@link IsOrganizationExcluded}). */
+    /** Keep only jobs their owners accept ({@link IsOrganizationExcluded}). */
     isOrganizationExcluded?: IsOrganizationExcluded;
   } = {},
 ): Promise<JobFrameCount> {
@@ -595,7 +597,7 @@ export async function countPublishedJobsInFrame(
   };
   const visible = [isNotNull(jobs.publishedAt), jobRecruitingSql(), ...predicates];
   const rows: FrameCountRow[] = await withTransaction(db, async (tx) => {
-    const filter = await excludedOrganizationsArm(tx, visible, options.isOrganizationExcluded);
+    const filter = await admittedJobsArm(tx, visible, options.isOrganizationExcluded);
     return tx
       .select(columns)
       .from(jobs)
@@ -701,7 +703,7 @@ export async function listPublishedJobsInFrame(
   db: AnyDb | Transaction,
   input: JobFrameListInput,
   options: {
-    /** Drop the postings of every organization this answers true for — the candidate face's exclusion ({@link IsOrganizationExcluded}); beside the parsed input because a function never rides the contract. */
+    /** Keep only jobs their owners accept ({@link IsOrganizationExcluded}); beside the parsed input because a function never rides the contract. */
     isOrganizationExcluded?: IsOrganizationExcluded;
     /**
      * The person's enabled rules, each applied inside its own scope. Pass `organizationId` with them: a
@@ -730,12 +732,8 @@ export async function listPublishedJobsInFrame(
   return await withTransaction(db, async (tx) => {
     // The exclusion joins the predicate list BEFORE the total and the page
     // read it, so both narrow together and the page fills to `limit`.
-    const excludedArm = await excludedOrganizationsArm(
-      tx,
-      predicates,
-      options.isOrganizationExcluded,
-    );
-    if (excludedArm !== undefined) predicates.push(excludedArm);
+    const admittedJobs = await admittedJobsArm(tx, predicates, options.isOrganizationExcluded);
+    if (admittedJobs !== undefined) predicates.push(admittedJobs);
     const [countRow] = await tx
       .select({ total: sql<number>`count(*)::int` })
       .from(jobs)

@@ -1163,6 +1163,62 @@ describe("the organization exclusion on the candidate face", () => {
     return { otherOrganizationId, ownIds, otherIds };
   }
 
+  it.each(["count", "page", "web:job-browse", "mcp:job-frame-browse"] as const)(
+    "omits jobs published by an unchecked owner during the %s read",
+    async (surface) => {
+      const open = await seed(inFramePosting("Open"));
+      await publish(open);
+      const owner = first(await t.db.insert(organizations).values({ name: "Paused" }).returning());
+      const late = await createJobPosting(
+        t.db,
+        { organizationId: owner.id },
+        { posting: posting(inFramePosting("Late")) },
+      );
+      const frame = listFrame();
+      const isOrganizationExcluded = async (id: string) => {
+        if (id === organizationId) {
+          await t.other
+            .update(jobs)
+            .set({ publishedAt: new Date() })
+            .where(eq(jobs.id, late.jobId));
+        }
+        return id === owner.id;
+      };
+      if (surface === "count") {
+        expect(
+          (await countPublishedJobsInFrame(t.db, frame, { isOrganizationExcluded })).total,
+        ).toBe(1);
+        // The next read sees both owners. Neither accepts this time.
+        const checked: string[] = [];
+        const count = await countPublishedJobsInFrame(t.db, frame, {
+          isOrganizationExcluded: async (id) => {
+            checked.push(id);
+            return true;
+          },
+        });
+        expect(checked.sort()).toEqual([organizationId, owner.id].sort());
+        expect(count.total).toBe(0);
+        return;
+      }
+      const input = { frame, limit: 2 };
+      const result =
+        surface === "page"
+          ? await listPublishedJobsInFrame(t.db, input, { isOrganizationExcluded })
+          : await listJobsInFrameForBrowse(t.db, {
+              ...input,
+              surface,
+              isOrganizationExcluded,
+              viewerToken: crypto.randomUUID(),
+            });
+      expect(result.total).toBe(1);
+      expect(result.rows.map((row) => row.jobId)).toEqual([open]);
+      if (surface !== "page") {
+        const logged = await t.db.select().from(impressions);
+        expect(logged.map((row) => row.itemRef)).toEqual([open]);
+      }
+    },
+  );
+
   it("applies a job stop only to its owner before counting or taking offset and cursor pages", async () => {
     const { ownIds, otherIds } = await seedTwoEmployers();
     // Include a foreign job deliberately. This owner cannot stop it.

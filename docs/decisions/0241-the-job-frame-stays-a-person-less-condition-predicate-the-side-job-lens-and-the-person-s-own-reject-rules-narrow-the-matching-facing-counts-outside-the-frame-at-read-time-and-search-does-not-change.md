@@ -4,6 +4,10 @@ Status: Accepted (2026-09-22, design review at Gate 1)
 
 ## Context
 
+Personal matching rules leave search unchanged. A pause is a separate
+decision about whether the organization or the job accepts new relationships.
+It applies to search results and matching counts alike.
+
 The job frame is the one predicate input every count of "public jobs that fit
 this person" is built from: the report's market tiles, the home status row,
 the search page's rail, the representative AI's `count_jobs_in_frame` and
@@ -36,10 +40,9 @@ of them is a saved condition. Three narrow it and one widens it:
   "Daily office attendance is fine if it is within Tokyo". The scan and the
   fan-out write `frame_matched` over the loosened frame, so matching can
   deliver a job that the preferences alone refuse.
-- **An organization whose matching is paused.** A module of the edition can
-  answer that an organization accepts no new relationship now (ADR-0133). The
-  scan, the fan-out and the match draw skip its published jobs until it accepts
-  one again. This is about the organization, not about the person.
+- **An organization or job that has paused.** The edition can say that
+  an organization accepts no new relationships or that only particular
+  jobs have stopped (ADR-0132, ADR-0133). A pause applies to everyone.
 
 A count of the bare frame therefore differs from what matching can deliver in
 four ways. The lens, the `reject` rules and a pause make it too wide, and a
@@ -76,21 +79,24 @@ show would break that symmetry.
    the frame.** The person-facing counts that describe
    matching — the home status row's market count and the report's market
    tiles — read `loosened frame ∩ side-job lens ∩ NOT rejected` for the
-   person, without the jobs of paused organizations. The person's enabled
+   person. They exclude paused organizations and individual jobs that have
+   paused at an otherwise open organization. The person's enabled
    relaxations go to the shared `framePredicates` beside the frame, as the scan and the fan-out pass them,
    so each loosens its preference only inside its own scope, and a job that
    does not disclose a field the scope asks about is judged by the preferences
    alone. The two narrowings are outer predicates: the same two SQL twins the
    engine already uses (`sideJobAcceptedSql`, `privateConditionRejectSql`)
    composed around those predicates, so a `reject` rule wins over a relaxation.
-   The pause narrows by organization. Each time it counts, the read asks
-   the edition's gate whether each organization that has a job in the count
-   accepts new relationships now, and leaves out the jobs of those that do not.
-   No answer outlives the read, so the jobs count again at the first read after
-   the pause. While no module registers the gate, nothing is asked and the count
-   sends the statement it sent before. The number they show is the population
-   matching can draw from, with the exceptions that the consequences name. The
-   lens is derived from the two intent axes exactly as the run state derives
+   With a gate, the reader asks once per organization with an eligible
+   posting. It counts only jobs from organizations that passed that
+   check. Each can also name jobs to exclude from its own postings. If another
+   organization publishes its first eligible job during the check, the
+   reader waits until the next read to check that organization and count
+   its jobs. The next request checks again, so a reopened job can return
+   immediately. Without a gate, the count needs only its aggregate query.
+
+   The counts describe the jobs matching can draw from, with the exceptions
+   below. The lens is derived from the two intent axes exactly as the run state derives
    it (job-change not outward AND side-job desire open); a person with an
    outward job-change axis reads the full frame as today. The count read
    takes the person's rules and the person as explicit arguments, never an
@@ -102,22 +108,19 @@ show would break that symmetry.
    there if it pays that much, and a job that only a lower salary lets in never
    does.
 
-3. **Search does not change, and neither do the reads that mirror it.** The
-   search list, its rail count, its band and URL grammar, the representative
-   AI's `count_jobs_in_frame` and `list_jobs_in_frame` (documented as the
-   search page's twins, one `framePredicates` between them), and the
-   conditions page's count (which feeds only the currency suggestions) keep
-   the bare frame: no lens, no reject rule and no relaxation. The search page
-   and the two agent reads leave out the jobs of paused organizations,
-   and the conditions page's count includes them. A side-job-only
-   person browsing sees the whole market, as they do today; the conditions page
-   already tells them in words that only side-job-accepting jobs are matched. ADR-0165's "person-only surfaces run
-   under the same lens" names the notifications and the report, the surfaces
-   that speak for matching; the search page is the active side that D-087
-   keeps apart from matching, so it is not one of them. Applying the
-   lens, the `reject` rules and the relaxations outside the frame therefore does
-   not count as changing search under D-087: no row, count, chip or line on the
-   search page moves.
+3. **Search respects pauses and keeps personal matching rules out.**
+   The search list and its rail count share the frame with the representative
+   AI's `count_jobs_in_frame` and `list_jobs_in_frame`. They apply the same
+   organization and job checks as the market counts before pagination or
+   logging impressions. A paused job cannot displace an open one on the page.
+
+   The side-job lens, `reject` rules and relaxations have no effect on search
+   (ADR-0235 §3, D-087). A person looking only for side jobs can still browse
+   other open jobs. The search band and URL keep the same frame axes.
+
+   The employment type chips describe the whole published market before
+   filtering. The conditions page uses the frame alone to suggest currencies.
+   Both can include paused jobs because they describe available filter options.
 
 4. **The supply ledger stays supply; ADR-0167 is unchanged.** The scan and
    the fan-out keep writing `frame_matched` over the relax-widened frame
@@ -150,6 +153,14 @@ show would break that symmetry.
    "matched at … and up", because the count then holds jobs below that amount.
 
 ## Alternatives considered
+
+- **Exclude only the organizations that refused.** Another organization
+  can publish its first job between the owner lookup and the query that
+  counts or lists jobs. That job could then appear without a check. Limiting
+  the query to organizations that accepted closes that gap.
+- **Hide stopped jobs after taking a page.** This leaves a short page and
+  counts jobs that the person cannot act on. Filtering before pagination
+  lets an open job take the place of a paused one.
 
 - **Both arms inside the frame (`JobFrame` carries a lens flag derived from
   intent and the reject rules as data or a person id).** One predicate for
@@ -195,25 +206,17 @@ show would break that symmetry.
   the rejected jobs, and for anyone with a live relaxation they include the jobs
   it lets in, so the home count can be larger than the search page's. A person
   whose job-change axis is outward and who has no live private condition rule
-  sees exactly the numbers they saw before, unless an organization with a job in
-  their preferences is paused; a person who has
-  declared no intent moves from a count to the intent row on the home page.
+  sees the same numbers unless an organization or a job that fits their
+  preferences has paused. A person who has declared no intent moves from a
+  count to the intent row on the home page.
 - The count read (`countPublishedJobsInFrame`) takes the relaxations and the
   two narrowings as explicit, person-scoped options beside the organization
   options; the report and home derivation (`countMarketJobsNow`) takes the
   person, reads their enabled rules and derives the lens from the saved intent
-  axes. `JobFrame`, `frameFromProfile`, the two
-  MCP contracts, the search page and the conditions page have an empty diff.
+  axes. `JobFrame`, `frameFromProfile` and both MCP contracts stay the same.
 - The home status row's gate moves from the job-change axis alone to the
   two-axis derivation the report already uses, so a side-job-only person sees
   their lensed count instead of only the intent row.
-- One implementation issue carries the whole change (db count options, the
-  report/home derivation, the home gate, tests pinning lens ∧ reject ≡ the
-  seam's reading on a fixture), and the design ledger's one ruling goes into
-  the same commit as that code. A second layer is not needed: the counted diff
-  is well under one layer's budget and every face reads one function. If the
-  implementation teaches something this record does not say, the record is
-  rewritten in place.
 - The count reads the whole market each time Home or the report opens, and a
   scope is tested per job. In a measurement on up to 20,000 copied postings, one
   to three relaxations took about two to six times the processor time of the
@@ -233,9 +236,8 @@ show would break that symmetry.
   for each organization. When one person's preferences can reach about 100
   organizations, look again at a gate that answers for many organizations in one
   question.
-- The number can still be a little larger than what matching can draw from. It
-  includes a job that alone accepts no one while its organization does, and the
-  jobs of a company that the person refused, works for or already talks to.
+- The count can still exceed what matching can draw from. It can include
+  jobs at a company that the person refused, works for or already talks to.
 - The over-read the ledger's `frame_matched` stage can carry (rejected jobs
   counted as supply) remains, by ADR-0167's design; the report's funnel is a
   different question from the market tile and is decided separately.

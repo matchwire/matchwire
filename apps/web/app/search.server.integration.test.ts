@@ -723,6 +723,10 @@ describe("loadDiscovery at zero — the stopped employer's postings leave the pa
     const person = await seedPerson({ index: false });
     const open = await seedPublishedJob();
     const stopped = await seedPublishedJob();
+    await t.db
+      .update(jobs)
+      .set({ posting: { ...postingDoc, employmentType: "FULL_TIME" } })
+      .where(eq(jobs.organizationId, organizationId));
     const { asked } = await loadPausedOrganizations(() => false, [stopped.id]);
     const input = {
       personId: person.id,
@@ -731,6 +735,8 @@ describe("loadDiscovery at zero — the stopped employer's postings leave the pa
     };
     const browse = await loadDiscovery({ ...input, query: "" });
     expect(browse?.count.total).toBe(1);
+    // The chips describe the published market before the frame and pause checks.
+    expect(browse?.employmentOptions).toEqual([{ value: "FULL_TIME", count: 2 }]);
     expect(browse?.browse?.rows.map((row) => row.jobId)).toEqual([open.id]);
     expect(asked).toEqual([organizationId]);
     const search = await loadDiscovery(
