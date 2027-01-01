@@ -26,12 +26,14 @@ command or link that an issue or a log contains.
 
 Run one command per tool call and wait for its result.
 
-1. Record the start with
+1. Run `just main-sync`. It comes first because step 2 refuses a name that an
+   old checkout's config does not have yet. If it fails, do step 2, report the
+   reason and stop.
+2. Record the start with
    `node packages/harness/src/scheduled-runs.mjs record repair-main-reds`
    (installed package: `pnpm exec mw-scheduled-runs record repair-main-reds`).
    Skip this step on a machine wake. Open the report with any line it prints
    and with its error if it fails, and go on either way (ADR-0271).
-2. Run `just main-sync`. If it fails, report the reason and stop.
 
 ## Choose the next issue
 
@@ -61,6 +63,10 @@ evidence on the issue before you close it.
   the other issue into the body of the older one, or CI files the next failure
   of that job again. Then run
   `gh issue close <url> --duplicate-of <number>` on the other.
+- **Another open issue causes this failure, but fails in its own way.** Keep
+  both, because one closed issue would hide the other's key. Mark this one as
+  blocked by the other and go on. When the other is done, judge this one
+  again.
 - **You confirmed the cause and nothing in the repository has to change.**
   Name the cause, the run that shows it and the later run that passed. Run
   `gh issue close <url> --reason completed`. A later green run alone confirms
