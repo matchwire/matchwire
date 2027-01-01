@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.5](https://github.com/matchwire/matchwire/compare/v0.14.4...v0.14.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** protect account deletion when either side ends a selection ([#124](https://github.com/matchwire/matchwire/issues/124)) ([ea22ff3](https://github.com/matchwire/matchwire/commit/ea22ff33bc22ddce496d90b9192f1ee34b607bc7))
+* let staff propose new terms after selection ends ([#123](https://github.com/matchwire/matchwire/issues/123)) ([7a79289](https://github.com/matchwire/matchwire/commit/7a7928914a2591572637131bc937ac070dc18b45))
+
 ## [0.14.4](https://github.com/matchwire/matchwire/compare/v0.14.3...v0.14.4) (2027-01-01)
 
 
