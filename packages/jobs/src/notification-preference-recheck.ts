@@ -1,5 +1,9 @@
-import { getEffectiveNotificationPreferences, type Transaction } from "@matchwire/db";
-import type { NotificationExternalChannel, NotificationPreferenceKind } from "@matchwire/schema";
+import { isExternalNotificationOn, type Transaction } from "@matchwire/db";
+import type {
+  NotificationExternalChannel,
+  NotificationKindSend,
+  NotificationPreferenceKind,
+} from "@matchwire/schema";
 
 /**
  * The second read of the person's notification setting, just before a message is sent.
@@ -12,9 +16,10 @@ import type { NotificationExternalChannel, NotificationPreferenceKind } from "@m
 export async function preferenceSkipReason(
   tx: Transaction,
   personId: string,
-  row: NotificationPreferenceKind,
+  setting: NotificationPreferenceKind | NotificationKindSend,
   channel: NotificationExternalChannel,
 ): Promise<string | null> {
-  const preferences = await getEffectiveNotificationPreferences(tx, personId);
-  return preferences[row][channel] ? null : `${row} is off for ${channel} at send time`;
+  if (await isExternalNotificationOn(tx, personId, setting, channel)) return null;
+  const row = typeof setting === "string" ? setting : setting.control.settingsRow?.key;
+  return `${row} is off for ${channel} at send time`;
 }

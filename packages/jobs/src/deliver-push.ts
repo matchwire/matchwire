@@ -12,11 +12,11 @@ import {
   withTransaction,
 } from "@matchwire/db";
 import {
+  addedNotificationKindSend,
   type DeliverPushPayload,
-  isNotificationPreferenceKind,
+  externalNotificationSettingFor,
   isStaffNotificationRecipientKind,
   type NotificationKind,
-  notificationPreferenceKindFor,
   type NotificationRecipientRealm,
   publicWebOrigin,
   type SupportedLocale,
@@ -32,6 +32,7 @@ import {
   resolveNotificationLanding,
 } from "./notification-landing";
 import {
+  addedNotificationMail,
   type CandidacyStageExternalArm,
   candidacyStageChangedMail,
   EXTERNAL_STAGE_ARMS,
@@ -161,7 +162,10 @@ export function renderPushPayload(
 ): PushMessagePayload {
   const realm = options.realm ?? "candidate";
   let content: NotificationMailContent;
-  if (realm === "staff") {
+  const added = addedNotificationKindSend(kind);
+  if (added !== undefined) {
+    content = addedNotificationMail(added, options);
+  } else if (realm === "staff") {
     if (!isStaffNotificationRecipientKind(kind)) {
       // Structurally unreachable behind the worker's gates — no invented copy.
       throw new RangeError(`kind ${kind} has no staff push catalog entry`);
@@ -233,9 +237,9 @@ export async function deliverPush(
   }
   const kind = attempt.event.kind;
   // The vocabulary gate consults the preference ROW — a folded kind obeys
-  // its carrying row.
-  const preferenceRow = notificationPreferenceKindFor(kind);
-  if (!isNotificationPreferenceKind(preferenceRow)) {
+  // its carrying row, and an added kind its own entry.
+  const setting = externalNotificationSettingFor(kind);
+  if (setting === null) {
     await recordPushAttemptOutcome(db, payload.pushDeliveryId, {
       kind: "permanent",
       error: `kind ${kind} has no push catalog entry`,
@@ -288,7 +292,7 @@ export async function deliverPush(
         return skip("browser belongs to another person at send time");
       }
       if (recipientRealm === null) return skip(`recipient has no sign-in for ${kind} at send time`);
-      const off = await preferenceSkipReason(tx, person.personId, preferenceRow, "push");
+      const off = await preferenceSkipReason(tx, person.personId, setting, "push");
       if (off !== null) return skip(off);
       const landingOf = (digestThreadRef?: string | null) =>
         resolveNotificationLanding(

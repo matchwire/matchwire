@@ -4,6 +4,7 @@ import {
   formatJobContactText,
   publicWebOrigin,
   type JobContact,
+  type NotificationKindSend,
   type StaffNotificationRecipientKind,
   type SupportedLocale,
   supportedLocaleSchema,
@@ -162,8 +163,28 @@ function assemble(
   values: Record<string, number | string> = {},
   detail?: string,
 ): NotificationMailContent {
-  const body = formatLine(entry.body, locale, values);
-  const subject = formatLine(entry.subject, locale, values);
+  return assembleLines(
+    {
+      subject: formatLine(entry.subject, locale, values),
+      body: formatLine(entry.body, locale, values),
+    },
+    landingPath,
+    locale,
+    options,
+    notifications[locale].preference,
+    detail,
+  );
+}
+
+/** Put finished lines in the one order every notification mail has. */
+function assembleLines(
+  { subject, body }: CatalogEntry,
+  landingPath: string,
+  locale: SupportedLocale,
+  options: NotificationMailOptions,
+  howToStop: string,
+  detail?: string,
+): NotificationMailContent {
   const lines = [body];
   if (detail !== undefined) {
     lines.push("", detail);
@@ -174,7 +195,7 @@ function assemble(
   if (actionUrl !== undefined) {
     lines.push("", actionUrl);
   }
-  lines.push("", notifications[locale].preference);
+  lines.push("", howToStop);
   lines.push("", "--", SIGNATURE);
   const text = lines.join("\n");
   return {
@@ -250,6 +271,26 @@ export function staffNotificationMailFor(
     staffLandingPathOf(kind, options),
     locale,
     options,
+  );
+}
+
+/**
+ * Render a kind a loaded module added, from the words its entry carries. The
+ * words are plain text and never a message format, so a brace in them stays a
+ * brace. A notice the person asked for on another screen ends with the
+ * sentence that says how to stop it there, not with the line about settings.
+ */
+export function addedNotificationMail(
+  send: NotificationKindSend,
+  options: NotificationMailOptions = {},
+): NotificationMailContent {
+  const locale = options.locale ?? DEFAULT_LOCALE;
+  return assembleLines(
+    send.copy[locale],
+    options.landingPath ?? send.path,
+    locale,
+    options,
+    send.control.askedFor?.[locale] ?? notifications[locale].preference,
   );
 }
 
