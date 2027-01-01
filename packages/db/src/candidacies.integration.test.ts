@@ -7,6 +7,7 @@ import {
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import { eq, sql } from "drizzle-orm";
+import { ZodError } from "zod";
 import { CANDIDATE_VIEWER, staffRecordViewer } from "./person-record-visibility";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -427,6 +428,8 @@ describe("transitionCandidacy", () => {
       personId: person.id,
       organizationId: organizationId,
       startDate: "2026-08-01",
+      title: null,
+      employmentType: null,
       endDate: null,
       endReason: null,
     });
@@ -437,6 +440,26 @@ describe("transitionCandidacy", () => {
       employments: before.employments + 1,
       activeEmployments: before.activeEmployments + 1,
     });
+  });
+
+  it("rejects a malformed start or unknown employment type before insertion and rolls back the hire", async () => {
+    const { candidacy } = await seedAccepted("Invalid Hire");
+    const before = await tableCounts();
+    const viewer = staffRecordViewer(context());
+    for (const employment of [{ startDate: "2025-2-1" }, { employmentType: "UNKNOWN" }] as const) {
+      await expect(
+        transitionCandidacy(t.db, viewer, {
+          candidacyId: candidacy.id,
+          to: "converted",
+          // @ts-expect-error Exercise a caller that bypassed the type check.
+          employment,
+        }),
+      ).rejects.toThrow(ZodError);
+    }
+    expect(await tableCounts()).toEqual(before);
+    expect(
+      first(await t.db.select().from(candidacies).where(eq(candidacies.id, candidacy.id))).state,
+    ).toBe("accepted");
   });
 
   it("refuses conversion from every non-accepted state as an invalid machine edge", async () => {

@@ -19,9 +19,8 @@ import {
   docDecisionInputSchema,
   type EvaluationAspectAnswer,
   type EvaluationAspectStage,
-  EMPLOYMENT_VERSION,
   type EmploymentType,
-  employmentSchema,
+  employmentTypeSchema,
   type EndPriorEmployment,
   endPriorEmploymentSchema,
   validHireDates,
@@ -34,6 +33,7 @@ import {
   PRE_OFFER_CANDIDACY_STATES,
 } from "@matchwire/schema";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
+import { z } from "zod";
 import { textArray } from "./candidate-decisions";
 import { holdAnswersToAspects } from "./evaluation-requests";
 import { aspectsForEvaluationRequest } from "./job-evaluation-forms";
@@ -375,7 +375,7 @@ export async function ensureCandidacyCore(
 export interface TransitionCandidacyEmploymentInput {
   /** Tenure start (ISO date); defaults to the transition's `occurredAt` calendar date (UTC). */
   startDate?: string;
-  /** Role title (contract-optional; Stage 1 conversion leaves it unset). */
+  /** Optional role title. */
   title?: string;
   employmentType?: EmploymentType;
   endPriorEmployment?: EndPriorEmployment;
@@ -1447,38 +1447,23 @@ async function transitionCandidacyCore(
       throw new Error(`no transition may emit interests (to=${to})`);
     }
 
-    // The employment step follows ADR-0066: the employment insert rides the
-    // same transaction as the transition — an explicit `to === "converted"`
-    // step in the machine writer, never a second choke point a caller could
-    // skip. The document is validated through the locked `employmentSchema`
-    // before it touches the table.
+    // A failed hire must also roll back any change to the prior tenure (ADR-0066).
     let employment: EmploymentRow | null = null;
     if (isEmploymentStep) {
-      // Default = the transition's calendar date (UTC, "YYYY-MM-DD").
       const startDate = input.employment?.startDate ?? occurredAt.toISOString().slice(0, 10);
-      const doc = employmentSchema.parse({
-        schemaVersion: EMPLOYMENT_VERSION,
-        personId: current.personId,
-        ...(input.employment?.title !== undefined && { title: input.employment.title }),
-        ...(input.employment?.employmentType !== undefined && {
-          employmentType: input.employment.employmentType,
-        }),
-        startDate,
-        state: "active",
-        source: "converted",
-        candidacyId: current.id,
-      });
       const [employmentRow] = await tx
         .insert(employments)
         .values({
           organizationId: context.organizationId,
-          personId: doc.personId,
-          candidacyId: doc.candidacyId ?? null,
-          title: doc.title ?? null,
-          employmentType: doc.employmentType ?? null,
-          startDate: doc.startDate,
-          state: doc.state,
-          source: doc.source,
+          personId: z.uuid().parse(current.personId),
+          candidacyId: z.uuid().parse(current.id),
+          // unbounded-string: MCP caps the title at entry. Keep the writer's existing minimum.
+          title: z.string().min(1).optional().parse(input.employment?.title) ?? null,
+          employmentType:
+            employmentTypeSchema.optional().parse(input.employment?.employmentType) ?? null,
+          startDate: z.iso.date().parse(startDate),
+          state: "active",
+          source: "converted",
         })
         .returning();
       if (employmentRow === undefined) {

@@ -1025,9 +1025,6 @@ Use the first number in the document’s `schemaVersion`. On the newest release 
 - [candidate-search-facets v2](https://matchwire.dev/schema/candidate-search-facets/2)
 - [company-profile v1](https://matchwire.dev/schema/company-profile/1)
 - [company-profile v2](https://matchwire.dev/schema/company-profile/2)
-- [employment v1](https://matchwire.dev/schema/employment/1)
-- [employment v2](https://matchwire.dev/schema/employment/2)
-- [employment v3](https://matchwire.dev/schema/employment/3)
 - [job-posting v1](https://matchwire.dev/schema/job-posting/1)
 - [job-posting v2](https://matchwire.dev/schema/job-posting/2)
 - [job-posting v3](https://matchwire.dev/schema/job-posting/3)
@@ -2361,6 +2358,18 @@ arrives over a person webhook.
 > Find out why a saved link has changed and which instructions apply to your market.
 
 Ask the operator for the edition and the tags or source revisions of the web and backend services. The tags below mark changes in the repository. A page digest cannot identify an installation. Check [your market and role](https://matchwire.dev/docs/getting-started) before following a link.
+
+## Employment records
+
+The three employment schemas at `https://matchwire.dev/schema/employment/1`, `/2` and `/3` now return 404. Existing hire records are unchanged.
+
+To read an old document, ask its producer which revision wrote it. In a checkout of that revision, retrieve the matching major. For example, for major 3 at `v0.9.0`, run this command.
+
+```sh
+git show v0.9.0:packages/schema/contracts/employment.v3.schema.json
+```
+
+Check that `$id` matches the full URI, then register the unchanged file in your local resolver for that revision only. If the file is missing or the ID differs, stop and ask the producer for the original.
 
 ## ATS integration
 
