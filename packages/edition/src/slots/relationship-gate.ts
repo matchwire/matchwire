@@ -20,16 +20,17 @@ import { declareExtensionSlot, type ExtensionSlot } from "./slot";
 /**
  * `"start"` — a new relationship begins from the core's side: a candidate's
  * discovery, the match round, a candidate's interest, the REST mirror.
- * `"propose"` — the organization proposes first, to a person it is not yet
- * mutual with.
+ * `"propose"` — the organization proposes jobs or independent terms.
  */
 export type RelationshipAction = "start" | "propose";
 
 export interface RelationshipQuestion {
   readonly organizationId: string;
   readonly action: RelationshipAction;
-  /** One job as a second axis. Absent, the answer is the organization's alone. */
+  /** Ask about one job as well as its organization. */
   readonly jobId?: string;
+  /** Ask for jobs that cannot start a relationship, even when the organization accepts. */
+  readonly includeJobRefusals?: true;
   /**
    * The places the core already holds on that job — the match cards standing
    * unanswered for it, each a place taken until it is answered or lapses. A
@@ -77,12 +78,16 @@ export interface RelationshipRefusalOfChosenJobs extends RelationshipRefusal {
   readonly appliesToChosenJobs: true;
 }
 
-export type RelationshipAnswer =
+export type RelationshipAnswer = {
+  /** Independent of the organization's verdict. Older modules may omit this map. */
+  readonly jobRefusals?: ReadonlyMap<string, RelationshipRefusal>;
+} & (
   | { readonly accepts: true }
   | {
       readonly accepts: false;
       readonly refusal: RelationshipRefusal | RelationshipRefusalOfChosenJobs;
-    };
+    }
+);
 
 /**
  * What a loaded module registers. Both members are function PROPERTIES on

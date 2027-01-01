@@ -1,7 +1,7 @@
 {
   "name": "count_jobs_in_frame",
   "title": "Count published jobs in the person's frame",
-  "description": "Count published jobs within the person's saved preferences, including new arrivals in seven days and salary counts by currency. Start with this and get_candidate_profile. The search combines occupation ids, location, salary, office frequency and employment type across companies accepting new relationships. Empty occupation and employment type filters impose no restriction. A subset of types excludes unspecified ones. Recount after save_conditions and use list_jobs_in_frame for the jobs.",
+  "description": "Count published jobs within the person's saved preferences, including new arrivals in seven days and salary counts by currency. Start with this and get_candidate_profile. The search combines occupation ids, location, salary, office frequency and employment type. It omits paused companies and paused jobs. Empty occupation and employment type filters impose no restriction. A subset of types excludes unspecified ones. Recount after save_conditions and use list_jobs_in_frame for the jobs.",
   "inputSchema": {
     "type": "object",
     "properties": {

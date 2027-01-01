@@ -1804,13 +1804,16 @@ describe("propose_jobs while the module refuses the organization's proposal", ()
     }
   });
 
-  it("a refusal marked for chosen jobs answers `refused` with the module's word and the job the person chose; terms alone are asked once, from inside the writer's transaction", async () => {
-    const gate = oneRelationshipGate(() => ({
+  it.each(["organization", "job"])("a %s pause names the chosen job", async (source) => {
+    const gate = oneRelationshipGate(({ includeJobRefusals }) => ({
+      ...(includeJobRefusals && {
+        jobRefusals: new Map([[jobB, { reason: "stopped_job", message: "Job paused" }]]),
+      }),
       accepts: false,
       refusal: {
         reason: "test_ee_refusal",
         message: "test-ee refuses this one",
-        appliesToChosenJobs: true,
+        ...(source === "organization" && { appliesToChosenJobs: true as const }),
       },
     }));
     await loadInlineEdition((registry: EditionRegistry) => {
@@ -1831,7 +1834,7 @@ describe("propose_jobs while the module refuses the organization's proposal", ()
       const chosen = refusalOf(await call(client, "propose_jobs", { ...by, jobIds: [jobB] }));
       expect(chosen.error).toMatchObject({
         code: "refused",
-        reason: "test_ee_refusal",
+        reason: source === "organization" ? "test_ee_refusal" : "stopped_job",
         details: { jobIds: [jobB] },
       });
       const before = gate.calls.length;
@@ -1840,6 +1843,7 @@ describe("propose_jobs while the module refuses the organization's proposal", ()
       );
       expect(terms.error).toMatchObject({ reason: "test_ee_refusal", details: { terms: true } });
       expect(gate.calls).toHaveLength(before + 1);
+      expect(gate.calls.at(-1)).not.toHaveProperty("includeJobRefusals");
       expect(typeof (gate.calls.at(-1)?.db as { rollback?: unknown } | undefined)?.rollback).toBe(
         "function",
       );

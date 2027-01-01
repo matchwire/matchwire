@@ -48,7 +48,7 @@ import {
 } from "@matchwire/schema";
 import { z } from "zod";
 import { EMPLOYER_ARM_PUBLISHED_JOB_CLAUSE } from "./guidance";
-import { isNewMatchingPaused } from "./matching-pause";
+import { isJobExcluded } from "./matching-pause";
 import {
   listCursorInput,
   listLimitInput,
@@ -382,12 +382,9 @@ async function recordVerb(
           ...(input.rationale !== undefined && { rationale: input.rationale }),
           ...(input.note !== undefined && { note: input.note }),
           ...(input.frameAxis !== undefined && { frameAxis: input.frameAxis }),
-          // The candidate's own hand meets the organization arm of the
-          // recruitment gate (ADR-0133): the choke asks the seam for the
-          // job's organization on `interested` alone and refuses with the
-          // seat's reason, so the agent reads one `job_not_accepting`.
+          // Answering a card uses no reservation. Keep the reason private.
           ...(input.direction === "person_to_job" && {
-            organizationMatchingPaused: isNewMatchingPaused,
+            organizationMatchingPaused: (owner, tx, job) => isJobExcluded(owner, job, 0, tx),
           }),
         },
       );

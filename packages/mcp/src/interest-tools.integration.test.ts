@@ -11,6 +11,7 @@ import {
   occupations,
   listInterestLensForPerson,
   listPairOriginsForJob,
+  listPersonMatchCards,
   matchCards,
   matchOutcomes,
   notificationDeliveries,
@@ -563,8 +564,52 @@ describe("the designation door on express_interest", () => {
 describe("express_interest while the job's organization is not taking new relationships", () => {
   afterEach(restoreCommunityEdition);
 
-  it("person_to_job × interested refuses { code: refused, reason: job_not_accepting } with the seat's copy and writes nothing; open again, the hand lands", async () => {
-    await loadPausedOrganizations((id) => id === organizationId);
+  it("keeps a stopped offer pending and still lets the candidate pass", async () => {
+    await seedEngineExposure(t.db, viewer, { personToken: candidateToken, jobId });
+    const employer = await connectedClient();
+    try {
+      const offered = await call(employer.client, "propose_jobs", {
+        actorPersonId: employerId,
+        personToken: candidateToken,
+        jobIds: [jobId],
+      });
+      expect(offered.isError).toBeUndefined();
+    } finally {
+      await employer.close();
+    }
+    const pendingCards = () => listPersonMatchCards(t.db, { personId: candidateId });
+    const cards = await pendingCards();
+    expect(cards).toMatchObject([{ jobId, proposalOfferedAt: expect.any(Date) }]);
+    const deliveries = await interestDeliveries();
+    await loadPausedOrganizations(() => false, [jobId]);
+    const { client, close } = await connectedClient(candidateGateContext());
+    try {
+      const result = await call(client, "express_interest", {
+        actorPersonId: candidateId,
+        direction: "person_to_job",
+        kind: "interested",
+        jobId: jobId.toUpperCase(),
+      });
+      expect(toolErrorEnvelopeSchema.parse(toolErrorEnvelopeOf(result)).error).toEqual({
+        code: "refused",
+        reason: "job_not_accepting",
+      });
+      expect(await pendingCards()).toEqual(cards);
+      expect(await interestRows()).toHaveLength(1);
+      expect(await interestDeliveries()).toEqual(deliveries);
+      expect(await t.db.select().from(matchOutcomes)).toHaveLength(0);
+      const passed = await call(client, "pass_match_card", { personId: candidateId, jobId });
+      expect(passed.isError).toBeUndefined();
+    } finally {
+      await close();
+    }
+  });
+
+  it.each(["organization", "job"])("a %s pause hides the cause", async (source) => {
+    await loadPausedOrganizations(
+      (id) => source === "organization" && id === organizationId,
+      source === "job" ? [jobId] : [],
+    );
     const { client, close } = await connectedClient(candidateGateContext());
     try {
       const refused = await call(client, "express_interest", {

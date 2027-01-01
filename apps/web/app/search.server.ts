@@ -7,6 +7,7 @@ import {
   getInterestNoteDraft,
   getJobPosting,
   getPersonToken,
+  getRequisitionState,
   jobEmploymentFacetOptions,
   listInterestLensForPerson,
   listJobsInFrameForBrowse,
@@ -35,7 +36,7 @@ import type {
   WeakInterestKind,
 } from "@matchwire/schema";
 import { deriveJobFacts, judgeMatchFit, UUID_PATTERN } from "@matchwire/schema";
-import { newMatchingPauseMemo } from "./matching-pause.server";
+import { discoveryExclusion, newMatchingPauseMemo } from "./matching-pause.server";
 import { type QueryEmbeddingMemo, queryEmbeddingMemo } from "./query-embedding-memo.server";
 import {
   type DisplayedJobPosting,
@@ -222,6 +223,7 @@ export async function resolveBandOccupations(input: {
 }
 
 export interface CandidatePostingView {
+  inactiveFace: "paused" | "closed" | null;
   jobId: string;
   posting: DisplayedJobPosting;
   /** The `published_at` visibility fact shown by the headline publication-date chip. */
@@ -317,6 +319,14 @@ export async function loadCandidatePostingView(
   const db = getDb();
   const job = await getJobPosting(db, context, CANDIDATE_OR_ENGINE_VIEWER, input.jobId);
   if (job === null || job.publishedAt === null) return null;
+  // Read the seat only after publication. Its own state comes first.
+  // One gate answer covers the posting and the same owner's other jobs.
+  const seat = await getRequisitionState(db, { organizationId: job.organizationId }, job.jobId);
+  const excluded =
+    seat === "open" ? await discoveryExclusion(job.organizationId, undefined, job.jobId) : false;
+  const paused = excluded === true || (excluded !== false && excluded.has(job.jobId));
+  const inactiveFace =
+    seat === "open" ? (paused ? "paused" : null) : seat === "on_hold" ? "paused" : "closed";
   const interest = (await listPersonInterests(db, input.personId)).find(
     (pair) => pair.jobId === input.jobId,
   );
@@ -334,14 +344,22 @@ export async function loadCandidatePostingView(
   const jobOrganization = { organizationId: job.organizationId };
   const companyProfile = await getCompanyProfile(db, jobOrganization);
   const candidateProfile = await getCandidateProfile(db, input.personId);
-  const others = await listPublishedJobsInFrame(db, {
-    frame: NO_CONDITION_FRAME,
-    // "Other open jobs at THIS company" — the heading's promise, so the
-    // organization is stated explicitly rather than inherited from the reader.
-    organizationId: job.organizationId,
-    limit: OTHER_POSTINGS_CAP + 1,
-  });
+  const others =
+    inactiveFace !== null
+      ? { rows: [] }
+      : await listPublishedJobsInFrame(
+          db,
+          {
+            frame: NO_CONDITION_FRAME,
+            // "Other open jobs at THIS company" — the heading's promise, so the
+            // organization is stated explicitly rather than inherited from the reader.
+            organizationId: job.organizationId,
+            limit: OTHER_POSTINGS_CAP + 1,
+          },
+          excluded ? { isOrganizationExcluded: async () => excluded } : {},
+        );
   return {
+    inactiveFace,
     jobId: job.jobId,
     posting: await withOccupationNames(input.locale, job.posting),
     publishedAt: job.publishedAt,

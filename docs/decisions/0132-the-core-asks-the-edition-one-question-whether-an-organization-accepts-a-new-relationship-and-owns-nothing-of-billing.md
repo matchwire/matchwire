@@ -42,15 +42,15 @@ through `organizationRelationshipGateSlot` (ADR-0133). The question carries
 the organization, the act that would form the relationship — `"start"`, a
 relationship that begins from the core's side (a candidate's discovery, the
 match round, a candidate's interest, the REST mirror), or `"propose"`, the
-organization proposing first to a person it is not yet mutual with — and,
+organization proposing jobs or independent terms — and,
 optionally, one job as a second axis with the places the core already keeps
 on it (its unanswered match cards). The answer is `accepts: true`, or
 `accepts: false` with a refusal the module wrote: a stable `reason` word and
 a `message` sentence. The core carries both through verbatim and interprets
 neither. A refusal of the organization may also carry one mark,
 `appliesToChosenJobs`, and the mark is all the core reads of it. Without the
-mark, the refusal stops a proposal of a job only while the person has not
-chosen that job: a person who chose the job first is answered. With the mark,
+mark, the organization's refusal stops a proposal of a job only while the
+person has not chosen that job. With the mark,
 the refusal stops that answer too, unless the person and the organization are
 already mutual, on a job or on agreed terms, because an answer inside a
 standing relationship starts no new one. A module sets the mark when the
@@ -59,7 +59,20 @@ its reason stays the module's own. The core asks for the act of proposing
 once per proposal, inside the transaction that writes it and after the
 pair's lock is taken, and hands that transaction over on the question
 (ADR-0265), so a refusal that came into force during the wait for the lock is
-seen. Unregistered — community — every organization accepts every new
+seen.
+
+When a candidate expresses interest, the writer asks about the posting
+and its owner together under the lock. An unanswered card reserves no
+place against that answer. Candidates see only that the job is paused.
+For discovery and for proposals that include a job the person chose,
+the caller can set `includeJobRefusals`. Either organization verdict can
+carry a `jobRefusals` map keyed by job ID. A missing map adds no refusal.
+Until mutual interest, the job's own refusal stops a reply to the
+person's choice even if the organization refusal lacks the mark. A marked
+organization refusal takes precedence. Once the pair is mutual, neither
+refusal stops that reply. This keeps a single organization read per proposal.
+
+Unregistered — community — every organization accepts every new
 relationship, and the readers answer so without consulting anything. What a
 registered module does when it cannot produce an answer is the module's own
 rule, kept inside its implementation and never in the

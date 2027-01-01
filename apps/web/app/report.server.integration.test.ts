@@ -360,6 +360,14 @@ describe("countMarketJobsNow: organizations that do not accept new relationships
     expect((await loadReportPage(personId, "m1")).market?.count).toMatchObject(market(2));
   });
 
+  it("removes only the paused sibling from every report total", async () => {
+    const stopped = await seedPublishedJob("On hold", yen);
+    await loadPausedOrganizations(() => false, [stopped]);
+    expect((await loadReportPage(personId, "m1")).market?.count).toMatchObject(market(2));
+    await restoreCommunityEdition();
+    expect((await loadReportPage(personId, "m1")).market?.count).toMatchObject(market(3));
+  });
+
   it("sends one count and reads no organization while no gate is registered", async () => {
     const { db, queries } = recordingDb(t.pool);
     const count = await countMarketJobsNow(db, { personId, resume: await storedResume() });
