@@ -834,6 +834,13 @@ export {
   type StandingDelegationState,
 } from "./standing-delegations";
 export {
+  grantReplyAssistConsent,
+  hasReplyAssistConsent,
+  type ReplyAssistConsentRefusalReason,
+  ReplyAssistConsentRefusedError,
+  withdrawReplyAssistConsent,
+} from "./reply-assist-consent";
+export {
   intentViewerScopeOf,
   resolveIntentViewerScope,
   resolveIntentViewerScopes,

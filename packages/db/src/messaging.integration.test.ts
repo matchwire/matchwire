@@ -9,6 +9,7 @@ import {
   personCycleJobKey,
   POST_MESSAGE_INPUT_VERSION,
   type PostMessageInput,
+  REPLY_ASSIST_NOTICE_VERSION,
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
@@ -35,10 +36,12 @@ import {
   orgMemberships,
   type Person,
   persons,
+  replyAssistConsents,
   threadParticipants,
   threads,
   threadTopics,
 } from "./schema";
+import { grantReplyAssistConsent, withdrawReplyAssistConsent } from "./reply-assist-consent";
 import { createTestDb, first, type TestDb, truncateAll } from "./testing/harness";
 import { withTransaction } from "./transaction";
 
@@ -1049,9 +1052,62 @@ describe("reply-draft enqueueing on counterpart messages", () => {
     return result.rows as Array<{ payload: unknown; key: string; run_at: Date; priority: number }>;
   }
   const delayMs = CONVERSATION_REPLY_DRAFT_DELAY_SECONDS * 1_000;
+  const consent = async () =>
+    await grantReplyAssistConsent(t.db, {
+      personId: candidate.id,
+      noticeVersion: REPLY_ASSIST_NOTICE_VERSION,
+    });
+  /** Pending `agent:person_cycle` rows of one person. */
+  async function pendingCycleCount(personId: string): Promise<number> {
+    const result = await t.db.execute(
+      sql`SELECT count(*)::int AS n
+          FROM graphile_worker._private_jobs j
+          JOIN graphile_worker._private_tasks tasks ON tasks.id = j.task_id
+          WHERE tasks.identifier = ${PERSON_CYCLE_TASK} AND j.payload->>'personId' = ${personId}`,
+    );
+    return (result.rows[0] as { n: number }).n;
+  }
 
-  it("an employer-sent message enqueues ONE per-chat keyed ids-only row for the candidate, a wait later, in the reaction band", async () => {
+  it("a message to a candidate who never consented to reply assistance enqueues no draft row, and is stored and wakes their cycle as ever", async () => {
     const thread = await openThread(t.db, threadInput());
+    const posted = await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
+    expect(await pendingDraftRows(thread.id)).toHaveLength(0);
+    expect(posted.notificationsPublished).toBe(true);
+    expect(await t.db.select().from(messages)).toHaveLength(1);
+    expect(await pendingCycleCount(candidate.id)).toBe(1);
+  });
+
+  it("a message after the candidate stopped reply assistance enqueues no draft row, and one after they consent again does", async () => {
+    const thread = await openThread(t.db, threadInput());
+    await consent();
+    await withdrawReplyAssistConsent(t.db, { personId: candidate.id });
+    await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
+    expect(await pendingDraftRows(thread.id)).toHaveLength(0);
+    await consent();
+    await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
+    expect(await pendingDraftRows(thread.id)).toHaveLength(1);
+  });
+
+  it("another person's consent enqueues no draft row for a candidate who never consented", async () => {
+    const thread = await openThread(t.db, threadInput());
+    await grantReplyAssistConsent(t.db, {
+      personId: employer.id,
+      noticeVersion: REPLY_ASSIST_NOTICE_VERSION,
+    });
+    await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
+    expect(await pendingDraftRows(thread.id)).toHaveLength(0);
+  });
+
+  it("a consent to an earlier notice enqueues no draft row", async () => {
+    const thread = await openThread(t.db, threadInput());
+    await t.db.insert(replyAssistConsents).values({ personId: candidate.id, noticeVersion: "0" });
+    await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
+    expect(await pendingDraftRows(thread.id)).toHaveLength(0);
+  });
+
+  it("an employer-sent message enqueues ONE per-chat keyed ids-only row for the consenting candidate, a wait later, in the reaction band", async () => {
+    const thread = await openThread(t.db, threadInput());
+    await consent();
     const before = Date.now();
     await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
     const after = Date.now();
@@ -1069,6 +1125,7 @@ describe("reply-draft enqueueing on counterpart messages", () => {
 
   it("a second employer message folds into the same row and pushes its run time back", async () => {
     const thread = await openThread(t.db, threadInput());
+    await consent();
     await postMessage(t.db, messageInput(thread.id, employer.id), "employer");
     const [first] = await pendingDraftRows(thread.id);
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -1082,6 +1139,7 @@ describe("reply-draft enqueueing on counterpart messages", () => {
 
   it("a candidate-sent message enqueues nothing, and a refused send enqueues nothing", async () => {
     const thread = await openThread(t.db, threadInput());
+    await consent();
     await postMessage(t.db, messageInput(thread.id, candidate.id), "candidate");
     expect(await pendingDraftRows(thread.id)).toHaveLength(0);
     const outsider = await createPerson("Outsider");

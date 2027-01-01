@@ -629,6 +629,9 @@ export const JOB_AXIS_ABSENT: readonly string[] = [
   "push-delivery.ts",
   "push-subscriptions.ts",
   "queue.ts",
+  // The consent to reply assistance is the person's alone: a person and a
+  // notice version, never a job (ADR-0281).
+  "reply-assist-consent.ts",
   "resend-webhook.ts",
   // Both migration checks read receipts and PostgreSQL catalog metadata.
   // Neither reads a job or a reference to one.

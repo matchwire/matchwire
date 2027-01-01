@@ -161,6 +161,7 @@ Organization membership.
 | [public.job_skill_terms](public.job_skill_terms.md) | 3 | Public-job skill vocabulary (ADR-0242): every distinct normalized skill name that a PUBLISHED posting (`jobs.published_at IS NOT NULL`, whether or not the job still recruits) lists in `skills` or `skillRequirements[].name`, with how many published postings list it now. The `skill_terms` shape over the job side — same fold (`mw_normalize_skill_term` by reference), no person/organization columns by structure — but NO k-threshold: public postings are public information, so one posting's term is already a candidate. `display` keeps the FIRST observed verbatim spelling; `job_count` is a containment census over `jobs_skill_names_idx`, recounted under the vocabulary's one advisory lock inside the publish, unpublish and published-save transactions (`recountJobSkillTerms`, one statement for every name the posting listed) and rebuilt from a full jobs walk under the same lock (`rebuildJobSkillTerms`) — both in `term-aggregates.ts`, choke-write registered. A term no published posting lists anymore is DELETED. The table holds every word the search band may offer, and the two reads leave out a word that only jobs on hold, filled or closed list. | BASE TABLE |
 | [public.occupation_merges](public.occupation_merges.md) | 9 | The near-duplicate merge's ledger (ADR-0237 Decision 5): one row per fold the nightly judgement performed — which user-added row (`from_id`) folded into which older one (`into_id`), at what cosine similarity under which embedder, how many persons' desired occupations and postings' occupations were repointed, and the four display names the folded row had (`from_names`) — the minimum a maintainer needs to recreate the row and repoint the references back by hand; nobody approves a fold and nothing undoes one automatically. No foreign keys on purpose: `from_id` names a row the same transaction deleted, and `into_id` may later leave through the sweep or another fold — the ledger must still read then. No secondary index: the readers are a maintainer's ad hoc SQL over a table that grows by a few rows a night. Global collector data (no organization, no person); written only by `mergeOccupationPair` in `occupations.ts` (choke-write registered). | BASE TABLE |
 | [public.job_publication_deliveries](public.job_publication_deliveries.md) | 12 | The delivery receipts — what one destination (Google's Indexing API, IndexNow) was told about one `public_version` of one job URL. One row per (destination, job, version), so each destination keeps its own record and neither reads the other's. `status` is where the receipt stands and `last_outcome` what the last attempt met; `accepted` means the destination took the notification, never that anything was indexed or removed. No FK to `jobs`, like the outbox it reconciles against: a receipt for a deleted job's tombstone must be writable. The organization FK cascades (the organization ruling). No URL, body, person, key, token or response body — ids, a version, vocabulary words, a count and instants only. Written ONLY through `job-publication-delivery.ts`; nothing in the product reads it. | BASE TABLE |
+| [public.reply_assist_consents](public.reply_assist_consents.md) | 5 | A person's consent to reply assistance: matchwire sends a company's messages in the person's chats to the model provider, to draft the person's reply and to find the profile sections those messages ask for, only while a row here stands for the person (ADR-0281). A row stands while `withdrawn_at` is NULL, and it counts only for the notice version it names: a consent given to an earlier notice no longer counts. Stopping sets `withdrawn_at` once; consenting again appends a NEW row, so the times of each consent and each stop stay readable while the person lives. No row means the person never consented, which is every person's state until they consent on the screen. MUTABLE, ERASABLE, person-owned preference, deliberately NOT capture (the `candidate_standing_delegations` posture): the rows die with their person. Written ONLY by `reply-assist-consent.ts` (ADR-0101). | BASE TABLE |
 
 ## Relations
 
@@ -361,6 +362,7 @@ erDiagram
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_users" : ""
 "public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_oauth_clients" : ""
 "public.job_publication_deliveries" }o--|| "public.organizations" : ""
+"public.reply_assist_consents" }o--|| "public.persons" : ""
 
 "public.organizations" {
   uuid id
@@ -1813,6 +1815,13 @@ erDiagram
   timestamp_with_time_zone accepted_at
   timestamp_with_time_zone created_at
   timestamp_with_time_zone updated_at
+}
+"public.reply_assist_consents" {
+  uuid id
+  uuid person_id
+  text notice_version
+  timestamp_with_time_zone granted_at
+  timestamp_with_time_zone withdrawn_at
 }
 ```
 

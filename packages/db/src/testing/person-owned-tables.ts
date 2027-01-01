@@ -27,6 +27,7 @@ export const PERSON_OWNED_TABLES: readonly string[] = [
   // person-scoped by design, no organization axis exists for them.
   "person_calendar_connections",
   "candidate_standing_delegations",
+  "reply_assist_consents",
   "candidate_private_conditions",
   "condition_compile_residues",
   "suggestion_dismissals",

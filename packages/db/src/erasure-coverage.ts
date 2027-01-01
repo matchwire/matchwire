@@ -152,6 +152,14 @@ export const PERSON_ERASURE_CLASSIFICATION: Record<string, ErasureClassification
     personColumns: ["person_id"],
     erasureFks: [{ column: "person_id" }],
   },
+  // The consent to reply assistance is a person-owned, erasable preference with the delegation's posture;
+  // the rows, stopped ones included, die with their person (ADR-0281).
+  reply_assist_consents: {
+    posture: "erased_cascade",
+    account: "candidate",
+    personColumns: ["person_id"],
+    erasureFks: [{ column: "person_id" }],
+  },
   // The private condition rows are a person-owned, erasable screening preference; PII-bearing free
   // text, so nothing survives — the rows die with their person.
   candidate_private_conditions: {

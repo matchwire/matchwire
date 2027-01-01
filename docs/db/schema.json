@@ -17351,6 +17351,93 @@
           ]
         }
       ]
+    },
+    {
+      "name": "public.reply_assist_consents",
+      "type": "BASE TABLE",
+      "comment": "A person's consent to reply assistance: matchwire sends a company's messages in the person's chats to the model provider, to draft the person's reply and to find the profile sections those messages ask for, only while a row here stands for the person (ADR-0281). A row stands while `withdrawn_at` is NULL, and it counts only for the notice version it names: a consent given to an earlier notice no longer counts. Stopping sets `withdrawn_at` once; consenting again appends a NEW row, so the times of each consent and each stop stay readable while the person lives. No row means the person never consented, which is every person's state until they consent on the screen. MUTABLE, ERASABLE, person-owned preference, deliberately NOT capture (the `candidate_standing_delegations` posture): the rows die with their person. Written ONLY by `reply-assist-consent.ts` (ADR-0101).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "person_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "notice_version",
+          "type": "text",
+          "nullable": false,
+          "comment": "The version of the notice the person read when they consented."
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "comment": "Set once when the person stops reply assistance; a standing consent has NULL here."
+        }
+      ],
+      "indexes": [
+        {
+          "name": "reply_assist_consents_pkey",
+          "def": "CREATE UNIQUE INDEX reply_assist_consents_pkey ON public.reply_assist_consents USING btree (id)",
+          "table": "public.reply_assist_consents",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "reply_assist_consents_active_unique",
+          "def": "CREATE UNIQUE INDEX reply_assist_consents_active_unique ON public.reply_assist_consents USING btree (person_id) WHERE (withdrawn_at IS NULL)",
+          "table": "public.reply_assist_consents",
+          "columns": [
+            "person_id"
+          ]
+        },
+        {
+          "name": "reply_assist_consents_person_id_idx",
+          "def": "CREATE INDEX reply_assist_consents_person_id_idx ON public.reply_assist_consents USING btree (person_id)",
+          "table": "public.reply_assist_consents",
+          "columns": [
+            "person_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "reply_assist_consents_person_id_persons_id_fk",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE",
+          "table": "public.reply_assist_consents",
+          "referenced_table": "public.persons",
+          "columns": [
+            "person_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "reply_assist_consents_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.reply_assist_consents",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        }
+      ]
     }
   ],
   "relations": [
@@ -19879,6 +19966,19 @@
       ],
       "parent_cardinality": "exactly_one",
       "def": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.reply_assist_consents",
+      "columns": [
+        "person_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.persons",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE"
     }
   ],
   "functions": [
@@ -25838,7 +25938,8 @@
             "public.disclosure_policy_records",
             "public.contact_share_records",
             "public.legal_acceptances",
-            "public.disclosure_events"
+            "public.disclosure_events",
+            "public.reply_assist_consents"
           ]
         },
         {

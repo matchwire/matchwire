@@ -2805,6 +2805,46 @@ export const conversationReplyDrafts = pgTable(
 );
 
 /**
+ * A person's consent to reply assistance: matchwire sends a company's
+ * messages in the person's chats to the model provider, to draft the person's
+ * reply and to find the profile sections those messages ask for, only while a
+ * row here stands for the person (ADR-0281). A row stands while
+ * `withdrawn_at` is NULL, and it counts only for the notice version it names:
+ * a consent given to an earlier notice no longer counts. Stopping sets
+ * `withdrawn_at` once; consenting again appends a NEW row, so the times of
+ * each consent and each stop stay readable while the person lives. No row
+ * means the person never consented, which is every person's state until they
+ * consent on the screen. MUTABLE, ERASABLE, person-owned preference,
+ * deliberately NOT capture (the `candidate_standing_delegations` posture):
+ * the rows die with their person. Written ONLY by `reply-assist-consent.ts`
+ * (ADR-0101).
+ */
+export const replyAssistConsents = pgTable(
+  "reply_assist_consents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    personId: uuid("person_id")
+      .notNull()
+      .references(() => persons.id, { onDelete: "cascade" }),
+    /** The version of the notice the person read when they consented. */
+    noticeVersion: text("notice_version").notNull(),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+    /** Set once when the person stops reply assistance; a standing consent has NULL here. */
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (table) => [
+    // ONE standing consent per person: a repeated consent is race-safe on
+    // this partial unique, and stopping frees it.
+    uniqueIndex("reply_assist_consents_active_unique")
+      .on(table.personId)
+      .where(sql`${table.withdrawnAt} IS NULL`),
+    // Referenced side of the CASCADE: a person's erasure probes this column
+    // bare, and stopped rows are outside the partial unique.
+    index("reply_assist_consents_person_id_idx").on(table.personId),
+  ],
+);
+
+/**
  * matchwire's draft of the person's note to a company for a job the person
  * FOUND THEMSELVES (ADR-0235 §4) — one row per (person, job),
  * overwritten each time the person asks for a draft on the job page while no match card of

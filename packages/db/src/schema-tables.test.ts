@@ -21,7 +21,7 @@ describe("listSchemaTables", () => {
     // The count is the census the bundle's spec re-measured, not a floor: a table
     // dropped or added moves this number ON PURPOSE, in the PR that moves it.
     const tables = listSchemaTables();
-    expect(tables).toHaveLength(128);
+    expect(tables).toHaveLength(129);
     expect(tables).toEqual([...tables].sort());
     expect(new Set(tables).size).toBe(tables.length);
     // Exactly one table lives outside `public` today.

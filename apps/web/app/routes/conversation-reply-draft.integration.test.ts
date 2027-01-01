@@ -3,6 +3,8 @@ import {
   closeDb,
   conversationReplyDrafts,
   getDb,
+  grantReplyAssistConsent,
+  hasReplyAssistConsent,
   jobs,
   llmSpendByLaneForDay,
   messages,
@@ -12,13 +14,16 @@ import {
   orgMemberships,
   persons,
   postMessage,
+  replyAssistConsents,
   setConversationReplyDraft,
   threads,
+  withdrawReplyAssistConsent,
 } from "@matchwire/db";
 import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
 import {
   OPEN_THREAD_INPUT_VERSION,
   POST_MESSAGE_INPUT_VERSION,
+  REPLY_ASSIST_NOTICE_VERSION,
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
@@ -93,6 +98,16 @@ async function candidateSession(): Promise<{ cookie: string; personId: string }>
     .where(eq(persons.email, email));
   if (person === undefined) throw new Error("person missing after sign-up");
   return { cookie: cookieOf(result.headers), personId: person.id };
+}
+
+/** A candidate whose consent to reply assistance stands. */
+async function consentingSession(): Promise<{ cookie: string; personId: string }> {
+  const session = await candidateSession();
+  await grantReplyAssistConsent(t.db, {
+    personId: session.personId,
+    noticeVersion: REPLY_ASSIST_NOTICE_VERSION,
+  });
+  return session;
 }
 
 async function say(
@@ -343,7 +358,7 @@ describe("candidate-only rewrite-field action (AC11)", () => {
 
 describe("requesting a draft with _action=redraft (AC12)", () => {
   it("generates from the current window, stores the row and returns its text", async () => {
-    const { cookie, personId } = await candidateSession();
+    const { cookie, personId } = await consentingSession();
     const { threadId, employerId } = await seedChat(personId);
     await say(threadId, "candidate", personId, "Yes, I use it at work.");
     const newest = await say(threadId, "employer", employerId, "How often?");
@@ -380,7 +395,7 @@ describe("requesting a draft with _action=redraft (AC12)", () => {
   });
 
   it("records one daily draft_request even without output but excludes denied requests", async () => {
-    const { cookie, personId } = await candidateSession();
+    const { cookie, personId } = await consentingSession();
     const { threadId } = await seedChat(personId);
     const actual = await vi.importActual<typeof import("../rewrite.server")>("../rewrite.server");
     const ledger = () => llmSpendByLaneForDay(getDb(), new Date());
@@ -405,7 +420,7 @@ describe("requesting a draft with _action=redraft (AC12)", () => {
   });
 
   it("returns draft:null without changing rows on empty output", async () => {
-    const { cookie, personId } = await candidateSession();
+    const { cookie, personId } = await consentingSession();
     const { threadId, messageId } = await seedChat(personId);
     await standingDraft(threadId, personId, messageId, "Earlier draft");
     generateMock.mockResolvedValue(null);
@@ -414,7 +429,7 @@ describe("requesting a draft with _action=redraft (AC12)", () => {
   });
 
   it("rejects own last messages, closed and foreign chats with 400 before writes, generation or rate checks", async () => {
-    const { cookie, personId } = await candidateSession();
+    const { cookie, personId } = await consentingSession();
     const answered = await seedChat(personId);
     await say(answered.threadId, "candidate", personId, "Already replied.");
     const closed = await seedChat(personId);
@@ -432,5 +447,96 @@ describe("requesting a draft with _action=redraft (AC12)", () => {
     expect(generateMock).not.toHaveBeenCalled();
     expect(rateLimitMock).not.toHaveBeenCalled();
     expect(await draftRows()).toHaveLength(0);
+  });
+});
+
+describe("a draft request and the consent to reply assistance", () => {
+  const NEEDS_CONSENT = {
+    error: "You have not agreed to reply drafts, so no draft was made.",
+    consentRequired: true,
+  };
+
+  it("refuses with 403 before reading the chat, generating or checking the rate limit when the person never consented", async () => {
+    const { cookie, personId } = await candidateSession();
+    const { threadId, messageId } = await seedChat(personId);
+    await standingDraft(threadId, personId, messageId, "Earlier draft");
+    generateMock.mockResolvedValue("A draft that must not be made");
+
+    const result = await post(cookie, threadId, { _action: "redraft" });
+    expect(statusOf(result)).toBe(403);
+    expect((result as { data?: unknown }).data).toEqual(NEEDS_CONSENT);
+    expect(generateMock).not.toHaveBeenCalled();
+    expect(rateLimitMock).not.toHaveBeenCalled();
+    expect(await hasReplyAssistConsent(t.db, personId)).toBe(false);
+    // What the person had stays: the standing draft, and the reply box still sends.
+    expect((await load(cookie, threadId)).replyDraft).toBe("Earlier draft");
+    expect(await post(cookie, threadId, { _action: "reply", body: "A reply by hand" })).toEqual({
+      ok: true,
+      intent: "reply",
+    });
+  });
+
+  it("records the consent and drafts in one request when the request carries the notice in force", async () => {
+    const { cookie, personId } = await candidateSession();
+    const { threadId } = await seedChat(personId);
+    generateMock.mockResolvedValue("I use it at a business level.");
+
+    expect(
+      await post(cookie, threadId, { _action: "redraft", consent: REPLY_ASSIST_NOTICE_VERSION }),
+    ).toEqual({ ok: true, draft: "I use it at a business level." });
+    expect(await hasReplyAssistConsent(t.db, personId)).toBe(true);
+    expect(await t.db.select().from(replyAssistConsents)).toMatchObject([
+      { personId, noticeVersion: REPLY_ASSIST_NOTICE_VERSION, withdrawnAt: null },
+    ]);
+    // The next request needs no consent field.
+    expect(await post(cookie, threadId, { _action: "redraft" })).toMatchObject({ ok: true });
+  });
+
+  it("keeps the consent when the request that carried it can make no draft", async () => {
+    const { cookie, personId } = await candidateSession();
+    const { threadId } = await seedChat(personId);
+    rateLimitMock.mockResolvedValue(false);
+
+    const result = await post(cookie, threadId, {
+      _action: "redraft",
+      consent: REPLY_ASSIST_NOTICE_VERSION,
+    });
+    expect(statusOf(result)).toBe(429);
+    expect(generateMock).not.toHaveBeenCalled();
+    expect(await hasReplyAssistConsent(t.db, personId)).toBe(true);
+  });
+
+  it("refuses a request that carries another notice version, recording nothing", async () => {
+    const { cookie, personId } = await candidateSession();
+    const { threadId } = await seedChat(personId);
+    const result = await post(cookie, threadId, { _action: "redraft", consent: "0" });
+    expect(statusOf(result)).toBe(403);
+    expect((result as { data?: unknown }).data).toEqual(NEEDS_CONSENT);
+    expect(generateMock).not.toHaveBeenCalled();
+    expect(await t.db.select().from(replyAssistConsents)).toHaveLength(0);
+    expect(await hasReplyAssistConsent(t.db, personId)).toBe(false);
+  });
+
+  it("refuses again after the person stops reply assistance", async () => {
+    const { cookie, personId } = await consentingSession();
+    const { threadId } = await seedChat(personId);
+    await withdrawReplyAssistConsent(t.db, { personId });
+    const result = await post(cookie, threadId, { _action: "redraft" });
+    expect(statusOf(result)).toBe(403);
+    expect(generateMock).not.toHaveBeenCalled();
+  });
+
+  it("polishing the person's own text needs no consent", async () => {
+    const { cookie, personId } = await candidateSession();
+    const { threadId } = await seedChat(personId);
+    rewriteTextMock.mockResolvedValue({ kind: "rewritten", text: "Best regards." });
+    expect(
+      await post(cookie, threadId, {
+        _action: "rewrite-field",
+        kind: "beautify",
+        field: "conversation.reply",
+        text: "Best wishes",
+      }),
+    ).toEqual({ ok: true, text: "Best regards." });
   });
 });
