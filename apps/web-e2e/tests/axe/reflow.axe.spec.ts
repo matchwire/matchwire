@@ -190,10 +190,31 @@ for (const realm of Object.keys(VRT_STABLE_REALMS) as VrtStableRealm[]) {
             }
           }
           // PROBE (temporary): the slot labels on this face, with the worst label planted.
-          await page.setViewportSize(PLANTED_WORD_VIEWPORT);
-          await page.evaluate(() => document.fonts.ready.then(() => undefined));
-          const slotProbe = await page.evaluate(collectSlotLabelProbe);
-          console.log(`SLOTPROBE ${target.id} ${JSON.stringify(slotProbe)}`);
+          for (const size of [
+            PLANTED_WORD_VIEWPORT,
+            ...REFLOW_BAND_WIDTHS.map((width) => ({ width, height: REFLOW_BAND_STOP_HEIGHT })),
+          ]) {
+            await page.setViewportSize(size);
+            await page.evaluate(() => document.fonts.ready.then(() => undefined));
+            const slotProbe = await page.evaluate(collectSlotLabelProbe);
+            const sims = await page.evaluate(collectSlotLabelSims);
+            if (size.width === PLANTED_WORD_VIEWPORT.width) {
+              console.log(`SLOTPROBE ${target.id} ${JSON.stringify(slotProbe)}`);
+              console.log(`SLOTSIMS ${target.id} ${JSON.stringify(sims)}`);
+            } else {
+              const overLabels = slotProbe.labels
+                .filter((label) => label.worst.over.length > 0)
+                .map((label) => ({
+                  element: label.element,
+                  worst: label.worst,
+                  parentContentWidth: label.parentContentWidth,
+                }));
+              const overSims = sims.filter((sim) => sim.worst.over.length > 0);
+              console.log(
+                `SLOTBAND ${target.id} ${size.width} ${JSON.stringify({ overLabels, overSims, sims: sims.map((sim) => `${sim.name}:${sim.hostContent}`) })}`,
+              );
+            }
+          }
           // The planted word: the page is still open in en with the override.
           const planted = PLANTED_WORD_ROWS.filter((row) => row.face === target.id);
           if (planted.length > 0) {
@@ -574,4 +595,173 @@ function collectSlotLabelProbe() {
     },
   );
   return { labels, forms };
+}
+
+// PROBE (temporary): runs inside the browser. Draws the markup of places no seeded face draws.
+function collectSlotLabelSims() {
+  const WORST = "12/22/2027(Wed)23:00–12/23/2027(Thu)01:00";
+  const WORST_OPEN = "12/22/2027(Wed)23:00";
+  const WORD = "Internationalization_Recruiting_Workspace_2026_final_xxxxxxxx";
+  const BTN =
+    "coarse-hit-height inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-input border font-sans px-3.5 py-1.5 text-meta leading-control border-border bg-surface text-fg";
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const contentBox = (element: Element) => {
+    const cs = getComputedStyle(element);
+    const r = element.getBoundingClientRect();
+    const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+    const right = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+    return { left, right, width: right - left };
+  };
+  const nameOf = (element: Element) =>
+    `${element.tagName.toLowerCase()}[${element.getAttribute("data-testid") ?? ""}].${(element.getAttribute("class") ?? "").slice(0, 60)}`;
+  const read = (element: Element, text: string) => {
+    element.textContent = text;
+    const node = element.firstChild as Text;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+    const tops = new Set(rects.map((r) => Math.round(r.top)));
+    const textRight = Math.max(...rects.map((r) => r.right));
+    const edge = Math.max(element.getBoundingClientRect().right, textRight);
+    const over: { box: string; by: number; clips: boolean }[] = [];
+    const own = contentBox(element);
+    if (textRight - own.right > 0.5)
+      over.push({ box: "own", by: round(textRight - own.right), clips: false });
+    for (
+      let a = element.parentElement;
+      a !== null && a !== document.documentElement;
+      a = a.parentElement
+    ) {
+      const box = contentBox(a);
+      if (edge - box.right > 0.5)
+        over.push({
+          box: nameOf(a),
+          by: round(edge - box.right),
+          clips: getComputedStyle(a).overflowX !== "visible",
+        });
+    }
+    return {
+      lines: tops.size,
+      elementWidth: round(element.getBoundingClientRect().width),
+      over: over.slice(0, 3),
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  };
+  const first = (selector: string) => {
+    for (const element of document.querySelectorAll(selector))
+      if (element.getClientRects().length > 0) return element;
+    return null;
+  };
+  const threadHost = () => {
+    const section = first('[data-testid="thread-slot-section"]');
+    if (section === null) return null;
+    const divs = [...section.querySelectorAll(":scope > div.space-y-3")];
+    return divs[divs.length - 1] ?? null;
+  };
+  const staffCardHost = () =>
+    first('[data-testid^="decision-schedule-confirm-"]')?.parentElement?.parentElement ?? null;
+  const detailHost = () =>
+    location.pathname.startsWith("/org/decisions/")
+      ? (first("section.rounded-card.p-5")?.parentElement ?? null)
+      : null;
+  const sims: {
+    name: string;
+    host: () => Element | null;
+    html: string;
+    texts: readonly [string, string];
+  }[] = [
+    {
+      name: "thread slot row, plain",
+      host: threadHost,
+      html: `<ul class="flex list-none flex-col gap-2 p-0"><li class="flex flex-wrap items-center gap-2"><span data-probe class="text-body text-fg">X</span><span class="text-fg-muted text-meta">Proposed</span></li></ul>`,
+      texts: [WORST, WORD],
+    },
+    {
+      name: "thread slot row, wrap-anywhere",
+      host: threadHost,
+      html: `<ul class="flex list-none flex-col gap-2 p-0"><li class="flex flex-wrap items-center gap-2"><span data-probe class="wrap-anywhere text-body text-fg">X</span><span class="text-fg-muted text-meta">Proposed</span></li></ul>`,
+      texts: [WORST, WORD],
+    },
+    {
+      name: "thread overlap button, plain",
+      host: threadHost,
+      html: `<form class="flex flex-wrap items-end gap-3 border-border border-t pt-4"><div class="flex w-full flex-col gap-2"><ul class="m-0 flex list-none flex-wrap gap-2 p-0"><li><button type="button" data-probe class="${BTN}">X</button></li></ul></div></form>`,
+      texts: [WORST, WORD],
+    },
+    {
+      name: "thread overlap button, wrap-anywhere",
+      host: threadHost,
+      html: `<form class="flex flex-wrap items-end gap-3 border-border border-t pt-4"><div class="flex w-full flex-col gap-2"><ul class="m-0 flex list-none flex-wrap gap-2 p-0"><li><button type="button" data-probe class="${BTN} wrap-anywhere">X</button></li></ul></div></form>`,
+      texts: [WORST, WORD],
+    },
+    {
+      name: "thread fit note",
+      host: threadHost,
+      html: `<form class="flex flex-wrap items-end gap-3 border-border border-t pt-4"><p data-probe class="w-full text-fg-muted text-sub">X</p></form>`,
+      texts: [`${WORST} is outside the registered availability.`, WORD],
+    },
+    {
+      name: "candidacy timeline sentence",
+      host: () => first('[data-testid="candidacy-timeline"] > li'),
+      html: `<div><p data-probe class="m-0 mt-0.5 text-body text-fg">X</p></div>`,
+      texts: [`Proposed an interview slot: ${WORST}`, WORD],
+    },
+    {
+      name: "staff card cancelled fact",
+      host: staffCardHost,
+      html: `<p data-probe class="m-0 mt-1 text-fg-muted text-sub">X</p>`,
+      texts: [`The interview on ${WORST_OPEN} was cancelled on 12/22/2027.`, WORD],
+    },
+    {
+      name: "engagement rail line",
+      host: () =>
+        first('[data-testid="engagement-view-thread"], [data-testid="engagement-back-home"]')
+          ?.parentElement ?? null,
+      html: `<p data-probe class="m-0 text-fg text-meta">X</p>`,
+      texts: [`Interview: ${WORST}`, WORD],
+    },
+    {
+      name: "schedule context list",
+      host: detailHost,
+      html: `<section class="rounded-card border border-border-soft bg-surface p-5 shadow-card"><ul class="m-0 mt-3 list-none space-y-1 p-0"><li data-probe class="text-fg text-meta">X</li></ul></section>`,
+      texts: [WORST, WORD],
+    },
+    {
+      name: "slide-over sentence",
+      host: () => first('[data-testid="panel-title"]')?.closest('[role="dialog"]') ?? null,
+      html: `<div class="isolate flex flex-col gap-4 p-6"><div><p data-probe class="m-0 text-body text-fg">X</p></div></div>`,
+      texts: [`Agreed: ${WORST}, ${WORST}`, WORD],
+    },
+    {
+      name: "calendar sheet line",
+      host: () => (location.pathname.endsWith("/calendar") ? document.body : null),
+      html: `<div class="border border-border bg-surface p-4 shadow-card fixed inset-x-0 bottom-0 max-h-availability-sheet overflow-auto rounded-t-card"><p data-probe class="m-0 text-meta">X</p></div>`,
+      texts: [WORST, WORD],
+    },
+  ];
+  const out = [];
+  for (const sim of sims) {
+    const host = sim.host();
+    if (host === null) continue;
+    const holder = document.createElement("div");
+    holder.innerHTML = sim.html;
+    const root = holder.firstElementChild as Element;
+    host.appendChild(root);
+    const target = (
+      root.matches("[data-probe]") ? root : root.querySelector("[data-probe]")
+    ) as Element;
+    const cs = getComputedStyle(target);
+    const parent = target.parentElement as Element;
+    out.push({
+      name: sim.name,
+      host: nameOf(host),
+      hostContent: round(contentBox(host).width),
+      parentContent: round(contentBox(parent).width),
+      fontSize: cs.fontSize,
+      worst: read(target, sim.texts[0]),
+      word: read(target, sim.texts[1]),
+    });
+    root.remove();
+  }
+  return out;
 }
