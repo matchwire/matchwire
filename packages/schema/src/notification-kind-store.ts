@@ -1,4 +1,5 @@
 import { additionStore } from "./addition-store";
+import type { NotificationKindSend } from "./notification-kind-send";
 
 /**
  * The notification kinds added beside the core ones, kept in the shared cell
@@ -19,12 +20,19 @@ export interface StoredNotificationKindAddition {
   readonly description: string;
   readonly subjectDescription?: string;
   readonly displayName: Readonly<Record<string, string>>;
+  readonly send?: NotificationKindSend;
+}
+
+function deepFrozenCopy<Value>(value: Value): Value {
+  if (typeof value !== "object" || value === null) return value;
+  return Object.freeze(
+    Object.fromEntries(Object.entries(value).map(([key, field]) => [key, deepFrozenCopy(field)])),
+  ) as Value;
 }
 
 const store = additionStore<StoredNotificationKindAddition>(
   Symbol.for("matchwire.schema.notification-kinds.v1"),
-  (addition) =>
-    Object.freeze({ ...addition, displayName: Object.freeze({ ...addition.displayName }) }),
+  deepFrozenCopy,
   "The notification kinds were already read in this process, so the kinds added beside the " +
     "core ones can no longer change: validators that embed the vocabulary keep what they " +
     "first resolved. Add them once, at boot, before anything validates or lists a kind.",

@@ -673,7 +673,9 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   and an added kind declares its one class in its entry.
   An announcement kind (or arm) never rides the human channels (email/push):
   the preference rows admit only work-armed kinds, and arm-split kinds
-  select channels at the fire point; machine channels (webhook/in_app/MCP
+  select channels at the fire point. The one exception is an added
+  announcement whose recipient asked for it on another screen
+  (`send.control.askedFor`); machine channels (webhook/in_app/MCP
   reads) carry every class.
   Human settings surfaces are realm projections of those rows, never the
   global list verbatim: the candidate API and UI admit only

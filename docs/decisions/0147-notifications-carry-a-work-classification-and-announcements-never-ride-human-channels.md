@@ -33,10 +33,17 @@ in its entry, and the boot refuses an entry whose class is not one of the
 five.
 
 The classification governs the HUMAN channels only: a kind (or arm) classified
-`announcement` is never delivered to email/push/sms (SMS additionally admits
-only the `NOTIFICATION_SMS_KINDS` identity, so the work-class gate
-is subsumed there, but the norm names it a human channel so a future widening
-of that identity re-asks this question). Machine channels — webhook,
+`announcement` is never delivered to email/push/sms, with one exception for
+email and push. A kind that a loaded module adds may go out as an announcement
+to a person who asked for that very notice on another screen (`send.control`
+is `askedFor`, ADR-0068). The reason for the rule is that notices nobody asked
+for teach people to ignore the channel, and it does not hold for a notice that
+the person switched on. The email ends with the sentence that says where to
+stop it. The boot refuses an added announcement with a line in the settings,
+because a line there is on by default and nobody asked for it.
+SMS additionally admits only the `NOTIFICATION_SMS_KINDS` identity, so the
+work-class gate is subsumed there, but the norm names it a human channel so a
+future widening of that identity re-asks this question. Machine channels — webhook,
 in_app rows, MCP delivery reads — carry every class unchanged. Enforcement is
 two-layered:
 
@@ -50,7 +57,8 @@ two-layered:
   sides) ride the `interview_schedule_updated`
   row so one schedule switch governs every schedule motion — and every
   channel gate and preference read consults the fold, never the kind
-  directly. Realm projections of the rows now exist on both sides:
+  directly. An added kind is never in this list. Its own `send` takes the
+  place of the row, and `externalNotificationSettingFor` answers for both. Realm projections of the rows now exist on both sides:
   `CANDIDATE_NOTIFICATION_PREFERENCE_KINDS` and
   `STAFF_NOTIFICATION_PREFERENCE_KINDS`. The function
   `staffNotificationPreferenceRowsFor` selects rows by membership role.
@@ -77,6 +85,9 @@ two-layered:
 - **A fifth work class for records/outcomes** — the four work classes are the
   adjudication's fixed vocabulary; outcome presentation is the landing
   surface's job (the settled-decision fold), not a delivery class.
+- **Give an added announcement a work class so that it may go out** — the
+  class would then say that the receiver has something to do when they do not,
+  and machine consumers read the class too.
 - **Remove `candidacy_stage_changed` from external channels entirely** — the
   offer and the decline are the two moments a candidate must not miss;
   removing them breaks return visits. Keeping all arms external sends
@@ -85,7 +96,8 @@ two-layered:
 ## Consequences
 
 - Email/push/sms become a working channel by construction: everything arriving
-  is a decision, an exception, or a deadline. Recipients can trust the
+  is a decision, an exception, a deadline, or a notice the recipient asked
+  for. Recipients can trust the
   channel's weight.
 - Adding a kind now requires declaring its work class (typecheck-forced), and
   adding an external-channel kind requires a WORK arm (test-forced) — the
