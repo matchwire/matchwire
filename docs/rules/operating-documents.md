@@ -24,11 +24,11 @@ For example, edit `harness/.apm/skills/ship-issue/SKILL.md` to change how
 to open a PR. In a prompt assigning that task to a child, name the procedure
 and supply the facts for this assignment. Leave the steps in the skill.
 
-Do not write steps that only one task uses in `AGENTS.md`. Every agent
-must read `AGENTS.md` for every piece of work. If it holds the steps of
-one task, agents that are doing unrelated work read those steps every
-time too. Write the steps in the skill for that task or in a rule file.
-In `AGENTS.md`, leave only one sentence of this kind: “Before this task,
+Do not put steps in `AGENTS.md` if only one task uses them. Every agent
+reads `AGENTS.md` for every piece of work. If it holds the steps of one
+task, agents that are doing unrelated work read those steps every time
+too. Write the steps in the skill for that task or in a rule file. In
+`AGENTS.md`, leave only one sentence of this kind: “Before this task,
 read this document.”
 
 ## Write the instruction
@@ -41,8 +41,8 @@ reasons.
 
 ### State the rule in the first sentence
 
-In the first sentence, say what the reader must do or must not do. The
-name of a command alone is not enough. A reader who does not know the
+In the first sentence, say what the reader must do or must not do. Do
+not give only the name of a command. A reader who does not know the
 command cannot tell what is forbidden. Write the name of the command at
 the step where the reader types it.
 
@@ -52,14 +52,14 @@ Write: Do not rewrite the history of a branch that other people may be
        using.
 ```
 
-Then say who does what, and when. Also say how to check that it worked
-and how to recover when it fails.
+Then say who does what, and when. Also say how to check that the step
+worked and how to recover if it failed.
 
 ### Give the reason for a condition or a prohibition
 
-When you write “only when” or “do not”, write the reason right beside it.
-A reader who knows the reason can judge whether the rule applies to the
-case in front of them. Without a reason, the condition looks pointless
+When you write “only when” or “do not”, write the reason right beside
+it. A reader who knows the reason can judge whether the rule applies to
+the case that they face. Without a reason, the condition looks pointless
 and readers stop following it. Write as much of the reason as the reader
 needs. Two sentences are usually enough.
 
@@ -94,14 +94,14 @@ Avoid: the branch claim record path
 Write: the location of the file that records who claimed the branch
 ```
 
-### Do not leave an instruction to symbols or parentheses
+### Do not put an instruction in symbols or parentheses
 
-Write every instruction as sentences. Do not put part of an instruction
-in an arrow, a symbol or parentheses. An arrow can mean “after that”,
-“becomes” or “because of”, so the reader cannot tell which meaning you
-intend. Readers take words in parentheses as an aside that they may
-skip. Use parentheses only for something that the reader can skip
-without harm, such as the explanation of an abbreviation.
+Write every instruction in full sentences. Do not put part of an
+instruction in an arrow, a symbol or parentheses. An arrow can mean
+“after that”, “becomes” or “because of”, so the reader cannot tell which
+meaning you intend. Readers take words in parentheses as an aside that
+they may skip. Use parentheses only for something that the reader can
+skip without harm, such as the explanation of an abbreviation.
 
 ```text
 Avoid: Claim → draft → approval (maintainer only) → build.
@@ -111,11 +111,11 @@ Write: First claim the issue, then draft the plan. Only the maintainer
 
 ### Do not write the number of a decision record
 
-A decision record is a document that keeps the reason why a rule was
-decided. Decision records are in `docs/decisions/`. Do not write the
-number of a decision record in a document that gives instructions. The
-reason, written in sentences beside the rule, is enough. A number alone
-gives the reader nothing that they can do.
+A decision record is a document that records why a rule was made.
+Decision records are in `docs/decisions/`. Do not write the number of a
+decision record in a document that gives instructions. The reason,
+written in sentences beside the rule, is enough. The reader cannot do
+anything with a number alone.
 
 There is only one exception. When opening or editing a decision record
 is one of the steps, write the name of the file in that step.
@@ -133,7 +133,7 @@ Write: Keep each file below its limit. Do not raise a limit. If you
 - Use bold, capitals and strong words such as “absolutely” only for what
   you really mean to forbid. When every rule is emphasized, the reader
   cannot tell which ones matter.
-- For work that you hand to another agent, write only the name of its
+- For work that you give to another agent, write only the name of its
   procedure. Do not copy the steps. When the original procedure changes,
   the copy stays out of date.
 

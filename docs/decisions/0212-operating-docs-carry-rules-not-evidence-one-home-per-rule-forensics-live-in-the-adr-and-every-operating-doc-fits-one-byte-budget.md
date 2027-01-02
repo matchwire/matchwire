@@ -11,6 +11,8 @@ of `packages/harness` and `scripts/`, the long sentences that the first pass
 left in the operating docs repaired, and five insider terms replaced in the
 operating docs, the tools and every ADR. The revision on 2026-12-13
 specifies which evidence the ADR retains when an operating doc shrinks.
+The revision on 2027-01-02 lets a rule carry as much reason as its reader
+needs and retires the pointer from a rule to its ADR.
 
 ## Context
 
@@ -53,9 +55,10 @@ was made and what else was weighed, for whoever changes a rule or wants its
 reason. When a document that holds rules and an ADR disagree, the document
 that holds rules wins and the ADR is corrected.
 
-**Rules, not evidence.** An operating doc states each rule as an imperative,
-with at most one clause of reason, plus a pointer to the ADR or issue that
-holds the evidence. Incident forensics — dates, durations, counts, PR numbers,
+**Rules, not evidence.** An operating doc states each rule as an imperative
+and gives the reason beside every condition and every prohibition, in as many
+sentences as the reader needs. Two are usually enough. It carries no ADR
+number. Incident forensics — dates, durations, counts, PR numbers,
 measured transcripts — live in the ADR (or the GitHub issue) and never in the
 operating doc. When a new incident earns a rule, the rule goes into the
 operating doc and the evidence the rule rests on goes into the ADR, in the
@@ -64,21 +67,24 @@ failure and the measurements that sized a number in the rule. The rest of the in
 narrative, the order things were tried in and measurements no number rests on
 stay in that PR's spec and in git history.
 
-**References point at evidence, not authority.** A rule must stand on its own
-— the imperative plus its one-clause reason is what a reader follows; nobody
-should have to open an ADR to comply. The trailing pointer (at most one per
-rule, and only where an ADR or issue actually holds the evidence) exists for
-the EDITOR: it is where a rule's evidence moves to, and what stops
-a later editor from relitigating or silently reversing a settled decision.
-Pointers that decorate rather than locate — a second citation for the same
-rule, a citation on a rule whose enforcing gate already names the remedy in
-its error message — are dropped. This is the shape mature agent-instruction
-files in the wild use: rules imperative and self-contained, a per-rule "see
-§/decision" pointer where a canonical document holds more, and a single
-check-the-decision-ledger pointer for doubt (e.g. openai/codex's `AGENTS.md`
+**A rule stands on its own.** The imperative plus its reason is what a reader
+follows; nobody should have to open an ADR to comply. Until 2027-01-02 the
+reason was limited to one clause and a rule could end with one pointer to the
+ADR or issue that holds its evidence. Both are retired. A condition whose
+reason did not fit one clause looked arbitrary to a reader who had not seen
+the work behind it, and such a reader cannot judge whether the rule covers
+the case that they face. A number gave that reader nothing to do: it
+interrupted the instruction and sent them to a document that holds no rule.
+The pointer had existed for the editor, to show where a rule's evidence
+lives and to stop a settled decision from being reversed unnoticed. The
+editor now finds the record through `docs/decisions/README.md`, and
+`AGENTS.md` already tells them to read the existing ADR before revising a
+decision. One exception remains: when opening or editing an ADR is itself a
+step, that step names the file. The pointer was the shape that
+agent-instruction files in the wild use (e.g. openai/codex's `AGENTS.md`
 citing lint canon and an exemplar PR per rule; pycaret's citing
 `DECISIONS.md` — "if an option feels wrong, check here; it's probably already
-been litigated").
+been litigated"). It was weighed again and dropped for the reasons above.
 
 **One home per rule.** Every rule has exactly one home in a document that
 holds rules; other docs reference it rather than restate it. A rule that
@@ -108,8 +114,8 @@ share one red line, enforced in `packages/harness/src/harness-pins.test.mjs`, se
 because a budget on some documents moves their growth into the documents that
 have none: in September the growth left `AGENTS.md` for `LOOP.md` and the
 skills, and on 2026-12-14 it left `AGENTS.md` for the ADRs (ADR-0003). When a
-doc reaches the line, its evidence and history move into the ADR that the
-rule cites, or a rule is retired. A rule itself never moves into an ADR: it
+doc reaches the line, its evidence and history move into the corresponding
+ADR, or a rule is retired. A rule itself never moves into an ADR: it
 goes by the order of rule homes in `docs/README.md` §Document kinds — a check
 first, then the rule file of the one surface it binds, and `AGENTS.md` only
 when it binds every unit. A rule file at the line is split by surface. The
@@ -121,8 +127,8 @@ instruction to verify, re-check, or double-check work the model already
 performs is removed, because it compounds with the model's own behaviour
 and adds cost without improving results; emphatic restatement (capitals,
 bold, "never assume") is kept only on the words that carry a rule's limit;
-a rule's story — why it exists, what it was measured against — is one clause
-or a pointer; and a passage a child procedure already reads (its own steps,
+a rule's reason stays beside the rule, and what it was measured against goes
+to the ADR; and a passage a child procedure already reads (its own steps,
 the dispatch mechanics) is referenced by name, never restated. The pass
 took roughly 40% off `LOOP.md` and `unit` and a quarter off `AGENTS.md`
 without retiring a pinned rule; passages other guard suites pin by shape (the
@@ -131,8 +137,8 @@ wording.
 
 **The budget is not met by compressing the sentence.** Under a byte
 budget a writer does what a model does under pressure for short output: drops
-`that` and `which`, chains nouns, and coins short terms on the spot. When a doc reaches its line, move evidence into the ADR that the rule
-cites, or retire a rule; do not shorten a sentence by any of those three
+`that` and `which`, chains nouns, and coins short terms on the spot. When a doc reaches its line, move evidence into the corresponding ADR,
+or retire a rule; do not shorten a sentence by any of those three
 means. When a repair makes a sentence readable and longer, move evidence out
 of the same doc to make room. When there is no room, list the repair as left
 over and keep the line where it is.
@@ -327,7 +333,7 @@ What is left, and why:
   maps every prior rule to a new home or an explicit retirement, and the pin
   suite is that map's enforcement.
 - Risk: a nuance that lived only in a narrative is lost. Mitigation: the
-  narratives' ADRs and issues remain linked from each rule, and a lost nuance
-  that bites again returns as a rule with its own pointer.
+  narratives stay in their ADRs and issues, and a lost nuance that bites
+  again returns as a rule with its reason beside it.
 - Follow-up: `docs/domain-conventions.md` (same standing, ADR-0003) is not
   covered here and gets the same treatment on its own decision.
