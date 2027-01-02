@@ -10,6 +10,10 @@ Two rows show an earlier title and property under **Formerly** and
 changed what the tests check. The earlier wording records the difference.
 Both rows remain protected.
 
+In `scripts/workflow-release.test.mjs`, “the two halves” refers to the two
+jobs that run release-please, `tag` and `pull-request`. The separate
+`first-release` job runs no release-please step.
+
 See [Text pins that stay](../rules/test-retirement.md#text-pins-that-stay)
 for the types, partial coverage and how to handle a missing or uncertain match.
 
