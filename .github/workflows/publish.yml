@@ -246,10 +246,13 @@ jobs:
     name: publish (${{ github.ref_name }})
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
-    # Write permission stays on the one job that pushes to the registry.
+    # Only a `v*` tag may deploy to this environment, so only a tag's run reads
+    # its secret MW_PUBLISH_TOKEN, a classic token with `write:packages` alone.
+    # The packages give this repository Read, so the job's own token can write
+    # them in no job. An empty secret turns this job red (ADR-0041).
+    environment: publish
     permissions:
       contents: read
-      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -278,7 +281,7 @@ jobs:
           printf '%s\n' '@matchwire:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' 'minimum-release-age=0' > "$HOME/.npmrc"
       - name: Publish in dependency order, skipping versions the registry already holds
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.MW_PUBLISH_TOKEN }}
         run: |
           pnpm -r publish --no-git-checks --report-summary
           echo "published this run: $(jq '.publishedPackages | length' pnpm-publish-summary.json)"
@@ -287,7 +290,7 @@ jobs:
       # pnpm skipped because the registry already held it.
       - name: This run sent every one of the seventeen, and the registry serves them as sent
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.MW_PUBLISH_TOKEN }}
         run: node scripts/release-publish-readback.mjs "$GITHUB_REF_NAME" pnpm-publish-summary.json
 
   smoke:

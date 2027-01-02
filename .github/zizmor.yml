@@ -47,8 +47,9 @@ rules:
   use-trusted-publishing:
     ignore:
       # The seventeen workspace packages publish to the org-private GitHub
-      # Packages registry with GITHUB_TOKEN (`packages: write` on the one job),
-      # and that registry has no trusted-publishing exchange to prefer. The
+      # Packages registry with the token of the environment `publish`, which
+      # admits `v*` tags only, and that registry has no trusted-publishing
+      # exchange to prefer. The
       # audit's suggestion would arrive with a move to npmjs: trusted
       # publishing + provenance replace the token there (ADR-0041).
       - publish.yml
