@@ -1,6 +1,13 @@
 import type { Interval } from "@matchwire/schema";
-import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
-import { candidacies, interviewSlots, jobStaffAssignments, requisitions } from "./schema";
+import { and, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { agreementSeatStaffSql } from "./job-visibility";
+import {
+  agreements,
+  candidacies,
+  interviewSlots,
+  jobStaffAssignments,
+  requisitions,
+} from "./schema";
 import type { RequisitionSeat } from "./seat";
 import { seatStaffAddressees } from "./seat-staff";
 import type { AnyDb, Transaction } from "./transaction";
@@ -85,8 +92,21 @@ export async function confirmedTimes(
         inArray(jobStaffAssignments.personId, personIds),
       ),
     );
+  // Resolve all agreement attendees in the same statement as the job bookings.
+  const attended = db
+    .select({ id: agreements.id })
+    .from(agreements)
+    .where(
+      and(
+        eq(agreements.organizationId, organizationId),
+        sql`EXISTS (
+          SELECT 1 FROM unnest(${sql.param(personIds)}::uuid[]) AS attendee(person_id)
+          WHERE ${agreementSeatStaffSql(organizationId, sql`attendee.person_id`)}
+        )`,
+      ),
+    );
   const rows = await db
-    .select({ startsAt, endsAt, agreementId: requisitions.agreementId })
+    .select({ startsAt, endsAt })
     .from(interviewSlots)
     .innerJoin(candidacies, eq(candidacies.id, interviewSlots.candidacyId))
     .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
@@ -94,18 +114,8 @@ export async function confirmedTimes(
       and(
         during,
         eq(interviewSlots.organizationId, organizationId),
-        or(inArray(requisitions.jobId, assigned), isNotNull(requisitions.agreementId)),
+        or(inArray(requisitions.jobId, assigned), inArray(requisitions.agreementId, attended)),
       ),
     );
-  for (const { agreementId, startsAt, endsAt } of rows) {
-    if (
-      agreementId === null ||
-      (await attendingStaff(db, organizationId, { kind: "agreement", agreementId })).some((id) =>
-        personIds.includes(id),
-      )
-    ) {
-      times.push({ startsAt, endsAt });
-    }
-  }
-  return times;
+  return [...times, ...rows];
 }

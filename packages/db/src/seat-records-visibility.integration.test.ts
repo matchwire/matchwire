@@ -18,6 +18,7 @@ import {
   openEvaluationRequestsFor,
   saveEvaluationRequestItemAnswers,
 } from "./evaluation-requests";
+import { confirmedTimes } from "./interview-busy-times";
 import { publishInterviewCompletionNotifications } from "./interview-completion-notifications";
 import {
   cancelInterviewSlot,
@@ -51,6 +52,7 @@ import {
   createTestDb,
   first,
   reachMutualForTest,
+  recordingDb,
   seedConversationInterviewSlotForTest,
   seedEngineExposure,
   type TestDb,
@@ -178,7 +180,12 @@ async function agreeInChat(name: string, jobId: string, recorder: Person): Promi
  * and (where the seat has a second interviewer) one still open, a stage
  * move and a reasoned decline.
  */
-async function fillSeat(seat: Seat, actor: Person, interviewers: Person[]): Promise<void> {
+async function fillSeat(
+  seat: Seat,
+  actor: Person,
+  interviewers: Person[],
+  completedHour = -3,
+): Promise<void> {
   const propose = (hours: number) =>
     seedConversationInterviewSlotForTest(t.db, context(), {
       topic: { kind: "agreement", agreementId: seat.agreementId },
@@ -192,7 +199,7 @@ async function fillSeat(seat: Seat, actor: Person, interviewers: Person[]): Prom
   const candidacyId = cancelled.candidacyId as string;
   await propose(72);
   await reproposeInterviewSlots(t.db, context(), { candidacyId, actorPersonId: actor.id });
-  const done = await propose(-3);
+  const done = await propose(completedHour);
   await confirmInterviewSlot(t.db, context(), { slotId: done.id, actorPersonId: actor.id });
   await publishInterviewCompletionNotifications(t.db);
   if (interviewers.length === 0) {
@@ -310,8 +317,27 @@ beforeEach(async () => {
     threadId: answered.threadId as string,
     person: proposed,
   };
-  await fillSeat(open, owner, [interviewer, secondInterviewer]);
-  await fillSeat(jobless, admin, []);
+  // The same interviewers will also attend the later interviews on other seats.
+  await fillSeat(open, owner, [interviewer, secondInterviewer], -7);
+  await fillSeat(jobless, admin, [], -9);
+});
+
+it("checks staff on multiple agreements in one query after checking the candidate", async () => {
+  const window = { startsAt: hoursFromNow(-10), endsAt: hoursFromNow(0) };
+  const busy = async (...staff: Person[]) => {
+    const { db, queries } = recordingDb(t.pool);
+    const times = await confirmedTimes(db, kept.person.id, window, {
+      organizationId,
+      personIds: staff.map((person) => person.id),
+    });
+    expect(queries.length).toBeLessThanOrEqual(2);
+    return times;
+  };
+  // The two interviewers share the public job. Only the admin
+  // attends the jobless one, and the unassigned member attends neither.
+  expect(await busy(outsider)).toEqual([]);
+  expect(await busy(interviewer)).toHaveLength(1);
+  expect(await busy(interviewer, secondInterviewer, admin)).toHaveLength(2);
 });
 
 /** Every staff read of a seat's records, as one reader — the reads whose answers the suite compares. */
@@ -604,12 +630,16 @@ describe("the list form of the seat's rule", () => {
 
 describe("what a seat for agreed terms sends and counts follows the seat (ADR-0149, ADR-0229)", () => {
   /** The seat's record reaches `offered` with the name closed, and the person answers the ask the offer filed. */
-  async function answerIdentityAsk(seat: Seat, actor: Person): Promise<string[]> {
+  async function answerIdentityAsk(
+    seat: Seat,
+    actor: Person,
+    completedHour: number,
+  ): Promise<string[]> {
     const slot = await seedConversationInterviewSlotForTest(t.db, context(), {
       topic: { kind: "agreement", agreementId: seat.agreementId },
       personId: seat.person.id,
-      startsAt: hoursFromNow(-3),
-      endsAt: hoursFromNow(-2),
+      startsAt: hoursFromNow(completedHour),
+      endsAt: hoursFromNow(completedHour + 1),
     });
     await confirmInterviewSlot(t.db, context(), { slotId: slot.id, actorPersonId: actor.id });
     await withdrawConsent(t.db, {
@@ -643,11 +673,11 @@ describe("what a seat for agreed terms sends and counts follows the seat (ADR-01
   const tokensOf = (people: Person[]) => people.map((person) => person.subjectToken).sort();
 
   it("the receipt of an answered identity ask reaches the staff the seat exists for, and nobody else", async () => {
-    expect(await answerIdentityAsk(kept, owner)).toEqual(
+    expect(await answerIdentityAsk(kept, owner, -5)).toEqual(
       tokensOf([owner, interviewer, secondInterviewer, leaving]),
     );
     const everyone = await agreeInChat("All Candidates", openJobId, owner);
-    expect(await answerIdentityAsk(everyone, owner)).toEqual(
+    expect(await answerIdentityAsk(everyone, owner, -3)).toEqual(
       tokensOf([owner, interviewer, secondInterviewer, leaving, outsider, admin]),
     );
   });
