@@ -15,11 +15,18 @@
 // the first line that fails decides. A file that cannot be opened is
 // `file-type` at the moment it is opened; an error while reading an open file is thrown, not returned.
 //
-// `verdict.json` is exactly `serializeUpdateVerdict(verdict)`: nine keys in a
+// `verdict.json` is exactly `serializeUpdateVerdict(verdict)`: ten keys in a
 // fixed order, two-space indentation, one trailing line feed, UTF-8 with no
 // byte-order mark, at most 16 KiB. Comparing the bytes with that serialization
 // is what turns away a repeated key, which a JSON parser reads silently as the
 // last one.
+//
+// The key `measures` holds three counts of the run that the sealing
+// stage took outside the agent's container. The form before it had the other
+// nine keys and the schema `UPDATE_VERDICT_SCHEMA_BEFORE_MEASURES`. A reader
+// is started on one day and its pair is carried on a later one, so
+// `readUpdateVerdict` reads that form too, chosen by the value of `schema`
+// and held to its own canonical bytes; nothing writes it any more.
 //
 // `fix.patch` is the byte stream of
 //   git -c core.quotePath=false diff --cached --binary --full-index \
@@ -57,7 +64,9 @@ import {
 import { basename, join, resolve } from "node:path";
 import { inflateSync } from "node:zlib";
 
-export const UPDATE_VERDICT_SCHEMA = "matchwire.update-verdict/1";
+export const UPDATE_VERDICT_SCHEMA = "matchwire.update-verdict/2";
+/** The schema of the form that has no `measures`; it is read and never written. */
+export const UPDATE_VERDICT_SCHEMA_BEFORE_MEASURES = "matchwire.update-verdict/1";
 export const VERDICT_FILE = "verdict.json";
 export const PATCH_FILE = "fix.patch";
 export const VERDICT_MAX_BYTES = 16 * 1024;
@@ -83,9 +92,19 @@ export const VERDICT_KEYS = [
   "verdict",
   "reason",
   "patch",
+  "measures",
   "producedAt",
 ];
+const VERDICT_KEYS_BEFORE_MEASURES = VERDICT_KEYS.filter((key) => key !== "measures");
 const PATCH_KEYS = ["file", "sha256", "bytes"];
+/**
+ * The keys of `measures`, in the order they are written: the whole seconds the
+ * agent's container ran, the requests the model relay forwarded and the reads
+ * the egress relay sent to the package registry.
+ */
+export const MEASURE_KEYS = ["agentSeconds", "modelRequests", "registryRequests"];
+/** The most one measure may be. */
+export const MEASURE_MAX = 1_000_000;
 
 /** Every `code` a refusal carries, in the order the checks run. */
 export const REFUSAL_CODES = [
@@ -96,7 +115,7 @@ export const REFUSAL_CODES = [
   "verdict-size", // verdict.json is empty or over 16 KiB
   "verdict-encoding", // a byte-order mark, or bytes that are not UTF-8
   "verdict-json", // not JSON, or not one object
-  "verdict-keys", // the form's keys (or the three of `patch`) are not exactly these, in this order
+  "verdict-keys", // the form's keys (or the three of `patch` or of `measures`) are not exactly these, in this order
   "verdict-field", // a value is outside its form; `reason` names the key
   "verdict-form", // the bytes are not the canonical serialization (a repeated key lands here)
   "dir-name", // the directory is not named as the form names it (pr-<pullRequest>-<headSha>)
@@ -187,6 +206,12 @@ function isPatchRecord(value) {
 export const isCommitId = (value) => typeof value === "string" && SHA1.test(value);
 /** `patch` is null or the record of `fix.patch`; it is checked against `verdict` afterwards. */
 export const isPatch = (value) => value === null || isPatchRecord(value);
+/** `measures` is an object whose every value is a whole number from 0 to `MEASURE_MAX`. */
+const isMeasures = (value) =>
+  isPlainObject(value) &&
+  MEASURE_KEYS.every(
+    (key) => Number.isSafeInteger(value[key]) && value[key] >= 0 && value[key] <= MEASURE_MAX,
+  );
 
 /** The form of each key's value. */
 const FIELD_FORMS = {
@@ -198,6 +223,7 @@ const FIELD_FORMS = {
   verdict: (value) => VERDICTS.includes(value),
   reason: isReason,
   patch: isPatch,
+  measures: isMeasures,
   producedAt: isInstant,
 };
 
@@ -213,11 +239,15 @@ export function serializeVerdict(verdict, keys) {
     const { file, sha256, bytes } = ordered.patch;
     ordered.patch = { file, sha256, bytes };
   }
+  if (isPlainObject(ordered.measures)) {
+    const { agentSeconds, modelRequests, registryRequests } = ordered.measures;
+    ordered.measures = { agentSeconds, modelRequests, registryRequests };
+  }
   return `${JSON.stringify(ordered, null, 2)}\n`;
 }
 
 /**
- * The bytes of `verdict.json` for a verdict object, as text: the nine keys in
+ * The bytes of `verdict.json` for a verdict object, as text: the ten keys in
  * their order, two-space indentation, one trailing line feed. It validates
  * nothing; `readUpdateVerdict` is the check.
  */
@@ -230,11 +260,24 @@ export function serializeUpdateVerdict(verdict) {
  * `verdict.json` in their order, the form of each key's value, and the
  * directory's name, as a pattern for a refusal and as the name of one verdict.
  */
-const UPDATE_FORM = {
-  keys: VERDICT_KEYS,
-  fields: FIELD_FORMS,
+const UPDATE_FORM_BEFORE_MEASURES = {
+  keys: VERDICT_KEYS_BEFORE_MEASURES,
+  fields: {
+    ...FIELD_FORMS,
+    schema: (value) => value === UPDATE_VERDICT_SCHEMA_BEFORE_MEASURES,
+  },
   directoryPattern: "pr-<pullRequest>-<headSha>",
   directoryName: (verdict) => `pr-${verdict.pullRequest}-${verdict.headSha}`,
+};
+const UPDATE_FORM = {
+  ...UPDATE_FORM_BEFORE_MEASURES,
+  keys: VERDICT_KEYS,
+  fields: FIELD_FORMS,
+  // A verdict that names the earlier schema is held to the earlier form, whole.
+  select: (verdict) =>
+    verdict.schema === UPDATE_VERDICT_SCHEMA_BEFORE_MEASURES
+      ? UPDATE_FORM_BEFORE_MEASURES
+      : UPDATE_FORM,
 };
 
 /** At most `max` bytes of a regular file, opened without following a link; a longer file is `sizeCode`. */
@@ -285,7 +328,7 @@ function listPair(dir) {
   return names;
 }
 
-function parseVerdict(bytes, form) {
+function parseVerdict(bytes, given) {
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
     refuse("verdict-encoding", `${VERDICT_FILE} starts with a byte-order mark`);
   }
@@ -302,11 +345,15 @@ function parseVerdict(bytes, form) {
     refuse("verdict-json", `${VERDICT_FILE} is not JSON`);
   }
   if (!isPlainObject(verdict)) refuse("verdict-json", `${VERDICT_FILE} is not one object`);
+  const form = given.select?.(verdict) ?? given;
   if (!sameKeys(verdict, form.keys)) {
     refuse("verdict-keys", `the keys are not exactly ${form.keys.join(", ")} in that order`);
   }
   if (isPlainObject(verdict.patch) && !sameKeys(verdict.patch, PATCH_KEYS)) {
     refuse("verdict-keys", `the keys of patch are not exactly ${PATCH_KEYS.join(", ")}`);
+  }
+  if (isPlainObject(verdict.measures) && !sameKeys(verdict.measures, MEASURE_KEYS)) {
+    refuse("verdict-keys", `the keys of measures are not exactly ${MEASURE_KEYS.join(", ")}`);
   }
   for (const key of form.keys) {
     if (!form.fields[key](verdict[key])) refuse("verdict-field", `${key} is outside its form`);
@@ -532,7 +579,10 @@ function parsePatch(bytes) {
  *
  * @param {string} dir the pair's directory
  * @param {{keys: string[], fields: Record<string, (value: unknown) => boolean>,
- *   directoryPattern: string, directoryName: (verdict: object) => string}} form
+ *   directoryPattern: string, directoryName: (verdict: object) => string,
+ *   select?: (verdict: object) => object}} form `select` is handed the parsed
+ *   object and returns the form it is held to, when a reader takes two
+ *   forms; both forms name their directory alike.
  * @returns {{ ok: true, verdict: object, patchBytes: Buffer | null, patchPaths: string[] }
  *   | { ok: false, code: string, reason: string }}
  */
@@ -572,7 +622,8 @@ export function readVerdictPair(dir, form) {
  * @param {string} dir the directory `pr-<pullRequest>-<headSha>`
  * @returns {{ ok: true, verdict: object, patchBytes: Buffer | null, patchPaths: string[] }
  *   | { ok: false, code: string, reason: string }}
- *   `verdict` is the parsed `verdict.json`. For `fixed`, `patchBytes` is
+ *   `verdict` is the parsed `verdict.json`: the ten keys, or the nine of
+ *   the form before `measures`. For `fixed`, `patchBytes` is
  *   `fix.patch` as read and `patchPaths` the paths it changes, in its order;
  *   for the other two verdicts they are `null` and `[]`. A refusal's `code` is
  *   one of `REFUSAL_CODES` and its `reason` one line. An error while reading
