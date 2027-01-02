@@ -108,6 +108,10 @@ const readerRun = (id, extra = {}) => ({
   ...extra,
 });
 
+/** The measures every pair here carries unless a test names others, and how a line ends with them. */
+const MEASURES = { agentSeconds: 612, modelRequests: 41, registryRequests: 2380 };
+const MEASURED = " agent-seconds=612 model-requests=41 registry-requests=2380";
+
 /** The bytes of a pair's `verdict.json` for one pull request. */
 function verdictOf(pr, verdict, extra = {}) {
   return {
@@ -119,6 +123,7 @@ function verdictOf(pr, verdict, extra = {}) {
     verdict,
     reason: `${MARK} reason`,
     patch: null,
+    measures: MEASURES,
     producedAt: "2001-01-01T00:00:00Z",
     ...extra,
   };
@@ -322,7 +327,7 @@ const stateOf = (result, number) => / state=(\S+)/.exec(result.lines[`pr=${numbe
 const escaped = (words) =>
   words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const OUT_LINE = new RegExp(
-  `^(?:pr=\\d+(?: head=[0-9a-f]{12})? state=(?:${escaped(STATES)})(?: run=\\d+)?(?: commit=[0-9a-f]{12})?(?: code=[a-z-]+)?` +
+  `^(?:pr=\\d+(?: head=[0-9a-f]{12})? state=(?:${escaped(STATES)})(?: run=\\d+)?(?: commit=[0-9a-f]{12})?(?: code=[a-z-]+)?(?: agent-seconds=\\d+ model-requests=\\d+ registry-requests=\\d+)?` +
     `|total prs=\\d+ dispatch=\\d+ patch=\\d+ merge=\\d+ refresh=\\d+ label=\\d+ mode=(?:live|dry-run))$`,
 );
 const ERR_LINE = new RegExp(`^(?:stop code=(?:${escaped(STOP_CODES)})|${escaped([USAGE])})$`);
@@ -705,13 +710,57 @@ test("of several reader runs that hold a head's pair, the newest run's pair is t
     assert.deepEqual(
       result.out,
       [
-        `pr=7 head=${pr.head.sha.slice(0, 12)} state=reader-declined run=100`,
+        `pr=7 head=${pr.head.sha.slice(0, 12)} state=reader-declined run=100${MEASURED}`,
         "total prs=1 dispatch=0 patch=0 merge=0 refresh=0 label=1 mode=live",
       ],
       listed,
     );
     assert.equal(result.status, 0, listed);
   }
+});
+
+test("the line of a pair that was read ends with the pair's three measures, and a pair sealed before them prints none", () => {
+  const pr = pull(7);
+  const head = `pr=7 head=${pr.head.sha.slice(0, 12)}`;
+  // Declined without one read of the registry: the install was never tried.
+  const unmoved = { agentSeconds: 58, modelRequests: 9, registryRequests: 0 };
+  const declined = github({
+    pulls: [pr],
+    pairs: { 7: { run: 55, verdict: verdictOf(pr, "do-not-merge", { measures: unmoved }) } },
+  });
+  assert.deepEqual(declined.out, [
+    `${head} state=reader-declined run=55 agent-seconds=58 model-requests=9 registry-requests=0`,
+    "total prs=1 dispatch=0 patch=0 merge=0 refresh=0 label=1 mode=live",
+  ]);
+  assertFixedOutput(declined);
+
+  // The form before measures: serialized by hand, as its sealing stage wrote it.
+  const { measures, ...nineKeys } = verdictOf(pr, "do-not-merge");
+  const earlier = { ...nineKeys, schema: "matchwire.update-verdict/1" };
+  const files = { "verdict.json": `${JSON.stringify(earlier, null, 2)}\n` };
+  const before = github({ pulls: [pr], pairs: { 7: { run: 55, files } } });
+  assert.deepEqual(before.out, [
+    `${head} state=reader-declined run=55`,
+    "total prs=1 dispatch=0 patch=0 merge=0 refresh=0 label=1 mode=live",
+  ]);
+  assert.deepEqual(before.calls.gh, declined.calls.gh);
+  assertFixedOutput(before);
+  assert.deepEqual(measures, MEASURES);
+
+  // A state decided before any pair is read prints none.
+  const held = github({ pulls: [pull(7, { labels: [{ name: "needs-human" }] })] });
+  assert.equal(held.lines["pr=7"], `${head} state=needs-human`);
+  // The form allows only three whole numbers, so nothing else can reach the line.
+  const worded = {
+    ...verdictOf(pr, "do-not-merge"),
+    measures: { ...MEASURES, agentSeconds: MARK },
+  };
+  const refused = github({
+    pulls: [pr],
+    pairs: { 7: { run: 55, files: { "verdict.json": `${JSON.stringify(worded, null, 2)}\n` } } },
+  });
+  assert.equal(refused.lines["pr=7"], `${head} state=pair-invalid run=55 code=verdict-field`);
+  assertFixedOutput(refused);
 });
 
 test("a downloaded artifact is taken only as one valid pair that names this pull request's head and branch", () => {
@@ -728,9 +777,11 @@ test("a downloaded artifact is taken only as one valid pair that names this pull
   };
   for (const [expected, pair] of Object.entries(cases)) {
     const result = github({ pulls: [pr], pairs: { 7: { run: 55, ...pair } } });
+    // Only a pair that was taken ends its line with its measures.
+    const measured = expected === "reader-declined" ? MEASURED : "";
     assert.equal(
       result.lines["pr=7"],
-      `pr=7 head=${pr.head.sha.slice(0, 12)} state=${expected.replace(/( code=.*)?$/, " run=55$1")}`,
+      `pr=7 head=${pr.head.sha.slice(0, 12)} state=${expected.replace(/( code=.*)?$/, " run=55$1")}${measured}`,
     );
     // Only the valid pair is acted on: the reader declined, which is a label.
     assert.equal(result.calls.gh.length, expected === "reader-declined" ? 1 : 0, expected);
@@ -1175,7 +1226,7 @@ test("a pull request the reader declined, or passed while it is red, gets the ne
     const result = github({ pulls: [pr], ...world });
     assert.deepEqual(
       result.out,
-      [`pr=7 head=${pr.head.sha.slice(0, 12)} state=${state} run=55`, total(1)],
+      [`pr=7 head=${pr.head.sha.slice(0, 12)} state=${state} run=55${MEASURED}`, total(1)],
       state,
     );
     assert.deepEqual(result.calls.gh, [LABEL_CALL(7, "needs-human")], state);
@@ -1188,7 +1239,7 @@ test("a pull request the reader declined, or passed while it is red, gets the ne
     const refused = github({ pulls: [pr], ...world, ghWorks: false });
     assert.deepEqual(
       refused.out,
-      [`pr=7 head=${pr.head.sha.slice(0, 12)} state=label-refused run=55`, total(0)],
+      [`pr=7 head=${pr.head.sha.slice(0, 12)} state=label-refused run=55${MEASURED}`, total(0)],
       state,
     );
     assertFixedOutput(refused);
@@ -1226,7 +1277,7 @@ test("a pull request the reader declined, or passed while it is red, gets the ne
     const waits = github(redByBase([pr], { pairs: passed, ...extra }));
     assert.deepEqual(
       waits.out,
-      [`pr=7 head=${pr.head.sha.slice(0, 12)} state=checks-red run=55`, total(0)],
+      [`pr=7 head=${pr.head.sha.slice(0, 12)} state=checks-red run=55${MEASURED}`, total(0)],
       what,
     );
     assert.deepEqual(waits.calls.gh, [], what);
@@ -1742,7 +1793,10 @@ test("a patch inside the bounds becomes one commit on the branch, with the fixed
   });
   const { pr, pair } = fixedPair(repo, patch);
   const dry = apply(repo, pr, pair, { argv: ["--dry-run"] });
-  assert.equal(dry.lines["pr=7"], `pr=7 head=${repo.head.slice(0, 12)} state=would-patch run=55`);
+  assert.equal(
+    dry.lines["pr=7"],
+    `pr=7 head=${repo.head.slice(0, 12)} state=would-patch run=55${MEASURED}`,
+  );
   assert.equal(repo.tip(), repo.head);
   assert.deepEqual(dry.calls.gh, []);
 
@@ -1751,7 +1805,7 @@ test("a patch inside the bounds becomes one commit on the branch, with the fixed
   const tip = repo.tip();
   assert.notEqual(tip, repo.head);
   assert.deepEqual(result.out, [
-    `pr=7 head=${repo.head.slice(0, 12)} state=patched run=55 commit=${tip.slice(0, 12)}`,
+    `pr=7 head=${repo.head.slice(0, 12)} state=patched run=55 commit=${tip.slice(0, 12)}${MEASURED}`,
     "total prs=1 dispatch=0 patch=1 merge=0 refresh=0 label=0 mode=live",
   ]);
   assert.equal(repo.show("%P", tip), repo.head);
@@ -2006,7 +2060,7 @@ test("the reader's merge-as-is merges an untouched green head that is 14 days ol
   const result = github({ pulls: [pr], pairs });
   assert.equal(result.status, 0);
   assert.deepEqual(result.out, [
-    `pr=7 head=${pr.head.sha.slice(0, 12)} state=merged run=55`,
+    `pr=7 head=${pr.head.sha.slice(0, 12)} state=merged run=55${MEASURED}`,
     "total prs=1 dispatch=0 patch=0 merge=1 refresh=0 label=0 mode=live",
   ]);
   assert.deepEqual(result.calls.gh, [merge]);
@@ -2172,7 +2226,7 @@ process.exitCode = main(process.argv.slice(2), {
   const tip = repo.tip();
   assert.equal(
     child.stdout,
-    `pr=7 head=${repo.head.slice(0, 12)} state=patched run=55 commit=${tip.slice(0, 12)}\ntotal prs=1 dispatch=0 patch=1 merge=0 refresh=0 label=0 mode=live\n`,
+    `pr=7 head=${repo.head.slice(0, 12)} state=patched run=55 commit=${tip.slice(0, 12)}${MEASURED}\ntotal prs=1 dispatch=0 patch=1 merge=0 refresh=0 label=0 mode=live\n`,
   );
   assertFixedOutput({ out: child.stdout.trimEnd().split("\n"), err: [] });
   assert.match(readFileSync(join(repo.root, "gh.log"), "utf8"), /^pr comment 7 /);
