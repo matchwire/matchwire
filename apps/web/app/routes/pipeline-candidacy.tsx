@@ -112,6 +112,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     // never the candidate's list.
     loadSlotProposalForCandidacy({ organizationId: session.organizationId }, session.personId, {
       personId: view.detail.personId,
+      state: view.detail.state,
       jobId: view.detail.jobId,
     }),
   ]);
@@ -1473,7 +1474,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                   outside={(slot) => t("candidacy.slotFitOutside", { slot })}
                   unchecked={t("candidacy.slotFitUnchecked", {
                     defaultValue:
-                      "Could not check whether this time is outside the availability the candidate registered. You can still propose it.",
+                      "We could not check availability for this time. You can still propose it.",
                   })}
                   testId="slot-fit-note"
                 />

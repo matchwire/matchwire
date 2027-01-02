@@ -14,9 +14,9 @@ import { Button } from "./ui/button";
 /**
  * The company's propose form's two additions (D-139), shared by the
  * chat's slot section and the candidacy room: the overlap of the candidate's
- * registered availability and the interviewer's own, offered first as
+ * registered hours and all interviewers' hours, less confirmed interviews, shown as
  * pressable times above the date/start/end fields, and the per-slot word
- * under them once a typed interval sits outside that availability. Both are
+ * under them when a time falls outside those hours or conflicts with a booking. Both are
  * facts beside the fields, never a filter: the fields stay free and the
  * submit stays live (answering is the candidate's).
  *
@@ -145,27 +145,27 @@ interface FitAnswer {
 function typedInterval(
   { date, start, end }: SlotFields,
   timeZone: string,
-): { startsAt: Date; endsAt: Date } | null {
-  if (date === "" || start === "" || end === "") return null;
+): { startsAt: Date; endsAt: Date | null } | null {
+  if (date === "" || start === "") return null;
   const startsAt = zonedDateTimeToUtc(date, start, timeZone);
-  const endsAt = zonedDateTimeToUtc(date, end, timeZone);
-  if (Number.isNaN(startsAt.getTime()) || endsAt.getTime() <= startsAt.getTime()) return null;
+  const endsAt = end ? zonedDateTimeToUtc(date, end, timeZone) : null;
+  if (Number.isNaN(startsAt.getTime()) || (endsAt !== null && !(endsAt > startsAt))) return null;
   return { startsAt, endsAt };
 }
 
 /**
- * Ask `/org/slot-fit` for the typed interval once all three fields are
- * filled and rest, and answer what the note's place shows for it. The record
+ * Ask `/org/slot-fit` for the typed interval once the date and start
+ * have settled, and answer what the note's place shows for it. The record
  * key names the form's record, never a person.
  *
  * Each typed interval is its own read (`useKeptRead`), so an answer is only
  * ever drawn for the interval it answered:
  *
  * - "outside" arrived — the interval's label, through every later re-read of
- *   it, a failed one included: a send on the page does not change what the
- *   candidate registered, so what is drawn is still what the server said;
+ *   it, a failed one included: the last successful warning stays until a new answer arrives;
  * - the read failed and nothing ever arrived for this interval — `unchecked`;
- * - another interval's answer is on its way — an `unchecked` face stays (the
+ * - clearing the end drops the old note and checks the start on its own;
+ * - another valid time's answer is on its way — an `unchecked` face stays (the
  *   sentence names no interval, so it is still true and is not said again),
  *   an "outside" face leaves with the interval it named.
  *
@@ -190,7 +190,7 @@ export function useSlotFitNote(input: {
   const href =
     typed === null
       ? null
-      : `${route}&startsAt=${encodeURIComponent(typed.startsAt.toISOString())}&endsAt=${encodeURIComponent(typed.endsAt.toISOString())}`;
+      : `${route}&startsAt=${encodeURIComponent(typed.startsAt.toISOString())}${typed.endsAt ? `&endsAt=${encodeURIComponent(typed.endsAt.toISOString())}` : ""}`;
   // One read per interval: another interval is another read, and keeps nothing of the last.
   const readKey = href ?? route;
   const fetcher = useFetcher<FitAnswer | ReadFailed>({ key: readKey });
@@ -223,9 +223,12 @@ export function useSlotFitNote(input: {
         : kept.failure !== null
           ? "unchecked"
           : null;
-  const [uncheckedShown, setUncheckedShown] = useState(false);
-  const unchecked = settled === null ? uncheckedShown : settled === "unchecked";
-  if (unchecked !== uncheckedShown) setUncheckedShown(unchecked);
+  const [uncheckedFor, setUncheckedFor] = useState<"range" | "start" | null>(null);
+  const clearedEnd = uncheckedFor === "range" && end === "";
+  const unchecked =
+    settled === null ? uncheckedFor !== null && !clearedEnd : settled === "unchecked";
+  const next = unchecked ? (end === "" ? "start" : "range") : null;
+  if (next !== uncheckedFor) setUncheckedFor(next);
 
   if (typed !== null && arrived?.fit === "outside") {
     return {
@@ -251,7 +254,7 @@ export function SlotFitNote({
   testId,
 }: {
   face: SlotFitFace;
-  /** The catalog's sentence for an interval outside the registered availability. */
+  /** The catalog's sentence for a time someone may be unable to attend. */
   outside: (slot: string) => string;
   /** The catalog's sentence for a word that could not be checked. */
   unchecked: string;

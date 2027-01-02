@@ -8,10 +8,29 @@ import {
 } from "@matchwire/schema";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { addAvailabilitySlot } from "./availability-slots";
+import { setPersonInterviewLeadTime } from "./candidate-profile";
+import { eq } from "drizzle-orm";
+import { answerProposalTermsCore, recordProposalTermsCore } from "./agreements";
+import {
+  confirmInterviewSlot,
+  proposeConversationInterviewSlot,
+  proposeInterviewSlot,
+} from "./interview-slots";
+import { withTransaction } from "./transaction";
 import { saveJobPeople } from "./job-staff";
-import { jobs, organizations, orgMemberships, persons } from "./schema";
-import { candidateSlotFit, listSlotProposalOverlap } from "./slot-proposal-overlap";
-import { createTestDb, first, type TestDb, truncateAll } from "./testing/harness";
+import { jobs, organizations, orgMemberships, persons, requisitions } from "./schema";
+import {
+  candidateSlotFit,
+  canProposeFromThread,
+  listSlotProposalOverlap,
+} from "./slot-proposal-overlap";
+import {
+  createTestDb,
+  first,
+  openCandidacyForTest,
+  type TestDb,
+  truncateAll,
+} from "./testing/harness";
 
 const resume = { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Test Person" } };
 type Person = typeof persons.$inferSelect;
@@ -102,26 +121,25 @@ describe("listSlotProposalOverlap (AC8)", () => {
     await slot(candidate.id, 24 + 9, 24 + 12);
     await slot(candidate.id, 24 + 20, 24 + 22);
     await slot(candidate.id, 20 * 24 + 9, 20 * 24 + 18);
-    // Interviewers: Kotani 12–16 on day 1 and 9–10 on day 2, Otani 10–11 on day 2
-    // and the far day too.
+    // Day 1 has a common hour. On day 2 they take turns.
     await slot(kotani.id, 12, 16);
     await slot(kotani.id, 24 + 9, 24 + 10);
+    const input = {
+      candidatePersonId: candidate.id,
+      seat: { kind: "job", jobId } as const,
+      viewerPersonId: kotani.id,
+      now: NOW,
+    };
+    expect((await listSlotProposalOverlap(t.db, context(), input)).overlap).toEqual([]);
+    await slot(other.id, 13, 15);
     await slot(other.id, 24 + 10, 24 + 11);
     await slot(other.id, 20 * 24 + 9, 20 * 24 + 18);
+    await slot(kotani.id, 20 * 24 + 9, 20 * 24 + 18);
 
-    const read = await listSlotProposalOverlap(t.db, context(), {
-      candidatePersonId: candidate.id,
-      seat: { kind: "job", jobId },
-      viewerPersonId: null,
-      now: NOW,
-    });
+    const read = await listSlotProposalOverlap(t.db, context(), input);
     expect(read.basis).toBe("interviewer");
     expect(read.basisNames.sort()).toEqual(["Kotani", "Otani"]);
-    expect(read.overlap).toEqual([
-      { startsAt: at(12), endsAt: at(14) },
-      // Kotani 9–10 and Otani 10–11 touch, forming one interval against the candidate's 9–12.
-      { startsAt: at(24 + 9), endsAt: at(24 + 11) },
-    ]);
+    expect(read.overlap).toEqual([{ startsAt: at(13), endsAt: at(14) }]);
     // Neither the candidate's evening (nobody's) nor the far day (outside the window) leaves here.
     const serialized = JSON.stringify(read);
     expect(serialized).not.toContain(at(24 + 20).toISOString());
@@ -185,10 +203,165 @@ describe("listSlotProposalOverlap (AC8)", () => {
     });
     expect(read.overlap).toHaveLength(SLOT_PROPOSAL_MAX);
     expect(read.overlap[0]?.startsAt).toEqual(at(9));
+
+    const hidden = await seedJob([kotani.id]);
+    await t.db.update(jobs).set({ assigneeOnly: true }).where(eq(jobs.id, hidden));
+    const { candidacy } = await openCandidacyForTest(t.db, {
+      personId: (await seedPerson("Private")).id,
+      jobId: hidden,
+    });
+    const booking = await proposeInterviewSlot(t.db, context(), {
+      candidacyId: candidacy.id,
+      startsAt: at(9),
+      endsAt: at(10),
+    });
+    await confirmInterviewSlot(t.db, context(), { slotId: booking.id });
+    const after = await listSlotProposalOverlap(t.db, context(), {
+      candidatePersonId: candidate.id,
+      seat: { kind: "job", jobId },
+      viewerPersonId: null,
+      now: NOW,
+    });
+    expect(after.overlap).toEqual([
+      ...read.overlap.slice(1),
+      { startsAt: at(12 * 24 + 9), endsAt: at(12 * 24 + 10) },
+    ]);
+  });
+
+  it("subtracts an agreement recording staff member's interview without revealing the other candidate", async () => {
+    const owner = await seedMember("Recorder");
+    const personId = (await seedPerson("Other")).id;
+    const { agreementId } = await withTransaction(t.db, (tx) =>
+      recordProposalTermsCore(tx, {
+        organizationId,
+        personId,
+        actorPersonId: owner.id,
+        occurredAt: new Date(),
+      }),
+    );
+    const terms = {
+      topic: { kind: "agreement", agreementId, openedAt: NOW } as const,
+      candidatePersonId: personId,
+      closedAt: null,
+      pairMutual: false,
+      awaitsRenewedInterest: false,
+      candidacy: null,
+    };
+    expect(await canProposeFromThread(t.db, context(), terms)).toBe(false);
+    await withTransaction(t.db, (tx) =>
+      answerProposalTermsCore(tx, { agreementId, personId, answer: "interested" }),
+    );
+    expect(await canProposeFromThread(t.db, context(), terms)).toBe(true);
+    const booked = await proposeConversationInterviewSlot(t.db, context(), {
+      topic: { kind: "agreement", agreementId },
+      personId,
+      startsAt: at(14),
+      endsAt: at(15),
+    });
+    await confirmInterviewSlot(t.db, context(), { slotId: booked.id });
+    expect(
+      await canProposeFromThread(t.db, context(), {
+        ...terms,
+        candidacy: { id: booked.candidacyId, state: "withdrawn" },
+      }),
+    ).toBe(false);
+    const candidate = await seedPerson("Candidate");
+    for (const id of [owner.id, candidate.id]) await slot(id, 13, 17);
+    const read = await listSlotProposalOverlap(t.db, context(), {
+      candidatePersonId: candidate.id,
+      seat: { kind: "job", jobId: await seedJob() },
+      viewerPersonId: owner.id,
+      now: NOW,
+    });
+    expect(read).toEqual({
+      basis: "viewer",
+      basisNames: [],
+      overlap: [
+        { startsAt: at(13), endsAt: at(14) },
+        { startsAt: at(15), endsAt: at(17) },
+      ],
+    });
   });
 });
 
 describe("candidateSlotFit (AC10)", () => {
+  it("keeps the registered fit until the whole interval is shared within the proposal window", async () => {
+    const personId = (await seedPerson("Candidate")).id;
+    const a = (await seedMember("First")).id;
+    const b = (await seedMember("Second")).id;
+    const jobId = await seedJob([a, b]);
+    const form = { organizationId, seat: { kind: "job", jobId } as const, viewerPersonId: a };
+    const read = async (start: number, end: number | null) => {
+      const candidatePersonId = personId;
+      const fit = await candidateSlotFit(
+        t.db,
+        { candidatePersonId, startsAt: at(start), endsAt: end === null ? null : at(end) },
+        form,
+      );
+      const { overlap } = await listSlotProposalOverlap(t.db, context(), {
+        ...form,
+        candidatePersonId,
+      });
+      return { fit, overlap };
+    };
+    const { candidacy } = await openCandidacyForTest(t.db, { personId, jobId });
+    const thread = {
+      topic: {
+        kind: "job",
+        jobId,
+        openedAt: NOW,
+        jobTitle: "Engineer",
+        jobPublished: true,
+      } as const,
+      candidatePersonId: personId,
+      closedAt: null,
+      pairMutual: true,
+      awaitsRenewedInterest: false,
+      candidacy,
+    };
+    expect(
+      await canProposeFromThread(t.db, context(), { ...thread, awaitsRenewedInterest: true }),
+    ).toBe(false);
+    expect(
+      await canProposeFromThread(t.db, context(), {
+        ...thread,
+        candidacy: { ...candidacy, state: "declined" },
+      }),
+    ).toBe(true);
+    await t.db.update(requisitions).set({ state: "on_hold" }).where(eq(requisitions.jobId, jobId));
+    expect(await canProposeFromThread(t.db, context(), thread)).toBe(false);
+
+    for (const id of [personId, a]) await slot(id, 13, 17);
+    const noHours = { fit: "within", overlap: [] };
+    expect(await read(14, null)).toEqual(noHours);
+    const booked = await proposeInterviewSlot(t.db, context(), {
+      candidacyId: candidacy.id,
+      startsAt: at(14),
+      endsAt: at(15),
+    });
+    await confirmInterviewSlot(t.db, context(), { slotId: booked.id });
+    expect(await read(14, null)).toEqual(noHours);
+    await slot(b, 15, 17);
+    const later = [{ startsAt: at(15), endsAt: at(17) }];
+    expect(await read(14, null)).toEqual({ fit: "within", overlap: later });
+    await slot(b, 14, 15);
+    expect(await read(13, 15)).toEqual({ fit: "within", overlap: later });
+    expect(await read(14, null)).toEqual({ fit: "outside", overlap: later });
+    await setPersonInterviewLeadTime(t.db, { personId, leadTime: { unit: "day", value: 3 } });
+    expect(await read(14, null)).toEqual(noHours);
+
+    const far = 20 * 24 + 14;
+    for (const id of [personId, a, b]) await slot(id, far, far + 1);
+    const before = await read(far, null);
+    const other = await openCandidacyForTest(t.db, { personId, jobId: await seedJob() });
+    const proposal = await proposeInterviewSlot(t.db, context(), {
+      candidacyId: other.candidacy.id,
+      startsAt: at(far),
+    });
+    await confirmInterviewSlot(t.db, context(), { slotId: proposal.id });
+    expect(await read(far, null)).toEqual(before);
+  });
+
   it("is unknown with nothing registered, within inside a slot, outside otherwise", async () => {
     const candidate = await seedPerson("Mikumo Candidate");
     const interval = { candidatePersonId: candidate.id, startsAt: at(10), endsAt: at(11) };

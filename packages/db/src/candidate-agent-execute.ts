@@ -11,6 +11,7 @@ import { and, asc, eq, gt, gte, isNull, lte } from "drizzle-orm";
 import { listAvailabilitySlots } from "./availability-slots";
 import { listOpenProposedSlotsForPerson, type OpenProposedSlot } from "./candidate-decisions";
 import { getPersonInterviewLeadTime, getPersonTimeZone } from "./candidate-profile";
+import { confirmedTimes, conflicts, lockInterviewParticipants } from "./interview-busy-times";
 import { respondToInterviewSlot } from "./interview-slots";
 import { availabilitySlots, interviewSlots, persons } from "./schema";
 import { consumeStandingDelegation, listStandingDelegations } from "./standing-delegations";
@@ -131,8 +132,11 @@ async function lockEligibleSlot(
       ),
     )
     .for("update");
+  if (!slot) return false;
+  await lockInterviewParticipants(tx, [personId]);
+  const busy = await confirmedTimes(tx, personId, slot);
   return (
-    slot !== undefined &&
+    busy.length === 0 &&
     slot.startsAt > new Date() &&
     delegatedSlotEligibility(slot, coverage, boundary)
   );
@@ -212,7 +216,18 @@ async function processSlots(
   const supply = await listOpenProposedSlotsForPerson(db, {
     personId: person.id,
   });
-  if (supply.length === 0) return;
+  const earliest = supply[0];
+  if (!earliest) return;
+  // Proposals are ordered by start. A longer, earlier slot can end last.
+  const until = supply.reduce(
+    (latest, slot) => Math.max(latest, slot.endsAt?.getTime() ?? slot.startsAt.getTime() + 1),
+    0,
+  );
+  const busy = await confirmedTimes(db, person.id, {
+    startsAt: earliest.startsAt,
+    endsAt: new Date(until),
+  });
+  const available = supply.filter((slot) => !busy.some((time) => conflicts(slot, time)));
   const availability = await listAvailabilitySlots(db, person.id);
   // Match the screen's lead time in the stored time zone, defaulting to UTC because
   // this background run has no device. The automatic selection checks the boundary
@@ -224,7 +239,7 @@ async function processSlots(
     lead ?? DEFAULT_INTERVIEW_LEAD_TIME,
     timeZone ?? "UTC",
   );
-  const pick = pickEarliestFitSlot(supply, availability, boundary);
+  const pick = pickEarliestFitSlot(available, availability, boundary);
   if (pick === null) {
     // Unset calendar, nothing inside it, or only slots inside the boundary — autonomous declining does not
     // exist (Non-goal 5); every one of them stays on the person's own seat.

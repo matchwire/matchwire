@@ -22,6 +22,7 @@ import { runCandidateAgentExecute } from "./candidate-agent-execute";
 import { setPersonInterviewLeadTime, setPersonTimeZone } from "./candidate-profile";
 import {
   confirmInterviewSlot,
+  confirmInterviewSlotTx,
   proposeConversationInterviewSlot,
   respondToInterviewSlot,
 } from "./interview-slots";
@@ -613,6 +614,61 @@ describe("slots — the earliest fit, accepted only (AC11/AC13, R7)", () => {
       ]);
     },
   );
+
+  it.each(["job", "agreement"])(
+    "skips a busy %s proposal across companies and accepts only the next free time",
+    async (kind) => {
+      const { person, jobId } = await seedSlotReady();
+      const terms = await proposeOnTerms(person);
+      const job = await proposeConversationInterviewSlot(t.db, context(), {
+        topic: { kind: "job", jobId },
+        personId: person.id,
+        startsAt: terms.slot.startsAt,
+      });
+      await coverTerms(person);
+      const booked = kind === "job" ? terms.slot : job;
+      const skipped = kind === "job" ? job : terms.slot;
+      await confirmInterviewSlot(
+        t.db,
+        { organizationId: booked.organizationId },
+        { slotId: booked.id },
+      );
+      expect((await runCandidateAgentExecute(t.db)).slots.executed).toBe(0);
+      expect(await consumptionRows()).toEqual([]);
+      const later = await seedFittingSlot(person, jobId);
+      expect((await runCandidateAgentExecute(t.db)).slots.executed).toBe(1);
+      const rows = await slotRows();
+      expect(rows.find((row) => row.id === skipped.id)?.candidateResponse).toBeNull();
+      expect(rows.find((row) => row.id === later)?.candidateResponse).toBe("accepted");
+      expect(await consumptionRows()).toMatchObject([{ jobId }]);
+    },
+  );
+
+  it("checks again after waiting on another company's confirmation", async () => {
+    const { person, jobId } = await seedSlotReady();
+    const { slot, company } = await proposeOnTerms(person);
+    const job = await proposeConversationInterviewSlot(t.db, context(), {
+      topic: { kind: "job", jobId },
+      personId: person.id,
+      startsAt: slot.startsAt,
+    });
+    await coverTerms(person);
+    // Only the job is open for an automatic answer during the race.
+    await respondToInterviewSlot(t.db, {
+      personId: person.id,
+      slotId: slot.id,
+      response: "accepted",
+    });
+    const { outcome } = await behindUncommitted(
+      t,
+      (tx) => confirmInterviewSlotTx(tx, { organizationId: company.id }, { slotId: slot.id }),
+      runCandidateAgentExecute,
+    );
+    expect(outcome.error).toBeUndefined();
+    expect(outcome.value).toMatchObject({ failed: 0, slots: { executed: 0, skipped: 1 } });
+    expect((await slotRows()).find((row) => row.id === job.id)?.candidateResponse).toBeNull();
+    expect(await consumptionRows()).toEqual([]);
+  });
 
   it("answers a proposal without any job once and leaves confirmation to the company", async () => {
     const person = await seedPerson();

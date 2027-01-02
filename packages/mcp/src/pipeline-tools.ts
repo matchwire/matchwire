@@ -415,24 +415,24 @@ export const getPipelineCandidacyTool = defineTool({
     // The pair's material state — additive optional fields; the
     // candidacy IS the relationship container on either seat (ADR-0229), so
     // the history is present here, empty or not.
+    const terminal = (TERMINAL_CANDIDACY_STATES as readonly string[]).includes(detail.state);
     const [materialState, slotProposal] = await Promise.all([
       loadPairMaterialState(ctx, { seat: seatOf(detail), personId: detail.personId }),
       // The slot-proposal overlap: the seat's interviewers'
       // availability, else the credential's person's own — never the
       // candidate's list.
-      listSlotProposalOverlap(ctx.db, employerViewer(ctx.viewer), {
-        candidatePersonId: detail.personId,
-        seat: seatOf(detail),
-        viewerPersonId: ctx.credential.personId,
-      }).then(toSlotProposal),
+      terminal || (detail.jobId !== null && !detail.jobPublished)
+        ? { basis: null, basisNames: [], overlap: [] }
+        : listSlotProposalOverlap(ctx.db, employerViewer(ctx.viewer), {
+            candidatePersonId: detail.personId,
+            seat: seatOf(detail),
+            viewerPersonId: ctx.credential.personId,
+          }).then(toSlotProposal),
     ]);
     // The no-schedule fact (D-139): the ONE rule the candidate's
     // engagement read and the employer decision queue's leg apply — present
     // while the company still needs to address the lack of a scheduled interview.
-    const cancelledInterview = cancelledInterviewOf(
-      detail.slots,
-      (TERMINAL_CANDIDACY_STATES as readonly string[]).includes(detail.state),
-    );
+    const cancelledInterview = cancelledInterviewOf(detail.slots, terminal);
     return {
       candidacy: {
         ...toPipelineCandidacyDetail(detail),

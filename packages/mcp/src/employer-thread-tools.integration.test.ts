@@ -40,6 +40,7 @@ import {
   first,
   futureSlotStart,
   openCandidacyForTest,
+  reachMutualForTest,
   seedEngineExposure,
   type TestDb,
   truncateAll,
@@ -1657,7 +1658,7 @@ describe("get_employer_thread counts a record of the pair's other chat only for 
 
 describe("get_employer_thread carries the slot-proposal overlap", () => {
   it("slotProposal has exactly three keys, bounded by the credential's person's own availability; the candidate's other interval never leaves, and a personless credential gets basis null", async () => {
-    const { threadId } = await seedThread();
+    const { threadId, jobId } = await seedThread();
     const HOUR = 3_600_000;
     const base = new Date(Math.ceil(Date.now() / HOUR) * HOUR + 48 * HOUR);
     const at = (hours: number) => new Date(base.getTime() + hours * HOUR);
@@ -1683,11 +1684,24 @@ describe("get_employer_thread carries the slot-proposal overlap", () => {
       endsAt: at(6),
       source: "manual",
     });
+    const { candidacy } = await openCandidacyForTest(t.db, {
+      personId: candidateId,
+      jobId: await seedPublishedJob("Another job"),
+    });
+    const other = await proposeInterviewSlot(t.db, viewer, {
+      candidacyId: candidacy.id,
+      startsAt: at(3),
+      endsAt: at(4),
+    });
+    await confirmInterviewSlot(t.db, viewer, { slotId: other.id });
     const asPerson = await connectedClient({
       ...gateContext(),
       credential: { scopes: ["*"], personId: employerId, realm: "employer" },
     });
     try {
+      const initial = await call(asPerson.client, "get_employer_thread", { threadId });
+      expect(getOutput.parse(initial.structuredContent).thread.slotProposal).toBeUndefined();
+      await reachMutualForTest(t.db, { personId: candidateId, jobId });
       const read = await call(asPerson.client, "get_employer_thread", { threadId });
       expect(read.isError).toBeUndefined();
       const output = getOutput.parse(read.structuredContent);
@@ -1699,11 +1713,17 @@ describe("get_employer_thread carries the slot-proposal overlap", () => {
       expect(output.thread.slotProposal).toEqual({
         basis: "viewer",
         basisNames: [],
-        overlap: [{ startsAt: at(2).toISOString(), endsAt: at(4).toISOString() }],
+        overlap: [{ startsAt: at(2).toISOString(), endsAt: at(3).toISOString() }],
       });
       const wire = JSON.stringify(read.structuredContent);
       expect(wire).not.toContain(evening.startsAt.toISOString());
       expect(wire).not.toContain(evening.id);
+      const actor = { side: "staff", personId: null } as const;
+      const posting = { jobId, expectedVersion: 1 };
+      await unpublishJobPosting(t.db, viewer, actor, posting);
+      const unpublished = await call(asPerson.client, "get_employer_thread", { threadId });
+      expect(getOutput.parse(unpublished.structuredContent).thread.slotProposal).toBeUndefined();
+      await publishJobPosting(t.db, viewer, actor, posting);
     } finally {
       await asPerson.close();
     }

@@ -4,10 +4,11 @@ import {
   jobEvaluationForms,
   jobs,
   registerMatchDeclineCore,
+  threadParticipants,
   withTransaction,
 } from "@matchwire/db";
-import { futureSlotStart } from "@matchwire/db/testing";
-import { eq } from "drizzle-orm";
+import { first, futureSlotStart } from "@matchwire/db/testing";
+import { and, eq } from "drizzle-orm";
 import { action as decide } from "../routes/decisions";
 import {
   ABSENT,
@@ -203,7 +204,7 @@ const decisionOf = (ref: "candidacyId" | "threadId" | "cardId"): RowInput => ({
 });
 const startsAt = encodeURIComponent(futureSlotStart(7).toISOString());
 /** The candidate has said when they are free, so a slot's fit is a word about them. */
-const candidateIsFree: RowInput["prepare"] = async (refs) => {
+const candidateIsFree = async (refs: Pick<Refs, "personId">) => {
   await world.t.db.insert(availabilitySlots).values({
     personId: refs.personId,
     startsAt: futureSlotStart(30),
@@ -397,13 +398,33 @@ export const STAFF_WEB_REFERENCE_INPUTS: Record<RowKey, RowInput | RowInput[]> =
     fromPages: true,
     writes: true,
   },
-  "routes/org-slot-fit loader": each({ prepare: candidateIsFree }, [
+  "routes/org-slot-fit loader": [
     {
       name: "by the selection record",
       query: (refs) => `candidacyId=${refs.candidacyId}&startsAt=${startsAt}`,
+      prepare: candidateIsFree,
     },
-    { name: "by the chat", query: (refs) => `threadId=${refs.threadId}&startsAt=${startsAt}` },
-  ]),
+    {
+      name: "by the chat",
+      query: (refs) => `threadId=${refs.mutualThreadId}&startsAt=${startsAt}`,
+      prepare: async (refs) => {
+        // Only the second chat has a job topic and mutual interest. Its candidate
+        // is a different person from the one in the selection record.
+        const candidate = first(
+          await world.t.db
+            .select({ personId: threadParticipants.personId })
+            .from(threadParticipants)
+            .where(
+              and(
+                eq(threadParticipants.threadId, refs.mutualThreadId),
+                eq(threadParticipants.role, "candidate"),
+              ),
+            ),
+        );
+        await candidateIsFree(candidate);
+      },
+    },
+  ],
   "routes/pipeline-candidacy action _action=transition": {
     form: fields({ to: "screening_passed" }),
     writes: true,
