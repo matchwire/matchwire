@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.11](https://github.com/matchwire/matchwire/compare/v0.14.10...v0.14.11) (2027-01-02)
+
+
+### Bug Fixes
+
+* let candidates and staff open every page in Decisions ([#141](https://github.com/matchwire/matchwire/issues/141)) ([63f7a00](https://github.com/matchwire/matchwire/commit/63f7a006d95f6d61166df4a44231c66b83c2ffaf))
+* notify candidates when they receive a sharing request ([#139](https://github.com/matchwire/matchwire/issues/139)) ([4a22b2f](https://github.com/matchwire/matchwire/commit/4a22b2f1daf04318752b995a84f5545610f8281f))
+
 ## [0.14.10](https://github.com/matchwire/matchwire/compare/v0.14.9...v0.14.10) (2027-01-01)
 
 
