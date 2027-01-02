@@ -44,10 +44,10 @@ If a tool is missing or the read fails:
    permission, the network or the service. If the evidence does not settle it,
    report the cause as unknown.
 2. Try a repair that the runtime supports for that cause and that you are
-   already allowed to make. Do not bypass a request for consent or change
-   unrelated settings, logins or data of the client. Both are for the user to
-   decide. Do not switch to a browser only because a tool is missing. The tool
-   may only need to be loaded.
+   already allowed to make. Do not bypass a request for consent, undo a consent
+   that the user gave or refused, or change unrelated settings, logins or data
+   of the client. These are for the user to decide. Do not switch to a browser
+   only because a tool is missing. The tool may only need to be loaded.
 3. Look for the tool again if necessary. Before you resume the interrupted
    work as §Tracker writes says, read from the service successfully in this
    task. A message that the login succeeded does not prove that you can read.
@@ -64,8 +64,8 @@ Keep these facts in the continuation context:
   the issue, how far the work is, the ID of the child agent, the worktree, the
   branch and each hold with its reason.
 
-Never store a secret there or in any other note, because the text is copied
-and read again later.
+Never store a secret, there or anywhere else, because stored text is copied and
+read again later.
 
 Do not write instructions for the run or the owner of an issue in
 `PROGRESS.md`. That file holds results, and a note about unfinished work would
@@ -305,10 +305,10 @@ GitHub refuses more requests applies. The output file of a task can be a
 symbolic link, so resolve it before you inspect it.
 
 Use ScheduleWakeup only for an interval that the invocation asks for and for
-the one wait in [Recover from the GitHub limit](references/QUOTA.md). Every
-other wait wakes the session when it ends. Include the invocation and the
-marker `[wakeup]`, which shows that the message did not come from the
-maintainer. For a recovery, also include its number.
+the one wait in [Recover from the GitHub limit](references/QUOTA.md). Run every
+other wait as a process, because the end of a process wakes the session.
+Include the invocation and the marker `[wakeup]`, which shows that the message
+did not come from the maintainer. For a recovery, also include its number.
 
 Send one push notification when you start to wait for an approval or for the
 end of an outage. Send none after a stop, because nobody needs to act.

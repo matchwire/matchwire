@@ -37,8 +37,9 @@ not tell you about changes to a PR. Collect the results of watches while your
 turn is active. If you lose a watch, read the PR again and start a new one,
 unless `agent-runtime` §When GitHub refuses more requests applies.
 
-Do not use repeated checks or a detached `sleep` to wait for an event. They
-cannot start a turn.
+Do not use repeated checks to wait for an event, because most of them find
+nothing new. Do not use a detached `sleep` either, because its end cannot start
+a turn.
 
 - In an unattended run, wait inside the turn, also for an outage or for
   GitHub's limit. Send progress and answers within the turn. Save questions
