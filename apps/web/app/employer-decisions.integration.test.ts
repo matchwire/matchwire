@@ -171,7 +171,15 @@ async function seedCandidate(name: string): Promise<Person> {
   return first(
     await t.db
       .insert(persons)
-      .values({ name, resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name } } })
+      .values({
+        name,
+        resume: {
+          schemaVersion: CANDIDATE_PROFILE_VERSION,
+          basics: { name },
+          // A match card stands only while the person's intentions keep them in matching.
+          mobility: "actively_looking",
+        },
+      })
       .returning(),
   );
 }

@@ -104,6 +104,8 @@ async function seedPersonWithProfile(name: string): Promise<string> {
     work: [
       { name: "Former Employer Ltd.", position: "SRE", summary: "Led infrastructure design." },
     ],
+    // A match card stands only while the person's intentions keep them in matching.
+    mobility: "actively_looking",
   } as CandidateProfile;
   const person = first(await t.db.insert(persons).values({ name, resume: profile }).returning());
   await t.db.insert(profileVersions).values({ personId: person.id, version: 1, resume: profile });

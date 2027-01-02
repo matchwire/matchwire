@@ -90,8 +90,10 @@ OR-ed into the existing gate.
   never appears in an organization's match results. The rule is one more rule
   of the eligibility seam (`matchEligibilitySql`, ADR-0136), so a new proposal
   to that person is refused through the same rule, except where the person came
-  to the organization themselves (ADR-0143). What already stands — a match
-  card, a proposal, a chat, a selection — stays the person's to answer. A
+  to the organization themselves (ADR-0143). What already stands — a
+  proposal, a chat, a selection — stays the person's to answer. An unanswered
+  match card stands on neither side while the person is outside matching, and
+  stands again if they come back before its days run out (ADR-0235 §1). A
   side-job-only person
   stays on the employer's match results with their intent gated exactly as
   before, and the employer's one move toward them is the proposal (ADR-0135)

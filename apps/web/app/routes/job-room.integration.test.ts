@@ -383,8 +383,9 @@ describe("job room match loader (ADR-0134)", () => {
             skills: [{ name: "TypeScript" }],
             // Work experience satisfies the readiness check.
             work: [{ name: "Acme", position: "Engineer" }],
-            // The eligibility seam gates on desired locations too.
+            // The eligibility seam gates on desired locations and the intentions too.
             desiredLocations: ["JP"],
+            mobility: "actively_looking",
           }),
         })
         .returning(),

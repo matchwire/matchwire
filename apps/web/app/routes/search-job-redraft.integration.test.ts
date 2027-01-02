@@ -88,6 +88,8 @@ async function candidateSession(): Promise<{ cookie: string; personId: string }>
         schemaVersion: CANDIDATE_PROFILE_VERSION,
         basics: { name: "Taro Candidate" },
         work: [{ name: "Current Employer Ltd.", position: "SRE" }],
+        // A match card stands only while the person's intentions keep them in matching.
+        mobility: "actively_looking",
       } as unknown as CandidateProfile,
     })
     .where(eq(persons.id, person.id));
