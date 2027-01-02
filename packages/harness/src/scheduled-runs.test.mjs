@@ -783,7 +783,7 @@ test("plan: of several tasks of one definition under the open account one is kep
 });
 
 test("plan: a task of the definition's name in a worktree of this checkout is deleted before the main checkout gets its own, and one in any other folder is another repository's and is left out", () => {
-  const WORKTREE = `${MAIN}/.claude/worktrees/mw-1`;
+  const WORKTREE = `${MAIN}/.claude/worktrees/sample`;
   const stray = planned({ [OPEN]: [stored({ cwd: WORKTREE })] });
   assert.deepEqual(stray.steps, [remove(NAME), create(`${NAME}-2`)]);
   assert.match(stray.lines[1], /mw-sweep-renovate-prs was created in the worktree .*; delete it$/);
@@ -831,13 +831,13 @@ test("plan: a task in the main checkout that has the prefix and no definition is
 });
 
 test("plan: a session whose folder is not the main checkout creates nothing and says why, and still updates", () => {
-  const WORKTREE = `${MAIN}/.claude/worktrees/mw-1`;
+  const WORKTREE = `${MAIN}/.claude/worktrees/sample`;
   const { lines, steps, unconverged } = planned({ [OPEN]: [] }, { session: WORKTREE });
   assert.deepEqual(steps, []);
   assert.equal(unconverged, 1);
   assert.match(
     lines[0],
-    /^definition sweep-renovate-prs — no task under the open account, and none is created: .*this session's folder is \/home\/m\/matchwire\/\.claude\/worktrees\/mw-1, not the main checkout$/,
+    /^definition sweep-renovate-prs — no task under the open account, and none is created: .*this session's folder is \/home\/m\/matchwire\/\.claude\/worktrees\/sample, not the main checkout$/,
   );
   const split = planned({ [OPEN]: [] }, { session: { cwd: WORKTREE, originCwd: MAIN } });
   assert.equal(split.unconverged, 1);
