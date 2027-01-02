@@ -20,6 +20,7 @@ import {
   workStateCountsForPool,
 } from "@matchwire/db";
 import type { DisclosureContext, WorkStateFilter } from "@matchwire/schema";
+import { clampPage, pageCountOf } from "./lib/page-param";
 import type { EvaluationBadge } from "./evaluations.server";
 
 /**
@@ -31,8 +32,17 @@ import type { EvaluationBadge } from "./evaluations.server";
  * (exposure-or-fail, ADR-0072) — a member may be first exposed on this page.
  */
 
-/** Member render cap (no pagination in Stage1); counts stay exact. */
-export const POOL_MEMBER_CAP = 50;
+const POOL_MEMBER_PAGE_SIZE = 50;
+
+/** Filter value → the ledger count field that previews it (`all` previews everyone). */
+export const FILTER_COUNT_KEYS = {
+  all: "members",
+  unevaluated: "unevaluated",
+  evaluated: "evaluated",
+  considering: "considering",
+  in_contact: "inContact",
+  decision_pending: "decisionPending",
+} as const satisfies Record<WorkStateFilter, keyof PoolWorkStateCounts>;
 
 export interface PoolListEntry {
   id: string;
@@ -107,7 +117,10 @@ export async function loadPoolLensPage(
 
 export interface PoolDetailData {
   pool: PoolListEntry;
-  /** Shown members (capped at {@link POOL_MEMBER_CAP}); counts stay exact via aggregates. */
+  page: number;
+  pageSize: number;
+  /** Matching members across all pages. */
+  total: number;
   members: TalentPoolMemberEntry[];
   /** Evaluation badges for the shown members (absent = never evaluated). */
   evaluations: Record<string, EvaluationBadge>;
@@ -135,7 +148,7 @@ export interface PoolDetailData {
  */
 export async function loadPoolDetail(
   context: DisclosureContext,
-  input: { poolId: string; viewerPersonId: string; filter?: WorkStateFilter },
+  input: { poolId: string; viewerPersonId: string; filter?: WorkStateFilter; page?: string | null },
 ): Promise<PoolDetailData | { refused: TalentPoolRefusalReason } | null> {
   const db = getDb();
   const viewerToken = await getPersonToken(db, input.viewerPersonId);
@@ -165,17 +178,20 @@ export async function loadPoolDetail(
   // helpers below; anything else stays the ErrorBoundary's 500.
   let members: TalentPoolMemberWithEvaluation[];
   let filterCounts: PoolWorkStateCounts;
+  let total: number;
+  let page: number;
   try {
+    filterCounts = await workStateCountsForPool(db, context, viewer, input.poolId);
+    total = filterCounts[FILTER_COUNT_KEYS[filter]];
+    page = clampPage(input.page ?? null, pageCountOf(total, POOL_MEMBER_PAGE_SIZE));
     members = await listPoolMembersForViewer(db, context, viewer, {
       poolId: input.poolId,
       surface: "web:talent-pool",
       viewerToken,
       filter,
-      limit: POOL_MEMBER_CAP,
+      offset: (page - 1) * POOL_MEMBER_PAGE_SIZE,
+      limit: POOL_MEMBER_PAGE_SIZE,
     });
-    // The filter options' true totals — the loader's one pass computes them
-    // alongside the shown rows, so option previews and results cannot drift.
-    filterCounts = await workStateCountsForPool(db, context, viewer, input.poolId);
   } catch (error) {
     if (error instanceof TalentPoolRefusedError) return { refused: error.reason };
     throw error;
@@ -193,6 +209,9 @@ export async function loadPoolDetail(
         : {}),
       aggregates: found.aggregates,
     },
+    page,
+    pageSize: POOL_MEMBER_PAGE_SIZE,
+    total,
     members,
     evaluations: Object.fromEntries(
       members.flatMap((member) =>

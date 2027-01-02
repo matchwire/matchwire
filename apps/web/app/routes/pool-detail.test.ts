@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { EVALUATION_REQUEST_ITEMS_MAX } from "@matchwire/schema";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,7 +7,12 @@ import { describe, expect, it } from "vitest";
 import { pendingEvaluatorLabel } from "../components/evaluation-request-labels";
 import { UNDO_TOAST_MS } from "../components/ui/toast";
 import { jaTestInstance } from "../i18n/test-instance";
-import { removedToastOptions, undoRemoveMemberFields } from "./pool-detail";
+import {
+  poolSelection,
+  shouldRevalidate,
+  removedToastOptions,
+  undoRemoveMemberFields,
+} from "./pool-detail";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const read = (path: string) => readFileSync(join(HERE, path), "utf8");
@@ -122,14 +129,24 @@ describe("pending request chip (mock scenario Q)", () => {
   });
 });
 
-describe("selection cap mirrors the render cap", () => {
-  it("SELECTED_URL_CAP restates POOL_MEMBER_CAP across the server-only boundary", () => {
-    const route = read("./pool-detail.tsx");
-    const server = read("../pools.server.ts");
-    const routeCap = /const SELECTED_URL_CAP = (\d+);/.exec(route)?.[1];
-    const serverCap = /export const POOL_MEMBER_CAP = (\d+);/.exec(server)?.[1];
-    expect(routeCap).toBeDefined();
-    expect(routeCap).toBe(serverCap);
+describe("pool selection across pages", () => {
+  it("counts unique valid IDs up to the evaluation request limit, including the 51st", () => {
+    const ids = Array.from({ length: EVALUATION_REQUEST_ITEMS_MAX }, () => randomUUID());
+    const first = ids[0] as string;
+    expect(poolSelection(["bad", first.toUpperCase(), first, ...ids, randomUUID()])).toEqual(ids);
+  });
+
+  it("reloads the list on a page turn but not when checking a box", () => {
+    const currentUrl = new URL("http://localhost/pools/p?page=2");
+    const selected = randomUUID();
+    for (const page of [1, 2]) {
+      const nextUrl = new URL(`?page=${page}&selected=${selected}`, currentUrl);
+      expect(
+        shouldRevalidate({ currentUrl, nextUrl, defaultShouldRevalidate: true } as Parameters<
+          typeof shouldRevalidate
+        >[0]),
+      ).toBe(page !== 2);
+    }
   });
 });
 
