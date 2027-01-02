@@ -162,13 +162,13 @@ shared with companies. Nothing is written, as with a job that stops recruiting.
 If the person comes back to either intention within seven days of the draw, the
 same card stands again in its place, and the days run on while it is hidden. If
 other people took the places in the meantime, the job can stand over its quota
-by the number of cards that return, until cards are answered or lapse. A person who turns to side work
-alone stays in matching and keeps the cards already drawn. An unanswered
-proposal stays with the person, also when the card that carried it is hidden,
-and a person who had already said interested stays with the company. The company
-is told no reason, because the reason would disclose an intention that the
-person has not shown it. Closing the cards for good was rejected, because a
-switch made by mistake would destroy the person's matches.
+by the number of cards that return, until cards are answered or lapse. A person
+who turns to side work alone stays in matching and keeps the cards already
+drawn. An unanswered proposal stays with the person, also when the card that
+carried it is hidden, and a person who had already said interested stays with
+the company. The company is told no reason, because the reason would disclose
+an intention that the person has not shown it. Closing the cards for good was
+rejected, because a switch made by mistake would destroy the person's matches.
 
 Without profile material or a work location the scan does not run, so there are
 no cards; the existing empty states for those two cases stay.
