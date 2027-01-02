@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.14.19](https://github.com/matchwire/matchwire/compare/v0.14.18...v0.14.19) (2027-01-02)
+
+
+### Bug Fixes
+
+* **harness:** make the update reader reproduce a failed check before it declines ([#165](https://github.com/matchwire/matchwire/issues/165)) ([69f3c65](https://github.com/matchwire/matchwire/commit/69f3c6559a5b6f97d5810c9412de8a6b42f1012f))
+* **mcp:** accept candidate tokens for talent pools and evaluations ([#167](https://github.com/matchwire/matchwire/issues/167)) ([892df47](https://github.com/matchwire/matchwire/commit/892df47d9529951563f3a5d4894bcf1ed05fd812))
+* **web:** show private job notes when staff review candidates ([#164](https://github.com/matchwire/matchwire/issues/164)) ([41e87a7](https://github.com/matchwire/matchwire/commit/41e87a71d6b498b1a8ea1eed60b8225434e3efd3))
+
 ## [0.14.18](https://github.com/matchwire/matchwire/compare/v0.14.17...v0.14.18) (2027-01-02)
 
 
