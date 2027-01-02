@@ -6,7 +6,7 @@ Status: Accepted (2026-08-27)
 
 The worker's recurring schedule grew one task at a time, each picking its own
 hour by looking at which hours were taken — a collision-avoidance heuristic,
-not a design. The cost surfaced in the coordinator's lane: a nightly walk
+not a design. The cost surfaced in the AI coordinator's lane: a nightly walk
 answered an event (a posting went live, a person saved new conditions, a
 proposal arrived) up to a day late, because a cadence chosen for
 load-spreading was silently also deciding user-facing latency. Two different
@@ -30,7 +30,7 @@ its scheduling shape:
   match recompute (`match:recompute_owner`, enqueued on the writes that
   change what matches — a posting published, a person's conditions saved),
   the notification delivery for an event a person is waiting on (a proposal,
-  a mutual, an interview slot), the coordinator's interview-slot auto-answer
+  a mutual, an interview slot), the AI coordinator's interview-slot auto-answer
   (enqueued on the slot's arrival, answered inside the person's registered
   availability), and `notifications:capacity_edge` (the per-(organization,
   job) capacity-edge check: the consumption is announced after its commit

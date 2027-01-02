@@ -1,22 +1,14 @@
 # Architecture Decision Records
 
-Lightweight ADRs (MADR-style). One file per decision: `NNNN-title.md`. Status is
-one of: Proposed, Accepted, Moved.
+Use this index to find the reason for a decision. For the rule to follow
+today, see [Document kinds](../README.md#document-kinds).
 
-For a new decision that the core owns, run `pnpm adr "Decision title"`
-to create the next numbered file and its index row. Revise an existing
-decision in place under its original number.
-
-Moved is the status of a record whose decision the core no longer holds. The
-record keeps its number and its file, and its body shrinks to two things:
-where the decision moved — matchwire-ee under the same number (0243's form),
-or matchwire-infra under that ledger's own number (0025–0027) — and what the
-core keeps. A record whose seam the core still holds stays Accepted, and
-matchwire-ee holds the private half of the same decision under the same
-number (0041, 0105, 0130, 0132). A decision that leaves for matchwire-ee is
-rewritten in place, never under a new number on either side, and a decision
-the core never held gets no record here — not a stub, not a number;
-matchwire-ee numbers those from 9001.
+- To record a new decision, run `pnpm adr "Decision title"`. Explain the
+  choice and alternatives. Revise an existing decision under its original
+  number.
+- Mark a record Proposed or Accepted. Use Moved if responsibility has
+  transferred. Keep its number and explain which part still belongs here.
+  If core still owns the interface, keep that decision Accepted.
 
 A pull request that removes the mechanism a record decided shrinks that record
 to a few lines in the same pull request. The body keeps three short sections —
@@ -53,7 +45,7 @@ request of this repository in an ADR, write its full URL.
 | 0006 | Dependency updates: Renovate                                                                                                                                                                                                                                                              |
 | 0007 | Merge automation is a fail-closed happy path inside the server-side ruleset                                                                                                                                                                                                               |
 | 0008 | AI advisory for major dependency updates (no AI merge) — retired                                                                                                                                                                                                                          |
-| 0009 | Review public behavior in the PR and keep the maintainer's plan in EE                                                                                                                                                                                                                     |
+| 0009 | Review a change using evidence available to every contributor                                                                                                                                                                                                                             |
 | 0010 | Data layer: Postgres + pgvector + Drizzle                                                                                                                                                                                                                                                 |
 | 0011 | LLM calls: AI SDK as the thin generation seam                                                                                                                                                                                                                                             |
 | 0012 | RAG chunking: section-aware for structured HR data                                                                                                                                                                                                                                        |
@@ -153,7 +145,7 @@ request of this repository in an ADR, write its full URL.
 | 0106 | Outbound webhooks deliver thin signed events at-least-once, with server-minted show-once endpoint secrets                                                                                                                                                                                 |
 | 0107 | The default matching-fairness definition is qualified-pool equal opportunity of exposure, measured behind the rerank seam                                                                                                                                                                 |
 | 0108 | People can authorize their AI to answer decisions within the permissions they grant                                                                                                                                                                                                       |
-| 0109 | The coordinator can answer interview invitations within availability. Connected AI acts within its own grant                                                                                                                                                                              |
+| 0109 | The AI coordinator can answer interview invitations within availability. Connected AI acts within its own grant                                                                                                                                                                           |
 | 0110 | The loop ledger PROGRESS.md leaves git: untracked, copied per worktree, appended post-merge                                                                                                                                                                                               |
 | 0111 | Application text is erasable per-candidacy content frozen at submit, never capture                                                                                                                                                                                                        |
 | 0112 | Archive the plan in its repository after the change lands elsewhere                                                                                                                                                                                                                       |

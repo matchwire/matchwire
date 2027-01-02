@@ -113,7 +113,7 @@ The filing of a share request is a roster-consulting write seam on the same
 terms: `fileMaterialRequest` reads the requester's row in the asking
 organization before it reads the job and refuses `person_not_found` without
 it, so the refusal tells a non-member nothing about the job either. Any role
-on the roster may ask. The asks the coordinator files itself name no
+on the roster may ask. The asks the AI coordinator files itself name no
 requester and consult nothing.
 
 Derivations that treated membership-null as benign lose their reachable

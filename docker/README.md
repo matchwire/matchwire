@@ -2,11 +2,12 @@
 
 [Project](../README.md) · [Local development](../docs/development/README.md) · [Configuration template](.env.example)
 
-This directory builds and runs Community. For internal job postings
-or a members-only community, restrict access to the web and backend services
-before opening registration. Test both from outside the group. Candidates
-can sign up independently of staff invitations. All organizations on this
-installation share one market. Keep internet listing off for internal jobs.
+Use this Compose project to run Community. For an employee or member site,
+limit both web and backend access to the intended network. From outside,
+check that you cannot register as a candidate at `/signin`, view
+`/public/jobs` or connect directly to either service. Staff invitations
+alone leave candidate registration open. Keep public listing off for
+internal openings.
 
 The root `compose.yaml`
 is a different stack for development infrastructure. Commands below run from
@@ -19,8 +20,6 @@ Run the [source check](https://matchwire.dev/docs/self-hosting#quickstart)
 first, in the shell that you use below. It sets `release_tag` to the newest
 release tag, and the clone below reads it. If Git finds
 no tag, stop and see [the releases](https://github.com/matchwire/matchwire/releases).
-Use the workspace for Community. The published libraries are in a private
-registry and cannot install the stack.
 
 Start in a clean shell with Git, Docker Compose, OpenSSL and jq. Reserve ports
 3000 and 8080 for the TLS proxy, restricting direct access to it. Stop
@@ -191,20 +190,6 @@ so the build allows form submissions from that host; otherwise every form is
 refused because the proxied request arrives on `http` while the browser sends
 an `https` Origin. OAuth clients need to reach both origins; a cloud-hosted
 client cannot reach your machine's `localhost`.
-
-The following settings apply to the official market's private Enterprise
-build. Community images omit this package. For that build (`docs/decisions/0249`), with
-`MW_EE_VERSION` set to an exact published version of `@matchwire/ee` and
-`MW_EE_REGISTRY_TOKEN` exported, `docker build --build-arg MW_EE_VERSION
---build-arg MW_EE_REGISTRY_TOKEN …` installs the package from GitHub Packages
-inside the Dockerfile's `ee-install` stage and, for the web image, builds the EE
-web bundle in the `build` stage; the token is read from the environment, is
-declared in the `ee-install` stage alone — where only pnpm's install runs, never
-a build tool — and survives in no layer of the final image.
-The running container then needs `MW_EE_MODULE` set to
-`/app/apps/web/node_modules/@matchwire/ee/dist/index.js` (web) or
-`/app/apps/backend/node_modules/@matchwire/ee/dist/index.js` (backend, worker).
-Without the arguments the images are the community edition exactly as before.
 
 Without model keys, the stack can boot and manual pages can work, but semantic
 indexing and model-assisted features are not verified by that success. Redis,

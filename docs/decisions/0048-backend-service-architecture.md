@@ -10,7 +10,7 @@ Express + MCP-over-HTTP + worker skeleton stands unchanged)
 The backend (per ADR-0047) is one portable container — the **agent-facing core**,
 not the web's data API (that lives in the React Router 7 server, ADR-0001). It must
 expose the product over MCP for the parties' own agents, serve the LLM feature
-calls (summary, draft), and run the coordinator's multi-step work durably — all
+calls (summary, draft), and run the AI coordinator's multi-step work durably — all
 as code that self-hosts unchanged.
 
 ## Decision

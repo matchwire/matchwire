@@ -14,7 +14,7 @@ removed", and the surviving surfaces were being rebuilt around it.
 
 The 2026-07-28 UX audit adjudication
 reversed that premise as a constitution-level product ruling: matchwire's
-employer experience is match-driven, not employer-sourced — the coordinator's
+employer experience is match-driven, not employer-sourced — the AI coordinator's
 matching supplies the candidates, and the employer never sources. An
 employer-side self-serve search lane pulls the product back toward a
 sourcing-operator tool, splits the "where do candidates come from" answer,
@@ -36,7 +36,7 @@ a new ADR rather than an in-place edit (AGENTS.md decision conventions).
   per-job match results (living on the job page, where a candidate who sent
   Express interest from search is told apart from an engine match), talent pools
   (the human's own shelf), and the decision queue. People appear only out of
-  matches; the engine — the coordinator's matching — not the employer, does
+  matches; the engine — the AI coordinator's matching — not the employer, does
   the finding. Any future employer-facing candidate list must be one of these
   three or supersede this ADR first.
 - **Match results live on the job page.** The engine pickup for a job renders

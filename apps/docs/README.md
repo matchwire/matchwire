@@ -3,7 +3,7 @@
 [Project](../../README.md) · [Apps](../README.md) · [Engineering documentation](../../docs/README.md)
 
 [matchwire.dev](https://matchwire.dev) helps operators decide whether to
-self-host Community for internal job postings or community hiring. Developers can explore the architecture,
+self-host Community. Developers can explore the architecture,
 MCP examples and versioned JSON Schemas. Candidates and hiring teams can
 read the manuals for an existing market or join the
 [official market](https://matchwire.ai/). The site uses Fumadocs on Next.js.

@@ -9,7 +9,7 @@ disable-model-invocation: false
 
 Use this skill to prepare an issue's branch, commits and PR. One issue
 normally has one branch and one PR. For a stack, treat all layers as
-one series (`docs/spec-driven-development.md` §Layout).
+one series.
 
 - **Builder with a driver.** Use steps 1–6 with `unit`. Hand the open PRs to
   the driver at `unit` step 9. Never merge. If assigned fixes for a stack,
@@ -30,8 +30,8 @@ operations and public evidence. Otherwise keep plans local.
 
 Start from one of these two inputs:
 
-- **An issue of this repository.** Its branch is
-  `feature/gh-<repository id>-<number>`. The PR refers to the issue.
+- **An issue of this repository.** Use the branch returned by the claim.
+  Reference the issue in the PR.
 - **A branch name that a maintainer assigned** for work planned elsewhere.
   Use the exact name and take the task from the maintainer's words. Name no
   tracker, key or private link in a commit, branch, spec or PR.

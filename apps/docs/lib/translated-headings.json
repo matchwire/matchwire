@@ -268,7 +268,7 @@
       "私下报告安全漏洞",
       "私下回報資安漏洞"
     ],
-    ["the-idea", "基本的な仕組み", "基本理念", "基本理念"]
+    ["from-an-application-to-an-interview", "基本的な仕組み", "基本理念", "基本理念"]
   ],
   "matching": [
     [
@@ -398,7 +398,7 @@
     ],
     ["decide-whether-to-reopen", "再開を判断する", "判断能否重新开放", "判斷能否重新開放"],
     ["managed-postgres", "マネージドpostgres", "托管的postgres", "代管的postgres"],
-    ["limitations-honest-edition", "制限事項", "限制", "限制"],
+    ["deployment-requirements-and-optional-services", "制限事項", "限制", "限制"],
     ["local-development", "ローカル開発", "本地开发", "本機開發"]
   ],
   "sso": [

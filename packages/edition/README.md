@@ -23,13 +23,9 @@ and preloaded copies through global symbols. Callers use `getEdition`,
 `hasExtension`, `getExtension`, and `getExtensionBundle` to choose available
 capabilities.
 
-Locally, `just ee-dev <private matchwire-ee checkout>` sets both variables for
-one checkout: it installs the private tree's packed `@matchwire/ee` into
-`apps/web` and `apps/backend` and writes `MW_EE_MODULE` and `MW_EE_WEB_MODULE`
-as a marked block in that checkout's `.env`, pointing at the installed copies;
-`just ee-off` removes all of it (ADR-0248). `/api/health` and the backend's
-`/health` answer `edition` so the running edition is readable without a boot
-log.
+Check `edition` at `/api/health` on the web app and `/health` on the backend.
+For a Community checkout, both should report `community`. If they disagree,
+check which module each process loaded before testing an extension.
 
 ### Host services
 

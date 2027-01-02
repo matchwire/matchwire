@@ -4,7 +4,7 @@ Status: Accepted (2026-06-23)
 
 ## Context
 
-Background ingestion (re-indexing) and the coordinator's mechanical work
+Background ingestion (re-indexing) and the AI coordinator's mechanical work
 (notifications, the interview-slot auto-answer) need a queue; long multi-step
 work, should it arrive, needs durable execution. The data layer is already Postgres (ADR-0010).
 
@@ -36,7 +36,7 @@ no such bound.
 ## Alternatives considered
 
 - **DBOS**: also Postgres-native, but step-checkpointed durable execution rather
-  than a queue — adopted for the coordinator's multi-step workflows (ADR-0049),
+  than a queue — adopted for the AI coordinator's multi-step workflows (ADR-0049),
   while Graphile Worker stays the simple enqueue queue.
 - **Trigger.dev**: best-in-class observability / replay, self-hostable — but more
   infrastructure than an enqueue queue needs, and durable multi-step execution is
@@ -48,4 +48,4 @@ no such bound.
 
 - Zero new infrastructure; jobs live next to the data.
 - Clear split: simple enqueue work is Graphile Worker here; multi-step durable
-  coordinator workflows are DBOS (ADR-0049). Both ride the same Postgres.
+  AI coordinator workflows are DBOS (ADR-0049). Both ride the same Postgres.

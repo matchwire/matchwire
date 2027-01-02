@@ -1,74 +1,22 @@
 # AGENTS.md
 
-Start here when you work on matchwire. Find your task in the
-[Surface index](#surface-index) before you start.
+Read the rules for your task in the [surface index](#surface-index).
 
-All coding agents share these instructions. Codex, Cursor, Copilot and
-Aider read this file directly. Claude Code follows the pointer in `CLAUDE.md`.
-Gemini CLI follows the `GEMINI.md` symlink.
-
-When editing instructions, use the [rules for operating documents](docs/rules/operating-documents.md).
-They cover how to state a rule, where to put the evidence and how much
-space each file has. [Document kinds](docs/README.md#document-kinds)
-shows which documents can set rules. An architecture decision record (ADR)
-explains a decision. You can follow the rule without opening the ADR.
-
-## Project
-
-Matchwire is an open-core hiring platform. The self-hosted Community edition
-focuses on internal job postings and community hiring. Candidates and hiring
-teams can use the web app alone or connect their own AI over MCP. We use a
-TypeScript-first monorepo under AGPL-3.0-or-later.
-
-- Access edition features through `@matchwire/edition`. The official
-  market uses a private Enterprise npm package. Lint prevents the AGPL
-  core from importing it.
-- Keep billing out of ranking, matching order and disclosure. The only
-  billing restriction stops a relationship that is not yet mutual when
-  credits reach zero.
-
-## Layout
-
-- `apps/web` contains the React Router 7 product UI.
-- `apps/docs` contains the Fumadocs site.
-- `packages/schema` defines the Zod contracts for `CandidateProfile` and
-  `JobPosting`. It also handles external formats such as JSON Resume.
-- `docs/decisions` holds ADRs. Read the relevant ADR before changing a decision.
-
-See [Architecture](README.md#architecture) for the full list.
-
-## Commands (the standard interface)
-
-Run these `package.json` scripts at the repository root. CI uses the same
-commands. Use pnpm only. The workspace, lockfile and Corepack pin all
-depend on it.
-
-| Task       | Command                                  |
-| ---------- | ---------------------------------------- |
-| Install    | `pnpm install`                           |
-| Lint       | `pnpm lint`                              |
-| Type-check | `pnpm typecheck`                         |
-| Test       | `pnpm test`                              |
-| Build      | `pnpm build`                             |
-| Format     | `pnpm format`                            |
-| DB migrate | `pnpm --filter @matchwire/db db:migrate` |
-| All gates  | `pnpm check`                             |
-
-After changing code, run `pnpm lint` and `pnpm typecheck`. Fix all failures
-before finishing. Run `pnpm lint` and `pnpm format` before committing.
-
-The commands above work without `just`. Install it with `brew install just`
-for shortcuts, local tasks and workflows across worktrees in `scripts/`
-and `packages/harness/`.
+- Use `pnpm` at the repository root. After code changes, run `pnpm lint` and
+  `pnpm typecheck` and fix failures. Before committing, run `pnpm lint` and
+  `pnpm format`. Use `pnpm check` for the full local suite.
+- Access edition features through `@matchwire/edition`. Never import the
+  Enterprise package into the AGPL core.
+- Keep billing out of ranking, matching order and disclosure. Zero credits
+  can stop a relationship only before interest is mutual.
 
 ## Conventions
 
 ### Change the product
 
 Read `docs/domain-conventions.md` and `docs/product-canon.md` before changing
-product or domain code. Both have the same authority as this file. The
-canon says who acts in each scene. PRs must pass the checks for the
-boundaries and coverage registries in the domain conventions.
+product or domain code. Both have the same authority as this file.
+Pass the domain boundary and coverage checks.
 
 - Use TypeScript in strict mode throughout. Add no plain JavaScript source files.
 - Use Biome for lint and formatting (`biome.json`). Use Prettier only
@@ -89,15 +37,12 @@ boundaries and coverage registries in the domain conventions.
   in the same commit. This includes removing an element already shown to
   a maintainer.
 - Keep zero-margin utilities off direct children of `space-y-*` and
-  `space-x-*` elements. They cancel the gap under preflight.
-  `pnpm space-y:check` checks the JSX with the TypeScript parser.
+  `space-x-*` elements. Check with `pnpm space-y:check`.
 
 ### Change wording
 
 - When UI copy or a vocabulary contract changes, search `apps/web-e2e/tests`
-  for the old wording. Update those specs in the same PR. End-to-end tests
-  run on every PR except the release PR. `pnpm i18n:check` covers only the
-  copy.
+  for the old wording. Update those specs in the same PR.
 - Apply the subject rule in the product canon to product copy, the MCP
   first voice and product documents (`pnpm subject-rule:check`).
 - When a permanent document states that an identifier has been retired,
@@ -129,15 +74,11 @@ Treat a maintainer's suggestion as a proposal for a general rule. Identify
 the rule and evaluate it on its merits. For a tool or convention, compare
 multiple options and cite real open source precedents.
 
-Apply the decision throughout the affected work. Give each rule one home
-using the order in [Document kinds](docs/README.md#document-kinds).
-For tooling and architecture decisions, write an ADR under `docs/decisions/`
-with the reasons and alternatives. State the resulting rule in full where
-people will use it. Omit citations that only explain its history.
-
-Use a new number only for a new decision. If practice or a ruling changes,
-rewrite the existing ADR in place as the current decision. Leave the
-revision history to Git.
+Apply the decision consistently. Follow [Document kinds](docs/README.md#document-kinds)
+and state each rule in full where readers use it. Omit historical citations.
+For a tooling or architecture decision, record the reasons and alternatives
+in `docs/decisions/`. Read the existing ADR before revising it in place.
+Use a new number only for a new decision.
 
 ### Write for the next reader
 
@@ -148,16 +89,11 @@ only `/skill-name` and its arguments on one line. Keep the procedure in the skil
 - For code/config changes, run `pnpm readmes:impact --base <PR-base-ref>` and
   update affected READMEs in the same PR. `pnpm readmes:check` checks structure,
   while review judges the promises against the diff.
-- Write repository prose and code comments in English so contributors can
-  read them, except where another language is the subject. Preserve the
-  wording of translations, dictionary entries and language-specific test
-  inputs. In a test of Japanese spelling, keep the Japanese spelling and
-  explain the assertion in English.
-- Prose for a person (issue, PR body, spec, report, brief): write for
-  a reader who saw none of the work. Put the point first, one idea per sentence.
-  Give each sentence a subject that can act and a plain verb, and use the same
-  word for the same thing. Keep `that`, `which` and particles.
-  Avoid chains of three or more nouns and terms or metaphors coined during the work.
+- Write in English. Preserve translations, dictionary entries and
+  language-specific test inputs. Explain assertions in English.
+- Lead with the reader's task. Use one idea per sentence, a clear subject
+  and a plain verb. Keep `that`, `which` and particles. Use consistent terms.
+  Avoid long noun chains and invented labels.
 
 ### Commit a change
 
@@ -167,20 +103,8 @@ commit on `main`. The `PR title` workflow checks it with `commitlint`.
 
 ## Surface index
 
-For public contributions, follow the [contribution guide](.github/CONTRIBUTING.md)
-and track public work in [GitHub Issues](https://github.com/matchwire/matchwire/issues).
-Contributors need only this checkout and GitHub.
-
-To carry one issue with an agent, start at
-[Issue intake](harness/.apm/skills/ship-issue/references/DELIVERY.md#issue-intake)
-in the delivery guide. [GitHub Issues as the tracker](harness/.apm/skills/ship-issue/references/ISSUES.md)
-defines states, claims and whose issues an agent may carry. Issues labelled
-`quality-bug` or `quality-harness` go through
-[`sweep-quality-issues`](harness/.apm/skills/sweep-quality-issues/SKILL.md#repair-on-github)
-instead.
-
-Find your task or path below. Read each matching rule file before you
-start. All the files are in `docs/rules/`.
+For a fork, follow [Contributing](.github/CONTRIBUTING.md).
+Read every rule below that matches your task or path.
 
 ### Run an issue or edit agent instructions
 
@@ -255,13 +179,10 @@ start. All the files are in `docs/rules/`.
 
 ### Track one issue as a maintainer
 
-Follow [community triage](.github/CONTRIBUTING.md#community-reports) for
-public reports. Keep roadmap planning private.
-
-Work on a public issue uses the branch that its claim prints.
-For work planned privately, use only the branch name that the maintainer
-assigned. Put no private tracker key, link or repository name in a branch,
-commit, issue or PR.
+Triage public reports using the [maintainer instructions](docs/rules/agent-harness.md#triage-a-report).
+For work on a public issue, use the branch printed by the claim. For a
+branch assigned directly by the maintainer, use the exact name supplied.
+Keep private references out of public branches, commits, issues and PRs.
 
 Use `agent-runtime` for continuation, waits, child agents and required
 connections. Reconcile tracker writes as described in its Tracker writes
@@ -281,31 +202,20 @@ An approved PR merges automatically once its checks pass.
 
 ## Specs (spec-first for non-trivial work)
 
-Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) and
-[contribution guide](.github/CONTRIBUTING.md#pull-requests). Outside
-contributors need only public evidence.
-
-Plans live outside this checkout, so apply the **external plan policy** in
-[Where does the plan live?](docs/spec-driven-development.md#where-does-the-plan-live)
-A public issue keeps its plan in a comment on that issue. Work that a
-maintainer assigned privately keeps it in EE. Never add a plan to core.
-Skip the spec when one sentence describes the diff.
+Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Review public
+contributions using only public evidence. For maintainer work, apply the
+[external plan policy](docs/spec-driven-development.md#where-does-the-plan-live).
+Never commit a plan here.
 
 ## Carry one issue
 
-Plan and implement each change as a vertical slice through PRD, spec,
-issue and implementation. Never draft all PRDs or specs up front.
-Recover state from the tracker, files and untracked `PROGRESS.md`.
-Never depend on chat history.
-
-1. Start with the issue intake in the delivery guide. Maintainers choose
-   and order the work elsewhere, so nothing here selects an issue.
-2. As the driver, follow that guide, including both gates for approvals and
-   maintainer decisions, through the record of completion.
-3. Follow `unit` for the draft and build. Draft only after the prerequisites
-   land, using what they delivered. Claim the build before implementation.
-4. Use `unit` step 7 for review and verification. For EE, choose the edition
-   and checkout with `verify` step 1.
+For a maintainer assignment, start at
+[Issue intake](harness/.apm/skills/ship-issue/references/DELIVERY.md#issue-intake).
+Follow both approval gates through verification and completion.
+Use `unit` for drafting, claiming the build, implementation and independent
+review. Plan one change at a time after prerequisites land. Resume from
+the issue, files and untracked `PROGRESS.md`. For `quality-bug` or
+`quality-harness` use [`sweep-quality-issues`](harness/.apm/skills/sweep-quality-issues/SKILL.md#repair-on-github).
 
 ## Boundaries for autonomous agents
 

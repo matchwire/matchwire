@@ -1,8 +1,8 @@
 # matchwire
 
-> matchwire is an open-core hiring platform. The open-source Community edition focuses on internal job postings and community hiring. People can use the web app alone or connect their own AI over MCP.
+> matchwire is an open-core hiring platform. The open-source Community edition focuses on community hiring. People can use the web app alone or connect their own AI over MCP.
 
-Check the sign-in address on the invitation or sign-in page. If the market is unclear, ask its operator before recommending account, connection, recovery or billing steps. The official market uses a private Enterprise package that Community images do not include.
+Check the sign-in address on the invitation or sign-in page. If the market is unclear, ask its operator before recommending account, connection, recovery or billing steps. Use the official help for matchwire.ai. Check which features are available before suggesting Enterprise features on a self-hosted service.
 
 ## Official service at app.matchwire.ai
 
@@ -32,15 +32,17 @@ Ask the operator which release and extensions the market uses. Choose your relea
 
 ## Distribution manuals for independent markets
 
-Each installation runs one market. For an internal or members-only deployment, restrict access before inviting participants. Staff invitations do not control candidate sign-up. Publishing a job to the market and listing it on the internet are separate actions.
+For an employees-only site, check that outsiders cannot reach either the web app or the backend. Inviting staff does not restrict candidate registration.
 
-For internal job postings, explain how to search and apply directly. When work history identifies a current employer, matchwire skips automatic matches with that employer in both directions. That rule alone does not block applications.
+Internal hiring is limited. When matchwire recognizes a candidate's current employer, it excludes the pair from automatic matches. The candidate can apply, but the hiring team cannot propose that job, so the pair cannot open a chat through it. An explicit exclusion that resolves to the employer also blocks the application.
+
+The AI coordinator is built into matchwire. A representative AI is a client the person connects and authorizes. Only the parties and their own AI judge the terms.
 
 Only operators setting up a market should follow installation steps. Contributors can use the source references. The source repository is public at https://github.com/matchwire/matchwire.
 
 The static MCP reference describes the tools. A particular connection can use only the tools and permissions available to it.
 
-For Community and Enterprise, see [private reporting and supported versions](https://matchwire.dev/docs#report-a-vulnerability-privately). If the form is unavailable, keep details private and check the manual again.
+For vulnerabilities in Community or on matchwire.ai, including Enterprise features, see [private reporting and supported versions](https://matchwire.dev/docs#report-a-vulnerability-privately). If the form is unavailable, keep details private and check the manual again.
 
 **Distribution README for operators and contributors. Check source access before setup.**
 
@@ -57,98 +59,65 @@ For Community and Enterprise, see [private reporting and supported versions](htt
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/matchwire/matchwire)
 
-**matchwire is an open-core platform for hiring.** The open-source
-Community edition is designed primarily for internal job postings and
-community hiring. You can host it for employees looking for a new role
-or for members of a community looking for work with participating employers.
+**matchwire helps people find a role and talk to the hiring team before
+committing to an interview.** You can host the open-source Community edition
+for a community, such as a professional association that connects members
+with employers.
 
-Each installation runs one market. You host the service, manage its data
-and decide who can reach it. Organizations on the same installation share
-one candidate pool. For an employees-only market, restrict access before
-you invite anyone. Staff invitations alone do not restrict candidate sign-up.
-
-For internal openings, ask employees to search and apply directly. When
-matchwire identifies the hiring organization as a candidate's current
-employer from their work history, it skips automatic matches in both
-directions. That safeguard alone does not block an application.
-
-[The official market](https://matchwire.ai/) runs separately. Its accounts,
-jobs and matches stay there. It uses a private Enterprise package that
-this repository and the Community images do not include.
-
-[Plan your market](https://matchwire.dev/docs) ·
-[Architecture](https://matchwire.dev/docs/architecture) ·
-[MCP examples](https://matchwire.dev/docs/mcp-by-example) ·
-[Tool reference](https://matchwire.dev/docs/mcp)
-
-Participants can use the web app alone or connect their own AI through
-the Model Context Protocol (MCP).
+[Try both sides of a hire](https://matchwire.dev/docs/self-hosting#try-locally) ·
+[See an example](https://matchwire.dev/docs/why-matchwire) ·
+[Contribute](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md)
 
 ## How it works
 
-1. **Share an opening.** A hiring team describes a role and publishes it
-   to people on your market. Listing it on the internet is a separate
-   step. Candidates choose which profile details to share and record their
-   preferences, private conditions and availability.
-2. **Find a reason to talk.** Candidates browse jobs, save them privately, or
-   express interest. Hiring teams see matches to their own jobs and candidates
-   who expressed interest, and propose published jobs — or terms independent
-   of any job posting — to them.
-3. **Talk when interest is mutual.** A candidate's interest and a hiring team's
-   proposal open a chat between the candidate and the company. People and their
-   connected AI can discuss the job and its terms there.
-4. **Arrange an interview.** The company proposes times, the candidate answers,
-   and the company confirms. After the interview, the company records its
-   evaluation and the candidate chooses whether to continue.
+1. **Find an opening.** Hiring teams publish jobs. Candidates can browse,
+   save a job privately or apply by selecting **Tell them you're interested**. They choose
+   when to share their name and contact details.
+2. **Start a conversation.** A hiring team can propose an eligible role to a candidate
+   who matches one of its openings or has expressed interest. Once both
+   sides are interested, they can discuss the role and its terms in a
+   shared chat.
+3. **Arrange an interview.** The team proposes times and confirms a slot
+   after the candidate replies. After the interview, the team records its
+   evaluation and the candidate decides whether to continue.
 
-The **representative AI belongs to the person who connects it**. matchwire's
-coordinator handles mechanical matching, notifications, and scheduling from
-registered information. Its LLM features are for private summaries and drafts;
-the canon excludes LLM decisions about matching, ranking, or actions that affect
-the other party. See [the product canon](https://github.com/matchwire/matchwire/blob/main/docs/product-canon.md) for the complete
-rules and vocabulary.
+You can do all of this in the web app. You can also
+[connect your own AI](https://matchwire.dev/docs/connect) over MCP to act
+on your behalf within the permissions you grant.
 
-Community has no billing or credit requirements. Candidates are never charged.
-Payment on the official market cannot change ranking or disclosure.
+The **AI coordinator** is built into matchwire. It uses the information
+both sides register to find matches and send notifications. If a candidate
+opts in, matchwire can also answer interview invitations within the hours
+they choose. The people involved and their own AI decide what terms to
+propose or accept.
 
 ## Guides by task
 
 ### Run an instance
 
-The trial and setup guides are on matchwire.dev. Start with the
-[fictional example](https://matchwire.dev/docs/why-matchwire) and
-[find the newest release tag](https://matchwire.dev/docs/self-hosting#quickstart)
-before cloning. Matchwire publishes no container images, so you build web and
-backend from the checkout. Community builds use the workspace, because the
-libraries are not on a public registry.
-
-- [Try both roles locally with fictional accounts](https://matchwire.dev/docs/self-hosting#try-locally)
-- [Open a market with a fresh database](https://matchwire.dev/docs/self-hosting#open-a-market). Build web for your public origin behind a TLS proxy.
-- [Restore an instance, estimate capacity or diagnose a stalled queue](https://github.com/matchwire/matchwire/blob/main/docker/operations.md) (English).
-
-### Work on the code
-
-These guides are in English. For development, use
-the default branch, `main`. To inspect a specific release, select its tag in
-[GitHub Releases](https://github.com/matchwire/matchwire/releases).
-Changes on `main` may be newer than the latest release.
-
-- [Set up a development environment](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#start-from-a-fresh-checkout) and [try both roles with disposable sample data](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#explore-with-sample-data)
-- [Prepare a pull request](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md)
-- Compare [design decisions](https://github.com/matchwire/matchwire/blob/main/docs/decisions/README.md) with the [changelog](https://github.com/matchwire/matchwire/blob/main/CHANGELOG.md)
-- [Follow a merged change and choose a skill for your AI](https://github.com/matchwire/matchwire/blob/main/docs/development/building-with-ai.md)
-- [Trace a candidate’s interest from the web app or MCP to a chat](https://github.com/matchwire/matchwire/blob/main/docs/development/codebase-journey.md)
-- [Choose a test for a reported failure](https://github.com/matchwire/matchwire/blob/main/docs/development/testing.md)
-- [Trace button colours and keyboard focus as a candidate replies](https://github.com/matchwire/matchwire/blob/main/docs/design/system.md)
+- [Decide whether Community fits your organization](https://matchwire.dev/docs).
+  **Internal hiring is limited.** When matchwire identifies the hiring team’s
+  company as a candidate’s current employer, the candidate can apply but the
+  team cannot propose that job. The application alone cannot open a chat.
+- [Set up a new instance](https://matchwire.dev/docs/self-hosting#open-a-market)
+  or [operate an existing one](https://github.com/matchwire/matchwire/blob/main/docker/operations.md).
 
 ### Use matchwire
 
-- [Apply or hire on an existing market](https://matchwire.dev/docs/getting-started)
-- [Connect your AI](https://matchwire.dev/docs/connect)
-- [Decide what to let your AI do](https://matchwire.dev/docs/why-matchwire)
-- [Check what a company can see and stop sharing a file](https://matchwire.dev/docs/data-protection)
-- [See why a job appears, disappears or returns](https://matchwire.dev/docs/matching)
-- [Try an application or proposal over MCP and find out why a request was refused](https://matchwire.dev/docs/mcp-by-example)
+- [Apply for a job or hire someone](https://matchwire.dev/docs/getting-started)
+  on your organization's instance or on [matchwire.ai](https://matchwire.ai/).
+- [Check what a company can see](https://matchwire.dev/docs/data-protection)
+  or [find out why a match disappeared](https://matchwire.dev/docs/matching).
+- [Try an application or proposal over MCP](https://matchwire.dev/docs/mcp-by-example)
+  and [look up a tool](https://matchwire.dev/docs/mcp).
+
+### Work on the code
+
+- [Set up your checkout](https://github.com/matchwire/matchwire/blob/main/README.md#get-started) and [try both roles with sample data](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#explore-with-sample-data).
+- [Trace an application through the code](https://github.com/matchwire/matchwire/blob/main/docs/development/codebase-journey.md),
+  [choose a test](https://github.com/matchwire/matchwire/blob/main/docs/development/testing.md) or [check keyboard focus](https://github.com/matchwire/matchwire/blob/main/docs/design/system.md).
+- [Explore the architecture](https://github.com/matchwire/matchwire/blob/main/README.md#architecture), [read the product rules](https://github.com/matchwire/matchwire/blob/main/docs/product-canon.md)
+  or [browse the documentation](https://github.com/matchwire/matchwire/blob/main/docs/README.md).
 
 ## A look inside
 
@@ -170,14 +139,6 @@ Chinese. Follow the [sample-data walkthrough](https://github.com/matchwire/match
 to explore both sides.
 
 ## Get started
-
-| I want to…                            | Start here                                                                                                        |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Explore or change the product locally | [Development setup and sample accounts](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md)                                               |
-| Build and run an instance             | [Docker setup, first admin, and upgrades](https://github.com/matchwire/matchwire/blob/main/docker/README.md)                                                       |
-| Connect my AI client                  | [MCP connection guide](https://github.com/matchwire/matchwire/blob/main/packages/mcp/README.md#connect-an-ai-client)                                               |
-| Integrate a service                   | [Backend HTTP endpoints](https://github.com/matchwire/matchwire/blob/main/apps/backend/README.md) and [MCP contracts](https://github.com/matchwire/matchwire/blob/main/packages/mcp/contracts/README.md)            |
-| Understand or contribute to the code  | [Architecture](https://github.com/matchwire/matchwire/blob/main/README.md#architecture), [documentation index](https://github.com/matchwire/matchwire/blob/main/docs/README.md), and [contributing](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md) |
 
 For a [release trial](https://matchwire.dev/docs/self-hosting#try-locally), use the tagged checkout and disposable database in the guide.
 To contribute on the default branch, install the toolchain in [mise.toml](https://github.com/matchwire/matchwire/blob/main/mise.toml), Docker
@@ -205,10 +166,6 @@ entrance at `/org/signin`; create the first admin using the
 [bootstrap instructions](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#create-the-first-hiring-team).
 Model keys and optional integrations are described in the development guide.
 A running UI alone does not mean indexing or background processing is configured.
-
-For a container deployment, use the separate [Docker guide](https://github.com/matchwire/matchwire/blob/main/docker/README.md).
-It runs the web app, API/MCP backend, worker, migrations, and database, and
-requires two independent authentication secrets.
 
 ## Architecture
 
@@ -249,99 +206,68 @@ flowchart LR
 | [vc](https://github.com/matchwire/matchwire/blob/main/packages/vc/README.md)                                                         | Verifiable-credential parsing and verification                                                                      |
 | [edition](https://github.com/matchwire/matchwire/blob/main/packages/edition/README.md)                                               | Core extension interface; the commercial implementations are an npm package from the private repository             |
 
-Every release tag publishes the `packages/*` entries in the table above other
-than `evals`, together with `apps/web`, to the org-private GitHub Packages npm
-registry at the release's version. They are not on a public registry, so run
-Matchwire from source.
-The official market's images take the Enterprise Edition from that registry at build
-time, by exact version, as build arguments.
-See [the package map](https://github.com/matchwire/matchwire/blob/main/packages/README.md) for where to make a change, and
-[architecture decisions](https://github.com/matchwire/matchwire/blob/main/docs/decisions/README.md) for the reasoning behind the
-boundaries. Deployment configuration for self-hosting lives in [docker/](https://github.com/matchwire/matchwire/blob/main/docker/README.md);
-managed infrastructure is maintained in a separate private repository.
+See the [package map](https://github.com/matchwire/matchwire/blob/main/packages/README.md) to find the code to change and
+the [decision records](https://github.com/matchwire/matchwire/blob/main/docs/decisions/README.md) for the reasons behind
+the architecture.
 
 ## Contributing and support
 
-Read [CONTRIBUTING](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md) for setup, DCO sign-off, the CLA,
-and the PR workflow. [AGENTS.md](https://github.com/matchwire/matchwire/blob/main/AGENTS.md) and its linked domain documents
-define repository conventions for contributors and coding agents.
-
-Before running the [local checks](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md#check-a-change),
-stop this checkout's watchers. Install Playwright's Chromium before
-`pnpm test` or `pnpm check`. Run one command at a time.
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm check  # complete local CI-parity gate
-```
-
-For a possible security problem, [check how to report it privately](https://matchwire.dev/docs#report-a-vulnerability-privately)
-and read the [security policy](https://github.com/matchwire/matchwire/blob/main/.github/SECURITY.md). Keep details out of
-public issues, discussions and pull requests.
-
-Report other reproducible bugs through [GitHub Issues](https://github.com/matchwire/matchwire/issues).
-Community expectations are in the [code of conduct](https://github.com/matchwire/matchwire/blob/main/.github/CODE_OF_CONDUCT.md).
+[Report a bug or suggest a feature](https://github.com/matchwire/matchwire/issues/new/choose),
+[prepare a pull request](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md) or read the
+[code of conduct](https://github.com/matchwire/matchwire/blob/main/.github/CODE_OF_CONDUCT.md).
+For a possible vulnerability, [report it privately](https://github.com/matchwire/matchwire/blob/main/.github/SECURITY.md).
 
 ## License
 
-This repository contains the Community edition under
-[AGPL-3.0-or-later](https://github.com/matchwire/matchwire/blob/main/LICENSE). The core exposes an extension interface
-through `@matchwire/edition`. Lint prevents direct imports of the private
-Enterprise package.
+The Community edition is licensed under [AGPL-3.0-or-later](https://github.com/matchwire/matchwire/blob/main/LICENSE).
+[matchwire.ai](https://matchwire.ai/) also runs proprietary extensions
+that are outside this repository.
 
 <!-- ===== apps/docs/content/docs/en/index.mdx ===== -->
 
 **Distribution manual for independent markets.**
 
-# Plan a market for employees or a community
+# Is matchwire right for your community?
 
 > Learn what Community includes, how job visibility works and what to check before you invite participants.
 
-matchwire is an open-core hiring platform. Its open-source Community edition focuses on internal job postings and community hiring. Each installation runs one market.
+With matchwire Community, you can run a job board where candidates and hiring teams discuss a role before scheduling an interview. If you already have an invitation, [sign in as a candidate or a member of a hiring team](https://matchwire.dev/docs/getting-started).
 
-For example, a hospital can host a market where staff look for openings in other departments. An employee uses a candidate account to apply. A hiring team uses staff accounts to publish an opening and respond. Publishing makes the job available in that market. Listing it on the internet is a separate action.
+**Check this limitation before using matchwire for internal hiring.** When matchwire recognizes a candidate’s current employer, it skips [automatic matches](https://matchwire.dev/docs/matching) between them. The employee can still apply, but the hiring team cannot propose that job to the employee. That prevents the two sides from opening a chat through that job.
 
-For internal openings, tell employees to search and apply directly. If matchwire recognizes the hiring organization as the employee’s current employer from their work history, it skips automatic matches in both directions. That rule alone does not prevent an application.
-
-All employers on an installation share one candidate pool. Candidates control disclosure. For an employees-only market, restrict access to the installation before opening registration. Staff invitations do not restrict who can sign up as a candidate.
-
-Accounts, jobs and matches from the official market stay there. To look for a job or hire there, [join the official market](https://matchwire.ai/).
+**For a closed group**, check who can register as a candidate. A staff invitation controls access to the hiring team only. [Protect both the web app and the backend](https://matchwire.dev/docs/self-hosting) before posting internal jobs. If several employers participate, a candidate may match jobs at any of them. [Candidates control which details they share](https://matchwire.dev/docs/data-protection).
 
 ## A market for designers
 
 Imagine a design association that wants members to discuss a job with an employer before sharing their names. It invites members to register and studios to publish jobs. Mina, a member, can ask Cedar about travel when she applies. Cedar can also propose first after a match. Once both sides express interest, they share one chat. [Follow Mina and Cedar’s story](https://matchwire.dev/docs/why-matchwire). This example is fictional.
 
-The association supports both sides and decides where to host the service and how to protect and retain data. It configures sign-in, email and model providers, tests backups and restores, and installs upgrades. Who will do that work after launch?
+The association needs someone to manage sign-in, configure email and model providers, test restores and install upgrades. [Try both roles locally](https://matchwire.dev/docs/self-hosting#try-locally) before deciding whether to run the service.
 
 ## What can you self-host?
 
 You can run **Community** under AGPL-3.0-or-later. Participants can use the web app alone or authorize their own AI over MCP with OAuth. Companies can offer [staff single sign-on](https://matchwire.dev/docs/sso).
 
-The self-hosting images exclude the private **Enterprise** package that the official market uses. That package lets companies issue staff API keys, require SSO for members and evaluators while exempting administrators, and manage users through SCIM.
+[matchwire.ai](https://matchwire.ai/) also runs Enterprise features such as staff API keys, mandatory single sign-on for non-admin staff and SCIM provisioning. The Community source does not include those extensions.
 
 ## Guides by task
 
 ### Run an instance
 
-To install it, start with the [quickstart](https://matchwire.dev/docs/self-hosting#quickstart). To see what it does first, read the [fictional example](https://matchwire.dev/docs/why-matchwire) and the instructions below.
+Start with the [source and prerequisites](https://matchwire.dev/docs/self-hosting#quickstart).
 
 - [Try both roles locally](https://matchwire.dev/docs/self-hosting#try-locally) with fictional accounts and a disposable database.
 - [Open a market](https://matchwire.dev/docs/self-hosting#open-a-market) with a fresh database. [Create the first employer and administrator](https://matchwire.dev/docs/self-hosting#bootstrap) and test a restore before invitations.
 
-The GitHub guide below is in English.
-
-- Restore an instance, estimate capacity or diagnose a stalled queue (`docker/operations.md`)
+- [Restore an instance, estimate capacity or diagnose a stalled queue](https://github.com/matchwire/matchwire/blob/main/docker/operations.md)
 
 ### Work on the code
 
-Read the [architecture](https://matchwire.dev/docs/architecture), [MCP examples](https://matchwire.dev/docs/mcp-by-example) and [tool reference](https://matchwire.dev/docs/mcp) without a checkout. The GitHub guides below are in English.
+Read the [architecture](https://matchwire.dev/docs/architecture), [MCP examples](https://matchwire.dev/docs/mcp-by-example) and [tool reference](https://matchwire.dev/docs/mcp) without a checkout.
 
-- Follow a merged change and choose a skill for your AI (`docs/development/building-with-ai.md`)
-- Trace a candidate’s interest from the web app or MCP to a chat (`docs/development/codebase-journey.md`)
-- Choose a test for a reported failure (`docs/development/testing.md`)
-- Trace button colours and keyboard focus as a candidate replies (`docs/design/system.md`)
+- [Check a contribution with AI](https://github.com/matchwire/matchwire/blob/main/docs/development/building-with-ai.md)
+- [Trace a candidate’s interest from the web app or MCP to a chat](https://github.com/matchwire/matchwire/blob/main/docs/development/codebase-journey.md)
+- [Choose a test for a reported failure](https://github.com/matchwire/matchwire/blob/main/docs/development/testing.md)
+- [Trace button colours and keyboard focus as a candidate replies](https://github.com/matchwire/matchwire/blob/main/docs/design/system.md)
 
 ### Use matchwire
 
@@ -354,47 +280,20 @@ Already on a market? Follow the steps for [candidates](https://matchwire.dev/doc
 
 ## Report a vulnerability privately
 
-We welcome security reports for Community and Enterprise. **Keep details out of public issues, discussions and pull requests.**
+For a vulnerability in Community or on [matchwire.ai](https://matchwire.ai/), including its Enterprise features, [send a private report on GitHub](https://github.com/matchwire/matchwire/security/advisories/new). Include the affected service or release, the impact and steps to reproduce it. Leave out credentials and personal information.
 
-Send your report through GitHub’s private form.
-
-1. Sign in to GitHub and open `matchwire/matchwire`.
-2. Under **Security and quality**, choose **Report a vulnerability**. Include the edition and version if you know them.
-
-If you can’t open the repository or don’t see the button, keep the details private and check this page again for updates.
+If you cannot open the form, keep the details private and check this page for updates. Do not post the report in a public issue, discussion or pull request.
 
 **Supported versions.** Security fixes target the current `main` branch and the latest published release. We have no long-term support branches. You can report a problem in an older version, but we can’t promise a fix for that version.
 
-## The idea
+## From an application to an interview
 
-Candidates and hiring teams can use the web app throughout. Each can also authorize their own AI over MCP. Here is how an application leads to a conversation.
+1. **Find each other.** Candidates can search for openings and apply. Hiring teams see only people who matched one of their jobs or expressed interest. They cannot search for candidates.
+2. **Open a chat.** After a match, the team can propose a job even before the candidate applies. It can also propose terms separately from a job listing. The proposal carries no message. Once both sides express interest in the same job or terms, they share one chat across all openings at that company. Community charges neither side for the chat.
+3. **Discuss the role.** The candidate and hiring team can ask questions, agree on terms and schedule an interview. Each can [authorize their own AI](https://matchwire.dev/docs/connect) to act for them. In the connection settings they can check permissions or revoke access.
+4. **Decide whether to continue.** After the interview, the team records its evaluation and the candidate chooses **Continue** or **Withdraw**.
 
-1. During **matching**, candidates search jobs and express interest (that is the
-   application); a hiring team meets candidates only as matches to its own
-   jobs and as people who expressed interest. Hiring teams cannot search for candidates.
-2. A candidate can apply first, or a hiring
-   team can make a **proposal** first after a match. The team can propose one or more
-   published jobs or terms independent of any job posting. It cannot attach
-   a message. When the candidate's interest and the team's proposal meet,
-   one chat opens between that candidate and that company. Jobs are topics
-   inside it. Community opens the chat without charging either side.
-3. In **the chat**, people and their own agents can coordinate interviews and
-   talk freely, terms included, for as many turns as they like.
-   Candidates can answer interview slots themselves. If they entrust this
-   task to the AI coordinator, matchwire can answer automatically within
-   their registered availability.
-4. After **a confirmed interview**, the interview evaluation and the
-   candidate's decision to **Continue** or **Withdraw** close the loop.
-
-Agents represent; matchwire matches, notifies and hosts the seat. Its LLM
-features are for private summaries and drafts; the canon excludes LLM decisions
-about matching, ranking, or actions that affect the other party.
-
-Both candidates and hiring teams use standard MCP, so each
-side connects the AI client it already uses: no dedicated agent to adopt, no
-lock-in. What a connected AI may do is exactly what the person authorized when
-connecting it (the OAuth tiers). The connection settings show those permissions
-and revoke the connection. Everything the AI writes is attributed.
+The built-in **AI coordinator** works even if you never connect your own AI. matchwire finds matches and sends notifications. Candidates can also let it answer interview invitations within their registered availability. Candidates and their own AI decide which terms to accept.
 
 <!-- ===== apps/docs/content/docs/en/architecture.mdx ===== -->
 
@@ -422,11 +321,7 @@ After a match, Cedar can also propose first. In that case, Mina’s positive rep
 
 ## How to contribute
 
-The Community core uses AGPL-3.0-or-later. The Enterprise package lives in a private repository.
-
-- Work on a branch. Sign off every commit with `git commit -s` to certify under the Developer Certificate of Origin (DCO) that you can submit the change.
-- Open a pull request. On your first one, follow the prompt to sign the Contributor License Agreement (CLA) once. You keep your copyright and grant permission to license your work commercially. Your contribution also remains available under its open source license.
-- Use a Conventional Commits title. After review approval and passing checks, the project squashes and merges the change unless the pull request is on hold.
+[Start with the contribution guide](https://github.com/matchwire/matchwire/blob/main/.github/CONTRIBUTING.md). To trace a change through both entry points, follow the same candidate action from a web route and an MCP tool to the operation they share.
 
 ## Where to find the code
 
@@ -563,9 +458,9 @@ A proposal is exempt. From the candidate detail page or the chat, the company ma
 
 ## How does a candidate's refusal of a company work?
 
-Candidates can register a company under **Companies you don't match with** on the **Privacy** page. Matching with a registered company stops in both directions. The governing copy is one sentence: **The company is never notified and sees nothing.** Only matching stops. The company gets no refusal trace and cannot distinguish the candidate from someone who simply did not match. To tell a registered company you're interested yourself, remove it from the list first. A refusal can be removed at any time, after which matching with that company resumes.
+In **Privacy**, add the company under **Companies you don't match with**. Once matchwire identifies the company, it stops matching you with its jobs and hides your job-search and side-work intent from the hiring team and its AI. The notice **The company is never notified and sees nothing.** refers to the exclusion. The team cannot tell whether you excluded it or simply didn’t match. You must remove the entry before you can apply.
 
-Registering a company also governs intent visibility. The company's staff and their representative AI will not see the candidate's job-search or side-work intent. The former separate **Intent privacy** setting is folded into this one list. A single registration stops matching and hides intent. A candidate's current company never sees their job-search intent, with or without a registration.
+matchwire also checks your work history. If it recognizes your current employer, removing a manual entry lets you apply again, but the [limits on matches and job proposals](https://matchwire.dev/docs/matching) still apply.
 
 ## What does “Show this job to assignees only” do?
 
@@ -583,9 +478,7 @@ Ranking and comparison are different readings, and neither is an assessment of f
 
 **Comparison** is the side-by-side display on the candidate detail page of the job's conditions and the candidate's preferences, item by item. It uses what both sides registered to compare occupation, location, annual salary, employment type and office frequency automatically. It changes only when the job's conditions or the candidate's preferences change, and it never moves the ranking. It is not a verdict: matchwire does not decide whether terms fit. The people and their representative AI read the comparison and decide for themselves.
 
-Disappearing and reappearing are not ranking changes. They follow the eligibility rules described in questions three, four, and five.
-
-For developers, the decisions behind this page are recorded as ADRs in `docs/decisions`: ADR-0134 (`docs/decisions/0134-employer-side-candidate-search-is-retired-employers-meet-candidates-only-as-per-job-match-results-pools-and-the-decision-queue.md`), ADR-0135 (`docs/decisions/0135-employer-initiated-active-outreach-is-retired-contact-starts-with-the-candidate-and-the-employer-move-inside-a-match-is-the-interested-verb.md`), ADR-0136 (`docs/decisions/0136-engine-origin-matching-is-one-active-pair-per-organization-and-candidate-an-active-candidacy-suppresses-the-organization-s-other-jobs-engine-side-and-the-candidate-s-own-application-is-exempt.md`), ADR-0137 (`docs/decisions/0137-candidate-refusal-and-reasoned-employer-declines-are-matching-eligibility-rules-the-refusal-is-invisible-to-employers-decline-reasons-to-candidates-and-neither-is-consent.md`), ADR-0149 (`docs/decisions/0149-assignee-only-job-visibility-is-one-deny-by-default-staff-predicate-with-assignee-orphan-escheat.md`), ADR-0072 (`docs/decisions/0072-matching-is-a-reversible-content-rrf-engine-over-chunks-exposure-logs-through-one-choke-point.md`), and ADR-0129 (`docs/decisions/0129-matching-defaults-to-reciprocal-two-sided-combination-ranker-versions-compose-base-plus-stage-suffixes-and-serving-time-features-exclude-behavioral-signals.md`).
+If a match disappears or comes back, [check what changed for that job and candidate](https://matchwire.dev/docs/matching). A change in rank alone does not remove a match.
 
 <!-- ===== apps/docs/content/docs/en/getting-started.mdx ===== -->
 
@@ -737,9 +630,9 @@ An earlier stage does not replay past events. A later stage or **No automatic sh
 
 ### Companies you don't match with
 
-**Companies you don't match with** is not a disclosure setting; it stops matching with the company in both directions, and the company also stops seeing your intent. The screen says **The company is never notified and sees nothing.** Your current employer, taken from the work history entry you marked as current, is on the list automatically and has no remove button. Any other company you add yourself, with **Add a company** and **Add**, can be taken off with **Remove** and **Confirm the removal**, after which matching with it resumes.
+Under **Companies you don't match with**, select **Add a company**, then **Add**. Once matchwire identifies the company, it stops matching you with that company and hides your job-search intent from its staff. You’ll see **The company is never notified and sees nothing.** Only you can see the exclusion. To apply there, select **Remove** and **Confirm the removal** first.
 
-For internal openings, search for the job and apply directly. Recognizing your current employer stops automatic matches in both directions. It does not by itself stop your application. If you explicitly exclude the company, you cannot apply to it either.
+**Your current employer** appears automatically based on your work history. You can’t remove that entry here. Even if you can apply through Search, the team cannot propose that job to you while matchwire recognizes the company as your current employer. You won’t be able to start a chat through that job.
 
 ### The record
 
@@ -797,7 +690,7 @@ A round holds up to **20 matches** by default. Jobs without a stored rank follow
 Change one thing **before** the next draw.
 
 - **Mina switches to Not looking.** She is not open to side work, so neither team gets a new match with her. She can still search for jobs. If she were open to side work, she would stay in matching for side work only: a new match could reach her only for a job whose posting says that the company accepts side work.
-- **Mina lists Cedar as her current employer.** If matchwire recognizes the name, neither Mina nor Cedar receives a new automatic match with the other. Mina can still find the job and apply directly. An explicit exclusion of Cedar also blocks the application.
+- **Mina lists Cedar as her current employer.** If matchwire recognizes the name, neither Mina nor Cedar receives a new automatic match with the other. Mina can find Design and apply, but Cedar cannot propose Design to her, even after she applies. They can’t open a chat through that job. If Mina also adds Cedar to her exclusion list, that entry blocks her application once matchwire identifies the company.
 - **Mina enables a private rule that excludes on-site jobs.** Design drops out for both sides. Research can now take Cedar's place alongside Writing. Cedar never sees the rule. If the team tries to propose Design, it sees **Cannot propose** without a reason.
 - **Cedar sets Design to On hold, Filled or Closed.** Design gets no new matches, and Mina can't find it in Search. Research can now take Cedar's place. Cedar can't propose Design to anyone, even to a candidate who already expressed interest in it. The team sees **Cannot propose**, and a connected AI is told that the job isn't recruiting. A Design card that neither side has answered disappears from both sides' Decisions, and a Design proposal that Mina hasn't answered disappears from hers. If Design reopens, the proposal returns. The card returns too, unless it has expired in the meantime.
 
@@ -1017,7 +910,7 @@ Copy the full connection URL from your market. It ends in `/mcp` for [candidates
 
 At build time `sync-mcp-tools.mjs` combines the snapshots in `packages/mcp/contracts/tools` into the reference and public [`/mcp-tools.json`](https://matchwire.dev/mcp-tools.json). Select a tool name for its inputs and outputs. The static Community list groups tools by `readOnlyHint`. Neither the list nor the hint tells you which tools your connection can use.
 
-Community supports [personal notifications](https://matchwire.dev/docs/person-webhooks). For Enterprise API keys, REST, its backend `/openapi.json` and job webhooks, ask the operator for the documentation for your edition.
+Community supports [personal notifications](https://matchwire.dev/docs/person-webhooks). If your organization uses Enterprise features such as API keys, REST endpoints or job webhooks, ask your operator for the corresponding reference.
 
 ## Document schemas
 
@@ -2404,7 +2297,7 @@ In v30.123.0 (a55d69a41), the guide for connecting an applicant tracking system 
 
 ## Job webhooks
 
-In v30.123.0 the guide (a55d69a41) and six tools (5fa7811b0) moved to EE. Ask your operator about access to the schemas and how to manage endpoints, rotate secrets, choose events, verify signatures, check deliveries and retrieve details. [Personal webhooks](https://matchwire.dev/docs/person-webhooks) only receive the candidate’s own notifications. They cannot receive job events.
+In v30.123.0 the guide (a55d69a41) and six tools (5fa7811b0) moved to the Enterprise edition. Ask your operator about access to the schemas and how to manage endpoints, rotate secrets, choose events, verify signatures, check deliveries and retrieve details. [Personal webhooks](https://matchwire.dev/docs/person-webhooks) only receive the candidate’s own notifications. They cannot receive job events.
 
 `create_webhook_endpoint`, `list_webhook_endpoints`, `update_webhook_endpoint`, `rotate_webhook_endpoint_secret`, `delete_webhook_endpoint`, `list_webhook_deliveries`
 
@@ -2457,7 +2350,7 @@ Choose [a local trial](https://matchwire.dev/docs/self-hosting#try-locally) or [
 
 Already running a market? Start with [Upgrades](https://matchwire.dev/docs/self-hosting#upgrades) before running any commands.
 
-**Before inviting employees or members**, decide who may reach the web app and backend. For a restricted market, enforce that boundary at both services and test access from outside it. Check candidate registration at `/signin` and anonymous job pages at `/public/jobs`. Staff SSO and invitations govern staff access only. Keep internet listing off for internal openings. Publishing a job to the market is enough for candidates to find it.
+**Running a private job board?** Staff invitations and staff SSO do not restrict candidate registration. Limit access to both the web app and the backend to your intended group, for example through your company network. From outside that network, verify that visitors cannot register at `/signin`, view jobs at `/public/jobs` or bypass the restriction by connecting directly to either service. Leave public listing disabled for internal jobs.
 
 ## Quickstart
 
@@ -2474,11 +2367,7 @@ echo "$release_tag"
 
 The last line prints the tag. If it prints an empty line, Git read no release tag. If Git reports an error or prints no tag, stop here and check the releases page of `matchwire/matchwire` on GitHub. To see the product before you install it, [follow a fictional application](https://matchwire.dev/docs/why-matchwire). If your operator names another release, set `release_tag` to its tag and follow the guide of that release, which is in its source under `apps/docs/content/docs/`.
 
-**App images.** Matchwire publishes no container images. You build web and backend from the checkout, so check [what the build needs](https://matchwire.dev/docs/self-hosting#open-a-market) first. The trial needs neither image.
-
-**Libraries.** Community builds use the packages in the workspace. The project’s npm packages are in a private registry, so run matchwire from source.
-
-For authorization errors check package read access. Installing a library cannot start a market.
+For the local trial, run the apps from source. For a deployment, [build the web and backend images](https://matchwire.dev/docs/self-hosting#open-a-market) from the same checkout. Both use the libraries in the workspace.
 
 ### Try locally
 
@@ -2557,14 +2446,7 @@ Build both images from this checkout. Backend, worker and migrate share one. Rep
 docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org
 ```
 
-On 25 December 2026, building both without a cache on an Apple silicon Mac (Docker Desktop, linux/arm64, 10 CPUs, busy with other work) took 17 minutes and used up to 4.7 GB of memory at once. The two images took 5.6 GB of disk and the build cache 12.6 GB. Your figures depend on the machine, the network and the release.
-
-Exit code 137 usually means that the build ran out of memory. Give Docker more memory or build one image at a time. Web alone used up to 3.7 GB and backend alone 4.2 GB.
-
-```bash
-docker compose build migrate
-docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org web
-```
+If a build exits with code 137, check whether Docker ran out of memory. Increase its memory limit or build the images one at a time.
 
 If the machine is still too small, build from the same checkout on a larger one with the same processor architecture. Copy the two app images named by `docker compose config --images` with `docker save` and `docker load`.
 
@@ -2635,36 +2517,15 @@ docker compose exec backend pnpm --filter @matchwire/jobs queue-status
 
 [Rehearse a restore](https://matchwire.dev/docs/self-hosting#upgrades) before inviting people. Give participants the [role guide for their release](https://matchwire.dev/docs/getting-started).
 
-One optional follow-up:
+**Connect an AI**
 
-The community edition issues no **API key**. An AI agent connects
-to MCP over the OAuth flow ([connection manual](https://matchwire.dev/docs/connect)). When a
-Bearer key is needed, load the EE module as described under "Edition" in
-`.env.example` (`MW_EE_MODULE`). Staff settings then let you issue a key.
-You see it once. Only its SHA-256 hash is stored.
+Use [OAuth to connect an AI](https://matchwire.dev/docs/connect). Copy the connection URL for the account you are using. The candidate endpoint ends in `/mcp` and the [staff endpoint](https://matchwire.dev/docs/connect/org) in `/mcp/org`.
 
-Send such a key as `Authorization: Bearer <secret>` against
-`http://localhost:8080/mcp` (MCP), or export it as `MW_API_KEY` for the stdio
-MCP entrypoint.
-
-`MW_API_KEY` also takes an OAuth access token, of a candidate account or of a
-staff account. No screen and no command of matchwire shows an OAuth access
-token. Only an OAuth client receives one, at the end of the OAuth
-authorization code flow. It lasts 3,600 seconds unless
-`MW_MCP_OAUTH_ACCESS_TOKEN_TTL_S` sets another lifetime. The stdio server
-checks the key or token at startup and before each request. It does not
-renew tokens. If the credential expires or someone revokes it, the server
-refuses the next request and closes the connection. It also closes the
-connection if the check fails or the caller or permissions change.
-Restart the server with a valid credential in `MW_API_KEY`. An expired or
-revoked credential prevents startup. The section "Edition-issued keys and
-stdio" of `packages/mcp/README.md` in the repository names the two addresses
-where the authorization servers publish their endpoints, and the message of a
-failed start.
+Community does not issue API keys. If you run the stdio adapter, an OAuth client can supply an access token in `MW_API_KEY`. The adapter cannot refresh it. If the token expires or access changes, obtain a valid token and restart the adapter. For details, see “Edition-issued keys and stdio” in `packages/mcp/README.md`.
 
 ## Authentication
 
-Two separate better-auth realms handle sign-in (ADR-0098). Candidates
+Candidate and staff accounts have separate sign-in pages. Candidates
 can sign up at `/signin`. By default, staff join an existing company by
 invitation. They sign in at `/org/signin`. Staff sessions last at most
 12 hours. Employer pages require a staff session. A signed-in candidate hitting `/candidates` is redirected to
@@ -2814,9 +2675,7 @@ Subscribing is always an explicit per-browser action on the settings panel
 subscriptions (push service answers 410/404) are disabled automatically and
 recover when the person re-subscribes from that browser.
 
-**iOS honesty note**: Web Push on iOS requires iOS 16.4+ AND the app
-installed to the home screen (a standalone PWA). Safari tabs do not
-receive pushes. The settings panel says so; there is no workaround.
+**On iOS**, install the app on the home screen and open it there to enable Web Push. This requires iOS 16.4 or later. Safari tabs cannot receive push notifications.
 
 ## Background worker
 
@@ -2897,65 +2756,45 @@ Set `DATABASE_URL` in `.env` to point every service (including `migrate`) at
 your own database. One caveat: plain Postgres + pgvector works; only the
 opt-in BM25 arm of hybrid search needs ParadeDB's `pg_search`.
 
-## Limitations (honest edition)
+## Deployment requirements and optional services
 
-- The stack terminates **plain HTTP**. Put a TLS reverse proxy in
+- The services listen over **HTTP**. Put a TLS reverse proxy in
   front for anything non-local and set `BETTER_AUTH_URL` to the public
-  origin. Application auth itself is real (two-realm better-auth, ADR-0098),
-  including organization-IdP SSO login over OIDC and SAML.
-- **Community edition**: billing, SSO enforcement, SCIM provisioning,
-  market data, the issuing of API keys and personal tokens (Bearer keys),
-  the REST API with its OpenAPI document (`/v1/search`, `/v1/matches`,
-  `/openapi.json`), and a job's outbound webhooks (the ATS integration)
-  are Enterprise Edition features and are not part of the community
-  edition; there is no SaaS control plane.
-- **Bring your own model keys**: matching/search embeddings need
+  origin. For staff sign-in with OIDC or SAML, see [single sign-on](https://matchwire.dev/docs/sso).
+- **Community features.** Community supports staff SSO and OAuth access to MCP. The Enterprise extensions used on [matchwire.ai](https://matchwire.ai/) add mandatory staff SSO, SCIM provisioning, billing, market data, API keys, personal tokens, REST endpoints and job webhooks. Installing Community does not enable them.
+- **Model providers.** Matching and search embeddings need
   `OPENAI_API_KEY`; the Claude-backed features (import structuring, text
   rewriting, job-brief assistance, natural-language search interpretation,
   private-condition classification, and private summaries
   and drafts) need `ANTHROPIC_API_KEY`. Without them the
   stack runs, but those features stay dormant.
 - Observability (Langfuse), object storage (S3) and Upstash Redis are
-  env-pointed opt-ins, not bundled services. Without Redis, the limits on the
-  API, on sign-in and on organization signup still count, in the memory of
-  each process, and the web app's limits on its own features (imports, text
-  rewriting and the like) count nothing. Redis shares the counts across
-  processes and turns those feature limits on. Without
-  object storage the stack runs and imports from a URL, pasted text or a JSON
-  Resume file still work, but document files (PDF / Word / text) on the import
-  fields, profile photos and answering a sharing request with a file stay
-  dormant.
-- Import source connectors (Google Drive / Notion) are an env-pointed opt-in
-  too: register your own OAuth clients and set the `MW_CONNECTOR_*` pairs
-  (redirect URI `https://<host>/org/connections/<provider>/callback`); unset
-  means the picker lane stays hidden. A connection is organization-wide.
+  optional external services. Without Redis, each process enforces its own
+  limits on API requests, sign-in and organization signup. Configure Redis to
+  share those counts across processes and enforce limits on imports and text
+  rewriting.
+- Configure object storage for profile photos, document uploads and file
+  sharing. Without it, candidates can still import from a URL, pasted text
+  or a JSON Resume file.
+- To import from Google Drive or Notion, register your own OAuth clients and set the `MW_CONNECTOR_*` pairs
+  (redirect URI `https://<host>/org/connections/<provider>/callback`). Without these credentials, the picker stays hidden. A connection covers the whole organization.
   Every member holding the org's job-editing permission can search whatever
   the connected account can read, so connect a recruiting-dedicated account
   or shared drive rather than a personal one.
-- The calendar overlay (Google Calendar, free/busy only) is its own opt-in:
-  register a separate OAuth client requesting only the `calendar.freebusy`
+- To show free and busy times from Google Calendar, register a separate OAuth client requesting only the `calendar.freebusy`
   scope and set
   `MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_ID`/`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_SECRET`.
-  Connections are person-scoped and both sides use the one client. Register
-  BOTH redirect URIs on it:
+  Each person connects a calendar separately. Candidates and staff use the
+  same client, so register both redirect URIs on it.
   `https://<host>/settings/connections/google-calendar/callback` (candidates)
   and `https://<host>/org/settings/connections/google-calendar/callback`
-  (company staff); unset keeps the calendar lane hidden on both sides. Under
+  (company staff). Without credentials, neither side sees the calendar option. Under
   a managed Google Workspace that restricts third-party apps, your IT admin
   must allow this deployment's client before members can connect.
 
 ## Local development
 
-Contributors run the app natively for hot module replacement (HMR) as described in ADR-0055.
-
-```bash
-just install # deps + .env seeded from .env.example (dev servers auto-load it)
-just up      # long-lived infra: ParadeDB Postgres + Langfuse (+ClickHouse) + Redis (Valkey) + object storage
-just dev     # DB migrations auto-applied, then app natively with HMR (or: pnpm dev)
-```
-
-See the repository `README` and the Architecture Decision Records under
-`docs/decisions/` for the full picture.
+To change the code, follow the [development guide](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md). The development setup runs the apps on your machine with hot reloading. Keep its data separate from your live installation.
 
 <!-- ===== apps/docs/content/docs/en/sso.mdx ===== -->
 
@@ -2971,7 +2810,7 @@ metadata for any SAML 2.0 IdP. Staff whose verified work email is on
 the registered domain sign in with SSO. Their first sign-in provisions a
 **member**-role account automatically (JIT); admins are still appointed by
 invitation or an explicit role change. Personal social OAuth does not exist
-in the staff realm; SSO is a separate, tenant-controlled surface (ADR-0098).
+in the staff realm; SSO is a separate, tenant-controlled surface.
 
 Two properties to know before you start:
 
@@ -3124,7 +2963,7 @@ requires a fresh signed assertion.
 
 ## SSO enforcement — "IdP only" (Enterprise)
 
-With the Enterprise Edition module loaded, an organization admin can require
+On a service with Enterprise features, such as [matchwire.ai](https://matchwire.ai/), an organization admin can require
 staff to sign in **only** through the registered IdP: on the same
 **Organization settings → Authentication** page, turn on **Make single sign-on the only way staff sign in**.
 
@@ -3148,13 +2987,11 @@ What the policy does, precisely:
   reset stays available (it issues no session), so credentials recover
   normally if the policy is later turned off.
 
-Without the Enterprise module (the open-core build), this section does not
-appear and the policy has no effect; SAML sign-in itself is part of the
-open core.
+Community supports SAML sign-in. It does not offer the setting to make SSO mandatory.
 
 ## SCIM provisioning (Enterprise)
 
-With the Enterprise Edition module loaded, your IdP can manage staff
+If your service supports Enterprise provisioning, your IdP can manage staff
 membership directly over **SCIM 2.0**. Assignment in the IdP creates the
 member. Unassignment removes them and signs them out **immediately**
 (within the sync run, not the session's 12-hour horizon).
