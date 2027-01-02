@@ -4,6 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, data, RouterProvider, useActionData } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
+import { summarizeGrant } from "../auth/consent-summary";
+import { settleOverlayOpenFocus } from "../components/ui/overlay-open-focus.test-helper";
 import { jaTestInstance } from "../i18n/test-instance";
 import type { Route } from "./+types/oauth-consent";
 import OAuthConsent from "./oauth-consent";
@@ -24,13 +26,22 @@ let holdNext: Promise<void> | null = null;
 
 const REFUSED = "Could not complete authorization.";
 
+const SCOPES = ["profile:read", "profile:write", "offline_access"];
+
 const LOADER_DATA = {
   metaTitle: "Authorize connection — matchwire",
   clientName: "Codex",
 
   screen: "shown",
-  scopes: ["profile:read", "profile:write", "offline_access"],
-  addedScopeLabels: {},
+  scopes: SCOPES,
+  // Composed as the loader composes it.
+  summary: summarizeGrant(
+    "candidate",
+    SCOPES,
+    "ja",
+    (key) => jaTestInstance().t(`auth:${key}`),
+    (scope) => scope,
+  ),
   grant: "client_id=codex&scope=search%3Aread&sig=signed",
   returnHost: "claude.ai",
   account: { name: "Hana Verify", email: "hana@example.com" },
@@ -49,8 +60,11 @@ async function mount(): Promise<void> {
         path: "/oauth-consent",
         Component: PageHarness,
         action: async ({ request }) => {
-          await receive(request);
-          return data({ error: REFUSED }, { status: 400 });
+          const body = await receive(request);
+          // As the route answers a failed decision: it names the screen whose
+          // approval left the acts out.
+          const declined = body._action === "accept" && body.act === undefined ? body.screen : null;
+          return data({ error: REFUSED, declined }, { status: 400 });
         },
       },
     ],
@@ -177,29 +191,78 @@ describe("spins only the selected consent action", () => {
   });
 });
 
-it("keeps the selected reads through a failed submission and retries with the same choice", async () => {
-  await mount();
-  const read = container.querySelector<HTMLInputElement>('input[value="read"]');
-  const full = container.querySelector<HTMLInputElement>('input[value="full"]');
-  if (!read || !full) throw new Error("missing choices");
-  expect(full.checked).toBe(true);
-  const row = () => container.querySelector('[data-testid="oauth-scope-profile_write"]');
-  await pressFocused("oauth-consent-scopes-toggle");
-  await act(async () => read.click());
-  expect(row()).toBeNull();
-  await act(async () => full.click());
-  expect(row()).not.toBeNull();
-  await act(async () => read.click());
-  expect(hand("oauth-consent-scopes-toggle").textContent).toContain("2件");
-  expect(container.querySelector('[data-testid="oauth-scope-offline_access"]')?.textContent).toBe(
-    "アプリは再確認なしで接続を更新できます。",
-  );
-  const release = hold();
-  await pressFocused("oauth-consent-approve");
-  expect(read.disabled).toBe(true);
-  await release();
-  expect(read.checked).toBe(true);
-  expect(row()).toBeNull();
-  await pressFocused("oauth-consent-approve");
-  expect(actionBodies.map((body) => body.tier)).toEqual(["read", "read"]);
+describe("the switch decides what an approval sends and what the permission list holds", () => {
+  const actSwitch = (): HTMLInputElement => {
+    const node = container.querySelector("[data-testid='oauth-consent-act']");
+    if (!(node instanceof HTMLInputElement)) throw new Error("switch missing");
+    return node;
+  };
+  /** The list opens over the card, in a layer of the document. */
+  const list = () => document.querySelector("[data-testid='oauth-consent-scopes']");
+  const part = (name: string) =>
+    document.querySelector(`[data-testid='oauth-consent-scopes-${name}']`)?.textContent ?? null;
+  async function openList(): Promise<void> {
+    await pressFocused("oauth-consent-scopes-toggle");
+    await settleOverlayOpenFocus();
+  }
+  async function closeList(): Promise<void> {
+    const close = document.querySelector("[data-testid='dialog-close']");
+    if (!(close instanceof HTMLElement)) throw new Error("close missing");
+    await act(async () => close.click());
+    await settleOverlayOpenFocus();
+  }
+
+  it("sends act=on while the switch is on, and no such field once it is off", async () => {
+    await mount();
+    expect(actSwitch().checked).toBe(true);
+    await pressFocused("oauth-consent-approve");
+    await act(async () => actSwitch().click());
+    expect(actSwitch().checked).toBe(false);
+    await pressFocused("oauth-consent-approve");
+    await pressFocused("oauth-consent-deny");
+    expect(actionBodies.map((body) => [body._action, body.act])).toEqual([
+      ["accept", "on"],
+      ["accept", undefined],
+      ["deny", undefined],
+    ]);
+  });
+
+  it("keeps the switch off through a failed submission, and the retry sends the same answer", async () => {
+    await mount();
+    await act(async () => actSwitch().click());
+    const release = hold();
+    await pressFocused("oauth-consent-approve");
+    await release();
+    expect(container.querySelector("[role='alert']")?.textContent).toContain(REFUSED);
+    expect(actSwitch().checked).toBe(false);
+    await pressFocused("oauth-consent-approve");
+    expect(actionBodies.map((body) => body.act)).toEqual([undefined, undefined]);
+  });
+
+  it("the list opens over the card and holds what the approving button grants", async () => {
+    await mount();
+    expect(list()).toBeNull();
+    await openList();
+    // The card stays where it is: the decision is still in the document.
+    expect(hand("oauth-consent-approve")).toBeTruthy();
+    expect(document.querySelector("[role='dialog']")?.textContent).toContain("権限の一覧");
+    expect(part("views")).toBe("閲覧プロフィールと条件");
+    expect(part("acts")).toBe("自分の代わりの操作プロフィールを編集する");
+    // Two parts stand side by side from the width that holds them.
+    expect(list()?.className).toContain("sm:grid-cols-2");
+    expect(list()?.querySelectorAll("ul.list-disc")).toHaveLength(2);
+    await closeList();
+    expect(list()).toBeNull();
+
+    await act(async () => actSwitch().click());
+    await openList();
+    expect(part("views")).toBe("閲覧プロフィールと条件");
+    expect(part("acts")).toBeNull();
+    expect(list()?.className).not.toContain("sm:grid");
+    await closeList();
+
+    await act(async () => actSwitch().click());
+    await openList();
+    expect(part("acts")).toBe("自分の代わりの操作プロフィールを編集する");
+  });
 });

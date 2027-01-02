@@ -61,25 +61,26 @@ export default defineConfig({
       // The rail's connector lane keys provider names and search failures by closed vocabularies (ADR-0148).
       "connector.provider.*",
       "connector.searchError.*",
-      // OAuth consent scope labels are keyed by the closed core candidate
-      // scope vocabulary (ADR-0105) plus the plugin's fixed OIDC scopes. A
-      // scope a loaded EE module adds brings its own line and has no key here.
+      // The full line of a permission, which Settings › AI agents lists, is
+      // keyed by the closed core candidate scope vocabulary (ADR-0105) plus
+      // the plugin's fixed OIDC scopes. A scope a loaded EE module adds brings
+      // its own line and has no key here.
       "oauthConsent.scope.*",
-      // Keep candidate consent labels aligned with the groups that cover the candidate
-      // scope allowlist.
-      "oauthConsent.group.*",
-      // The staff consent screen's labels key off the closed core employer
-      // scope vocabulary the same way (ADR-0175).
+      // The staff side keys its full lines off the closed core employer scope
+      // vocabulary the same way (ADR-0175), and the evaluator seat off its own.
       "orgOauthConsent.scope.*",
-      // Staff permissions have a separate grouping and scope allowlist.
-      "orgOauthConsent.group.*",
-      // Consent and settings share the same grant-dependent descriptions.
-      "oauthConsent.purpose.*",
-      "oauthConsent.verbs.*",
-      "orgOauthConsent.purpose.*",
-      "orgOauthConsent.verbs.*",
-      "orgOauthConsent.evaluator.group.*",
       "orgOauthConsent.evaluator.scope.*",
+      // The line Settings shows for a stored permission whose module is gone.
+      "oauthConsent.group.other.name",
+      "orgOauthConsent.group.other.name",
+      // The consent screen names what the app views by the area ids of the
+      // consent groups, and what it does by the act lines of consent-summary.ts.
+      "oauthConsent.view.*",
+      "oauthConsent.act.*",
+      "orgOauthConsent.view.*",
+      "orgOauthConsent.act.*",
+      "orgOauthConsent.evaluator.view",
+      "orgOauthConsent.evaluator.act.*",
       // The materials shelf's delete refusals are keyed by the closed
       // RemoveImportSourceResult error vocabulary.
       "materials.deleteError.*",

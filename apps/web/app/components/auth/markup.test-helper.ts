@@ -1,8 +1,7 @@
 /**
- * Reads one group row of the consent card out of server-rendered markup as a
- * small element tree, so a test can hold who is whose child — the row's
- * icon, its wrapping pair of name and tag, and its chevron — and not only
- * that the pieces appear somewhere in the string.
+ * Reads one element of server-rendered markup as a small element tree, so a
+ * test can hold who is whose child and in which order, and not only that the
+ * pieces appear somewhere in the string.
  */
 export interface MarkupElement {
   tag: string;
@@ -47,4 +46,9 @@ export function elementByTestId(markup: string, testId: string): MarkupElement {
   const [element] = root.children;
   if (element === undefined || open.length !== 1) throw new Error(`unbalanced markup at ${marker}`);
   return element;
+}
+
+/** Every class the element and its descendants wear. */
+export function classesWithin(element: MarkupElement): string[] {
+  return [...element.classes, ...element.children.flatMap(classesWithin)];
 }

@@ -8,7 +8,6 @@ import { consentReturnHost } from "../auth/consent-return-host";
 import { consentScopeLabel } from "../auth/consent-scope-label";
 import { summarizeGrant } from "../auth/consent-summary";
 import { consentOptions } from "../auth/consent-tier";
-import { describeGrant } from "../auth/oauth-permissions";
 import {
   evaluatorConsentScopes,
   STAFF_CONSENT_KEEPALIVE_SCOPE,
@@ -96,8 +95,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // What accepting would grant THIS person: an evaluator's screen never
   // draws a scope the decision would not grant.
   const scopes = seat === "evaluator" ? evaluatorConsentScopes(grant.scopes) : grant.scopes;
-  // A loaded EE module's scopes arrive with their lines in the request's
-  // language: the browser's copy of the vocabulary has the core scopes only.
+  // A loaded EE module's scopes are named by their lines in the request's
+  // language: the core vocabulary has no words for them.
   const addedScopeLabels = grantedAddedScopeLabels("employer", getLocale(context), scopes);
   return {
     metaTitle: t("auth:orgOauthConsent.metaTitle"),
@@ -107,7 +106,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     staffName: staffUser?.name ?? "",
     staffEmail: staffUser?.email ?? "",
     scopes,
-    addedScopeLabels,
     // Composed where the request's language is known: the two lists are
     // joined by that language's own rules, once, on the server.
     summary: summarizeGrant(
@@ -199,26 +197,14 @@ function Decision({ loaderData, actionData }: Route.ComponentProps) {
       : null;
   const clientName = loaderData.clientName;
 
-  // Request-driven rendering: only requested scopes draw, memberless groups
-  // stay out, and anything outside the mapping lands visibly in the fallback
-  // group. Nothing an approval grants is hidden.
-  const requested =
-    loaderData.seat === "evaluator" &&
-    !loaderData.scopes.some((scope) => scope !== STAFF_CONSENT_KEEPALIVE_SCOPE)
-      ? []
-      : loaderData.scopes;
-  const options = consentOptions(requested);
-  const optional = options.read !== null;
-  const { groups } = describeGrant(
-    loaderData.seat,
-    requested,
-    loaderData.addedScopeLabels,
-    (key) => t(key),
-    "consent",
-  );
   const evaluator = loaderData.seat === "evaluator";
-  // An evaluator whose seat can use none of the request is granted nothing.
-  const refused = evaluator && !groups.length;
+  // An evaluator whose seat can use none of the request is granted nothing:
+  // renewal alone opens no tool.
+  const refused =
+    evaluator && !loaderData.scopes.some((scope) => scope !== STAFF_CONSENT_KEEPALIVE_SCOPE);
+  // The card draws the request and nothing else: what the loader summarized
+  // from these scopes is what an approval grants.
+  const optional = consentOptions(refused ? [] : loaderData.scopes).read !== null;
   const { views, acts, areas, deeds } = loaderData.summary;
   const app = clientName ?? undefined;
 

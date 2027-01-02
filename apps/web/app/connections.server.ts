@@ -38,7 +38,7 @@ export function connectionView(
 ) {
   const labels = grantedAddedScopeLabels(realm, locale, row.scopes);
   const describe = (as: Seat, grant: string[]) =>
-    describeGrant(as, grant, labels, translate, "settings").permissions;
+    describeGrant(as, grant, labels, translate).permissions;
   const permissions = describe(realm === "candidate" ? "candidate" : "full", row.scopes);
   const usable =
     row.disabled || !seat

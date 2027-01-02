@@ -1,11 +1,14 @@
 import { CORE_EVALUATOR_SEAT_OAUTH_SCOPES, type CoreEmployerOAuthScope } from "@matchwire/schema";
 
 /**
- * Group permissions for display only. The staff scope allowlist remains authoritative, so
- * a label change must not change what a client may request.
+ * The areas of an organization, as a staff member is told of them. For
+ * display only: the staff scope allowlist remains authoritative, so a label
+ * change must not change what a client may request. The consent screen names
+ * an area for each one a request reads (`consent-summary.ts`), and Settings ›
+ * AI agents lists a grant's lines in this order (`oauth-permissions.ts`).
  */
 export interface StaffConsentGroup {
-  /** Stable id — also the i18n key segment (`orgOauthConsent.group.<id>.*`). */
+  /** Stable id — also the i18n key segment (`orgOauthConsent.view.<id>`). */
   id: string;
   scopes: readonly CoreEmployerOAuthScope[];
 }
@@ -52,25 +55,18 @@ export const STAFF_CONSENT_GROUPS = [
 ] as const satisfies readonly StaffConsentGroup[];
 
 /**
- * `offline_access` belongs to no group: the disclosure's keepalive line ("the
- * connection stays until revoked, actions are recorded as the staff member")
- * is its rendering, keeping the 23-string default grant (the plugin's
- * `scopes` in staff.server.ts) fully accounted for.
+ * `offline_access` belongs to no area: it renews the connection and opens no
+ * tool. Settings › AI agents lists it on a line of its own; the consent screen
+ * does not name it. With it the 23-string default grant (the plugin's `scopes`
+ * in staff.server.ts) is fully accounted for.
  */
 export const STAFF_CONSENT_KEEPALIVE_SCOPE = "offline_access";
 
 /**
- * The fallback bucket for scopes outside the mapping (`openid` today, any
- * future addition tomorrow): they render visibly there — nothing a grant
- * carries is ever silently hidden.
- */
-export const STAFF_CONSENT_FALLBACK_GROUP_ID = "other";
-
-/**
- * The one disclosure row a person in the EVALUATOR seat is shown:
- * the scopes that seat's tools bill, which `@matchwire/schema` derives from
- * the tool registry. The hiring team's seven groups above are not drawn for
- * that seat — an evaluator can use none of the rest.
+ * The one area of a person in the EVALUATOR seat: the scopes that seat's
+ * tools bill, which `@matchwire/schema` derives from the tool registry. The
+ * hiring team's seven areas above do not apply to that seat — an evaluator
+ * can use none of the rest.
  */
 export const EVALUATOR_CONSENT_GROUP = {
   id: "requestedEvaluations",

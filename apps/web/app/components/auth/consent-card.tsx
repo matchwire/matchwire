@@ -32,21 +32,6 @@ import { Switch } from "../ui/switch";
  * right from its first paint and without a script.
  */
 
-export interface ConsentScopeRowData {
-  /** Raw scope string: the testid suffix (`:` becomes `_`) and the React key. */
-  scope: string;
-  label: string;
-  /** An act in the person's place, left out when the person keeps to viewing. */
-  act: boolean;
-}
-
-export interface ConsentGroupData {
-  /** Stable group id (React key and testid suffix). */
-  id: string;
-  name: string;
-  scopes: ConsentScopeRowData[];
-}
-
 export interface ConsentActData {
   id: string;
   text: string;
@@ -186,7 +171,12 @@ export function ConsentCard({
         </h1>
         <div className="mt-2 text-body text-fg" data-testid={`${testIdPrefix}-account`}>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="wrap-anywhere font-medium">{account.name}</span>
+            <span
+              className="wrap-anywhere font-medium"
+              data-testid={`${testIdPrefix}-account-name`}
+            >
+              {account.name}
+            </span>
             <Chip tier={1}>{account.realmChip}</Chip>
           </span>
           {account.detail === undefined ? null : (

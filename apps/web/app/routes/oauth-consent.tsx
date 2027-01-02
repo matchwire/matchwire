@@ -74,14 +74,13 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     loadProfile(session.personId),
   ]);
   const { t } = getInstance(context);
-  // A loaded EE module's scopes arrive with their lines in the request's
-  // language: the browser's copy of the vocabulary has the core scopes only.
+  // A loaded EE module's scopes are named by their lines in the request's
+  // language: the core vocabulary has no words for them.
   const addedScopeLabels = grantedAddedScopeLabels("candidate", getLocale(context), grant.scopes);
   return {
     metaTitle: t("auth:oauthConsent.metaTitle"),
     clientName: client?.name ?? null,
     scopes: grant.scopes,
-    addedScopeLabels,
     // Composed where the request's language is known: the two lists are
     // joined by that language's own rules, once, on the server.
     summary: summarizeGrant(
@@ -174,12 +173,9 @@ function Decision({ loaderData, actionData }: Route.ComponentProps) {
       : null;
   const clientName = loaderData.clientName;
 
-  // Request-driven rendering: only requested scopes draw, memberless groups
-  // stay out, and anything outside the mapping lands visibly in the fallback
-  // group. Nothing an approval grants is hidden.
-  const requested = loaderData.scopes;
-  const options = consentOptions(requested);
-  const optional = options.read !== null;
+  // The card draws the request and nothing else: what the loader summarized
+  // from these scopes is what an approval grants.
+  const optional = consentOptions(loaderData.scopes).read !== null;
   const { views, acts, areas, deeds } = loaderData.summary;
   const app = clientName ?? undefined;
 

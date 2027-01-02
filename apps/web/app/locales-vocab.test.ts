@@ -335,11 +335,6 @@ const AGENT_KEY_LEDGER: readonly { key: string; kind: AgentLedgerKind; reason: s
     reason: "settings tab for the reader's connected AI",
   },
   {
-    key: "auth.json.orgOauthConsent.evaluator.trust.revoke",
-    kind: "own-ai",
-    reason: "Evaluators use the AI agents tab in Settings to revoke their connection.",
-  },
-  {
     key: "common.json.og.description",
     kind: "own-ai",
     reason: "each party's own AI; entrance pin (honest-landing-copy) — Q3",
@@ -379,16 +374,6 @@ const AGENT_KEY_LEDGER: readonly { key: string; kind: AgentLedgerKind; reason: s
     key: "auth.json.signup.title",
     kind: "held",
     reason: "The sign-up heading invites readers to create their own agent.",
-  },
-  {
-    key: "auth.json.oauthConsent.trust.revoke",
-    kind: "own-ai",
-    reason: "names the settings tab where the reader revokes their AI's connection",
-  },
-  {
-    key: "auth.json.orgOauthConsent.trust.revoke",
-    kind: "own-ai",
-    reason: "names the settings tab where the reader revokes their AI's connection",
   },
   {
     key: "jobs.json.public.rail.lead",
@@ -509,7 +494,7 @@ describe("the representative-AI word names only a party's own connected AI", () 
   });
 
   it("the ledger holds exactly the frozen keys, each alive in every locale", () => {
-    expect(AGENT_KEY_LEDGER.length).toBe(27);
+    expect(AGENT_KEY_LEDGER.length).toBe(24);
     expect(AGENT_KEY_LEDGER.map((row) => row.kind).filter((k) => k === "held").length).toBe(8);
     expect(AGENT_KEY_LEDGER.map((row) => row.kind).filter((k) => k === "reserved").length).toBe(5);
     expect(agentLedgerFindings(LOCALES_DIR)).toEqual([]);

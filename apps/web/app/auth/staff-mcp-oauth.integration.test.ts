@@ -1234,13 +1234,16 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
     clientId: string,
     ask: { oauthQuery: string; verifier: string; screen: string },
     fields: Record<string, string> = {},
+    answer: "views" | "views and acts" = "views and acts",
   ) {
     const result = await runConsentAction(cookie, {
       _action: "accept",
       oauth_query: ask.oauthQuery,
       screen: ask.screen,
-      ...(new URLSearchParams(ask.oauthQuery).get("scope")?.includes(":write")
-        ? { tier: "full" }
+      // The switch sends its field only while it is on.
+      ...(answer === "views and acts" &&
+      new URLSearchParams(ask.oauthQuery).get("scope")?.includes(":write")
+        ? { act: "on" }
         : {}),
       ...fields,
     });
@@ -1266,7 +1269,7 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
   }
 
   it.each(["evaluator", "member"] as const)(
-    "limits a %s read choice through exchange and refresh",
+    "limits a %s approval with the switch off through exchange and refresh",
     async (role) => {
       const clientId = await registerClient();
       const staff = await staffIn(role);
@@ -1279,7 +1282,6 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
         _action: "accept",
         oauth_query: ask.oauthQuery,
         screen: ask.screen,
-        tier: "read",
       };
       expect(await runConsentAction(staff.cookie, { ...post, ...changed })).toMatchObject({
         init: { status: 400 },
@@ -1302,7 +1304,7 @@ describe("consent by seat: an evaluator is shown and granted that seat's scopes"
       const expected = (role === "evaluator" ? EVALUATOR_GRANT : FULL_ASK)
         .filter((s) => s.endsWith(":read") || s === "offline_access")
         .sort();
-      const granted = await accept(staff.cookie, clientId, ask, { ...shown, tier: "read" });
+      const granted = await accept(staff.cookie, clientId, ask, shown, "views");
       expect(granted.scopes).toEqual(expected);
       expect(first(await t.db.select().from(staffAuthOauthConsents)).scopes.sort()).toEqual(
         expected,

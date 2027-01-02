@@ -198,11 +198,11 @@ async function screenFor(cookie: string, oauthQuery: string) {
 async function runConsentAction(
   cookie: string,
   fields: Record<string, string>,
-  duplicateTier = false,
+  duplicateAct = false,
 ): Promise<unknown> {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
-  if (duplicateTier) form.append("tier", "full");
+  if (duplicateAct) form.append("act", "on");
   const request = new Request(`${ORIGIN}/oauth/consent`, {
     method: "POST",
     body: form,
@@ -978,19 +978,21 @@ describe("consent page: signed grant + safe redirect", () => {
     expect((result as { init?: { status?: number } }).init?.status).toBe(400);
   });
 
-  it("rejects incomplete, repeated or substituted decisions and lets the person cancel", async () => {
+  it("rejects repeated or substituted decisions and lets the person cancel", async () => {
     const cookie = await signedInCookie();
     const id = await registerClient();
     const oauth_query = new URL(
       await consentUrlFor(cookie, id, "profile:read profile:write"),
     ).searchParams.toString();
     const base = { _action: "accept", oauth_query, screen: await screenFor(cookie, oauth_query) };
-    const choice = { ...base, tier: "read" };
+    // The switch on; `base` alone is the approval with the switch off.
+    const choice = { ...base, act: "on" };
     for (const fields of [
-      base,
       { ...choice, scope: "profile:write" },
-      { ...choice, tier: "other" },
+      { ...choice, act: "other" },
+      { ...base, tier: "read" },
       { ...choice, screen: "" },
+      { ...base, screen: "" },
     ]) {
       expect(await runConsentAction(cookie, fields)).toMatchObject({ init: { status: 400 } });
     }
@@ -1007,7 +1009,7 @@ describe("consent page: signed grant + safe redirect", () => {
     const cookie = await signedInCookie();
     const clientId = await registerClient();
     const scope = "profile:read profile:write offline_access";
-    async function approve(tier: string) {
+    async function approve(answer: "views" | "views and acts") {
       const { challenge, verifier } = pkcePair();
       const ask = await authorize(
         authorizeUrl(clientId, challenge, { scope, prompt: "consent" }),
@@ -1017,14 +1019,15 @@ describe("consent page: signed grant + safe redirect", () => {
       const approved = (await runConsentAction(cookie, {
         _action: "accept",
         oauth_query,
-        tier,
+        // The switch sends its field only while it is on.
+        ...(answer === "views" ? {} : { act: "on" }),
         screen: await screenFor(cookie, oauth_query),
       })) as Response;
       const code = new URL(approved.headers.get("location") ?? "").searchParams.get("code") ?? "";
       const issued = await exchangeToken(clientId, code, verifier);
       const tokens = (await issued.json()) as IssuedPair;
       const expected =
-        tier === "read" ? ["offline_access", "profile:read"] : scope.split(" ").sort();
+        answer === "views" ? ["offline_access", "profile:read"] : scope.split(" ").sort();
       expect(tokens.scope.split(" ").sort()).toEqual(expected);
       expect(first(await t.db.select().from(candidateAuthOauthConsents)).scopes.sort()).toEqual(
         expected,
@@ -1036,10 +1039,10 @@ describe("consent page: signed grant + safe redirect", () => {
       expect(next.scope.split(" ").sort()).toEqual(expected);
       return next.access_token;
     }
-    const old = await approve("full");
-    const narrow = await approve("read");
+    const old = await approve("views and acts");
+    const narrow = await approve("views");
     expect((await resolveOAuthAccessToken(getDb(), old))?.scopes).toContain("profile:write");
-    await approve("full");
+    await approve("views and acts");
     expect((await resolveOAuthAccessToken(getDb(), narrow))?.scopes).not.toContain("profile:write");
   });
 

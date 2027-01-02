@@ -230,7 +230,8 @@ type ConsentPage = {
   screen: string;
   grant: string;
   scopes: string[];
-  addedScopeLabels: Record<string, string>;
+  /** What the card says of the request: the areas viewed and one line per act. */
+  summary: { views: string | null; areas: string[]; deeds: { id: string; text: string }[] };
 };
 
 /** The consent PAGE loader with the i18n middleware, in one request language. */
@@ -284,9 +285,12 @@ describe("the candidate authorization server with added scopes", () => {
 
     const ja = await consentPage(CANDIDATE, location, cookie, "ja");
     expect(ja.scopes).toContain("test_ee:read");
-    expect(ja.addedScopeLabels).toEqual({ "test_ee:read": "test-ee scope, candidate (ja)" });
+    // The module's read is named after the core areas, by the module's own line.
+    expect(ja.summary.areas.at(-1)).toBe("test-ee scope, candidate (ja)");
+    expect(ja.summary.views).toContain("test-ee scope, candidate (ja)");
     const en = await consentPage(CANDIDATE, location, cookie, "en");
-    expect(en.addedScopeLabels).toEqual({ "test_ee:read": "test-ee scope, candidate (en)" });
+    expect(en.summary.areas.at(-1)).toBe("test-ee scope, candidate (en)");
+    expect(en.summary.views).toContain("test-ee scope, candidate (en)");
   });
 
   it("a grant without the added scope carries no added line", async () => {
@@ -301,7 +305,8 @@ describe("the candidate authorization server with added scopes", () => {
     );
     const page = await consentPage(CANDIDATE, location, cookie, "en");
     expect(page.scopes).toEqual(["profile:read"]);
-    expect(page.addedScopeLabels).toEqual({});
+    expect(page.summary.areas).toEqual(["Profile and conditions"]);
+    expect(page.summary.views).toBe("Profile and conditions");
   });
 
   it("the added scope alone runs the whole flow: consent, code, and a token that carries it", async () => {
@@ -374,18 +379,22 @@ describe("the staff authorization server with added scopes", () => {
     );
 
     const ja = await consentPage(STAFF, location, cookie, "ja");
-    expect(ja.addedScopeLabels).toEqual({
-      "test_ee:read": "test-ee scope, employer (ja)",
-      "test_ee_staff:write": "test-ee staff scope, employer (ja)",
+    // The module's read stands after the core areas and its write after the
+    // core acts, each by the module's own line.
+    expect(ja.summary.areas.at(-1)).toBe("test-ee scope, employer (ja)");
+    expect(ja.summary.deeds.at(-1)).toEqual({
+      id: "test_ee_staff_write",
+      text: "test-ee staff scope, employer (ja)",
     });
     const zh = await consentPage(STAFF, location, cookie, "zh-Hant");
-    expect(zh.addedScopeLabels).toEqual({
-      "test_ee:read": "test-ee scope, employer (zh-Hant)",
-      "test_ee_staff:write": "test-ee staff scope, employer (zh-Hant)",
+    expect(zh.summary.areas.at(-1)).toBe("test-ee scope, employer (zh-Hant)");
+    expect(zh.summary.deeds.at(-1)).toEqual({
+      id: "test_ee_staff_write",
+      text: "test-ee staff scope, employer (zh-Hant)",
     });
   });
 
-  it("a read choice keeps a module read but drops the module write", async () => {
+  it("an approval with the switch off keeps a module read but drops the module write", async () => {
     const cookie = await STAFF.signIn();
     const id = await registerClient(STAFF);
     const location = await authorize(
@@ -399,7 +408,8 @@ describe("the staff authorization server with added scopes", () => {
     const request = new Request(new URL(location, ORIGIN), {
       method: "POST",
       headers: { cookie, origin: ORIGIN },
-      body: new URLSearchParams({ _action: "accept", tier: "read", oauth_query: grant, screen }),
+      // A cleared switch sends no field.
+      body: new URLSearchParams({ _action: "accept", oauth_query: grant, screen }),
     });
     const context = new RouterContextProvider();
     await i18nextMiddleware({ request, context, params: {} } as never, async () => {
