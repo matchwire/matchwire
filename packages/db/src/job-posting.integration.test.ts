@@ -39,7 +39,8 @@ import { getJobPeople, JobStaffRefusedError } from "./job-staff";
 import { jobPublicationOutbox } from "./schema";
 import { registerMatchDeclineCore } from "./match-declines";
 import { type AnyDb, withTransaction } from "./transaction";
-import { ORGANIZATION_SEARCH_MAX_LIMIT } from "./org";
+import { ORGANIZATION_SEARCH_MAX_LIMIT, renameOrganization } from "./org";
+import { CANDIDATE_OR_ENGINE_VIEWER } from "./job-visibility";
 import {
   candidacies,
   interests,
@@ -841,6 +842,60 @@ describe("deleteDraftJob — the duplicate's undo", () => {
 });
 
 describe("organization scoping", () => {
+  it("follows the owning organization by id on display reads without saving the posting", async () => {
+    const hiringOrganization = {
+      name: "Name supplied by staff",
+      sameAs: "https://example.test",
+      address: "1-1-1 Marunouchi, Tokyo",
+    };
+    const posting = publishable({ hiringOrganization, contact: { email: "team@example.test" } });
+    const staff = { side: "staff", personId: null } as const;
+    const { jobId } = await createJobPosting(t.db, context(), { posting });
+    await publishJobPosting(t.db, context(), staff, { jobId, expectedVersion: 1 });
+    const other = first(
+      await t.db.insert(organizations).values({ name: "organization A" }).returning(),
+    );
+    const sibling = await createJobPosting(t.db, { organizationId: other.id }, { posting });
+    await publishJobPosting(t.db, { organizationId: other.id }, staff, {
+      jobId: sibling.jobId,
+      expectedVersion: 1,
+    });
+
+    const snapshot = async () => ({
+      job: await t.db.select().from(jobs).where(eq(jobs.id, jobId)),
+      versions: await t.db.select().from(jobVersions).where(eq(jobVersions.jobId, jobId)),
+      events: await t.db
+        .select()
+        .from(jobPublicationOutbox)
+        .where(eq(jobPublicationOutbox.jobId, jobId))
+        .orderBy(jobPublicationOutbox.id),
+      queued: (await t.db.execute(sql`SELECT * FROM graphile_worker._private_jobs ORDER BY id`))
+        .rows,
+    });
+    const before = await snapshot();
+    await renameOrganization(t.db, context(), { name: "River Works" });
+    const viewer = CANDIDATE_OR_ENGINE_VIEWER;
+    const current = await getJobPosting(t.db, null, viewer, jobId, "current");
+    expect(current?.posting).toEqual(
+      canonicalizeJobLocations({
+        ...posting,
+        hiringOrganization: { ...hiringOrganization, name: "River Works" },
+      }),
+    );
+    const batch = await getJobPostingsByIds(t.db, null, viewer, [jobId, sibling.jobId], "current");
+    expect(batch.find((row) => row.jobId === jobId)).toEqual(current);
+    expect(batch.find((row) => row.jobId === sibling.jobId)?.posting.hiringOrganization.name).toBe(
+      "organization A",
+    );
+
+    const saved = await getJobPosting(t.db, context(), staff, jobId);
+    expect(saved?.posting.hiringOrganization).toEqual(hiringOrganization);
+    expect(await getJobPosting(t.db, null, viewer, jobId)).toEqual(saved);
+    expect(await getJobPostingsByIds(t.db, null, viewer, [jobId])).toEqual([saved]);
+    expect(before.versions.map((row) => row.posting)).toEqual([saved?.posting]);
+    expect(await snapshot()).toEqual(before);
+  });
+
   it("a context from another organization can neither read, list, save, publish, nor unpublish the posting", async () => {
     const { jobId } = await createJobPosting(t.db, context(), { posting: publishable() });
     const otherOrganizationId = first(

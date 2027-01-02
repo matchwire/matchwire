@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
-import { impressions, jobs, organizationKnownNames, organizations } from "@matchwire/db";
+import {
+  impressions,
+  jobs,
+  organizationKnownNames,
+  organizations,
+  renameOrganization,
+} from "@matchwire/db";
 import {
   createTestDb,
   first,
@@ -283,6 +289,31 @@ describe("keyed posting loading", () => {
 });
 
 describe("owner dedupe", () => {
+  it("refreshes a generated title after indexing and keeps a quotation and both ranks", async () => {
+    const titleHit = await seedJob(posting("Maintain office printers."));
+    const quote = "Build new tools at matchwire.";
+    const bodyHit = await seedJob(posting(quote, { title: "Platform" }));
+    const weights = { "Role @ matchwire": 0.8, [quote]: 0.3 };
+    await renameOrganization(t.db, { organizationId }, { name: "River Works" });
+    const hits = await searchJobsForViewer(
+      t.db,
+      { query: "tools", viewerToken: VIEWER },
+      { embed: mixtureEmbedder(weights).embed },
+    );
+    expect(hits.map((hit) => hit.jobId)).toEqual([titleHit.id, bodyHit.id]);
+    expect(hits.map((hit) => hit.job.hiringOrganization.name)).toEqual([
+      "River Works",
+      "River Works",
+    ]);
+    expect(hits.map((hit) => hit.snippet)).toEqual(["Role @ River Works", quote]);
+    expect(hits[0]?.score).toBeCloseTo(0.8 / norm(weights), 5);
+    expect(hits[1]?.score).toBeCloseTo(0.3 / norm(weights), 5);
+    expect((await storedImpressions()).map((row) => row.itemRef)).toEqual([
+      titleHit.id,
+      bodyHit.id,
+    ]);
+  });
+
   it("a job with multiple matching chunks appears once, scored by its best chunk with that chunk's snippet", async () => {
     const descriptionA = "Own the realtime ingestion pipeline.";
     const skillA = "Kafka streaming";

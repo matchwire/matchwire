@@ -48,6 +48,10 @@ export interface OwnerBest {
   snippet: string;
 }
 
+interface BestChunk extends OwnerBest {
+  section: string;
+}
+
 /**
  * Reduce a best-first dense chunk ranking to owner level: the first chunk
  * seen per owner IS its best chunk (score = similarity clamped into (0, 1],
@@ -55,13 +59,17 @@ export interface OwnerBest {
  * (and would violate the hit contract's (0, 1] score).
  */
 export function ownerBestByFirstHit(
-  hits: readonly { ownerId: string; text: string; similarity: number }[],
-): Map<string, OwnerBest> {
-  const best = new Map<string, OwnerBest>();
+  hits: readonly { ownerId: string; text: string; section: string; similarity: number }[],
+): Map<string, BestChunk> {
+  const best = new Map<string, BestChunk>();
   for (const hit of hits) {
     if (hit.similarity <= 0) continue;
     if (!best.has(hit.ownerId)) {
-      best.set(hit.ownerId, { score: Math.min(1, hit.similarity), snippet: hit.text });
+      best.set(hit.ownerId, {
+        score: Math.min(1, hit.similarity),
+        snippet: hit.text,
+        section: hit.section,
+      });
     }
   }
   return best;

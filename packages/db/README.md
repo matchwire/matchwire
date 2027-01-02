@@ -556,6 +556,26 @@ physical commit/response time. The reader has no writes, locks or queue effects;
 its full read-only matrix and timestamp boundaries run in the reader integration
 suite. Transport wiring belongs to the caller.
 
+## Employer names on job postings
+
+When an organization changes its name, candidates and their representative
+AI see the new name the next time they read its jobs. Anonymous readers see
+it too. The organization that owns the job supplies the display name, even
+if staff saved a different name through MCP. The address, website and
+contact details still come from the posting.
+
+Pass `"current"` as the last argument to `getJobPosting` or
+`getJobPostingsByIds` when displaying jobs to candidates. By default these
+functions return the saved document for editing and for comparisons with
+past versions. The staff preview needs both values. After checking staff
+access, it reads the current name for the preview and checks publication
+readiness against the saved posting, even before staff grant permission
+to publish it externally.
+
+A rename leaves job versions, publication dates, search indexes and
+stored match evidence alone. See [ADR-0216](../../docs/decisions/0216-employer-contact-is-posting-content-published-as-is-by-the-publishing-party-mirrored-into-the-interview-room-by-reading-the-posting-with-no-disclosure-ledger.md)
+for why the display name follows the owner.
+
 ## Public-publication reading (anonymous)
 
 `getPublicJobFace(db, jobId)` is the ONE anonymous judgement of a job's public

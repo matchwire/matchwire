@@ -47,7 +47,7 @@ export async function resolveSuggestionSourceNames(
   const postings =
     jobIds.length === 0
       ? []
-      : await getJobPostingsByIds(getDb(), null, CANDIDATE_OR_ENGINE_VIEWER, jobIds);
+      : await getJobPostingsByIds(getDb(), null, CANDIDATE_OR_ENGINE_VIEWER, jobIds, "current");
   const companyNames =
     threadIds.length === 0
       ? {}

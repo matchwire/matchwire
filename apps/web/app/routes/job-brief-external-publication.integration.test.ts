@@ -3,11 +3,13 @@ import {
   closeDb,
   createStaffInvitation,
   getDb,
+  getPublicJobFace,
   jobExternalPublicationChanges,
   jobs,
   jobVersions,
   organizations,
   persons,
+  renameOrganization,
 } from "@matchwire/db";
 import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
 import { JOB_POSTING_VERSION, type JobPosting, CANDIDATE_PROFILE_VERSION } from "@matchwire/schema";
@@ -355,6 +357,24 @@ async function runPreviewLoader(jobId: string, cookie: string | null): Promise<u
 }
 
 describe("/jobs/:jobId/public-preview loader", () => {
+  it("shows the current name before permission and agrees with the public job after a rename", async () => {
+    const cookie = await staffSession();
+    const jobId = await seedJob(true);
+    await renameOrganization(t.db, { organizationId }, { name: "Maple Works" });
+    expect(await getPublicJobFace(t.db, jobId)).toEqual({ kind: "absent" });
+    expect(await runPreviewLoader(jobId, cookie)).toMatchObject({
+      view: { hiringOrganization: { name: "Maple Works" } },
+    });
+
+    expect(await runAction(jobId, cookie, grantFields())).toMatchObject({ ok: true });
+    await renameOrganization(t.db, { organizationId }, { name: "River Works" });
+    const face = await getPublicJobFace(t.db, jobId);
+    if (face.kind !== "public") throw new Error("Expected a public job");
+    expect(face.publication.view.hiringOrganization.name).toBe("River Works");
+    const preview = (await runPreviewLoader(jobId, cookie)) as { view: unknown };
+    expect(preview.view).toEqual(face.publication.view);
+  });
+
   it("returns the projection for assignees and redirects foreign jobs to /jobs and anonymous users to /org/signin", async () => {
     const cookie = await staffSession();
     const jobId = await seedJob(true);

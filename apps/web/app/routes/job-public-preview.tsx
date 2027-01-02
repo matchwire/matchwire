@@ -10,7 +10,7 @@ import { externalPublishItemLabels } from "../components/job-labels";
 import { PublicJobPostingView } from "../components/public-job-posting-view";
 import { ButtonLink } from "../components/ui/button";
 import { getInstance } from "../i18n/i18next.server";
-import { loadJobPosting } from "../jobs.server";
+import { loadJobPosting, viewerOrganizationName } from "../jobs.server";
 import { requireFullStaff } from "../org.server";
 import type { Route } from "./+types/job-public-preview";
 import { missingJobRedirect } from "../jobs-notice.server";
@@ -30,13 +30,18 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData?.metaTitle ?? "matchwire" }];
 }
 
-/** The loader's body — pure over the stored posting, so a test pins it against the projection by identity. */
-export function publicPreviewOf(posting: JobPosting): {
+/** Only the preview uses the current name. Publication still depends on the saved posting. */
+export function publicPreviewOf(
+  posting: JobPosting,
+  organizationName: string,
+): {
   view: PublicJobPostingViewDocument;
   readiness: JobExternalPublicationReadiness;
 } {
+  const view = publicJobPostingView(posting);
+  view.hiringOrganization.name = organizationName;
   return {
-    view: publicJobPostingView(posting),
+    view,
     readiness: jobExternalPublicationReadiness(posting),
   };
 }
@@ -54,7 +59,9 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     // which says once that the job was not found.
     throw missingJobRedirect();
   }
-  return { metaTitle: t("jobs:publicPreview.metaTitle"), ...publicPreviewOf(record.posting) };
+  const name = await viewerOrganizationName({ organizationId: record.organizationId });
+  if (!name) throw missingJobRedirect();
+  return { metaTitle: t("jobs:publicPreview.metaTitle"), ...publicPreviewOf(record.posting, name) };
 }
 
 export default function JobPublicPreviewPage({ loaderData, params }: Route.ComponentProps) {

@@ -76,7 +76,7 @@ export const getPublishedJobPostingTool = defineTool({
       ),
   },
   async handler({ jobId }, ctx) {
-    const record = await getJobPosting(ctx.db, null, CANDIDATE_OR_ENGINE_VIEWER, jobId);
+    const record = await getJobPosting(ctx.db, null, CANDIDATE_OR_ENGINE_VIEWER, jobId, "current");
     if (record === null || record.publishedAt === null) {
       throw new ToolRefusedError(
         NO_SUCH_JOB_MESSAGE,
