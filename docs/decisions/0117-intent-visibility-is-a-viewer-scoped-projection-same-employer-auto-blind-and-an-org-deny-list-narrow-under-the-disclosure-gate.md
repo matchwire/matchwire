@@ -84,10 +84,9 @@ regardless of intent settings.
    reaches. The row grammar this section defined (active while
    `revoked_at IS NULL`, partial-unique, one-shot revoke, history kept,
    person FK CASCADE `erased_cascade`) carried over to the unified entity
-   unchanged. The write regime is ADR-0137's: adding is the person's act
-   performed on the screen or by the person's own AI over MCP
-   (`add_refusal`); removing is the person's own screen act only
-   (ADR-0205).
+   unchanged. Candidates can add and remove entries on the privacy page.
+   Their AI can do the same with `disclosure:write` through `add_refusal`
+   and `remove_refusal` (ADR-0205).
 4. **Intent fields never ride embedded in a projected document.** A profile
    document served to any non-self viewer (e.g.
    `projectCandidateProfile(…, "anonymous")` on a cross-tenant panel) is

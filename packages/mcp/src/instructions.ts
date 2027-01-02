@@ -72,7 +72,6 @@ const candidateMatchingMoves = Object.entries(CANDIDATE_MATCHING_MOVES)
 export const CANDIDATE_SCREEN_ONLY_MOVES = {
   terms: "accepting the terms of service",
   deletion: "deleting the account",
-  refusalRemoval: "removing a refusal",
   fileUpload: "uploading a file",
   setupCompletion: "finishing setup",
   signInAndConnections: "sign-in and connection settings",

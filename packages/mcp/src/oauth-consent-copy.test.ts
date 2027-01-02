@@ -81,11 +81,12 @@ const CANDIDATE: ScopeTable = {
   },
   disclosure: {
     add_refusal: summary(
-      "companies you don't match with",
-      "マッチングしない企業",
-      "不进行匹配的企业",
-      "不進行配對的企業",
+      "exclude companies from matching",
+      "企業をマッチングから除外",
+      "不匹配的公司名单中添加",
+      "不配對的公司名單中新增",
     ),
+    remove_refusal: summary("remove exclusions", "除外を解除", "移除公司", "移除公司"),
     set_disclosure_policy: summary("disclosed", "開示する段階", "公开阶段", "公開階段"),
   },
   intent: {
@@ -347,13 +348,6 @@ const EVALUATOR: ScopeTable = {
   },
 };
 
-const REMOVAL_WORDS: Record<Locale, readonly string[]> = {
-  en: ["remove", "delete", "undo", "revoke"],
-  ja: ["解除", "削除", "取り消し", "取消", "除外", "外す"],
-  "zh-Hans": ["移除", "解除", "删除", "取消"],
-  "zh-Hant": ["移除", "解除", "刪除", "取消"],
-};
-
 type Catalog = { [key: string]: string | Catalog };
 
 function catalog(locale: Locale, name: "auth" | "connections"): Catalog {
@@ -458,17 +452,15 @@ describe.each(SIDES)("consent copy for the write scopes, $side", (face) => {
 });
 
 describe("candidate consent copy for disclosure:write", () => {
-  it.each(LOCALES)("%s: neither line promises a removal", (locale) => {
+  const MATCH_AGAIN = words("match again", "再びマッチングの対象", "再次匹配", "再次配對");
+
+  it.each(LOCALES)("%s: both lines explain that a company can match again", (locale) => {
     const auth = catalog(locale, "auth");
     for (const key of [
       "oauthConsent.purpose.disclosure_write",
       "oauthConsent.scope.disclosure_write",
     ]) {
-      const copy = line(auth, key);
-      expect(copy, `${locale} ${key}`).not.toBe("");
-      for (const word of REMOVAL_WORDS[locale]) {
-        expect(copy, `${locale} ${key} must not promise a removal`).not.toContain(word);
-      }
+      expect(line(auth, key), `${locale} ${key}`).toContain(MATCH_AGAIN[locale]);
     }
   });
 });

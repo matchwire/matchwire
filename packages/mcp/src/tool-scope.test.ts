@@ -99,6 +99,7 @@ const EXPECTED_SCOPES: Record<string, ApiScopeCategory> = {
   get_disclosure_ledger: "disclosure",
   list_refusals: "disclosure",
   add_refusal: "disclosure",
+  remove_refusal: "disclosure",
   get_disclosure_policies: "disclosure",
   set_disclosure_policy: "disclosure",
   get_candidate_profile: "profile",
@@ -280,6 +281,7 @@ const EXPECTED_REQUIRED = [
   // standing preference, invisible to employers in every representation.
   "list_refusals",
   "add_refusal",
+  "remove_refusal",
   "get_disclosure_policies",
   "set_disclosure_policy",
   // A person's own nudges and their answers to them: `ifBound` would let an
@@ -394,6 +396,7 @@ const EXPECTED_CANDIDATE_REALM = [
   // — an employer face here would be that representation.
   "list_refusals",
   "add_refusal",
+  "remove_refusal",
   "get_disclosure_policies",
   "set_disclosure_policy",
   // The suggestion engine reads one person's own history and the answer is
@@ -639,7 +642,7 @@ const EXPECTED_IF_BOUND_ELSE_MEMBER = [
 ].sort();
 
 describe("registry scope declarations", () => {
-  it("covers all 143 tools, exactly", () => {
+  it("covers all 144 tools, exactly", () => {
     // THIS name-set equality is the registry census's canon and the one
     // place its size is held: no integration suite pins the total or
     // re-lists the names. An addition or a removal reddens here and in
@@ -667,13 +670,13 @@ describe("registry scope declarations", () => {
     }
   });
 
-  it("the disclosure category's write face is exactly the narrowing designation and the person-level setting", () => {
+  it("the disclosure category's write face is exactly changes to exclusions and disclosure settings", () => {
     // Comparing names in registration order catches substitutions that
     // would leave the number of disclosure writes unchanged.
     const disclosureWrites = productTools
       .filter((tool) => tool.kind === "write" && tool.scope === "disclosure")
       .map((tool) => tool.name);
-    expect(disclosureWrites).toEqual(["add_refusal", "set_disclosure_policy"]);
+    expect(disclosureWrites).toEqual(["add_refusal", "remove_refusal", "set_disclosure_policy"]);
   });
 });
 
@@ -750,7 +753,7 @@ describe("registry binding declarations", () => {
     expect(byBinding.ifBound?.sort()).toEqual(EXPECTED_IF_BOUND);
     expect(byBinding.ifBoundElseMember?.sort()).toEqual(EXPECTED_IF_BOUND_ELSE_MEMBER);
     expect(byBinding.none?.sort()).toEqual(Object.keys(EXPECTED_NO_SUBJECT).sort());
-    // 68 + 3 + 17 + 55 = 143 as literals, so a tool that moves between buckets
+    // 69 + 3 + 17 + 55 = 144 as literals, so a tool that moves between buckets
     // without the tables moving with it fails on the size too (the six job
     // webhook tools are the EE module's bundle).
     expect([
@@ -758,8 +761,8 @@ describe("registry binding declarations", () => {
       byBinding.ifBound?.length,
       byBinding.ifBoundElseMember?.length,
       byBinding.none?.length,
-    ]).toEqual([68, 3, 17, 55]);
-    expect(68 + 3 + 17 + 55).toBe(productTools.length);
+    ]).toEqual([69, 3, 17, 55]);
+    expect(69 + 3 + 17 + 55).toBe(productTools.length);
   });
 
   it('rule "T" is exactly the subject-less tools whose input names a person', () => {
@@ -905,7 +908,7 @@ describe("registry binding declarations", () => {
       expect(received, `${tool.name} handler input`).toEqual([{ [field]: BOUND }]);
       walked.push(tool.name);
     }
-    expect(walked).toHaveLength(68 + 3 + 17);
+    expect(walked).toHaveLength(69 + 3 + 17);
   });
 });
 

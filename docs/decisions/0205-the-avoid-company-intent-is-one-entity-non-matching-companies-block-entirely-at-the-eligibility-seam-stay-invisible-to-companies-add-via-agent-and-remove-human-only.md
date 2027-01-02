@@ -1,4 +1,4 @@
-# 0205 — The avoid-company intent is one entity: Companies excluded from matching block entirely at the eligibility seam, stay invisible to companies, are added via agent and removed human-only
+# 0205 — Candidates and their authorized AI can add and remove private company exclusions from matching
 
 Status: Accepted (2026-08-30)
 
@@ -78,23 +78,20 @@ the eligibility seam is inherited by every serve path by construction.
   candidacy transition, no chat close, not one byte written outside the
   designation row. Ending an engagement stays withdrawal — the candidate's own
   verb.
-- **The write regime is asymmetric: the agent adds, only the person removes.**
-  Adding a designation is the person's own act, and the person's agent
-  performs it through the same choke as the person's own screen: the
-  candidate-realm, subject-bound `add_refusal` (scope `disclosure:write`).
-  Removing one is the person's own screen act only — the privacy page's
-  two-step confirmation into `revokeCandidateRefusal` — with no MCP tool
-  and no scope string for it. A designation is a monotone
-  narrowing whose worst failure is a lost opportunity the person can undo
-  on their screen at any time; a removal widens match exposure, so the
-  screen keeps its confirmation for the person and the agent never holds
-  that hand. Authority for the add is the OAuth tier and the connection
-  settings, authorized by the person at connection time, nothing per act.
-  The refusal tool surface is pinned by identity to `add_refusal` and
-  `list_refusals` (`governance-wall.test.ts`, which also walls
-  `revokeCandidateRefusal` as human-UI-only), and the scope census pins
-  `disclosure:write`'s candidate claimants to `add_refusal` and
-  `set_disclosure_policy` (`oauth-scope-census.test.ts`).
+- **The candidate can manage the list on the web or through their AI.**
+  With `disclosure:read`, the AI can use `list_refusals` to see the
+  candidate's active entries. With `disclosure:write`, it can use
+  `add_refusal` and `remove_refusal`. Both writes use the same functions
+  as the privacy page and require a connection bound to the candidate.
+  A candidate who wants to consider a company again can ask the same AI
+  that excluded it. The usual rules for matching and visibility apply
+  again. Removal grants no consent and sends no application or notice.
+  The privacy page still asks the candidate to confirm removal.
+- **Select one entry by its ID.** The AI passes the entry's `id` as
+  `refusalId`, including when only a name is known. The writer updates
+  only an active row belonging to the connected person. It returns no row
+  for an unknown, revoked or other person's entry. The tool reports only
+  whether it removed an entry. Retrying cannot remove a later entry.
 - **Designation and removal stay on the record.** A designation is its row's
   `created_at`, a removal its one-shot `revoked_at`; rows are never
   physically deleted (short of the person's own erasure), and a
@@ -125,13 +122,14 @@ the eligibility seam is inherited by every serve path by construction.
 - **Migrate revoked deny rows to preserve their history** — rejected: this migration
   combines only ACTIVE rows. Backfilling history would violate the pre-launch
   data policy. The records view needs only the unified entity's own rows.
-- **A removal tool as the add's twin (a symmetric write regime)** — rejected:
-  a removal widens match exposure. This decision opened the add to the person's
-  agent and kept the removal on the person's own screen, and the two-tool
-  identity pin plus the scope census hold it there. Gating a removal tool
-  with a per-act confirmation would be a third authority the model does not
-  have — authorization lives in the OAuth tier and the connection settings
-  alone.
+- **Remove by company name or ID.** Names can coincide. A name alone has
+  no company ID, and neither choice identifies which entry the person
+  meant after they added the same company again.
+- **Require a visit to the privacy page or separate approval for each
+  removal.** A company may match again after removal. The consent screen
+  explains that consequence before the person grants access. A second
+  approval would prevent the AI from carrying out the person's request
+  within the permissions they already chose (product canon §5).
 
 ## Consequences
 
@@ -149,11 +147,11 @@ the eligibility seam is inherited by every serve path by construction.
   current-employer rule and the message for an application to one's own
   company (see the derivation above). It also covers reconciliation,
   suggestions and the names that companies declare.
-- The scope vocabulary gains `disclosure:write` (additive), billed by the
-  designation add (`add_refusal`) and, in a later revision, the person-level
-  disclosure setting (`set_disclosure_policy`) — census-pinned; consent
-  screens render it as changing the disclosure stage and adding
-  Companies excluded from matching.
+- Existing and new candidate connections with `disclosure:write` can
+  add and remove exclusions and change disclosure stages. A read grant
+  alone allows none of these changes. The candidate can end access in
+  connection settings. The tool and scope tests check the three tools
+  for exclusions and the permissions they require.
 - ADR-0117 (deny-list section, consequences) and ADR-0137 (refusal write
   regime) are revised in place to point at this fold; ADR-0136's seam
   composition rule is unchanged and this fold added no new seam rule.

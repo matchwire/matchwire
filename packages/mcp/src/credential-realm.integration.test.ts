@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
+  addCandidateRefusal,
+  candidateRefusals,
   closeDb,
   createCandidateProfile,
   createJobPosting,
@@ -565,6 +567,23 @@ describe("in the wrong realm a tool is indistinguishable from a name that never 
       }
     },
   );
+
+  it("an employer connection cannot remove even its own staff member's candidate exclusion", async () => {
+    const entry = await addCandidateRefusal(t.db, {
+      personId: staffPersonId,
+      refusedOrgId: rivalOrganizationId,
+    });
+    const before = await t.db.select().from(candidateRefusals);
+    const { client, close } = await connectedClient(boundEmployer());
+    try {
+      await expect(
+        client.callTool({ name: "remove_refusal", arguments: { refusalId: entry.id } }),
+      ).rejects.toMatchObject({ code: ProtocolErrorCode.InvalidParams });
+      expect(await t.db.select().from(candidateRefusals)).toEqual(before);
+    } finally {
+      await close();
+    }
+  });
 
   // An employer who could inspect a person's shelf could discover unshared materials.
   it.each([

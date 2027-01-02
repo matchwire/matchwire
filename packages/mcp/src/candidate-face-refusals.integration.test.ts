@@ -48,7 +48,7 @@ const BOTH_FACES = [
 
 /**
  * The tools that answer a connection bound to a person who does not exist
- * without a refusal: reads that find nothing for nobody, and the market reads.
+ * without a refusal: reads and writes that do nothing for an unknown person.
  * Every other tool the candidate face lists is walked to its refusal.
  */
 const ANSWERS_AN_UNKNOWN_PERSON = [
@@ -73,6 +73,7 @@ const ANSWERS_AN_UNKNOWN_PERSON = [
   "list_selections",
   "match",
   "recommend_jobs",
+  "remove_refusal", // An unknown row yields { removed: false }.
   "search_occupations",
 ];
 

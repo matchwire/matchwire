@@ -70,8 +70,6 @@ const WALLED_DB_VERBS = [
   // The decision-queue read (ADR-0108).
   { symbol: "listEmployerDecisionsPage", module: "decision-queue.ts" },
   { symbol: "resolveIntentViewerScope", module: "intent-visibility.ts" },
-  // Removing an exclusion widens disclosure and requires the person.
-  { symbol: "revokeCandidateRefusal", module: "candidate-refusals.ts" },
   // The /ready bootstrap completion: onboarding an agent's own
   // person is a human ceremony, never an MCP write.
   { symbol: "markPersonOnboarded", module: "candidate-profile.ts" },
@@ -110,7 +108,7 @@ const CANON_PERSON_ONLY_ACTS = {
 /**
  * What keeps each move that the candidate instructions leave to the screen
  * (`CANDIDATE_SCREEN_ONLY_MOVES`) off the tool list: walled db verbs, stems of
- * the name ledger, the pair of refusal tools, or a suite of this directory.
+ * the name ledger or a suite of this directory.
  * The test below holds the keys to the list in the instructions and every
  * keeper to its row, so a move added to the text without a keeper, and a
  * keeper that was taken away under a move the text still lists, both go red
@@ -119,11 +117,10 @@ const CANON_PERSON_ONLY_ACTS = {
  */
 const SCREEN_ONLY_MOVE_KEEPERS: Record<
   string,
-  { verbs?: readonly string[]; stems?: readonly string[]; refusalPair?: true; suite?: string }
+  { verbs?: readonly string[]; stems?: readonly string[]; suite?: string }
 > = {
   terms: { verbs: ["recordLegalAcceptance"], stems: ["legal", "terms"] },
   deletion: { verbs: ["deleteCandidateAccount", "erasePerson"] },
-  refusalRemoval: { verbs: ["revokeCandidateRefusal"], refusalPair: true },
   fileUpload: { suite: "material-file-absence.test.ts" },
   setupCompletion: { verbs: ["markPersonOnboarded"], stems: ["onboard"] },
   signInAndConnections: {
@@ -132,7 +129,6 @@ const SCREEN_ONLY_MOVE_KEEPERS: Record<
   },
 };
 
-/** The tools whose name speaks of a refusal: the wall admits listing and adding, never removing. */
 const refusalNamedTools = () =>
   productTools
     .map((tool) => tool.name)
@@ -211,13 +207,8 @@ describe("the governance wall over tool names", () => {
     }
   });
 
-  it("employer exclusions expose only list and add without removal aliases", () => {
-    // Removing a designation widens the person's match exposure, so it stays
-    // human-UI-only (ADR-0137's revoke side, unchanged by the add-direction
-    // revision). No name pattern walls the removal spelling — this identity
-    // pin does, whatever the verb (revoke_refusal, delete_refusal,
-    // remove_refusal, a clear verb): the refusal-named tool set is TWO names.
-    expect(refusalNamedTools()).toEqual(["add_refusal", "list_refusals"]);
+  it("candidate exclusions expose only add, list and remove", () => {
+    expect(refusalNamedTools()).toEqual(["add_refusal", "list_refusals", "remove_refusal"]);
   });
 });
 
@@ -277,7 +268,6 @@ describe("the moves the candidate instructions leave to the screen", () => {
       const kept =
         (keeper.verbs?.length ?? 0) +
         (keeper.stems?.length ?? 0) +
-        (keeper.refusalPair === true ? 1 : 0) +
         (keeper.suite === undefined ? 0 : 1);
       expect(kept, `${move} must name what keeps it off the tool list`).toBeGreaterThan(0);
       for (const verb of keeper.verbs ?? []) {
@@ -287,12 +277,6 @@ describe("the moves the candidate instructions leave to the screen", () => {
         expect(stems.has(stem), `${move}: /${stem}/ must be a FORBIDDEN_NAME_PATTERNS row`).toBe(
           true,
         );
-      }
-      if (keeper.refusalPair === true) {
-        expect(refusalNamedTools(), `${move}: no tool removes a refusal`).toEqual([
-          "add_refusal",
-          "list_refusals",
-        ]);
       }
       if (keeper.suite !== undefined) {
         expect(suites.has(keeper.suite), `${move}: ${keeper.suite} must exist`).toBe(true);

@@ -121,18 +121,18 @@ describe("CORE_CANDIDATE_OAUTH_SCOPES census (⊆ the candidate-face derivation)
     ]);
   });
 
-  it("disclosure:write is in the allowlist AND exactly the designation add and the person-level setting bill it", () => {
-    // Same identity posture as the reads above: the grant opens exactly
-    // add_refusal — the monotone designation write — and set_disclosure_policy
-    // — the privacy page's ladder — and nothing else. A removal verb or a
-    // per-company consent verb entering this set fails here by name.
+  it("disclosure:write allows changes to exclusions and disclosure settings only", () => {
     expect(CORE_CANDIDATE_OAUTH_SCOPES).toContain("disclosure:write");
     const candidateDisclosureWrites = productTools
       .filter(
         (tool) => tool.realm === "candidate" && requiredScopeForTool(tool) === "disclosure:write",
       )
       .map((tool) => tool.name);
-    expect(candidateDisclosureWrites).toEqual(["add_refusal", "set_disclosure_policy"]);
+    expect(candidateDisclosureWrites).toEqual([
+      "add_refusal",
+      "remove_refusal",
+      "set_disclosure_policy",
+    ]);
   });
 
   it("thread:* is structurally absent from the candidate list AND the candidate derivation", () => {

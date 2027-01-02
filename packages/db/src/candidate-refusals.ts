@@ -53,16 +53,9 @@ import { type AnyDb, type Transaction, withTransaction } from "./transaction";
  *   verbatim (trimmed). A bound row's LIVE official name is joined at read
  *   time ({@link listCandidateRefusals}) — the block and the live name follow
  *   the FK through renames, the words stay the person's.
- * - **The write regime is asymmetric by direction** (ADR-0137
- *   revision): ADD is open to the person's own screen AND their agent — the
- *   candidate-realm, subject-bound `add_refusal` writes through
- *   {@link addCandidateRefusal}, a monotone narrowing the person can undo at
- *   any time. REVOKE widens the person's match exposure and stays
- *   HUMAN-UI-ONLY (the ADR-0093/0117 discipline): no MCP tool wraps it. The
- *   person's own READ is not
- *   walled: `list_refusals` (candidate realm, subject-bound) lists
- *   the active rows over {@link listCandidateRefusals} — the same seam the
- *   settings page reads.
+ * - A candidate and their authorized AI add and remove exclusions through
+ *   the same functions. The candidate tools use disclosure:write for both
+ *   changes and disclosure:read to list active rows (ADR-0205).
  * - **Invisible to employers in every representation** — no wire field, no
  *   notification, no exclusion-count arm (absence is the contract; the count
  *   silence is pinned in `match-eligibility.test.ts`).
