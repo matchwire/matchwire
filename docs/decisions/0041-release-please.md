@@ -10,7 +10,8 @@ release pull request lands as a fast-forward of `main` and no longer by auto-mer
 amended 2026-12-27 — a tag run is green only when it sent all seventeen packages and the
 registry serves them as sent, and the right to publish is to move to an environment that
 admits only `v*` tags; amended 2026-12-31 — the version that the tree starts at is
-released by hand, once, and a breaking change below 1.0.0 is a minor step
+released by hand, once, and a breaking change below 1.0.0 is a minor step; amended
+2027-01-02 — the packages are published with the token of that environment only
 
 ## Context
 
@@ -374,7 +375,7 @@ them, or all of them without an answer from the registry in time, a re-run sends
 missing and stays red; the next release is the way out. The tree keeps
 `version: 0.0.0` everywhere; only the published tarballs carry the release version. The
 registry is the org-private GitHub Packages npm registry (`publishConfig.registry` on
-each manifest, `GITHUB_TOKEN` with `packages: write`). The packages stay private there
+each manifest, the token of the environment `publish`). The packages stay private there
 when the source repository is public: others run Matchwire from source, and a move to a
 public registry is a separate decision with no date. A smoke job installs the release from the registry into an empty directory and
 resolves `getEdition` and a web entrance, and runs a harness bin. No provenance yet: npm's publish refuses it
@@ -389,11 +390,14 @@ and runs its bins, so its version rides the same release line as everything else
 (ADR-0250). Per-package releases stay off the table: one line, one version,
 seventeen tarballs.
 
-**The right to publish moves to an environment that admits only `v*` tags**, because the
-release App alone creates such a tag. On GitHub Packages that environment holds a
-registry token. On npmjs the trusted publisher names the same environment, so it stays
-when the registry changes. Until the environment holds the token, the publish job uses
-its own `GITHUB_TOKEN`.
+**The right to publish belongs to an environment that admits only `v*` tags**, because the
+release App alone creates such a tag. The environment `publish` holds a registry token,
+`MW_PUBLISH_TOKEN`, a classic token with `write:packages` alone: GitHub Packages accepts
+no other kind. The publish job sends and reads back with it. Nothing stands in for it, so
+an empty or expired token makes the tag's run red. Each of the seventeen packages gives
+this repository Read and inherits no access from it, so `GITHUB_TOKEN` can write them in
+no job, whatever permissions the job asks for. On npmjs the trusted publisher names the
+same environment, so it stays when the registry changes.
 
 ## Alternatives considered
 
@@ -480,7 +484,7 @@ its own `GITHUB_TOKEN`.
 - **Publishing from `release.yml` after the tag**: release-please's tag is created by
   the release App precisely so that tag-triggered workflows fire; a separate `v*` workflow keeps
   the publish re-runnable on its own (a re-run sends the versions the registry does not
-  hold) and keeps `packages: write` off the release job.
+  hold) and keeps the right to publish off the release job.
 - **Leaving the right to publish as it is until the packages move to npmjs**: no work now,
   but the move has no fixed day, a release can prove its own packages today, and npmjs
   needs the same environment.
