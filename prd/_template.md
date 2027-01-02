@@ -1,24 +1,8 @@
----
-initiative: <issue URL>
-status: draft # draft → ready → approved → shipped
-owner: @yuji
-specs: [] # specs/ files that implement this PRD, once broken down
----
+# <Name the user outcome>
 
-# <one-sentence: what this is and who it is for>
-
-> Post a PRD from this template as a comment on the initiative's issue and
-> leave out the front matter. Never commit it here.
-> See [Where does the plan live?](../docs/spec-driven-development.md#where-does-the-plan-live)
-
-> A PRD owns **what & why** (the product). The **how** lives in `specs/` (the
-> Design Doc / spec layer); durable decisions live in ADRs (`docs/decisions/`).
-> Format = Amazon PR/FAQ (Working Backwards) + Lenny's 1-pager — established,
-> widely-used, tool-free. Keep the press release to ~1 page; the FAQ to the
-> questions that actually matter. Whether to write a PRD at all: the gate in
-> `prd/README.md`.
-
----
+Use this outline for a product brief on the initiative's issue. Keep the
+opening to about a page and include only questions that matter to readers.
+See [how to plan an initiative](../docs/spec-driven-development.md#product-prds-initiative-level).
 
 ## Press release (write as if it already shipped)
 
@@ -44,7 +28,7 @@ specs: [] # specs/ files that implement this PRD, once broken down
 
 ---
 
-## Problem (nail this first — Lenny)
+## Problem
 
 Who has the pain, what it is, evidence it is real, and **why now**.
 
@@ -56,7 +40,7 @@ Primary persona(s) and their context. Who is explicitly **not** a target.
 
 - Goal — a measurable **outcome** (not output). Each goal has a metric + target.
 
-## Non-goals (≥3)
+## Non-goals
 
 - What this explicitly does NOT do (every blank is something a PM / agent would
   otherwise invent).
@@ -83,5 +67,5 @@ What is deliberately later (later stages, follow-on initiatives).
 
 ---
 
-> Next: break this PRD into `specs/` (one spec ≈ one issue ≈ one PR), where the
-> **how** and acceptance criteria live. Durable technical decisions → ADR.
+> Link the issues that will deliver the outcome. Use a [spec](../specs/_template.md)
+> to describe how to implement and check each change that needs one.

@@ -202,8 +202,9 @@ name the hold condition of Gate 1 that applies.
 
 ## 6. Claim the build and implement the approved spec
 
-For external plans, verify the committed approval and both heads
-before claiming. Follow the policy for drift, rescans and reapproval.
+For an external plan, check the approved revision and implementation
+head before claiming. For a plan in another checkout, check that head too.
+Follow the policy for drift, rescans and reapproval.
 
 ### Who owns the build?
 

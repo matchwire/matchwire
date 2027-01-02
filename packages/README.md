@@ -2,14 +2,9 @@
 
 [Project](../README.md) · [Apps](../apps/README.md) · [Development](../docs/development/README.md)
 
-Workspace packages are consumed by the apps and one another. Every release tag
-publishes the sixteen packages linked in the table below other than `evals`,
-together with `@matchwire/web`, to the org-private GitHub Packages npm registry
-at the release's one version (`.github/workflows/publish.yml`); the tree itself
-keeps `0.0.0`. `evals` stays a private workspace package. The commercial edition
-is an npm package from the private repository written against those published
-packages, and `@matchwire/web`'s `exports` map (`apps/web/package.json`) is its
-entrance into the app. Run the examples and checks from the repository root.
+Use this map to find the package that owns a change. Run the examples and
+checks from the repository root. Applications and tests use the workspace
+packages, so you can change a library and its callers in the same checkout.
 
 ## Find the owning package
 

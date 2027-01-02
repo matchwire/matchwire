@@ -51,7 +51,7 @@ Two halves of one boundary:
   `personId`, `recommend_jobs`) and over the EE edition's REST mirror
   `POST /v1/matches` alike (ADR-0171). That seat is therefore the person's
   own raw document, as in the web session's self pickup (a self read,
-  ADR-0117). This direction's rationale/explanation — the coordinator's
+  ADR-0117). This direction's rationale/explanation — the AI coordinator's
   mechanical comparison display, item by item, never a recommendation —
   quote the counterpart JOB's published posting text, never the person's own
   document; unlike job→persons, nothing in them turns on the fold — the

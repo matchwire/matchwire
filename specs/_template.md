@@ -1,13 +1,5 @@
----
-issue: <issue URL>
-status: draft # draft → ready → implementing → shipped
-branch: feature/gh-<repository id>-<number>
-adr: [] # ADR(s) born from this spec, if any
----
-
-> Post a plan from this template as a comment on its issue and leave out the
-> front matter. Never commit it here.
-> See [Where does the plan live?](../docs/spec-driven-development.md#where-does-the-plan-live)
+> Use this outline for a [plan on a public issue](../docs/spec-driven-development.md#where-does-the-plan-live).
+> Keep the completed plan in the issue discussion.
 
 # <one-sentence summary>
 
@@ -63,13 +55,13 @@ a contradiction is a blocking finding.
 ## Design notes (optional)
 
 Only when non-obvious. If a durable technical decision emerges, write an ADR and
-list it under `adr:` above.
+link to it here.
 
 ## Alternatives considered (optional)
 
 For a non-obvious design choice: the alternative(s) weighed and why this one was
 chosen. Keeps an agent from silently picking one path. A durable cross-feature
-decision belongs in an ADR (list it under `adr:`); this section is for local,
+decision belongs in an ADR; this section is for local,
 spec-scoped choices.
 
 ## Open questions
@@ -94,8 +86,7 @@ deliverables" and a table that **maps the issue's acceptance criteria** to the
 plan sections that answer them. The deliverables are an audit report posted as
 an issue comment (ordered by severity, with evidence paths, and with a
 **"confirmed, no problem"** list so that silence is not mistaken for coverage)
-and the improvement issues (one finding = one issue, `relatedTo` the parent
-issue). Every tracker write
+and linked follow-up issues, one per finding. Every tracker write
 happens in the build phase; the draft phase writes nothing. State Design
 compliance as N/A (research-only, no UI) and fill in Evidence at build time.
 Finish the unit as [Where does the plan live?](../docs/spec-driven-development.md#where-does-the-plan-live)

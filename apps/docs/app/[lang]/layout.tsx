@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: { default: "matchwire", template: "%s — matchwire" },
-  description: "Self-host matchwire’s open core for internal job postings and community hiring.",
+  description: "Learn how to host a community job board, find a job or hire with matchwire.",
 };
 
 // The official entity's JSON-LD (the organization and this documentation

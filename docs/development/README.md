@@ -19,8 +19,7 @@ Run commands from the repository root unless a step says otherwise.
 ## Start from a fresh checkout
 
 For a [trial with fictional accounts](#explore-with-sample-data), skip to that section.
-To contribute on the default branch, clone the repository. Community uses the
-workspace packages. You need neither app images nor packages from a registry.
+For development, clone your fork and work on a branch. The commands below use the upstream checkout to try the app.
 
 ```bash
 git clone https://github.com/matchwire/matchwire.git
@@ -107,8 +106,7 @@ just urls
 ```
 
 Open the printed **web** URL. The main checkout defaults to web `5173`, backend
-`8080`; linked worktrees and the `core-checkout/` clone inside an EE worktree
-get deterministic port pairs. The docs app follows the same rule — `3000` in
+`8080`; linked worktrees get their own port pairs. The docs app follows the same rule — `3000` in
 the main checkout, its own port elsewhere — and `just urls` prints it. Mailpit
 uses `8025` and Langfuse `3001`. To preview the docs alone, see
 [apps/docs](../../apps/docs/README.md).
@@ -289,16 +287,11 @@ calendar connections or a fresh deployment of release containers.
 
 ## Run the schedule by hand
 
-The worker's core recurring work (`packages/jobs/src/runner.ts`,
-`WORKER_CRONTAB`) is a static schedule written in UTC with a JST intent: the
-night's rows feed each other and the delegated run at 07:30 JST turns them
-into notifications. To verify job-premised behaviour without waiting for the
-clock, three operator scripts in `@matchwire/jobs` work against any
-`DATABASE_URL`. `run-task` and `queue-status` boot the edition first
-(`MW_EE_MODULE`, read from `.env` like `dev:worker`), so a row an EE module's task
-bundle schedules is replayed and listed beside the core rows; with
-`MW_EE_MODULE` set and no EE build on disk they fail with the loader's message
-before opening the database, exactly as the worker would.
+Use a development database. Check `DATABASE_URL` before running a task.
+The worker runs the schedule in `packages/jobs/src/runner.ts` in UTC.
+The daily group runs in the order needed for the 07:30 JST notifications.
+Use the commands below to test a task without waiting for its scheduled run.
+If the configured edition fails to load, correct the configuration first.
 
 ```bash
 pnpm --filter @matchwire/jobs queue-status                       # queue per task, last cron fires, LLM attempts per lane
@@ -344,59 +337,22 @@ snapshot of one schema version, while the script re-derives its writes.
 [.env.example](../../.env.example) is the development configuration reference.
 Local servers load `.env`; exported shell values take precedence.
 
-| Feature                                | Configuration / behavior                                                                                                                                                                                                                 |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database                               | `DATABASE_URL`; `MW_DB_PORT` changes the Compose host port only, so keep them consistent — `just up` / `migrate` / `db-docs` refuse when the running shared db publishes another host port, or none                                      |
-| Embedding/indexing                     | `OPENAI_API_KEY`; the worker must process indexing jobs before semantic matching has data                                                                                                                                                |
-| LLM-assisted imports and drafts        | `ANTHROPIC_API_KEY`; overrides: `MW_MODEL_FAST`, `MW_MODEL_REASONING`                                                                                                                                                                    |
-| Email verification, magic links, reset | Both `MW_SMTP_URL` and `MW_SMTP_FROM`; the dev template uses Mailpit                                                                                                                                                                     |
-| AI connection URL                      | `MW_PUBLIC_BACKEND_URL` must name this checkout's backend origin; the template's `8080` is not a worktree port                                                                                                                           |
-| MCP OAuth discovery                    | `MW_PUBLIC_WEB_URL` and `MW_PUBLIC_BACKEND_URL` on both services, using origins reachable by the client; the backend origin must be `https://` or loopback `http://` (a plain-http LAN origin refuses to boot the web app)               |
-| Auth behind a public proxy             | `BETTER_AUTH_URL` is the public web origin                                                                                                                                                                                               |
-| Uploaded materials                     | `S3_*`; the local object store is in the infrastructure stack                                                                                                                                                                            |
-| External imports and free/busy         | Provider-specific `MW_CONNECTOR_*`, distinct from sign-in OAuth clients                                                                                                                                                                  |
-| Commercial extensions                  | `just ee-dev <private checkout>` connects the private tree's EE to this checkout and `just ee-off` disconnects it ([below](#run-the-app-with-the-enterprise-edition-locally)); `pnpm db:migrate` applies the EE journal after the core's |
+| Feature                                | Configuration / behavior                                                                                                                                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database                               | `DATABASE_URL`; `MW_DB_PORT` changes the Compose host port only, so keep them consistent — `just up` / `migrate` / `db-docs` refuse when the running shared db publishes another host port, or none                        |
+| Embedding/indexing                     | `OPENAI_API_KEY`; the worker must process indexing jobs before semantic matching has data                                                                                                                                  |
+| LLM-assisted imports and drafts        | `ANTHROPIC_API_KEY`; overrides: `MW_MODEL_FAST`, `MW_MODEL_REASONING`                                                                                                                                                      |
+| Email verification, magic links, reset | Both `MW_SMTP_URL` and `MW_SMTP_FROM`; the dev template uses Mailpit                                                                                                                                                       |
+| AI connection URL                      | `MW_PUBLIC_BACKEND_URL` must name this checkout's backend origin; the template's `8080` is not a worktree port                                                                                                             |
+| MCP OAuth discovery                    | `MW_PUBLIC_WEB_URL` and `MW_PUBLIC_BACKEND_URL` on both services, using origins reachable by the client; the backend origin must be `https://` or loopback `http://` (a plain-http LAN origin refuses to boot the web app) |
+| Auth behind a public proxy             | `BETTER_AUTH_URL` is the public web origin                                                                                                                                                                                 |
+| Uploaded materials                     | `S3_*`; the local object store is in the infrastructure stack                                                                                                                                                              |
+| External imports and free/busy         | Provider-specific `MW_CONNECTOR_*`, distinct from sign-in OAuth clients                                                                                                                                                    |
 
 Without model keys you can explore seeded screens and manual workflows, but you
 have not exercised model output or semantic retrieval. An empty index does not
 mean “no suitable candidates.” Ordinary Redis alone does not provide the
 Upstash REST API expected by `@matchwire/cache`.
-
-## Run the app with the Enterprise Edition locally
-
-The Enterprise Edition is one npm package in the private `matchwire-ee`
-repository, written against this tree's packages. Connect it to a checkout
-with the private checkout's path:
-
-```bash
-just ee-dev ../matchwire-ee   # a registry-shaped matchwire-ee checkout (no core/ submodule) with `pnpm install` done
-just dev                      # boots as EE
-curl -s http://localhost:$(node scripts/dev-ports.mjs web)/api/health   # {"status":"ok","commit":null,"edition":"ee"}
-just ee-off                   # back to community; the tree is clean again
-```
-
-`just ee-dev` builds and packs `@matchwire/ee` in the private checkout, installs
-the tarball into `apps/web` and `apps/backend` with a `file:` line each, builds
-the core dists the EE imports, appends a marked block with `MW_EE_MODULE` and
-`MW_EE_WEB_MODULE` to this checkout's existing `.env` (it never creates one;
-ADR-0125), and records what it connected — the private HEAD and the core
-version it was built against — in the git-ignored `.ee-dev/`, so `just dev`
-refuses the connection once either has moved. The
-EE routes then render (`/org/usage`; `/org/billing` once the EE's own sales
-variables, documented in the private tree, turn sales on), `/api/health` and the backend's `/health` answer
-`edition: "ee"`, and `pnpm db:migrate` applies the EE journal through the
-installed package. The tarball has to be self-contained for the web app to
-boot — an import that leaves the package breaks every request (ADR-0248).
-
-What stays guarded while connected: the two `file:` lines and the lockfile
-entries never commit — lefthook's `ee-pin` hook refuses a commit that stages
-them, and the guard's test (`scripts/check-ee-not-pinned.test.mjs`) is
-red on a tree that carries them, in `pnpm test` and in CI — and a
-maintainer's own `MW_EE_*` lines outside the block are never overwritten.
-`just ee-off` removes the lines, reinstalls, drops the block and `.ee-dev/`,
-and names any other change it finds in the manifests, lockfile or workspace
-file rather than reverting it. ADR-0248 records the shape and what was
-measured against the alternatives.
 
 ## Check a change
 
@@ -493,26 +449,6 @@ to inspect affected guides and record the result in the PR. Start with
 `pnpm readmes:impact --base <PR-base-ref>`; the default HEAD base covers only
 uncommitted changes.
 
-Claude Review runs from immutable default-branch control after DCO completes. It
-reads the PR head as data with read-only model tools and explicit review MCP.
-A PR without a trusted review gets one when you start the DCO run of its
-current head again (`gh run rerun <id>`). On a head that already passed, that
-start carries the verdict forward: the review calls no model, and the label and
-the `claude-approved` status stay in place. To ask for a new judgement of a
-head that passed, start the review run itself again, which reviews in full.
-Do not rerun a historical PR-trigger review workflow.
-PR merge readiness requires its latest trusted native PASS receipt for the
-current head, base and diff; historical PR-trigger receipts cannot approve. The stack driver and the watcher share that verification;
-the watcher runs it right before a line that asks for a merge, and a stale
-approval label or green review check alone cannot approve a PR.
-`node packages/harness/src/automerge-gate.mjs --sha` judges a head's rows only: it is
-check-only diagnosis, and the stack driver's per-layer row check before its own admission. A plain-PR manual merge recipe
-from the watcher pins the evaluated head with `--match-head-commit`; a changed
-base requires fresh valid review evidence. See [the review boundary](../decisions/0004-ai-review-and-merge-gate.md).
-The watcher reports GitHub quota as `terminal error quota` with exit4 and sanitized
-retry timing. Follow [the runtime recovery contract](../../harness/.apm/skills/agent-runtime/SKILL.md):
-suspend and join affected owned watches before probing or re-arming them.
-
 ## Troubleshooting and shutdown
 
 | Symptom                                                               | Next check                                                                                                   |
@@ -542,77 +478,6 @@ one, `"${TMPDIR:-/tmp}"`.
 find "$(getconf DARWIN_USER_TEMP_DIR)" /private/tmp -maxdepth 1 -type d \( -name 'compact-progress-*' -o -name 'compact-guard-*' -o -name 'mw-renovate-liveness-*' -o -name 'stop-gate-*' -o -name 'sync-main-*' -o -name 'format-changed-*' -o -name 'ensure-deps-*' -o -name 'progress-ledger-*' -o -name 'post-write-*' -o -name 'mw-gitignore-guard-*' -o -name 'graphify-refresh-fixtures-*' -o -name 'wtcreate-fixtures-*' -o -name 'e2e-summary-*' -o -name 'mw-vrt-summary-*' -o -name 'eval-score-reporter-*' -o -name 'golden-live-*' \) -mmin +60 -exec rm -rf {} +
 ```
 
-## Carry Renovate pull requests
-
-`node packages/harness/src/update-apply.mjs --dry-run` reads the open Renovate
-pull requests and prints what a run would do, one line each:
-`pr=<number> head=<12 hex> state=<code>`. It writes nothing. Without
-`--dry-run` it acts, and only from the clean tip of `main`: it dispatches the
-[update reader](../../.github/workflows/update-reader.yml) for a head nobody
-has read, pushes the reader's patch to the pull request's branch as one
-commit, or merges an untouched, green update whose head commit is 14 days
-old. `--pr <number>` takes one pull request. The codes are the comments on
-`STATES` and `STOP_CODES` in the script.
-
-Two more acts are a label each. A red head gets Renovate's label `rebase`,
-which asks Renovate to rebuild the branch, when every check that fails on it
-also failed on the `main` commit it was built on and passes on `main` now
-(`refresh-requested`; `refresh-pending` while the label is still there). The
-script asks once a head and at most ten times a run. A pull request that the
-reader declined (`reader-declined`), or passed while it is red
-(`checks-red`), gets `needs-human`, and the next run prints `needs-human` for
-it until the maintainer removes the label. A `checks-red` head whose failing
-checks all failed on the `main` commit it was built on gets no label while
-`main` does not pass them yet: it waits for the rebuild. A head the
-reader declined gets the label whatever `main` does, unless that run can
-still ask for its rebuild, which comes first. The total line counts both
-kinds of label as `refresh=` and `label=`.
-
-A repository has no reader when the commit its checkout is at holds no
-`.github/workflows/update-reader.yml`. A run there reads no reader's run and
-no pair, and dispatches, patches and merges nothing. It asks for a rebuild
-under the same conditions. It puts `needs-human` on an untouched red head for
-which it cannot ask (`checks-red`): a check that fails on the head did not
-fail on the `main` commit it was built on, or a rebuild was already requested
-for this head. A red head that waits for `main` prints `checks-red` without
-the label, and a green head prints `no-reader`. This repository has the
-workflow, so a run here never prints `no-reader`.
-
-The script needs `gh` 2.63.1 or later and, to push a patch, betterleaks 1.x on
-the `PATH` of the shell that runs it (`mise install` puts the pinned one there). Do not open a Renovate pull request, a
-reader's run or its artifacts in a session that holds credentials
-([the Renovate rule](../rules/renovate.md)). The scheduled run
-`apply-update-verdicts` in [`harness.config.mjs`](../../harness.config.mjs)
-starts it once a day after the maintainer registers it with
-`reconcile-schedules`. A pull request that carries a patch is merged by the
-maintainer in person: neither automatic merge path takes it.
-
-## Observe unit activity
-
-[How we build matchwire with AI](building-with-ai.md) follows one merged
-change from the maintainer’s request through review and CI. Its
-[skill directory](building-with-ai.md#choose-a-skill) helps you choose a procedure for your own work.
-
-To inspect the work on one issue, run these commands in this checkout. The first
-prints the issue's key and branch and writes nothing.
-
-```bash
-ISSUE_URL=https://github.com/matchwire/matchwire/issues/<number>
-node packages/harness/src/unit-claim.mjs "$ISSUE_URL"
-node packages/harness/src/unit-activity.mjs "$ISSUE_KEY" --issue-url "$ISSUE_URL"
-```
-
-Set `ISSUE_KEY` to the key on the `unit` line. Activity describes the
-branch and its PRs. It does not transfer ownership or authorize a new build. See [the build claim](../../harness/.apm/skills/unit/SKILL.md#who-owns-the-build).
-
-## Record results and inspect neighbours
-
-The driver records the result after merge as [Deliver one issue](../../harness/.apm/skills/ship-issue/references/DELIVERY.md#verify-and-record-completion) says.
-Read the latest results with `just progress-tail`. A pending line records
-a write to GitHub that an outage prevented.
-
-For `node packages/harness/src/neighbor-scan.mjs < input.json`, supply the
-issue, the issues in progress, recent filings and open PRs as described
-in [unit step 2](../../harness/.apm/skills/unit/SKILL.md#is-someone-already-doing-this).
-Include the URL of each issue and PR. The scan
-compares titles and files offline. It cannot decide whether to start work.
+For help with a change, see [the contribution guide](../../.github/CONTRIBUTING.md)
+or [working with AI](building-with-ai.md). Maintainers can find
+[review and dependency workflows](maintenance.md) in a separate guide.

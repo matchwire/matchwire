@@ -1030,19 +1030,12 @@ can request authorization again.
 
 ## Entrances an EE module imports
 
-The EE web module, installed as a package rather than checked out beside this
-app, installs the release version of `@matchwire/web` that every release tag
-publishes to the org-private GitHub Packages npm registry
-(`.github/workflows/publish.yml`), and imports this app by its name — `@matchwire/web/components/ui/button`,
-`@matchwire/web/i18n/i18next.server`, `@matchwire/web/edition-web-routes`,
-`@matchwire/web/locales/ja/intent.json`. `package.json#exports` is the one
-canon of what it may import: one module entry per source the module imports,
-keyed by the source's path
-under `app/` (or the ledger's name at this root) without its extension, one
-pattern `./locales/*` for the catalog files, and `./package.json`. A path
-`exports` does not name is not an entrance: the module's `tsc` reports the
-import, and a build or dev server that meets it fails on Node's
-`ERR_PACKAGE_PATH_NOT_EXPORTED`.
+Use the `exports` map in `package.json` to check which web modules an
+extension can import. For example, `@matchwire/web/components/ui/button`
+names the shared button and `@matchwire/web/locales/ja/intent.json`
+uses the `./locales/*` pattern. The map also exposes `./package.json`.
+An unlisted path fails type checking and can raise
+`ERR_PACKAGE_PATH_NOT_EXPORTED` at runtime.
 
 - Each module entry has two targets. `default` is the source itself (`.ts` or
   `.tsx`): this app's Vite compiles the module's route files by path, so the

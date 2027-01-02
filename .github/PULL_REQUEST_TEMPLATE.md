@@ -1,8 +1,7 @@
 ## Summary
 
-<!-- What changes and why? Keep private links, personal data and internal
-evidence out. Link the public issue as `Refs #<number>`. For a trivial change
-(e.g. a typo), omit Behavior and Verification. See .github/CONTRIBUTING.md. -->
+<!-- Explain the problem and your change. Link a related issue with Refs #123.
+For a typo outside a locale catalog, keep only the summary. Omit private information. -->
 
 ## Behavior
 
@@ -13,8 +12,8 @@ page type (docs/design/README.md §2). Explain each N/A. -->
 
 ## Verification
 
-<!-- Repeat for every condition, including failures. Give public inputs.
-If intent changes, update this body, tests and the affected ADR together. -->
+<!-- Give inputs and commands that another contributor can use. Include
+failure cases and anything you could not check. -->
 
 | Condition | Test or steps | Expected | Observed | Remaining gap |
 | --------- | ------------- | -------- | -------- | ------------- |
