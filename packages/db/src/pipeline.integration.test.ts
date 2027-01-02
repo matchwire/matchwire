@@ -5,12 +5,14 @@ import {
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import { and, eq } from "drizzle-orm";
-import { staffRecordViewer } from "./person-record-visibility";
+import { CANDIDATE_VIEWER, staffRecordViewer } from "./person-record-visibility";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   CandidacyRefusedError,
   EmploymentConflictError,
   endSelection,
+  getCandidacyForPerson,
+  listCandidaciesForPerson,
   transitionCandidacy,
 } from "./candidacies";
 import {
@@ -715,6 +717,26 @@ describe("getCandidacyForEmployer", () => {
     });
     expect((await read(ran.candidacy.id))?.openedOnlyToBeEnded).toBe(false);
     expect((await read(ended.candidacy.id))?.openedOnlyToBeEnded).toBe(true);
+
+    const pipeline = await listCandidaciesForJob(
+      t.db,
+      context(),
+      { side: "staff", personId: null },
+      job.id,
+    );
+    for (const [record, expected] of [
+      [ran.candidacy, false],
+      [ended.candidacy, true],
+    ] as const) {
+      const entry = { candidacyId: record.id, state: "declined", openedOnlyToBeEnded: expected };
+      expect(pipeline.find((row) => row.candidacyId === record.id)).toMatchObject(entry);
+      expect(await listCandidaciesForPerson(t.db, CANDIDATE_VIEWER, record.personId)).toMatchObject(
+        [entry],
+      );
+      expect(
+        await getCandidacyForPerson(t.db, { personId: record.personId, candidacyId: record.id }),
+      ).toMatchObject(entry);
+    }
   });
 
   it("nonexistent, cross-organization, and garbage ids ⇒ the same null", async () => {

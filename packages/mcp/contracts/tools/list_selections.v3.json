@@ -1,7 +1,7 @@
 {
   "name": "list_selections",
   "title": "List a person's selection records",
-  "description": "List selections, newest change first. Start with this for state, pinned profile version and job publication. Agreed terms have agreementId, null jobTitle and jobPublished false. Unknown person yields none. A null nextCursor marks the last page. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.",
+  "description": "List selections, latest change first. Start with this for state, pinned profile version and job publication. If endedBeforeStart, report only that it ended before a slot proposal. A null nextCursor marks the last page. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -106,19 +106,23 @@
                   "type": "null"
                 }
               ],
-              "description": "Profile version when selection began, null if there was no version yet."
+              "description": "Profile version when the record was created, null if none existed."
             },
             "appliedAt": {
               "type": "string",
               "format": "date-time",
               "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
-              "description": "When the selection record opened (applied), ISO 8601 datetime (UTC)."
+              "description": "When selection began (ISO 8601, UTC). If the record only logs an end, this is when interest became mutual or the candidate agreed to the terms."
             },
             "stateChangedAt": {
               "type": "string",
               "format": "date-time",
               "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
               "description": "When the current state was entered, ISO 8601 datetime (UTC)."
+            },
+            "endedBeforeStart": {
+              "type": "boolean",
+              "description": "True when the record exists only to log an end before the company proposed an interview. Report only the end. Neither appliedAt nor the applied state means a new application or a selection start in this case."
             },
             "jobTitle": {
               "description": "Current job title, null for agreed terms without a posting.",
@@ -140,6 +144,7 @@
             "profileVersion",
             "appliedAt",
             "stateChangedAt",
+            "endedBeforeStart",
             "jobTitle",
             "jobPublished"
           ],

@@ -1673,6 +1673,8 @@ export interface CandidacyListEntry {
   agreementId: string | null;
   state: CandidacyState;
   profileVersion: number | null;
+  /** True when the record only logs an end before the company proposed an interview. */
+  openedOnlyToBeEnded: boolean;
   appliedAt: Date;
   stateChangedAt: Date;
 }
@@ -1708,6 +1710,7 @@ export interface CandidacyDetail extends CandidacyListEntry {
 }
 
 function toEntry(row: {
+  openedOnlyToBeEnded: boolean;
   candidacy: CandidacyRow;
   jobId: string | null;
   jobTitle: string | null;
@@ -1723,6 +1726,7 @@ function toEntry(row: {
     agreementId: row.agreementId,
     state: row.candidacy.state,
     profileVersion: row.candidacy.profileVersion,
+    openedOnlyToBeEnded: row.openedOnlyToBeEnded,
     appliedAt: row.candidacy.appliedAt,
     stateChangedAt: row.candidacy.stateChangedAt,
   };
@@ -1800,6 +1804,7 @@ export async function listCandidaciesForPerson(
     const rows = await tx
       .select({
         candidacy: candidacies,
+        openedOnlyToBeEnded: openedOnlyToBeEndedSql(),
         jobId: requisitions.jobId,
         jobTitle: jobs.title,
         publishedAt: jobs.publishedAt,
@@ -1822,7 +1827,7 @@ export async function listCandidaciesForPerson(
 
 /**
  * One own candidacy + its ordered transition timeline. It serves the person
- * alone, so it takes no viewer: they see the application they filed whichever
+ * alone, so it takes no viewer: they see their own selection record whichever
  * employer holds it; the company's detail is `pipeline.ts`'s.
  * Someone else's, nonexistent, and garbage ids all resolve to `null` — one
  * indistinguishable not-found, no existence oracle. The transitions and slots
@@ -1838,6 +1843,7 @@ export async function getCandidacyForPerson(
     const [row] = await tx
       .select({
         candidacy: candidacies,
+        openedOnlyToBeEnded: openedOnlyToBeEndedSql(),
         jobId: jobs.id,
         jobTitle: jobs.title,
         publishedAt: jobs.publishedAt,

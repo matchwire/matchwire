@@ -1,7 +1,7 @@
 {
   "name": "list_pipeline_candidacies",
-  "title": "List candidates in selection for a job",
-  "description": "List candidates in selection for one job by latest change, with name, state, profile version and any confirmed interview start. An invisible or missing job returns the same empty list as a job without candidates in selection. A null nextCursor marks the last page.",
+  "title": "List selection records for a job",
+  "description": "List candidates by latest change for a job, with name, state, profile version and confirmed interview time. Hidden or missing jobs return no entries. If endedBeforeStart, report only that it ended before a slot proposal. A null nextCursor marks the last page.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -63,7 +63,7 @@
             "personId": {
               "type": "string",
               "format": "uuid",
-              "description": "Person ID for this applicant. Use it when a selection action requires a candidate ID."
+              "description": "Person ID for this candidate. Use it when a selection action requires a candidate ID."
             },
             "personName": {
               "type": "string",
@@ -94,13 +94,17 @@
                   "type": "null"
                 }
               ],
-              "description": "Profile version when the person applied, null if no version was available."
+              "description": "Profile version when the record was created, null if none existed."
             },
             "appliedAt": {
               "type": "string",
               "format": "date-time",
               "pattern": "(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$)|(?:^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?:Z))$)",
-              "description": "When selection opened (ISO 8601, UTC)."
+              "description": "When selection began (ISO 8601, UTC). If the record only logs an end, this is when interest became mutual or the candidate agreed to the terms."
+            },
+            "endedBeforeStart": {
+              "type": "boolean",
+              "description": "True when the record exists only to log an end before the company proposed an interview. Report only the end. Neither appliedAt nor the applied state means a new application or a selection start in this case."
             },
             "stateChangedAt": {
               "type": "string",
@@ -129,13 +133,14 @@
             "state",
             "profileVersion",
             "appliedAt",
+            "endedBeforeStart",
             "stateChangedAt",
             "confirmedSlotStartsAt"
           ],
           "additionalProperties": false,
-          "description": "One candidate in selection for this job."
+          "description": "One selection record for this job."
         },
-        "description": "Candidates in selection for this job, most recent stage change first."
+        "description": "Selection records for this job, most recent stage change first."
       },
       "nextCursor": {
         "description": "Pass as the next call's cursor to continue; null on the final page.",

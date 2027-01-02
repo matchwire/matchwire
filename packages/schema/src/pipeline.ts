@@ -4,8 +4,9 @@ import { writtenBy } from "./text-author";
 import { slotProposalSchema } from "./slot-proposal";
 import {
   type CandidacyState,
+  candidacyListEntrySchema,
+  candidacyDetailSchema,
   candidacyStateSchema,
-  candidacyTransitionEventSchema,
 } from "./candidacy";
 import { sharedContactsSchema } from "./disclosure";
 import {
@@ -75,18 +76,15 @@ export const pipelineCandidacyEntrySchema = z
     personId: z
       .uuid()
       .describe(
-        "Person ID for this applicant. Use it when a selection action requires a candidate ID.",
+        "Person ID for this candidate. Use it when a selection action requires a candidate ID.",
       ),
     personName: writtenBy("candidate", z.string()).describe(
       "Candidate's name while full disclosure is active, otherwise their anonymous name.",
     ),
     state: candidacyStateSchema,
-    profileVersion: z
-      .int()
-      .min(1)
-      .nullable()
-      .describe("Profile version when the person applied, null if no version was available."),
-    appliedAt: isoDatetimeSchema().describe("When selection opened (ISO 8601, UTC)."),
+    profileVersion: candidacyListEntrySchema.shape.profileVersion,
+    appliedAt: candidacyListEntrySchema.shape.appliedAt,
+    endedBeforeStart: candidacyListEntrySchema.shape.endedBeforeStart,
     stateChangedAt: isoDatetimeSchema().describe(
       "When the current state was entered, ISO 8601 datetime (UTC).",
     ),
@@ -96,7 +94,7 @@ export const pipelineCandidacyEntrySchema = z
         "Start of the one confirmed interview that still awaits a company verdict (ISO 8601, UTC), otherwise null.",
       ),
   })
-  .describe("One candidate in selection for this job.");
+  .describe("One selection record for this job.");
 export type PipelineCandidacyEntryOutput = z.infer<typeof pipelineCandidacyEntrySchema>;
 
 // `interviewSlotSnapshotSchema` lives in ./interview-slot because the
@@ -139,11 +137,7 @@ export const pipelineCandidacyDetailSchema = z
       .nullable()
       .describe("Chat ID for reading the discussion, null if the chat is unavailable."),
     requisitionState: requisitionStateSchema,
-    transitions: z
-      .array(candidacyTransitionEventSchema)
-      .describe(
-        "Selection history, oldest first. Opening the selection is separate from changes of stage.",
-      ),
+    transitions: candidacyDetailSchema.shape.transitions,
     slots: z
       .array(interviewSlotSnapshotSchema)
       .describe("Interview slots, earliest first and then by slot ID."),

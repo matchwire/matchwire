@@ -146,6 +146,34 @@ const completeSnapshot = {
   stateChangedAt: "2026-07-04T09:00:00.000Z",
 } as const;
 
+it("requires a boolean endedBeforeStart on both reads", () => {
+  const record = {
+    ...completeSnapshot,
+    jobTitle: "Engineer",
+    jobPublished: true,
+    endedBeforeStart: false,
+  };
+  const full = {
+    ...record,
+    threadId: null,
+    transitions: [{ from: "applied", to: "declined", occurredAt: record.stateChangedAt }],
+    slots: [],
+  };
+  for (const [schema, value] of [
+    [candidacyListEntrySchema, record],
+    [candidacyDetailSchema, full],
+  ] as const) {
+    const { endedBeforeStart: _omitted, ...withoutFlag } = value;
+    expect(schema.safeParse(withoutFlag).success).toBe(false);
+    expect(schema.safeParse({ ...value, endedBeforeStart: "true" }).success).toBe(false);
+    const ended = { ...value, state: "declined", endedBeforeStart: true };
+    expect(schema.safeParse(ended).success).toBe(true);
+  }
+  expect(
+    candidacySnapshotSchema.safeParse({ ...completeSnapshot, endedBeforeStart: true }).success,
+  ).toBe(false);
+});
+
 describe("application output mirrors", () => {
   it("candidacySnapshotSchema parses a complete write result, with null profileVersion allowed", () => {
     expect(candidacySnapshotSchema.parse(completeSnapshot)).toEqual(completeSnapshot);
@@ -168,7 +196,12 @@ describe("application output mirrors", () => {
     // is not a snapshot.
     const { agreementId: _omitted, ...withoutAgreement } = completeSnapshot;
     expect(candidacySnapshotSchema.safeParse(withoutAgreement).success).toBe(false);
-    const entry = { ...agreementSeat, jobTitle: null, jobPublished: false };
+    const entry = {
+      ...agreementSeat,
+      endedBeforeStart: false,
+      jobTitle: null,
+      jobPublished: false,
+    };
     expect(candidacyListEntrySchema.parse(entry)).toEqual(entry);
     const detail = {
       ...entry,
@@ -184,7 +217,12 @@ describe("application output mirrors", () => {
   });
 
   it("candidacyListEntrySchema joins jobTitle and the closed posting marker to the snapshot", () => {
-    const entry = { ...completeSnapshot, jobTitle: "Founding Engineer", jobPublished: false };
+    const entry = {
+      ...completeSnapshot,
+      endedBeforeStart: false,
+      jobTitle: "Founding Engineer",
+      jobPublished: false,
+    };
     expect(candidacyListEntrySchema.parse(entry)).toEqual(entry);
     // The join fields are mandatory: a bare snapshot is not a list entry.
     expect(candidacyListEntrySchema.safeParse(completeSnapshot).success).toBe(false);
@@ -193,6 +231,7 @@ describe("application output mirrors", () => {
   it("candidacyDetailSchema carries the timeline as locked transition events (invalid edges rejected)", () => {
     const entry = {
       ...completeSnapshot,
+      endedBeforeStart: false,
       jobTitle: "Founding Engineer",
       jobPublished: true,
       threadId: null,
@@ -219,6 +258,7 @@ describe("application output mirrors", () => {
   it("candidacyDetailSchema carries interview slots with the candidate's response", () => {
     const entry = {
       ...completeSnapshot,
+      endedBeforeStart: false,
       jobTitle: "Founding Engineer",
       jobPublished: true,
       threadId: null,
