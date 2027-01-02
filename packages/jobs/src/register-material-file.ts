@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   createImportSources,
   type Database,
@@ -31,14 +32,14 @@ async function isDocx(bytes: Buffer): Promise<boolean> {
   try {
     if (zip.entryCount > 2048) return false;
     let total = 0;
-    const names = new Set<string>();
+    const sizes = new Map<string, number>();
     for await (const entry of zip.eachEntry()) {
       total += entry.uncompressedSize;
       if (
         entry.isEncrypted() ||
         !entry.canDecodeFileData() ||
         total > 64 * 1024 * 1024 ||
-        names.has(entry.fileName)
+        sizes.has(entry.fileName)
       )
         return false;
       const header = await zip.readLocalFileHeaderPromise(entry);
@@ -48,9 +49,9 @@ async function isDocx(bytes: Buffer): Promise<boolean> {
         header.compressionMethod !== entry.compressionMethod
       )
         return false;
-      if (entry.uncompressedSize > 0) names.add(entry.fileName);
+      sizes.set(entry.fileName, entry.uncompressedSize);
     }
-    return names.has("[Content_Types].xml") && names.has("word/document.xml");
+    return Boolean(sizes.get("[Content_Types].xml") && sizes.get("word/document.xml"));
   } finally {
     zip.close();
   }
@@ -107,7 +108,7 @@ export async function registerMaterialFile(
       ref: "inline:resume.json",
     };
     if (isStorageConfigured()) {
-      const target = `${IMPORT_STORED_OBJECT_KEY_PREFIX}${personId}/resume${ext}`;
+      const target = `${IMPORT_STORED_OBJECT_KEY_PREFIX}${personId}/resume-${randomUUID()}${ext}`;
       const uploaded = await uploadFile(
         target,
         bytes,

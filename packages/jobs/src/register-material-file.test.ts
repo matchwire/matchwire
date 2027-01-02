@@ -40,9 +40,10 @@ beforeEach(() => {
   vi.mocked(deleteFile).mockResolvedValue(undefined);
 });
 
-async function archive(document = true) {
+async function archive(document = true, duplicate = false) {
   const zip = new ZipFile();
   zip.addBuffer(Buffer.from("<Types/>"), "[Content_Types].xml");
+  if (duplicate) zip.addBuffer(Buffer.alloc(0), "word/document.xml");
   if (document) zip.addBuffer(Buffer.from("<document/>"), "word/document.xml");
   zip.end();
   return Buffer.concat(await Readable.from(zip.outputStream).toArray());
@@ -65,7 +66,7 @@ it("stores the original under a server-selected name and type and registers only
     vi.mocked(uploadFile).mockResolvedValueOnce({ key: ref });
     expect(await send(name, encode(bytes))).toEqual({ row });
     expect(uploadFile).toHaveBeenLastCalledWith(
-      `${prefix}.${ext}`,
+      expect.stringMatching(new RegExp(`^${prefix}-[a-f0-9-]{36}[.]${ext}$`)),
       bytes,
       type,
       "profile_import_sources.ref",
@@ -131,6 +132,7 @@ it("checks the directory and rejects incomplete, encrypted and unbounded Word ar
     bad[offset] = value;
     expect(await send("cv.docx", encode(bad))).toEqual({ reason: "invalid" });
   }
+  expect(await send("cv.docx", encode(await archive(true, true)))).toEqual({ reason: "invalid" });
   expect(await send("cv.docx", encode(await archive(false)))).toEqual({ reason: "invalid" });
   expect(uploadFile).not.toHaveBeenCalled();
 });
