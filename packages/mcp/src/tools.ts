@@ -80,6 +80,7 @@ import {
   getDisclosureLedgerTool,
   getDisclosurePoliciesTool,
   listRefusalsTool,
+  removeRefusalTool,
   setDisclosurePolicyTool,
 } from "./disclosure-tools";
 import {
@@ -744,14 +745,12 @@ export const productTools: readonly AnyToolDefinition[] = [
   withdrawMaterialShareTool,
   // The whole-profile complement of the two per-material reads above: the consent ledger — grantees, receipt history, and the
   // "how do I read right now" counts — plus the refusal rows the ledger only
-  // counts. The disclosure scope carries two writes: the narrowing
-  // company exclusion (add_refusal) and the
-  // person-level disclosure setting (set_disclosure_policy — the
-  // privacy page's ladder, same choke), read back by get_disclosure_policies.
-  // The designation's removal still has no tool name.
+  // counts. The same write scope controls both changes to the exclusion
+  // list and the stages for disclosing a name and contact details.
   getDisclosureLedgerTool,
   addRefusalTool,
   listRefusalsTool,
+  removeRefusalTool,
   getDisclosurePoliciesTool,
   setDisclosurePolicyTool,
   // The patrol entrance: one client-clock-driven read returning the

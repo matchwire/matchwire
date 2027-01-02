@@ -315,10 +315,8 @@ export const CHOKE_WRITE_PROTECTION: Record<string, ChokeWriteProtection> = {
     owners: ["packages/db/src/private-conditions.ts"],
     adr: "ADR-0101",
   },
-  // The candidate refusal deny list (ADR-0137) gates
-  // matching in both directions; add is human-UI or the person's agent
-  // (add_refusal), revoke stays human-UI-only, and only the refusal choke
-  // module writes the rows either way.
+  // The candidate and their authorized AI can add and remove exclusions.
+  // Both use the same writer for this two-way matching rule (ADR-0137).
   candidate_refusals: {
     owners: ["packages/db/src/candidate-refusals.ts"],
     adr: "ADR-0137",

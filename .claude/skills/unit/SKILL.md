@@ -129,12 +129,12 @@ removing an existing check on text.
 
 Scan all three sources before setup, regardless of title scores.
 
-1. **Active work.** Include every open issue whose status has the
-   category `started`.
-2. **Recent issues.** Include everything filed in this repository during
-   the six hours before the scan.
-3. **Open PRs.** In every repository the local rules require, compare the
-   files of all open PRs with the paths you plan to change.
+- **Active work.** Include every open issue whose status has the
+  category `started`.
+- **Recent issues.** Include everything filed in this repository during
+  the six hours before the scan.
+- **Open PRs.** In every repository the local rules require, compare the
+  files of all open PRs with the paths you plan to change.
 
 Run `node packages/harness/src/neighbor-scan.mjs` (installed package:
 `pnpm exec mw-neighbor-scan`). Follow the stdin contract printed on exit 2.

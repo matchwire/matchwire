@@ -17,4 +17,4 @@ export const CANDIDATE_ONLY_TOOL_NAMES: readonly string[] = productTools
  * tool without updating this line fails the gate instead of quietly widening
  * the gap between what the sweeps claim and what they cover.
  */
-export const CANDIDATE_ONLY_TOOL_COUNT = 69;
+export const CANDIDATE_ONLY_TOOL_COUNT = 70;

@@ -38,19 +38,11 @@ must not be expressed through it.
   (the ADR-0117 deny-list shape: active row until revoked, one-shot
   revocation, a later refusal is a new row, history stays readable — plus,
   since that consolidation, a designation-time snapshot of the org's official name for
-  display). Adding,
-  removing and reading a refusal are the person's own acts, and the person's
-  own connected AI holds the add and the read: the
-  candidate-realm, subject-bound, ungated `add_refusal` writes through the
-  same choke as the person's own screen, and the candidate-realm,
-  subject-bound `list_refusals` lists the person's own active
-  refusals over the same seam their settings page reads. Removal is the
-  person's own screen move only — the privacy page's two-step confirmation
-  into `revokeCandidateRefusal` — and no MCP tool and no scope string
-  spell it (ADR-0205). Authority for the add is the
-  OAuth tier the person granted, never a per-verb gate — a designation is a
-  narrowing of the person's own match exposure whose worst failure is a lost
-  opportunity the person can undo on their screen at any time.
+  display). The candidate's own AI can read active entries through
+  `list_refusals` with `disclosure:read`. With `disclosure:write`, it can
+  add or remove entries through `add_refusal` and `remove_refusal`. Both
+  calls require a connection bound to the candidate and use the same
+  functions as the privacy page (ADR-0205).
   An active exclusion bound to a company prevents the candidate and their
   representative AI from expressing interest in a job at that company
   (`recordInterest`) or answering “Interested” to its proposal of terms

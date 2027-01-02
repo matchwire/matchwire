@@ -24,6 +24,7 @@ import {
   getDisclosureLedgerTool,
   getDisclosurePoliciesTool,
   listRefusalsTool,
+  removeRefusalTool,
   setDisclosurePolicyTool,
   toDisclosureLedgerOutput,
 } from "./disclosure-tools";
@@ -49,6 +50,7 @@ import { OTHER_PARTY_TEXT_RULE } from "./other-party-text";
 const DISCLOSURE_TOOLS = [
   getDisclosureLedgerTool,
   listRefusalsTool,
+  removeRefusalTool,
   addRefusalTool,
   getDisclosurePoliciesTool,
   setDisclosurePolicyTool,
@@ -661,6 +663,95 @@ async function policyRows() {
 function scopedContext(scopes: string[], personId: string | null = owner.id): ToolContext {
   return { db: t.db, viewer, credential: { scopes, personId, realm: "candidate" } };
 }
+
+describe("remove_refusal", () => {
+  const rows = () => t.db.select().from(candidateRefusals).orderBy(candidateRefusals.id);
+
+  async function remove(refusalId: string, removed: boolean) {
+    const result = await call(scopedContext(["disclosure:write"]), "remove_refusal", { refusalId });
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toEqual({ removed });
+  }
+
+  it("removes only the selected entry and preserves consent, settings and later exclusions", async () => {
+    await seedConsentStream();
+    await setDisclosurePolicy(t.db, {
+      personId: owner.id,
+      actorPersonId: owner.id,
+      subject: "email",
+      policy: "private",
+    });
+    const policies = await policyRows();
+    const other = first(await t.db.insert(persons).values({ name: "Other", resume }).returning());
+    const foreign = await addCandidateRefusal(t.db, { personId: other.id, refusedOrgId: orgA });
+    const add = async (organizationId: string) => {
+      const result = await call(candidateContext(), "add_refusal", { organizationId });
+      expect(result.isError).not.toBe(true);
+    };
+    await add(orgA);
+    await add(orgB);
+    const before = await rows();
+    const ledger = await readLedger();
+    expect(ledger.overview.refusalCount).toBe(2);
+    const list = await listRefusals();
+    const selected = first(list.filter((entry) => entry.organizationId === orgA));
+    await remove(selected.id, true);
+    expect(await rows()).toEqual(
+      before.map((row) => (row.id === selected.id ? { ...row, revokedAt: expect.any(Date) } : row)),
+    );
+    expect(await listRefusals()).toEqual(list.filter((entry) => entry.id !== selected.id));
+    expect(await readLedger()).toEqual({
+      ...ledger,
+      overview: { ...ledger.overview, refusalCount: 1 },
+    });
+    expect(await policyRows()).toEqual(policies);
+
+    await add(orgA);
+    const renewed = first((await listRefusals()).filter((entry) => entry.organizationId === orgA));
+    expect(renewed.id).not.toBe(selected.id);
+    const after = await rows();
+    for (const id of [selected.id, foreign.id, randomUUID()]) {
+      await remove(id, false);
+      expect(await rows()).toEqual(after);
+    }
+  });
+
+  it("also removes an entry that has only a name", async () => {
+    await addCandidateRefusal(t.db, {
+      personId: owner.id,
+      companyName: "Unlisted Trading Company",
+    });
+    const entry = first(await listRefusals());
+    expect(entry.organizationId).toBeNull();
+    await remove(entry.id, true);
+    expect(await listRefusals()).toEqual([]);
+    expect(await rows()).toEqual([
+      expect.objectContaining({ id: entry.id, revokedAt: expect.any(Date) }),
+    ]);
+  });
+
+  it("requires a valid entry ID and the connected person's write permission", async () => {
+    const entry = await addCandidateRefusal(t.db, { personId: owner.id, refusedOrgId: orgB });
+    const before = await rows();
+    const readOnly = scopedContext(["disclosure:read"]);
+    const listed = await call(readOnly, "list_refusals", {});
+    expect(listed.structuredContent).toMatchObject({ refusals: [{ id: entry.id }] });
+    const invalid = await call(candidateContext(), "remove_refusal", { refusalId: "invalid" });
+    expect(invalid.isError).toBe(true);
+    expect(await rows()).toEqual(before);
+    for (const [ctx, reason] of [
+      [readOnly, "insufficient_scope"],
+      [scopedContext(["profile:write"]), "insufficient_scope"],
+      [scopedContext(["disclosure:write"], null), "binding_required"],
+      [scopedContext(["disclosure:write"], randomUUID()), "persona_mismatch"],
+    ] as const) {
+      const result = await call(ctx, "remove_refusal", { personId: owner.id, refusalId: entry.id });
+      expect(result.isError).toBe(true);
+      expect(toolErrorEnvelopeOf(result)).toMatchObject({ error: { code: "forbidden", reason } });
+      expect(await rows()).toEqual(before);
+    }
+  });
+});
 
 describe("get_disclosure_policies", () => {
   it("answers the defaults with no row, then the value in force after a write — the same fold the /privacy loader reads", async () => {

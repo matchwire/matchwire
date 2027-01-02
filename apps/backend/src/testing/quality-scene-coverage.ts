@@ -150,6 +150,7 @@ export const UNSTAGED_TOOL_LEDGER: readonly { reason: string; tools: readonly st
       "get_interest_note_draft",
       "add_refusal",
       "list_refusals",
+      "remove_refusal",
     ],
   },
   {

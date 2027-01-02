@@ -209,7 +209,7 @@ for (const root of ["apps", "packages"].map((top) => join(repoRoot, top))) {
 function pinContractScanSet(contracts: string[]) {
   const toolContracts = contracts.filter((file) => file.includes(join("contracts", "tools")));
   const promptContracts = contracts.filter((file) => file.includes(join("contracts", "prompts")));
-  expect(toolContracts.length).toBe(143);
+  expect(toolContracts.length).toBe(144);
   expect(promptContracts.length).toBeGreaterThanOrEqual(1);
   expect(contracts.length).toBe(toolContracts.length + promptContracts.length);
 }
