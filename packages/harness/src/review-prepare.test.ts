@@ -16,7 +16,7 @@ import { delimiter, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { eligible, route, upstream } from "./review-trigger.ts";
+import { description, eligible, route, upstream } from "./review-trigger.ts";
 import {
   actionCleaning,
   buffered,
@@ -266,6 +266,29 @@ test("eligibility preserves fork, draft, actor permission and mapped Renovate ta
   }
   f.data.set(`repos/example/repo/commits/${commit(1)}`, { author: { type: "User" } });
   check();
+});
+
+test("the reviewer gets the title and body of an author with write access, and of nobody else", () => {
+  const f = fixture();
+  const set = (values: object) => Object.assign(f.pr, values);
+  set({ title: "docs: revert the rewrite", body: "Reverts #6." });
+  const read = () => description(f.t.api, repo.name, 7);
+  const permission = (value: string) =>
+    f.data.set("repos/example/repo/collaborators/author/permission", { permission: value });
+  set({ user: { type: "User", login: "author" } });
+  for (const value of ["admin", "maintain", "write"]) {
+    permission(value);
+    assert.deepEqual(read(), { title: "docs: revert the rewrite", body: "Reverts #6." });
+  }
+  set({ body: null });
+  assert.deepEqual(read(), { title: "docs: revert the rewrite", body: "" });
+  for (const value of ["triage", "read", "none"]) {
+    permission(value);
+    assert.equal(read(), null);
+  }
+  permission("write");
+  set({ user: { type: "Bot", login: "author" } });
+  assert.equal(read(), null);
 });
 
 test("retired PR events cannot enter preparation even with the old context", (t) => {

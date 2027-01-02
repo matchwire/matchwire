@@ -26,6 +26,7 @@ import {
   type Identity,
 } from "./review-receipt.ts";
 import {
+  description,
   eligible,
   row,
   route,
@@ -538,10 +539,12 @@ async function main() {
       flag: "wx",
       mode: 0o400,
     });
-    writeFileSync(join(context.directory, "metadata.json"), JSON.stringify(context.identity), {
-      flag: "wx",
-      mode: 0o400,
-    });
+    const { repo, pr } = context.identity;
+    writeFileSync(
+      join(context.directory, "metadata.json"),
+      JSON.stringify({ ...context.identity, description: description(t.api, repo.name, pr) }),
+      { flag: "wx", mode: 0o400 },
+    );
     output({ source });
     return;
   }

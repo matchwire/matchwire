@@ -21,6 +21,14 @@ the model already used by the project, and adds no third-party review SaaS.
   no 🔴 blocking issue. No workflow answers a mention of Claude in an issue or
   pull request comment: the review is the only workflow in which the model
   reads a pull request (see Alternatives).
+- **The reviewer reads the title and body only from an author with write
+  access.** A diff does not say what a change is for: without the title and
+  body, a revert looks like a decision that was deleted without a record. For
+  any other author, a bot included, the reviewer gets `null`, because anyone
+  can open a pull request between two branches of a public repository and the
+  text could steer the verdict (ADR-0209). The body is a claim that the
+  reviewer checks against the diff, and the review does not run again when
+  only the body changes.
 - **Merge gate = verdict signal, not a formal approval.** The soft auto-merge gate
   (ADR-0007) requires the `claude-approved` label, green checks and independently verified
   native PASS evidence for the current PR/head/base/diff. We

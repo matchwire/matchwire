@@ -48,9 +48,12 @@ for each of these §13 violations.
   author. Repeat the checks. Return missing or contradictory requirements,
   evidence or reasons for correction. Recheck the published body after
   edits. Never require a local spec, a private source or an outsider's
-  tracker key. CI receives review identity in `metadata.json`. Judge
-  only the evidence in the tree there and leave body review to a reader
-  with the PR.
+  tracker key. A revert or a return to an earlier state is not a new
+  decision: ask for no record or explanation in the tree. In CI,
+  `description` in `metadata.json` holds the title and body when the author
+  has write access. Use it to learn what the change is for, check its claims
+  against the diff and leave the review of the body itself to a reader with
+  the PR.
 - **README drift** — a changed behavior, public interface, setup/configuration,
   or ownership boundary leaves a material claim or instruction wrong in its
   README. Read the diff against the READMEs that
