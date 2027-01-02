@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { StaffSession } from "../staff-session.server";
 import { consentReturnHost } from "./consent-return-host";
-import { consentOptions } from "./consent-tier";
+import { CONSENT_ACT_FIELD, consentOptions } from "./consent-tier";
 import { verifyConsentQuery } from "./mcp-oauth.server";
 import { evaluatorConsentScopes } from "./staff-consent-groups";
 import type { StaffConsentSeat } from "./staff-consent-seat.server";
@@ -30,12 +30,19 @@ const fields = z.strictObject({
   oauth_query: z.string().min(1), // unbounded-string: the signed query already fits the HTTP request limit
   screen: z.string().max(43),
   consent_seat: z.literal("evaluator").optional(),
-  tier: z.enum(["full", "read"]).optional(),
+  [CONSENT_ACT_FIELD]: z.literal("on").optional(),
 });
 
-export function retryRead(form: FormData) {
+/**
+ * The screen whose approval left the acts out, for the page that answers a
+ * failed decision: it draws the checkbox cleared again, also without a script.
+ */
+export function declinedActs(form: FormData) {
   const screen = form.get("screen");
-  return form.get("tier") === "read" && typeof screen === "string" && screen.length === 43
+  return form.get("_action") === "accept" &&
+    !form.has(CONSENT_ACT_FIELD) &&
+    typeof screen === "string" &&
+    screen.length === 43
     ? screen
     : null;
 }
@@ -43,7 +50,7 @@ export function retryRead(form: FormData) {
 export async function consentDecision(form: FormData, secret: string, actor: Actor) {
   const parsed = fields.safeParse(Object.fromEntries(form));
   if (!parsed.success || [...form.keys()].length !== Object.keys(parsed.data).length) return null;
-  const { _action, oauth_query, screen, consent_seat, tier } = parsed.data;
+  const { _action, oauth_query, screen, consent_seat, act } = parsed.data;
   const seat = "organizationId" in actor ? (consent_seat ?? "full") : undefined;
   if (consent_seat && !seat) return null;
   const expected = signConsentScreen(secret, actor, oauth_query, seat);
@@ -58,8 +65,9 @@ export async function consentDecision(form: FormData, secret: string, actor: Act
   const options = consentOptions(
     seat === "evaluator" ? evaluatorConsentScopes(grant.scopes) : grant.scopes,
   );
-  if ((options.read !== null) !== (tier !== undefined)) return null;
-  const selected = options[tier ?? "full"];
-  if (!selected) return null;
+  // Only a request that offers the choice may carry its answer. The views
+  // alone are what an approval without the field grants.
+  if (act !== undefined && options.read === null) return null;
+  const selected = options.read === null || act === "on" ? options.full : options.read;
   return { accept: true, scope: selected.join(" "), oauth_query };
 }

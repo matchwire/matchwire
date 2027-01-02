@@ -10,9 +10,8 @@ export function describeGrant(
   granted: readonly string[],
   added: Readonly<Record<string, string>>,
   translate: (key: string) => string,
-  view: "settings" | Record<string, ConsentGroupData["icon"]>,
+  view: "settings" | "consent",
 ) {
-  const icons = view === "settings" ? {} : view;
   const catalog = seat === "candidate" ? "oauthConsent" : "orgOauthConsent";
   const copy = (key: string) => translate(`${catalog}.${key}`);
   const groups =
@@ -25,22 +24,16 @@ export function describeGrant(
   const lines = groups.flatMap((group) => {
     const scopes = group.scopes.filter((scope) => granted.includes(scope));
     if (!scopes.length) return [];
-    const read = scopes.some((scope) => scope.endsWith(":read"));
-    const write = scopes.some((scope) => scope.endsWith(":write"));
     const prefix = seat === "evaluator" ? "evaluator." : "";
     return [
       {
         id: group.id,
-        icon: icons[group.id],
         name: copy(seat === "evaluator" ? "evaluator.group.name" : `group.${group.id}.name`),
-        verb: copy(`verbs.${read && write ? "both" : read ? "read" : "write"}`),
-        scopes: scopes.map((scope) => {
-          const key = scope.replace(":", "_");
-          const label = copy(`${prefix}scope.${key}`);
-          const summary =
-            seat !== "evaluator" && scope.endsWith(":write") ? copy(`purpose.${key}`) : label;
-          return { scope, label, summary };
-        }),
+        scopes: scopes.map((scope) => ({
+          scope,
+          label: copy(`${prefix}scope.${scope.replace(":", "_")}`),
+          act: scope.endsWith(":write"),
+        })),
       },
     ];
   });
@@ -54,16 +47,10 @@ export function describeGrant(
             ? copy("group.other.name")
             : key,
       );
-      return { scope, label };
+      return { scope, label, act: scope.endsWith(":write") };
     });
   const details: ConsentGroupData[] = [...lines];
-  if (other.length)
-    details.push({ id: "other", icon: icons.other, name: copy("group.other.name"), scopes: other });
-  const purposes = lines.map(({ id, icon, scopes }) => ({
-    id,
-    icon,
-    text: scopes.map((row) => row.summary).join("\n"),
-  }));
+  if (other.length) details.push({ id: "other", name: copy("group.other.name"), scopes: other });
   const permissions = details.flatMap((group) => group.scopes.map((row) => row.label));
   if (granted.includes("offline_access")) permissions.push(copy("scope.offline_access"));
   // A stored grant can outlive the module that supplied its labels. Count
@@ -72,7 +59,6 @@ export function describeGrant(
   for (const label of permissions) counts.set(label, (counts.get(label) ?? 0) + 1);
   return {
     groups: details,
-    purposes,
     permissions: Array.from(counts, ([label, count]) =>
       count === 1 ? label : `${label} ×${count}`,
     ),

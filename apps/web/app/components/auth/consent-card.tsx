@@ -1,392 +1,347 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { consentOptions } from "../../auth/consent-tier";
-import { RadioGroup, Radio } from "../ui/checkbox";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { Form, useNavigation } from "react-router";
-import {
-  SYMBOL_PADS,
-  SYMBOL_PATH_D,
-  SYMBOL_STROKE_WIDTH,
-  SYMBOL_VIEW_BOX,
-} from "../brand-geometry.generated";
+import { CONSENT_ACT_FIELD } from "../../auth/consent-tier";
 import { Banner } from "../ui/banner";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Chip } from "../ui/chip";
-import { Disclosure, DisclosureContent, DisclosureTrigger } from "../ui/disclosure";
-import { ConsentExchangeGlyph } from "./consent-icons";
+import { cn, FOCUS_RING } from "../ui/cn";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Switch } from "../ui/switch";
 
 /**
- * The presentation skeleton of the MCP connect-time consent screen (option A): connection
- * glyph, title + lead, connected-account row, purpose
- * summary, progressive scope disclosure, trust frame, and the decision
- * buttons. Everything it draws — copy, glyphs, groups, testid prefixes —
- * arrives as realm data through props: the component knows neither realm nor
- * scope vocabulary, so the org face mounts the same skeleton with
- * its own data. Loaders/actions/stored-grant reads stay in the routes.
+ * The screen on which a person lets the AI they use into their account.
  *
- * Layout: one column, and the entrance frame's wide variant unlocks the
- * two-pane split at `lg` (left = who/where, right = permissions/decision).
+ * It says three things and nothing else: which app and which account, what
+ * the app will see, and what it will do in the person's place. Viewing comes
+ * with every connection; acting is what the person adds, so that part carries
+ * the one control of the screen, a switch before its name, and the approving
+ * button names what it grants.
+ *
+ * The card is the same at every width: what a person is told before deciding
+ * does not depend on the device. Every permission line is a reference, so it
+ * opens over the card and leaves the decision where it is; it is the one part
+ * long enough to need a wide screen, where it stands in two columns.
+ *
+ * Everything the screen draws arrives as data through props: the component
+ * knows neither the realm nor the scope vocabulary, so the candidate, the
+ * hiring team and the evaluator mount the same card.
+ *
+ * The texts that depend on the switch are both in the document, and CSS
+ * shows the one that matches it (`:has(:checked)`). The card is therefore
+ * right from its first paint and without a script.
  */
 
-interface ConsentScopeRowData {
-  /** Raw scope string — the testid suffix (`:` → `_`) and the React key. */
+export interface ConsentScopeRowData {
+  /** Raw scope string: the testid suffix (`:` becomes `_`) and the React key. */
   scope: string;
   label: string;
+  /** An act in the person's place, left out when the person keeps to viewing. */
+  act: boolean;
 }
 
 export interface ConsentGroupData {
-  /** Stable group id (React key + testid suffix). */
+  /** Stable group id (React key and testid suffix). */
   id: string;
-  icon: ReactNode;
   name: string;
-  /** Permission chip such as read or read and update. The fallback group omits it. */
-  verb?: string;
   scopes: ConsentScopeRowData[];
 }
 
-export interface ConsentPurposeData {
-  /** Stable row id (React key). */
+export interface ConsentActData {
   id: string;
-  icon: ReactNode;
   text: string;
-  note?: string;
-}
-
-export interface ConsentTrustRowData {
-  /** Stable row id (React key + testid suffix). */
-  id: string;
-  icon: ReactNode;
-  text: string;
-}
-
-/** Read the browser's selection on hydration, before updating the permission list. */
-export function useConsentChoice(scopes: readonly string[], busy: boolean, retryRead: boolean) {
-  const { t } = useTranslation("auth");
-  const options = consentOptions(scopes);
-  const input = useRef<HTMLInputElement>(null);
-  const [read, setRead] = useState<boolean | null>(null);
-  useLayoutEffect(() => {
-    setRead(input.current?.checked ?? false);
-  }, []);
-  return {
-    granted: (read ?? retryRead) && options.read ? options.read : options.full,
-    choice: options.read && (
-      <RadioGroup
-        label={t("oauthConsent.choice.label")}
-        className="mb-4"
-        hint={read === null ? t("oauthConsent.choice.beforeLoad") : undefined}
-      >
-        <Radio
-          name="tier"
-          value="full"
-          defaultChecked={!retryRead}
-          disabled={busy}
-          onChange={() => setRead(false)}
-        >
-          {t("oauthConsent.choice.full")}
-        </Radio>
-        <Radio
-          ref={input}
-          name="tier"
-          value="read"
-          defaultChecked={retryRead}
-          disabled={busy}
-          onChange={() => setRead(true)}
-        >
-          {t("oauthConsent.choice.read")}
-        </Radio>
-      </RadioGroup>
-    ),
-  };
 }
 
 export interface ConsentCardProps {
-  screen: string;
-  choice: ReactNode;
   /** Prefix for the card's own testids (`oauth-consent` / `org-oauth-consent`). */
   testIdPrefix: string;
-  /** Prefix for per-scope row testids (`oauth-scope` / `org-oauth-scope`). */
-  scopeTestIdPrefix: string;
-  /** Client tile glyph — the client name's first character, or null (generic mark). */
-  clientInitial: string | null;
   title: string;
-  lead: string;
+  /** The host an approval returns to, beside the title that names the app; null when none is known. */
+  host: string | null;
   account: {
-    /** Avatar initial — the account display name's first character. */
-    initial: string;
     name: string;
     realmChip: string;
-    /** Second line under the name; omitted when the name IS the email. */
-    email?: string;
+    /** The address, or the acting staff member and their address; omitted when the name is the address. */
+    detail?: string[];
   };
-  purposes: ConsentPurposeData[];
-  /** Disclosure label, count included (grant's actual scope count). */
-  revealLabel: string;
-  groups: ConsentGroupData[];
-  /** Keepalive line inside the disclosure, or null (grant without offline_access). */
-  keepalive: { scope: string; text: string } | null;
-  trust: ConsentTrustRowData[];
+  /** One sentence under the two parties: the evaluator's narrowed request, or the refusal. */
+  lead?: string;
+  /** What the app views, or null when the request reads nothing. */
+  views: { heading: string; text: string } | null;
+  /** What the app does in the person's place, or null when the request acts on nothing. */
+  acts: { heading: string; rows: ConsentActData[] } | null;
+  /** The person may approve the views alone. */
+  optional: boolean;
+  /** Draw the switch off: the decision this screen answers left the acts out. */
+  declined: boolean;
+  /** The words that open every permission line, and the title of that list. */
+  reveal: string;
+  /**
+   * What `views` and `acts` stand for, one step finer: each area viewed by
+   * its name, and each act on a line of its own. A person opens it to ask
+   * "which, exactly?", so it answers in the card's own words, a line each.
+   */
+  detail: { views: string[]; acts: ConsentActData[] };
   error: ReactNode | null;
   /** The signed authorize query the decision posts back (`oauth_query`). */
   grant: string;
+  screen: string;
   /**
-   * Further hidden fields the decision posts beside the grant, by name — what
+   * Further hidden fields the decision posts beside the grant, by name: what
    * the mounting route needs to know about the screen it drew. Not rendered.
    */
   decisionFields?: Readonly<Record<string, string>>;
-  approveLabel: string | null;
+  /** The approving button's label for each answer, or null when nothing can be granted. */
+  approve: { full: string; read: string } | null;
   denyLabel: string;
   busy: boolean;
 }
 
-/** The client⇄matchwire handshake glyph row (decorative). */
-function Handshake({ clientInitial }: { clientInitial: string | null }) {
+const SHOWN_WITH_ACTS = "hidden group-has-[[data-consent-act]:checked]/consent:inline";
+const SHOWN_WITHOUT_ACTS = "group-has-[[data-consent-act]:checked]/consent:hidden";
+
+/**
+ * A list a person scans: a quiet mark finds the start of each item, a line
+ * that wraps hangs under its own words, and two items stand further apart
+ * than two lines of one.
+ */
+const LINES = "flex list-disc flex-col gap-1 ps-5 text-body leading-normal marker:text-fg-faint";
+
+/** Two forms of one text; the switch decides which one shows. */
+function Either({ optional, full, read }: { optional: boolean; full: string; read: string }) {
+  if (!optional) return full;
   return (
-    <div aria-hidden="true" className="mb-4 flex items-center justify-center lg:justify-start">
-      <span className="flex size-13 flex-none items-center justify-center rounded-row border border-border bg-surface font-bold text-fg text-page shadow-card">
-        {clientInitial ?? "?"}
-      </span>
-      <span className="relative h-0.5 w-14 flex-none border-border border-t-2 border-dashed">
-        <span className="-translate-x-1/2 -translate-y-1/2 absolute top-0 left-1/2 flex size-5.5 items-center justify-center rounded-full bg-wire-tint text-wire-text">
-          <ConsentExchangeGlyph className="size-3" />
-        </span>
-      </span>
-      <span className="flex size-13 flex-none items-center justify-center rounded-row border border-border bg-surface text-wire shadow-card">
-        <svg aria-hidden="true" viewBox={SYMBOL_VIEW_BOX} className="size-7.5">
-          <path
-            d={SYMBOL_PATH_D}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={SYMBOL_STROKE_WIDTH}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {SYMBOL_PADS.map((pad) => (
-            <circle
-              key={`${pad.cx},${pad.cy}`}
-              cx={pad.cx}
-              cy={pad.cy}
-              r={pad.r}
-              fill="currentColor"
-            />
-          ))}
-        </svg>
-      </span>
-    </div>
+    <>
+      <span className={SHOWN_WITH_ACTS}>{full}</span>
+      <span className={SHOWN_WITHOUT_ACTS}>{read}</span>
+    </>
   );
 }
 
 export function ConsentCard({
   testIdPrefix,
-  scopeTestIdPrefix,
-  clientInitial,
   title,
-  lead,
+  host,
   account,
-  purposes,
-  revealLabel,
-  groups,
-  keepalive,
-  trust,
+  lead,
+  views,
+  acts,
+  optional,
+  declined,
+  reveal,
+  detail,
   error,
   grant,
   screen,
-  choice,
   decisionFields,
-  approveLabel,
+  approve,
   denyLabel,
   busy,
 }: ConsentCardProps) {
-  const { t } = useTranslation("auth");
-  const scopeTestId = (scope: string) => `${scopeTestIdPrefix}-${scope.replaceAll(":", "_")}`;
   // Which of the two hands is being sent: only that one spins and keeps the
   // focus; the other is disabled beside it.
   const sending = useNavigation().formData?.get("_action");
+  const actsId = useId();
+  const actRowsId = useId();
+  const switchId = useId();
+  // The switch a person flipped before the script arrived keeps its position:
+  // the browser's own state is read once and owned from then on.
+  const actSwitch = useRef<HTMLInputElement>(null);
+  const [acting, setActing] = useState(!declined);
+  useLayoutEffect(() => {
+    if (actSwitch.current) setActing(actSwitch.current.checked);
+  }, []);
+  // The list holds what the approving button grants: with the switch off, the views alone.
+  const listed = [
+    {
+      id: "views",
+      heading: views?.heading,
+      rows: views === null ? [] : detail.views.map((text) => ({ id: text, text })),
+    },
+    {
+      id: "acts",
+      heading: acts?.heading,
+      rows: acts === null || (optional && !acting) ? [] : detail.acts,
+    },
+  ].filter((part) => part.rows.length > 0);
+
   return (
-    <Card padding="lg" className="w-full lg:flex lg:gap-12 lg:p-10">
-      {/* Pane 1: who is connecting, to which account. */}
-      <div className="lg:w-84 lg:flex-none">
-        <Handshake clientInitial={clientInitial} />
-        <h1 className="text-center font-bold text-fg text-section lg:text-left">{title}</h1>
-        <p
-          className="mt-1.5 text-center text-fg-muted text-meta lg:text-left"
-          data-testid={`${testIdPrefix}-lead`}
-        >
-          {lead}
-        </p>
-        <div
-          className="mt-4 flex items-center gap-2.5 rounded-slot bg-ink-tint px-3 py-2.5"
-          data-testid={`${testIdPrefix}-account`}
-        >
-          <span
-            aria-hidden="true"
-            className="flex size-7.5 flex-none items-center justify-center rounded-full bg-wire-tint font-bold text-meta text-wire-text"
-          >
-            {account.initial}
-          </span>
-          <span className="min-w-0 flex-1 text-meta leading-snug">
-            <span className="font-semibold text-fg">
-              {account.name}{" "}
-              <Chip tier={1} className="align-middle" data-testid={`${testIdPrefix}-realm`}>
-                {account.realmChip}
-              </Chip>
-            </span>
-            {account.email === undefined ? null : (
-              <span className="block break-all text-fg-muted text-sub">{account.email}</span>
-            )}
-          </span>
-        </div>
-      </div>
-      {/* Pane 2: permissions and the decision. */}
-      <Form method="post" className="mt-5 lg:mt-0 lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
+    <Card padding="lg" className="w-full" data-testid={`${testIdPrefix}-card`}>
+      <Form method="post" className="group/consent">
         <input type="hidden" name="screen" value={screen} />
-        {error !== null ? (
-          <Banner variant="error" className="mb-3">
-            {error}
-          </Banner>
-        ) : null}
-        {choice}
-        <ul data-testid={`${testIdPrefix}-summary`} className="flex flex-col gap-2.5">
-          {purposes.map((purpose) => (
-            <li key={purpose.id} className="flex items-start gap-2.5 text-fg text-meta">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex size-7.5 flex-none items-center justify-center rounded-tile bg-ink-tint text-fg-muted"
-              >
-                {purpose.icon}
-              </span>
-              <span className="whitespace-pre-line pt-1 leading-normal">
-                {purpose.text}
-                {purpose.note === undefined ? null : (
-                  <span className="block text-fg-faint text-sub">{purpose.note}</span>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <Disclosure>
-          {approveLabel === null ? null : (
-            <DisclosureTrigger
-              className="mt-3.5 text-fg-muted text-sub underline underline-offset-2"
-              data-testid={`${testIdPrefix}-scopes-toggle`}
+        <input type="hidden" name="oauth_query" value={grant} />
+        {Object.entries(decisionFields ?? {}).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <h1 className="wrap-anywhere font-bold text-fg text-section">
+          {title}
+          {host === null ? null : (
+            <span
+              className="ms-2.5 font-normal text-fg-muted text-meta"
+              data-testid={`${testIdPrefix}-host`}
             >
-              {revealLabel}
-            </DisclosureTrigger>
+              {host}
+            </span>
           )}
-          <DisclosureContent>
-            <div className="mt-1.5 flex flex-col border-border-soft border-t">
-              {groups.map((group) => (
-                <Disclosure key={group.id}>
-                  <div className="border-border-soft border-b">
-                    <DisclosureTrigger
-                      className="w-full gap-2.5 py-2.5 text-meta"
-                      data-testid={`${testIdPrefix}-group-${group.id}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="flex size-7 flex-none items-center justify-center rounded-tile bg-ink-tint text-fg-muted"
-                      >
-                        {group.icon}
-                      </span>
-                      {/*
-                        The name and its tag wrap as a pair: where the tag
-                        would leave the name under its base width, the tag
-                        moves to the line below and the name takes the pair's
-                        whole width.
-                      */}
-                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 text-left">
-                        <span className="min-w-min flex-1 basis-24 font-medium text-fg">
-                          {group.name}
-                        </span>
-                        {group.verb === undefined ? null : (
-                          <Chip tier={2} wrap>
-                            {group.verb}
-                          </Chip>
-                        )}
-                      </span>
-                    </DisclosureTrigger>
-                    <DisclosureContent>
-                      <ul className="flex flex-col gap-1 pb-3 pl-10 text-fg-muted text-sub">
-                        {group.scopes.map((row) => (
-                          <li key={row.scope} data-testid={scopeTestId(row.scope)}>
-                            {row.label}
-                          </li>
-                        ))}
-                      </ul>
-                    </DisclosureContent>
-                  </div>
-                </Disclosure>
+        </h1>
+        <div className="mt-2 text-body text-fg" data-testid={`${testIdPrefix}-account`}>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="wrap-anywhere font-medium">{account.name}</span>
+            <Chip tier={1}>{account.realmChip}</Chip>
+          </span>
+          {account.detail === undefined ? null : (
+            <span className="block text-fg-muted text-meta">
+              {account.detail.map((part, index) => (
+                // Each fact wraps as a whole: an address never breaks in its middle.
+                <span key={part} className="wrap-anywhere inline-block">
+                  {index === 0 ? part : `\u00a0· ${part}`}
+                </span>
               ))}
-              {keepalive === null ? null : (
-                <p
-                  className="mt-2.5 text-fg-faint text-sub"
-                  data-testid={scopeTestId(keepalive.scope)}
-                >
-                  {keepalive.text}
-                </p>
-              )}
-            </div>
-          </DisclosureContent>
-        </Disclosure>
-        <div className="mt-4 lg:mt-auto">
-          <input type="hidden" name="oauth_query" value={grant} />
-          {Object.entries(decisionFields ?? {}).map(([name, value]) => (
-            <input key={name} type="hidden" name={name} value={value} />
-          ))}
-          <div
-            className="flex flex-col gap-1.5 rounded-slot border border-border-soft px-3 py-2.5 text-fg-muted text-sub"
-            data-testid={`${testIdPrefix}-trust`}
-          >
-            {trust.map((row) => (
-              <p
-                key={row.id}
-                className="flex items-start gap-2 leading-normal"
-                data-testid={`${testIdPrefix}-trust-${row.id}`}
-              >
-                <span aria-hidden="true" className="mt-1 flex-none text-fg-faint">
-                  {row.icon}
-                </span>
-                <span
-                  className="wrap-anywhere"
-                  data-testid={`${testIdPrefix}-trust-${row.id}-text`}
-                >
-                  {row.text}
-                </span>
-              </p>
-            ))}
-            {choice ? <p>{t("oauthConsent.choice.reconnect")}</p> : null}
+            </span>
+          )}
+        </div>
+        {lead === undefined ? null : (
+          <p className="mt-3 text-body text-fg-muted" data-testid={`${testIdPrefix}-lead`}>
+            {lead}
+          </p>
+        )}
+        <hr className="my-3 border-border-soft" />
+        {error !== null ? (
+          <div className="mb-3">
+            <Banner variant="error">{error}</Banner>
           </div>
-          {/* The row wraps: two buttons that do not fit one line stack, deny above approve. */}
-          <div className="mt-5 flex flex-wrap gap-2.5 lg:justify-end">
+        ) : null}
+        {views === null ? null : (
+          <div className="flex gap-3 text-body" data-testid={`${testIdPrefix}-views`}>
+            <h2 className="shrink-0 font-semibold text-fg">{views.heading}</h2>
+            <p className="text-fg">{views.text}</p>
+          </div>
+        )}
+        {acts === null ? null : (
+          <section className="mt-2" data-testid={`${testIdPrefix}-acts`}>
+            {/*
+              The switch stands before its name, as it does where a person
+              adds a phone number: the control and the words that say what it
+              turns on are read together, from the side where reading starts.
+              On a coarse pointer the switch's target is larger than its track;
+              the row gives the difference back on three sides, so the track
+              stays on the card's left line and the rows keep their distance.
+            */}
+            <div className="flex items-center gap-2.5 pointer-coarse:-my-2 pointer-coarse:-ms-1">
+              {optional ? (
+                <Switch
+                  ref={actSwitch}
+                  id={switchId}
+                  name={CONSENT_ACT_FIELD}
+                  data-consent-act=""
+                  checked={acting}
+                  onCheckedChange={setActing}
+                  aria-labelledby={actsId}
+                  aria-describedby={actRowsId}
+                  data-testid={`${testIdPrefix}-act`}
+                />
+              ) : null}
+              <h2 id={actsId} className="font-semibold text-body text-fg">
+                {optional ? (
+                  <label htmlFor={switchId} className="cursor-pointer">
+                    {acts.heading}
+                  </label>
+                ) : (
+                  acts.heading
+                )}
+              </h2>
+            </div>
+            <ul
+              id={actRowsId}
+              className={cn(
+                LINES,
+                "mt-1",
+                optional
+                  ? "text-fg-faint group-has-[[data-consent-act]:checked]/consent:text-fg"
+                  : "text-fg",
+              )}
+            >
+              {acts.rows.map((row) => (
+                <li key={row.id} data-testid={`${testIdPrefix}-act-${row.id}`}>
+                  {row.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {/* The row wraps: two buttons that do not fit one line stack, deny above approve. */}
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Button
+            type="submit"
+            name="_action"
+            value="deny"
+            variant="outline"
+            busy={sending === "deny"}
+            disabled={busy}
+            className="grow justify-center"
+            data-testid={`${testIdPrefix}-deny`}
+          >
+            {denyLabel}
+          </Button>
+          {approve === null ? null : (
             <Button
               type="submit"
               name="_action"
-              value="deny"
-              variant="outline"
-              busy={sending === "deny"}
+              value="accept"
+              variant="solid"
+              busy={sending === "accept"}
               disabled={busy}
-              className="flex-1 justify-center lg:max-w-36 lg:flex-none"
-              data-testid={`${testIdPrefix}-deny`}
+              className="grow-3 basis-40 justify-center"
+              data-testid={`${testIdPrefix}-approve`}
             >
-              {denyLabel}
+              <span>
+                <Either optional={optional} full={approve.full} read={approve.read} />
+              </span>
             </Button>
-            {approveLabel === null ? null : (
-              <Button
-                type="submit"
-                name="_action"
-                value="accept"
-                variant="solid"
-                busy={sending === "accept"}
-                disabled={busy}
-                className="flex-1 justify-center lg:max-w-36 lg:flex-none"
-                data-testid={`${testIdPrefix}-approve`}
-              >
-                {approveLabel}
-              </Button>
-            )}
-          </div>
+          )}
         </div>
+        {approve === null || listed.length === 0 ? null : (
+          <Dialog>
+            <p className="mt-3 text-meta">
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "cursor-pointer border-0 bg-transparent p-0 text-fg-muted text-meta underline underline-offset-2",
+                    FOCUS_RING,
+                  )}
+                  data-testid={`${testIdPrefix}-scopes-toggle`}
+                >
+                  {reveal}
+                </button>
+              </DialogTrigger>
+            </p>
+            <DialogContent
+              aria-describedby={undefined}
+              className={listed.length > 1 ? "sm:max-w-2xl" : undefined}
+            >
+              <DialogTitle>{reveal}</DialogTitle>
+              <div
+                className={cn(
+                  "mt-4 flex flex-col gap-5",
+                  listed.length > 1 && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-10",
+                )}
+                data-testid={`${testIdPrefix}-scopes`}
+              >
+                {listed.map((part) => (
+                  <section key={part.id} data-testid={`${testIdPrefix}-scopes-${part.id}`}>
+                    <h2 className="font-semibold text-body text-fg">{part.heading}</h2>
+                    <ul className={cn(LINES, "mt-1.5 text-fg")}>
+                      {part.rows.map((row) => (
+                        <li key={row.id}>{row.text}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </Form>
     </Card>
   );

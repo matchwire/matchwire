@@ -60,7 +60,7 @@ export function EntranceFrame({
     <main
       data-testid="entrance-frame"
       data-hydrated={hydrated ? "true" : undefined}
-      className="flex min-h-screen flex-col px-4 pt-5 pb-12"
+      className="flex min-h-dvh flex-col px-4 pt-5 pb-12"
     >
       <link rel="expect" href={`#${ENTRANCE_END_ID}`} blocking="render" />
       <div className="flex justify-end gap-2">
