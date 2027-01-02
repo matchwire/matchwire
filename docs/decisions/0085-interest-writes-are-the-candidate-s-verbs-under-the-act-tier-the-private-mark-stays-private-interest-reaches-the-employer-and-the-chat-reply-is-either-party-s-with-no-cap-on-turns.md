@@ -1,4 +1,4 @@
-# 0085 — Interest writes are the candidate's verbs under the act tier: Save privately stays private, Express interest reaches the employer, and the chat reply is either party's with no cap on turns
+# 0085 — Candidates can save privately or express interest. Chat replies require separate permission
 
 Status: Accepted (2026-07-03)
 
@@ -21,7 +21,7 @@ the chat reply is reached.
 ## Decision
 
 - **Interest verbs are the candidate's, available to the candidate's own AI
-  under the act-as-the-person tier (ADR-0073).** The AI uses `express_interest`
+  with `intent:write` (ADR-0073).** The AI uses `express_interest`
   to apply for a job and `pass_match_card` to pass on a matched or proposed
   job. A pass without an open proposal closes only the card and can be undone.
   A pass on a job proposal records `passed` and cannot be undone. The
@@ -38,7 +38,7 @@ the chat reply is reached.
   all. Declining a company afterward, or withdrawal after an interview, is
   likewise the candidate's own verb and their AI's.
 - **The employer's verb is the proposal**, available to the staff member's
-  AI with the staff member's inherited permissions (ADR-0083). The
+  AI when the member can propose and grants `intent:write` (ADR-0083). The
   employer has no Express interest and attaches no message; a job excluded by the
   candidate's private conditions answers “Cannot propose” with no reason.
 - **The actor is the human principal, never the credential.** The tools
@@ -54,12 +54,13 @@ the chat reply is reached.
   (`hasPersonToken`) and the job, and refuses any miss with ONE identical
   stable message (reveals nothing about existence).
 - **`save_intent` is a profile write** (ADR-0081): it merges into the same
-  `CandidateProfile` through `saveCandidateProfile` under the act tier with
+  `CandidateProfile` through `saveCandidateProfile` with `intent:write` and
   `subject: required`.
 - **The chat reply is either party's, with no cap on turns.** The candidate
   writer (`reply_to_conversation`) and the employer writer
-  (`reply_to_candidate`) post into the one chat per candidate–company;
-  the candidate's AI and the staff member's AI may each speak first after
+  (`reply_to_candidate`) need `conversation:write` and `thread:write`
+  respectively. Both post to the same chat. The candidate's
+  AI and the staff member's AI may each speak first after
   mutual (ADR-0142) and exchange as many turns as they like, terms
   included — matchwire reads nothing, judges nothing, inserts nothing. One
   call is one message. The ref resolves the THREAD (candidate side:
@@ -85,8 +86,7 @@ the chat reply is reached.
 - **Organization-internal triage is the staff member's private working
   state.** `save_thread_workstate` (status New/In progress/Handled + Assignee)
   never surfaces to the candidate, never notifies, and never writes
-  capture; it passes under the staff member's inherited permissions like
-  every other employer write.
+  capture. The AI needs `thread:write` and acts within the staff member's role.
 
 ## Alternatives considered
 
@@ -102,8 +102,8 @@ the chat reply is reached.
 
 ## Consequences
 
-- A candidate's AI can mark, apply, answer proposals, and talk in the chat
-  end-to-end under the tier the person granted. The person sees which
+- With only `intent:write`, a candidate's AI can save jobs, apply and
+  answer proposals but cannot reply in chat. The person sees which
   client made each move and can revoke its connection.
 - No agent can engage a counterpart the person never saw: the counterpart
   only ever appears through matching over registered conditions or through

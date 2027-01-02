@@ -1,4 +1,4 @@
-# 0109 — The one Delegation setting: the coordinator auto-answers interview slots within the registered availability; a connected AI's reach is its OAuth tier and connection settings
+# 0109 — The coordinator can answer interview invitations within availability. Connected AI acts within its own grant
 
 Status: Accepted (2026-07-14)
 
@@ -35,24 +35,20 @@ looks like.
   AI (ADR-0108), and no setting hands them to matchwire. Withdrawal — withdrawal
   after an interview, declining a company — is the person's or their
   agent's likewise, never the coordinator's.
-- **A connected AI's reach is its OAuth tier plus the connection settings,
-  and nothing else.** The person chooses, on the authorization screen shown
-  with login the first time the client connects, one of three tiers — read
-  / act as the person / revoke and delete — and that tier is the whole
-  mandate (ADR-0073). Under the act tier the AI does everything the person
-  can on the screen, with the same meaning: mark Save privately, send Express interest,
-  answer proposals and slots, talk in the chat, grant and withdraw
-  disclosure consent. There is no verb ledger, no per-verb grant, no
-  request for a wider mandate, no cooldown, and no second subject: a
-  client's authority is a fact of its credential (the person-bound token and
-  its client registration), read wherever the token is presented, and
-  Bearer keys carry none of it.
-- **A connection's death is its authority's death, structurally.** Revoking
-  a connection in the settings (`revokeOAuthConnectionForPerson`) kills its
-  tokens in the same transaction; deleting the client registration CASCADEs
-  its tokens away; erasing the person CASCADEs everything person-owned. A
-  reconnection always starts on a fresh authorization screen —
-  reconnect the AI from the authorization screen.
+- **The person chooses what to allow when connecting their AI.** When the
+  client requests eligible reads and writes, **View and act** starts
+  selected. **View only** excludes all writes. In either case the token
+  carries only the scopes the person can and does approve (ADR-0073).
+  With `application:write`, the candidate's own AI can answer invitations
+  and cancel interviews before they start. The coordinator never cancels.
+  A missing permission can lead to another authorization request. There
+  is no further confirmation per action or counterparty.
+- **To end access, revoke the connection in Settings → AI agents.**
+  A narrower approval leaves earlier tokens valid. Revoking the connection
+  (`revokeOAuthConnectionForPerson`) invalidates its tokens in the same
+  transaction. Deleting the client registration removes its tokens.
+  Erasing the person removes their connections. Reconnecting requires
+  fresh authorization.
 - **Every MCP write is attributed to the client that made it** (ADR-0080):
   “whose authority allowed the action” is readable from the write's own capture row —
   the person as their token, the client as its registration — and needs no
@@ -90,9 +86,8 @@ looks like.
   turns (ADR-0085); nothing in the product sends a message on its own.
 - **Discuss exceptions.** A slot outside registered hours or in conflict with a confirmed
   interview is left for the person or
-  their AI. A connected AI, for its part, is as wide as its tier — which
-  moves it makes within that tier is the person's instruction to their own
-  client, not matchwire's to enforce.
+  their AI if authorized. The person tells their own client how to act
+  within the permissions they grant.
 
 ## Alternatives considered
 
@@ -113,18 +108,18 @@ looks like.
 
 ## Consequences
 
-- A candidate who connects an AI at the act tier gets an agent that carries
-  every move end-to-end — Save privately, Express interest, proposal and slot answers, the
-  chat, consent — with no wait inside its mandate, and every move stays
+- A grant of `application:write` alone allows a candidate's AI to answer
+  interview invitations but gives no permission to reply in chat or share
+  documents. Each write remains
   attributable to that client.
 - A candidate who connects nothing still gets the one thing that needs no
   judgment handled: interview slots answered within their availability.
 - The Preferences page renders one Delegate control and collapses it while the
   job search intent is Not looking now — no dead controls to scold from. The connection
-  settings render the connected clients and their tiers, with revoke.
-- Bearer-key automation (lane B, ADR-0175) never acts as a person: with no
-  person binding there is nothing a tier could attach to.
-- ADR-0073 defines the tier check, ADR-0080 the attribution, ADR-0108 the
+  settings render each connected client and allow the person to revoke its access.
+- Bearer-key automation (lane B, ADR-0175) never acts as a person: the
+  organization issues its keys independently of OAuth consent.
+- ADR-0073 defines the scope check, ADR-0080 the attribution, ADR-0108 the
   seat the agent answers, and ADR-0085 the interest and chat verbs.
 
 ### Validate existing receipts after migration

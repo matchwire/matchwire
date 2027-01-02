@@ -1,4 +1,4 @@
-# 0073 — Product MCP foundation: DB-backed hashed bearer credentials resolved through one SECURITY DEFINER choke point, and a typed tool registry with outputSchema and write tools gated by the OAuth tier
+# 0073 — Product MCP resolves bearer credentials and checks each tool’s required scope in a typed registry
 
 Status: Accepted (2026-07-02, revised 2026-07-20; revised 2026-07-26 —
 the OAuth 2.1 support reserved here is now in place and a SECOND audited
@@ -27,10 +27,9 @@ to a party's own MCP-connected AI. MCP and bearer REST need a per-caller
 identity that is revocable, organization-resolving, and suitable for
 disclosure and impression attribution. Product tools also need one structural
 registry for output contracts, stable error envelopes, permissions, subject
-binding, and the authority a write needs — which is the tier of the caller's
-authorization (read / act as the person / revoke and delete, chosen on the
-OAuth authorization screen the first time the person connects), declared per
-tool by the registry and carried by the resolved credential.
+binding and access checks. Each tool declares a category and an operation.
+The registry checks the resulting scope against the credential on each call.
+A client can list a tool without having permission to use it.
 
 ## Decision
 
@@ -128,6 +127,17 @@ tool by the registry and carried by the resolved credential.
   on the first request cannot grant it. A later refresh can preserve
   renewal that the person already granted.
 
+- **OAuth consent.** On both entrances the server verifies the signed
+  request and the form it showed the person. If the eligible scopes
+  include both `:read` and `:write`, **View and act** starts selected
+  and covers those eligible scopes. **View only** removes every write.
+  It keeps eligible reads and any requested, eligible identity scopes
+  (`openid`, `profile`, `email`) and renewal (`offline_access`).
+  Identity and renewal confer no tool access. Without a mix of reads and
+  writes there is no switch. A refusal grants nothing new.
+  Staff approval cannot exceed either the role shown on the form or
+  the role at submission (ADR-0175).
+
 - **A tool needs more access.** When a known tool requires a scope the
   credential lacks, the backend refuses the call before constructing the
   MCP server or its transport. The backend
@@ -139,10 +149,11 @@ tool by the registry and carried by the resolved credential.
   MCP recommends the minimum scopes needed for the operation and advises
   against including `offline_access` in challenges. We send the union of
   the current grant and the missing scopes, each once. This includes
-  `offline_access` only if already granted. Reauthorization replaces
-  consent, so a client that copies a narrower challenge could lose renewal
-  or other permissions. The challenge itself grants nothing. The person
-  can refuse or narrow the request.
+  `offline_access` only if already granted. A new approval replaces
+  stored consent. A narrower request could omit renewal or other
+  permissions from new tokens. Earlier tokens retain their scopes.
+  The challenge itself grants nothing. The person can refuse or, for a
+  mixed request, narrow the grant.
   The gate reads only `method` and `params.name`, consults the one
   composition `createMcpServer` registers from, and never answers for a name
   the realm does not serve — the SDK's unknown-tool answer stays the
@@ -311,7 +322,7 @@ tool by the registry and carried by the resolved credential.
   per-class fixed snake_case slug), `forbidden` (the credential may not make
   the call as it was asked, ADR-0105. The tools write six reasons, and what
   clears each differs: `insufficient_scope`, a grant or a key that holds the
-  scope, which for a grant means that the person authorizes a higher tier;
+  scope, which may require a new authorization request;
   `binding_required`, a credential bound to a person; `seat_restricted`,
   nothing in the call, because the person holds the evaluator seat;
   `subject_not_member`, a member of the organization as the named person,
@@ -442,25 +453,22 @@ tool by the registry and carried by the resolved credential.
   the enumerated exemption deliberately with that rationale, never
   silently. Pagination inputs are always OPTIONAL — a required one
   would break the additive-only contract.
-- **The OAuth tier decides who may write**: a `kind: "write"` tool runs
-  only under a credential whose grant reaches the act-as-the-person tier or
-  higher — on the OAuth path the tier the person chose at authorization, on
-  the lane-B key path the write scope the organization minted the key with
-  (ADR-0105, ADR-0175). Each tool declares its category. The registry
-  checks the scope for that category and verb before calling the handler.
+- **A write needs the write scope for its category.** For a `kind: "write"`
+  tool the registry checks `<category>:write` before calling the handler.
+  A cancellation, withdrawal or deletion uses its own category's write
+  scope (ADR-0080). A grant in one category conveys nothing in another.
+  The same check applies to the scopes an organization gives a lane-B key
+  (ADR-0105, ADR-0175).
   It returns `forbidden` with reason `insufficient_scope` when the credential
   lacks that scope.
   Tools that let an employer's AI run selections or act toward a candidate
   on a job also identify the job. The registry refuses a call on an
   unpublished job (`refused` / `job_not_published`). ADR-0083 lists the
   exceptions where the writer checks publication itself.
-  The employer's connected AI inherits the staff member's permissions
-  (employer OAuth tokens are
-  person-bound, ADR-0175 R4) — no administrator-configured agent scope
-  exists — and the candidate's connected AI likewise acts as the person who
-  authorized it. The only acts no tool can perform are the two the person
-  does on the screen alone: accepting the terms of service and deleting the
-  account.
+  An OAuth token binds the AI to the person who authorized it (ADR-0175
+  R4). A staff member's role limits the grant. No administrator assigns
+  permissions to the AI separately. People must use the web app to accept
+  the terms of service and delete their account.
 
 ## Alternatives considered
 
@@ -529,7 +537,7 @@ tool by the registry and carried by the resolved credential.
 ## Consequences
 
 - Capability PRDs add tools by appending a `defineTool` definition to the
-  registry — identity, disclosure context, output contract, and the tier
+  registry — identity, disclosure context, output contract, and the scope
   check are inherited, not re-implemented. Nothing may call
   `server.registerTool` directly.
 - Revocation is immediate-on-next-request (`/mcp` is stateless, ADR-0048);

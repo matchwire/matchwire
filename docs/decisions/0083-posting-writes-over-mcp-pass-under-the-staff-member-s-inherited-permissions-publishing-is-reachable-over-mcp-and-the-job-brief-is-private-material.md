@@ -1,4 +1,4 @@
-# 0083 — Posting writes over MCP pass under the staff member's inherited permissions; publishing is reachable over MCP and the job brief is private material
+# 0083 — Staff roles and the scopes granted to each client limit posting writes. Job briefs stay private
 
 Status: Accepted (2026-07-03, revised 2026-12-24, revised 2026-12-29)
 
@@ -18,13 +18,14 @@ whether the legal weight of publication calls for a checkpoint of its own.
 
 ## Decision
 
-**A posting write over MCP passes under the permissions of the staff member
-whose AI is calling.** The employer's connected AI inherits the staff
-member's own permissions: employer OAuth tokens are person-bound (ADR-0175
-R4), the tier the staff member chose at authorization is the whole grant,
-and the tool's category (`posting`, `pipeline`, `brief`) × write verb is
-what the registry checks (ADR-0073, ADR-0105). No administrator configures a
-separate agent scope. Pipeline writes also require a published job.
+**An AI can write only within both the staff member's authority and
+the scopes on its token.** Each staff OAuth token belongs to a person
+(ADR-0175 R4). The registry checks the tool's category and verb
+(ADR-0073, ADR-0105). For example, `posting:write` covers publishing a
+job and deleting a condition. It gives no permission to update a brief
+(`brief:write`) or cancel an interview (`pipeline:write`).
+No administrator assigns a separate role to the AI. Pipeline writes
+also require a published job.
 Posting writes can apply to drafts.
 
 - `create_job_posting`, `update_job_posting`, `publish_job_posting`, and
@@ -52,8 +53,8 @@ Posting writes can apply to drafts.
   publisher on record in the same way.
 - The pipeline writes are the same class: operating a job's candidacies
   (stage moves, interview-slot state, seat control, conversion) is the
-  staff member's ordinary work, and their AI does it with their
-  permissions, while the job is published (the next point). Each write
+  staff member's ordinary work. Their AI needs `pipeline:write`
+  within the member's role and a published job (the next point). Each write
   resolves its candidacy/slot/job organization-scoped BEFORE writing (the
   slot tools take the `{candidacyId, slotId}` pair and check membership in
   the candidacy's own slots); an invisible or cross-organization id refuses
@@ -121,8 +122,8 @@ Posting writes can apply to drafts.
 
 - **An administrator-configured agent scope** — the organization's admin
   deciding separately what a member's AI may do. Rejected: the AI acts as
-  the member; the member's permissions are the ceiling and the floor, and
-  an admin who wants less gives the member less.
+  the member. The administrator sets the member's role and the member
+  decides which requested permissions to grant within that role.
 - **Keeping publication human-UI-only** — the legally binding act reserved
   for the screen. Rejected: the statutory gate, not the face, is what makes
   a publication lawful; a complete posting is publishable from either face,
@@ -148,8 +149,9 @@ Posting writes can apply to drafts.
 ## Consequences
 
 - A staff member's AI can draft, edit, publish, and unpublish jobs, operate
-  the pipeline, and keep the brief current with the permissions the member
-  has on the screen. One difference is a job that is not published:
+  the pipeline, and keep the brief current if the member has the
+  corresponding permissions and grants each required scope. If a job
+  is unpublished,
   the member can go on with its selections and chats on the screen, and
   their AI cannot. The member sees every write attributed to their client
   (ADR-0080).
@@ -161,7 +163,7 @@ Posting writes can apply to drafts.
   (parity); nothing in the employer domain is screen-only.
 - The statutory publish gate (docs/decisions/0082) is the one checkpoint on
   going live, and it is a property of the posting, not of the caller.
-- Every write passes the same tier check. The published-job rule stands
+- The registry checks each write for its required scope. The published-job rule stands
   in the definition of each tool
   that the registry holds to it. What else differs between writes is
   counterpart visibility (a draft, a brief, a talent-pool note, a thread
