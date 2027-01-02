@@ -14,8 +14,7 @@ import {
 
 /**
  * Loader-serializable chip lookup: person id → the most advanced progress state (absent =
- * no chip). `viewer` is the staff session's person — the chips derive only from threads
- * whose job that viewer can see (ADR-0149).
+ * no chip). The staff viewer determines which proposals of terms and chat periods count.
  */
 export async function loadProgressChips(
   context: DisclosureContext,

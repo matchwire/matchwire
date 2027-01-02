@@ -30,7 +30,7 @@
     },
     "contacted": {
       "type": "boolean",
-      "description": "True if this person has taken part in a chat about a job with this company."
+      "description": "True if the viewer can read any part of this candidate's chat with the company about a job or agreed terms."
     },
     "card": {
       "type": "object",

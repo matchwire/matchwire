@@ -14,12 +14,27 @@ import {
 } from "./decision-queue";
 import { requestEvaluation, saveEvaluationRequestItem } from "./evaluation-requests";
 import { saveCandidateEvaluation } from "./evaluations";
+import { answerProposal, proposeJobs } from "./interests";
 import { proposeInterviewSlot, respondToInterviewSlot } from "./interview-slots";
 import { listJobLedgerRows, listJobSwitcherRows } from "./job-board";
 import { saveJobPeople } from "./job-staff";
 import { openThread, postMessage, switchThreadTopic } from "./messaging";
-import { interests, jobs, organizations, orgMemberships, type Person, persons } from "./schema";
-import { addTalentPoolMember, saveTalentPool, workStateCountsForPool } from "./talent-pools";
+import {
+  agreements,
+  interests,
+  jobs,
+  organizations,
+  orgMemberships,
+  type Person,
+  persons,
+} from "./schema";
+import {
+  addTalentPoolMember,
+  listPoolMembersForViewer,
+  listTalentPools,
+  saveTalentPool,
+  workStateCountsForPool,
+} from "./talent-pools";
 import {
   createTestDb,
   first,
@@ -27,6 +42,7 @@ import {
   truncateAll,
   openCandidacyForTest,
   surfaceForTest,
+  seedEngineExposure,
 } from "./testing/harness";
 import { withTransaction } from "./transaction";
 import { progressStatesFor } from "./work-states";
@@ -322,6 +338,178 @@ describe("decision_pending derivation (person-scoped arms only)", () => {
     const flags = await flagsOf([taro.id, hanako.id]);
     expect(flags.get(taro.id)?.decisionPending).toBe(false);
     expect(flags.get(hanako.id)?.decisionPending).toBe(true);
+  });
+});
+
+describe("proposals of terms in talent pools", () => {
+  async function poolFor(...people: Person[]) {
+    const jobId = await seedJob();
+    const pool = await saveTalentPool(
+      t.db,
+      context(),
+      { personId: hoshino.id },
+      { name: "Design" },
+    );
+    for (const person of people) {
+      await t.db
+        .update(persons)
+        .set({ resume: { ...person.resume, mobility: "open_to_move", openToWork: true } })
+        .where(eq(persons.id, person.id));
+      await surfaceForTest(t.db, { organizationId, personId: person.id, jobId });
+      await addTalentPoolMember(t.db, context(), {
+        poolId: pool.id,
+        personId: person.id,
+        source: "manual",
+      });
+    }
+    return { poolId: pool.id, jobId };
+  }
+
+  async function proposeTerms(person: Person, jobId: string, org = organizationId) {
+    await seedEngineExposure(
+      t.db,
+      { organizationId: org },
+      { personToken: person.subjectToken, jobId },
+    );
+    const proposal = await proposeJobs(
+      t.db,
+      { organizationId: org },
+      {
+        actorToken: hoshino.subjectToken,
+        personToken: person.subjectToken,
+        jobIds: [],
+        terms: true,
+      },
+    );
+    if (!proposal.terms) throw new Error("Expected a proposal of terms");
+    return proposal.terms.agreementId;
+  }
+
+  it("moves the candidate from considering to in contact as soon as they accept, before any message or interview", async () => {
+    const { poolId, jobId } = await poolFor(taro, hanako);
+    const viewer = { personId: hoshino.id };
+    const members = async (filter: "considering" | "in_contact") =>
+      (
+        await listPoolMembersForViewer(t.db, context(), viewer, {
+          poolId,
+          filter,
+          viewerToken: hoshino.subjectToken,
+          surface: "web:talent-pool",
+        })
+      ).map(({ personId, contacted }) => ({ personId, contacted }));
+    const counts = () => workStateCountsForPool(t.db, context(), viewer, poolId);
+    const uncontacted = async () =>
+      first(await listTalentPools(t.db, context(), viewer)).aggregates.uncontacted;
+    const agreementId = await proposeTerms(taro, jobId);
+    expect((await flagsOf([taro.id])).get(taro.id)).toEqual({
+      considering: true,
+      inContact: false,
+      decisionPending: false,
+    });
+    expect(await members("considering")).toEqual([{ personId: taro.id, contacted: false }]);
+    expect(await members("in_contact")).toEqual([]);
+    expect(await counts()).toMatchObject({ considering: 1, inContact: 0 });
+    expect(await uncontacted()).toBe(2);
+
+    await answerProposal(t.db, {
+      personToken: taro.subjectToken,
+      organizationId,
+      agreementId,
+      answer: "interested",
+    });
+    expect((await flagsOf([taro.id])).get(taro.id)).toEqual({
+      considering: false,
+      inContact: true,
+      decisionPending: false,
+    });
+    expect(await members("considering")).toEqual([]);
+    expect(await members("in_contact")).toEqual([{ personId: taro.id, contacted: true }]);
+    expect(await counts()).toMatchObject({ considering: 0, inContact: 1 });
+    expect(await uncontacted()).toBe(1);
+
+    await seedInterest({
+      personToken: taro.subjectToken,
+      jobId,
+      direction: "job_to_person",
+      kind: "offered",
+    });
+    expect(await counts()).toMatchObject({ considering: 0, inContact: 1 });
+  });
+
+  it("ignores a pass, a missing recorder and another company's proposal and chat", async () => {
+    const { poolId, jobId } = await poolFor(taro, hanako, jiro);
+    await answerProposal(t.db, {
+      personToken: taro.subjectToken,
+      organizationId,
+      agreementId: await proposeTerms(taro, jobId),
+      answer: "pass",
+    });
+    const orphan = await proposeTerms(hanako, jobId);
+    await t.db
+      .update(agreements)
+      .set({ recordedByPersonId: null })
+      .where(eq(agreements.id, orphan));
+
+    await t.db
+      .insert(orgMemberships)
+      .values({ organizationId: otherOrganizationId, personId: hoshino.id, role: "member" });
+    const otherJob = await seedJob({ organizationId: otherOrganizationId });
+    const agreementId = await proposeTerms(jiro, otherJob, otherOrganizationId);
+    const counts = () => workStateCountsForPool(t.db, context(), { personId: hoshino.id }, poolId);
+    expect(await counts()).toMatchObject({ members: 3, considering: 0, inContact: 0 });
+    await answerProposal(t.db, {
+      personToken: jiro.subjectToken,
+      organizationId: otherOrganizationId,
+      agreementId,
+      answer: "interested",
+    });
+    expect(await counts()).toMatchObject({ members: 3, considering: 0, inContact: 0 });
+    for (const flags of (await flagsOf([taro.id, hanako.id, jiro.id])).values()) {
+      expect(flags).toMatchObject({ considering: false, inContact: false });
+    }
+  });
+
+  it("keeps prior readable contact when the topic turns to terms and hides confidential periods", async () => {
+    const { poolId, jobId } = await poolFor(taro, hanako);
+    const stranger = await seedMember("Another Staff Member", "member");
+    const privateJob = await seedJob({ title: "Restricted" });
+    await setJobAssigneeOnly(t.db, context(), {
+      jobId: privateJob,
+      assigneeOnly: true,
+      actorPersonId: hoshino.id,
+    });
+    const threadId = await seedThread(taro.id, jobId);
+    await switchThreadTopic(t.db, { threadId, topic: { kind: "job", ref: privateJob } });
+    const privateThread = await seedThread(hanako.id, privateJob);
+    const terms = await proposeTerms(taro, jobId);
+    const hidden = await proposeTerms(hanako, jobId);
+    const viewer = { personId: stranger.id };
+    const counts = () => workStateCountsForPool(t.db, context(), viewer, poolId);
+    // A proposal has no period before it is linked to a chat. Only Taro has readable contact.
+    expect(await counts()).toMatchObject({ considering: 1, inContact: 1 });
+    // Model an open proposal restricted to a chat period. The normal writer
+    // attaches the chat only on acceptance, so exercise this boundary directly.
+    await t.db.update(agreements).set({ threadId: privateThread }).where(eq(agreements.id, hidden));
+    expect(await counts()).toMatchObject({ considering: 0, inContact: 1 });
+    for (const [person, agreementId] of [
+      [taro, terms],
+      [hanako, hidden],
+    ] as const) {
+      await answerProposal(t.db, {
+        personToken: person.subjectToken,
+        organizationId,
+        agreementId,
+        answer: "interested",
+      });
+    }
+    const flags = await progressStatesFor(t.db, context(), [taro.id, hanako.id], viewer);
+    expect(flags.get(taro.id)?.inContact).toBe(true);
+    expect(flags.get(hanako.id)).toMatchObject({ inContact: false, considering: false });
+    expect(await counts()).toMatchObject({ considering: 0, inContact: 1 });
+    expect(first(await listTalentPools(t.db, context(), viewer)).aggregates.uncontacted).toBe(1);
+    expect(
+      await workStateCountsForPool(t.db, context(), { personId: hoshino.id }, poolId),
+    ).toMatchObject({ considering: 0, inContact: 2 });
   });
 });
 
