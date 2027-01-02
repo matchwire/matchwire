@@ -485,6 +485,89 @@ describe("loader projection of openRequests", () => {
   });
 });
 
+describe("member pages", () => {
+  it("clamps to the last matching page before loading the rows and badges", async () => {
+    const { cookie } = await staffSession();
+    const pool = await saveTalentPool(
+      t.db,
+      { organizationId },
+      { personId: null },
+      { name: "Large pool" },
+    );
+    const read = (query: string) => runLoader(cookie, pool.id, query);
+    expect(await read("?page=3")).toMatchObject({ page: 1, total: 0, members: [] });
+    const members = await t.db
+      .insert(persons)
+      .values(
+        Array.from({ length: 51 }, (_, i) => ({
+          name: `Member ${i}`,
+          resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: `Member ${i}` } },
+        })),
+      )
+      .returning();
+    const oldest = first(members);
+    const add = async (people: typeof members) =>
+      t.db.insert(talentPoolMembers).values(
+        people.map(({ id }) => ({
+          organizationId,
+          poolId: pool.id,
+          personId: id,
+          source: "manual" as const,
+        })),
+      );
+    await add(members.slice(0, 50));
+    expect(await read("?page=2")).toMatchObject({ page: 1, pageSize: 50, total: 50 });
+    await add(members.slice(50));
+    // In a batch all creation times tie. Give one member an earlier timestamp.
+    await t.db
+      .update(talentPoolMembers)
+      .set({ createdAt: new Date(Date.now() - 60_000) })
+      .where(eq(talentPoolMembers.personId, oldest.id));
+    await surfaceForTest(t.db, { organizationId, personId: oldest.id });
+    await saveCandidateEvaluation(
+      t.db,
+      { organizationId },
+      { personId: null },
+      { personId: oldest.id, grade: "A" },
+    );
+    for (const query of ["", "?page=-1", "?page=invalid"]) {
+      const data = await read(query);
+      expect(data).toMatchObject({ page: 1, total: 51, evaluations: {} });
+      expect(data).toHaveProperty("members.length", 50);
+    }
+    expect(await read("?filter=unknown&page=999")).toMatchObject({
+      page: 2,
+      total: 51,
+      filter: "all",
+      members: [{ personId: oldest.id }],
+      evaluations: { [oldest.id]: { grade: "A" } },
+    });
+    expect(await read("?filter=evaluated&page=2")).toMatchObject({
+      page: 1,
+      total: 1,
+      members: [{ personId: oldest.id }],
+    });
+  });
+
+  it("hides other organizations' pools and redirects a stale session to sign-in", async () => {
+    const { cookie, personId } = await staffSession();
+    const other = first(
+      await t.db.insert(organizations).values({ name: "Another company" }).returning(),
+    );
+    const pool = await saveTalentPool(
+      t.db,
+      { organizationId: other.id },
+      { personId: null },
+      { name: "Other pool" },
+    );
+    const visit = () => runLoader(cookie, pool.id, "?page=2");
+    expect(statusOf(await thrownBy(visit))).toBe(404);
+    await t.db.delete(persons).where(eq(persons.id, personId));
+    const response = (await thrownBy(visit)) as Response;
+    expect(response.headers.get("location")).toMatch(/^\/org\/signin/);
+  });
+});
+
 describe("matches counts to results for all six filters", () => {
   it("every option count equals its applied result rows, and unknown filters fold to all", async () => {
     const { cookie, personId: staffId } = await staffSession();
@@ -559,25 +642,17 @@ describe("matches counts to results for all six filters", () => {
     };
     const all = (await runLoader(cookie, pool.id)) as Result;
     expect(all.filterCounts).toEqual({
-      members: 3,
+      all: 3,
       unevaluated: 2,
       evaluated: 1,
       considering: 1,
-      inContact: 1,
-      decisionPending: 0,
+      in_contact: 1,
+      decision_pending: 0,
     });
-    // Each option's preview count IS its applied result's row count (within the cap).
-    const cases: [string, string][] = [
-      ["all", "members"],
-      ["unevaluated", "unevaluated"],
-      ["evaluated", "evaluated"],
-      ["considering", "considering"],
-      ["in_contact", "inContact"],
-      ["decision_pending", "decisionPending"],
-    ];
-    for (const [filter, countKey] of cases) {
+    for (const [filter, count] of Object.entries(all.filterCounts)) {
       const result = (await runLoader(cookie, pool.id, `?filter=${filter}`)) as Result;
-      expect(result.members).toHaveLength(all.filterCounts[countKey] as number);
+      expect(result.members).toHaveLength(count);
+      expect(result).toMatchObject({ total: count });
     }
     const consideringOnly = (await runLoader(cookie, pool.id, "?filter=considering")) as Result;
     expect(consideringOnly.members.map((member) => member.personId)).toEqual([considering.id]);
@@ -613,6 +688,8 @@ describe("quick grade keeps the in-progress selection", () => {
     form.set("personId", alpha.id);
     form.set("grade", "A");
     form.set("filter", "unevaluated");
+    form.set("page", "2");
+    form.append("selected", alpha.id);
     form.append("selected", alpha.id);
     form.append("selected", beta.id);
     form.append("selected", "garbage-not-a-uuid");
@@ -633,6 +710,7 @@ describe("quick grade keeps the in-progress selection", () => {
     expect(response.status).toBe(302);
     const location = new URL(response.headers.get("location") ?? "", "http://localhost");
     expect(location.pathname).toBe(`/pools/${pool.id}`);
+    expect(location.searchParams.get("page")).toBe("2");
     expect(location.searchParams.get("filter")).toBe("unevaluated");
     expect(location.searchParams.getAll("selected").sort()).toEqual([alpha.id, beta.id].sort());
   });

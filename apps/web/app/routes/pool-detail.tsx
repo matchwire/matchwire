@@ -1,4 +1,3 @@
-import type { PoolWorkStateCounts } from "@matchwire/db";
 import {
   EVALUATION_GRADES,
   EVALUATION_REQUEST_ITEMS_MAX,
@@ -17,6 +16,7 @@ import {
   useFetcher,
   useSearchParams,
 } from "react-router";
+import { sanitizeRealmReturnTo } from "../auth/return-to.server";
 import { evaluationRefusalLabel } from "../components/evaluation-labels";
 import { EvaluationRequestFormFields } from "../components/evaluation-request-form";
 import {
@@ -36,6 +36,8 @@ import { workStateFilterOf, workStateFilters } from "../components/work-state-la
 import { cn, STANDALONE_LINK_CLASSES } from "../components/ui/cn";
 import { Disclosure, DisclosureContent, DisclosureTrigger } from "../components/ui/disclosure";
 import { EmptyState } from "../components/ui/empty-state";
+import { Pagination, PaginationRange } from "../components/ui/pagination";
+import { clampPage, pageCountOf } from "../lib/page-param";
 import { PageHeader } from "../components/ui/page-header";
 import { toast, type ToastOptions, UNDO_TOAST_MS } from "../components/ui/toast";
 import { ListDetailPanel } from "../components/list-detail-panel";
@@ -54,7 +56,7 @@ import { getInstance } from "../i18n/i18next.server";
 import { useDeviceTimeZone } from "../lib/use-device-time-zone";
 import { formatZonedShortDate } from "../lib/zoned-time";
 import { requireFullStaff } from "../org.server";
-import { addMember, loadPoolDetail, removeMember } from "../pools.server";
+import { addMember, FILTER_COUNT_KEYS, loadPoolDetail, removeMember } from "../pools.server";
 import { signOutStaffHeaders } from "../staff-session.server";
 import { useSendFailed } from "../lib/use-send-failed";
 import type { Route } from "./+types/pool-detail";
@@ -76,39 +78,37 @@ export function meta({ loaderData }: Route.MetaArgs) {
  * vocabulary, so member rows carry no provenance chip and the rail no
  * breakdown by source (D-053).
  */
-/**
- * URL-selection cap: mirrors the server render cap (`POOL_MEMBER_CAP` in
- * `pools.server.ts` — a server-only module, so the value is restated here for
- * the client bundle): the shown list never exceeds it, so a longer handmade
- * `?selected=` list is noise, not a selection.
- */
-const SELECTED_URL_CAP = 50;
 
-/** Parse `?selected=` into the canonical selection: UUID-valid, deduped, capped. */
-function parseSelected(searchParams: URLSearchParams): string[] {
-  const valid = searchParams.getAll("selected").filter((value) => STRICT_UUID_PATTERN.test(value));
-  return [...new Set(valid)].slice(0, SELECTED_URL_CAP);
+/** Selections can span pages, up to the limit of one evaluation request. */
+export function poolSelection(values: readonly FormDataEntryValue[]): string[] {
+  const selected = new Set<string>();
+  for (const value of values) {
+    if (typeof value === "string" && STRICT_UUID_PATTERN.test(value))
+      selected.add(value.toLowerCase());
+    if (selected.size === EVALUATION_REQUEST_ITEMS_MAX) break;
+  }
+  return [...selected];
 }
 
-/** Filter value → the ledger count field that previews it (`all` previews everyone). */
-const FILTER_COUNT_KEYS = {
-  all: "members",
-  unevaluated: "unevaluated",
-  evaluated: "evaluated",
-  considering: "considering",
-  in_contact: "inContact",
-  decision_pending: "decisionPending",
-} as const satisfies Record<WorkStateFilter, keyof PoolWorkStateCounts>;
+function poolHref(poolId: string, filter: WorkStateFilter, selected: string[], page = 1) {
+  const params = new URLSearchParams();
+  if (filter !== "all") params.set("filter", filter);
+  if (page > 1) params.set("page", String(page));
+  for (const id of selected) params.append("selected", id);
+  const query = params.toString();
+  return `/pools/${poolId}${query === "" ? "" : `?${query}`}`;
+}
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const session = await requireFullStaff(request, context);
   const { t } = getInstance(context);
   const orgContext = { organizationId: session.organizationId };
-  const filter = workStateFilterOf(new URL(request.url).searchParams.get("filter"));
+  const { searchParams } = new URL(request.url);
   const detail = await loadPoolDetail(orgContext, {
     poolId: params.poolId,
     viewerPersonId: session.personId,
-    filter,
+    filter: workStateFilterOf(searchParams.get("filter")),
+    page: searchParams.get("page"),
   });
   if (detail === null) {
     throw redirect("/org/signin", { headers: await signOutStaffHeaders(request) });
@@ -133,6 +133,9 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
       : detail.pool;
   return {
     ...detail,
+    filterCounts: Object.fromEntries(
+      Object.entries(FILTER_COUNT_KEYS).map(([key, field]) => [key, detail.filterCounts[field]]),
+    ),
     pool,
     metaTitle: t("candidates:poolDetail.metaTitle", { poolName: pool.name }),
     requestForm,
@@ -189,24 +192,6 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     // revalidation refreshes the row. Marker-less posts keep the sanitized
     // redirect round-trip below.
     const panelMode = form.get("_panel") === "1";
-    // Sanitize the round-tripped filter BEFORE it lands in the redirect URL
-    // (a forged hidden-input value must never reach the address bar).
-    const filter = sanitizedFilter(form);
-    // The selection rides the same round trip (the URL is its truth — a
-    // quick grade must not wipe an in-progress bulk hand), sanitized like
-    // the filter: UUID-validated, deduped, capped.
-    const backParams = new URLSearchParams();
-    if (filter !== "all") backParams.set("filter", filter);
-    const roundTrippedSelection = form
-      .getAll("selected")
-      .filter((value): value is string => typeof value === "string");
-    for (const id of parseSelected(
-      new URLSearchParams(roundTrippedSelection.map((value) => ["selected", value])),
-    )) {
-      backParams.append("selected", id);
-    }
-    const backQuery = backParams.toString();
-    const back = `/pools/${poolId}${backQuery === "" ? "" : `?${backQuery}`}`;
     // Accept exactly the shared grade vocabulary plus "clear" — the button
     // row and this gate both derive from EVALUATION_GRADES (one definition).
     const rawGrade = form.get("grade");
@@ -223,7 +208,15 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       return data({ error: evaluationRefusalLabel(t, result.refused) }, { status: 400 });
     }
     if (panelMode) return { ok: true as const };
-    throw redirect(back);
+    const rawPage = form.get("page");
+    const page = clampPage(typeof rawPage === "string" ? rawPage : null, Number.MAX_SAFE_INTEGER);
+    const back = poolHref(
+      poolId,
+      sanitizedFilter(form),
+      poolSelection(form.getAll("selected")),
+      page,
+    );
+    throw redirect(sanitizeRealmReturnTo("staff", back) ?? "/pools");
   }
 
   // Bulk evaluation requests route selected members through the single
@@ -333,6 +326,9 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
   const { t, i18n } = useTranslation("candidates");
   const {
     pool,
+    page,
+    pageSize,
+    total,
     members,
     evaluations,
     filter,
@@ -422,11 +418,11 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
   // The bulk hand: row checkboxes are the ONE selection surface; the request
   // card posts the selection as hidden entries through the single writer.
   // The selection's truth is the URL — repeated `?selected=` params
-  // (UUID-validated, deduped, capped at the render cap) survive reload,
+  // (UUID-validated, deduped, limited to one request) survive reload,
   // share, and back. Selection toggles REPLACE the history entry (a
   // selection is not a place); filter moves PUSH (a view change is).
   const [searchParams, setSearchParams] = useSearchParams();
-  const urlSelected = useMemo(() => parseSelected(searchParams), [searchParams]);
+  const urlSelected = useMemo(() => poolSelection(searchParams.getAll("selected")), [searchParams]);
   // The local mirror paints the toggle INSTANTLY (a URL navigation resolves a
   // beat later); the URL stays the durable truth, and external moves
   // (back/forward, filter links) re-seed the mirror below.
@@ -441,7 +437,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
     if (urlSelected.length === 0) setBulkOpen(false);
   }, [urlSelected]);
   const writeSelected = (next: string[]) => {
-    const capped = [...new Set(next)].slice(0, SELECTED_URL_CAP);
+    const capped = poolSelection(next);
     setSelected(capped);
     if (capped.length === 0) setBulkOpen(false);
     setSearchParams(
@@ -457,9 +453,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
     );
   };
   const toggleSelected = (personId: string, on: boolean) => {
-    writeSelected(
-      on ? [...new Set([...selected, personId])] : selected.filter((id) => id !== personId),
-    );
+    writeSelected(on ? [...selected, personId] : selected.filter((id) => id !== personId));
   };
 
   // The member door: the row opens the candidate panel over
@@ -468,15 +462,15 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
   // through the panel's link to open the full page.
   const memberDoorHref = (personId: string) =>
     panelOpenHref(`/pools/${pool.id}`, searchParams, personId);
-  // Filter moves carry the current selection (and PUSH — see the selection
-  // comment above); `all` keeps the canonical bare URL.
-  const filterHref = (value: WorkStateFilter) => {
-    const params = new URLSearchParams();
-    if (value !== "all") params.set("filter", value);
-    for (const id of selected) params.append("selected", id);
-    const qs = params.toString();
-    return `/pools/${pool.id}${qs === "" ? "" : `?${qs}`}`;
-  };
+  // A new filter starts at the first page. Both links close the detail panel.
+  const filterHref = (value: WorkStateFilter) => poolHref(pool.id, value, selected);
+  const pageCount = pageCountOf(total, pageSize);
+  const atLimit = selected.length === EVALUATION_REQUEST_ITEMS_MAX;
+  const limitNote = (
+    <span className="text-fg-faint text-sub" data-testid="bulk-max-note">
+      {t("poolDetail.bulkMax", { max: String(EVALUATION_REQUEST_ITEMS_MAX) })}
+    </span>
+  );
   const canRequest = requestForm.members.length > 0 && requestForm.jobs.length > 0;
 
   return (
@@ -508,7 +502,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
             // §6-1 static counts: the option's TRUE total from the loader's own
             // ledger pass — the option preview IS the result preview, because
             // the options are immediately-applied links.
-            const count = filterCounts[FILTER_COUNT_KEYS[entry.value]];
+            const count = filterCounts[entry.value];
             const selected = entry.value === filter;
             const label = (
               <>
@@ -574,6 +568,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
                   <span className="text-fg-muted text-sub" data-testid="bulk-count">
                     {t("poolDetail.bulkSelected", { selected: selected.length })}
                   </span>
+                  {atLimit ? limitNote : null}
                   {canRequest ? (
                     <DisclosureTrigger asChild>
                       <Button
@@ -633,10 +628,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
                       >
                         {t("common:action.cancel")}
                       </Button>{" "}
-                      {/* The honest cap line — the choke's number, verbatim. */}
-                      <span className="text-fg-faint text-sub" data-testid="bulk-max-note">
-                        {t("poolDetail.bulkMax", { max: String(EVALUATION_REQUEST_ITEMS_MAX) })}
-                      </span>
+                      {atLimit ? null : limitNote}
                     </div>
                   </Form>
                 ) : null}
@@ -645,6 +637,14 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
 
             <section className="space-y-3">
               <h2 className={SECTION_HEADING_CLASSES}>{t("poolDetail.membersHeading")}</h2>
+              {pageCount > 1 ? (
+                <PaginationRange
+                  total={total}
+                  page={page}
+                  pageSize={pageSize}
+                  shownCount={members.length}
+                />
+              ) : null}
               {members.length === 0 ? (
                 <EmptyState
                   title={t("poolDetail.membersEmpty")}
@@ -666,6 +666,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
                       .join(t("common:separator.list"));
                     const evaluation = evaluations[member.personId];
                     const pending = openRequests[member.personId];
+                    const checked = selected.includes(member.personId);
                     return (
                       <li
                         key={member.personId}
@@ -674,7 +675,8 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
                       >
                         <Checkbox
                           className="mt-1"
-                          checked={selected.includes(member.personId)}
+                          checked={checked}
+                          disabled={atLimit && !checked}
                           onChange={(event) =>
                             toggleSelected(member.personId, event.currentTarget.checked)
                           }
@@ -830,6 +832,11 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
                   })}
                 </ul>
               )}
+              <Pagination
+                page={page}
+                pageCount={pageCount}
+                hrefFor={(target) => poolHref(pool.id, filter, selected, target)}
+              />
             </section>
           </div>
 
@@ -853,7 +860,7 @@ export default function PoolDetailPage({ loaderData, actionData }: Route.Compone
           </aside>
         </div>
         {/* The candidate panel over this list: rows = the shown
-          member order (the render cap applied), job context = the pool's
+          member order on this page, job context = the pool's
           own job when it has one. */}
         <ListDetailPanel
           accept={["candidate"]}

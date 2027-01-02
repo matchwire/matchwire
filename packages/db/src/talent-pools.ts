@@ -617,6 +617,8 @@ export interface ListPoolMembersForViewerInput {
   viewerToken: string;
   /** Optional member filter (the work-state registry's 6 values); omitted means all members. */
   filter?: WorkStateFilter;
+  /** Skip this many matching members before applying the limit. */
+  offset?: number;
   /** Optional display cap, applied AFTER the filter; omitted = uncapped. */
   limit?: number;
 }
@@ -628,7 +630,7 @@ export interface ListPoolMembersForViewerInput {
  * {@link listTalentPoolMembers} (added-desc order) + {@link evaluationStatesFor}
  * (bulk badge lookup over ALL members — the filter needs every state; the
  * progress flags load the same way, and only when a progress filter asks),
- * then `filter`/`limit` cut the shown set, and ONLY the shown set is
+ * then `filter`, `offset` and `limit` select the page, and ONLY the shown set is
  * logged via `recordShownImpressions` (`itemRef` = `subject_token`, ranker
  * {@link POOL_MEMBER_RANKER_VERSION} stamped here, exposure-or-fail; an
  * empty shown set logs nothing). `pool_not_found` propagates from the member
@@ -658,7 +660,11 @@ export async function listPoolMembersForViewer(
   const filtered = members.filter((member) =>
     matchesWorkStateFilter(filter, states.get(member.personId), progress.get(member.personId)),
   );
-  const shown = input.limit === undefined ? filtered : filtered.slice(0, input.limit);
+  const offset = input.offset ?? 0;
+  const shown = filtered.slice(
+    offset,
+    input.limit === undefined ? undefined : offset + input.limit,
+  );
   await recordShownImpressions(db, context, {
     viewerToken: input.viewerToken,
     itemKind: "person",
