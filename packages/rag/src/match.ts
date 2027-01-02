@@ -13,6 +13,7 @@ import {
   matchEligibilitySql,
   sideJobAcceptedSql,
   persons,
+  organizations,
   profileVersions,
   readForwardRankings,
   resolveCandidateIdentities,
@@ -785,8 +786,9 @@ export async function matchJobsForPerson(
       },
       loadCounterparts: async (tx, ownerIds) => {
         const rows = await tx
-          .select({ id: jobs.id, posting: jobs.posting })
+          .select({ id: jobs.id, posting: jobs.posting, organizationName: organizations.name })
           .from(jobs)
+          .innerJoin(organizations, eq(organizations.id, jobs.organizationId))
           .where(
             and(
               inArray(jobs.id, ownerIds),
@@ -827,10 +829,11 @@ export async function matchJobsForPerson(
             ),
           );
         return new Map(
-          rows.map((row) => [
-            row.id,
-            { itemRef: row.id, doc: jobPostingSchema.parse(row.posting) },
-          ]),
+          rows.map((row) => {
+            const doc = jobPostingSchema.parse(row.posting);
+            doc.hiringOrganization.name = row.organizationName;
+            return [row.id, { itemRef: row.id, doc }] as const;
+          }),
         );
       },
       buildProposal: (candidate, job, score, rationale) => ({ candidate, job, score, rationale }),

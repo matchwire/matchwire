@@ -161,10 +161,9 @@ export const jobSearchFacetsSchema = z
 export type JobSearchFacets = z.infer<typeof jobSearchFacetsSchema>;
 
 /**
- * One job-level free-word search hit: the published posting, its best-chunk
- * score, and that chunk's text as deterministic evidence (the ADR-0072
- * rationale posture — evidence is a pure function of retrieval, no model in
- * the loop).
+ * Search returns the published posting with the current employer name.
+ * A generated title follows the same rule even when the index still
+ * contains the old name. Quoted text stays as indexed.
  */
 export const jobSearchHitSchema = z
   .strictObject({
@@ -179,8 +178,8 @@ export const jobSearchHitSchema = z
           "company-name hits carry 1.",
       ),
     snippet: writtenBy("company", z.string().min(1)).describe(
-      "Deterministic retrieval evidence: the strongest-matching chunk's text for a dense hit, " +
-        "the company name that matched for a company-name hit.",
+      "The company name that matched, or the best matching passage for a dense hit. " +
+        "A generated title shows the current employer name.",
     ),
     matchedName: writtenBy("company", z.string().min(1).max(STRING_SHORT_MAX_LENGTH))
       .optional()

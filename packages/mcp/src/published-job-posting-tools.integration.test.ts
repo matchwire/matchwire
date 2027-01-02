@@ -198,7 +198,9 @@ describe("get_published_job_posting", () => {
       { organizationId: otherOrganizationId },
       { profile: { schemaVersion: COMPANY_PROFILE_VERSION } },
     );
-    expect(outputOf(await read({ jobId: elsewhere })).companyIntro).toBeNull();
+    const other = outputOf(await read({ jobId: elsewhere }));
+    expect(other.companyIntro).toBeNull();
+    expect(other.posting.hiringOrganization.name).toBe("Different Company");
   });
 
   it("the company's posting and intro reach the person's agent behind the mark that names both", async () => {

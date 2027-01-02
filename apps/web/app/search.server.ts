@@ -317,7 +317,7 @@ export async function loadCandidatePostingView(
 ): Promise<CandidatePostingView | null> {
   if (!UUID_PATTERN.test(input.jobId)) return null;
   const db = getDb();
-  const job = await getJobPosting(db, context, CANDIDATE_OR_ENGINE_VIEWER, input.jobId);
+  const job = await getJobPosting(db, context, CANDIDATE_OR_ENGINE_VIEWER, input.jobId, "current");
   if (job === null || job.publishedAt === null) return null;
   // Read the seat only after publication. Its own state comes first.
   // One gate answer covers the posting and the same owner's other jobs.
