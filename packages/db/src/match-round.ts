@@ -259,9 +259,10 @@ async function previousRoundInTx(
  * The person's round, drawn if empty: the ONE read every
  * candidate face takes. Inside the caller's transaction (or its own), under
  * the per-person advisory lock `match-round:<personId>` — two faces reading
- * at once draw once. While cards stand, they are returned as they are,
- * whatever the person's intentions say now. When none stands and the person's
- * two intentions keep the person in matching ({@link deriveMatchingLens}), the
+ * at once draw once. While cards stand, they are returned as they are. No card
+ * stands while the person's two intentions leave the person outside matching
+ * (`match-cards.ts`), and nothing is drawn then either. When none stands and
+ * the intentions keep the person in matching ({@link deriveMatchingLens}), the
  * reserve is derived under that lens, jobs without a free place and paused
  * organizations are passed over, the first {@link MATCH_ROUND_SIZE} become
  * the next round (`round` = previous + 1, `position` = the draw's order) and

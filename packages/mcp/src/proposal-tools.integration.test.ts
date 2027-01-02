@@ -901,7 +901,7 @@ describe("a person outside matching takes a new proposal only where they came to
         expect(terms.details).toEqual({ jobIds: [], terms: true });
 
         expect(await written()).toEqual(before);
-        // What already stands is the person's to answer: the switch closes no card.
+        // The switch closes no card: the row stays as it was and stands on neither side meanwhile.
         expect(await t.db.select().from(matchCards)).toEqual(cards);
       } finally {
         await close();
