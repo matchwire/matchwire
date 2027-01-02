@@ -1277,7 +1277,9 @@ function EngagementBoardZone({
           <DisclosureContent className="mt-2 flex flex-col gap-2">
             {withSeatDoors(ended).map(({ row: endedEngagement, seat }) => (
               <Link
-                key={seat.key}
+                // One job can have two ended records: a withdrawal, then the
+                // company's pass on the interest shown again.
+                key={`${seat.key}:${endedEngagement.endedAt.getTime()}`}
                 to={seat.href}
                 className={cn(CARD_LINK_CLASSES, "rounded-card", FOCUS_RING)}
                 data-testid={`home-ended-${seat.key}`}

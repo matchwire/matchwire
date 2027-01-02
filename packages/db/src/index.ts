@@ -132,6 +132,11 @@ export {
   type SharingEndSweepResult,
   sweepEndedSharing,
 } from "./sharing-end";
+export {
+  canRenewInterest,
+  listWithdrawnSelections,
+  type WithdrawnSelection,
+} from "./renewed-interest";
 export { pruneSelectionDeadlines } from "./erased-selection-counts";
 export {
   type CandidateProposalDetail,

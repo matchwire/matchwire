@@ -6,8 +6,10 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { localeTestInstance } from "../i18n/test-instance";
 import { AMBER_BUTTON_CLASSES } from "../components/ui/button";
+import enDecisions from "../locales/en/decisions.json";
 import enIntent from "../locales/en/intent.json";
 import enJobs from "../locales/en/jobs.json";
+import enSearch from "../locales/en/search.json";
 import jaIntent from "../locales/ja/intent.json";
 import jaJobs from "../locales/ja/jobs.json";
 import jaSearch from "../locales/ja/search.json";
@@ -698,6 +700,104 @@ describe("/search/:jobId intent actions", () => {
       expect(today).toContain('data-testid="verb-interested"');
       expect(today).toContain('data-testid="posting-note"');
       expect(today).not.toContain('data-testid="verb-withdraw-interest"');
+    }
+  });
+
+  it("after a withdrawal shows the chat, the chips, the sent note, the box and one button in that order", () => {
+    const markup = renderJob(
+      {
+        ...baseData,
+        mine: { strong: "interested" },
+        mutual: true,
+        canRenew: true,
+        note: "I like your roadmap.",
+        candidacy: { candidacyId: CANDIDACY_ID, state: "withdrawn", active: false },
+        threadId: THREAD_ID,
+      },
+      undefined,
+      "en",
+    );
+    const order = [
+      'id="posting-application"',
+      'data-testid="open-thread"',
+      'data-testid="my-verb"',
+      'data-testid="mutual-badge"',
+      'data-testid="my-withdrawn-selection"',
+      'data-testid="my-note"',
+      'data-testid="posting-note"',
+      'data-testid="verb-interested"',
+    ].map((mark) => markup.indexOf(mark));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const wording = texts(parseFragment(markup)).join(" ");
+    expect(wording).toContain(enDecisions.preview.renewal.replace("{company}", "Acme Ltd."));
+    expect(wording).toContain(enSearch.job.tellInterestedAgain);
+    expect(wording).toContain(enSearch.job.interestedAgainConsequenceOpens);
+    expect(wording).not.toContain(enSearch.job.interestedConsequenceMutualOpens);
+    expect(markup).not.toContain('data-testid="verb-withdraw-interest"');
+    const button = /<button[^>]*data-testid="verb-interested"[^>]*>/.exec(markup)?.[0] ?? "";
+    expect(button).not.toContain(AMBER_BUTTON_CLASSES[0]);
+    expect(button).toContain('aria-describedby="posting-application"');
+  });
+
+  it("after a withdrawal says that the name opens only when it does", () => {
+    for (const name of ["open", "private", "stopped"]) {
+      const markup = renderJob({
+        ...baseData,
+        mine: { strong: "interested" },
+        mutual: true,
+        canRenew: true,
+        interestPreview: { ...baseData.interestPreview, name },
+      });
+      expect(markup).toContain(jaSearch.job.interestedConsequence);
+      expect(markup).not.toContain(jaSearch.job.interestedAgainConsequenceOpens);
+    }
+  });
+
+  it("after a withdrawal words the name, contact and chat lines for this act, not for a mutual interest to come", () => {
+    const renewing = { ...baseData, mine: { strong: "interested" }, mutual: true, canRenew: true };
+    const { preview } = enDecisions;
+    for (const [email, phone, line] of [
+      ["opens", "opens", preview.renewalShareBoth],
+      ["opens", "private", preview.renewalShareEmail],
+      ["private", "opens", preview.renewalSharePhone],
+    ] as const) {
+      const interestPreview = { ...baseData.interestPreview, email, phone };
+      const wording = texts(
+        parseFragment(renderJob({ ...renewing, interestPreview }, undefined, "en")),
+      ).join(" ");
+      expect(wording).toContain(line);
+      expect(wording).toContain(preview.access.opensOnRenewal);
+      expect(wording).toContain(preview.renewalChat);
+      expect(wording).toContain(preview.renewalConditions);
+      for (const first of [
+        preview.shareBoth,
+        preview.shareEmail,
+        preview.sharePhone,
+        preview.access.opens,
+        preview.chat,
+        preview.conditions,
+      ]) {
+        expect(wording).not.toContain(first);
+      }
+    }
+  });
+
+  it("offers nothing on a mutual pair that cannot renew, whatever record stands", () => {
+    for (const candidacy of [null, "withdrawn", "declined"]) {
+      const markup = renderJob({
+        ...baseData,
+        mine: { strong: "interested" },
+        mutual: true,
+        canRenew: false,
+        candidacy: candidacy && { candidacyId: CANDIDACY_ID, state: candidacy, active: false },
+        threadId: THREAD_ID,
+      });
+      expect(markup).not.toContain('data-testid="verb-interested"');
+      expect(markup).not.toContain('data-testid="posting-note"');
+      expect(markup).not.toContain('data-testid="my-withdrawn-selection"');
+      expect(markup).not.toContain('id="posting-application"');
+      expect(markup).toContain('data-testid="open-thread"');
     }
   });
 

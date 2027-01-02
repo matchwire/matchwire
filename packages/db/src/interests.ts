@@ -89,6 +89,7 @@ import {
 } from "./notifications";
 import { listJobPostingSelectors } from "./job-posting";
 import { jobRecruitingSql } from "./job-recruitment";
+import { canRenewInterest, listWithdrawnSelections } from "./renewed-interest";
 import { candidateMatchingIntentSql, matchEligibilitySql } from "./match-eligibility";
 import { enqueueJobInTx } from "./queue";
 import {
@@ -352,14 +353,16 @@ export type RecordInterestChokeInput = RecordInterestInput & {
 
 export interface RecordInterestResult {
   interest: Interest;
-  /** The `mutual_interest` outcome row when this event completed the pair. */
+  /** The `mutual_interest` outcome row when this event completed the pair or renewed its interest. */
   outcome: MatchOutcome | null;
+  /** True ⇔ the person showed interest again after withdrawing from the job's selection (ADR-0142). */
+  renewed: boolean;
   /** The pair's folded state after this event. */
   state: PairInterestState;
   /**
    * The empty conversation the mutual transition opened (ADR-0142), present
-   * only when this event completed the pair AND the pair had no open chat
-   * and a resolvable, distinct employer counterpart.
+   * only when this event completed or renewed the pair AND the pair had no open
+   * chat and a resolvable, distinct employer counterpart.
    * Additive: absent on every non-opening write, so existing consumers (the
    * strict MCP `express_interest` output included) see the historical shape
    * bit-for-bit.
@@ -429,7 +432,8 @@ async function pairRows(
  *    state, and WHEN the strong states transition into mutual appends exactly one `match_outcomes` row
  *    (`mutual_interest`, `detail` = the two winning interest event ids) and opens the pair's empty
  *    conversation through `openThreadCore`, or makes the job the topic of the pair's open chat
- *    when one stands (mutual opens the conversation, ADR-0142).
+ *    when one stands (mutual opens the conversation, ADR-0142). The person's `interested` after they
+ *    withdrew from the job's selection does the same once per withdrawal (`listWithdrawnSelections`).
  * 3. AFTER commit, publishes the event's notifications via {@link publishInterestNotifications} (row-first,
  *    at-least-once): a publish failure returns `notificationsPublished: false` and never unwrites the rows.
  * 4. AFTER commit, when the event completed the pair, announces the mutual opening to the edition's
@@ -442,8 +446,9 @@ export async function recordInterest(
   input: RecordInterestChokeInput,
   channels: readonly NotificationChannel[] = defaultChannels(),
 ): Promise<RecordInterestResult> {
-  const { interest, outcome, state, openedThread } = await withTransaction(db, async (tx) =>
-    recordInterestCore(tx, context, input, channels),
+  const { interest, outcome, renewed, state, openedThread } = await withTransaction(
+    db,
+    async (tx) => recordInterestCore(tx, context, input, channels),
   );
 
   // Row-first, at-least-once: the committed rows stand; the caller re-issues
@@ -461,10 +466,11 @@ export async function recordInterest(
         channels,
       ),
   );
-  if (outcome !== null) await announceMutualOpening("recordInterest", interest);
+  if (outcome !== null && !renewed) await announceMutualOpening("recordInterest", interest);
   return {
     interest,
     outcome,
+    renewed,
     state,
     ...(openedThread !== undefined && { openedThread }),
     notificationsPublished,
@@ -477,8 +483,8 @@ export async function recordInterest(
  * proposal's mutual rows: the mutual opening is the milestone the edition's
  * after-commit hooks hear (ADR-0132), announced on the JOB's organization —
  * the row's, not the caller's — and only on the TRANSITION; a write onto an
- * already-mutual pair opened nothing and announces nothing (the caller's
- * `outcome === null`).
+ * already-mutual pair announces nothing (the caller's `outcome === null`, or
+ * `renewed`: a renewal is no first opening of the pair).
  */
 async function announceMutualOpening(
   seam: string,
@@ -518,6 +524,7 @@ async function recordInterestCore(
 ): Promise<{
   interest: Interest;
   outcome: MatchOutcome | null;
+  renewed: boolean;
   state: PairInterestState;
   /** See {@link RecordInterestResult.openedThread} — present only when the mutual transition opened the pair's conversation. */
   openedThread?: Thread;
@@ -613,6 +620,19 @@ async function recordInterestCore(
     await requireFrameAnswerInTx(tx, person.id, frameAxis, job.id);
   }
 
+  const prior = await pairRows(tx, job.organizationId, parsed.personToken, parsed.jobId);
+  const priorState = resolveInterestState(prior.map(toInterestEvent));
+  const occurredAt = parsed.occurredAt ?? new Date();
+  const renewed =
+    parsed.direction === "person_to_job" &&
+    parsed.kind === "interested" &&
+    (await answersWithdrawal(tx, {
+      personId: person.id,
+      jobId: job.id,
+      mutual: priorState.mutual,
+      occurredAt,
+    }));
+
   // The designation door (ADR-0137): the person's own `interested`
   // toward an organization they excluded from matching is rejected
   // while the exclusion is bound and active. This writes nothing — no
@@ -646,8 +666,11 @@ async function recordInterestCore(
     // The organization arm of the same gate (ADR-0133): the caller's answer
     // for the job's OWN organization, asked here after the seat and inside
     // the same locks, refuses with the seat's reason and sentence — the two
-    // stops are one face to the person, so nothing tells them apart.
+    // stops are one face to the person, so nothing tells them apart. A
+    // renewal is not asked: its relationship exists already, and this stop
+    // ends only relationships that are not mutual yet.
     if (
+      !renewed &&
       organizationMatchingPaused !== undefined &&
       (await organizationMatchingPaused(job.organizationId, tx, job.id))
     ) {
@@ -673,14 +696,10 @@ async function recordInterestCore(
     if (premise.size === 0) refuse("pair_not_formed");
   }
 
-  const prior = await pairRows(tx, job.organizationId, parsed.personToken, parsed.jobId);
-  const priorState = resolveInterestState(prior.map(toInterestEvent));
-
   // The pair's stream is append-IN-ORDER: an event backdated before an
   // existing event would make the write-time fold disagree with the
   // publish-time "up to this event" fold (lost/false notifications) —
   // refuse instead (ADR-0084).
-  const occurredAt = parsed.occurredAt ?? new Date();
   if (prior.some((event) => event.occurredAt.getTime() > occurredAt.getTime())) {
     refuse("occurred_at_out_of_order");
   }
@@ -750,7 +769,7 @@ async function recordInterestCore(
 
   let outcome: MatchOutcome | null = null;
   let openedThread: Thread | undefined;
-  if (!priorState.mutual && state.mutual) {
+  if (renewed || (!priorState.mutual && state.mutual)) {
     const personToJobInterestId = state.personToJob.strong?.eventId;
     const jobToPersonInterestId = state.jobToPerson.strong?.eventId;
     const [outcomeRow] = await tx
@@ -766,8 +785,9 @@ async function recordInterestCore(
       })
       .returning();
     outcome = outcomeRow ?? null;
-    // Mutual opens the conversation (ADR-0142): still inside the pair's
-    // advisory lock, so a concurrent cross-side completion cannot double-open.
+    // Mutual opens the conversation (ADR-0142), and so does a renewal when the
+    // pair's chat has closed: still inside the pair's advisory lock, so a
+    // concurrent cross-side completion cannot double-open.
     const chat = await openThreadOnMutual(tx, jobContext, {
       personId: person.id,
       jobId: parsed.jobId,
@@ -873,17 +893,35 @@ async function recordInterestCore(
   return {
     interest: interestRow,
     outcome,
+    renewed,
     state,
     ...(openedThread !== undefined && { openedThread }),
   };
 }
 
 /**
+ * Whether the person's `interested` at `occurredAt` renews a mutual interest
+ * whose selection they withdrew from. Read under the pair's lock, so the
+ * second of two presses finds the first one's outcome and renews nothing.
+ */
+async function answersWithdrawal(
+  tx: Transaction,
+  input: { personId: string; jobId: string; mutual: boolean; occurredAt: Date },
+): Promise<boolean> {
+  if (!input.mutual) return false;
+  const [selection] = await listWithdrawnSelections(tx, {
+    personIds: [input.personId],
+    jobIds: [input.jobId],
+  });
+  return canRenewInterest(selection, input.mutual) && input.occurredAt > selection.withdrawnAt;
+}
+
+/**
  * The chat leg of the mutual transition — a production composer of
  * `openThreadCore` and `switchThreadTopicCore` (the seat messaging.ts held
  * for the mutual-opens-the-conversation ruling, ADR-0135 → ADR-0142). Runs
- * ONLY on the transition, inside the pair's advisory lock and the caller's
- * transaction. The chat is ONE per candidate–company and the job is its
+ * ONLY on the transition and on a renewal after a withdrawal, inside the
+ * pair's advisory lock and the caller's transaction. The chat is ONE per candidate–company and the job is its
  * topic:
  *
  * - the pair's open chat exists (`findOpenThreadForPair`, the one resolver)
@@ -1265,6 +1303,10 @@ export async function passMatchCard(
  * - The event completed a mutual pair → `mutual_interest` to the candidate
  *   AND to the actor of the pair's winning employer-side `offered` event
  *   (dedupe `mutual_interest:<outcomeId>`), and NOT also `proposal_received`.
+ * - The person's `interested` renewed a mutual pair after a withdrawal → the
+ *   same kind to that staff member alone, keyed on the renewal's own outcome.
+ *   The outcome row names the event, so a repeated `interested`, which writes
+ *   none, notifies nobody.
  * - An `offered` TRANSITION short of mutual → `proposal_received` to the
  *   person through {@link publishProposalNotification} (subject the
  *   organization, dedupe `proposal:<organizationId>:<personToken>:<interestId>`);
@@ -1304,9 +1346,16 @@ export async function publishInterestNotifications(
     const stateAt = resolveInterestState(upTo);
     const statePrior = resolveInterestState(upTo.filter((candidate) => candidate.id !== event.id));
 
-    if (stateAt.mutual && !statePrior.mutual) {
-      // This event completed the pair. The outcome row was written in the same
-      // transaction; find it by the two winning event ids in its detail.
+    const completedPair = stateAt.mutual && !statePrior.mutual;
+    const repeatsInterested =
+      stateAt.mutual &&
+      statePrior.mutual &&
+      row.kind === "interested" &&
+      row.direction === "person_to_job";
+    if (completedPair || repeatsInterested) {
+      // This event completed the pair, or may have renewed it. The outcome row
+      // was written in the same transaction; find it by the two winning event
+      // ids in its detail.
       const winners = {
         personToJobInterestId: stateAt.personToJob.strong?.eventId,
         jobToPersonInterestId: stateAt.jobToPerson.strong?.eventId,
@@ -1330,6 +1379,7 @@ export async function publishInterestNotifications(
         );
       });
       if (outcome === undefined) {
+        if (repeatsInterested) return [];
         throw new RangeError(
           `no mutual_interest outcome recorded for interest ${interestId} — record the outcome before publishing`,
         );
@@ -1346,11 +1396,14 @@ export async function publishInterestNotifications(
 
       const results: PublishNotificationResult[] = [];
       // The person of the pair is addressed as the candidate; the staff
-      // member whose interest won is addressed as staff.
+      // member whose interest won is addressed as staff. A renewal is the
+      // person's own act, so it is told to the staff member alone.
       const addressees = [
-        { recipientToken: row.personToken, addressedTo: "candidate" },
-        { recipientToken: employerEvent.actorToken, addressedTo: "staff" },
-      ] as const;
+        ...(completedPair
+          ? [{ recipientToken: row.personToken, addressedTo: "candidate" as const }]
+          : []),
+        { recipientToken: employerEvent.actorToken, addressedTo: "staff" as const },
+      ];
       for (const { recipientToken, addressedTo } of addressees) {
         results.push(
           await publishNotification(
@@ -3724,7 +3777,8 @@ export async function listJobInterests(
     if (mutualUnmetOnly) {
       // The band's predicates evaluated in bulk — no per-row round-trips: a
       // candidacy in ANY state hands the pair to the pipeline (ended
-      // relations never re-surface), and a VOICED thread (≥1 message) hands
+      // relations never re-surface, unless the person renewed their interest
+      // after withdrawing), and a VOICED thread (≥1 message) hands
       // it to the conversation surfaces; a voiceless thread keeps its row —
       // the auto-opened conversation still waiting for a first voice
       // (ADR-0142). An erased person (no persons row) cannot be met.
@@ -3733,12 +3787,19 @@ export async function listJobInterests(
         .filter((id): id is string => id !== undefined);
       const candidacyIds = new Set<string>();
       const threadRows: { personId: string; threadId: string; createdAt: Date }[] = [];
+      const renewedAtByPersonId = new Map<string, Date>();
       if (personIds.length > 0) {
+        for (const selection of await listWithdrawnSelections(tx, { personIds, jobIds: [jobId] })) {
+          if (selection.renewedAt !== null) {
+            renewedAtByPersonId.set(selection.personId, selection.renewedAt);
+          }
+        }
         for (const row of await tx
           .select({
             personId: threadParticipants.personId,
             threadId: threads.id,
             createdAt: threads.createdAt,
+            closedAt: threads.closedAt,
           })
           .from(threads)
           .innerJoin(
@@ -3762,6 +3823,9 @@ export async function listJobInterests(
               )`,
             ),
           )) {
+          // A renewed interest is talked about in the open chat. What was said
+          // in a chat that closed before it is the ended selection's.
+          if (row.closedAt !== null && renewedAtByPersonId.has(row.personId)) continue;
           threadRows.push(row);
         }
         for (const row of await tx
@@ -3781,7 +3845,7 @@ export async function listJobInterests(
               inArray(candidacies.personId, personIds),
             ),
           )) {
-          candidacyIds.add(row.personId);
+          if (!renewedAtByPersonId.has(row.personId)) candidacyIds.add(row.personId);
         }
       }
       // Voice probe across ALL the pair's threads (one bulk existence read):
@@ -3825,6 +3889,10 @@ export async function listJobInterests(
         );
         if (latest !== undefined) bandThreadIdByPersonId.set(person.id, latest.threadId);
         return true;
+      });
+      kept = kept.map((entry) => {
+        const renewedAt = renewedAtByPersonId.get(personByToken.get(entry.personToken)?.id ?? "");
+        return renewedAt === undefined ? entry : { ...entry, since: renewedAt };
       });
     }
 

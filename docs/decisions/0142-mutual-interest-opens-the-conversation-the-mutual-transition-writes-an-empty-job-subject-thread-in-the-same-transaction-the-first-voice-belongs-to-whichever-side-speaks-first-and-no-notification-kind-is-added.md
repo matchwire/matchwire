@@ -1,6 +1,6 @@
 # 0142 — Mutual opens the chat: the mutual transition opens the pair's one chat — or re-topics the existing one — in the same transaction, the first voice belongs to whichever side speaks first, and no notification kind is added
 
-Status: Accepted (2026-08-01, revised 2026-10-14)
+Status: Accepted (2026-08-01, revised 2027-01-02)
 
 ## Context
 
@@ -43,6 +43,23 @@ not yet met" band could only display the stall. ADR-0135 delegates that decision
    the company's voice is the routing job's staff and the admins who can see
    it (ADR-0069), so the proposer speaks only when they are among
    them.
+   **Interest shown again after a withdrawal does the same** (added
+   2027-01-02). A person who withdraws from a selection on a job leaves the
+   pair mutual, so their next `interested` completes nothing. Without a rule
+   of its own it would open no chat and tell nobody, although the company is
+   told to wait for it. `recordInterestCore` therefore treats it like the
+   transition when the newest selection record on the job is `withdrawn`, none
+   runs, and no later `mutual_interest` outcome answers that withdrawal. It
+   writes a new outcome, re-topics or opens the chat, posts the note and opens
+   what the person's settings open. What the person closed by hand stays
+   closed. Only the staff member who made the proposal is notified, because the
+   act is the person's own. The edition's stop on new relationships is not
+   asked, and the pair-milestone hooks hear no first opening. Until a new
+   selection record opens, the sharing clock, the person's engagement lists,
+   page and suggestions, and the company's chat list and band read the job as a
+   mutual job without a record (`listWithdrawnSelections`). The withdrawn record
+   stays in the history and in the company's pipeline. An `interested` after the company passed is no renewal: a new
+   interview proposal starts that selection again.
 2. **The chat opens EMPTY and the first voice belongs to whichever side
    speaks first.** `messages.sender_person_id` is NOT NULL — there is no
    system speaker, so any scripted opener would be a false attribution to a

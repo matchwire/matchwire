@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   ASSESSMENT_RUN_LOCALE,
   closeDb,
+  endSelection,
   getDb,
   interestNoteDrafts,
   interests,
@@ -11,6 +12,7 @@ import {
   matchCards,
   organizations,
   persons,
+  recordInterest,
   requisitions,
   setDraftingInstruction,
   setInterestNoteDraft,
@@ -294,6 +296,31 @@ describe("job page drafts use outreach instructions for jobs candidates find the
     expect(generateMock).not.toHaveBeenCalled();
     expect(rateLimitMock).not.toHaveBeenCalled();
     expect(await drafts()).toEqual([]);
+  });
+
+  it("drafts on a standing interest only after the person withdrew from the selection", async () => {
+    const session = await candidateSession();
+    const jobId = await seedJob();
+    const personToken = first(
+      await t.db.select().from(persons).where(eq(persons.id, session.personId)),
+    ).subjectToken;
+    for (const side of [
+      { actorToken: personToken, direction: "person_to_job", kind: "interested" },
+      { actorToken: randomUUID(), direction: "job_to_person", kind: "offered" },
+    ] as const) {
+      await recordInterest(t.db, { organizationId }, { ...side, personToken, jobId });
+    }
+    expect(statusOf(await redraft(session.cookie, jobId))).toBe(400);
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: session.personId },
+      { seat: { kind: "job", jobId, personId: session.personId } },
+    );
+    expect(dataOf(await redraft(session.cookie, jobId))).toMatchObject({ ok: true });
+    expect(await open(session.cookie, jobId)).toMatchObject({
+      canRenew: true,
+      outreachDraft: `Note (${OUTREACH_DEFAULT})`,
+    });
   });
 
   it("preserves drafts on rate limits (429), empty generator results and missing profiles (draft: null) (AC5)", async () => {

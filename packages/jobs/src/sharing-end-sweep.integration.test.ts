@@ -126,7 +126,12 @@ it("prunes a locked row without overwriting a concurrent increment", async () =>
 it("reports cleanup failure while committing the ordinary sharing closure", async () => {
   const ended = new Date(Date.now() - SHARING_END_GRACE_MS - day);
   const personId = await open(ended);
-  await reachMutualForTest(t.db, { personId, jobId });
+  // The pair became mutual before it ended, so the end is the newest event.
+  await reachMutualForTest(t.db, {
+    personId,
+    jobId,
+    occurredAt: new Date(ended.getTime() - day),
+  });
   await t.db.update(candidacies).set({ state: "withdrawn", stateChangedAt: ended });
   await t.db.execute(sql`alter table erased_selection_counts rename to unavailable`);
   try {

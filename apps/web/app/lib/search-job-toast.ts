@@ -21,6 +21,8 @@ export type SearchJobSaveData =
        * is a fixed fact (D-059) — the toast then carries no undo.
        */
       mutual?: boolean;
+      /** On `interested`: whether it was shown again after a withdrawal. It has no undo either. */
+      renewed?: boolean;
       /**
        * On `passed`: the pass answered the company's open proposal — an
        * answer to a proposal has no undo (D-059), so the toast carries none.
@@ -68,6 +70,9 @@ export function searchJobToast(
   // The star's saved / dismissed ride the star's own fetcher and toasts.
   if (saved.verb === "saved" || saved.verb === "dismissed") return null;
   if (saved.verb === "interested") {
+    if (saved.renewed === true) {
+      return { title: t("search:job.renewedInterestToast"), dedupeKey: "search-job-saved" };
+    }
     // An interested that completed the pair is terminal (ADR-0138's table:
     // mutual interest is a fixed fact, D-059): the card's own
     // mutual-interest title, no undo action, on the face's plain key.

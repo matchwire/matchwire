@@ -31,6 +31,7 @@ import {
   InterestRefusedError,
   jobCounterpartOrganizationId,
   type InterestRefusalReason,
+  canRenewInterest,
   listCandidateDecisionsPage,
   listCandidateDecisionsTop,
   listCandidateSuggestions,
@@ -40,6 +41,7 @@ import {
   listImportSources,
   listPersonInterests,
   listPersonMatchCards,
+  listWithdrawnSelections,
   type MaterialRequestRefusalReason,
   MaterialRequestRefusedError,
   recordShownImpressions,
@@ -451,7 +453,8 @@ export interface RedraftMatchNoteDeps {
  * refusing `no_open_card`): the `outreach` instruction, kept per (person, job)
  * through `setInterestNoteDraft`. That arm answers only the face that shows
  * the box — a published job whose seat is open and on which the person's
- * interest does not stand; everything else is one `not_available`, so the
+ * interest does not stand, or stands over a selection they withdrew from and
+ * can answer with a new interest; everything else is one `not_available`, so the
  * refusal is no existence oracle for an unpublished job.
  *
  * A generator that yields nothing leaves the kept draft as it was and
@@ -516,7 +519,8 @@ export async function redraftMatchNote(
  * The outreach scene of {@link redraftMatchNote}: the job as the job page
  * shows it to the person WITH the note box — published (`published_at`, the
  * market's one visibility fact), its seat open, and the person's own
- * `interested` not standing. Anything else is `null`.
+ * `interested` not standing, or open to be shown again after a withdrawal.
+ * Anything else is `null`.
  */
 async function readOutreachScene(
   personId: string,
@@ -534,7 +538,13 @@ async function readOutreachScene(
   )
     return null;
   const mine = (await listPersonInterests(db, personId)).find((pair) => pair.jobId === jobId);
-  if (mine?.mine.strong === "interested") return null;
+  if (mine?.mine.strong === "interested") {
+    const [withdrawn] = await listWithdrawnSelections(db, {
+      personIds: [personId],
+      jobIds: [jobId],
+    });
+    if (!canRenewInterest(withdrawn, mine.mutual)) return null;
+  }
   return {
     jobTitle: record.posting.title,
     companyName: record.posting.hiringOrganization.name,

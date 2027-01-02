@@ -5,6 +5,8 @@ import { Disclosure, DisclosureContent, DisclosureTrigger } from "./ui/disclosur
 type PreviewProps = {
   company: string;
   proposal: boolean;
+  /** The person withdrew from the job's selection and can show interest again. */
+  renewal?: boolean;
   preview: Preview | undefined;
 };
 
@@ -12,7 +14,7 @@ export function InterestPreview(props: PreviewProps) {
   return (
     <div className="mt-3 space-y-1">
       <InterestSummary {...props} />
-      <InterestDetails preview={props.preview} />
+      <InterestDetails renewal={props.renewal} preview={props.preview} />
     </div>
   );
 }
@@ -20,6 +22,7 @@ export function InterestPreview(props: PreviewProps) {
 export function InterestSummary({
   company,
   proposal,
+  renewal = false,
   preview,
   id,
 }: PreviewProps & { id?: string }) {
@@ -29,18 +32,28 @@ export function InterestSummary({
   return (
     <div id={id} className="space-y-1 text-fg-muted text-meta">
       <p className="wrap-anywhere text-fg">
-        {t(proposal ? "preview.proposal" : "preview.apply", { company })}
+        {t(renewal ? "preview.renewal" : proposal ? "preview.proposal" : "preview.apply", {
+          company,
+        })}
       </p>
       <p>{t("preview.note")}</p>
       {email || phone ? (
         <p className="font-medium text-fg">
-          {t(
-            email && phone
-              ? "preview.shareBoth"
-              : email
-                ? "preview.shareEmail"
-                : "preview.sharePhone",
-          )}
+          {renewal
+            ? t(
+                email && phone
+                  ? "preview.renewalShareBoth"
+                  : email
+                    ? "preview.renewalShareEmail"
+                    : "preview.renewalSharePhone",
+              )
+            : t(
+                email && phone
+                  ? "preview.shareBoth"
+                  : email
+                    ? "preview.shareEmail"
+                    : "preview.sharePhone",
+              )}
         </p>
       ) : null}
     </div>
@@ -48,9 +61,11 @@ export function InterestSummary({
 }
 
 export function InterestDetails({
+  renewal = false,
   preview,
   summaryId,
 }: {
+  renewal?: boolean;
   preview: Preview | undefined;
   summaryId?: string;
 }) {
@@ -59,7 +74,7 @@ export function InterestDetails({
     deferred: t("preview.access.deferred"),
     grantedUnavailable: t("preview.access.grantedUnavailable"),
     open: t("preview.access.open"),
-    opens: t("preview.access.opens"),
+    opens: t(renewal ? "preview.access.opensOnRenewal" : "preview.access.opens"),
     private: t("preview.access.private"),
     stopped: t("preview.access.stopped"),
     unavailable: t("preview.access.unavailable"),
@@ -84,7 +99,7 @@ export function InterestDetails({
         forceMount
         className="mt-2 space-y-2 [@media(scripting:enabled)]:data-[state=closed]:hidden"
       >
-        <p>{t("preview.conditions")}</p>
+        <p>{t(renewal ? "preview.renewalConditions" : "preview.conditions")}</p>
         <dl className="space-y-1">
           {(["name", "email", "phone"] as const).map((subject) => (
             <div key={subject} className="flex flex-wrap justify-between gap-x-3">
@@ -109,7 +124,7 @@ export function InterestDetails({
           )}
         </p>
         <p>{t("preview.contacts")}</p>
-        <p>{t("preview.chat")}</p>
+        <p>{t(renewal ? "preview.renewalChat" : "preview.chat")}</p>
         <p>{t("preview.save")}</p>
       </DisclosureContent>
     </Disclosure>

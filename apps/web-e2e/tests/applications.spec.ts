@@ -4,14 +4,16 @@ import { expect, test } from "@playwright/test";
 import {
   scenePersonByEmail,
   seedApplicationWithSlot,
+  seedMutualScene,
   seedScenePublishedJob,
 } from "../helpers/candidate-seed";
 import { withDb } from "../helpers/db";
-import { personByEmail, signIn } from "../helpers/session";
+import { personByEmail, signIn, signInStaff } from "../helpers/session";
 
 /**
  * Covers an open candidacy's posting face, direct engagement-ledger navigation,
- * terminal withdrawal, completed-history access, slot decisions, and the
+ * terminal withdrawal, completed-history access, interest shown again after
+ * that withdrawal up to the company's next interview proposal, slot decisions, and the
  * sign-in redirect of an unauthenticated visit to /applications.
  */
 
@@ -45,9 +47,7 @@ async function candidacyStates(personId: string): Promise<string[]> {
   );
 }
 
-test("Application timeline and withdrawal leave only the star and mutual indicators", async ({
-  page,
-}) => {
+test("Application timeline and withdrawal leave interest to show again", async ({ page }) => {
   test.setTimeout(180_000);
   const suffix = randomUUID().slice(0, 8);
   const candidateEmail = `applicant-${suffix}@example.com`;
@@ -129,15 +129,16 @@ test("Application timeline and withdrawal leave only the star and mutual indicat
   await expect(page).toHaveURL(new RegExp(`/engagements/${jobId}$`));
   await expect(page.getByTestId("engagement-job-title")).toHaveText(jobTitle);
 
-  // Withdrawal leaves the pair mutual, so the candidate cannot send interest again.
+  // Withdrawal leaves the pair mutual. The job page offers the interest once more.
   await page.goto(`/search/${jobId}`);
   await expect(page.getByTestId("posting-title")).toHaveText(jobTitle);
   await expect(page.getByTestId("job-star")).toBeVisible();
   await expect(page.getByTestId("my-verb")).toHaveText("Interested");
   await expect(page.getByTestId("mutual-badge")).toBeVisible();
-  await expect(page.getByTestId("verb-interested")).toHaveCount(0);
+  await expect(page.getByTestId("my-withdrawn-selection")).toHaveText("Withdrawn");
   await expect(page.getByTestId("verb-withdraw-interest")).toHaveCount(0);
   await expect(page.getByTestId("in-progress")).toHaveCount(0);
+  await expect(page.getByTestId("verb-interested")).toHaveText("Tell them you're interested again");
 
   // The funnel history landed as append-only capture.
   const transitions = await withDb(
@@ -150,6 +151,65 @@ test("Application timeline and withdrawal leave only the star and mutual indicat
       ).rows,
   );
   expect(transitions).toEqual([{ from_state: "applied", to_state: "withdrawn" }]);
+});
+
+test("After a withdrawal the person shows interest again and the company proposes an interview", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const suffix = randomUUID().slice(0, 8);
+  const candidateEmail = `renewal-${suffix}@example.com`;
+  const staffEmail = `renewal-staff-${suffix}@example.com`;
+  const jobTitle = `Interest Renewal ${suffix}`;
+
+  await signIn(page, candidateEmail, "Renewal Candidate");
+  const candidate = await personByEmail(candidateEmail);
+  const jobId = await seedPublishedJob(candidate.organizationId, jobTitle);
+  // The company's half is a staff member's own, so the pair has its chat.
+  await signInStaff(page, staffEmail, "Renewal Recruiter");
+  await seedMutualScene({
+    candidate: await scenePersonByEmail(candidateEmail),
+    staffToken: (await scenePersonByEmail(staffEmail)).subjectToken,
+    jobId,
+  });
+  await seedCandidacy(candidateEmail, jobId);
+
+  await page.goto(`/engagements/${jobId}`);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  await page.getByTestId("engagement-withdraw-open").click();
+  await page.getByTestId("engagement-withdraw-confirm").click();
+  await expect.poll(() => candidacyStates(candidate.id)).toEqual(["withdrawn"]);
+
+  await page.goto(`/search/${jobId}`);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  const note = `My plans changed and I would like to talk. ${suffix}`;
+  const again = page.getByRole("button", { name: "Tell them you're interested again" });
+  await expect(again).toHaveAccessibleDescription(/You withdrew from selection for this job\./);
+  await page.getByTestId("posting-note").fill(note);
+  await again.click();
+  await expect(page.getByTestId("toast")).toContainText(
+    "Shared your interest again. Continue in the chat.",
+  );
+  await expect(page.getByTestId("toast").getByRole("button", { name: "Undo" })).toHaveCount(0);
+  await expect(again).toHaveCount(0);
+  await expect(page.getByTestId("my-withdrawn-selection")).toHaveCount(0);
+  await expect(page.getByTestId("posting-note")).toHaveCount(0);
+
+  // The chat holds the note, and the company can propose an interview there.
+  await page.getByTestId("open-thread").click();
+  await expect(page).toHaveURL(/\/conversations\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("main").getByText(note).first()).toBeVisible();
+  const threadId = new URL(page.url()).pathname.split("/").at(-1);
+  await page.goto(`/messages/${threadId}`);
+  await expect(page.getByTestId("shell-header")).toHaveAttribute("data-hydrated", "true");
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const date = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+  await page.getByTestId("thread-slot-propose-date").fill(date);
+  await page.getByTestId("thread-slot-propose-start").fill("10:00");
+  await page.getByTestId("thread-slot-propose-end").fill("10:30");
+  await page.getByTestId("thread-slot-propose").click();
+  await expect(page.getByTestId("toast").filter({ hasText: "Slot proposed." })).toBeVisible();
+  await expect.poll(() => candidacyStates(candidate.id)).toEqual(["withdrawn", "applied"]);
 });
 
 test("Shared job view has both actions and preserves the return path", async ({ page }) => {

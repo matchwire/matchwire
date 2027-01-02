@@ -6,6 +6,7 @@ import {
   setJobAssigneeOnly,
   createCandidateProfile,
   createJobPosting,
+  endSelection,
   interests,
   jobs,
   occupations,
@@ -376,6 +377,35 @@ describe("express_interest writes", () => {
     } finally {
       await close();
       await employer.close();
+    }
+  });
+
+  it("express_interest renews a mutual pair once after the person withdrew from the selection", async () => {
+    await reachMutualForTest(t.db, { personId: candidateId, jobId });
+    await tick();
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: candidateId },
+      { seat: { kind: "job", jobId, personId: candidateId } },
+    );
+    const mutualOutcomes = async () =>
+      (await t.db.select().from(matchOutcomes)).filter((row) => row.kind === "mutual_interest");
+    expect(await mutualOutcomes()).toHaveLength(1);
+    const { client, close } = await connectedClient(candidateGateContext());
+    try {
+      for (let press = 0; press < 2; press += 1) {
+        await tick();
+        const result = await call(client, "express_interest", {
+          actorPersonId: candidateId,
+          direction: "person_to_job",
+          kind: "interested",
+          jobId,
+        });
+        expect(result.isError).toBeUndefined();
+        expect(await mutualOutcomes()).toHaveLength(2);
+      }
+    } finally {
+      await close();
     }
   });
 

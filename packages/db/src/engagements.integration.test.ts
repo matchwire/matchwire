@@ -1463,6 +1463,94 @@ describe("getEngagementTimeline — candidacy-less mutual pair", () => {
   });
 });
 
+describe("a job the person showed interest in again after withdrawing", () => {
+  it("is in the active list once, leaves the ended list, and its page is open and keeps the withdrawal", async () => {
+    const jobId = await seedJob({ title: "Search Engineer" });
+    const threadId = await seedMutual(jobId, at(1));
+    const { candidacy } = await openCandidacyForTest(t.db, {
+      personId: candidate.id,
+      jobId,
+      occurredAt: at(2),
+    });
+    await transitionCandidacy(t.db, staffRecordViewer(context()), {
+      candidacyId: candidacy.id,
+      to: "withdrawn",
+      actorToken: candidate.subjectToken,
+      occurredAt: at(3),
+    });
+    const input = { personId: candidate.id, jobId };
+    expect(await listEngagements(t.db, { personId: candidate.id })).toEqual([]);
+    expect(await listEndedEngagements(t.db, { personId: candidate.id })).toHaveLength(1);
+    expect((await getEngagementTimeline(t.db, input))?.ended).toBe(true);
+
+    await recordInterest(t.db, context(), {
+      actorToken: candidate.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: candidate.subjectToken,
+      jobId,
+      occurredAt: at(4),
+    });
+
+    expect(await listEngagements(t.db, { personId: candidate.id })).toMatchObject([
+      { jobId, via: "interest", stage: "scheduling", threadId },
+    ]);
+    expect(await listEndedEngagements(t.db, { personId: candidate.id })).toEqual([]);
+    const timeline = await getEngagementTimeline(t.db, { ...input, jobId: jobId.toUpperCase() });
+    expect(timeline).toMatchObject({
+      via: "interest",
+      ended: false,
+      stage: "scheduling",
+      nextActor: "their_agent",
+      threadId,
+      candidacyId: null,
+      candidacyState: null,
+      shareEndsAt: null,
+    });
+    expect(timeline?.entries.map((entry) => entry.source)).toEqual([
+      "interest",
+      "interest",
+      "transition",
+      "interest",
+    ]);
+
+    // The company's pass is the new end.
+    await endSelection(
+      t.db,
+      { side: "staff", organizationId },
+      { seat: { kind: "job", jobId, personId: candidate.id }, occurredAt: at(5) },
+    );
+    expect(await listEngagements(t.db, { personId: candidate.id })).toEqual([]);
+    expect(await listEndedEngagements(t.db, { personId: candidate.id })).toMatchObject([
+      { jobId, endState: "declined" },
+      { jobId, endState: "withdrawn" },
+    ]);
+    expect(await getEngagementTimeline(t.db, input)).toMatchObject({ ended: true, stage: null });
+  });
+
+  it("is in the active list without a chat when no staff member can hold one", async () => {
+    const jobId = await seedJob();
+    await reachMutualForTest(t.db, { personId: candidate.id, jobId, occurredAt: at(1) });
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: candidate.id },
+      { seat: { kind: "job", jobId, personId: candidate.id }, occurredAt: at(3) },
+    );
+    expect(await listEngagements(t.db, { personId: candidate.id })).toEqual([]);
+    await recordInterest(t.db, context(), {
+      actorToken: candidate.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: candidate.subjectToken,
+      jobId,
+      occurredAt: at(4),
+    });
+    expect(await listEngagements(t.db, { personId: candidate.id })).toMatchObject([
+      { jobId, via: "interest", threadId: null },
+    ]);
+  });
+});
+
 describe("getEngagementTimeline job facts", () => {
   it("carries the full facts fragment on the thread arm (via interest — ADR-0142)", async () => {
     const jobId = await seedJob({ posting: FACTS_POSTING });
