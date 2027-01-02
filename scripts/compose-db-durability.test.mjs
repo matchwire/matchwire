@@ -1,7 +1,8 @@
 // The dev `db` keeps its durability (ADR-0056 Provisioning): it holds
 // the maintainer's data, and only the throwaway `db-test` beside it switches
 // the durability settings off. Nothing else turns red when that switch reaches
-// the dev db's service block, so this is a negative pin (ADR-0220's ledger).
+// the dev db's service block, so this is a negative pin
+// in docs/development/protected-text-pins.md.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

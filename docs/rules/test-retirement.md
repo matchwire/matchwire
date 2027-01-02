@@ -91,8 +91,8 @@ commit that wrote it, because later commits move, rename and reword tests.
 3. **The test repeats a value or fixes wording, order or membership.**
    This covers repeated assertions on a value, internal wording, order
    or sets, and checks of workflow or document text. In your record, name
-   the other guard for the same property. For a text pin without one, follow
-   [Text pins that stay](#text-pins-that-stay). Keep:
+   the other guard for the same property. For every text pin, check
+   [Text pins that stay](#text-pins-that-stay) before deciding. Keep:
    - Vocabulary that forms an external contract.
    - A safety list whose loss would go unnoticed, or a table where
      losing a row would silently narrow what a check reads.
@@ -130,8 +130,8 @@ commit that wrote it, because later commits move, rename and reword tests.
 ## Text pins that stay
 
 A text pin asserts the wording of a workflow, configuration file (a
-Dockerfile or the `justfile` included), document or prompt. Keep it only if the [ledger in ADR-0220](../decisions/0220-ci-instruments-are-the-tools-themselves-workflow-contract-tests-retire-and-toolchain-setup-is-one-composite-action.md)
-lists it under one of the three types below.
+Dockerfile or the `justfile` included), document or prompt. Look it up in
+the [ledger of protected text pins](../development/protected-text-pins.md).
 
 Judge these tests as ordinary tests. They are not text pins and need no row:
 
@@ -141,7 +141,12 @@ Judge these tests as ordinary tests. They are not text pins and need no row:
   of the code, a shipped catalog or a tool contract.
 
 Find the row by **file and test title**. The title is the first argument
-to `test(` or `it(`. Line numbers change when someone removes tests.
+to `test(` or `it(`. Use the template for a title that varies by input.
+Keep the clauses named under **Property kept**. Apply the retirement
+procedure to the rest. If you cannot tell which test or clauses a row
+covers, keep the test until the maintainer resolves the question.
+
+A row can have more than one type. Record every type that applies.
 
 - **Negative pin.** Losing the property would let a check or mechanism
   pass silently, or would change something that nobody would notice, such
@@ -153,22 +158,25 @@ to `test(` or `it(`. Line numbers change when someone removes tests.
   one party cannot read a shared form. Examples include workflow
   expressions, JSON, a `with:` value and a Markdown template.
 - **Only guard.** You read the claim and found no other guard, and a
-  behaviour test will replace this pin. Name that test and the issue that
-  will deliver it.
+  behaviour test will replace this pin. Name the test and the issue
+  that will deliver it. Keep the pin until the replacement checks the
+  same claim.
 
-If a row protects only some clauses, read the property column to find
-them. Apply the retirement procedure to the rest. Update the ledger
-in the same PR whenever you retire, rewrite or retitle a row.
+When you retire, rewrite or rename a listed test, update its row in
+the same PR. Keep the file, title, types and protected clauses current.
+Record the review or change behind the entry under **Joined**.
 
-If you find a pin outside the ledger, follow the retirement procedure.
-If no other guard covers the claim, ask whether anyone would notice the
-break without the test:
+For an unlisted pin with another guard, follow the retirement procedure.
+If it is the only guard and a behaviour test will replace it, add an
+**Only guard** row in the same PR. Otherwise, if no guard covers the claim,
+ask whether anyone would notice the break without the test:
 
 - **The break stays silent.** Keep the pin and add a row in the same PR,
-  under the type that fits. An example is a hook that no longer runs.
+  as a negative pin or shared anchor. An example is a hook that no longer runs.
 - **The break stops the next person who uses the file.** You may retire the
   pin. Write that reason in its table row in the PR. An example is a recipe
   that no longer starts.
+- **You cannot tell.** Keep the pin.
 
 A test that tries to get past a ledger entry needs no row of its own.
 Keep tests of branches in a checker that lives in a ledger file. Apply
