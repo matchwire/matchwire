@@ -5,15 +5,10 @@ import { interviewSlotWithinAvailability } from "./availability-slot";
 import { STRING_SHORT_MAX_LENGTH } from "./string-limits";
 
 /**
- * What the company's slot-proposal form and its agent read BEFORE proposing
- * (product canon §3 7; D-139): the times where the candidate's registered
- * availability and the interviewer's own overlap — never the candidate's
- * availability itself. The intersection is the disclosure line: a company
- * only ever learns an interval it could already see on its own interviewer's
- * calendar. `basis` names whose availability bounded the overlap — the
- * seat's interviewers, else the viewing staff member's own — and null when
- * nobody on that side has any, in which case the overlap is empty rather
- * than the candidate's list shown bare.
+ * A company and its agent see only times the candidate and all assigned
+ * interviewers have registered in common. With no assigned interviewer the
+ * viewer supplies the company hours. Confirmed interviews remove time from
+ * this intersection. The candidate's own calendar stays private (D-139).
  */
 
 /** How far ahead the overlap looks, from the candidate's lead-time boundary. */
@@ -25,7 +20,7 @@ export const slotProposalBasisSchema = z
   .enum(["interviewer", "viewer"])
   .nullable()
   .describe(
-    "Whose availability was used for the overlap, the interviewers' or the viewing staff member's. Null with no overlap times if neither has availability.",
+    "Uses all assigned interviewers, or the viewer if none are assigned. Null with no suggestions if a required staff member has no registered hours, no one can supply the company hours, or the company cannot propose.",
   );
 export type SlotProposalBasis = z.infer<typeof slotProposalBasisSchema>;
 
@@ -45,12 +40,10 @@ export const slotProposalSchema = z
       )
       .max(SLOT_PROPOSAL_MAX)
       .describe(
-        `The times where the candidate's registered availability and the basis side's overlap — starts ascending, the ${SLOT_PROPOSAL_WINDOW_DAYS} days from the candidate's lead-time boundary, at most ${SLOT_PROPOSAL_MAX}. Never the candidate's availability list itself.`,
+        `Future times the candidate and everyone in the basis have registered in common, excluding confirmed interviews of the candidate or attending staff. Earliest first over ${SLOT_PROPOSAL_WINDOW_DAYS} days from the candidate's lead-time boundary, at most ${SLOT_PROPOSAL_MAX}. Never the candidate's availability list itself.`,
       ),
   })
-  .describe(
-    "Offers first the overlap of the candidate's registered availability and the interviewer's own; the candidate's availability list itself is never returned.",
-  );
+  .describe("If the candidate has no registered hours, overlap is empty even when basis is set.");
 export type SlotProposalOutput = z.infer<typeof slotProposalSchema>;
 
 /** Whether one proposed interval sits inside the candidate's registered availability, or nothing is registered. */

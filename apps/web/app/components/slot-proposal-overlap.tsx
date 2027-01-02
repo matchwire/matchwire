@@ -14,7 +14,7 @@ import { Button } from "./ui/button";
 /**
  * The company's propose form's two additions (D-139), shared by the
  * chat's slot section and the candidacy room: the overlap of the candidate's
- * registered availability and the interviewer's own, offered first as
+ * registered hours and all interviewers' hours, less confirmed interviews, shown as
  * pressable times above the date/start/end fields, and the per-slot word
  * under them when a time falls outside those hours or conflicts with a booking. Both are
  * facts beside the fields, never a filter: the fields stay free and the
@@ -164,7 +164,8 @@ function typedInterval(
  * - "outside" arrived — the interval's label, through every later re-read of
  *   it, a failed one included: the last successful warning stays until a new answer arrives;
  * - the read failed and nothing ever arrived for this interval — `unchecked`;
- * - another interval's answer is on its way — an `unchecked` face stays (the
+ * - clearing the end drops the old note and checks the start on its own;
+ * - another complete interval's answer is on its way — an `unchecked` face stays (the
  *   sentence names no interval, so it is still true and is not said again),
  *   an "outside" face leaves with the interval it named.
  *
@@ -223,7 +224,7 @@ export function useSlotFitNote(input: {
           ? "unchecked"
           : null;
   const [uncheckedShown, setUncheckedShown] = useState(false);
-  const unchecked = settled === null ? uncheckedShown : settled === "unchecked";
+  const unchecked = settled === null ? end !== "" && uncheckedShown : settled === "unchecked";
   if (unchecked !== uncheckedShown) setUncheckedShown(unchecked);
 
   if (typed !== null && arrived?.fit === "outside") {

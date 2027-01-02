@@ -994,7 +994,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Whose availability was used for the overlap, the interviewers' or the viewing staff member's. Null with no overlap times if neither has availability."
+                "description": "Uses all assigned interviewers, or the viewer if none are assigned. Null with no suggestions if a required staff member has no registered hours, no one can supply the company hours, or the company cannot propose."
               },
               "basisNames": {
                 "type": "array",
@@ -1029,7 +1029,7 @@
                   ],
                   "additionalProperties": false
                 },
-                "description": "The times where the candidate's registered availability and the basis side's overlap — starts ascending, the 14 days from the candidate's lead-time boundary, at most 12. Never the candidate's availability list itself."
+                "description": "Future times the candidate and everyone in the basis have registered in common, excluding confirmed interviews of the candidate or attending staff. Earliest first over 14 days from the candidate's lead-time boundary, at most 12. Never the candidate's availability list itself."
               }
             },
             "required": [
@@ -1038,7 +1038,7 @@
               "overlap"
             ],
             "additionalProperties": false,
-            "description": "Offers first the overlap of the candidate's registered availability and the interviewer's own; the candidate's availability list itself is never returned."
+            "description": "If the candidate has no registered hours, overlap is empty even when basis is set."
           },
           "interviewDraft": {
             "description": "A suggested reply for the staff member who confirmed the interview. Read or edit it before sending.",

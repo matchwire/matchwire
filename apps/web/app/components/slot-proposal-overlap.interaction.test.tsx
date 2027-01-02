@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { hydrateRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { useProposalFields, useSlotFitNote } from "./slot-proposal-overlap";
@@ -8,12 +8,14 @@ import { Input } from "./ui/input";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const load = vi.fn();
+const replies = new Map<string, { fit: "outside" }>();
 vi.mock("react-router", async (original) => ({
   ...(await original<typeof import("react-router")>()),
-  useFetcher: () => ({ state: "idle", load }),
+  useFetcher: ({ key }: { key: string }) => ({ state: "idle", load, data: replies.get(key) }),
 }));
 
 it("checks early times with and without an end without proposing either", () => {
+  load.mockClear();
   const submit = vi.fn();
   function Proposal({ record }: { record: { threadId: string } | { candidacyId: string } }) {
     const { fields, dateRef, startRef, endRef, pickOverlap } = useProposalFields();
@@ -87,6 +89,50 @@ it("checks early times with and without an end without proposing either", () => 
     expect(submit).toHaveBeenCalledTimes(1);
   } finally {
     act(() => root?.unmount());
+    vi.useRealTimers();
+  }
+});
+
+it("checks a start without an end, but not a missing start or date", () => {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  function Proposal({ date, start, end }: { date: string; start: string; end: string }) {
+    const face = useSlotFitNote({
+      record: { threadId: "test" },
+      fields: { date, start, end },
+      timeZone: "UTC",
+      locale: "en",
+      separator: "-",
+    });
+    return <output>{face?.kind}</output>;
+  }
+  const show = (date: string, start: string, end: string) => {
+    act(() => root.render(<Proposal date={date} start={start} end={end} />));
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+  };
+  load.mockClear();
+  vi.useFakeTimers();
+  try {
+    show("2001-01-02", "09:00", "10:00");
+    show("2001-01-02", "09:00", "");
+    const startOnly = "/org/slot-fit?threadId=test&startsAt=2001-01-02T09%3A00%3A00.000Z";
+    replies.set(startOnly, { fit: "outside" });
+    show("2001-01-02", "09:00", "");
+    expect(container.textContent).toBe("outside");
+    show("2001-01-02", "", "");
+    expect(container.textContent).toBe("");
+    show("", "09:00", "");
+    expect(load.mock.calls).toEqual([
+      [
+        "/org/slot-fit?threadId=test&startsAt=2001-01-02T09%3A00%3A00.000Z&endsAt=2001-01-02T10%3A00%3A00.000Z",
+      ],
+      [startOnly],
+    ]);
+  } finally {
+    replies.clear();
+    act(() => root.unmount());
     vi.useRealTimers();
   }
 });
