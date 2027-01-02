@@ -2260,9 +2260,10 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   Local Chromium, candidate and hiring team, ja and en, at 360×668,
   375×667, 390×664, 393×659, 1280×720, 1366×650 and 1440×900, also in
   dark, with the switch off, with JavaScript disabled and with the list
-  open. Nobody viewed the evaluator card on a real screen, and no native
-  reader read the Chinese copy. **Rejected.** Two panes on desktop: one
-  pane had nothing to hold. Finer content on wide screens only: the
+  open. The evaluator card was viewed at 390×664 and 1280×720 only. Its
+  extra sentence makes it scroll on a small phone. No native reader read
+  the Chinese copy. **Rejected.** Two panes on desktop: one pane had
+  nothing to hold. Finer content on wide screens only: the
   decision would differ by device. A list without markers: wrapped items
   were hard to scan. The full lines in the dialog: nobody reads them. A
   radio between view-only and view-and-act: the choice is whether to add

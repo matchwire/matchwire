@@ -35,7 +35,7 @@ const fields = z.strictObject({
 
 /**
  * The screen whose approval left the acts out, for the page that answers a
- * failed decision: it draws the checkbox cleared again, also without a script.
+ * failed decision: it draws the switch turned off again, also without a script.
  */
 export function declinedActs(form: FormData) {
   const screen = form.get("screen");
