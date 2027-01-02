@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.14.15](https://github.com/matchwire/matchwire/compare/v0.14.14...v0.14.15) (2027-01-02)
+
+
+### Bug Fixes
+
+* **db:** prevent overlapping interview confirmations ([#148](https://github.com/matchwire/matchwire/issues/148)) ([0d12d7c](https://github.com/matchwire/matchwire/commit/0d12d7cb934a41036f6dd96e3ab20692b69c9eb1))
+* **db:** suggest common interview times and skip busy proposals ([#149](https://github.com/matchwire/matchwire/issues/149)) ([80d3ea8](https://github.com/matchwire/matchwire/commit/80d3ea8cad1508356da0204a7b7e0caa4f79ca47))
+* **harness:** ground reviews and diagnostics in current rules ([#153](https://github.com/matchwire/matchwire/issues/153)) ([79e0593](https://github.com/matchwire/matchwire/commit/79e05939e0f716fca8ee63aef45959158d8266ff))
+
 ## [0.14.14](https://github.com/matchwire/matchwire/compare/v0.14.13...v0.14.14) (2027-01-02)
 
 
