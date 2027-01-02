@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.18.0](https://github.com/matchwire/matchwire/compare/v0.17.0...v0.18.0) (2027-01-02)
+
+
+### Features
+
+* **jobs:** validate and store private candidate documents ([#176](https://github.com/matchwire/matchwire/issues/176)) ([d88eb1a](https://github.com/matchwire/matchwire/commit/d88eb1a7bf47c1600476234a28571aeafa3aef0a))
+* **mcp:** let candidates add a private file through their AI ([#177](https://github.com/matchwire/matchwire/issues/177)) ([7514d0a](https://github.com/matchwire/matchwire/commit/7514d0a546684bed28f0bc3595e4714a1a079b1f))
+
+
+### Bug Fixes
+
+* **mcp:** leave jobs that refuse new interest out of recommendations ([#190](https://github.com/matchwire/matchwire/issues/190)) ([9f58e9c](https://github.com/matchwire/matchwire/commit/9f58e9c7999a435476221e2489e69e9864542b17))
+
 ## [0.17.0](https://github.com/matchwire/matchwire/compare/v0.16.0...v0.17.0) (2027-01-02)
 
 
