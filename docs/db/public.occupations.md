@@ -27,7 +27,7 @@ Record the model with each embedding. Similarity comparisons are meaningful only
 
 | Name | Definition |
 | ---- | ---------- |
-| [Search index and vocabulary](viewpoint-search-and-vocabulary.md) | Retrieval-side state: per-section embeddings and the shared vocabularies that typeaheads and normalization read.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
 
 ## Constraints
 
@@ -53,24 +53,14 @@ Record the model with each embedding. Similarity comparisons are meaningful only
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.occupations" {
-  text esco_uri
-  timestamp_with_time_zone created_at
-  uuid id
-  text name_en
-  text name_ja
-  text name_zh_hans
-  text name_zh_hant
-  text description
-  text__ alt_labels
-  vector_1536_ embedding
-  text embedding_model
-  integer embedding_dims
-  timestamp_with_time_zone normalized_at
-  boolean not_an_occupation
+  direction LR
+"occupations" {
 }
 ```
 

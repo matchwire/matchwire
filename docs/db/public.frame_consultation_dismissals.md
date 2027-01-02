@@ -13,6 +13,12 @@ Frame-consultation responses: the person's answer to ONE frame consultation card
 | axis | text |  | false |  |  | The dismissed axis (`JobFrameAxis` at the choke point; text, never a PG enum). |
 | dismissed_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -30,33 +36,18 @@ Frame-consultation responses: the person's answer to ONE frame consultation card
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.frame_consultation_dismissals" }o--|| "public.persons" : ""
-
-"public.frame_consultation_dismissals" {
-  uuid id
-  uuid person_id FK
-  text axis
-  timestamp_with_time_zone dismissed_at
+  direction LR
+"frame_consultation_dismissals" }o--|| "persons" : ""
+"frame_consultation_dismissals" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

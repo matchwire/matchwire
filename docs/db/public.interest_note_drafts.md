@@ -14,6 +14,12 @@ matchwire's draft of the person's note to a company for a job the person FOUND T
 | body | text |  | false |  |  | The draft text, plain — sendable as an interest note exactly as it is. |
 | generated_at | timestamp with time zone |  | false |  |  | When this text was generated (the writer's clock). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -34,47 +40,23 @@ matchwire's draft of the person's note to a company for a job the person FOUND T
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.interest_note_drafts" }o--|| "public.persons" : ""
-"public.interest_note_drafts" }o--|| "public.jobs" : ""
-
-"public.interest_note_drafts" {
-  uuid id
-  uuid person_id FK
-  uuid job_id FK
-  text body
-  timestamp_with_time_zone generated_at
+  direction LR
+"interest_note_drafts" }o--|| "persons" : ""
+"jobs" ||--o{ "interest_note_drafts" : ""
+"interest_note_drafts" {
+  person_id persons FK
+  job_id jobs FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

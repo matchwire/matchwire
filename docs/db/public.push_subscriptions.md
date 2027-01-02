@@ -19,6 +19,12 @@ One browser's Web Push subscription is mutable, erasable device registration (th
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -38,50 +44,23 @@ One browser's Web Push subscription is mutable, erasable device registration (th
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.push_deliveries" }o--|| "public.push_subscriptions" : ""
-"public.push_subscriptions" }o--|| "public.persons" : ""
-
-"public.push_subscriptions" {
-  uuid id
-  uuid person_id FK
-  text endpoint
-  text p256dh
-  text auth
-  text user_agent
-  timestamp_with_time_zone last_used_at
-  timestamp_with_time_zone disabled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"push_deliveries" }o--|| "push_subscriptions" : ""
+"push_subscriptions" }o--|| "persons" : ""
+"push_subscriptions" {
+  person_id persons FK
 }
-"public.push_deliveries" {
-  uuid id
-  uuid push_subscription_id FK
-  uuid notification_delivery_id
-  integer attempts
-  text last_error
-  timestamp_with_time_zone delivered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"push_deliveries" {
+  push_subscription_id push_subscriptions FK
+  notification_delivery_id notification_deliveries
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -4,10 +4,10 @@ import { qualifiedTableName } from "./schema-tables";
 /**
  * DB-free coverage of the `.tbls.yml` viewpoints (ADR-0166) — the same
  * coverage-gate shape as the erasure classification and the choke-write
- * registry: every table in the schema inventory holds a seat in at least one
- * viewpoint, every seat names a table that exists, and the tables argued OUT
- * of a seat sit in an explicit ledger with a reason each. Runs under
- * `pnpm test` — the PR gate — with no database and no tbls.
+ * registry: every table in the schema inventory holds a seat in exactly one
+ * viewpoint besides the overview, every seat names a table that exists, and the
+ * tables argued OUT of a seat sit in an explicit ledger with a reason each. Runs
+ * under `pnpm test` — the PR gate — with no database and no tbls.
  *
  * `.tbls.yml` keeps the tool's own spelling (`public.x`, the one form tbls
  * accepts); this reader normalises it to the registry key form on the way in
@@ -20,6 +20,12 @@ import { qualifiedTableName } from "./schema-tables";
  * missing entries.
  */
 export const VIEWPOINT_EXEMPT: Record<string, string> = {};
+
+/** The templates draw this viewpoint on `docs/db/README.md`. It repeats tables that sit elsewhere. */
+export const OVERVIEW = "overview";
+
+/** `docs/db/README.md` tells readers that only these tables appear in more than one diagram. */
+export const VIEWPOINT_SHARED: readonly string[] = ["jobs", "persons"];
 
 /**
  * The one spelling tbls accepts: `schema.table`, `public.` included. This
@@ -43,21 +49,26 @@ function tableList(value: unknown, where: string): string[] {
   return value as string[];
 }
 
+export interface Viewpoint {
+  id: string;
+  tables: string[];
+}
+
 /**
- * Every table seated in any viewpoint — top-level `tables` and every
- * `groups[].tables` — in the registry key form, deduplicated and sorted.
+ * The viewpoints in file order, each with its top-level `tables` and every
+ * `groups[].tables` in the registry key form, deduplicated and sorted.
  * A viewpoint that is not an object with an `id`, or a `tables` entry that is
  * not a string, is a hard error: the gate refuses a document whose shape it
  * cannot map rather than reading part of it.
  */
-export function listViewpointTables(yamlText: string): string[] {
+export function listViewpoints(yamlText: string): Viewpoint[] {
   const document = parse(yamlText) as { viewpoints?: unknown } | null;
   const viewpoints = document?.viewpoints;
   if (!Array.isArray(viewpoints) || viewpoints.length === 0) {
     throw new TypeError(".tbls.yml: `viewpoints` must be a non-empty list");
   }
-  const seated = new Set<string>();
-  for (const viewpoint of viewpoints as unknown[]) {
+  return (viewpoints as unknown[]).map((viewpoint) => {
+    const seated = new Set<string>();
     if (typeof viewpoint !== "object" || viewpoint === null) {
       throw new TypeError(".tbls.yml: every viewpoint must be a mapping");
     }
@@ -72,9 +83,10 @@ export function listViewpointTables(yamlText: string): string[] {
     for (const table of tableList(tables, `viewpoint ${id}`)) {
       seated.add(qualifiedTableName(table));
     }
-    if (groups === undefined) continue;
-    if (!Array.isArray(groups)) throw new TypeError(`viewpoint ${id}: \`groups\` must be a list`);
-    for (const group of groups as unknown[]) {
+    if (groups !== undefined && !Array.isArray(groups)) {
+      throw new TypeError(`viewpoint ${id}: \`groups\` must be a list`);
+    }
+    for (const group of (groups ?? []) as unknown[]) {
       if (typeof group !== "object" || group === null) {
         throw new TypeError(`viewpoint ${id}: every group must be a mapping`);
       }
@@ -84,18 +96,19 @@ export function listViewpointTables(yamlText: string): string[] {
         seated.add(qualifiedTableName(table));
       }
     }
-  }
-  return [...seated].sort();
+    return { id, tables: [...seated].sort() };
+  });
 }
 
 /**
- * The four ways the seating can be wrong:
- * - `unseated` — in the inventory, in no viewpoint, not in the exemption ledger;
+ * The five ways the seating can be wrong:
+ * - `unseated` — in the inventory, in no viewpoint besides the overview, not in the exemption ledger;
+ * - `repeated` — in two viewpoints besides the overview, and not in `VIEWPOINT_SHARED`;
  * - `stale` — in a viewpoint, not in the inventory (a rename or a drop left the seat behind);
  * - `exempt_seated` — in the exemption ledger AND seated, so the ledger line is a lie;
  * - `exempt_stale` — in the exemption ledger, not in the inventory: the DROP forgot the ledger line.
  */
-type ViewpointGapKind = "unseated" | "stale" | "exempt_seated" | "exempt_stale";
+type ViewpointGapKind = "unseated" | "repeated" | "stale" | "exempt_seated" | "exempt_stale";
 
 export interface ViewpointGap {
   table: string;
@@ -104,23 +117,29 @@ export interface ViewpointGap {
 }
 
 export interface ViewpointCoverageInput {
-  /** Every seated table, registry key form (production: `listViewpointTables(<.tbls.yml>)`). */
-  viewpointTables: readonly string[];
+  /** Every viewpoint, tables in registry key form (production: `listViewpoints(<.tbls.yml>)`). */
+  viewpoints: readonly Viewpoint[];
   /** The schema inventory (production: `listSchemaTables()`). */
   canon: readonly string[];
   /** The exemption ledger (production: {@link VIEWPOINT_EXEMPT}). */
   exempt: Readonly<Record<string, string>>;
 }
 
-/** Empty = every table has a seat or an argued exemption, and nothing else is seated. */
+/** Empty = every table has one seat or an argued exemption, and nothing else is seated. */
 export function findViewpointGaps(input: ViewpointCoverageInput): ViewpointGap[] {
   const universe = new Set(input.canon);
-  const seated = new Set(input.viewpointTables);
+  const seated = new Set(input.viewpoints.flatMap((viewpoint) => viewpoint.tables));
+  const diagrams = input.viewpoints.filter((viewpoint) => viewpoint.id !== OVERVIEW);
   const exempt = new Set(Object.keys(input.exempt));
   const gaps: ViewpointGap[] = [];
   for (const table of [...universe].sort()) {
-    if (!seated.has(table) && !exempt.has(table)) {
-      gaps.push({ table, kind: "unseated", detail: "in the schema, in no viewpoint" });
+    const seats = diagrams.filter((viewpoint) => viewpoint.tables.includes(table));
+    if (seats.length === 0 && !exempt.has(table)) {
+      gaps.push({ table, kind: "unseated", detail: "in no viewpoint besides the overview" });
+    }
+    if (seats.length > 1 && !VIEWPOINT_SHARED.includes(table)) {
+      const ids = seats.map((viewpoint) => viewpoint.id).join(", ");
+      gaps.push({ table, kind: "repeated", detail: `seated in ${ids}` });
     }
   }
   for (const table of [...seated].sort()) {

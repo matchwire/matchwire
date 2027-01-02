@@ -19,6 +19,12 @@ Pending self-serve org signups (ADR-0120): the verification-pending ledger the `
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -39,20 +45,14 @@ Pending self-serve org signups (ADR-0120): the verification-pending ledger the `
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.org_signup_requests" {
-  uuid id
-  text company_name
-  text founder_name
-  text email
-  text locale
-  text token_hash
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone consumed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"org_signup_requests" {
 }
 ```
 

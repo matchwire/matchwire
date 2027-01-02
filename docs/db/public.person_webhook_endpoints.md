@@ -20,6 +20,12 @@ A PERSON's outbound-webhook endpoint: mutable egress configuration (the `subscri
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | registered_client_id | text |  | true |  |  | The OAuth `client_id` of the connection that registered the endpoint; NULL when none was recorded. A plain value with no foreign key: the person's revocation of that connection deletes the endpoint, and a client registration that is deleted later does not. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -37,53 +43,24 @@ A PERSON's outbound-webhook endpoint: mutable egress configuration (the `subscri
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.person_webhook_deliveries" }o--|| "public.person_webhook_endpoints" : ""
-"public.person_webhook_endpoints" }o--|| "public.persons" : ""
-
-"public.person_webhook_endpoints" {
-  uuid id
-  uuid person_id FK
-  text url
-  text secret
-  text__ kinds
-  boolean active
-  timestamp_with_time_zone auto_disabled_at
-  integer consecutive_failures
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text registered_client_id
+  direction LR
+"person_webhook_deliveries" }o--|| "person_webhook_endpoints" : ""
+"person_webhook_endpoints" }o--|| "persons" : ""
+"person_webhook_endpoints" {
+  person_id persons FK
+  registered_client_id candidate_auth_oauth_clients
 }
-"public.person_webhook_deliveries" {
-  uuid id
-  uuid endpoint_id FK
-  uuid notification_delivery_id
-  text status
-  integer attempts
-  timestamp_with_time_zone last_attempt_at
-  integer last_status_code
-  text last_error
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"person_webhook_deliveries" {
+  endpoint_id person_webhook_endpoints FK
+  notification_delivery_id notification_deliveries
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

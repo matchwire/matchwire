@@ -17,6 +17,12 @@ Append-only record of every disclosure of one of the person's materials to a spe
 | material_id | uuid |  | true |  |  | The disclosed material (`profile_import_sources.id`) on a per-material row (ADR-0159) — FK-less opaque ref: the record survives the material's deletion (and its person's erasure) unlinkably. |
 | material_action | text |  | true |  |  | What happened to the material (`materialDisclosureActionSchema`); paired with `material_id`. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -42,31 +48,21 @@ Append-only record of every disclosure of one of the person's materials to a spe
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.disclosure_events" }o--|| "public.organizations" : ""
-
-"public.disclosure_events" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  uuid grantee_organization_id FK
-  uuid material_id
-  text material_action
+  direction LR
+"organizations" ||--o{ "disclosure_events" : ""
+"disclosure_events" {
+  person_token persons
+  grantee_organization_id organizations FK
+  material_id profile_import_sources
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

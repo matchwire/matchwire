@@ -26,6 +26,12 @@ Org-attributed capture: `organization_id` is the organization the notification B
 | seat_agreement_id | uuid |  | true |  |  | The same seat when it is a record of agreed terms rather than a job — see `seat_job_id`. |
 | addressed_to | text |  | true |  |  | The side the publisher addressed the notification to, as the event stated it: the candidate whom the record is about, or staff of the organization. A role and no person data. Never worked out from `recipient_token`, a membership or the kind (ADR-0068). NULL on a row published before the side was recorded. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -55,38 +61,25 @@ Org-attributed capture: `organization_id` is the organization the notification B
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.notification_deliveries" }o--|| "public.organizations" : ""
-
-"public.notification_deliveries" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid recipient_token
-  text kind
-  text channel
-  text subject_kind
-  text subject_ref
-  text dedupe_key
-  uuid organization_id FK
-  uuid job_id
-  uuid seat_job_id
-  uuid seat_agreement_id
-  text addressed_to
+  direction LR
+"organizations" ||--o{ "notification_deliveries" : ""
+"notification_deliveries" {
+  occurred_at timestamptz PK
+  recipient_token persons
+  subject_ref by_subject_kind
+  organization_id organizations FK
+  job_id jobs
+  seat_job_id jobs
+  seat_agreement_id agreements
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

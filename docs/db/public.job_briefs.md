@@ -21,6 +21,12 @@ Private per-job brief for the organization's agent: meet criteria, decline crite
 | org_defaults_version | integer | 0 | false |  |  | The org-defaults version this job CONFIRMED: the effective brief composes with exactly this version's snapshot, so an org-side save never silently reaches this job. 0 = composed with the empty document (organization had no defaults when the brief was born). Moved ONLY by `adoptOrgBriefDefaults`. |
 | org_overrides | jsonb | '{}'::jsonb | false |  |  | This job's deviation-only override set: org row id → replace/suppress, parsed at the choke both ways. Inheritance is absence; '{}' = full inheritance. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -41,48 +47,24 @@ Private per-job brief for the organization's agent: meet criteria, decline crite
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_briefs" }o--|| "public.organizations" : ""
-"public.job_briefs" |o--|| "public.jobs" : ""
-
-"public.job_briefs" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text meet_criteria
-  text decline_criteria
-  text salary_latitude
-  text talking_points
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  integer version
-  integer org_defaults_version
-  jsonb org_overrides
+  direction LR
+"organizations" ||--o{ "job_briefs" : ""
+"jobs" ||--o| "job_briefs" : ""
+"job_briefs" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

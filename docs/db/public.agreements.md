@@ -20,6 +20,13 @@ An agreement: the fact that a candidate and a company agreed on terms independen
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -47,142 +54,72 @@ An agreement: the fact that a candidate and a company agreed on terms independen
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.requisitions" }o--o| "public.agreements" : ""
-"public.evaluation_requests" }o--o| "public.agreements" : ""
-"public.match_declines" }o--o| "public.agreements" : ""
-"public.material_requests" }o--o| "public.agreements" : ""
-"public.candidacy_decision_records" }o--o| "public.agreements" : ""
-"public.agreements" }o--|| "public.organizations" : ""
-"public.agreements" }o--o| "public.persons" : ""
-"public.agreements" }o--o| "public.threads" : ""
-"public.agreements" }o--o| "public.persons" : ""
-
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"agreements" |o--o{ "requisitions" : ""
+"agreements" |o--o{ "evaluation_requests" : ""
+"agreements" |o--o{ "match_declines" : ""
+"agreements" |o--o{ "material_requests" : ""
+"agreements" |o--o{ "candidacy_decision_records" : ""
+"organizations" ||--o{ "agreements" : ""
+"agreements" }o--o| "persons" : ""
+"agreements" }o--o| "threads" : ""
+"agreements" }o--o| "persons" : ""
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
-"public.requisitions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text state
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid agreement_id FK
+"requisitions" {
+  organization_id organizations FK
+  job_id jobs FK
+  agreement_id agreements FK
 }
-"public.evaluation_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid requester_person_id FK
-  uuid evaluator_person_id FK
-  timestamp_with_time_zone canceled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text origin
-  uuid interview_slot_id FK
-  timestamp_with_time_zone last_reminded_at
-  integer reminder_count
-  uuid agreement_id FK
+"evaluation_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  requester_person_id persons FK
+  evaluator_person_id persons FK
+  interview_slot_id interview_slots FK
+  agreement_id agreements FK
 }
-"public.match_declines" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  text kind
-  text note
-  uuid decided_by FK
-  timestamp_with_time_zone resume_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone released_at
-  uuid released_by FK
-  timestamp_with_time_zone lapsed_at
-  text lapse_cause
-  uuid agreement_id FK
+"match_declines" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
+  decided_by persons FK
+  released_by persons FK
+  agreement_id agreements FK
 }
-"public.material_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text origin
-  text kind
-  text detail
-  text stage
-  text note
-  uuid requested_by_person_id FK
-  text status
-  text resolution
-  uuid resolved_material_id
-  timestamp_with_time_zone resolved_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text decline_note
-  uuid agreement_id FK
+"material_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
+  requested_by_person_id persons FK
+  resolved_material_id profile_import_sources
+  agreement_id agreements FK
 }
-"public.candidacy_decision_records" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text stage
-  jsonb aspect_answers
-  text deciding_note
-  text handoff_note
-  timestamp_with_time_zone created_at
-  uuid agreement_id FK
+"candidacy_decision_records" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  job_id jobs FK
+  person_id persons FK
+  agreement_id agreements FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
 ```
 

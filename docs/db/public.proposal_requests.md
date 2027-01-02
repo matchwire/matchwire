@@ -15,6 +15,12 @@ A proposal request: the candidate's "please propose another job", made from the 
 | requested_at | timestamp with time zone |  | false |  |  | The request's instant (the caller's clock) — the boundary the next proposal closes. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Chat](viewpoint-chat.md) | The one chat between a candidate and a company, its topics, and the drafts made for its reader.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -36,58 +42,29 @@ A proposal request: the candidate's "please propose another job", made from the 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.proposal_requests" }o--|| "public.organizations" : ""
-"public.proposal_requests" }o--|| "public.persons" : ""
-"public.proposal_requests" }o--|| "public.threads" : ""
-
-"public.proposal_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  timestamp_with_time_zone requested_at
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "proposal_requests" : ""
+"proposal_requests" }o--|| "persons" : ""
+"proposal_requests" }o--|| "threads" : ""
+"proposal_requests" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
 ```
 

@@ -16,6 +16,12 @@ Org membership (ADR-0091): which persons form the organization's team, and with 
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | onboarded_at | timestamp with time zone |  | true |  |  | Staff onboarding completion — the employer mirror of `persons.onboarded_at`. NULL = the member has not walked their onboarding steps yet (the shell gate keeps them on the linear flow); set idempotently by the ONE writer `markStaffOnboarded` (org.ts — the `markPersonOnboarded` posture). Born as `ready_seen_at` (0057, backfilled `now()` for pre-existing members); renamed when completion moved from the ready-page view to the explicit footer POST. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -35,49 +41,23 @@ Org membership (ADR-0091): which persons form the organization's team, and with 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.org_memberships" }o--|| "public.organizations" : ""
-"public.org_memberships" }o--|| "public.persons" : ""
-
-"public.org_memberships" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  text role
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone onboarded_at
+  direction LR
+"organizations" ||--o{ "org_memberships" : ""
+"org_memberships" }o--|| "persons" : ""
+"org_memberships" {
+  organization_id organizations FK
+  person_id persons FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -16,6 +16,12 @@ twoFactor plugin table (TOTP secret + encrypted backup codes + lockout).
 | failed_verification_count | integer | 0 | true |  |  |  |
 | locked_until | timestamp with time zone |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -33,31 +39,20 @@ twoFactor plugin table (TOTP secret + encrypted backup codes + lockout).
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_two_factors" }o--|| "public.staff_auth_users" : ""
-
-"public.staff_auth_two_factors" {
-  uuid id
-  text secret
-  text backup_codes
-  uuid user_id FK
-  boolean verified
-  integer failed_verification_count
-  timestamp_with_time_zone locked_until
+  direction LR
+"staff_auth_two_factors" }o--|| "staff_auth_users" : ""
+"staff_auth_two_factors" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
 ```
 

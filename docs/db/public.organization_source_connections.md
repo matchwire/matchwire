@@ -20,6 +20,12 @@ Organization-scoped outbound OAuth connections to external import sources (Googl
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -39,34 +45,19 @@ Organization-scoped outbound OAuth connections to external import sources (Googl
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.organization_source_connections" }o--|| "public.organizations" : ""
-
-"public.organization_source_connections" {
-  uuid id
-  uuid organization_id FK
-  text provider
-  text access_token
-  text refresh_token
-  timestamp_with_time_zone access_token_expires_at
-  text scope
-  text account_label
-  timestamp_with_time_zone invalid_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"organizations" ||--o{ "organization_source_connections" : ""
+"organization_source_connections" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -15,6 +15,12 @@ matchwire's draft of the person's next reply in a chat — one row per (chat, pe
 | body | text |  | false |  |  | The draft text, plain — sendable as a message exactly as it is. |
 | generated_at | timestamp with time zone |  | false |  |  | When this text was generated (the writer's clock). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Chat](viewpoint-chat.md) | The one chat between a candidate and a company, its topics, and the drafts made for its reader.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -36,55 +42,31 @@ matchwire's draft of the person's next reply in a chat — one row per (chat, pe
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.conversation_reply_drafts" }o--|| "public.threads" : ""
-"public.conversation_reply_drafts" }o--|| "public.persons" : ""
-"public.conversation_reply_drafts" }o--|| "public.messages" : ""
-
-"public.conversation_reply_drafts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text body
-  timestamp_with_time_zone generated_at
+  direction LR
+"conversation_reply_drafts" }o--|| "threads" : ""
+"conversation_reply_drafts" }o--|| "persons" : ""
+"conversation_reply_drafts" }o--|| "messages" : ""
+"conversation_reply_drafts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.messages" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid sender_person_id FK
-  text body
-  timestamp_with_time_zone created_at
-  text origin
+"messages" {
+  organization_id organizations FK
+  thread_id threads FK
+  sender_person_id persons FK
 }
 ```
 

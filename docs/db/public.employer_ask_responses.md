@@ -16,6 +16,12 @@ Employer ask response: the organization's answer (Yes / No / Later / Viewed draf
 | response | text |  | false |  |  | `have`/`none`/`later` (fact) or `viewed` (rework) — kind-coherence parsed at the seam. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -35,43 +41,24 @@ Employer ask response: the organization's answer (Yes / No / Later / Viewed draf
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.employer_ask_responses" }o--|| "public.organizations" : ""
-"public.employer_ask_responses" }o--|| "public.jobs" : ""
-
-"public.employer_ask_responses" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text rule
-  text ref_key
-  text response
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "employer_ask_responses" : ""
+"jobs" ||--o{ "employer_ask_responses" : ""
+"employer_ask_responses" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

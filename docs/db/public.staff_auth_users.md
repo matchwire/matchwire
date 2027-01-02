@@ -20,6 +20,12 @@ The staff realm's account row — one per company user. Unlike its candidate twi
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | require_password_change | boolean | false | false |  |  | bootstrap-admin creates its account with true; the staff gate holds every company surface at /org/onboarding until the terminal-printed initial password is replaced. Invitation acceptance (a self-chosen password) leaves it false. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -42,208 +48,67 @@ The staff realm's account row — one per company user. Unlike its candidate twi
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_accounts" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_passkeys" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_sessions" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_two_factors" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_sso_providers" }o--o| "public.staff_auth_users" : ""
-"public.staff_auth_oauth_access_tokens" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_oauth_clients" }o--o| "public.staff_auth_users" : ""
-"public.staff_auth_oauth_consents" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_oauth_refresh_tokens" }o--|| "public.staff_auth_users" : ""
-"public.staff_auth_users" }o--|| "public.persons" : ""
-"public.staff_auth_users" }o--|| "public.organizations" : ""
-
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+  direction LR
+"staff_auth_accounts" }o--|| "staff_auth_users" : ""
+"staff_auth_passkeys" }o--|| "staff_auth_users" : ""
+"staff_auth_sessions" }o--|| "staff_auth_users" : ""
+"staff_auth_two_factors" }o--|| "staff_auth_users" : ""
+"staff_auth_sso_providers" }o--o| "staff_auth_users" : ""
+"staff_auth_oauth_access_tokens" }o--|| "staff_auth_users" : ""
+"staff_auth_oauth_clients" }o--o| "staff_auth_users" : ""
+"staff_auth_oauth_consents" }o--|| "staff_auth_users" : ""
+"staff_auth_oauth_refresh_tokens" }o--|| "staff_auth_users" : ""
+"staff_auth_users" }o--|| "persons" : ""
+"organizations" ||--o{ "staff_auth_users" : ""
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
-"public.staff_auth_accounts" {
-  uuid id
-  text account_id
-  text provider_id
-  uuid user_id FK
-  text access_token
-  text refresh_token
-  text id_token
-  timestamp_with_time_zone access_token_expires_at
-  timestamp_with_time_zone refresh_token_expires_at
-  text scope
-  text password
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"staff_auth_accounts" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_passkeys" {
-  uuid id
-  text name
-  text public_key
-  uuid user_id FK
-  text credential_id
-  integer counter
-  text device_type
-  boolean backed_up
-  text transports
-  timestamp_with_time_zone created_at
-  text aaguid
+"staff_auth_passkeys" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_sessions" {
-  uuid id
-  timestamp_with_time_zone expires_at
-  text token
-  text ip_address
-  text user_agent
-  uuid user_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text sso_provider_id
-  timestamp_with_time_zone last_verified_at
+"staff_auth_sessions" {
+  user_id staff_auth_users FK
+  sso_provider_id staff_auth_sso_providers
 }
-"public.staff_auth_two_factors" {
-  uuid id
-  text secret
-  text backup_codes
-  uuid user_id FK
-  boolean verified
-  integer failed_verification_count
-  timestamp_with_time_zone locked_until
+"staff_auth_two_factors" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_sso_providers" {
-  uuid id
-  text issuer
-  text domain
-  text oidc_config
-  text saml_config
-  uuid user_id FK
-  text provider_id
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
+"staff_auth_sso_providers" {
+  user_id staff_auth_users FK
+  organization_id organizations FK
 }
-"public.staff_auth_oauth_access_tokens" {
-  uuid id
-  text client_id FK
-  uuid user_id FK
-  text__ scopes
-  timestamp_with_time_zone created_at
-  text token
-  uuid session_id FK
-  text reference_id
-  text authorization_code_id
-  text__ resources
-  text__ requested_user_info_claims
-  uuid refresh_id FK
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone revoked
-  jsonb confirmation
+"staff_auth_oauth_access_tokens" {
+  client_id staff_auth_oauth_clients FK
+  user_id staff_auth_users FK
+  session_id staff_auth_sessions FK
+  refresh_id staff_auth_oauth_refresh_tokens FK
 }
-"public.staff_auth_oauth_clients" {
-  uuid id
-  text name
-  text icon
-  jsonb metadata
-  text client_id
-  text client_secret
-  boolean disabled
-  uuid user_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text client_discovery_id
-  boolean skip_consent
-  boolean enable_end_session
-  text subject_type
-  text__ scopes
-  text__ client_credentials_scopes
-  text uri
-  text__ contacts
-  text tos
-  text policy
-  text software_id
-  text software_version
-  text software_statement
-  text__ redirect_uris
-  text__ post_logout_redirect_uris
-  text backchannel_logout_uri
-  boolean backchannel_logout_session_required
-  text token_endpoint_auth_method
-  text application_type
-  text jwks
-  text jwks_uri
-  text__ grant_types
-  text__ response_types
-  boolean require_pkce
-  boolean dpop_bound_access_tokens
-  text reference_id
+"staff_auth_oauth_clients" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_oauth_consents" {
-  uuid id
-  text client_id FK
-  uuid user_id FK
-  text__ scopes
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text reference_id
-  text__ resources
-  text__ requested_user_info_claims
+"staff_auth_oauth_consents" {
+  client_id staff_auth_oauth_clients FK
+  user_id staff_auth_users FK
 }
-"public.staff_auth_oauth_refresh_tokens" {
-  uuid id
-  text token
-  text client_id FK
-  uuid session_id FK
-  uuid user_id FK
-  text reference_id
-  text authorization_code_id
-  text__ resources
-  text__ requested_user_info_claims
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone revoked
-  timestamp_with_time_zone rotated_at
-  text rotation_replay_response
-  timestamp_with_time_zone rotation_replay_expires_at
-  timestamp_with_time_zone auth_time
-  jsonb confirmation
-  text__ scopes
+"staff_auth_oauth_refresh_tokens" {
+  client_id staff_auth_oauth_clients FK
+  session_id staff_auth_sessions FK
+  user_id staff_auth_users FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 
