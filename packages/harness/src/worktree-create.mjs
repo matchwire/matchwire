@@ -72,7 +72,7 @@ try {
 const { prefix, carryOver } = config.worktree;
 if (carryOver.includes(LEDGER_NAME)) {
   console.error(
-    `worktree-create: ${HARNESS_CONFIG_FILE}: worktree.carryOver must not list ${LEDGER_NAME} — the main worktree's ledger is carried by rule`,
+    `worktree-create: ${HARNESS_CONFIG_FILE}: worktree.carryOver must not list ${LEDGER_NAME} — new worktrees automatically copy it from the main worktree if it exists`,
   );
   process.exit(1);
 }
