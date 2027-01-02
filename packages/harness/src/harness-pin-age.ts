@@ -1,16 +1,8 @@
 #!/usr/bin/env node
-// How long a release newer than this repository's harness pin has existed
-// (ADR-0250). A consumer pins one release in three places and only two of
-// them are moved by Renovate, so a bump waits for a hand; nothing a person or
-// a loop reads says that the hand has not come. This member is that reading:
-// the pin from the repository's `package.json`, the publish instants from the
-// registry the repository's own install reads, and a red once the first
-// release after the pin is more than `LIMIT_DAYS` old.
-//
-// Days, not versions: the public line tags several times a day, so a count of
-// releases says nothing about how long a bump has been waiting. And the first
-// release after the pin, not the newest: the newest is hours old on most days
-// and would keep a pin a month behind green.
+// Measure how long a newer release has been available for the harness
+// version pinned in package.json (ADR-0250). Frequent releases would keep
+// the newest version under the limit even if the pin had been stale for
+// months. Count from the first newer release instead.
 //
 // The registry is asked through the package manager the repository installs
 // with, from the repository's root, so the scope's registry and its
@@ -140,8 +132,13 @@ export function parseTimes(raw: string): Times {
   return times;
 }
 
-const PLACES =
-  "  A bump moves three places to one release: the development dependency (package.json and the lockfile); the `ref:` lines of apm.yml, with what `apm install` then writes (apm.lock.yaml and the placed skills and hooks); and the `uses:` pins of the workflows that call the public repository's. Renovate moves the first and the third and does not read the second.";
+const UPDATE_GUIDANCE = [
+  "  If there is an update PR, review its diff. Your Renovate configuration determines which files update automatically.",
+  "  Fill in any missing changes so these three pins refer to the same release.",
+  `  1. Update the ${PACKAGE} development dependency in package.json and the package manager's lockfile.`,
+  "  2. Set the harness `ref:` in apm.yml. Run `apm install` and check apm.lock.yaml and the skills and hooks deployed to each client.",
+  "  3. For each reusable harness workflow, check the commit SHA in `uses:` against the release tag.",
+].join("\n");
 
 /**
  * The verdict. Pure: `now` is injected so both sides of the limit are
@@ -219,7 +216,7 @@ export function judgePinAge({
       code: EXIT.red,
       report: [
         `harness-pin-age: ${numbers}, past the ${LIMIT_DAYS}-day limit. The newest release is ${newest.version}.`,
-        PLACES,
+        UPDATE_GUIDANCE,
       ].join("\n"),
     };
   }
