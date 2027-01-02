@@ -42,6 +42,12 @@
 // head. A red head that waits for the tip waits without the label, and a green
 // head is reported as `no-reader` and left to Renovate or to the maintainer.
 //
+// The line of a pull request whose pair was read ends with the three measures
+// the reader's stage sealed in it: `agent-seconds`, `model-requests` and
+// `registry-requests`. They say whether the agent tried the install before it
+// answered: a declined head with `registry-requests=0` was declined without
+// one. A pair sealed before the form had measures prints none.
+//
 // This file runs no model, and it is started by a session that holds the
 // maintainer's credentials and whose model reads what this prints. So it
 // prints only numbers, hex, run ids and words fixed in this package: never a
@@ -899,7 +905,7 @@ function carryWithoutReader(t, run, pull, checks, byBase) {
   return deadEnd(t, run, pull, CHECK_STATE.red);
 }
 
-/** The one thing this run does with one pull request, as `{ state, run?, code? }`. */
+/** The one thing this run does with one pull request, as `{ state, run?, code?, measures? }`. */
 function carry(t, run, pull) {
   if (holdLabel(pull) !== null) return { state: "held" };
   if ((pull.labels ?? []).some((label) => isLabel(label, HUMAN_LABEL)))
@@ -921,7 +927,8 @@ function carry(t, run, pull) {
   const pair = receivePair(t, run.repo, pull, found.run);
   if (pair.state) return { ...pair, run: found.run };
   const waiting = byBase === "waiting";
-  return { ...carryPair(t, run, pull, commits, pair, found.run, checks, waiting), run: found.run };
+  const carried = carryPair(t, run, pull, commits, pair, found.run, checks, waiting);
+  return { ...carried, run: found.run, measures: pair.verdict.measures };
 }
 
 /** The states the total counts, and under which word. */
@@ -1034,7 +1041,10 @@ export function main(argv, t = defaultTransport()) {
       `${head} state=${result.state}` +
         (result.run === undefined ? "" : ` run=${result.run}`) +
         (result.commit === undefined ? "" : ` commit=${result.commit.slice(0, 12)}`) +
-        (result.code === undefined ? "" : ` code=${result.code}`),
+        (result.code === undefined ? "" : ` code=${result.code}`) +
+        (result.measures === undefined
+          ? ""
+          : ` agent-seconds=${result.measures.agentSeconds} model-requests=${result.measures.modelRequests} registry-requests=${result.measures.registryRequests}`),
     );
   }
   total();

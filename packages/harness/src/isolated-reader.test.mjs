@@ -33,6 +33,8 @@ function play({
   fail,
   prompt,
   missingCopy,
+  logs = {},
+  clock = [0, 0],
 } = {}) {
   const calls = [];
   const run = (command, args, options = {}) => {
@@ -52,8 +54,17 @@ function play({
     if (line.includes("head -c")) return ok(answer);
     if (line.includes("diff --cached")) return ok(patch);
     if (command === "docker" && args[0] === "run" && args.includes("4g")) return ok(MARK);
+    if (command === "docker" && args[0] === "logs") {
+      const relay = logs[args[1].endsWith("-egress") ? "egress" : "model"] ?? {};
+      return {
+        status: relay.status ?? 0,
+        stdout: Buffer.from(relay.stdout ?? ""),
+        stderr: Buffer.from(relay.stderr ?? ""),
+      };
+    }
     return ok();
   };
+  const times = [...clock];
   const result = runIsolatedReader(
     {
       name: "mw-test-reader",
@@ -63,7 +74,7 @@ function play({
       key: `${KEY}\n`,
       promptFile: prompt ? join(root, "PROMPT.md") : undefined,
     },
-    { run, env: { PATH: "/nowhere" } },
+    { run, env: { PATH: "/nowhere" }, now: () => times.shift() },
   );
   return { result, calls, lines: calls.map((call) => [call.command, ...call.args].join(" ")) };
 }
@@ -75,7 +86,7 @@ const agentCall = (calls) =>
 
 test("a run hands back the agent's two words, the bytes of the difference and the records", () => {
   const { result } = play({ patch: "diff --git a/x b/x\n" });
-  assert.deepEqual(Object.keys(result), ["ok", "answer", "patch", "records"]);
+  assert.deepEqual(Object.keys(result), ["ok", "answer", "patch", "records", "measures"]);
   assert.equal(result.ok, true);
   assert.deepEqual(result.answer, { verdict: "fixed", reason: "r" });
   assert.equal(result.patch.toString(), "diff --git a/x b/x\n");
@@ -188,5 +199,72 @@ test("every container, volume and network is taken down, after a run and after a
     assert.match(tail[0], /^docker rm --force --volumes (\S+)-egress \1-model \1-agent \1-step$/);
     assert.match(tail[1], /^docker volume rm --force (\S+)-work \1-in \1-out$/);
     assert.match(tail[2], /^docker network rm (\S+)-inner \1-outer$/);
+  }
+});
+
+const lines = (...entries) =>
+  // Each stream ends with a line feed, as a relay's own output does.
+  entries.map((entry) => `${typeof entry === "string" ? entry : JSON.stringify(entry)}\n`).join("");
+
+test("the measures are the clock around the agent's container and the relays' own records of what they sent on", () => {
+  const egress = lines(
+    { at: "t", method: "GET", path: "/a", status: 200 },
+    { at: "t", method: "GET", path: "/a/-/a-1.0.0.tgz", status: 304 },
+    { at: "t", method: "GET", path: "/b", status: 502, broken: "ECONNRESET" },
+    // Refused before anything was sent, whatever else the line carries.
+    { at: "t", method: "PUT", path: "/a", refused: "method" },
+    { at: "t", method: "GET", path: "/a", status: 200, refused: "path" },
+    { at: "t", method: "GET", path: "/a", status: "200" },
+    "not json",
+    '"a string"',
+    "null",
+    "[1]",
+    "",
+  );
+  const model = lines(
+    "{",
+    { at: "t", path: "/v1/messages", model: "a-model", status: 200, received: 512, sent: 9 },
+    { at: "t", path: "/v1/messages", model: "a-model", status: 529, received: 0, sent: 0 },
+    { at: "t", path: "/v1/messages", model: "a-model", status: 200, received: 7, broken: "x" },
+    // Refused by the relay: nothing was forwarded.
+    { at: "t", path: "/v1/other", status: 404, reason: "only POST /v1/messages is forwarded" },
+    { at: "t", path: "/v1/messages", status: 200, received: "512" },
+  );
+  const { result, calls } = play({
+    logs: {
+      egress: { stdout: egress, stderr: lines({ status: 200 }, { status: 200 }) },
+      model: { stdout: model, stderr: lines({ received: 1 }) },
+    },
+    clock: [1_000_000, 1_612_499],
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.measures, { agentSeconds: 612, modelRequests: 3, registryRequests: 3 });
+  assert.deepEqual(Object.keys(result.measures), [
+    "agentSeconds",
+    "modelRequests",
+    "registryRequests",
+  ]);
+  // The records still carry both streams of both relays.
+  assert.ok(result.records.includes("not json") && result.records.includes('{"received":1}'));
+  const logged = calls.filter((call) => call.command === "docker" && call.args[0] === "logs");
+  assert.deepEqual(
+    logged.map((call) => call.args[1].replace(/^.*-/, "")),
+    ["egress", "model"],
+  );
+});
+
+test("a run that sent nothing on measures 0, and a relay whose output cannot be read gives no measures", () => {
+  const quiet = play({ clock: [5_000, 5_400] });
+  assert.deepEqual(quiet.result.measures, {
+    agentSeconds: 0,
+    modelRequests: 0,
+    registryRequests: 0,
+  });
+  const record = lines({ at: "t", method: "GET", path: "/a", status: 200, received: 1 });
+  for (const relay of ["egress", "model"]) {
+    const { result } = play({ logs: { [relay]: { status: 1, stdout: record } } });
+    assert.equal(result.ok, true);
+    assert.equal(result.measures, null);
+    assert.deepEqual(result.answer, { verdict: "fixed", reason: "r" });
   }
 });

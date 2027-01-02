@@ -21,9 +21,12 @@ import { after, before, test } from "node:test";
 import { deflateSync } from "node:zlib";
 import { gitFixtureEnv } from "./git-fixture-env.mjs";
 import {
+  MEASURE_KEYS,
+  MEASURE_MAX,
   REFUSAL_CODES,
   readUpdateVerdict,
   serializeUpdateVerdict,
+  UPDATE_VERDICT_SCHEMA,
   VERDICT_KEYS,
 } from "./update-verdict.mjs";
 
@@ -103,8 +106,9 @@ const LONE_SURROGATE = String.fromCharCode(0xd800);
 const E_ACUTE = String.fromCodePoint(0xe9);
 
 const HEAD_SHA = "0123456789abcdef0123456789abcdef01234567";
+const MEASURES = { agentSeconds: 612, modelRequests: 41, registryRequests: 2380 };
 const baseVerdict = (overrides = {}) => ({
-  schema: "matchwire.update-verdict/1",
+  schema: "matchwire.update-verdict/2",
   repository: "matchwire/matchwire",
   pullRequest: 7096,
   branch: "renovate/react-router-monorepo",
@@ -112,9 +116,16 @@ const baseVerdict = (overrides = {}) => ({
   verdict: "merge-as-is",
   reason: "The lockfile and the checks agree.\nOnly dependencies changed.",
   patch: null,
+  measures: MEASURES,
   producedAt: "2026-12-15T00:00:00Z",
   ...overrides,
 });
+/** A verdict of the form before `measures`, and its bytes as that form's sealing stage wrote them. */
+const verdictBeforeMeasures = (overrides = {}) => {
+  const { measures, ...rest } = baseVerdict(overrides);
+  return { ...rest, schema: "matchwire.update-verdict/1" };
+};
+const canonical = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const patchRecord = (bytes) => ({
   file: "fix.patch",
   sha256: createHash("sha256").update(bytes).digest("hex"),
@@ -157,15 +168,24 @@ const refusedPatch = (text, code, reasonPattern) => {
   assertRefused(seal(fixedVerdict(patch), { patch }), code, reasonPattern);
 };
 
-test("a verdict with no patch is read back as the nine keys, and serializes in their order", () => {
+test("a verdict with no patch is read back as the ten keys, and serializes in their order", () => {
   for (const verdict of [baseVerdict(), baseVerdict({ verdict: "do-not-merge" })]) {
     const result = readUpdateVerdict(seal(verdict));
     assert.deepEqual(result, { ok: true, verdict, patchBytes: null, patchPaths: [] });
     assert.deepEqual(Object.keys(result.verdict), VERDICT_KEYS);
   }
   const text = serializeUpdateVerdict(baseVerdict());
-  assert.ok(text.startsWith('{\n  "schema": "matchwire.update-verdict/1",\n  "repository"'));
-  assert.ok(text.endsWith('  "producedAt": "2026-12-15T00:00:00Z"\n}\n'));
+  assert.equal(UPDATE_VERDICT_SCHEMA, "matchwire.update-verdict/2");
+  assert.ok(text.startsWith('{\n  "schema": "matchwire.update-verdict/2",\n  "repository"'));
+  assert.ok(
+    text.endsWith(
+      '  "patch": null,\n  "measures": {\n    "agentSeconds": 612,\n    "modelRequests": 41,\n    "registryRequests": 2380\n  },\n  "producedAt": "2026-12-15T00:00:00Z"\n}\n',
+    ),
+  );
+  // Whatever order the object was built in, the three measures are written in theirs.
+  const { agentSeconds, modelRequests, registryRequests } = MEASURES;
+  const shuffled = baseVerdict({ measures: { registryRequests, agentSeconds, modelRequests } });
+  assert.equal(serializeUpdateVerdict(shuffled), text);
   // A trailing slash on the directory changes nothing.
   assert.equal(readUpdateVerdict(`${seal(baseVerdict())}/`).ok, true);
 });
@@ -214,7 +234,7 @@ test("fixed: every kind of section the diff command writes is read, names git's 
   git(root, ["apply", "--check", "--index", join(dir, "fix.patch")]);
 });
 
-test("the nine keys: one missing, one extra, a changed order and an extra key of patch are refused", () => {
+test("the ten keys: one missing, one extra, a changed order and other keys of patch or of measures are refused", () => {
   const { producedAt, ...missing } = baseVerdict();
   const { schema, ...rest } = baseVerdict();
   const record = patchRecord(Buffer.from(addSection("x"), "latin1"));
@@ -227,6 +247,10 @@ test("the nine keys: one missing, one extra, a changed order and an extra key of
     baseVerdict({ patch: noDigest }),
     baseVerdict({ patch: { ...record, mode: "100644" } }),
     baseVerdict({ patch: { file: record.file, bytes: record.bytes, sha256 } }),
+    baseVerdict({ measures: {} }),
+    baseVerdict({ measures: { agentSeconds: 612, modelRequests: 41 } }),
+    baseVerdict({ measures: { ...MEASURES, commands: 3 } }),
+    baseVerdict({ measures: { modelRequests: 41, agentSeconds: 612, registryRequests: 2380 } }),
   ]) {
     const text = `${JSON.stringify(value, null, 2)}\n`;
     assertRefused(seal(baseVerdict(), { text }), "verdict-keys");
@@ -238,7 +262,7 @@ test("each value has one form, and a value outside it is refused by its key's na
   const patch = Buffer.from(addSection("x"), "latin1");
   const record = patchRecord(patch);
   const outside = {
-    schema: ["matchwire.update-verdict/2", 1],
+    schema: ["matchwire.update-verdict/3", "matchwire.error-verdict/2", 1],
     repository: ["matchwire", "matchwire/matchwire/x", "-a/b", "a/..", "a/b c", 7],
     pullRequest: [0, -1, 1.5, "7096", 2 ** 53],
     branch: [
@@ -277,6 +301,17 @@ test("each value has one form, and a value outside it is refused by its key's na
       { ...record, bytes: 0 },
       { ...record, bytes: 1_048_577 },
     ],
+    measures: [
+      null,
+      [],
+      "612",
+      ...MEASURE_KEYS.flatMap((key) =>
+        [-1, 1.5, "7", null, MEASURE_MAX + 1, 2 ** 53].map((value) => ({
+          ...MEASURES,
+          [key]: value,
+        })),
+      ),
+    ],
     producedAt: [
       "2026-12-15T00:00:00.000Z",
       "2026-12-15T09:00:00+09:00",
@@ -302,8 +337,44 @@ test("each value has one form, and a value outside it is refused by its key's na
     pullRequest: 1,
     branch: "renovate/major-7-react_router.x/y",
     reason: "😀".repeat(2000),
+    measures: { agentSeconds: 0, modelRequests: MEASURE_MAX, registryRequests: 0 },
   });
   assert.equal(readUpdateVerdict(seal(widest)).ok, true);
+});
+
+test("the form before measures is still read, by its schema, as its nine keys and its own canonical bytes", () => {
+  const earlier = verdictBeforeMeasures({ verdict: "do-not-merge" });
+  const result = readUpdateVerdict(seal(earlier, { text: canonical(earlier) }));
+  assert.deepEqual(result, { ok: true, verdict: earlier, patchBytes: null, patchPaths: [] });
+  assert.deepEqual(
+    Object.keys(result.verdict),
+    VERDICT_KEYS.filter((key) => key !== "measures"),
+  );
+
+  const patch = Buffer.from(addSection("x"), "latin1");
+  const fixed = verdictBeforeMeasures({ verdict: "fixed", patch: patchRecord(patch) });
+  const withPatch = readUpdateVerdict(seal(fixed, { patch, text: canonical(fixed) }));
+  assert.equal(withPatch.ok, true, withPatch.reason);
+  assert.deepEqual(withPatch.patchPaths, ["x"]);
+
+  // Each schema goes with its own keys and with no other's.
+  const { measures, ...nineKeys } = baseVerdict();
+  const { producedAt, ...rest } = earlier;
+  for (const value of [
+    nineKeys,
+    { ...rest, measures: MEASURES, producedAt },
+    { ...earlier, measures: MEASURES },
+  ]) {
+    assertRefused(seal(earlier, { text: canonical(value) }), "verdict-keys");
+  }
+  assert.deepEqual(measures, MEASURES);
+  assertRefused(
+    seal(earlier, { text: canonical({ ...earlier, pullRequest: 0 }) }),
+    "verdict-field",
+    /^pullRequest /,
+  );
+  assertRefused(seal(earlier, { text: `${JSON.stringify(earlier)}\n` }), "verdict-form");
+  assertRefused(seal(earlier, { name: "pr-1-x", text: canonical(earlier) }), "dir-name");
 });
 
 test("verdict.json is the canonical bytes: a repeated key, other spacing, a missing or doubled final line feed are refused", () => {
