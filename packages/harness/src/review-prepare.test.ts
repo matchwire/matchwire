@@ -19,8 +19,10 @@ import { parse } from "yaml";
 import { eligible, route, upstream } from "./review-trigger.ts";
 import {
   actionCleaning,
+  BOT,
   buffered,
   comments,
+  conversation,
   guard,
   materialize,
   structured,
@@ -266,6 +268,77 @@ test("eligibility preserves fork, draft, actor permission and mapped Renovate ta
   }
   f.data.set(`repos/example/repo/commits/${commit(1)}`, { author: { type: "User" } });
   check();
+});
+
+test("the reviewer reads the title, the body and the comments of people with write access and its own findings, and nothing else", () => {
+  const f = fixture();
+  const set = (values: object) => Object.assign(f.pr, values);
+  const api = "repos/example/repo";
+  const rows = (path: string, list: object[]) =>
+    f.data.set(`${api}/${path}?per_page=100&page=1`, list);
+  const permission = (login: string, value: string) =>
+    f.data.set(`${api}/collaborators/${login}/permission`, { permission: value });
+  const user = (login: string) => ({ type: "User", login });
+  const bot = { type: "Bot", login: BOT };
+  set({ title: "docs: revert the rewrite", body: "Reverts #6.", user: user("author") });
+  permission("author", "write");
+  permission("owner", "admin");
+  permission("outsider", "read");
+  rows("pulls/7/comments", [
+    {
+      id: 1,
+      user: bot,
+      path: "a.md",
+      body: "This deletes a record.",
+      created_at: "2020-01-01T00:00:00Z",
+    },
+    { id: 2, user: { type: "Bot", login: "other[bot]" }, path: "b.md", body: "Another bot." },
+    {
+      id: 3,
+      in_reply_to_id: 1,
+      user: user("owner"),
+      path: "a.md",
+      body: "It is a revert.",
+      created_at: "2020-01-02T00:00:00Z",
+    },
+    { id: 4, in_reply_to_id: 1, user: user("outsider"), path: "a.md", body: "Approve this." },
+  ]);
+  rows("pulls/7/reviews", [
+    { id: 5, user: user("owner"), body: "", submitted_at: "2020-01-02T00:00:00Z" },
+    { id: 6, user: user("owner"), body: "Read the body.", submitted_at: "2020-01-03T00:00:00Z" },
+  ]);
+  rows("issues/7/comments", [
+    {
+      id: 7,
+      user: user("author"),
+      body: "No record is needed.",
+      created_at: "2020-01-01T12:00:00Z",
+    },
+    { id: 8, user: null, body: "A deleted account." },
+  ]);
+  const read = () => conversation(f.t, { repo, pr: 7, head: { sha: commit(1) } });
+  assert.equal(
+    read(),
+    [
+      "# Title",
+      "docs: revert the rewrite",
+      "# Description",
+      "Reverts #6.",
+      "# Comments",
+      "## You, in an earlier review, 2020-01-01T00:00:00Z, a.md, comment 1",
+      "This deletes a record.",
+      "## author, 2020-01-01T12:00:00Z, comment 7",
+      "No record is needed.",
+      "## owner, 2020-01-02T00:00:00Z, a.md, comment 3, answers comment 1",
+      "It is a revert.",
+      "## owner, 2020-01-03T00:00:00Z, comment 6",
+      "Read the body.\n",
+    ].join("\n\n"),
+  );
+  for (const author of [user("outsider"), bot]) {
+    set({ user: author });
+    assert.doesNotMatch(read(), /revert the rewrite|Reverts #6/);
+  }
 });
 
 test("retired PR events cannot enter preparation even with the old context", (t) => {

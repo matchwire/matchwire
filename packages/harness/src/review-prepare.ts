@@ -26,6 +26,7 @@ import {
   type Identity,
 } from "./review-receipt.ts";
 import {
+  canWrite,
   eligible,
   row,
   route,
@@ -66,11 +67,13 @@ type Subject = { repo: { name: string }; pr: number; head: { sha: string } };
 type Comment = Record<string, unknown>;
 // The account that the job's own token writes as. Other jobs write as it too.
 export const BOT = "github-actions[bot]";
-function pages(t: Transport, identity: Subject, kind: "comments" | "reviews") {
+type Kind = "pulls/comments" | "pulls/reviews" | "issues/comments";
+function pages(t: Transport, identity: Subject, kind: Kind) {
+  const [root, leaf] = kind.split("/");
   const result: Record<string, unknown>[] = [];
   for (let page = 1; ; page++) {
     const batch = t.api(
-      `repos/${identity.repo.name}/pulls/${identity.pr}/${kind}?per_page=100&page=${page}`,
+      `repos/${identity.repo.name}/${root}/${identity.pr}/${leaf}?per_page=100&page=${page}`,
     );
     assert(Array.isArray(batch), `${kind} unreadable`);
     result.push(...batch.map(row));
@@ -79,7 +82,49 @@ function pages(t: Transport, identity: Subject, kind: "comments" | "reviews") {
   }
 }
 export function comments(t: Transport, identity: Subject) {
-  return pages(t, identity, "comments");
+  return pages(t, identity, "pulls/comments");
+}
+// What was written on the pull request, as the text file that the reviewer
+// reads. Anyone can open a pull request between two branches of a public
+// repository and comment on it, so each text needs an author with write access.
+// The reviewer's own earlier findings are in it, so that it does not repeat them.
+export function conversation(t: Transport, identity: Subject) {
+  const known = new Map<string, boolean>();
+  const trusted = (value: unknown) => {
+    if (!value) return false;
+    const user = row(value);
+    if (user.type !== "User") return false;
+    const login = stringValue(user.login);
+    const answer = known.get(login) ?? canWrite(t.api, identity.repo.name, login);
+    known.set(login, answer);
+    return answer;
+  };
+  const own = (c: Comment) => c.user && row(c.user).login === BOT;
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const pr = row(t.api(`repos/${identity.repo.name}/pulls/${identity.pr}`));
+  const findings = [...comments(t, identity), ...pages(t, identity, "pulls/reviews")];
+  const said = [
+    ...findings.filter((c) => own(c) || trusted(c.user)),
+    ...pages(t, identity, "issues/comments").filter((c) => trusted(c.user)),
+  ]
+    .filter((c) => text(c.body))
+    .map((c) => ({ c, at: text(c.created_at ?? c.submitted_at) }))
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .map(({ c, at }) => {
+      const head = [own(c) ? "You, in an earlier review" : row(c.user).login, at, c.path];
+      const place = [`comment ${c.id}`, c.in_reply_to_id && `answers comment ${c.in_reply_to_id}`];
+      return `## ${[...head, ...place].filter(Boolean).join(", ")}\n\n${text(c.body)}`;
+    });
+  const shown = trusted(pr.user);
+  const hidden = "Not shown: the author has no write access.";
+  return `${[
+    "# Title",
+    shown ? text(pr.title) : hidden,
+    "# Description",
+    shown ? text(pr.body) || "Empty." : hidden,
+    "# Comments",
+    ...(said.length ? said : ["None."]),
+  ].join("\n\n")}\n`;
 }
 function required(value: string | undefined) {
   assert(value, "required environment value missing");
@@ -253,7 +298,7 @@ function keep(t: Transport, identity: Subject, unposted: Comment[], log: (line: 
       body,
     });
     assert(
-      pages(t, identity, "reviews").some(
+      pages(t, identity, "pulls/reviews").some(
         (r) =>
           row(r.user).login === BOT &&
           r.commit_id === identity.head.sha &&
@@ -539,6 +584,10 @@ async function main() {
       mode: 0o400,
     });
     writeFileSync(join(context.directory, "metadata.json"), JSON.stringify(context.identity), {
+      flag: "wx",
+      mode: 0o400,
+    });
+    writeFileSync(join(context.directory, "conversation.md"), conversation(t, context.identity), {
       flag: "wx",
       mode: 0o400,
     });

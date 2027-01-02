@@ -154,6 +154,12 @@ export function superseded(api: Api, repository: { id: number; name: string }, r
   );
   return (latest.run_attempt as number) > ref.attempt;
 }
+export const canWrite = (api: Api, repo: string, login: string) =>
+  ["admin", "maintain", "write"].includes(
+    stringValue(
+      row(api(`repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`)).permission,
+    ),
+  );
 export function eligible(api: Api, repo: string, prNumber: number, head: string, actor: Row) {
   const pr = row(api(`repos/${repo}/pulls/${prNumber}`));
   assert(
@@ -166,13 +172,7 @@ export function eligible(api: Api, repo: string, prNumber: number, head: string,
     "PR is ineligible or changed",
   );
   assert(actor.type === "User" && typeof actor.login === "string", "review actor is not human");
-  const permission = row(
-    api(`repos/${repo}/collaborators/${encodeURIComponent(actor.login)}/permission`),
-  );
-  assert(
-    ["admin", "maintain", "write"].includes(stringValue(permission.permission)),
-    "actor cannot request review",
-  );
+  assert(canWrite(api, repo, actor.login), "actor cannot request review");
   if (row(pr.user).type === "Bot") {
     const commit = row(api(`repos/${repo}/commits/${head}`));
     assert(row(commit.author).type === "User", "bot PR has no mapped human takeover");
