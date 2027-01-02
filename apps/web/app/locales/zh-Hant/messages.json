@@ -23,7 +23,7 @@
     "assignee_not_found": "在此組織中找不到您選擇負責此聊天的成員。",
     "candidate_not_found": "候選人已註銷，無法記錄約定。",
     "candidate_withdrawn": "該候選人已退出此職缺的甄選，待其再次表達興趣後才能提出面試時段。",
-    "confirmed_slot_conflict": "已有已確定的面試時段，請先取消。",
+    "confirmed_slot_conflict": "請試試其他時間。如果這次甄選已有確認的面試，請在面試結束後記錄結果，或在開始前取消該面試。",
     "conversation_engagement_not_found": "找不到與該候選人的聊天。",
     "fallback": "無法完成操作。",
     "interview_started": "面試已經開始，無法變更或取消。",

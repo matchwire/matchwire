@@ -23,7 +23,7 @@
     "assignee_not_found": "このチャットの担当に選んだメンバーが組織に見つかりません。",
     "candidate_not_found": "候補者が退会しているため、合意を記録できません。",
     "candidate_withdrawn": "この相手はこの求人の選考を辞退しています。相手が改めて興味ありを伝えてから面談枠を提案できます。",
-    "confirmed_slot_conflict": "確定済みの面談枠があります。先に取り消してください。",
+    "confirmed_slot_conflict": "別の時間をお試しください。この選考に確定済みの面接がある場合は、終了後に結果を記録するか、開始前に取り消してください。",
     "conversation_engagement_not_found": "この相手とのチャットが見つかりません。",
     "fallback": "操作を完了できませんでした。",
     "interview_started": "面談は始まっています。変更や取り消しはできません。",

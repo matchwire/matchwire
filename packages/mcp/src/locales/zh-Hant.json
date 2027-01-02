@@ -30,7 +30,7 @@
   "reason.candidate_withdrawn": "候選人已退出這次甄選，無法提議面試時段。",
   "reason.cannot_propose": "無法提案。",
   "reason.classification_failed": "有條件無法分類，未儲存任何內容。請再試一次。",
-  "reason.confirmed_slot_conflict": "該甄選有尚未記錄結果的已確認面試時間{confirmedSlotId, select, none {} other {（{confirmedSlotId}）}}。請先記錄結果或取消。",
+  "reason.confirmed_slot_conflict": "{confirmedSlotId, select, none {無法確認這個面試時間。請試試其他時間。} other {該甄選有尚未記錄結果的已確認面試時間（{confirmedSlotId}）。請先記錄結果或取消。}}",
   "reason.connection_inactive": "這個連線無法註冊Webhook。請嘗試重新連線。",
   "reason.contact_not_registered": "尚未登記此類聯絡方式，無法共享。請求保持未回答。",
   "reason.conversation_closed": "此聊天已關閉，無法再從這裡向該公司共享資料。",

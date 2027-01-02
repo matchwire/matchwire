@@ -62,6 +62,7 @@ import {
   type TransitionCandidacyDeclineInput,
   transitionCandidacy,
 } from "./candidacies";
+import { attendingStaff, confirmedTimes, lockInterviewParticipants } from "./interview-busy-times";
 import { agreementStaffAddressees, readAgreementSeatAs, seatStaffAddressees } from "./seat-staff";
 import { findOpenThreadForPair } from "./messaging";
 import { resolveInterviewDayOfContact } from "./interview-day-of-contact";
@@ -232,16 +233,16 @@ export class InterviewSlotActorNotFoundError extends Error {
 }
 
 /**
- * The slot's candidacy has an UNDECIDED confirmed slot: record its
- * interview result or cancel it before confirming another.
+ * A participant is busy or this selection still awaits an interview result.
+ * Never identify an interview from another selection.
  */
 export class ConfirmedSlotConflictError extends Error {
   override name = "ConfirmedSlotConflictError";
-  /** The existing undecided confirmed slot's id (absent on the partial-unique race). */
+  /** The existing undecided confirmed slot's id (omitted for other selections and races). */
   constructor(readonly confirmedSlotId?: string) {
     super(
       confirmedSlotId === undefined
-        ? "this slot's parent has an undecided confirmed slot"
+        ? "this interview time cannot be confirmed"
         : `this slot's parent has an undecided confirmed slot (${confirmedSlotId})`,
     );
   }
@@ -1213,7 +1214,7 @@ async function lockSlot(
  * `interview_slots_confirmed_unique` is the backstop under
  * concurrency: the loser gets the same typed conflict). Recording the previous interview's employer verdict —
  * passed via the verdict verbs or the offered/accepted transition stamp — is what releases the next confirm
- * (ADR-0122): a decided past slot never blocks. The candidacy's FIRST confirm also appends its
+ * (ADR-0122): other selections block only overlapping times for the candidate or attending staff. The candidacy's FIRST confirm also appends its
  * `interview_confirmations` capture row in the same transaction — the billing unit, one per candidacy
  * lifetime (product canon §3 step 8 on billing at confirmation): a re-confirm after cancel appends nothing; capture only,
  * never a refusal. Post-commit, notifies the candidate best-effort, and — when a NEW ledger row was
@@ -1246,11 +1247,11 @@ export async function confirmInterviewSlot(
 }
 
 /**
- * The transactional core of {@link confirmInterviewSlot} — commits before the post-commit notify.
+ * The package-private transactional core of {@link confirmInterviewSlot} — commits before the post-commit notify.
  * `consumed` is the job whose NEW confirmation row this commit appended (the consumption the
  * announcement names), `null` for an absorbed re-confirm or an agreement seat.
  */
-async function confirmInterviewSlotTx(
+export async function confirmInterviewSlotTx(
   db: AnyDb,
   context: DisclosureContext,
   input: { slotId: string; actorPersonId?: string },
@@ -1267,6 +1268,9 @@ async function confirmInterviewSlotTx(
       if (input.actorPersonId !== undefined) {
         await requireActorPerson(tx, input.actorPersonId);
       }
+      const facts = await slotParentFacts(tx, context, slot);
+      const personIds = await attendingStaff(tx, context.organizationId, facts.seat);
+      await lockInterviewParticipants(tx, [facts.personId, ...personIds]);
       // An UNDECIDED confirmed slot blocks the next confirm — the result
       // recording is the release gate (ADR-0122).
       const [confirmed] = await tx
@@ -1284,6 +1288,8 @@ async function confirmInterviewSlotTx(
       if (confirmed !== undefined) {
         throw new ConfirmedSlotConflictError(confirmed.id);
       }
+      const busy = await confirmedTimes(tx, facts.personId, slot, { ...context, personIds });
+      if (busy.length > 0) throw new ConfirmedSlotConflictError();
       // `confirmed_at` is the immutable decided_at key; `updated_at` may move again.
       const now = new Date();
       const [updated] = await tx
@@ -1299,7 +1305,6 @@ async function confirmInterviewSlotTx(
       if (updated === undefined) {
         throw new Error("interview slot confirm updated no row");
       }
-      const facts = await slotParentFacts(tx, context, updated);
       // The confirmation is the moment the day-of contact matters (D-042): the platform's own
       // contact asks are filed here, one
       // per channel the ledger does not already hold toward the

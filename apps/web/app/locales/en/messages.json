@@ -23,7 +23,7 @@
     "assignee_not_found": "The member chosen to handle this chat could not be found in the organization.",
     "candidate_not_found": "The candidate has left, so no agreement can be recorded.",
     "candidate_withdrawn": "This person withdrew from selection for this job. A new slot can be proposed once they express interest again.",
-    "confirmed_slot_conflict": "A confirmed slot already exists. Cancel it first.",
+    "confirmed_slot_conflict": "Try another time. If this selection already has a confirmed interview, record its result after it ends or cancel it before it starts.",
     "conversation_engagement_not_found": "No chat found with this person.",
     "fallback": "The action could not be completed.",
     "interview_started": "The interview has started. It can no longer be changed or cancelled.",

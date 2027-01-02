@@ -121,7 +121,7 @@
     "aspects_changed": "The aspects were changed somewhere else. Reload the page and try again.",
     "candidacy_not_active": "You can't propose slots for a screening that has ended.",
     "candidacy_not_found": "This selection process could not be found.",
-    "confirmed_slot_conflict": "A confirmed slot is still undecided. Record its result or cancel it.",
+    "confirmed_slot_conflict": "Try another time. If this selection already has a confirmed interview, record its result after it ends or cancel it before it starts.",
     "decline_reason_invalid": "The pass reason is invalid. Check the kind and its required fields.",
     "employment_conflict": "This candidate already has an active employment record.",
     "fallback": "The action could not be completed. Reason: {reason}",

@@ -30,7 +30,7 @@
   "reason.candidate_withdrawn": "候補者がこの選考を辞退したため、面接の日時を提案できません。",
   "reason.cannot_propose": "提案できません。",
   "reason.classification_failed": "条件を分類できなかったため、何も保存していません。もう一度お試しください。",
-  "reason.confirmed_slot_conflict": "結果が未入力の面談{confirmedSlotId, select, none {} other {（{confirmedSlotId}）}}があります。先に結果を記録するか、面談をキャンセルしてください。",
+  "reason.confirmed_slot_conflict": "{confirmedSlotId, select, none {この時間では面接を確定できません。別の時間をお試しください。} other {結果が未入力の面談（{confirmedSlotId}）があります。先に結果を記録するか、面談をキャンセルしてください。}}",
   "reason.connection_inactive": "この接続ではWebhookを登録できません。接続し直してみてください。",
   "reason.contact_not_registered": "この種類の連絡先がまだ登録されていないため共有できません。リクエストは未回答のままです。",
   "reason.conversation_closed": "このチャットは閉じているため、ここから企業へ資料を共有することはできません。",

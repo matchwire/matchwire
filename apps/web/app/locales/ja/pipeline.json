@@ -121,7 +121,7 @@
     "aspects_changed": "観点は別の場所で変更されました。ページを再読み込みしてやり直してください。",
     "candidacy_not_active": "終了した選考には日程を登録できません。",
     "candidacy_not_found": "この選考は見つかりません。",
-    "confirmed_slot_conflict": "確定枠が未決のまま残っています。結果を記録するかキャンセルしてください。",
+    "confirmed_slot_conflict": "別の時間をお試しください。この選考に確定済みの面接がある場合は、終了後に結果を記録するか、開始前に取り消してください。",
     "decline_reason_invalid": "見送り理由の内容が不正です。種類と必須項目を確認してください。",
     "employment_conflict": "この候補者には有効な在籍記録が既にあります。",
     "fallback": "操作できませんでした。理由: {reason}",

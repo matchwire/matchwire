@@ -121,7 +121,7 @@
     "aspects_changed": "评价项已在其他位置更改，请重新加载页面后再试。",
     "candidacy_not_active": "无法为已结束的选拔提出候选时间。",
     "candidacy_not_found": "找不到此选拔流程。",
-    "confirmed_slot_conflict": "已确认的时间段尚未记录结果。请记录结果或取消。",
+    "confirmed_slot_conflict": "请尝试其他时间。如果本次选拔已有确认的面试，请在面试结束后记录结果，或在开始前取消该面试。",
     "decline_reason_invalid": "婉拒理由内容无效。请检查类型与必填项。",
     "employment_conflict": "此候选人已有有效的任职记录。",
     "fallback": "无法完成此操作。原因：{reason}",

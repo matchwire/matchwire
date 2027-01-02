@@ -9,6 +9,7 @@ import {
   JOB_POSTING_VERSION,
   OPEN_THREAD_INPUT_VERSION,
 } from "@matchwire/schema";
+import { behindUncommitted } from "./testing/lock-race";
 import { staffRecordViewer } from "./person-record-visibility";
 import { eq, sql } from "drizzle-orm";
 import { ZodError } from "zod";
@@ -20,6 +21,7 @@ import {
   cancelInterviewSlotForPerson,
   ConfirmedSlotConflictError,
   confirmInterviewSlot,
+  confirmInterviewSlotTx,
   countCandidaciesAwaitingSlotResponse,
   getInterviewSlotCalendarFacts,
   InterviewSlotActorNotFoundError,
@@ -51,6 +53,7 @@ import { openThread } from "./messaging";
 import { isUniqueViolation } from "./pg-errors";
 import {
   interviewSlots,
+  interviewConfirmations,
   jobs,
   contactShareRecords,
   materialRequests,
@@ -128,12 +131,12 @@ async function seedPerson(overrides: { name?: string } = {}) {
   );
 }
 
-async function seedJob() {
+async function seedJob(org = organizationId) {
   return first(
     await t.db
       .insert(jobs)
       .values({
-        organizationId,
+        organizationId: org,
         title: "Founding Engineer",
         posting: {
           schemaVersion: JOB_POSTING_VERSION,
@@ -345,6 +348,61 @@ describe("proposeInterviewSlot", () => {
 });
 
 describe("confirmInterviewSlot", () => {
+  it.each(["candidate", "interviewer"])(
+    "serializes different selections sharing the %s and frees the time on cancellation",
+    async (shared) => {
+      const firstSeat = await seedCandidacy();
+      const samePerson = shared === "candidate";
+      const second = { organizationId: samePerson ? otherOrganizationId : organizationId };
+      const job = await seedJob(second.organizationId);
+      const person = samePerson ? firstSeat.person : await seedPerson();
+      const { candidacy } = await openCandidacyForTest(t.db, {
+        personId: person.id,
+        jobId: job.id,
+      });
+      if (!samePerson) {
+        const interviewer = await seedPerson();
+        await t.db
+          .insert(orgMemberships)
+          .values({ organizationId, personId: interviewer.id, role: "member" });
+        for (const jobId of [firstSeat.jobId, job.id]) {
+          await saveJobPeople(t.db, context(), {
+            jobId,
+            actorPersonId: null,
+            people: { owners: [interviewer.id], interviewers: [interviewer.id] },
+          });
+        }
+      }
+      const time = { startsAt: daysFromNow(2), endsAt: daysFromNow(3) };
+      const a = await proposeInterviewSlot(t.db, context(), {
+        candidacyId: firstSeat.candidacy.id,
+        ...time,
+      });
+      const b = await proposeInterviewSlot(t.db, second, {
+        candidacyId: candidacy.id,
+        startsAt: time.startsAt,
+      });
+      const { held, outcome } = await behindUncommitted(
+        t,
+        (tx) => confirmInterviewSlotTx(tx, context(), { slotId: a.id }),
+        (db) => confirmInterviewSlot(db, second, { slotId: b.id }),
+      );
+      expect(held.updated.status).toBe("confirmed");
+      expect(outcome.error).toBeInstanceOf(ConfirmedSlotConflictError);
+      expect(outcome.error).toHaveProperty("confirmedSlotId", undefined);
+      expect(await slotStatuses(candidacy.id)).toEqual(["proposed"]);
+      expect(await t.db.select().from(interviewConfirmations)).toMatchObject([
+        { candidacyRef: firstSeat.candidacy.id },
+      ]);
+      expect(
+        await t.db.select().from(materialRequests).where(eq(materialRequests.jobId, job.id)),
+      ).toEqual([]);
+      expect(await deliveriesFor(b.id, "confirmed")).toEqual([]);
+      await cancelInterviewSlot(t.db, context(), { slotId: a.id });
+      expect((await confirmInterviewSlot(t.db, second, { slotId: b.id })).status).toBe("confirmed");
+    },
+  );
+
   it("confirms a proposed slot", async () => {
     const { candidacy } = await seedCandidacy();
     const slot = await proposeInterviewSlot(t.db, context(), {

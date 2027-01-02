@@ -323,7 +323,7 @@ test("The employer follows the Pipeline tab through scheduling, acceptance and h
   // The second confirm is refused with the typed conflict, changing nothing.
   await confirmButtons.first().click();
   await expect(page.getByTestId("candidacy-error")).toContainText(
-    "A confirmed slot is still undecided. Record its result or cancel it.",
+    "Try another time. If this selection already has a confirmed interview, record its result after it ends or cancel it before it starts.",
   );
   await expect(
     page.locator('[data-testid^="slot-status-"]').filter({ hasText: "Confirmed" }),
