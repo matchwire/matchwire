@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.16](https://github.com/matchwire/matchwire/compare/v0.14.15...v0.14.16) (2027-01-02)
+
+
+### Bug Fixes
+
+* **harness:** explain how to check an overdue harness update ([#157](https://github.com/matchwire/matchwire/issues/157)) ([8ea4425](https://github.com/matchwire/matchwire/commit/8ea442526d1be361ea1591694f081f552ddf5699))
+
 ## [0.14.15](https://github.com/matchwire/matchwire/compare/v0.14.14...v0.14.15) (2027-01-02)
 
 
