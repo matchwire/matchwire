@@ -336,7 +336,7 @@ Through `useScopeSend` call `markSaving` on dispatch, `markSaved` on success and
 
 ### When to offer Undo
 
-Use the result the server returns on each screen. A card can change between display and submission. For example, the server may say that interest is now mutual or that a pass answered a proposal (`final: true` on a match card). A refusal or an interrupted request gets no completion Toast.
+Use the same class for the same action on every screen. Choose the row from the server’s response. A card can change between display and submission. For example, the server may say that interest is now mutual or that a pass answered a proposal (`final: true` on a match card). A refusal or an interrupted request gets no completion Toast.
 
 Only **Undo** rows get `common:action.undo` for `UNDO_TOAST_MS`. For **Separate**, another action can change the outcome later. A **Final** action cannot be reversed. Omit the Undo button in both cases. In history, name the outcome, such as “Cancel confirmed schedule”. Mention history in a Toast only when the person who acted gets a history entry.
 
@@ -351,8 +351,7 @@ Only **Undo** rows get `common:action.undo` for `UNDO_TOAST_MS`. For **Separate*
 | Candidate    | Agree to proceed on recorded terms                                                               | Separate | Withdraw in chat.                                                                                            |
 | Candidate    | Choose an interview time                                                                         | Undo     | Send `declined` for the chosen slot alone while it is still proposed. Other declined slots stay declined.    |
 | Candidate    | Decline all times                                                                                | Separate | Change individual answers in history while the slots are still proposed. Confirmed slots reject new answers. |
-| Staff        | Confirm an interview in Decisions or the hiring pipeline                                         | Undo     | Cancel that interview before it starts. The confirmation stays on record.                                    |
-| Staff        | Confirm a time in chat                                                                           | Separate | Use Cancel beside the confirmed time before it starts.                                                       |
+| Staff        | Confirm an interview                                                                             | Undo     | Cancel that interview before it starts. The confirmation stays on record.                                    |
 | Staff        | Propose or replace interview times                                                               | Separate | Withdraw a proposed time or propose new times.                                                               |
 | Either party | Cancel a confirmed interview before it starts                                                    | Final    | Cancellation stands. Staff can propose new times. Once the interview starts, neither party can cancel.       |
 | Candidate    | Continue after an interview                                                                      | Separate | Withdraw from selection.                                                                                     |
@@ -369,13 +368,15 @@ Only **Undo** rows get `common:action.undo` for `UNDO_TOAST_MS`. For **Separate*
 | Staff        | Record acceptance or a hire                                                                      | Final    | The record stands.                                                                                           |
 | Either party | Send a reply                                                                                     | Final    | A sent message cannot be recalled.                                                                           |
 | Candidate    | Delete a profile entry or private condition                                                      | Undo     | Restore the deleted entry or condition.                                                                      |
-| Staff        | Delete a company fact, evaluation question or job condition                                      | Undo     | Restore the deleted item.                                                                                    |
+| Staff        | Delete a company fact, evaluation aspect or job condition                                        | Undo     | Restore the deleted item.                                                                                    |
 | Staff        | Delete a company link                                                                            | Separate | Add the link again.                                                                                          |
 | Either party | Replace text with a rewrite or redraft                                                           | Undo     | Restore the previous text in the editor. Skip the Toast in draft mode.                                       |
 | Staff        | Duplicate a job into a draft                                                                     | Undo     | Discard the copy only while it remains unchanged, unpublished and free of candidacies and interest.          |
 | Staff        | Remove a person from a pool                                                                      | Undo     | Add the person back.                                                                                         |
 | Staff        | Delete a pool or revoke an invitation                                                            | Final    | A new pool or invitation cannot restore the original.                                                        |
 | Staff        | Change a member’s role                                                                           | Separate | Change it again. Access changes immediately.                                                                 |
+
+**Current gap in chat.** Staff should get Undo immediately after confirming an interview (D-139). Decisions and the hiring pipeline offer it. In chat, the Toast currently has no Undo button. Staff can still use Cancel beside the confirmed time before the interview starts. Cancelling is final on every screen.
 
 For an unlisted action, check the success response and when the server accepts the reverse action. Compare every screen with its tests and the [design decisions](decisions.md). If they disagree, keep the current behavior and ask a maintainer to resolve the difference before changing it.
 
