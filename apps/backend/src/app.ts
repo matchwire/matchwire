@@ -104,7 +104,7 @@ function largeMaterialBody(
   callers: WeakMap<Request, ResolvedViewer>,
   handle: RequestHandler,
 ): RequestHandler {
-  return async (req, res, next) => {
+  return async function readLargeMaterial(req, res, next) {
     const length = Number(req.get("Content-Length"));
     if (!(length > MCP_JSON_BODY_LIMIT_BYTES)) return next();
     const caller = callers.get(req);
@@ -141,9 +141,11 @@ function largeMaterialBody(
       } finally {
         clearTimeout(timeout);
       }
-      if (!Buffer.isBuffer(req.body) || req.body.length !== length) return reject();
+      const raw: unknown = req.body;
+      if (!Buffer.isBuffer(raw)) return reject();
+      if (raw.byteLength !== length) return reject();
       try {
-        req.body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(req.body));
+        req.body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
       } catch {
         refuseAsHost(req, res, 400, { code: "refused", reason: "malformed_json" });
         return;

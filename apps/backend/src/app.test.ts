@@ -937,7 +937,13 @@ describe("larger candidate file calls", () => {
   const postFile = (body: NonNullable<RequestInit["body"]>, path = "/mcp", extra = {}) =>
     fetch(base + path, { method: "POST", headers: { ...headers, ...extra }, body });
   const full = JSON.stringify(call("A".repeat(MCP_JSON_BODY_LIMIT_BYTES)));
-  it("admits one full PDF up to the exact request limit and reports memory use", async () => {
+  it("admits one full PDF up to the exact request limit and reports memory use", async ({
+    onTestFinished,
+  }) => {
+    vi.stubEnv("S3_BUCKET", undefined);
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
     const pdf = Buffer.alloc(IMPORT_DOCUMENT_MAX_BYTES, 32);
     pdf.write("%PDF-1.4\n");
     pdf.write("%%EOF", pdf.length - 5);

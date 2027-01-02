@@ -602,6 +602,7 @@ describe("registration and a policy open nothing; the one door is the person's e
     await once(bucket, "listening");
     const address = bucket.address();
     if (!address || typeof address === "string") throw new Error("expected TCP");
+    vi.stubEnv("S3_FORCE_PATH_STYLE", "true");
     vi.stubEnv("S3_ENDPOINT", `http://127.0.0.1:${address.port}`);
     for (const key of ["S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_BUCKET"])
       vi.stubEnv(key, "fixture");
@@ -629,6 +630,7 @@ describe("registration and a policy open nothing; the one door is the person's e
       expect(stored).toEqual([]);
       expect(await t.db.select().from(profileImportSources)).toEqual([]);
       expect(await importJobPayloads()).toEqual([]);
+      expect(await importJobPayloads(RENDER_IMPORT_THUMBNAIL_TASK)).toEqual([]);
       const { client, close } = await connectedClient(
         candidateContext(candidate.id, ["material:write"]),
       );

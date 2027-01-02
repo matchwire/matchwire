@@ -454,7 +454,13 @@ describe("a bearer route the EE module added", () => {
   });
 });
 
-it("records a failed file registration without the name or document", async () => {
+it("records a failed file registration without the name or document", async ({
+  onTestFinished,
+}) => {
+  vi.stubEnv("S3_BUCKET", undefined);
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
   const client = new Client({ name: "file-test", version: "0.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(new URL(`${await serve()}/mcp`), {

@@ -56,7 +56,7 @@ import {
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { listenForTests } from "./testing/listen-for-tests";
 
@@ -682,7 +682,30 @@ describe("credential lifecycle over /mcp", () => {
 });
 
 describe("MCP OAuth access tokens on the same seam", () => {
-  it("checks the current grant and realm on each file call", async () => {
+  it("checks the current grant and realm on each file call", async ({ onTestFinished }) => {
+    let writes = 0;
+    const bucket = await listenForTests(
+      createServer((req, res) => {
+        writes++;
+        req.resume();
+        res.end();
+      }),
+    );
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+      bucket.server.close();
+    });
+    vi.stubEnv("S3_ENDPOINT", bucket.base);
+    vi.stubEnv("S3_FORCE_PATH_STYLE", "true");
+    for (const key of ["S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_BUCKET"])
+      vi.stubEnv(key, "fixture");
+    const jobs = async () =>
+      (
+        await t.pool.query(
+          "SELECT id FROM graphile_worker.jobs WHERE task_identifier LIKE 'profile_import:%' ORDER BY id",
+        )
+      ).rows;
+    const initialJobs = await jobs();
     const file = {
       name: "cv.json",
       base64: Buffer.from('{"basics":{"name":"Draft"}}').toString("base64"),
@@ -706,18 +729,26 @@ describe("MCP OAuth access tokens on the same seam", () => {
       await close();
     }
     expect((await post("/mcp", body, read)).status).toBe(403);
+    expect(writes).toBe(0);
+    expect(await jobs()).toEqual(initialJobs);
+    expect(await t.db.select().from(profileImportSources)).toEqual([]);
     const owner = await mcpClient(write);
     try {
       expect((await owner.client.callTool(body.params)).structuredContent).toMatchObject({
-        material: { hasStoredOriginal: false, status: "drafted" },
+        material: { hasStoredOriginal: true },
       });
     } finally {
       await owner.close();
     }
+    expect(writes).toBe(1);
+    const registeredJobs = await jobs();
+    expect(registeredJobs.length).toBeGreaterThan(initialJobs.length);
     await t.db.update(candidateAuthOauthAccessTokens).set({ scopes: ["material:read"] });
     expect((await post("/mcp", body, write)).status).toBe(403);
     await revokeOAuthConnectionForPerson(t.db, orgB.personId, `client-${orgB.personId}`);
     expect((await post("/mcp", body, write)).status).toBe(401);
+    expect(writes).toBe(1);
+    expect(await jobs()).toEqual(registeredJobs);
     expect(await t.db.select().from(profileImportSources)).toMatchObject([
       { personId: orgB.personId, kind: "file_json_resume" },
     ]);

@@ -383,10 +383,15 @@ promise: never branch on it.
 | A method other than `POST`                                                 | 405    | `refused`     | `method_not_allowed`     | `allow`             |
 | The credential lacks the scope for a tool or an event method               | 403    | `forbidden`   | `insufficient_scope`     | `requiredScope`     |
 | The body is not valid JSON                                                 | 400    | `refused`     | `malformed_json`         | none                |
-| The body exceeds 384 KiB or the applicable file limit                      | 413    | `refused`     | `payload_too_large`      | none                |
+| The body exceeds 384 KiB and fails the large request checks                | 413    | `refused`     | `payload_too_large`      | none                |
 | A character set or content encoding it cannot read                         | 415    | `refused`     | `unsupported_media_type` | none                |
 | A compressed body that does not decompress                                 | 400    | `refused`     | `malformed_body`         | none                |
 | The server could not be built for the request, or the SDK's handler failed | 500    | `internal`    | none                     | none                |
+
+For a declared body over 384 KiB, the host checks access to the larger
+request limit before dispatch. It returns 413 for a missing write scope or
+compressed input at this stage. A file that passes the HTTP checks but
+exceeds its decoded size limit gets a tool refusal over HTTP 200.
 
 The code says what to do next: `unavailable` means retry later and `refused`
 means fix the request. A change to the arguments of the call clears none of
