@@ -16,6 +16,7 @@ import {
   useFetcher,
   useSearchParams,
 } from "react-router";
+import { sanitizeRealmReturnTo } from "../auth/return-to.server";
 import { evaluationRefusalLabel } from "../components/evaluation-labels";
 import { EvaluationRequestFormFields } from "../components/evaluation-request-form";
 import {
@@ -209,9 +210,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (panelMode) return { ok: true as const };
     const rawPage = form.get("page");
     const page = clampPage(typeof rawPage === "string" ? rawPage : null, Number.MAX_SAFE_INTEGER);
-    throw redirect(
-      poolHref(poolId, sanitizedFilter(form), poolSelection(form.getAll("selected")), page),
+    const back = poolHref(
+      poolId,
+      sanitizedFilter(form),
+      poolSelection(form.getAll("selected")),
+      page,
     );
+    throw redirect(sanitizeRealmReturnTo("staff", back) ?? "/pools");
   }
 
   // Bulk evaluation requests route selected members through the single
