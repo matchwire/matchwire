@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.17](https://github.com/matchwire/matchwire/compare/v0.14.16...v0.14.17) (2027-01-02)
+
+
+### Bug Fixes
+
+* **backend:** check bearer credential limits before authentication ([#161](https://github.com/matchwire/matchwire/issues/161)) ([36257b4](https://github.com/matchwire/matchwire/commit/36257b4920bf4cd8eedd923b753f1df377fd40de))
+* **db:** show progress on proposed terms in talent pools ([#159](https://github.com/matchwire/matchwire/issues/159)) ([a8fba9e](https://github.com/matchwire/matchwire/commit/a8fba9e6632cccbd79e9e7d21ef928b01ce99d8e))
+
 ## [0.14.16](https://github.com/matchwire/matchwire/compare/v0.14.15...v0.14.16) (2027-01-02)
 
 

@@ -1,17 +1,16 @@
 import { z } from "zod";
 
 /**
- * Work-state vocabulary: the FIVE derived states the three employer candidate
- * lists (job room match band, talent pools, decision queue) speak with one
- * voice, over TWO orthogonal axes:
+ * Talent pools derive five states on two axes.
  *
  * - Evaluation axis — `unevaluated` / `evaluated`: partitions members by the
  *   grade FACT (`candidate_evaluations.grade`), so unevaluated + evaluated = all members by
  *   construction (the pool aggregates' arithmetic).
  * - Progress axis — `considering` / `in_contact` / `decision_pending`:
- *   overlapping predicates derived from existing facts (the interests fold /
- *   candidacies + thread participation / open decision items). A row chip
- *   shows only the MOST advanced one ({@link topProgressWorkState}).
+ *   A job proposal or a visible open proposal of terms can put a candidate under
+ *   consideration. An active candidacy or a readable chat takes precedence.
+ *   An open decision can overlap either state. The row shows the most advanced
+ *   one ({@link topProgressWorkState}).
  *
  * A PLAIN ENUM, deliberately NOT a state machine (the `THREAD_WORK_STATUSES`
  * posture): every state is DERIVED per read — no persisted column, no
@@ -47,10 +46,8 @@ export const PROGRESS_WORK_STATES = ["considering", "in_contact", "decision_pend
 export type ProgressWorkState = (typeof PROGRESS_WORK_STATES)[number];
 
 /**
- * One person's derived progress flags at a scope (organization-wide, or
- * narrowed to one job). The flags overlap by design — `in_contact` and
- * `decision_pending` often hold together; `considering` alone excludes
- * `in_contact` in the derivation itself (interested but not yet in contact).
+ * Progress across the organization. A pending decision can coexist with either
+ * other flag. Contact excludes consideration.
  */
 export interface ProgressWorkFlags {
   considering: boolean;

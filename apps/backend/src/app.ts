@@ -1,6 +1,8 @@
+import { once } from "node:events";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
+import { createGzip } from "node:zlib";
 import { createRateLimitFailOpenRecorder, type RateLimitGate } from "@matchwire/cache";
 import { clientAddressRule } from "@matchwire/cache/client-address";
 import { errorLogLines, getDb } from "@matchwire/db";
@@ -60,20 +62,47 @@ import {
 /** The method an MCP entrance takes: the `Allow` header's value, and the detail of its 405. */
 const ENTRANCE_METHOD = "POST";
 
+const singleList = z.object({
+  method: z.literal("tools/list"),
+  id: z.union([z.string().max(MCP_JSON_BODY_LIMIT_BYTES), z.number()]),
+});
+
 /**
  * Write the SDK's answer to an MCP request. A client that leaves early is no
  * failure; an answer that breaks off by itself is thrown.
  */
-async function sendMcpAnswer(answer: globalThis.Response, res: Response): Promise<void> {
+async function sendMcpAnswer(
+  answer: globalThis.Response,
+  res: Response,
+  signal: AbortSignal,
+  listing?: { succeeded: boolean },
+): Promise<void> {
   res.status(answer.status).setHeaders(answer.headers);
   if (answer.body === null) {
     res.end();
     return;
   }
   try {
-    await pipeline(Readable.fromWeb(answer.body as WebReadableStream), res);
+    const body = Readable.fromWeb(answer.body as WebReadableStream, { signal });
+    if (listing && answer.status === 200 && !res.hasHeader("Content-Encoding")) {
+      // Older clients get a stream before the handler settles. Wait for its
+      // first bytes without consuming them. A JSON-RPC error can also be HTTP 200.
+      await once(body, "readable");
+      if (listing.succeeded && body.readableLength > 0) {
+        res.vary("Accept-Encoding");
+        if (res.req.acceptsEncodings("gzip", "identity") === "gzip") {
+          res.set("Content-Encoding", "gzip");
+          res.removeHeader("Content-Length");
+          await pipeline(body, createGzip(), res);
+          return;
+        }
+      }
+    }
+    await pipeline(body, res);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ERR_STREAM_PREMATURE_CLOSE") throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ERR_STREAM_PREMATURE_CLOSE" && !(signal.aborted && code === "ABORT_ERR"))
+      throw error;
   }
 }
 
@@ -361,8 +390,8 @@ function declaresUnreadBody(req: Request): boolean {
  * in this order:
  *
  * - `access.kind: "bearer"` — the core's own guard, in the order the core's
- *   bearer routes take it (`./bearer-guard.ts`): the address's budget is
- *   read, the credential is resolved and the request is counted; then
+ *   bearer routes take it (`./bearer-guard.ts`): the guard reads the address's
+ *   and credential's budgets, resolves the credential and counts the request, then
  *   `requireScope`, then the seat check an MCP tool call takes
  *   (`seatRefusal`). Each answers for the caller it stops, so the handler
  *   runs only for a credential that holds the scope and, when it is bound to
@@ -472,7 +501,7 @@ function mountEditionRoute(app: Express, route: EditionRoute, guard: BearerGuard
  * `/health` is public; `/mcp` and `/mcp/org`, and a bundle route declared
  * `bearer`, require a bearer API credential (ADR-0073) resolved per
  * request — never per process — behind the bearer guard, which reads the
- * address's budget before the credential is resolved and counts the request
+ * address and credential budgets before resolution and counts the request
  * after it (`./bearer-guard.ts`).
  */
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -496,8 +525,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   );
 
   // One guard for every bearer route: both entrances and the bearer routes an
-  // EE module adds share its two budgets — per address before a credential
-  // resolves, per credential after — so the brute-force surface is one.
+  // EE module adds share the same address and credential budgets.
   // `/health` stays unlimited (public, cheap).
   const guard = createBearerGuard({ limiter, failOpen, addressRule });
 
@@ -562,7 +590,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   // An entrance is three handlers in this order: the guard and the method
   // check, which read nothing of the body; the JSON parser; the MCP server.
   // So no request without a valid credential has its body read, and a
-  // malformed or oversize body is answered only after the request was counted.
+  // malformed or oversize body is answered only after admission.
   // Who each request resolved to is handed from the first handler to the
   // last, keyed by the request object: nothing a request carries can stand in
   // for it.
@@ -631,7 +659,13 @@ export function createApp(options: CreateAppOptions = {}): Express {
         const principal = resolved.mcpPrincipal;
         const gpc = req.get("sec-gpc") === "1";
         const beginActivity = principal ? () => beginMcpOperation(principal, gpc) : undefined;
+        const listing = singleList.safeParse(req.body).success ? { succeeded: false } : undefined;
         const server = createMcpServer(resolved, {
+          onToolsListed:
+            listing &&
+            (() => {
+              listing.succeeded = true;
+            }),
           httpEvents,
           beginActivity,
           profileGpc: req.get("sec-gpc") !== undefined,
@@ -692,7 +726,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
         );
         const answer = await handler.fetch(request, { parsedBody: req.body });
         if (answer.status === 500) throw reported ?? new Error("the MCP handler failed");
-        await sendMcpAnswer(answer, res);
+        await sendMcpAnswer(answer, res, gone.signal, listing);
       } catch (error) {
         // The server could not be built, or the handler failed. Recorded either
         // way; answered with the same `internal` envelope, without detail, only while MCP

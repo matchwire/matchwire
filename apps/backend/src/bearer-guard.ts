@@ -34,17 +34,14 @@ import { credentialRateLimitKey } from "./ratelimit";
  * 2. on the entrances, a request from a browser page is judged by its
  *    `Origin` (`./mcp-origin.ts`): a page of an origin that is not allowed is
  *    answered 403, and a preflight from an allowed one 204;
- * 3. the credential is resolved;
+ * 3. the guard checks the presented credential's budget before resolving it;
  * 4. the request is counted — against the credential's budget when the
  *    credential resolved, against the address's budget otherwise — and
  *    answered 429 when that budget is used up.
  *
- * A request is counted at most once (one the gate refuses is not counted,
- * and neither is one let on because the store could not answer), and before
- * its answer is written, so the
- * answer of a request this guard stops carries the `RateLimit-*` headers of
- * the budget it used. Nothing here reads the request body. Every refusal is
- * written by `./host-refusal.ts`, in the one envelope.
+ * Each request attempts at most one count. Only an answered count or
+ * a read that refuses the request sets rate headers. Nothing here reads
+ * the request body. Every refusal uses `./host-refusal.ts`.
  */
 
 /** The presented bearer secret, or undefined when missing/malformed. */
@@ -90,10 +87,9 @@ export interface BearerGuard {
 }
 
 /**
- * What the limiter's store did during one request. A request makes two reads
- * and is still one request, so the fail-open record (ADR-0267) hears of it
- * once: as a failure when either read failed, else as a timeout when either
- * stopped waiting, else as an answer.
+ * Record one outcome for up to two reads and one count (ADR-0267).
+ * After the first timeout or error, skip all further store calls for
+ * this request. Authentication and permission checks still apply.
  */
 class StoreReads {
   #failure: { error: unknown } | undefined;
@@ -101,11 +97,12 @@ class StoreReads {
 
   /** The store's answer, or undefined when it could not give one. */
   async read<T extends { reason?: "timeout" }>(ask: () => Promise<T>): Promise<T | undefined> {
+    if (this.#failure !== undefined || this.#timedOut) return undefined;
     let answer: T;
     try {
       answer = await ask();
     } catch (error) {
-      this.#failure ??= { error };
+      this.#failure = { error };
       return undefined;
     }
     if (answer.reason === "timeout") {
@@ -158,34 +155,33 @@ export function createBearerGuard({
       // refusals below included: without that the page could not tell why.
       if (origin.kind === "allowed") allowOrigin(res, origin.origin);
 
-      // 1. The address gate. A store that cannot answer lets the request on
-      // (ADR-0267): a Redis outage must never take the API down.
-      const left = await store.read(() => limiter.remaining(address));
-      if (left !== undefined && left.remaining <= 0) {
+      const exhausted = async (key: string) => {
+        const left = await store.read(() => limiter.remaining(key));
+        if (left === undefined || left.remaining > 0) return false;
         store.settle(failOpen);
         refuseRateLimited(req, res, describeBudget(res, { ...left, remaining: 0 }));
-        return undefined;
-      }
+        return true;
+      };
 
-      // A store that could not answer the read is not asked again for the
-      // count: the request is already let on and recorded, and a second wait
-      // on a store that is not answering would only delay it.
-      const count = async (key: string) =>
-        left === undefined ? undefined : await store.read(() => limiter.limit(key));
+      // Reads reserve nothing. The count decides who gets the last slot.
+      const admitCount = async (key: string) => {
+        const counted = await store.read(() => limiter.limit(key));
+        store.settle(failOpen);
+        if (counted === undefined) return true;
+        const resetSeconds = describeBudget(res, counted);
+        if (counted.success) return true;
+        refuseRateLimited(req, res, resetSeconds);
+        return false;
+      };
+
+      // 1. The address gate applies even to requests with valid credentials.
+      if (await exhausted(address)) return undefined;
 
       // 2. The origin, before the credential is looked up, whatever the
       // credential. Either answer is a request like any other: counted
       // against the address before it is written.
       if (origin.kind === "refused" || (origin.kind === "allowed" && isPreflight(req))) {
-        const counted = await count(address);
-        store.settle(failOpen);
-        if (counted !== undefined) {
-          const resetSeconds = describeBudget(res, counted);
-          if (!counted.success) {
-            refuseRateLimited(req, res, resetSeconds);
-            return undefined;
-          }
-        }
+        if (!(await admitCount(address))) return undefined;
         if (origin.kind === "refused") {
           refuseAsHost(req, res, 403, { code: "forbidden", reason: "origin_not_allowed" });
         } else {
@@ -194,19 +190,18 @@ export function createBearerGuard({
         return undefined;
       }
 
-      // 3. The credential (ADR-0073). Missing header, malformed header,
-      // unknown secret, expired and revoked secret are all the SAME 401 — the
-      // boundary leaks nothing about why — and only a well-formed header costs
-      // a lookup. A resolution that could not be made (database unreachable,
-      // or a key slot answer that is neither null nor a resolution) is 503,
-      // which says nothing about the credential, so the failure is recorded
-      // here (`docs/decisions/0266`).
+      // 3. A spent budget can refuse even a revoked secret or a token for
+      // another audience. It never establishes validity (ADR-0073).
       const secret = bearerSecret(req);
+      let key = address;
       let resolved: ResolvedViewer | null = null;
       let unavailable = false;
       if (secret !== undefined) {
+        const credential = credentialRateLimitKey(secret);
+        if (await exhausted(credential)) return undefined;
         try {
           resolved = await resolveViewerContext(getDb(), secret, admission.oauthStores);
+          if (resolved !== null) key = credential;
         } catch (error) {
           recordMcpInternalFailure(
             { stage: "auth", error, route: admission.route },
@@ -216,20 +211,9 @@ export function createBearerGuard({
         }
       }
 
-      // 4. The count, before any answer below is written. Only a credential
-      // that resolved has a budget of its own; everything else spends the
-      // address's, so guessing secrets is what uses an address up.
-      const key =
-        resolved !== null && secret !== undefined ? credentialRateLimitKey(secret) : address;
-      const counted = await count(key);
-      store.settle(failOpen);
-      if (counted !== undefined) {
-        const resetSeconds = describeBudget(res, counted);
-        if (!counted.success) {
-          refuseRateLimited(req, res, resetSeconds);
-          return undefined;
-        }
-      }
+      // 4. Missing, malformed or unresolved credentials spend the address's
+      // budget, including when authentication itself was unavailable.
+      if (!(await admitCount(key))) return undefined;
 
       if (unavailable) {
         refuseAsHost(req, res, 503, { code: "unavailable", reason: "auth_unavailable" });

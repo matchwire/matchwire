@@ -71,8 +71,7 @@ that never existed. There is no `/a2a` endpoint.
 
 The two MCP entrances take `POST` only. They open no stream for messages of
 the server's own and keep no session: a `GET`, a `DELETE` or any other method
-is answered `405` with `Allow: POST` once its credential has passed, and `401`
-as always when none does.
+is answered `405` with `Allow: POST` once the guard admits the request.
 
 Both entrances serve MCP revision 2026-07-28 and the older revisions
 2024-10-07 to 2025-11-25 (`docs/decisions/0014`). A request of revision
@@ -83,26 +82,34 @@ instructions. On revision 2026-07-28 the answers to `server/discover`,
 `tools/list` and `prompts/list` allow a client to keep them for five minutes,
 for that caller only.
 
+To download a smaller tool list, send `Accept-Encoding: gzip`. Both entrances
+use gzip for a successful single `tools/list` request when the client accepts
+it and does not prefer `identity`. They add `Accept-Encoding` to `Vary` even
+when the client takes the uncompressed list. Decoding restores the exact
+event stream for older clients or JSON for the current revision. The backend
+leaves errors, notifications, batches and already encoded responses alone.
+
 ### How an entrance admits a request
 
 One guard ([src/bearer-guard.ts](src/bearer-guard.ts)) stands in front of
 `/mcp`, `/mcp/org` and every bearer route of an EE module, and takes a request
-through these steps in this order (`docs/decisions/0277`). The first step that
-answers ends the request.
+through these steps in order (`docs/decisions/0277`).
 
-1. The budget of the client address is read, without counting. An address
-   with nothing left is answered `429`.
-2. On an entrance, `Origin` is judged ([src/mcp-origin.ts](src/mcp-origin.ts)).
-   A request without the header passes. A request from a page of an origin
-   that is not allowed is answered `403`, and a preflight from an allowed
-   origin `204`, before any credential is looked up.
-3. The credential is resolved. A missing or malformed `Authorization` header
-   is answered `401` without a lookup, an unknown, expired or revoked secret
-   is the same `401`, and a lookup that could not be made is `503`.
-4. The request is counted: against the credential's budget when the
-   credential resolved, against the address's budget otherwise, the answers
-   of step 2, the `401` and the `503` included. A budget that is used up is
-   answered `429`.
+1. The guard reads the client address's budget. If no slots remain, it
+   returns `429` immediately.
+2. On an entrance, the guard checks [the origin](src/mcp-origin.ts).
+   A missing `Origin` passes. The guard counts a refused origin and an
+   allowed preflight against the address before returning `403` and `204`
+   respectively. Neither reaches the credential check.
+3. For a bearer secret, the guard reads the credential's budget. If no
+   slots remain, it returns `429` without consulting the database. Otherwise
+   it checks the credential for this route. A missing or malformed header
+   skips both the credential read and the lookup.
+4. The guard counts the request against the credential if it resolved,
+   or against the address otherwise. A count over the limit takes precedence
+   over any pending response and returns `429`, including in step 2.
+   A missing, malformed, unknown, expired or revoked credential gets `401`.
+   If the lookup failed, the guard returns `503`.
 5. On an entrance, a method other than `POST` is answered `405`.
 6. On an entrance, the JSON body is parsed, at 384 KiB at most. Malformed
    JSON is `400`, a larger body `413`, an unsupported charset or encoding
@@ -111,15 +118,28 @@ answers ends the request.
    `2026-07-28`, of `events/list` and `events/poll` (`403`).
    The MCP server answers the requests that pass.
 
-So a request is counted at most once (one the first step refuses is not
-counted), and a body sent without a valid credential is never read: whatever its size or form, the answer is the `401`.
+A request attempts at most one count. A refusal at either budget read
+skips the count. Only an admitted request reaches the body parser.
+
+All bearer routes share each credential's budget. A spent credential can
+therefore get `429` even after revocation or on a route for another audience.
+The next request that passes both reads must authenticate afresh. Reads
+reserve no slots, so concurrent requests can reach authentication together.
+The count decides which requests pass.
+
+With both Upstash settings present, instances share Redis counters under
+`mw:rl:api`. Otherwise each process keeps its own sliding log. A normal
+bearer request makes three serial limiter calls, including a credential
+read even for an unknown secret. Reading a key creates no counter. Redis
+may show a slot before the reported reset time, so the guard checks again
+on each request.
 
 There are two budgets, and both take their size from `MW_API_RATE_LIMIT`
 (default 100) and `MW_API_RATE_WINDOW_S` (default 60): 100 requests a minute
 for each credential, and 100 a minute for each address's requests without a
 valid credential. A credential is counted under a digest of its secret that
 names no person and is never logged. `RateLimit-Limit`, `RateLimit-Remaining`
-and `RateLimit-Reset` describe the budget a request was counted against, and
+and `RateLimit-Reset` describe the budget that decided the response, and
 a `429` carries `Retry-After`. An MCP SDK client that starts with
 `initialize` sends four requests to start a session and one for each tool
 call, and Claude Code sent the same four to start. On revision 2026-07-28 the
@@ -134,8 +154,7 @@ A value that cannot be read stops the process as it starts.
 
 An address that has used up its budget is refused before the lookup, a
 request with a valid credential included, until the window frees a slot.
-What uses that budget up is every request that did not resolve to a
-credential: a missing or unknown secret, a refused `Origin`, a preflight, and
+The guard charges the address for a missing or unknown secret, a refused `Origin`, a preflight, and
 a request answered `503` while the credential store could not be read.
 
 The allowed origins are the origin of `MW_PUBLIC_WEB_URL`, the origin of
@@ -162,8 +181,8 @@ statuses, codes and reasons is in
 A bearer route of an EE module gets the same envelope without `message`.
 
 The [MCP guide](../../packages/mcp/README.md) explains the two OAuth realms,
-connection URLs, and bearer-key alternatives. Missing or invalid credentials
-yield 401. Both `/mcp` and `/mcp/org` require the tool's scope for `tools/call`
+connection URLs, and bearer-key alternatives. When the guard reaches authentication and the count allows it,
+missing or invalid credentials yield 401. Both `/mcp` and `/mcp/org` require the tool's scope for `tools/call`
 and `notification:read` for both event methods. A missing scope on either
 entrance or a bundle route yields 403 with the MCP step-up challenge
 `WWW-Authenticate: Bearer error="insufficient_scope",
@@ -191,16 +210,17 @@ begun); a tool call's own stages, and `seat` on a bundle's bearer route, are
 recorded by [the MCP package](../../packages/mcp/README.md#tools-and-contracts).
 What a bundle route's handler catches itself is not recorded here.
 
-The rate limit lets a request through when its store cannot answer the read
-or the count — the limiter threw, or it gave up waiting for the store after
-one second (`docs/decisions/0269`) — and a request that was not counted
-carries no `RateLimit-*` header (`docs/decisions/0267`). That is recorded at
-most once per five minutes per process: on stderr as
+If a limiter operation throws or times out, the guard skips further
+limiter calls for that request. It still enforces authentication and
+authorization and sends no rate headers. Each operation can wait up to
+one second (`docs/decisions/0269`). A timed-out count may still complete.
+The guard records one outcome per request (`docs/decisions/0267`). At
+most once per five minutes per process it reports failures on stderr as
 `rate limit fail-open: <cause> passed=<n>`, where the cause is `error` or
-`timeout` and `<n>` is how many requests passed uncounted since the previous
+`timeout` and `<n>` is how many requests passed the limiter without a confirmed count since the previous
 record, followed by the error; and as one Sentry event tagged
-`rate_limit_fail_open` with the cause. The first counted answer after such a
-record writes one stderr line, `rate limit fail-open ended passed=<n>`, and
+`rate_limit_fail_open` with the cause. The first request that receives all its limiter answers after such a
+record, even an early refusal, writes one stderr line, `rate limit fail-open ended passed=<n>`, and
 no event. The stderr record names no route, URL, client IP or credential key, and the error
 handed to Sentry holds none: the shared limiter's error says only the kind of
 failure, as
@@ -257,7 +277,7 @@ assembled.
 - `{ kind: "bearer", scope, oauthStores }` puts the core's own guard in front
   of the handler, in the order the core's bearer routes take it
   ([above](#how-an-entrance-admits-a-request)): the read of the address's
-  budget (429), then the `Authorization: Bearer` credential (401 with the
+  budget (429), then the credential budget (429) and authentication (401 with the
   challenge; 503 when resolution itself fails), then the count against the
   credential's budget or the address's (429), then `scope` (403
   `insufficient_scope`, with the `WWW-Authenticate: Bearer

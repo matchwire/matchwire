@@ -149,6 +149,8 @@ export function createMcpServer(
      * counts as a person's AI being connected. A failed answer tells nothing.
      */
     onConnected?: () => void;
+    /** The list handler succeeded, even if it answered from the memo. */
+    onToolsListed?: () => void;
   } = {},
 ): McpServer {
   // The evaluator surface exists for an employer credential bound to a person
@@ -225,7 +227,9 @@ export function createMcpServer(
   // deterministic: a community boot, whose bundle is empty, has still decided.
   registerProductTools(resolved, server, ctx, options.beginActivity);
   // Ahead of the memo below, which answers without what is installed after it.
-  if (options.onConnected) tellConnections(server, options.onConnected);
+  if (options.onConnected || options.onToolsListed) {
+    tellConnections(server, options.onConnected, options.onToolsListed);
+  }
   // The SDK re-converts every tool schema to JSON Schema on each tools/list
   // call, so the result is memoized per PROCESS — but not per process alone.
   // The listing is a function of what this loop registered and of who is
@@ -261,16 +265,24 @@ export function createMcpServer(
  * `initialize` before it asks for the list. Only a request of the newer
  * revision carries an envelope.
  */
-function tellConnections(server: McpServer, onConnected: () => void): void {
+function tellConnections(
+  server: McpServer,
+  onConnected?: () => void,
+  onToolsListed?: () => void,
+): void {
   type Middleware = Parameters<typeof server.server.use>[1];
   const told: Middleware = async (request, ctx, next) => {
     const result = await next(request, ctx);
-    onConnected();
+    onConnected?.();
     return result;
   };
   server.server.use("initialize", told);
   server.server.use("server/discover", told);
   server.server.use("tools/list", (request, ctx, next) =>
-    ctx.mcpReq.envelope === undefined ? next(request, ctx) : told(request, ctx, next),
+    next(request, ctx).then((result) => {
+      if (ctx.mcpReq.envelope !== undefined) onConnected?.();
+      onToolsListed?.();
+      return result;
+    }),
   );
 }
