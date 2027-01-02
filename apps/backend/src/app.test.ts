@@ -955,6 +955,32 @@ describe("larger candidate file calls", () => {
     console.log("Maximum PDF request RSS delta (bytes)", process.memoryUsage.rss() - before);
     expect((await postFile(`${body} `)).status).toBe(413);
   });
+  it("takes a large file that the SDK client sends, with and without progress", async ({
+    onTestFinished,
+  }) => {
+    vi.stubEnv("S3_BUCKET", undefined);
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    onTestFinished(async () => {
+      vi.unstubAllEnvs();
+      await client.close();
+    });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+        requestInit: { headers: { authorization: `Bearer ${OAUTH_SECRET}` } },
+      }),
+    );
+    const pdf = Buffer.alloc(MCP_JSON_BODY_LIMIT_BYTES, 32);
+    pdf.write("%PDF-1.4\n");
+    pdf.write("%%EOF", pdf.length - 5);
+    const params = {
+      name: "register_material",
+      arguments: { file: { name: "cv.pdf", base64: pdf.toString("base64") } },
+    };
+    for (const options of [{}, { onprogress: () => {} }]) {
+      const result = await client.callTool(params, options);
+      expect(JSON.stringify(result.content)).toContain("cannot store documents");
+    }
+  });
   it("keeps other requests at the ordinary limit", async () => {
     const other = full.replace("register_material", "list_materials");
     for (const body of [

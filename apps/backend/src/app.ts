@@ -98,6 +98,8 @@ const readMaterial = express.raw({
   inflate: false,
   limit: MATERIAL_REQUEST_BYTES,
 });
+// One slot for the process, not one per app, because the limit protects the
+// memory of the process. Every app in it shares that memory.
 let receivingMaterial = false;
 
 function largeMaterialBody(
