@@ -1,8 +1,9 @@
 import type { AddressInfo } from "node:net";
-import { IMPORT_PASTE_MAX_CHARS } from "@matchwire/schema";
+import { IMPORT_DOCUMENT_MAX_BYTES, IMPORT_PASTE_MAX_CHARS } from "@matchwire/schema";
 import express from "express";
 import { describe, expect, it } from "vitest";
 import {
+  MATERIAL_REQUEST_BYTES,
   EDITION_RAW_BODY_MAX_BYTES,
   JSON_STRING_MAX_BYTES_PER_CODE_UNIT,
   MCP_ENVELOPE_HEADROOM_BYTES,
@@ -135,4 +136,8 @@ describe("body-limits", () => {
     expect(MCP_JSON_BODY_LIMIT_BYTES).toBeLessThan(MAX_RESEND_EVENT_BYTES);
     expect(MCP_JSON_BODY_LIMIT_BYTES).toBeLessThan(EDITION_RAW_BODY_MAX_BYTES);
   });
+});
+
+it("budgets one standard Base64 document plus 16 KiB and no more", () => {
+  expect(MATERIAL_REQUEST_BYTES).toBe(4 * Math.ceil(IMPORT_DOCUMENT_MAX_BYTES / 3) + 16 * 1024);
 });

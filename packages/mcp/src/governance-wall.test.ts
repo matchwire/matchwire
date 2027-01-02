@@ -121,7 +121,6 @@ const SCREEN_ONLY_MOVE_KEEPERS: Record<
 > = {
   terms: { verbs: ["recordLegalAcceptance"], stems: ["legal", "terms"] },
   deletion: { verbs: ["deleteCandidateAccount", "erasePerson"] },
-  fileUpload: { suite: "material-file-absence.test.ts" },
   setupCompletion: { verbs: ["markPersonOnboarded"], stems: ["onboard"] },
   signInAndConnections: {
     verbs: ["revokeOAuthConnectionForPerson"],

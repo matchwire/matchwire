@@ -1,3 +1,6 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { Readable } from "node:stream";
 import {
   createImportSources,
   disclosureEvents,
@@ -28,13 +31,14 @@ import {
   IMPORT_PASTE_MAX_CHARS,
   OPEN_THREAD_INPUT_VERSION,
   PROCESS_IMPORT_SOURCE_TASK,
+  RENDER_IMPORT_THUMBNAIL_TASK,
   type ViewerContext,
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import type { Client } from "@modelcontextprotocol/client";
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   grantMaterialShareTool,
   setMaterialDisclosurePolicyTool,
@@ -168,11 +172,13 @@ async function call(
  * 0.17: the observability view carries the task identifier, the payloads live
  * in the private table it fronts (the `profile-tools` posture).
  */
-async function importJobPayloads(): Promise<Array<{ sourceId: string }>> {
+async function importJobPayloads(
+  task: string = PROCESS_IMPORT_SOURCE_TASK,
+): Promise<Array<{ sourceId: string }>> {
   const result = await t.db.execute(
     sql`SELECT p.payload FROM graphile_worker.jobs j
         JOIN graphile_worker._private_jobs p ON p.id = j.id
-        WHERE j.task_identifier = ${PROCESS_IMPORT_SOURCE_TASK}`,
+        WHERE j.task_identifier = ${task}`,
   );
   return (result.rows as Array<{ payload: { sourceId: string } }>).map((row) => row.payload);
 }
@@ -339,17 +345,21 @@ describe("list_materials", () => {
 });
 
 describe("register_material", () => {
-  it("gates the url XOR pastedText rule BEFORE the handler, so neither arm and both arms refuse", async () => {
+  it("requires exactly one URL, paste or file", async () => {
     const person = await seedPerson();
     const { client, close } = await connectedClient(candidateContext(person.id));
     try {
+      const file = { name: "cv.txt", base64: "YQ==" };
       for (const args of [
+        { file, pastedText: "text" },
+        { file, url: "https://example.com" },
+        { file, pastedText: "text", url: "https://example.com" },
         { personId: person.id },
         { personId: person.id, url: "https://example.com/cv", pastedText: "text" },
       ]) {
         const result = await call(client, "register_material", args);
         expect(result.isError).toBe(true);
-        expect(result.content[0]?.text).toContain("exactly one of url or pastedText");
+        expect(result.content[0]?.text).toContain("exactly one of url, pastedText or file");
       }
       expect(await t.db.select().from(profileImportSources)).toHaveLength(0);
     } finally {
@@ -577,6 +587,88 @@ describe("registration and a policy open nothing; the one door is the person's e
   async function disclosedToOrganization(personId: string) {
     return await listDisclosedMaterialsForOrganization(t.db, viewer, { personId, level: "full" });
   }
+
+  it("keeps an original private and enqueues only IDs, even with an open material request", async () => {
+    const { candidate } = await seedOpenRequest();
+    const before = await t.db.select().from(notificationDeliveries);
+    const pdf = Buffer.from("%PDF-1.4\nsynthetic\n%%EOF");
+    const file = { name: "履歴書.pdf", base64: pdf.toString("base64") };
+    const stored: Buffer[] = [];
+    const bucket = createServer(async (req, res) => {
+      stored.push(Buffer.concat(await Readable.from(req).toArray()));
+      res.end();
+    });
+    bucket.listen(0, "127.0.0.1");
+    await once(bucket, "listening");
+    const address = bucket.address();
+    if (!address || typeof address === "string") throw new Error("expected TCP");
+    vi.stubEnv("S3_FORCE_PATH_STYLE", "true");
+    vi.stubEnv("S3_ENDPOINT", `http://127.0.0.1:${address.port}`);
+    for (const key of ["S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_BUCKET"])
+      vi.stubEnv(key, "fixture");
+    try {
+      for (const [ctx, args] of [
+        [candidateContext(candidate.id, ["material:read"]), { file }],
+        [candidateContext(candidate.id, ["profile:write"]), { file }],
+        [candidateContext(candidate.id), { file, personId: crypto.randomUUID() }],
+        [
+          {
+            db: t.db,
+            viewer,
+            credential: { realm: "candidate", scopes: ["material:write"], personId: null },
+          },
+          { file, personId: candidate.id },
+        ],
+      ] as const) {
+        const { client, close } = await connectedClient(ctx);
+        try {
+          expect((await call(client, "register_material", args)).isError).toBe(true);
+        } finally {
+          await close();
+        }
+      }
+      expect(stored).toEqual([]);
+      expect(await t.db.select().from(profileImportSources)).toEqual([]);
+      expect(await importJobPayloads()).toEqual([]);
+      expect(await importJobPayloads(RENDER_IMPORT_THUMBNAIL_TASK)).toEqual([]);
+      const { client, close } = await connectedClient(
+        candidateContext(candidate.id, ["material:write"]),
+      );
+      try {
+        const result = await call(client, "register_material", { file });
+        expect(result.isError).not.toBe(true);
+        expect(stored).toEqual([pdf]);
+        const source = first(await t.db.select().from(profileImportSources));
+        expect(source).toMatchObject({
+          personId: candidate.id,
+          label: file.name,
+          thumbnailStatus: "queued",
+        });
+        expect(source.ref).toMatch(new RegExp(`^imports/${candidate.id}/resume.*\\.pdf$`));
+        expect(result.structuredContent).toMatchObject({
+          material: { id: source.id, hasStoredOriginal: true },
+        });
+        expect(JSON.stringify(result)).not.toContain(source.ref);
+        expect(JSON.stringify(result)).not.toContain(file.base64);
+        expect(await importJobPayloads()).toEqual([{ sourceId: source.id }]);
+        expect(await importJobPayloads(RENDER_IMPORT_THUMBNAIL_TASK)).toEqual([
+          { sourceId: source.id },
+        ]);
+        expect(await disclosedToOrganization(candidate.id)).toEqual([]);
+        expect(await t.db.select().from(materialConsentRecords)).toEqual([]);
+        expect(await t.db.select().from(disclosureEvents)).toEqual([]);
+        expect(await t.db.select().from(notificationDeliveries)).toEqual(before);
+        expect(
+          first(await t.db.select().from(persons).where(eq(persons.id, candidate.id))).resume,
+        ).toEqual(candidate.resume);
+      } finally {
+        await close();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      bucket.close();
+    }
+  });
 
   it("AC5: registration alone opens nothing — no consent row, nothing listed to the company; share_material on the ask is what lands the grant", async () => {
     const { candidate, request } = await seedOpenRequest();

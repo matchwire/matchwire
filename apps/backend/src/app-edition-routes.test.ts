@@ -621,13 +621,15 @@ describe("a route that declares rawBody reads the body unparsed", () => {
       "/test-ee-raw-bearer",
     ]);
     expect(Math.min(...bundleRoutes)).toBeGreaterThan(Math.max(...coreRoutes));
-    // An entrance's own parser is the second of its three handlers: behind
-    // the guard, in front of the MCP server.
-    for (const path of ["/mcp", "/mcp/org"]) {
-      const entrance = layers.find((layer) => layer.route === path);
-      expect(entrance?.routeHandlers.indexOf("jsonParser"), path).toBe(1);
-      expect(entrance?.routeHandlers, path).toHaveLength(3);
-    }
+    // Only the candidate entrance can read large files. Both readers
+    // follow the guard and precede the MCP handler.
+    expect(handlersOf("/mcp")).toEqual([
+      "<anonymous>",
+      "readLargeMaterial",
+      "jsonParser",
+      "<anonymous>",
+    ]);
+    expect(handlersOf("/mcp/org")).toEqual(["<anonymous>", "jsonParser", "<anonymous>"]);
   });
 });
 

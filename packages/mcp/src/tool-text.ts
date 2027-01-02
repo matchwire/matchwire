@@ -24,6 +24,8 @@ export const TOOL_DISPLAY_KEYS = [
   // reason slug, and carries no guard detail (the shared validator returns a
   // reason, not the guard's discriminator).
   "material_invalid_url",
+  "material_invalid_file",
+  "material_storage_required",
 ] as const;
 type ToolDisplayKey = (typeof TOOL_DISPLAY_KEYS)[number];
 
@@ -233,7 +235,10 @@ export type ToolDisplayText =
   | { key: "search_unavailable"; values: { surface: "jobs" | "candidates" } }
   | { key: "material_already_open"; values?: undefined }
   | { key: "material_already_resolved"; values?: undefined }
-  | { key: "material_invalid_url"; values?: undefined };
+  | {
+      key: "material_invalid_url" | "material_invalid_file" | "material_storage_required";
+      values?: undefined;
+    };
 
 function value(
   details: ToolErrorPayload["details"],

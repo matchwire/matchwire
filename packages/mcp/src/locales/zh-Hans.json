@@ -140,6 +140,8 @@
   "display.end_employment_needs_person": "结束任职记录需要绑定到个人的凭据。",
   "display.material_already_open": "同类材料请求已在等待候选人处理。",
   "display.material_already_resolved": "该材料请求已有回复。",
+  "display.material_invalid_file": "请检查文件名、格式、大小和Base64编码。",
+  "display.material_storage_required": "此服务器无法保存文档。你可以导入JSON Resume草稿，但不会保留原件。",
   "display.material_invalid_url": "该材料网址不被允许。请提供公开的HTTPS网址（不支持http、不含凭据、不可为内网或回环地址）。",
   "degradation.match_index_pending": "匹配索引仍在准备中，匹配功能暂时受限，请稍后重试。",
   "degradation.match_precompute_pending": "匹配结果仍在计算中，匹配功能暂时受限，请稍后重试。",

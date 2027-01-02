@@ -69,6 +69,8 @@ vi.mock("@matchwire/mcp", async (importOriginal) => {
     resolveViewerContext: vi.fn(async (_db: unknown, secret: string) => {
       if (secret === BOOM_SECRET) throw new Error("credential store unreachable");
       const viewer = { organizationId: ORGANIZATION, viewerToken: VIEWER };
+      if (secret === "file-test")
+        return { viewer, scopes: ["material:write"], personId: PERSON, realm: "candidate" };
       if (secret === KEY_SECRET) {
         return { viewer, scopes: ["*"], personId: null, realm: "employer" };
       }
@@ -450,4 +452,33 @@ describe("a bearer route the EE module added", () => {
     expect(everything).not.toContain(MARK);
     expect(everything).not.toContain(secret);
   });
+});
+
+it("records a failed file registration without the name or document", async ({
+  onTestFinished,
+}) => {
+  vi.stubEnv("S3_BUCKET", undefined);
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+  const client = new Client({ name: "file-test", version: "0.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(`${await serve()}/mcp`), {
+      requestInit: { headers: { authorization: "Bearer file-test" } },
+    }),
+  );
+  const base64 = Buffer.from(JSON.stringify({ basics: { name: MARK } })).toString("base64");
+  try {
+    const result = await client.callTool({
+      name: "register_material",
+      arguments: { file: { name: `${MARK}.json`, base64 } },
+    });
+    expect(toolErrorEnvelopeOf(result)).toEqual({ error: { code: "internal" } });
+    const { everything, reported } = await theRecord();
+    expect(reported).toBe("material registration failed");
+    for (const marker of [MARK, base64])
+      expect(JSON.stringify([everything, result])).not.toContain(marker);
+  } finally {
+    await client.close();
+  }
 });

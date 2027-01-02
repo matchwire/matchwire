@@ -21,7 +21,14 @@ import {
   type HostRefusal,
   type ToolErrorPayload,
 } from "@matchwire/mcp";
-import { type ApiScope, DEFAULT_LOCALE, hasApiScope, matchAcceptLanguage } from "@matchwire/schema";
+import {
+  type ApiScope,
+  IMPORT_FILE_NAME_MAX_BYTES,
+  IMPORT_FILE_BASE64_MAX_LENGTH,
+  DEFAULT_LOCALE,
+  hasApiScope,
+  matchAcceptLanguage,
+} from "@matchwire/schema";
 import { toWebRequest } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import * as Sentry from "@sentry/node";
@@ -46,7 +53,12 @@ import {
 } from "./oauth-discovery";
 import { type BearerGuard, createBearerGuard } from "./bearer-guard";
 import { markEntranceResponse, refuseAsHost } from "./host-refusal";
-import { MCP_JSON_BODY_LIMIT_BYTES, REST_JSON_BODY_LIMIT_BYTES } from "./body-limits";
+import {
+  MATERIAL_REQUEST_BYTES,
+  MATERIAL_ENVELOPE_BYTES,
+  MCP_JSON_BODY_LIMIT_BYTES,
+  REST_JSON_BODY_LIMIT_BYTES,
+} from "./body-limits";
 import { deployedCommit } from "./deployed-commit";
 import { type EditionRoute, editionRoutes, formatEditionRoutesLog } from "./edition-routes";
 import { createApiRateLimiter } from "./ratelimit";
@@ -61,6 +73,97 @@ import {
 
 /** The method an MCP entrance takes: the `Allow` header's value, and the detail of its 405. */
 const ENTRANCE_METHOD = "POST";
+
+// The guard can check a grant before reading a body, but only a parsed
+// request can prove which tool it calls. Reject batches and other arguments
+// before building a server. The SDK still checks the scope and subject.
+const materialCall = z.strictObject({
+  jsonrpc: z.literal("2.0"),
+  id: z.union([z.number(), z.string().max(MATERIAL_ENVELOPE_BYTES)]),
+  method: z.literal("tools/call"),
+  params: z.strictObject({
+    name: z.literal("register_material"),
+    _meta: z.unknown().optional(),
+    arguments: z.strictObject({
+      personId: z.uuid().optional(),
+      file: z.strictObject({
+        name: z.string().max(IMPORT_FILE_NAME_MAX_BYTES),
+        base64: z.string().max(IMPORT_FILE_BASE64_MAX_LENGTH),
+      }),
+    }),
+  }),
+});
+const readMaterial = express.raw({
+  type: "application/json",
+  inflate: false,
+  limit: MATERIAL_REQUEST_BYTES,
+});
+// One slot for the process, not one per app, because the limit protects the
+// memory of the process. Every app in it shares that memory.
+let receivingMaterial = false;
+
+function largeMaterialBody(
+  callers: WeakMap<Request, ResolvedViewer>,
+  handle: RequestHandler,
+): RequestHandler {
+  return async function readLargeMaterial(req, res, next) {
+    const length = Number(req.get("Content-Length"));
+    if (!(length > MCP_JSON_BODY_LIMIT_BYTES)) return next();
+    const caller = callers.get(req);
+    const reject = () =>
+      refuseAsHost(req, res, 413, { code: "refused", reason: "payload_too_large" });
+    if (
+      length > MATERIAL_REQUEST_BYTES ||
+      caller?.realm !== "candidate" ||
+      !caller.personId ||
+      !hasApiScope(caller.scopes, "material:write") ||
+      (req.get("Content-Encoding") ?? "identity").toLowerCase() !== "identity" ||
+      !/^application\/json(?:\s*;\s*charset="?utf-8"?)?$/i.test(req.get("Content-Type") ?? "")
+    )
+      return reject();
+    if (receivingMaterial) {
+      res.set("Retry-After", "1");
+      refuseAsHost(req, res, 429, {
+        code: "unavailable",
+        reason: "rate_limited",
+        details: { retryAfterSeconds: 1 },
+      });
+      return;
+    }
+    receivingMaterial = true;
+    try {
+      const timeout = setTimeout(() => req.destroy(), 30_000);
+      try {
+        await new Promise<void>((resolve, fail) =>
+          readMaterial(req, res, (err) => (err ? fail(err) : resolve())),
+        );
+      } catch {
+        if (!res.destroyed) reject();
+        return;
+      } finally {
+        clearTimeout(timeout);
+      }
+      const raw: unknown = req.body;
+      if (!Buffer.isBuffer(raw)) return reject();
+      if (raw.byteLength !== length) return reject();
+      try {
+        req.body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
+      } catch {
+        refuseAsHost(req, res, 400, { code: "refused", reason: "malformed_json" });
+        return;
+      }
+      const call = materialCall.safeParse(req.body);
+      if (
+        !call.success ||
+        length - call.data.params.arguments.file.base64.length > MATERIAL_ENVELOPE_BYTES
+      )
+        return reject();
+      await handle(req, res, next);
+    } finally {
+      receivingMaterial = false;
+    }
+  };
+}
 
 const singleList = z.object({
   method: z.literal("tools/list"),
@@ -587,7 +690,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   // that offers no such stream.
   // Who may ask is decided first, as for every other request.
   //
-  // An entrance is three handlers in this order: the guard and the method
+  // Each entrance runs these steps in order: the guard and the method
   // check, which read nothing of the body; the JSON parser; the MCP server.
   // So no request without a valid credential has its body read, and a
   // malformed or oversize body is answered only after admission.
@@ -737,14 +840,16 @@ export function createApp(options: CreateAppOptions = {}): Express {
     };
   // Exact-match routes, one guard: the entrances share one brute-force
   // surface, and so one pair of budgets. `route().all()` seats each of the
-  // three handlers once for every method, so the router holds one parser per
+  // handlers once for every method, so the router holds one parser per
   // entrance where `app.all()` would hold one per HTTP method.
+  const candidateHandler = mcpHandler("/mcp", mcpChallenges());
   app
     .route("/mcp")
     .all(
       admitToEntrance("/mcp", "candidate", mcpChallenges()),
+      largeMaterialBody(callers, candidateHandler),
       entranceBody,
-      mcpHandler("/mcp", mcpChallenges()),
+      candidateHandler,
     );
   app
     .route("/mcp/org")

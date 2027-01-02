@@ -72,7 +72,6 @@ const candidateMatchingMoves = Object.entries(CANDIDATE_MATCHING_MOVES)
 export const CANDIDATE_SCREEN_ONLY_MOVES = {
   terms: "accepting the terms of service",
   deletion: "deleting the account",
-  fileUpload: "uploading a file",
   setupCompletion: "finishing setup",
   signInAndConnections: "sign-in and connection settings",
 } as const;
@@ -86,7 +85,7 @@ ${LABELS} First visit: also read count_jobs_in_frame. Only matching.lacks states
 
 Check Decisions: list_person_interests, list_selections, list_conversations, list_notification_deliveries. On return or event read get_patrol_digest and the last two. Use search_occupations or save unmatched words.
 
-Save or Unsave a job privately (annotate_interest), apply or answer a proposal with Interested (express_interest), Pass on a match (pass_match_card), answer a proposal without a job (answer_proposal), answer an agreement (answer_agreement), reply in a chat (reply_to_conversation), ask for another job there (request_proposal), answer an interview slot (respond_interview_slot), cancel a confirmed one (cancel_confirmed_interview), continue or withdraw after it (record_interview_intent), answer a material ask (share_material or decline_material_request), set when their name and contacts open (set_disclosure_policy). Only the person on screen: ${Object.values(CANDIDATE_SCREEN_ONLY_MOVES).join(", ")}.
+Save or Unsave a job privately (annotate_interest), apply or answer a proposal with Interested (express_interest), Pass on a match (pass_match_card), answer a proposal without a job (answer_proposal), answer an agreement (answer_agreement), reply in a chat (reply_to_conversation), ask for another job there (request_proposal), answer an interview slot (respond_interview_slot), cancel a confirmed one (cancel_confirmed_interview), continue or withdraw after it (record_interview_intent), add a private file (register_material), answer a material ask (share_material or decline_material_request), set when their name and contacts open (set_disclosure_policy). Only the person on screen: ${Object.values(CANDIDATE_SCREEN_ONLY_MOVES).join(", ")}.
 
 One entrusted move runs unasked: the coordinator answers interview slots in the person's availability (save_availability).`;
 

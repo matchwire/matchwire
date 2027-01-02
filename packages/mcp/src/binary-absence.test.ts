@@ -20,18 +20,23 @@ interface SweptSchema {
   readonly keywords: readonly string[];
 }
 
-function walk(node: unknown, underProperties: boolean, into: SweptSets): void {
+function walk(node: unknown, underProperties: boolean, into: SweptSets, path: string[] = []): void {
   if (node === null || typeof node !== "object") return;
   if (Array.isArray(node)) {
-    for (const item of node) walk(item, false, into);
+    for (const item of node) walk(item, false, into, [...path, "[]"]);
     return;
   }
   for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
-    if (underProperties) into.properties.add(key);
-    else into.keywords.add(key);
+    if (underProperties) {
+      const isMaterialInput =
+        key === "base64" &&
+        JSON.stringify(path) ===
+          JSON.stringify(["register_material", "input", "properties", "file", "properties"]);
+      if (!isMaterialInput) into.properties.add(key);
+    } else into.keywords.add(key);
     // The recursion is the whole point: a widened top-level object hides an
     // added field one level down, where a top-level read never looks.
-    walk(value, key === "properties", into);
+    walk(value, key === "properties", into, [...path, key]);
   }
 }
 
@@ -53,6 +58,7 @@ function sweep(tool: (typeof productTools)[number]): SweptSchema {
       }),
       false,
       into,
+      [tool.name, io],
     );
   }
   return { properties: [...into.properties], keywords: [...into.keywords] };
@@ -149,7 +155,7 @@ const BANNED_SHAPES = [
   "uploadUrl",
 ] as const;
 
-describe("no MCP tool takes bytes", () => {
+describe("only register_material takes file bytes, and no tool returns bytes", () => {
   it("pins the swept set: the whole registry, in registration order", () => {
     // An empty list would pass every absence check. This comparison catches a filtered list
     // even when it exceeds the minimum size. The scope and surface tests check registry
@@ -206,7 +212,7 @@ describe("no MCP tool takes bytes", () => {
     expect(bannedHits(["sizeBytes"], ["sizeBytes"])).toEqual([]);
   });
 
-  it("registers no tool name and no property carrying a byte token", () => {
+  it("registers no other tool name or property carrying a byte token", () => {
     const properties = new Set<string>();
     for (const schema of SWEPT_SCHEMAS.values()) {
       for (const property of schema.properties) properties.add(property);

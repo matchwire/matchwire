@@ -140,6 +140,8 @@
   "display.end_employment_needs_person": "Ending an employment requires a person-bound credential.",
   "display.material_already_open": "a request of this kind is already awaiting the candidate",
   "display.material_already_resolved": "the material request is already resolved",
+  "display.material_invalid_file": "Check the file name, format, size and Base64 encoding.",
+  "display.material_storage_required": "This server cannot store documents. You can import a JSON Resume draft without keeping the original.",
   "display.material_invalid_url": "the material url is not allowed; provide a public HTTPS URL (no http, no credentials, no private or loopback hosts)",
   "degradation.match_index_pending": "matching is temporarily degraded: the matching index is not ready; retry later",
   "degradation.match_precompute_pending": "matching is temporarily degraded: the match rankings are still being computed; retry later",

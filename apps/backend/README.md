@@ -111,9 +111,13 @@ through these steps in order (`docs/decisions/0277`).
    A missing, malformed, unknown, expired or revoked credential gets `401`.
    If the lookup failed, the guard returns `503`.
 5. On an entrance, a method other than `POST` is answered `405`.
-6. On an entrance, the JSON body is parsed, at 384 KiB at most. Malformed
+6. On an entrance, the usual JSON body limit is 384 KiB. Malformed
    JSON is `400`, a larger body `413`, an unsupported charset or encoding
-   `415`.
+   `415`. For one larger `register_material` file call to `/mcp`, the host
+   requires a person-bound candidate with `material:write` and an uncompressed
+   JSON body with a declared length. See [file limits](../../packages/mcp/README.md#add-a-file-to-a-candidates-materials).
+   Each process accepts one such request at a time. A concurrent one gets
+   `429` with `Retry-After`. The read times out after 30 seconds.
 7. The host checks the scope of `tools/call` and, on revision
    `2026-07-28`, of `events/list` and `events/poll` (`403`).
    The MCP server answers the requests that pass.
