@@ -25,13 +25,16 @@ the README that lists the fields of the helper's request and of a candidate.
   from one turn of this run to the next, even after it shortens the
   conversation.
 - **Material.** The evidence about one repair that you judge.
-- **Helper.** The command that the README describes. It prepares a judgment,
-  checks the result and cleans up.
+- **Helper.** The command that the README describes. Its action `prepare`
+  prepares a judgment, `finish` checks the result and cleans up, and `abort`
+  cleans up without a result.
 - **Upstream skill.** `ce-compound`, a skill of another project. You use it to
   judge the material. The helper downloads a fixed version of its files and
   compares them with known checksums.
 - **Candidate.** The description of a gap in a procedure that you hand over
   after the judgment. The README lists its fields.
+- **Canon.** The documents that say what the product must do, such as
+  `docs/product-canon.md`.
 - **Lane.** One of the two counts of the time that judgments use in a day. One
   is called daily and the other local. Step 2 says which one applies to you.
 - **Harness scope.** The GitHub issue or label that says where an issue about
@@ -40,8 +43,11 @@ the README that lists the fields of the helper's request and of a candidate.
 ## 1. Is there anything new to judge?
 
 Use only evidence that the caller gives you and from which secrets and private
-data have been removed. Do not collect evidence yourself. Nobody has removed
-such data from it, and the data could reach the document that you write.
+data have been removed. Do not look for more evidence of the failure yourself,
+for example in logs or in the history of a session. Nobody has removed such
+data from what you would find, and the data could reach the document that you
+write. If you repaired the failure yourself, your own account of the repair is
+the evidence. Remove secrets and private data from it first.
 
 The evidence must say what failed, what corrected the failure and how the
 caller verified the correction. Compute one digest of this material. Keep the
@@ -57,8 +63,10 @@ material.
     `Repair context:`. The paragraph says what failed, how the child agent
     corrected the failure and how it verified the correction. If there was no
     such repair, the report contains the words `no verified repair` instead.
-  - That paragraph is the driver's material. If it is missing, the driver asks
-    the child agent for it and judges nothing without it.
+  - That paragraph is the driver's material. If the report says
+    `no verified repair`, there is nothing to judge. If the report has neither
+    the paragraph nor these words, the driver asks the child agent for the
+    paragraph and judges nothing without it.
 - **No new material.** Skip the judgment. It would use time and could not find
   anything new.
 - **The same material again.** When you resume, you may find that you have
@@ -74,8 +82,8 @@ has already used today. Each lane has 900,000 ms per local day.
 
 - A run that a daily schedule starts uses the daily lane.
 - A run that a person starts uses the local lane.
-- A repair that starts as soon as a failure is found uses the lane of the run
-  that triggered it. It gets no time of its own.
+- A run that starts a repair as soon as a failure is found uses the lane of the
+  run that triggered it. It gets no time of its own.
 
 Use only a number that this run has counted itself since the local day began.
 If the run was already going when the day began, the lane has used 0 until the
@@ -86,10 +94,12 @@ another run uses beside this one is not counted.
 
 - **If the time is unknown.** A run that started during the day, or that lost
   its continuation context, does not know the time until the next local day
-  begins. You cannot assume that all 900,000 ms remain, because an earlier run
-  may have used some of them.
+  begins. You cannot assume that all 900,000 ms remain. A run that ended
+  earlier that day, or this run before it lost its context, may have used some
+  of them.
   - Stop before the judgment. For each unit that you complete that day, record
     `learning not judged: lane time unknown` on its line in `PROGRESS.md`.
+    The command `just progress-append` writes that line.
   - Do not judge any of these units later.
 - **If only the number of tokens is unknown.** When you know the elapsed time
   but the provider did not report a number of tokens, record the usage as
@@ -116,10 +126,11 @@ Call the helper's `prepare` with all of these:
 - the digests that are already known
 - exactly the flags `mode:non-interactive` and `depth:lightweight`
 
-If the caller has read local history, also pass the exact `allowance` that the
-caller kept. It is the field of the helper's answer that holds the start,
-the deadline and the time used before. Reading the history and judging it
-share one start and one deadline, and `prepare` cannot reset them.
+If the caller has read the history of agent sessions with the helper's
+`local-read`, also pass the exact `allowance` that the caller kept. It is the
+field of the answer to `local-read` that holds the start, the deadline and the
+time used before. Reading the history and judging it share one start and one
+deadline, and `prepare` cannot reset them.
 
 - **The worktree in a loop.** When a loop carries one issue after another, use
   the main checkout as the worktree, never the worktree of the unit. The run
@@ -136,10 +147,11 @@ share one start and one deadline, and `prepare` cannot reset them.
   because that command updates the main checkout.
 
 Start the judgment only if `prepare` answers `ready`. Any other answer means
-that there is nothing new to judge or that a check failed. Keep the run object
-that `prepare` returns in the continuation context, because `finish` and
-`abort` need it. Never create a file to record the time that you have used. It
-could disagree with the count in the continuation context.
+that there is nothing new to judge or that the judgment could not be prepared.
+The `reason` in the answer says which. Keep the run object that `prepare`
+returns in the continuation context, because `finish` and `abort` need it.
+Never create a file to record the time that you have used. It could disagree
+with the count in the continuation context.
 
 Set the timeout of each later tool call to `deadline - currentTime`. Stop
 immediately when the deadline arrives or when a provider's quota is used up.
@@ -175,10 +187,10 @@ During the judgment:
 - Change only one Markdown file, under `artifacts/harness-learning/solutions/`
   in the worktree that you prepared. Keep raw logs, credentials and private
   data out of it, because the file remains after the judgment.
-- Do not change the vocabulary, personal memory, instructions, canon, decision
-  records, product code or an existing `CONCEPTS.md`. The judgment may produce
-  only its one document. Skip every step of the upstream skill that tells you
-  to change one of these.
+- Do not change any list of the project's terms, personal memory, instructions,
+  canon, decision records, product code or an existing `CONCEPTS.md`. The
+  judgment may produce only its one document. Skip every step of the upstream
+  skill that tells you to change one of these.
 - Skip every step of the upstream skill that tells you to validate by hand.
   The helper runs the validators in step 5.
 
@@ -201,7 +213,7 @@ that step 4 allows. `finish` accepts the document only if all of these are
 true:
 
 - Both validators of the upstream skill pass.
-- A separate parser can read its YAML.
+- A separate parser can read the YAML at the start of the document.
 - The helper's comparison finds no change that was not allowed.
 
 The comparison does not cover unrelated files that Git ignores or the rest of
@@ -214,7 +226,8 @@ without saying so, because they may be someone's work.
 
 - **To try again before the deadline.** Correct only the allowed document.
   Then call `finish` again with the same run object, start and deadline. Do
-  not repeat the judgment, because only the document needs a correction.
+  not repeat the judgment. It is already made, and a second one would use more
+  of the lane's time.
 - **If you give up or the deadline has passed.** Call `abort`. It removes only
   the configuration file that this run created, and only if that file is
   unchanged.
@@ -240,7 +253,8 @@ the driver supplies one. Never widen the scope, because you would file where
 nobody allowed it. Never discard the candidate, because the lesson would be
 lost.
 
-Follow the rules of the sweep, or the local rules, for each of these:
+Follow the rules of `sweep-quality-issues`, or the local rules, for each of
+these:
 
 - the scope on GitHub
 - the search for the same cause
@@ -260,9 +274,9 @@ Whoever carries the issue changes the procedure. They also have someone
 independent review the candidate's two examples, the one that fails and the
 one that passes.
 
-Only the driver moves a lesson that occurs a second time to its permanent
-place, and only when it records completion, so that two agents do not make the
-same change. `DELIVERY.md` has that step.
+When a lesson occurs a second time, only the driver writes it into the document
+that will hold it permanently, and only when the driver records completion.
+Otherwise two agents could make the same change. `DELIVERY.md` has that step.
 
 ## Report what happened
 
@@ -271,7 +285,7 @@ acceptance of the document, the filing of the issue, the PR that repairs the
 procedure, its merge and the later use of the changed procedure.
 
 The README shows the form of a candidate under **Send a request**. The golden
-cases that it mentions are tests of that form, and a run does not need them.
+cases that it mentions are test data, and a run does not need them.
 
 Passing the validation does not prove that the lesson is correct or that the
 problem occurs less often. Report the effect as unmeasured until you see a
