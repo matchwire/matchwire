@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.13](https://github.com/matchwire/matchwire/compare/v0.14.12...v0.14.13) (2027-01-02)
+
+
+### Bug Fixes
+
+* **web:** let staff reach every member of a talent pool ([#144](https://github.com/matchwire/matchwire/issues/144)) ([566c675](https://github.com/matchwire/matchwire/commit/566c67596119ca38e24ef45352d4c840d4a3bd22))
+
 ## [0.14.12](https://github.com/matchwire/matchwire/compare/v0.14.11...v0.14.12) (2027-01-02)
 
 
