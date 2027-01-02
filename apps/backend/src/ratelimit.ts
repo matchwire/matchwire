@@ -52,10 +52,9 @@ const CREDENTIAL_KEY_DOMAIN = "matchwire:rate-limit:credential:v1\0";
  * same derivation for every credential kind — key, candidate token, staff
  * token — so it names no person and no organization. The prefix makes it a
  * different value from the hash the credential store keeps, so a counter key
- * read out of the limiter's store finds no credential row. It is derived only
- * from a secret that has resolved, and it is never logged. Every other request
- * is counted under a valid IP address or the word `unknown`, so the two kinds
- * of key never meet.
+ * read out of the limiter's store finds no credential row. The guard reads the
+ * budget before resolution, charges it only after successful resolution
+ * and never logs the key. Address keys are IP addresses or `unknown`.
  */
 export function credentialRateLimitKey(secret: string): string {
   const digest = createHash("sha256").update(CREDENTIAL_KEY_DOMAIN).update(secret).digest();

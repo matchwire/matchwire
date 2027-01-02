@@ -361,8 +361,8 @@ function declaresUnreadBody(req: Request): boolean {
  * in this order:
  *
  * - `access.kind: "bearer"` — the core's own guard, in the order the core's
- *   bearer routes take it (`./bearer-guard.ts`): the address's budget is
- *   read, the credential is resolved and the request is counted; then
+ *   bearer routes take it (`./bearer-guard.ts`): the guard reads the address's
+ *   and credential's budgets, resolves the credential and counts the request, then
  *   `requireScope`, then the seat check an MCP tool call takes
  *   (`seatRefusal`). Each answers for the caller it stops, so the handler
  *   runs only for a credential that holds the scope and, when it is bound to
@@ -472,7 +472,7 @@ function mountEditionRoute(app: Express, route: EditionRoute, guard: BearerGuard
  * `/health` is public; `/mcp` and `/mcp/org`, and a bundle route declared
  * `bearer`, require a bearer API credential (ADR-0073) resolved per
  * request — never per process — behind the bearer guard, which reads the
- * address's budget before the credential is resolved and counts the request
+ * address and credential budgets before resolution and counts the request
  * after it (`./bearer-guard.ts`).
  */
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -496,8 +496,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   );
 
   // One guard for every bearer route: both entrances and the bearer routes an
-  // EE module adds share its two budgets — per address before a credential
-  // resolves, per credential after — so the brute-force surface is one.
+  // EE module adds share the same address and credential budgets.
   // `/health` stays unlimited (public, cheap).
   const guard = createBearerGuard({ limiter, failOpen, addressRule });
 
@@ -562,7 +561,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   // An entrance is three handlers in this order: the guard and the method
   // check, which read nothing of the body; the JSON parser; the MCP server.
   // So no request without a valid credential has its body read, and a
-  // malformed or oversize body is answered only after the request was counted.
+  // malformed or oversize body is answered only after admission.
   // Who each request resolved to is handed from the first handler to the
   // last, keyed by the request object: nothing a request carries can stand in
   // for it.

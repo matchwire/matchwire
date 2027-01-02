@@ -64,14 +64,15 @@ The order on the two entrances:
 2. **`Origin` is judged**, by the policy below. A page of an origin that is
    not allowed is answered `403`, and a preflight from an allowed origin
    `204`, before any credential is looked up.
-3. **The credential is resolved.** A missing or malformed `Authorization`
-   header costs no lookup. An unknown, expired or revoked secret is the same
-   `401`; a lookup that could not be made is `503`.
-4. **The request is counted.** A request whose credential resolved is counted
-   against that credential's budget. Every other request, the answers of
-   step 2, the `401` and the `503` included, is counted against its address's
-   budget before its answer is written. A budget that is used up answers
-   `429`.
+3. **The guard reads the credential budget before resolving the secret.**
+   A missing or malformed header skips both operations. If no slots remain,
+   the guard returns `429` before opening the authentication database.
+   Otherwise it resolves the credential afresh for this route. Missing or
+   invalid credentials get `401`. A lookup that cannot run gets `503`.
+4. **The count decides admission.** The guard charges the credential if it
+   resolved. It charges the address otherwise, including for the responses
+   in step 2. A count over the limit returns `429` before the guard sends
+   any pending response.
 5. **The method is checked.** Anything but `POST` is `405`. A `DELETE` would
    end a session, and the entrances keep none.
 6. **The body is parsed**, at the entrances' own limit. Malformed JSON is
@@ -109,16 +110,17 @@ no parser outside a route, so a request that no route serves is answered
   and the presented secret. The derivation is the same for a key, a
   candidate's token and a staff member's token. The prefix makes the value
   differ from the hash the credential store keeps, so a counter key read out
-  of the limiter's store matches no credential row. The key is derived only
-  from a secret that has resolved, and it is never logged. An address is
+  of the limiter's store matches no credential row. The guard derives the key
+  once per presented secret and never logs it. Only successful resolution
+  permits a charge against that key. An address is
   counted under the bare address, as before.
 - **The headers describe the budget that was used.** `RateLimit-Limit`,
   `RateLimit-Remaining` and `RateLimit-Reset` on an answer are those of the
   budget the request was judged against, and a `429` carries `Retry-After`.
-- **A store that cannot answer lets the request on**, for the read and for
-  the count alike, and is recorded as ADR-0267 rules. A request makes two
-  reads of the store and is recorded once. A request the gate refuses is not
-  counted, and neither is one that was let on this way.
+- **A store failure ends limiter calls for the request.** The guard records
+  one outcome under ADR-0267. Authentication and authorization still apply.
+  A read that sees exhaustion skips the count. A count that times out may
+  still complete.
 - **The limiter's read without counting is part of its seam.** The shared
   limiter and the in-process one both answer it. A limiter that only counts
   stays a valid limiter for callers that only count.
@@ -250,6 +252,10 @@ and on the two entrances `message` beside it.**
 - **Count every request by address as well as by credential** — the lookup
   stays behind a count, and every person behind one vendor's address still
   shares one budget, which is the defect.
+- **Check only the address before authentication** — a client with an
+  exhausted credential could make the host consult the credential stores
+  for each further request. A separate refusal marker would add a write
+  and could outlive the exhaustion as capacity returns.
 - **Remember refused addresses in the process, with no second read of the
   store** — no added latency, but each instance learns of a block only from
   its own refusals, and it is a second, hand-made copy of what the store
@@ -273,20 +279,29 @@ and on the two entrances `message` beside it.**
 - An address that sends 100 requests without a valid credential inside a
   minute is refused until the window frees a slot, and a request with a valid
   credential from that address is refused with it. That is the price of
-  refusing before the lookup. What uses an address's budget up is every
-  request that did not resolve to a credential: a missing or unknown secret,
+  refusing before the lookup. The guard charges an address for
+  a missing or unknown secret,
   a refused `Origin` and a preflight, and also a request answered `503` while
   the credential store could not be read. So an outage of that store can leave a shared address refused for up
   to one window after the store is back.
-- The gate protects the lookup from requests without a valid credential
-  only. A credential whose own budget is used up still costs one lookup for
-  each further request before its `429`, at whatever rate its holder sends
-  them. Before this decision the count by address bounded that too.
-- The read and the count are two operations, not one transaction. Requests
-  that arrive together can each read the last slot as free; the count then
-  refuses the ones over the limit, so the overshoot is bounded by the number
-  of concurrent requests and is no way around the limit.
-- Every request costs the limiter's store one more read.
+- A credential's budget spans all bearer routes. The presenter can observe
+  exhaustion even after revocation or on a route for another audience.
+  The `429` discloses that the budget is spent. It grants no access and
+  says nothing about current validity.
+- A read reserves nothing. Concurrent requests can all see the last slot
+  and run their lookups. The count decides which one passes. The guard
+  avoids the lookup only when a read observes exhaustion.
+- A normal bearer request costs three serial limiter operations instead
+  of two. Even an unknown secret costs the extra read, which creates no
+  counter. An exhausted credential costs two reads and no count.
+- With both Upstash settings present, instances share the existing Redis
+  counters. The sliding window adds the current count to the rounded-down
+  weighted previous count. With a limit of three, one current request and
+  three previous requests halfway through the window leave one slot.
+  Capacity can return before the reported reset. The guard checks the
+  remaining count on each request. A local block in the client can still
+  reject the final count. Without both settings each process has its own
+  sliding log.
 - A hosted client that sends `Origin` is refused `403` until its origin is
   listed. Whether any does is checked on the deployed backends after release.
 - A preflight and a refused origin each use one slot of the address's budget.
