@@ -159,8 +159,8 @@ catalog:
   # Root scripts rasterize brand assets with sharp. Strict catalog mode has
   # tracked it since 0.35.0 fixed GHSA-f88m-g3jw-g9cj.
   sharp: 0.35.6
-  tsup: ^8.5.1
-  typescript: ^5.9.3
+  tsup: ^9.0.0
+  typescript: ^7.1.2
   jsonc-parser: 3.3.1
   # PDF text extraction for the import tray: serverless-oriented,
   # no native deps, WASM/JS only — bundles pdf.js, runs offline.
