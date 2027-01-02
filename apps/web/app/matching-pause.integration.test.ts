@@ -15,6 +15,7 @@ import {
   matchDeclines,
   matchOutcomes,
   organizations,
+  saveJobBrief,
   type Person,
   persons,
   proposeJobs,
@@ -631,9 +632,12 @@ describe("the company's faces at zero credit", () => {
     const gate = gateStub(true);
     await loadGate(gate);
 
+    const marker = "Only staff can approve the higher salary";
+    await saveJobBrief(t.db, { organizationId }, { jobId, brief: { salaryLatitude: marker } });
     const cold = await candidatePage(drawn.id, `?job=${jobId}`);
     expect(cold.view).toEqual({ kind: "paused", job: { jobId, title: "Founding Engineer" } });
     expect(JSON.stringify(cold)).not.toContain("Taro Drawn");
+    expect(JSON.stringify(cold)).not.toContain(marker);
     const bare = await candidatePage(drawn.id);
     expect(bare.view).toEqual({ kind: "paused", job: null });
 

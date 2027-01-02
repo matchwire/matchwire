@@ -2,6 +2,7 @@ import { recordProfileReturns } from "../testing/anonymous-profiles";
 import { anonymousProfileResponse } from "../anonymous-profile-return.server";
 import { randomUUID } from "node:crypto";
 import {
+  adoptOrgBriefDefaults,
   agreements,
   answerProposal,
   candidateEvaluations,
@@ -31,7 +32,10 @@ import {
   transitionCandidacy,
   saveEvaluationRequestItem,
   verificationAnnotations,
+  saveJobBrief,
+  saveJobBriefOrgOverride,
   saveJobPeople,
+  saveOrgBriefDefaults,
   setJobAssigneeOnly,
   occupations,
   talentPoolMembers,
@@ -504,6 +508,72 @@ describe("occupation display names in the viewer's language (D-119)", () => {
 });
 
 describe("limits job context to published jobs in the viewer's organization with a shared fallback", () => {
+  it("shares only the two current notes from the defaults the job adopted and its own edits", async () => {
+    const { cookie } = await staffSession();
+    const personId = await seedCandidate(true);
+    const jobId = await seedJob(true);
+    const context = { organizationId };
+    const salary = { id: randomUUID(), category: "salary" as const, text: "Up to 9 million yen" };
+    const talking = { id: randomUUID(), category: "talking" as const, text: "Talk about training" };
+    const avoid = { id: randomUUID(), category: "avoid" as const, text: "Guaranteed promotion" };
+    const authored = "Describe on-call hours\n使わない表現: handwritten example";
+    await saveOrgBriefDefaults(t.db, context, { doc: { rows: [salary, talking, avoid] } });
+    await saveJobBrief(t.db, context, {
+      jobId,
+      brief: { meetCriteria: "Experience in operations", talkingPoints: authored },
+    });
+    const read = async (id = jobId) => {
+      const view = viewOf(await runLoader(personId, cookie, `?job=${id}`)) as {
+        job: { briefNotes?: unknown };
+      };
+      return view.job.briefNotes;
+    };
+    const original = {
+      version: 1,
+      salaryLatitude: salary.text,
+      talkingPoints: [
+        { kind: "talking", text: talking.text },
+        { kind: "avoid", text: avoid.text },
+        { kind: "talking", text: authored },
+      ],
+    };
+    expect(await read()).toStrictEqual(original);
+    await saveOrgBriefDefaults(t.db, context, {
+      doc: { rows: [{ ...salary, text: "Up to 10 million yen" }, talking, avoid] },
+    });
+    expect(await read()).toStrictEqual(original);
+    await adoptOrgBriefDefaults(t.db, context, { jobId, toVersion: 2 });
+    expect(await read()).toStrictEqual({
+      ...original,
+      version: 2,
+      salaryLatitude: "Up to 10 million yen",
+    });
+    await saveJobBriefOrgOverride(t.db, context, {
+      jobId,
+      rowId: salary.id,
+      override: { text: "Up to 11 million yen" },
+    });
+    await saveJobBriefOrgOverride(t.db, context, {
+      jobId,
+      rowId: talking.id,
+      override: { suppressed: true },
+    });
+    await saveJobBriefOrgOverride(t.db, context, {
+      jobId,
+      rowId: avoid.id,
+      override: { text: "Fixed promotion date\nGuaranteed raise" },
+    });
+    expect(await read()).toStrictEqual({
+      version: 5,
+      salaryLatitude: "Up to 11 million yen",
+      talkingPoints: [
+        { kind: "avoid", text: "Fixed promotion date\nGuaranteed raise" },
+        { kind: "talking", text: authored },
+      ],
+    });
+    expect(await read(await seedJob(true))).toBeUndefined();
+  });
+
   it("shows a concrete comparison for a valid published job", async () => {
     const { cookie } = await staffSession();
     const personId = await seedCandidate(true);
@@ -558,6 +628,26 @@ describe("limits job context to published jobs in the viewer's organization with
       await t.db.insert(organizations).values({ name: "Other Company" }).returning(),
     ).id;
     const crossOrg = await seedJob(true, foreignOrg);
+    const published = await seedJob(true);
+    const marker = "Internal budget for the support team";
+    for (const [jobId, org] of [
+      [published, organizationId],
+      [unpublished, organizationId],
+      [crossOrg, foreignOrg],
+    ] as const) {
+      await saveJobBrief(
+        t.db,
+        { organizationId: org },
+        { jobId, brief: { salaryLatitude: marker } },
+      );
+    }
+    const unknown = await runLoader(
+      await seedUnsurfacedCandidate(true),
+      cookie,
+      `?job=${published}`,
+    );
+    expect(statusOf(unknown)).toBe(404);
+    expect(JSON.stringify(unknown)).not.toContain(marker);
     const searches = [
       "",
       "?job=not-a-uuid",
@@ -571,9 +661,9 @@ describe("limits job context to published jobs in the viewer's organization with
         jobOptions: Array<{ jobId: string }>;
       };
       expect(view.job, `search=${search}`).toBeNull();
+      expect(JSON.stringify(view)).not.toContain(marker);
       // The same prompt state; the selector offers only the organization's
-      // published jobs — here none (the unpublished and the cross-organization
-      // postings are both invisible to it).
+      // published jobs with a formed pair. None of these jobs has one.
       expect(view.jobOptions, `search=${search}`).toEqual([]);
     }
   });

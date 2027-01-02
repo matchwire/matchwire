@@ -17,14 +17,6 @@
   },
   {
     "carrier": "apps/web/app/locales/zh-Hans/jobs.json",
-    "key": "brief.tell.note",
-    "token": "协商",
-    "sha256": "fdc8b6e53dd34511da9e59937afd8feb9cbd8138dc779845963fdda9f3ae4d86",
-    "subject": "company staff",
-    "reason": "Explains the job's private brief. The salary latitude (薪资协商余地) is a field the company's recruiter fills in, not a claim that someone settles terms."
-  },
-  {
-    "carrier": "apps/web/app/locales/zh-Hans/jobs.json",
     "key": "tell.field.salaryLatitude.placeholder",
     "token": "协商",
     "sha256": "70e1c33f015482b06af072bceb0633cbc3b99664e08f484eec5aa5423e60dc4a",
