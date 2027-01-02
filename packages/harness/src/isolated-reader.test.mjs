@@ -203,7 +203,8 @@ test("every container, volume and network is taken down, after a run and after a
 });
 
 const lines = (...entries) =>
-  entries.map((entry) => (typeof entry === "string" ? entry : JSON.stringify(entry))).join("\n");
+  // Each stream ends with a line feed, as a relay's own output does.
+  entries.map((entry) => `${typeof entry === "string" ? entry : JSON.stringify(entry)}\n`).join("");
 
 test("the measures are the clock around the agent's container and the relays' own records of what they sent on", () => {
   const egress = lines(
@@ -221,13 +222,13 @@ test("the measures are the clock around the agent's container and the relays' ow
     "",
   );
   const model = lines(
+    "{",
     { at: "t", path: "/v1/messages", model: "a-model", status: 200, received: 512, sent: 9 },
     { at: "t", path: "/v1/messages", model: "a-model", status: 529, received: 0, sent: 0 },
     { at: "t", path: "/v1/messages", model: "a-model", status: 200, received: 7, broken: "x" },
     // Refused by the relay: nothing was forwarded.
     { at: "t", path: "/v1/other", status: 404, reason: "only POST /v1/messages is forwarded" },
     { at: "t", path: "/v1/messages", status: 200, received: "512" },
-    "{",
   );
   const { result, calls } = play({
     logs: {

@@ -70,8 +70,10 @@ browser fails here for that reason alone. Do not count that failure against
 the update.
 
 - Run the command that the log names. When the log names the tests of one
-  package, you may run `pnpm --filter <package> test` instead of a whole
-  sweep.
+  package, run `pnpm --filter <package> test` instead of the whole sweep.
+  That narrower command counts as one that runs here, also when its sweep is
+  in the second list. The one exception is `@matchwire/web`, whose tests are
+  stopped for memory here.
 - Run `pnpm build` as `pnpm exec turbo run build --concurrency=1`. The plain
   command builds every package at once and is stopped for memory here.
 - Run `pnpm payload:check` after the build, because it reads the build.
@@ -79,7 +81,9 @@ the update.
 
 ## What to do
 
-1. Read `/in/pr.json`, `/in/pr.diff` and the logs.
+1. Read `/in/pr.json`, `/in/pr.diff` and the logs. When `/in/checks/` is
+   empty, no check failed and nothing needs reproducing: go to
+   [When no check failed](#when-no-check-failed).
 2. When at least one failed check has a command that runs here, run
    `pnpm install --frozen-lockfile`, and then run each failed command that
    runs here at least once. Write no answer before that. None of these is a
@@ -125,8 +129,8 @@ A separate step applies your patch only when every path in it is allowed:
 
 ## When you may answer `do-not-merge`
 
-Answer `do-not-merge` in these five cases only. Start your reason with the
-word of the case.
+When a check failed, answer `do-not-merge` in these five cases only. Start
+your reason with the word of the case.
 
 | Word                    | Case                                                                                                                                         | What you ran first      |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
@@ -138,6 +142,13 @@ word of the case.
 
 When every failed command that runs here passes here, answer `merge-as-is`
 and say in your reason that it passed here.
+
+## When no check failed
+
+Nothing here needs a run, and the five cases above do not apply. Decide from
+the diff and the release notes. Answer `merge-as-is` when you find no reason
+against the update. Answer `do-not-merge` when what you read gives one, or
+when you could not finish reading, and say which in your reason.
 
 ## What to write
 
