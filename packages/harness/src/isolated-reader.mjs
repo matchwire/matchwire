@@ -6,8 +6,10 @@
 // caller is a model-free process that chose all of it.
 //
 // It returns the agent's two words (`verdict`, `reason`), the bytes of the
-// difference the agent left in the copy, and the records of the run. It
-// writes no pair: the caller seals one in its own form and reads it back with
+// difference the agent left in the copy, the records of the run and three
+// measures of it that the agent cannot lower: the seconds its container ran,
+// by this process's clock, and how many requests each relay sent on, counted
+// from the lines the relay itself printed. It writes no pair: the caller seals one in its own form and reads it back with
 // its own reading (`readUpdateVerdict` for the update reader).
 //
 // Node built-ins and this package's own modules only.
@@ -76,6 +78,30 @@ export function strictRunner(run, withheld = () => false) {
   };
 }
 
+/**
+ * How many lines of what a relay printed on its standard output are a JSON
+ * object that `counted` takes. A relay writes each record as one line of
+ * `JSON.stringify`, so the agent chooses values inside a line and never the
+ * number of lines or their keys; a line that is anything else is not counted.
+ */
+function countRecords(stdout, counted) {
+  let count = 0;
+  for (const line of String(stdout ?? "").split("\n")) {
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (typeof entry === "object" && entry !== null && counted(entry)) count += 1;
+  }
+  return count;
+}
+/** The model relay's record of a request it forwarded and whose answer began. */
+const forwardedToModel = (entry) => typeof entry.received === "number";
+/** The egress relay's record of a read it sent to the registry, not of one it refused. */
+const sentToRegistry = (entry) => typeof entry.status === "number" && !("refused" in entry);
+
 /** A failure whose one line is a fixed sentence, so it is its own `step`. */
 function fixed(sentence) {
   const error = new Error(sentence);
@@ -95,10 +121,20 @@ function fixed(sentence) {
  * @param {string} [reader.promptFile] the procedure, placed at `/in/PROMPT.md`;
  *   without one the agent runs on the procedure the image holds
  * @param {string} [reader.upstream] where the model relay forwards to, when not the default
- * @param {{run?: typeof defaultRun, env?: NodeJS.ProcessEnv}} [seams] `env` is
- *   what every child is started with, and does not hold the key
- * @returns {{ok: true, answer: {verdict: unknown, reason: unknown}, patch: Buffer, records: string}
+ * @param {{run?: typeof defaultRun, env?: NodeJS.ProcessEnv, now?: () => number}} [seams]
+ *   `env` is what every child is started with, and does not hold the key;
+ *   `now` is the clock, in milliseconds
+ * @returns {{ok: true, answer: {verdict: unknown, reason: unknown}, patch: Buffer, records: string,
+ *   measures: {agentSeconds: number, modelRequests: number, registryRequests: number} | null}
  *   | {ok: false, failure: string, step: string, records: string}}
+ *   `measures` is null when a relay's output could not be read: a count
+ *   that was not taken is not written as 0. `agentSeconds` is the time
+ *   between starting the agent's container and its return, without the
+ *   image's build and the relays' start. `modelRequests` is the requests the
+ *   model relay forwarded and got the start of an answer to;
+ *   `registryRequests` is the reads the egress relay sent to the registry.
+ *   The agent can raise the two counts by sending requests and cannot lower
+ *   them, so 0 registry requests says that no install was tried.
  *   `failure` is one line and can carry what a command printed before the
  *   agent ran, or a host path; `step` is the same failure as a fixed sentence,
  *   a command with its exit status, or the kind of an error, and nothing else.
@@ -106,7 +142,7 @@ function fixed(sentence) {
  */
 export function runIsolatedReader(
   { name, materialDir, copyTar, model, key, promptFile, upstream },
-  { run = defaultRun, env = process.env } = {},
+  { run = defaultRun, env = process.env, now = Date.now } = {},
 ) {
   // Once the agent has run, what a command prints can be the agent's words
   // (the copy's git configuration is the agent's to write), so from then on a
@@ -234,6 +270,7 @@ export function runIsolatedReader(
       ...(promptFile ? { READER_PROMPT_FILE: PROMPT_PATH } : {}),
     };
     agentRan = true;
+    const started = now();
     const agent = run(
       "docker",
       ["run", "--name", containers[2], "--network", names.inner, ...CONFINED]
@@ -255,14 +292,27 @@ export function runIsolatedReader(
         ),
       { timeout: RUN_MINUTES * 60_000 },
     );
+    const agentSeconds = Math.round((now() - started) / 1000);
     run("docker", ["kill", containers[2]]);
     const said = (result) => `${result.stdout ?? ""}${result.stderr ?? ""}`;
+    const [egress, relayed] = containers
+      .slice(0, 2)
+      .map((relayName) => run("docker", ["logs", relayName]));
     records = [
       `agent: ended ${agent.error?.code ?? agent.status}\n${said(agent)}`,
-      ...containers
-        .slice(0, 2)
-        .map((relayName) => `${relayName}:\n${said(run("docker", ["logs", relayName]))}`),
+      `${containers[0]}:\n${said(egress)}`,
+      `${containers[1]}:\n${said(relayed)}`,
     ].join("\n");
+    // `docker logs` keeps the relay's two streams apart, and only the standard
+    // output is counted.
+    const logsRead = [egress, relayed].every((logs) => !logs.error && logs.status === 0);
+    const measures = logsRead
+      ? {
+          agentSeconds,
+          modelRequests: countRecords(relayed.stdout, forwardedToModel),
+          registryRequests: countRecords(egress.stdout, sentToRegistry),
+        }
+      : null;
 
     const answerBytes = offline(
       [`${names.out}:/out:ro`],
@@ -289,7 +339,7 @@ export function runIsolatedReader(
       { maxBuffer: PATCH_MAX_BYTES + 1 },
       commit,
     ).stdout;
-    return { ok: true, answer, patch, records };
+    return { ok: true, answer, patch, records, measures };
   } catch (error) {
     // An error no check above made (a file that cannot be opened, a full
     // disk) carries a host path in its message; `step` names its kind alone.

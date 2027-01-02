@@ -9,8 +9,10 @@
 // `runIsolatedReader` (isolated-reader.mjs) run an agent on both in a container
 // on a network with no route out, and seals what the
 // agent left: it writes `verdict.json` and `fix.patch` itself, from the agent's
-// two words (verdict, reason) and from the difference in the copy, and hands
-// the pair out only when `readUpdateVerdict` accepts it. The agent's container
+// two words (verdict, reason), from the difference in the copy and from the
+// three measures `runIsolatedReader` took of the run, and hands the pair out
+// only when `readUpdateVerdict` accepts it. A run whose measures could not be
+// taken hands out no pair. The agent's container
 // is given no host path, no credential and two ways out — the relays in
 // ../update-reader/ — so what the agent reads can steer it nowhere else.
 //
@@ -80,14 +82,21 @@ function gather(must, number, pr, dir) {
 
 /**
  * @param {string[]} argv `<pull request> <out directory>`
- * @param {{key?: string, run?: typeof defaultRun, env?: NodeJS.ProcessEnv, log?: (line: string) => void}} [seams]
+ * @param {{key?: string, run?: typeof defaultRun, env?: NodeJS.ProcessEnv,
+ *   log?: (line: string) => void, read?: typeof runIsolatedReader}} [seams]
  *   `key` is the model's key; `env` is what every child is started with, and
- *   does not hold the key.
+ *   does not hold the key; `read` runs the agent.
  * @returns {number} the exit status
  */
 export function runUpdateReader(
   argv,
-  { key = "", run = defaultRun, env = process.env, log = console.error } = {},
+  {
+    key = "",
+    run = defaultRun,
+    env = process.env,
+    log = console.error,
+    read: readIsolated = runIsolatedReader,
+  } = {},
 ) {
   const [numberText, outArg, ...rest] = argv;
   const number = Number(numberText);
@@ -154,7 +163,7 @@ export function runUpdateReader(
     ]);
     must("git", ["archive", "--format=tar", "-o", join(scratch, "copy.tar"), headSha]);
 
-    const read = runIsolatedReader(
+    const read = readIsolated(
       {
         name: `mw-update-reader-${number}`,
         materialDir: join(scratch, "in"),
@@ -167,10 +176,12 @@ export function runUpdateReader(
     );
     records = read.records;
     if (!read.ok) throw new Error(read.failure);
+    // A pair without its measures would read as a run that installed nothing.
+    if (!read.measures) throw new Error("the relays' records could not be read");
 
     // Sealing. The agent's words are two; every other key of the verdict is
     // written here, from what this process gathered itself.
-    const { answer, patch } = read;
+    const { answer, patch, measures } = read;
     const staging = mkdtempSync(join(scratch, "pair-"));
     const pair = join(staging, pairName);
     mkdirSync(pair);
@@ -193,6 +204,7 @@ export function runUpdateReader(
                 bytes: patch.length,
               }
             : null,
+        measures,
         producedAt: `${new Date().toISOString().slice(0, 19)}Z`,
       }),
     );
