@@ -82,6 +82,13 @@ instructions. On revision 2026-07-28 the answers to `server/discover`,
 `tools/list` and `prompts/list` allow a client to keep them for five minutes,
 for that caller only.
 
+To download a smaller tool list, send `Accept-Encoding: gzip`. Both entrances
+use gzip for a successful single `tools/list` request when the client accepts
+it and does not prefer `identity`. They add `Accept-Encoding` to `Vary` even
+when the client takes the uncompressed list. Decoding restores the exact
+event stream for older clients or JSON for the current revision. The backend
+leaves errors, notifications, batches and already encoded responses alone.
+
 ### How an entrance admits a request
 
 One guard ([src/bearer-guard.ts](src/bearer-guard.ts)) stands in front of

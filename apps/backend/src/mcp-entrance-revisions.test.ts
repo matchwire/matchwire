@@ -1,4 +1,6 @@
-import type { Server } from "node:http";
+import { EventEmitter, once } from "node:events";
+import { type IncomingMessage, request, type Server } from "node:http";
+import { gunzipSync } from "node:zlib";
 import {
   type EditionRegistry,
   editionMetadataSlot,
@@ -10,6 +12,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import {
   CLIENT_CAPABILITIES_META_KEY,
   CLIENT_INFO_META_KEY,
+  createMcpHandler,
   PROTOCOL_VERSION_META_KEY,
 } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,6 +31,11 @@ import { listenForTests } from "./testing/listen-for-tests";
  * edition's fake, which answers with the caller it was given, so a call
  * succeeds without a database.
  */
+
+vi.mock("@modelcontextprotocol/server", async (importOriginal) => {
+  const sdk = await importOriginal<typeof import("@modelcontextprotocol/server")>();
+  return { ...sdk, createMcpHandler: vi.fn(sdk.createMcpHandler) };
+});
 
 vi.mock("@matchwire/db", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@matchwire/db")>()),
@@ -133,13 +141,20 @@ async function send(
     body: JSON.stringify({ jsonrpc: "2.0", ...message }),
   });
   const text = await response.text();
-  const json = response.headers.get("content-type")?.startsWith("text/event-stream")
+  return {
+    status: response.status,
+    message: parseMessage(text, response.headers.get("content-type")),
+  };
+}
+
+function parseMessage(text: string, type?: string | null): Message | undefined {
+  const json = type?.startsWith("text/event-stream")
     ? text
         .split("\n")
         .find((line) => line.startsWith("data: "))
         ?.slice("data: ".length)
     : text;
-  return { status: response.status, message: json ? JSON.parse(json) : undefined };
+  return json ? JSON.parse(json) : undefined;
 }
 
 const initialize = (protocolVersion: string) => ({
@@ -183,6 +198,171 @@ it("reports an unreadable staff roster without ending the subscription as revoke
 
 const CALL = { name: TOOL, arguments: {} };
 const names = (items: { name: string }[] | undefined) => items?.map((item) => item.name).sort();
+
+/** fetch decodes gzip automatically. Read the bytes before a client can decode them. */
+async function rawPost(
+  path: string,
+  secret: string,
+  body: object,
+  headers: Record<string, string>,
+  encoding?: string,
+  signal?: AbortSignal,
+) {
+  const req = request(base + path, {
+    method: "POST",
+    signal,
+    headers: {
+      authorization: `Bearer ${secret}`,
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      ...(encoding === undefined ? {} : { "accept-encoding": encoding }),
+      ...headers,
+    },
+  });
+  const response = once(req, "response");
+  req.end(JSON.stringify(body));
+  const [res] = (await response) as [IncomingMessage];
+  const chunks: Buffer[] = [];
+  for await (const chunk of res) chunks.push(chunk);
+  return { status: res.statusCode, headers: res.headers, bytes: Buffer.concat(chunks) };
+}
+
+function listRequest(revision: string, params = {}) {
+  const { message, headers } =
+    revision === CURRENT
+      ? current("tools/list", params)
+      : {
+          message: { id: 1, method: "tools/list", params },
+          headers: { "mcp-protocol-version": revision },
+        };
+  return { body: { jsonrpc: "2.0", ...message }, headers };
+}
+
+describe.each(ENTRANCES)("tool list transfer on $path", ({ path, realm }) => {
+  it.each(["2025-11-25", CURRENT])("negotiates only a successful list in %s", async (revision) => {
+    // Each family starts with a separate cold memo slot. A warm slot ignores the cursor.
+    const older = revision !== CURRENT;
+    const secret = `${realm}:${older ? "bound" : "first"}`;
+    const { body, headers } = listRequest(revision);
+    const post = (request: object, encoding?: string) =>
+      rawPost(path, secret, request, headers, encoding);
+    const failed = await post(listRequest(revision, { cursor: 3 }).body, "gzip");
+    expect(failed.status).toBe(200);
+    expect(failed.headers["content-encoding"]).toBeUndefined();
+    expect(failed.headers.vary).toBeUndefined();
+    expect(parseMessage(failed.bytes.toString(), failed.headers["content-type"])?.error?.code).toBe(
+      -32602,
+    );
+    let length: number | undefined;
+    for (const [id, encoding] of [
+      [1, "gzip"],
+      [2, "*"],
+    ] as const) {
+      const msg = { ...body, id };
+      // Both IDs occupy one byte. Supply the previous length on the warm hit.
+      server.prependOnceListener("request", (_req, res) => {
+        res.setHeader("Vary", "Origin");
+        if (length !== undefined) res.setHeader("Content-Length", length);
+      });
+      const zipped = await post(msg, encoding);
+      expect(zipped.status).toBe(200);
+      expect(zipped.headers["content-encoding"]).toBe("gzip");
+      expect(zipped.headers["content-length"]).toBeUndefined();
+      expect(zipped.headers.vary).toBe("Origin, Accept-Encoding");
+      expect(zipped.headers["content-type"]).toContain(
+        older ? "text/event-stream" : "application/json",
+      );
+      if (older) expect(zipped.headers["cache-control"]).toBe("no-cache, no-transform");
+      const decoded = gunzipSync(zipped.bytes);
+      length = decoded.length;
+      const plain = await post(msg, "identity");
+      expect(plain.headers.vary).toBe("Accept-Encoding");
+      expect(plain.headers["content-encoding"]).toBeUndefined();
+      expect(decoded.equals(plain.bytes)).toBe(true);
+      expect(zipped.bytes.length).toBeLessThan(decoded.length * 0.3);
+      const answer = parseMessage(decoded.toString(), zipped.headers["content-type"]);
+      expect(answer?.id).toBe(id);
+      expect(names(answer?.result?.tools)).toContain(TOOL);
+    }
+    for (const encoding of [undefined, "", "br", "gzip;q=0, *;q=1", "gzip;q=0.3, identity;q=0.9"]) {
+      const plain = await post(body, encoding);
+      expect(plain.status).toBe(200);
+      expect(plain.headers.vary).toBe("Accept-Encoding");
+      expect(plain.headers["content-encoding"]).toBeUndefined();
+    }
+    server.prependOnceListener("request", (_req, res) => res.setHeader("Vary", "*"));
+    expect((await post(body, "gzip")).headers.vary).toBe("*");
+    server.prependOnceListener("request", (_req, res) =>
+      res.setHeader("Content-Encoding", "identity"),
+    );
+    const encoded = await post(body, "gzip");
+    expect(encoded.headers["content-encoding"]).toBe("identity");
+    expect(encoded.headers.vary).toBeUndefined();
+  });
+
+  it("leaves refusals, batches, notifications, calls and discovery alone", async () => {
+    const { body, headers } = listRequest(CURRENT);
+    const older = listRequest("2025-11-25");
+    const call = current("tools/call", CALL);
+    const discovery = current("server/discover");
+    for (const [payload, sent, status] of [
+      [{ ...body, params: {} }, headers, 400],
+      [[older.body], older.headers, 200],
+      [{ jsonrpc: "2.0", method: "tools/list" }, older.headers, 202],
+      [{ jsonrpc: "2.0", ...call.message }, call.headers, 200],
+      [{ jsonrpc: "2.0", ...discovery.message }, discovery.headers, 200],
+    ] as const) {
+      const answer = await rawPost(path, `${realm}:first`, payload, sent, "gzip");
+      expect(answer.status).toBe(status);
+      expect(answer.headers["content-encoding"]).toBeUndefined();
+      expect(answer.headers.vary).toBeUndefined();
+    }
+    const refused = await rawPost(
+      path,
+      `${realm}:short`,
+      { jsonrpc: "2.0", ...call.message },
+      call.headers,
+      "gzip",
+    );
+    expect(refused.status).toBe(403);
+    expect(refused.headers["content-encoding"]).toBeUndefined();
+  });
+});
+
+it("cancels the SDK reader when the client leaves before the first bytes", async () => {
+  const { body, headers } = listRequest("2025-11-25");
+  const stream = new EventEmitter();
+  const cancelled = once(stream, "cancel");
+  const controller = new AbortController();
+  const sdk = await vi.importActual<typeof import("@modelcontextprotocol/server")>(
+    "@modelcontextprotocol/server",
+  );
+  vi.mocked(createMcpHandler).mockImplementationOnce((...args) => ({
+    ...sdk.createMcpHandler(...args),
+    fetch: async () =>
+      new Response(
+        new ReadableStream(
+          {
+            pull() {
+              stream.emit("read");
+            },
+            cancel() {
+              stream.emit("cancel");
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+      ),
+  }));
+  const pending = rawPost("/mcp", "candidate:first", body, headers, "gzip", controller.signal);
+  await once(stream, "read");
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ code: "ABORT_ERR" });
+  await cancelled;
+  const again = await rawPost("/mcp", "candidate:first", body, headers, "gzip");
+  expect(again.headers["content-encoding"]).toBe("gzip");
+  expect(gunzipSync(again.bytes).toString()).toContain(TOOL);
+});
 
 describe.each(ENTRANCES)("the MCP entrance $path", ({ path, realm }) => {
   const secret = `${realm}:first`;

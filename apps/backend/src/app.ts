@@ -1,6 +1,8 @@
+import { once } from "node:events";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
+import { createGzip } from "node:zlib";
 import { createRateLimitFailOpenRecorder, type RateLimitGate } from "@matchwire/cache";
 import { clientAddressRule } from "@matchwire/cache/client-address";
 import { errorLogLines, getDb } from "@matchwire/db";
@@ -60,20 +62,47 @@ import {
 /** The method an MCP entrance takes: the `Allow` header's value, and the detail of its 405. */
 const ENTRANCE_METHOD = "POST";
 
+const singleList = z.object({
+  method: z.literal("tools/list"),
+  id: z.union([z.string().max(MCP_JSON_BODY_LIMIT_BYTES), z.number()]),
+});
+
 /**
  * Write the SDK's answer to an MCP request. A client that leaves early is no
  * failure; an answer that breaks off by itself is thrown.
  */
-async function sendMcpAnswer(answer: globalThis.Response, res: Response): Promise<void> {
+async function sendMcpAnswer(
+  answer: globalThis.Response,
+  res: Response,
+  signal: AbortSignal,
+  listing?: { succeeded: boolean },
+): Promise<void> {
   res.status(answer.status).setHeaders(answer.headers);
   if (answer.body === null) {
     res.end();
     return;
   }
   try {
-    await pipeline(Readable.fromWeb(answer.body as WebReadableStream), res);
+    const body = Readable.fromWeb(answer.body as WebReadableStream, { signal });
+    if (listing && answer.status === 200 && !res.hasHeader("Content-Encoding")) {
+      // Older clients get a stream before the handler settles. Wait for its
+      // first bytes without consuming them. A JSON-RPC error can also be HTTP 200.
+      await once(body, "readable");
+      if (listing.succeeded && body.readableLength > 0) {
+        res.vary("Accept-Encoding");
+        if (res.req.acceptsEncodings("gzip", "identity") === "gzip") {
+          res.set("Content-Encoding", "gzip");
+          res.removeHeader("Content-Length");
+          await pipeline(body, createGzip(), res);
+          return;
+        }
+      }
+    }
+    await pipeline(body, res);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ERR_STREAM_PREMATURE_CLOSE") throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ERR_STREAM_PREMATURE_CLOSE" && !(signal.aborted && code === "ABORT_ERR"))
+      throw error;
   }
 }
 
@@ -630,7 +659,13 @@ export function createApp(options: CreateAppOptions = {}): Express {
         const principal = resolved.mcpPrincipal;
         const gpc = req.get("sec-gpc") === "1";
         const beginActivity = principal ? () => beginMcpOperation(principal, gpc) : undefined;
+        const listing = singleList.safeParse(req.body).success ? { succeeded: false } : undefined;
         const server = createMcpServer(resolved, {
+          onToolsListed:
+            listing &&
+            (() => {
+              listing.succeeded = true;
+            }),
           httpEvents,
           beginActivity,
           profileGpc: req.get("sec-gpc") !== undefined,
@@ -691,7 +726,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
         );
         const answer = await handler.fetch(request, { parsedBody: req.body });
         if (answer.status === 500) throw reported ?? new Error("the MCP handler failed");
-        await sendMcpAnswer(answer, res);
+        await sendMcpAnswer(answer, res, gone.signal, listing);
       } catch (error) {
         // The server could not be built, or the handler failed. Recorded either
         // way; answered with the same `internal` envelope, without detail, only while MCP

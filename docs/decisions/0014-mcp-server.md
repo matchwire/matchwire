@@ -1,6 +1,6 @@
 # 0014 — Product MCP uses the official SDK over credential-bound stdio and Streamable HTTP transports
 
-Status: Accepted (2026-06-23, revised 2026-12-26)
+Status: Accepted (2026-06-23, revised 2027-01-02)
 
 ## Context
 
@@ -45,6 +45,14 @@ them. They change with a release or a new seat, and every call is checked by
 itself whatever list the client holds. The server takes no subscription,
 because it has no change to tell of (ADR-0279).
 
+The first tool list can take hundreds of kilobytes to transfer. The backend
+compresses successful lists with gzip for HTTP clients that accept it.
+Compressing the SDK's output preserves the request ID, schemas and event
+framing in both families. A failed list can also return HTTP 200, so the
+backend checks that the list handler succeeded before it sends the first
+bytes. The memo still holds the tools, independent of the encoding each
+client accepts.
+
 **Follow a later revision** when the SDK line in use serves a newer current
 revision, or when that line gets an end date. Until one of the two happens the
 server stays on the revisions above.
@@ -59,6 +67,8 @@ and act toward candidates on a job only while it is published (ADR-0083).
 
 ## Alternatives considered
 
+- **Shorter schemas or descriptions** could change how clients use the tools.
+  Caching a serialized list would still leave the first transfer just as large.
 - **FastMCP (TS)**: less boilerplate, but a wrapper over the official SDK; we stay
   on the official SDK for protocol fidelity and one fewer abstraction.
 - **a2a-js (A2A)**: not adopted. The parties' own AIs talk to each other inside
