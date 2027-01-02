@@ -18,10 +18,11 @@ than a profile field's.
 ## Decision
 
 **A profile write over MCP is an ordinary act-as-the-person write.** The
-registry checks the scope of each tool (ADR-0073). Importing a résumé
-or saving conditions needs `profile:write`. Changing job search intent
-or setting the time zone needs `intent:write`. A candidate OAuth token
-identifies the person who authorized the connection. Every profile tool declares `subject: required` (ADR-0105),
+registry checks the scope of each tool (ADR-0073). The tools `import_resume` and
+`save_conditions` require `profile:write`. The tools `save_intent` and
+`set_person_time_zone` require `intent:write`. A candidate OAuth token
+identifies the person who authorized the connection. Every profile tool
+declares `subject: required` (ADR-0105),
 so the tool can write only that person's profile.
 
 - Tool inputs keep speaking `persons.id` (the established MCP surface
@@ -51,7 +52,9 @@ A client may show the person a preview before saving.
 - Each new profile tool declares its category and required subject and
   uses the shared save function. Each domain also handles its own risks,
   such as validating the destination of a webhook.
-- With `profile:write` alone an AI can import a résumé but cannot change
-  the candidate's job search intent. The person sees which client made each change.
+- A scope limits which tools a client can call. With `profile:write`
+  alone, a client cannot call `save_intent`. It can still call
+  `import_resume`, which replaces the whole profile and can change or
+  clear job search intent. The person sees which client made each change.
 - `job_id` on capture rows is always a reference when present; nothing
   joining capture to `jobs` needs to treat any value as a scope marker.
