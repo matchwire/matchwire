@@ -27,6 +27,7 @@ import {
   fromJsonResume,
   hasStoredImportOriginal,
   isDeliverableMaterial,
+  IMPORT_JSON_RESUME_MAX_BYTES,
   IMPORT_LABEL_ENTRY_KEY,
   IMPORT_NAME_ENTRY_KEY,
   IMPORT_STORED_OBJECT_KEY_PREFIX,
@@ -92,7 +93,7 @@ export { IMPORT_SOURCES_MAX_PER_REQUEST };
 /** Ref prefix of a source row that names no stored object. */
 const IMPORT_INLINE_REF_PREFIX = "inline:";
 /** JSON Resume size cap (1 MB — a resume document is small text). */
-export const IMPORT_FILE_MAX_BYTES = 1024 * 1024;
+export const IMPORT_FILE_MAX_BYTES = IMPORT_JSON_RESUME_MAX_BYTES;
 
 /** Allow 20 registrations per five minutes per person; skip softly without Redis. */
 const checkImportRateLimit = createSoftRateLimit({

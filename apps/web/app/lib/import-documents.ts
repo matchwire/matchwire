@@ -1,32 +1,24 @@
-/**
- * The one vocabulary of document formats the import trays stage as
- * `file_document` sources — shared by both registration servers (the real
- * gate), the file seat (its honest mirror), and mirrored by the worker's
- * extension-dispatched text extraction (`import-source-shared.ts`), so the
- * four surfaces move together. All of these require object storage: the
- * worker re-reads bytes by key, and there is no synchronous direct-parse
- * path (bytes must never ride the request or the queue).
- */
-export const IMPORT_DOCUMENT_EXTENSIONS = [".pdf", ".docx", ".txt", ".md"] as const;
-
-const IMPORT_DOCUMENT_CONTENT_TYPES: Record<(typeof IMPORT_DOCUMENT_EXTENSIONS)[number], string> = {
-  ".pdf": "application/pdf",
-  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ".txt": "text/plain",
-  ".md": "text/markdown",
+import {
+  IMPORT_DOCUMENT_EXTENSIONS,
+  IMPORT_FILE_NAME_MAX_BYTES,
+  IMPORT_DOCUMENT_MAX_BYTES,
+  IMPORT_JSON_RESUME_EXTENSION,
+  IMPORT_SEAT_CONTENT_TYPES,
+  type ImportSeatExtension,
+  importDocumentContentType,
+  importDocumentExtension,
+  importFileKind,
+} from "@matchwire/schema";
+export {
+  IMPORT_DOCUMENT_EXTENSIONS,
+  IMPORT_FILE_NAME_MAX_BYTES,
+  IMPORT_DOCUMENT_MAX_BYTES,
+  IMPORT_JSON_RESUME_EXTENSION,
+  type ImportSeatExtension,
+  importDocumentContentType,
+  importDocumentExtension,
+  importFileKind,
 };
-
-export const IMPORT_JSON_RESUME_EXTENSION = ".json" as const;
-
-/** Every extension a file seat can take, each with the MIME type its picker also lists. */
-const IMPORT_SEAT_CONTENT_TYPES: Record<ImportSeatExtension, string> = {
-  [IMPORT_JSON_RESUME_EXTENSION]: "application/json",
-  ...IMPORT_DOCUMENT_CONTENT_TYPES,
-};
-
-export type ImportSeatExtension =
-  | typeof IMPORT_JSON_RESUME_EXTENSION
-  | (typeof IMPORT_DOCUMENT_EXTENSIONS)[number];
 
 /**
  * One file seat: the face it is on and the deployment it runs in. JSON Resume
@@ -70,42 +62,6 @@ export function importSeatTakes(seat: ImportSeat, name: string): boolean {
   return kind === "file_document" && seat.storageConfigured;
 }
 
-/** Lowercased extension of a display name when it is a document format, else null. */
-export function importDocumentExtension(
-  name: string,
-): (typeof IMPORT_DOCUMENT_EXTENSIONS)[number] | null {
-  const lower = name.toLowerCase();
-  return IMPORT_DOCUMENT_EXTENSIONS.find((extension) => lower.endsWith(extension)) ?? null;
-}
-
-/**
- * What a registration takes a staged file's name for: JSON Resume when it
- * ends in `.json`, a document when it ends in one of
- * {@link IMPORT_DOCUMENT_EXTENSIONS}, and nothing (null) otherwise — a name
- * with no extension included. The registration server's verdict and a face
- * that turns a file away before the send both read this one function, so no
- * name passes one and is refused for its format by the other.
- */
-export function importFileKind(name: string): "file_json_resume" | "file_document" | null {
-  if (name.toLowerCase().endsWith(IMPORT_JSON_RESUME_EXTENSION)) return "file_json_resume";
-  return importDocumentExtension(name) === null ? null : "file_document";
-}
-
-/** The stored object's content type for a document display name. */
-export function importDocumentContentType(name: string): string {
-  const extension = importDocumentExtension(name);
-  return extension === null ? "application/octet-stream" : IMPORT_DOCUMENT_CONTENT_TYPES[extension];
-}
-
-/**
- * Document size cap (.pdf/.docx/.txt/.md — 10 MB: résumé PDFs embed images
- * and routinely exceed the JSON cap; 10 MB is the realistic S3-upload
- * ceiling, and the worker truncates extracted text anyway). Here, beside the
- * extension vocabulary, so a face that stages one file can say so before the
- * send; the server's check stays authoritative.
- */
-export const IMPORT_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
-
 /**
  * How many sources — files, URLs, pasted texts and connector picks together —
  * one registration takes. Here so the staging face and both registration
@@ -141,12 +97,6 @@ export const IMPORT_FILE_FIELD = "file";
  * character of a name through any reader on the way.
  */
 export const IMPORT_FILE_NAMES_FIELD = "fileNames";
-
-/**
- * The most bytes of one file's name. Over what a file system lets a name be;
- * a longer one was not picked from a disk.
- */
-export const IMPORT_FILE_NAME_MAX_BYTES = 1024;
 
 /**
  * Put `files` into `form` the way the import routes read them: each under a

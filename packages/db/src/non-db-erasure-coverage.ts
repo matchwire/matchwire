@@ -74,6 +74,7 @@ export const NON_DB_PII_STORE_CLASSIFICATION: Record<string, NonDbPiiStoreClassi
     writers: [
       "apps/web/app/erasure-edges.server.ts",
       "apps/web/app/import-tray.server.ts",
+      "packages/jobs/src/register-material-file.ts",
       // Employer-side READ of the same store (ADR-0159): the room's
       // recorded material open route presigns stored originals — key-driven
       // off the rows the erasure edge already deletes; writes no objects.

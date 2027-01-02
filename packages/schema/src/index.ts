@@ -177,6 +177,17 @@ export {
 } from "./candidate-conflicts";
 export {
   hasStoredImportOriginal,
+  IMPORT_DOCUMENT_EXTENSIONS,
+  IMPORT_FILE_NAME_MAX_BYTES,
+  IMPORT_DOCUMENT_MAX_BYTES,
+  IMPORT_JSON_RESUME_EXTENSION,
+  IMPORT_SEAT_CONTENT_TYPES,
+  type ImportSeatExtension,
+  importDocumentContentType,
+  importDocumentExtension,
+  importFileKind,
+  IMPORT_JSON_RESUME_MAX_BYTES,
+  IMPORT_FILE_BASE64_MAX_LENGTH,
   IMPORT_PASTE_MAX_CHARS,
   IMPORT_STORED_OBJECT_KEY_PREFIX,
   type ImportDraftResolution,
