@@ -7,6 +7,7 @@ import {
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
+import { ne } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   impressions,
@@ -843,6 +844,58 @@ describe("listPoolMembersForViewer shared member composition", () => {
     expect(rows).toHaveLength(1);
     expect(first(rows).itemRef).toBe(graded.subjectToken);
     expect(first(rows).surface).toBe("web:talent-pool");
+  });
+
+  it("skips matching rows only, and logs nothing beyond the last match", async () => {
+    const { pool, graded } = await seedEvaluatedPool();
+    // Put the excluded row first so that slicing before filtering would skip it.
+    await t.db
+      .update(talentPoolMembers)
+      .set({ createdAt: new Date(0) })
+      .where(ne(talentPoolMembers.personId, graded.id));
+    const matching = (
+      await listTalentPoolMembers(t.db, context(), { personId: null }, pool.id)
+    ).filter((m) => m.personId !== graded.id);
+    const read = (offset: number) =>
+      listPoolMembersForViewer(
+        t.db,
+        context(),
+        { personId: null },
+        {
+          poolId: pool.id,
+          viewerToken: randomUUID(),
+          surface: "web:talent-pool",
+          filter: "unevaluated",
+          offset,
+          limit: 1,
+        },
+      );
+    expect(await read(2)).toEqual([]);
+    expect(await t.db.select().from(impressions)).toEqual([]);
+    const page = await read(1);
+    expect(page.map((m) => m.personId)).toEqual([matching[1]?.personId]);
+    expect(await t.db.select().from(impressions)).toMatchObject([
+      { rank: 0, itemRef: matching[1]?.personToken },
+    ]);
+  });
+
+  it("rejects the page when the impression writer rejects the viewer token", async () => {
+    const { pool } = await seedEvaluatedPool();
+    await expect(
+      listPoolMembersForViewer(
+        t.db,
+        context(),
+        { personId: null },
+        {
+          poolId: pool.id,
+          viewerToken: "invalid",
+          surface: "web:talent-pool",
+          offset: 1,
+          limit: 1,
+        },
+      ),
+    ).rejects.toThrow(/viewerToken/);
+    expect(await t.db.select().from(impressions)).toEqual([]);
   });
 
   it("web path (limit): the cap applies AFTER the filter and bounds the logged set", async () => {

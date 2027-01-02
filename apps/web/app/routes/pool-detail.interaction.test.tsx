@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { randomUUID } from "node:crypto";
+import { EVALUATION_REQUEST_ITEMS_MAX } from "@matchwire/schema";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -40,9 +42,19 @@ function loaderData(withJob: boolean) {
     metaTitle: "x",
     pool: { id: POOL_ID, kind: "pool", name: "Infrastructure pool", aggregates: counts },
     members: [member(ALPHA, "Candidate Alpha One"), member(BETA, "Candidate Beta Two")],
+    page: 1,
+    pageSize: 50,
+    total: counts.members,
     evaluations: {},
     filter: "all",
-    filterCounts: counts,
+    filterCounts: {
+      all: 2,
+      unevaluated: 2,
+      evaluated: 0,
+      considering: 0,
+      in_contact: 0,
+      decision_pending: 0,
+    },
     requestForm: {
       members: [{ personId: ALPHA, name: "Taro Reviewer" }],
       jobs: withJob ? [{ jobId: "00000000-0000-4000-8000-000000000041", title: "SRE" }] : [],
@@ -146,6 +158,24 @@ describe("bulk actions appear only with a selection (D-198)", () => {
     await click(`member-select-${BETA}`);
     expect(byTestId("bulk-count")?.textContent).toBe("選択中1人");
     expect(byTestId("request-evaluation-form")).toBeNull();
+  });
+
+  it("keeps selections from other pages and allows deselection at the request limit", async () => {
+    const ids = Array.from({ length: EVALUATION_REQUEST_ITEMS_MAX - 1 }, () => randomUUID());
+    await mount(`/pools/${POOL_ID}?selected=${ids.join("&selected=")}`);
+    const checked = byTestId(`member-select-${ALPHA}`);
+    const other = byTestId(`member-select-${BETA}`);
+    await click(`member-select-${ALPHA}`);
+    expect(new URLSearchParams(router.state.location.search).getAll("selected")).toEqual([
+      ...ids,
+      ALPHA,
+    ]);
+    expect(checked?.matches(":checked:enabled")).toBe(true);
+    expect(other?.matches(":disabled")).toBe(true);
+    expect(byTestId("bulk-max-note")?.textContent).toContain(String(EVALUATION_REQUEST_ITEMS_MAX));
+    await click(`member-select-${ALPHA}`);
+    expect(other?.matches(":enabled")).toBe(true);
+    expect(byTestId("bulk-max-note")).toBeNull();
   });
 
   it("restores the hint and removes selected from the URL when clearing the selection", async () => {

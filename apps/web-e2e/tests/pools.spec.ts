@@ -835,7 +835,7 @@ async function seedWalkPool(page: Page, label: string, count: number) {
     withDb(async (client) => {
       await client.query("DELETE FROM talent_pools WHERE id = $1", [poolId]);
     });
-  return { poolId, drop };
+  return { poolId, drop, staff, members };
 }
 
 /** The pool's rows in the order drawn. */
@@ -847,6 +847,76 @@ async function drawnMembers(page: Page): Promise<string[]> {
       doors.map((door) => (door.getAttribute("data-testid") ?? "").replace("member-door-", "")),
     );
 }
+
+test("staff can inspect, select and remove members past the first 50", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { poolId, staff, members, drop } = await seedWalkPool(page, "pool-pages", 51);
+  const newest = members[50] as string;
+  const oldest = members[0] as string;
+  const url = `/pools/${poolId}`;
+  try {
+    const jobId = await seedScenePublishedJob({
+      organizationId: staff.organizationId,
+      title: "Pool pages job",
+    });
+    await page.goto(`${url}?filter=unevaluated`);
+    await expectHydrated(page);
+    const rows = page.getByTestId("members-list").getByRole("listitem");
+    await expect(rows).toHaveCount(50);
+    expect(await drawnMembers(page)).toEqual(members.slice(1).reverse());
+    await page.getByTestId(`member-select-${newest}`).check();
+    const next = page.getByRole("link", { name: "2", exact: true });
+    await expect(next).toHaveAttribute(
+      "href",
+      `${url}?filter=unevaluated&page=2&selected=${newest}`,
+    );
+    await next.press("Enter");
+    await expect(rows).toHaveCount(1);
+    expect(await drawnMembers(page)).toEqual([oldest]);
+    // copy-free: the page starts and ends on the 51st member.
+    await expect(page.getByTestId("pagination-range")).toHaveText("51–51 of 51");
+    await expect(page.getByTestId("filter-all")).toHaveAttribute(
+      "href",
+      `${url}?selected=${newest}`,
+    );
+    await page.getByTestId(`member-door-${oldest}`).click();
+    await expect(page.getByTestId("panel-body")).toHaveAttribute("aria-busy", "false");
+    // copy-free: the panel walks only this page.
+    await expect(page.getByTestId("panel-position")).toHaveText("1/1");
+    await page.goBack();
+    await expect(page.getByTestId("list-detail-panel")).toBeHidden();
+    await page.goBack();
+    await expect(rows).toHaveCount(50);
+    await expect(page.getByTestId(`member-select-${newest}`)).toBeChecked();
+    await page.goForward();
+    await expect(rows).toHaveCount(1);
+    await page.reload();
+    await expectHydrated(page);
+    await page.getByTestId(`member-select-${oldest}`).check();
+    await page.getByTestId("bulk-request-toggle").click();
+    const form = page.getByTestId("request-evaluation-form");
+    await expect(form.locator('input[name="personIds"]')).toHaveCount(2);
+    await page.getByTestId("request-evaluator-select").selectOption(staff.id);
+    await page.getByTestId("request-job-select").selectOption(jobId);
+    await page.getByTestId("request-evaluation-submit").click();
+    await expect(page).toHaveURL(/\/evaluation-requests\?tab=sent&requested=1$/);
+    const sent = await withDb(async (client) =>
+      client.query<{ person_id: string }>(
+        "SELECT i.person_id FROM evaluation_request_items i JOIN evaluation_requests r ON r.id=i.request_id WHERE r.job_id=$1",
+        [jobId],
+      ),
+    );
+    expect(sent.rows.map((row) => row.person_id).sort()).toEqual([newest, oldest].sort());
+    await page.goto(`${url}?page=2`);
+    await expectHydrated(page);
+    await page.getByTestId(`member-remove-${oldest}`).click();
+    await expect(rows).toHaveCount(50);
+    await expect(page.getByTestId("pagination-range")).toHaveCount(0);
+    expect(await drawnMembers(page)).toEqual(members.slice(1).reverse());
+  } finally {
+    await drop();
+  }
+});
 
 test("saved grades refresh after Back or opening another row before the list responds", async ({
   page,
