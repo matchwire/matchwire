@@ -22,5 +22,4 @@ Security fixes target the current `main` branch and the latest published release
 
 We accept reports about both the AGPL-3.0-or-later core and the private
 Enterprise package. Secret scanning (Betterleaks), SAST (Opengrep and CodeQL),
-and dependency/SBOM scanning (Renovate, Syft/Grype) run
-in CI — see `docs/decisions/0038`–`0040`.
+and dependency/SBOM scanning (Renovate, Syft/Grype) run in CI.

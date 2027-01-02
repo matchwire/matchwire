@@ -131,7 +131,7 @@ function reportInstrumentDrift(dir) {
     console.error(`main-sync:   … and ${files.length - DRIFT_SAMPLE} more`);
   }
   console.error(
-    `main-sync: until it is fixed, work degraded (docs/decisions/0179): read runbooks with \`git show ${REMOTE_REF}:<path>\`, and run scripts/*.mjs from the in-flight unit's worktree, not from ${dir}.`,
+    `main-sync: until it is fixed, work degraded: read runbooks with \`git show ${REMOTE_REF}:<path>\`, and run scripts/*.mjs from the in-flight unit's worktree, not from ${dir}.`,
   );
 }
 

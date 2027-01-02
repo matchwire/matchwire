@@ -538,15 +538,14 @@ test("`worktree.carryOver` copies exactly the listed files — nested paths made
     "MW_TEST=2\n",
   );
 
-  // A missing .env under a list keeps the ADR-0125 wording, byte for byte
-  // what the default list says.
+  // Both the configured list and the default list must give the same recovery steps.
   const noEnv = makeFixture(t);
   writeConfig(noEnv, { worktree: { carryOver: [".env"] } });
   const missing = runCreate(noEnv, ["unit-noenv"]);
   assert.equal(missing.status, 0, missing.stderr);
   // The bin spells the paths as `process.cwd()` does (the realpath on darwin).
   const wording = (fixture, name) =>
-    `worktree-create: no .env in ${realpathSync(fixture.repo)} — nothing to carry over, so ${join(realpathSync(fixture.root), `matchwire-${name}`)} gets none either. Automation never creates one (docs/decisions/0125); run \`just install\` in the main checkout if you want it. Continuing.`;
+    `worktree-create: no .env in ${realpathSync(fixture.repo)} — nothing to carry over, so ${join(realpathSync(fixture.root), `matchwire-${name}`)} gets none either. Automation never creates one; run \`just install\` in the main checkout if you want it. Continuing.`;
   assert.ok(missing.stderr.split("\n").includes(wording(noEnv, "unit-noenv")), missing.stderr);
   const plain = makeFixture(t);
   const noConfig = runCreate(plain, ["unit-noenv"]);
@@ -585,7 +584,7 @@ test("a list naming PROGRESS.md is refused before any git runs, pointing at the 
   assert.equal(result.status, 1, result.stderr);
   assert.match(
     result.stderr,
-    /^worktree-create: harness\.config\.mjs: worktree\.carryOver must not list PROGRESS\.md — .*\(docs\/decisions\/0110\)$/m,
+    /^worktree-create: harness\.config\.mjs: worktree\.carryOver must not list PROGRESS\.md — new worktrees automatically copy it from the main worktree if it exists$/m,
   );
   assert.ok(!existsSync(guard.log), "git ran");
   assert.ok(!existsSync(join(fixture.root, "matchwire-unit-ledger")), "a worktree was created");

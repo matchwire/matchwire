@@ -91,6 +91,6 @@ process.stdout.write(
   (lastRow === -1
     ? `Created ${relative(root, file)}. ${relative(root, readmePath)} has no index table, so add its row by hand: ${row}\n`
     : `Created ${relative(root, file)} and added its index row.\n`) +
-    "Complete the record and cite it where you write any resulting rule. " +
+    "Explain the decision and alternatives in the record. Write any resulting rule in the document that governs the task. " +
     "Follow local instructions to regenerate outputs only if you changed their inputs.\n",
 );

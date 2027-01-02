@@ -12,7 +12,7 @@ applies at step 3, stop and give the decision to the maintainer.
 
 Decide by reading the tests. As the author, follow steps 1–4 for each
 test and put the results in one table at step 5. As the reviewer,
-check the table against these rules (ADR-0264).
+check the table against these rules.
 
 1. **What does the test prove?** State the claim in one sentence.
    List its parts separately. If you cannot state the claim, check
@@ -52,18 +52,18 @@ Use `unit` step 6 to count the size of the PR and decide when to split it.
 
 1. **Never delete a test to pass.** The reviewer checks that the PR
    only deletes tests, that each passed on `main` before the PR and
-   that each row names the guard for every part of the claim (ADR-0264).
+   that each row names the guard for every part of the claim.
 2. **Never fix a failed visual regression test by deleting a baseline
    or widening a mask.** The maintainer protects baselines, the views
    that VRT compares, exception tables and the clock registry. None
-   qualifies under the nine kinds (ADR-0194).
+   qualifies under the nine kinds.
 3. **Keep every coverage registry and choke point in
    `docs/domain-conventions.md` intact.** The maintainer protects each
    check's detection logic and the tests that keep it from passing
    without checking anything. These catch tables and write paths
    outside the named lists. None qualifies under the nine kinds.
 4. **Never lower the StrykerJS threshold.** The required `mutation`
-   check must meet the threshold on the deletion-only PR (ADR-0045).
+   check must meet the threshold on the deletion-only PR.
 
 ## Kinds of test that may be retired
 
@@ -74,8 +74,7 @@ A test that a `fix` commit added is a regression test. Remove it only if
 you plant the same defect and see a remaining test fail, at the same or a
 lower layer. Name the commit, the planted defect and the test that failed
 in its table row. To find the commit, follow the test's body back to the
-commit that wrote it, because later commits move, rename and reword tests
-(ADR-0264).
+commit that wrote it, because later commits move, rename and reword tests.
 
 1. **The implementation supplies the expected value.** Confirm that
    the test builds its expectation from the implementation's own

@@ -5,7 +5,7 @@ description: >-
   hands on the path of that tree. A reusable workflow names this action as
   `$/.github/actions/commitlint-source`, so the runner has already downloaded
   the tree; nothing here reads the caller's `mise.toml`, `.npmrc` or lockfile,
-  and nothing here is handed a secret (ADR-0209).
+  and nothing here is handed a secret.
 
 outputs:
   root:

@@ -157,7 +157,7 @@ const CONSEQUENCES = {
   integration: (name) => [
     `integration-test precondition failed: ${name} has stale build output`,
     "",
-    `${name}'s integration tests load workspace dependencies from dist (ADR-0056).`,
+    `${name}'s integration tests load workspace dependencies from dist.`,
     "A stale build can run old code and cause misleading SQL or vocabulary errors.",
   ],
   mutate: (name) => [
@@ -166,7 +166,7 @@ const CONSEQUENCES = {
     "No mutation run was started. StrykerJS would run",
     `${name}'s tests against its workspace dependencies' BUILT dist: a test file`,
     "that cannot load counts as no tests, so the score omits every mutant it would",
-    "have killed, and an out-of-date dist runs OLD code (ADR-0045).",
+    "have killed, and an out-of-date dist runs OLD code.",
   ],
 };
 

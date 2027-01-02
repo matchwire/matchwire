@@ -1049,7 +1049,7 @@ test("usage and both stall recipes name a bin and no path, from a foreign cwd an
   assert.equal(stacked.status, 6, stacked.stdout);
   const stackLine = stacked.stdout.match(/^watch-pr: #12 automerge stalled — .*$/m);
   assert.ok(stackLine, stacked.stdout);
-  assert.match(stackLine[0], /merge via `pnpm exec mw-automerge-stack 12` \(ADR-0150\)/);
+  assert.match(stackLine[0], /merge via `pnpm exec mw-automerge-stack 12`/);
   assert.doesNotMatch(stacked.stdout, /gh pr merge 12 --squash/);
   const single = runWatch(t, [ready, ready, ready], { cwd, env });
   assert.equal(single.status, 6, single.stdout);
@@ -1058,7 +1058,7 @@ test("usage and both stall recipes name a bin and no path, from a foreign cwd an
   // The merge is the whole recipe: GitHub deletes the head branch (ADR-0076).
   assert.match(
     singleLine[0],
-    /; merge with `gh pr merge 12 --squash --match-head-commit [0-9a-f]{40}` \(GitHub deletes the head branch, ADR-0076\)$/,
+    /; merge with `gh pr merge 12 --squash --match-head-commit [0-9a-f]{40}` \(GitHub deletes the head branch\)$/,
   );
   for (const line of [stackLine[0], singleLine[0]]) {
     assert.doesNotMatch(line, /\//, line);
@@ -2654,7 +2654,7 @@ test("previews-only rollup: the watcher abstains where the gate says no checks y
   // Silence is never success (ADR-0087): it says what it is doing, in the gate's
   // own word, and says it once rather than every poll.
   assert.match(result.stdout, ABSTAINS);
-  assert.match(result.stdout, /the merge gate abstains here \("no checks yet", ADR-0007\)/);
+  assert.match(result.stdout, /the merge gate abstains here \("no checks yet"\)/);
   assert.match(result.stdout, /this is NOT a stall and there is nothing to finish/);
   assert.equal(abstentions(result.stdout).length, 1, result.stdout);
 });
@@ -4089,7 +4089,7 @@ test("the stall line of a pull request without the patch is the line it was, to 
   assert.equal(result.status, 6, result.stdout);
   assert.deepEqual(result.stdout.match(/^watch-pr: #12 automerge stalled .*$/gm), [
     "watch-pr: #12 automerge stalled — CLEAN+claude-approved+all judged checks green but unmerged for 7 polls; " +
-      `merge with \`gh pr merge 12 --squash --match-head-commit ${HEAD_SHA}\` (GitHub deletes the head branch, ADR-0076)`,
+      `merge with \`gh pr merge 12 --squash --match-head-commit ${HEAD_SHA}\` (GitHub deletes the head branch)`,
   ]);
   assert.deepEqual(commitsLines(result.stdout), [], result.stdout);
 });

@@ -301,12 +301,12 @@ export function preconditions(root, privatePath) {
   const envPath = join(root, ".env");
   if (!existsSync(envPath)) {
     missing.push(
-      `${envPath} is missing — run \`just install\` first; automation never creates .env (docs/decisions/0125)`,
+      `${envPath} is missing — run \`just install\` first; automation never creates .env`,
     );
   } else {
     for (const { line, number } of handWrittenEnvLines(readFileSync(envPath, "utf8"))) {
       missing.push(
-        `${envPath}:${number} sets ${line.split("=")[0]} by hand — remove that line or keep running EE by hand; just ee-dev never overwrites a maintainer's line (docs/decisions/0125)`,
+        `${envPath}:${number} sets ${line.split("=")[0]} by hand — remove that line or keep running EE by hand; just ee-dev never overwrites a maintainer's line`,
       );
     }
   }

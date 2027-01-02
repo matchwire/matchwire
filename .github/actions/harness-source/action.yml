@@ -4,7 +4,7 @@ description: >-
   workflow file into a calling repository's workspace, at the same path. A
   reusable workflow names this action as `$/.github/actions/harness-source`,
   so the runner has already downloaded that tree; nothing here reads the
-  caller's lockfile (ADR-0250).
+  caller's lockfile.
 
 runs:
   using: composite

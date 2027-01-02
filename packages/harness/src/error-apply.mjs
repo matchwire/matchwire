@@ -379,7 +379,7 @@ export const publishBranch = (sentryId, baseSha) =>
 export const pullTitle = (sentryId) => `fix: resolve ${sentryId}`;
 export const pullBody = (sentryId) =>
   `Fixes ${sentryId}\n\n` +
-  "An isolated reader of production errors wrote this patch, and the maintainer published it (ADR-0209). The merge automation refuses this pull request: only the maintainer's own merge lands it.";
+  "An isolated reader of production errors wrote this patch, and the maintainer published it. The merge automation refuses this pull request: only the maintainer's own merge lands it.";
 
 /** The first line of a record. */
 export const recordMarker = ({ kind, base, run, patch, code, pr }) =>

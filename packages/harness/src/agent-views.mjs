@@ -54,11 +54,11 @@ const remedy = (pointers) =>
     ? "Move a rule "
     : `Move a domain bullet from §Conventions into ${pointers[0]} (the canonical subdoc). ` +
       "Move any other rule ") +
-  `by the order of rule homes (ADR-0003): make it a check whose error ` +
+  `by the order of rule homes: make it a check whose error ` +
   `message names the fix; when no check can hold it and it binds one path or task, move it ` +
   `into that surface's rule file, which AGENTS.md points to by reference; keep in AGENTS.md ` +
-  `only a rule that binds every unit. Evidence and history may move into the ADR that a rule ` +
-  `cites, but never the rule itself: an ADR is not a place to move a rule to.`;
+  `only a rule that binds every unit. Evidence and history may move into the corresponding ADR, ` +
+  `but never the rule itself: an ADR is not a place to move a rule to.`;
 
 /**
  * The gate, plus the one thing the red line alone never said: where the file
@@ -93,7 +93,7 @@ export function checkInstructionBudget(
     if (!agentsMd.includes(pointer)) {
       errors.push(
         `AGENTS.md does not reference ${pointer} — the pointer bullet is the only path ` +
-          `agents have to that canonical subdoc (ADR-0003); restore it.`,
+          `agents have to that canonical subdoc; restore it.`,
       );
     }
   }

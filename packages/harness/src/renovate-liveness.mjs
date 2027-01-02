@@ -268,7 +268,7 @@ function countFailure(repo, found) {
       ? [
           `  The sweep ran against "${repo}" and matched nothing. A count of 0 is NOT evidence that Renovate stopped — check these first, in order:`,
           "  (a) the dashboard issue was CLOSED (this reads open issues only); (b) `dependencyDashboard` was turned off in renovate.json; (c) the issue's title is no longer exactly the one above; (d) the repository carries more than 100 open issues OLDER than the dashboard — the query reads the 100 oldest open issues (`first: 100`, created-ascending), so an old dashboard falls off the end only behind that many older ones.",
-          "  (e) the sweep ran against the wrong repository. GitHub redirects a renamed one, but not through every path: some `gh` filters route to the SEARCH API, which does NOT follow the redirect and answers `[]` at exit status 0 rather than erroring. WHICH filters do is not uniform across subcommands and cannot be reasoned out — measured 2026-08-25 against this repository's pre-transfer spelling, `gh pr list --author` and `gh pr list --label` each returned 0, while `gh issue list --author renovate[bot]` followed the redirect and `gh issue list --search` did not (on `gh issue list` the login form is the decisive axis instead: `--author app/renovate` answers 0 under both repository spellings while `renovate[bot]` answers 1 under both, whereas on `gh pr list` both forms answer alike and only the repository name moves the result — the two subcommands are sensitive to orthogonal axes). The GraphQL call this probe makes sits on the redirect-following side: `repository(owner, name)` answered the canonical name and the same one open issue under the pre-transfer spelling (measured 2026-09-06), and the `search` connection — the GraphQL face of the search API — is not used. So: measure a filter's backend before trusting it, and keep this 0 red, which is the part that does not depend on getting that right (ADR-0193).",
+          "  (e) the sweep ran against the wrong repository. GitHub redirects a renamed one, but not through every path: some `gh` filters route to the SEARCH API, which does NOT follow the redirect and answers `[]` at exit status 0 rather than erroring. WHICH filters do is not uniform across subcommands and cannot be reasoned out — measured 2026-08-25 against this repository's pre-transfer spelling, `gh pr list --author` and `gh pr list --label` each returned 0, while `gh issue list --author renovate[bot]` followed the redirect and `gh issue list --search` did not (on `gh issue list` the login form is the decisive axis instead: `--author app/renovate` answers 0 under both repository spellings while `renovate[bot]` answers 1 under both, whereas on `gh pr list` both forms answer alike and only the repository name moves the result — the two subcommands are sensitive to orthogonal axes). The GraphQL call this probe makes sits on the redirect-following side: `repository(owner, name)` answered the canonical name and the same one open issue under the pre-transfer spelling (measured 2026-09-06), and the `search` connection — the GraphQL face of the search API — is not used. So: measure a filter's backend before trusting it, and keep this 0 red, which is the part that does not depend on getting that right.",
         ].join("\n")
       : "  More than one match means the anchor or the title filter has stopped selecting one issue. Judging the freshest of several would hide a dead one behind a live one.";
   return [
@@ -294,7 +294,7 @@ function describeActor(actor) {
 function operatorTail(repo) {
   return [
     `  Start at the Mend Developer Platform: ${mendPortalUrl(repo)}`,
-    "  The one operation that ended the last outage was onboarding the org and moving it out of Silent mode. The GitHub App was installed org-wide throughout — an install is necessary and NOT sufficient, so confirm Silent mode before touching anything on the GitHub side. Do not reinstall the App: it changes nothing (ADR-0193). A job that died on the Mend side (on the runner's memory limit, for one; ADR-0221) drops the repository into a weekly tier that no push wakes; once the cause is fixed, one job requested from the portal (or the dashboard's manual-job checkbox) and seen to finish is the recovery, because the tier is decided by the latest job's outcome.",
+    "  The one operation that ended the last outage was onboarding the org and moving it out of Silent mode. The GitHub App was installed org-wide throughout — an install is necessary and NOT sufficient, so confirm Silent mode before touching anything on the GitHub side. Do not reinstall the App: it changes nothing. A job that died on the Mend side (on the runner's memory limit, for one) drops the repository into a weekly tier that no push wakes; once the cause is fixed, one job requested from the portal (or the dashboard's manual-job checkbox) and seen to finish is the recovery, because the tier is decided by the latest job's outcome.",
   ];
 }
 
@@ -304,7 +304,7 @@ function noRenovateEditFailure(repo, dashboard, edits, latestOther) {
     `renovate-liveness: ${DASHBOARD_TITLE} #${dashboard.number} has no edit by Renovate among the ${edits.length} retained body edits (totalCount ${connection?.totalCount}, hasNextPage ${connection?.pageInfo?.hasNextPage}).`,
     latestOther === undefined
       ? "  The edit history is empty: the issue was never rewritten at all."
-      : `  The newest edit in the window is by ${describeActor(latestOther.editor)} at ${latestOther.editedAt}. Edits by anyone else do not count as liveness, and the issue's updatedAt is not read at all: it moves on a comment, a label or a human's checkbox, and reading it once let a five-day job outage pass green (ADR-0193).`,
+      : `  The newest edit in the window is by ${describeActor(latestOther.editor)} at ${latestOther.editedAt}. Edits by anyone else do not count as liveness, and the issue's updatedAt is not read at all: it moves on a comment, a label or a human's checkbox, and reading it once let a five-day job outage pass green.`,
     "  Renovate rewrites this issue's body on every run, so a window with no Renovate edit in it is a job that has not run for as long as the window reaches back. Do not go looking for missing pull requests: with a morning-window schedule there are none to find outside those windows.",
     ...operatorTail(repo),
   ].join("\n");
@@ -313,12 +313,12 @@ function noRenovateEditFailure(repo, dashboard, edits, latestOther) {
 function staleFailure(repo, dashboard, latest, ageDays, latestOther) {
   const humanLine =
     latestOther !== undefined && Date.parse(latestOther.editedAt) > Date.parse(latest.editedAt)
-      ? `  The issue itself moved later — ${describeActor(latestOther.editor)} edited it at ${latestOther.editedAt} — but an edit by anyone other than Renovate is not liveness, and the issue's updatedAt is not read at all: it moves on a comment, a label or a human's checkbox, and reading it once let a five-day job outage pass green (ADR-0193).`
+      ? `  The issue itself moved later — ${describeActor(latestOther.editor)} edited it at ${latestOther.editedAt} — but an edit by anyone other than Renovate is not liveness, and the issue's updatedAt is not read at all: it moves on a comment, a label or a human's checkbox, and reading it once let a five-day job outage pass green.`
       : undefined;
   return [
     `renovate-liveness: Renovate last rewrote ${DASHBOARD_TITLE} #${dashboard.number} at ${latest.editedAt} — ${ageDays.toFixed(1)} days ago, past the ${STALE_LIMIT_DAYS}-day limit.`,
     humanLine,
-    "  Renovate rewrites this issue's body on every run, so a body Renovate has not rewritten is a job that has not run. Do not go looking for missing pull requests: with a morning-window schedule there are none to find outside those windows, and that reading once let an outage run for eight weeks (ADR-0193).",
+    "  Renovate rewrites this issue's body on every run, so a body Renovate has not rewritten is a job that has not run. Do not go looking for missing pull requests: with a morning-window schedule there are none to find outside those windows, and that reading once let an outage run for eight weeks.",
     ...operatorTail(repo),
   ]
     .filter((line) => line !== undefined)

@@ -17,7 +17,7 @@ The driver dispatches you and owns the merge.
   Leave CI and merge to the driver.
 - **No phase.** With the maintainer present in a fresh CLI session,
   run all nine steps. Get approvals as you go. You own CI, merge
-  and the completion record (ADR-0058).
+  and the completion record.
 - **`check`.** For a due check, update the tracker as described below
   and stop. Skip the nine steps.
 
@@ -35,14 +35,14 @@ claims and public evidence in the target. Otherwise use local plans.
 
 Without a target, ask for one and stop. Work from the issue, `docs/`, `prd/`,
 `specs/` and untracked `PROGRESS.md`. Read and change issues as `ISSUES.md`
-beside that intake says. Never rebuild a unit from chat (ADR-0110).
+beside that intake says. Never rebuild a unit from chat.
 
 ### Check a later event
 
 For `check` or an issue whose Start date has arrived, move the issue
 from Todo to In Progress unless the caller already did. Read what the
 issue comment names. The comment and state are the record. Write no
-spec, PR or ledger entry (ADR-0239).
+spec, PR or ledger entry.
 
 - **Passed.** Set Done. If the issue still has work of its own, set Todo
   without the date.
@@ -87,15 +87,16 @@ If `graphify` is installed and the checkout that you search has a
 there. It lists indirect callers too. The graph can be old and misses some
 callers, so still do every text search below. An empty answer or an error
 proves nothing. If either is missing, use the text searches alone and leave
-graphify out of your report. Never install it or build a graph (ADR-0156).
+graphify out of your report. Never install it or build a graph.
 
 - **Adding a member to a counted set?** This includes a new tool, route,
   table or generator, and a new arm, kind or vocabulary string in one.
   Run `git grep -lF` across the repo for a sibling's name or string.
   Include every registry you find in the spec before the first push.
-- **Changing a rule?** Look for its nouns in `docs/decisions`, comments
-  at the start of files and descriptions of coverage. An ADR may name
-  the behavior without naming the identifier.
+- **Changing a rule?** Start with the current rule, implementation and
+  tests. Search for the behaviour as well as the identifier. Read the
+  relevant decision record if you are revising the decision or
+  investigating its history.
 - **Removing something?** Search for its identifier, path, column and
   behavior. For separate words, run `git grep -iE '<first>.{0,60}<second>'`
   and repeat in reverse order. Read the whole procedure that contains it
@@ -111,7 +112,7 @@ independent method. Zero hits alone prove nothing.
 Limit new automatic checks of this kind to shipped code and executable
 scripts. Add no pin, census or count of the text of a workflow, config,
 document or prompt. Follow the indexed rules for retiring tests before
-removing an existing check on text (ADR-0264).
+removing an existing check on text.
 
 - Make a permanent guard walk the files (`readdirSync`). A grep cannot
   establish coverage. The guard catches only the tokens it bans.
@@ -122,11 +123,11 @@ removing an existing check on text (ADR-0264).
 - If the PR adds or changes behavior, reproduce the break once before
   saying that a guard catches it or assigning a case to that guard.
   Watch the guard fail and record the result in the PR body. Leave the
-  probe out of the permanent tests (ADR-0264).
+  probe out of the permanent tests.
 
 ### Is someone already doing this?
 
-Scan all three sources before setup, regardless of title scores (ADR-0180).
+Scan all three sources before setup, regardless of title scores.
 
 1. **Active work.** Include every open issue whose status has the
    category `started`.
@@ -161,7 +162,7 @@ Create the worktree from the claim record the driver gave you, with only
 the setup the local rules require. Without a driver, claim the issue
 first (`ISSUES.md` §Claim a unit). Reuse the worktree in build. Never
 recreate the branch. Run
-`scripts/*.mjs` only from this worktree (ADR-0179).
+`scripts/*.mjs` only from this worktree.
 
 ## 4. Check whether you need a PRD
 
@@ -178,7 +179,7 @@ your assignment asks for it.
 
 - For a new CI job, check, hook, tool or standing rule, describe a break
   that happened here and that no existing guard catches. Name the end
-  condition and who reads it (ADR-0264).
+  condition and who reads it.
 - For criteria that need a later event, follow `spec`.
 - If the maintainer excluded something, leave it out entirely. Present
   a reduced version only as an explicit open question.
@@ -197,7 +198,7 @@ that lets the maintainer decide without opening the draft. Stop here.
 For each decision in a draft or build report, give the options, choice
 and reason. If only the maintainer can decide, use the brief in
 `agent-runtime` §Asking the maintainer. When the maintainer is away,
-name the hold condition of Gate 1 that applies (ADR-0079).
+name the hold condition of Gate 1 that applies.
 
 ## 6. Claim the build and implement the approved spec
 
@@ -207,7 +208,7 @@ before claiming. Follow the policy for drift, rescans and reapproval.
 ### Who owns the build?
 
 Use the issue's canonical key for `<key>`. Before writing, look for `chore: claim <key> build` in
-`git log --oneline origin/main..HEAD` on the unit branch (ADR-0075).
+`git log --oneline origin/main..HEAD` on the unit branch.
 
 - **Your claim.** Resume on the same branch.
 - **Another builder's claim or work commits without a claim.** Report
@@ -224,7 +225,7 @@ draft scan in step 2. Run
 `git diff $(git merge-base origin/main HEAD)..origin/main -- <the spec's paths>`.
 Compare every criterion with current `origin/main`. Drop criteria already
 met and say so in the PR body. If `main` decided the opposite, escalate
-under `agent-runtime` §Asking the maintainer (ADR-0079).
+under `agent-runtime` §Asking the maintainer.
 
 Implement with `ship-issue`. Use its step 4 and local rules for push
 checks, the full check and when to update baselines.
@@ -239,7 +240,7 @@ After drafting, split again only if review runs out of turns (Gate 2).
 
 For a deletion-only PR, exclude deleted lines from the count. Carry one
 parent or one issue. Split by file group past about 100 rows in the
-per-test table or 2,500 deleted lines (ADR-0264).
+per-test table or 2,500 deleted lines.
 
 ### Which other changes touch these files?
 
@@ -249,7 +250,7 @@ sorted `git diff --name-only origin/main...HEAD` lists. For every overlap
 run `just merged-gates HEAD '<gate>' '<their branch>'` for the checks on
 those files. See its usage for Turbo and exit codes. Report the other
 unit, files, gate and exit code in the PR body even on failure. A clean
-`git merge-tree` tells you only that the files merge (ADR-0184).
+`git merge-tree` tells you only that the files merge.
 
 ### When do you open the PR?
 
@@ -276,7 +277,7 @@ canon or design rules. Judge a native stack once as a series.
    the existing guard that fails on the same break. Add a test, check,
    tool branch or rule only if none does. If no real instance exists in
    the tree, describe the gap in the PR body and leave it open. A planted
-   probe does not count as an instance (ADR-0264).
+   probe does not count as an instance.
 3. If rounds disprove only the previous wording, stop iterating. State
    a mechanical rule and run it over the category. If every blocker would
    expand the guard, stop and describe the gap in the PR body.
@@ -301,13 +302,13 @@ Wait on any other process by its exit status or its PID: `wait <PID>` in
 the shell that started it, `kill -0 <PID>` from a later shell. Never poll
 `pgrep -f <name>`. It also matches any other shell whose command line
 names the process, such as an earlier wait, and on Linux the waiting
-shell itself (ADR-0211).
+shell itself.
 
 The check stops at the first failure. Rerun each failed test alone.
 If it fails alone, fix it in this change. Have the judge review each fix
 separately, then rerun the whole check. If it passes alone, record it in
 the PR body as a suspected flake with the one-minute load average that
-`uptime` showed after the failed check, and leave it to CI (ADR-0272).
+`uptime` showed after the failed check, and leave it to CI.
 
 ### Who releases the hold?
 
@@ -322,7 +323,7 @@ instead if a log shows that the named test failed on it and the judge has
 read that log. Say in the PR body that the judge planted no fault of its
 own for that behaviour and why. Clear the hold as usual once no blocking
 finding is left. A new or changed behaviour with no such log keeps the
-hold. Name it in your report (ADR-0264).
+hold. Name it in your report.
 
 ## 8. Respect your limits throughout
 

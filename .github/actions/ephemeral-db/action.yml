@@ -1,7 +1,7 @@
 name: Give up durability on a throwaway CI database
 description: >-
   Switch off fsync, synchronous_commit and full_page_writes on a job's own
-  Postgres service container once, and read them back once (ADR-0056). A
+  Postgres service container once, and read them back once. A
   setting that did not take is a warning: the suites judge the same without
   it, only slower. Only for a database the job creates and discards.
 inputs:

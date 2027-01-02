@@ -1,9 +1,9 @@
 name: Toolchain setup
 description: >-
-  mise-pinned Node + pnpm (ADR-0002), a sanity check that the mise shims are
+  mise-pinned Node + pnpm, a sanity check that the mise shims are
   really on PATH, the pnpm store cache and an optional turbo cache — restored
   by every job that asks, saved only by the job that says so, and never
-  carried from one Node or pnpm version to another (ADR-0062) — then
+  carried from one Node or pnpm version to another — then
   `pnpm install --frozen-lockfile`. A caller that passes `cache: "false"`
   gets the same setup with no cache restored or saved.
 
@@ -20,7 +20,7 @@ inputs:
     description: >-
       `"true"` also saves `.turbo` under this prefix and the commit SHA when
       the job ends. Only a job that runs cacheable tasks no other job runs
-      saves; every other job restores only (ADR-0062). On the release pull
+      saves; every other job restores only. On the release pull
       request no job saves `.turbo`, whatever this input says.
     default: "false"
   cache:
@@ -28,7 +28,7 @@ inputs:
       Anything but `"true"`, in any letter case, restores and saves none of this action's three
       caches (mise's tools, the pnpm store, `.turbo`), whatever the turbo
       inputs say: the tools and the dependencies then come from their
-      sources. Every job of `publish.yml` passes `"false"` (ADR-0062).
+      sources. Every job of `publish.yml` passes `"false"`.
       Turbo's remote cache is off in every job, whatever this input says:
       `turbo.json` turns it off.
     default: "true"

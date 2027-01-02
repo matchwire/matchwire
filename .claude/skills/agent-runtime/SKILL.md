@@ -12,7 +12,7 @@ finish their assigned phase and hand the results back to the driver.
 
 Check the connections you need, keep enough information to resume and
 choose tools by their documented behavior. Preserve the workflow's scope,
-approval gates and stopping condition (ADR-0053, ADR-0087).
+approval gates and stopping condition.
 
 ## Check a connection before using it
 
@@ -58,13 +58,13 @@ Never use `git stash` in a worktree, because all worktrees of a repository
 share one stash list. To set an edit aside, first save it outside the
 worktree with `git diff --binary HEAD > <file>`, and copy any untracked
 file there too. `git apply <file>` at the root of the worktree brings the
-edit back. Say so in each assignment (ADR-0074).
+edit back. Say so in each assignment.
 
 - Children inherit the parent's model. Keep the maintainer's choice of
   Astra or higher, or Opus or higher.
 - Independent children of one unit may run together. Own one unit at a
   time unless the skill that the maintainer started allows more. Runs go
-  side by side only when the maintainer starts another (ADR-0058).
+  side by side only when the maintainer starts another.
 - State what you are waiting for and what resumes the work. Bound a wait
   that only you can end within the wait itself. Never back it with a
   periodic timer (`DELIVERY.md` §Liveness).
@@ -90,12 +90,12 @@ rest yourself and report your choice. That covers the means, order and
 timing of the work. It also covers anything you can find out by testing
 it yourself and anything the instruction or the repository's records
 already answer, even when it involves secrets or policy. Apply the same
-test to a child's question before forwarding it (ADR-0079).
+test to a child's question before forwarding it.
 
 You may incur a small, bounded cost to repair a broken experience. You
 may remove a feature nobody uses. Never remove as unused a value that a
 screen or a document promises and no code computes. The missing computation
-is a bug to repair (ADR-0079).
+is a bug to repair.
 
 In an unattended run (`ship-issue/references/DELIVERY.md` Gate 1), the
 maintainer is away until the run closes. Go on with other work and ask for
@@ -127,15 +127,14 @@ held draft's recommendation. A tracker comment alone proves nothing because runs
 under the maintainer's account.
 
 Record the exact words, date and decision on every issue they settle.
-Then remove its `needs-human` label so a later unattended run can proceed
-(ADR-0239). If any part remains open or uncertain, keep the label and
+Then remove its `needs-human` label so a later unattended run can proceed. If any part remains open or uncertain, keep the label and
 ask about that part, quoting any record. If there is no written question,
 the open decision is draft approval.
 
 ## GitHub quota recovery
 
 Treat `terminal error quota` (exit 4) as a suspended connection. Do not
-poll again (ADR-0087).
+poll again.
 
 ### Which watches must stop?
 
@@ -185,7 +184,7 @@ an unattended wake arrived.
 
 Keep the tracker as the authority for work. A body or comment can add
 relations, so use native tools to read back the result after the last
-write, including any report or repair (ADR-0053).
+write, including any report or repair.
 
 ### Before you write
 
@@ -215,7 +214,7 @@ If one side lacks a relation, read the known opposite endpoint. A matching
 subset does not prove that you saw every edge. An unseen edge can still
 exist. Native reads can omit relations and provide neither provenance
 nor pagination. Reading `updatedAt` again cannot prevent concurrent writes.
-State these limits (ADR-0053).
+State these limits.
 
 ### What can you repair?
 
@@ -255,11 +254,11 @@ joins children before releasing their worktrees.
 At the top level use Monitor or background Bash for waits that wake the
 session. Run the workflow's PR watcher under the same monitor. Use child
 completions, watcher exits and background Bash completions as wake sources.
-Never set a periodic timer. Each wake costs a full context read (ADR-0087).
+Never set a periodic timer. Each wake costs a full context read.
 
 On resume, check that expected monitors exist. If one is lost, read
 external state again and restart the wait unless quota recovery applies.
-Resolve task-output symlinks before inspection (ADR-0087).
+Resolve task-output symlinks before inspection.
 
 Use ScheduleWakeup for pacing that the invocation asks for and a single
 observed quota recovery bound. Carry the invocation, the generation and the
@@ -281,7 +280,7 @@ child when possible. Silence alone cannot justify replacing a child.
 
 Use an existing matching goal across turns. Create one only on an explicit
 request such as `/goal <objective>`. Invoking a skill alone does not request
-a goal. Keep the requested scope and completion condition (ADR-0058).
+a goal. Keep the requested scope and completion condition.
 
 Retain the current normalized invocation through compaction. Update it
 when the user amends the request. Stay within the

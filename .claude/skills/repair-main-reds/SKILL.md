@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 A failed job on `main` stops nothing and tells nobody. A CI job without a
 model files each one as an issue labelled `main-red` in its own repository.
-This run carries those issues until none is left to work on (ADR-0262).
+This run carries those issues until none is left to work on.
 
 Take no argument. Work only on issues of the repository that this checkout's
 `origin` names. You are the driver of every unit, and the run is unattended
@@ -30,7 +30,7 @@ Run one command per tool call and wait for its result.
    `node packages/harness/src/scheduled-runs.mjs record repair-main-reds`
    (installed package: `pnpm exec mw-scheduled-runs record repair-main-reds`).
    Skip this step on a machine wake. Open the report with any line it prints
-   and with its error if it fails, and go on either way (ADR-0271).
+   and with its error if it fails, and go on either way.
 2. Run `just main-sync`. If it fails, report the reason and stop. If step 1
    refused the name because this checkout's config did not have it yet, repeat
    step 1 now.

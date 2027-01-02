@@ -29,7 +29,7 @@ disable-model-invocation: false
    transfer, retain only what the source index requires in the original
    record.
 4. **Place each resulting rule** in the document identified by
-   `docs/README.md` §Document kinds and cite the ADR there. Keep rules out
-   of the ADR.
+   `docs/README.md` §Document kinds so readers can follow the rule
+   on its own. Keep the rationale in the ADR and the rule out of it.
 5. **Regenerate affected outputs** only when a changed file is an input
    to a generator. Use the target repository's instructions.

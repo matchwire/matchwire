@@ -7,8 +7,7 @@ disable-model-invocation: false
 A Renovate pull request carries an outsider's words: release notes, and a
 diff of someone else's code. This session holds the maintainer's credentials,
 so it reads none of them. `update-apply.mjs` runs no model, decides
-everything inside fixed bounds and prints only numbers and fixed codes
-(ADR-0209).
+everything inside fixed bounds and prints only numbers and fixed codes.
 
 The procedure is the same in every repository that has the script, in its
 own tree or in the installed package. Where the repository has no
@@ -32,12 +31,12 @@ command, including when the recorder fails.
    in the core, or `pnpm exec mw-scheduled-runs record apply-update-verdicts`
    in a tree that installed the package.
    Open the report with any line it prints and its error when it exits
-   non-zero, and go on either way (ADR-0271).
+   non-zero, and go on either way.
 2. Run `just main-sync`. If it exits non-zero, report its reason and stop. The
    script writes only from the tip of the default branch.
 3. Run the script once, with no argument, in the main checkout, which is the
    first entry of `git worktree list`, and not in the session's worktree:
-   step 2 synced and installed only the main checkout (ADR-0179). Each block
+   step 2 synced and installed only the main checkout. Each block
    below is one command. In the core:
 
    ```sh

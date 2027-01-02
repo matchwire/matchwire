@@ -4,8 +4,7 @@ description: Make the open Claude account's scheduled tasks for this repository 
 disable-model-invocation: true
 ---
 
-The maintainer typing this command is the agreement to every step below
-(ADR-0271). Ask nothing, wait for no answer, and never end with a request.
+The maintainer typing this command is the agreement to every step below. Ask nothing, wait for no answer, and never end with a request.
 
 The maintainer uses several Claude accounts on this machine. That is the
 normal case and the reason this skill exists. The application keeps one set

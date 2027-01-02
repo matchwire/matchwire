@@ -249,8 +249,7 @@ const USAGE = `merged-gates — run one gate on the tree two branches would prod
 
 Refs resolve through local git only; nothing is discovered over the network.
 A counterpart is the branch of a unit in flight, never an update pull request's
-(\`renovate/*\`): its gates would run the updated dependency's code here
-(ADR-0209).
+(\`renovate/*\`): its gates would run the updated dependency's code here.
 The merged tree's dependencies are installed inside it from its own lockfile
 (\`pnpm ${PREPARE.join(" ")}\`), so a gate may be a pnpm
 package script or a turbo run; a gate that needs built workspace packages names

@@ -5,14 +5,14 @@
 Every author uses the [PR template](../.github/PULL_REQUEST_TEMPLATE.md).
 Follow [Contributing](../.github/CONTRIBUTING.md#pull-requests) for the
 public evidence that reviewers can repeat from core alone. Use the gate
-below to decide when to give full details (ADR-0009).
+below to decide when to give full details.
 
 ## Product PRDs (initiative level)
 
 For new product value a user would notice, draft one product requirements
 document (PRD) for the initiative. Explain the problem, audience and
 success measures. Use `prd/_template.md` and get approval before drafting specs.
-Skip the PRD for tooling, infrastructure and internal work (ADR-0051).
+Skip the PRD for tooling, infrastructure and internal work.
 Plan one issue at a time as prerequisites land.
 
 ## When to write a spec (the gate)
@@ -115,7 +115,7 @@ from EE's template. For each criterion give a verifier, including for
 exceptions. Probe open PRs in both repositories and run
 `pnpm exec mw-neighbor-scan` in EE. Include its output in the active
 spec. Run `node --test scripts/specs-scan.test.mjs` there before the
-first spec commit and again at build and before archival (ADR-0180).
+first spec commit and again at build and before archival.
 Check that the sweep includes this file. A green core check cannot
 establish that.
 
@@ -132,7 +132,7 @@ Give the independent judge the proposed public body and core diff.
 First review them using only public inputs. Separately compare with
 the approved plan and record results and gaps per criterion in EE.
 For changed behavior, break it to confirm a cited existing check
-fails (ADR-0264). Commit and push the evidence in EE. Recheck the
+fails. Commit and push the evidence in EE. Recheck the
 published body against the final diff and after each edit.
 
 ### Complete in EE
@@ -149,7 +149,7 @@ published body against the final diff and after each edit.
    acceptance of the report and findings instead. Use the EE completion
    PR for review and Gate 2. Open no empty core PR.
 3. Only then set `status: shipped` and use `git mv` to move the spec to
-   `specs/archive/` in EE (ADR-0112). Update the PRD's links to the
+   `specs/archive/` in EE. Update the PRD's links to the
    archived path. Mark the initiative shipped only when all its work
    is complete. For a PRD without a spec, retain the same evidence in
    the PRD. If neither plan exists there is no EE completion PR.
