@@ -67,9 +67,9 @@ Try at least these cases:
 Break the behaviour each test claims to protect. Ask two questions
 about that same fault.
 
-1. **Did the test miss it?** Report a test that still passes.
-2. **Does an existing check already catch it?** Report duplicate coverage.
-   Look at the typecheck, lint, the checks in `pnpm check` and other tests.
+- **Did the test miss it?** Report a test that still passes.
+- **Does an existing check already catch it?** Report duplicate coverage.
+  Look at the typecheck, lint, the checks in `pnpm check` and other tests.
 
 These findings give the author evidence. They grant no permission
 to delete a test.
