@@ -69,10 +69,10 @@ catalog:
   # the web app's own production server (apps/web/server.ts); the express
   # major it needs lives in the `express5` catalog below, and `compression`
   # is the response compression the framework's bundled server used to apply.
-  react-router: 8.5.4
-  "@react-router/dev": 8.5.4
-  "@react-router/express": 8.5.4
-  "@react-router/node": 8.5.4
+  react-router: 8.5.5
+  "@react-router/dev": 8.5.5
+  "@react-router/express": 8.5.5
+  "@react-router/node": 8.5.5
   compression: 1.8.2
   "@types/compression": 1.8.1
   # HTML parser (ADR-0190): the repository's checks and the worker's URL imports.
