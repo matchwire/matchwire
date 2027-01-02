@@ -313,7 +313,10 @@ test("an empty pointer list passes a pointerless AGENTS.md, and a smaller budget
   assert.equal(red.status, 1);
   assert.match(red.stdout, /^AGENTS\.md [\d,]+ B \/ 1,024 B/m);
   assert.match(red.stderr, /at or over the 1024-byte budget/);
-  assert.match(red.stderr, /below that\)\. Move a rule by the order of rule homes \(ADR-0003\)/);
+  assert.match(
+    red.stderr,
+    /below that\)\. Move a rule by the order of rule homes: make it a check/,
+  );
   assert.doesNotMatch(red.stderr, /Move a domain bullet/);
 });
 

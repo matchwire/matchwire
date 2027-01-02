@@ -98,7 +98,7 @@ export function refusalMessage({ container, observed, intended, service = "db" }
       : `set ${portVar}=${observed} in this checkout's .env (or unset it when ${observed} is the default); \`just test-int\` derives its URL from it.`;
   return [
     `check-db-port: refusing to run \`${COMPOSE_LABEL} up\` — the ${label} container ${container} is running with host port ${observed}, but this checkout resolves ${portVar} to ${intended} (compose reads it from this checkout's .env or the shell; unset means ${defaultPort}).`,
-    `check-db-port: compose would RECREATE ${container} on port ${intended} — stopping at \`Created\` when ${intended} is taken, or moving the ${label}'s port and ${users} (ADR-0055).`,
+    `check-db-port: compose would RECREATE ${container} on port ${intended} — stopping at \`Created\` when ${intended} is taken, or moving the ${label}'s port and ${users}.`,
     `check-db-port: fix — ${fix}`,
     `check-db-port: to move the ${label}'s port on purpose, prefix the command with MW_SKIP_DB_PORT_CHECK=1.`,
   ].join("\n");
@@ -109,7 +109,7 @@ function unpublishedRefusalMessage({ container, intended, service }) {
   const also = service === "db" ? ` (and DATABASE_URL's port)` : "";
   return [
     `check-db-port: refusing to run \`${COMPOSE_LABEL} up\` — the ${label} container ${container} is running without a host port, but this checkout's compose config publishes ${service} on host port ${intended} (${portVar} from this checkout's .env or the shell; unset means ${defaultPort}).`,
-    `check-db-port: compose would RECREATE ${container} to publish ${intended} — it stops at \`Created\` when something else holds ${intended}, and the ${label} stays down for every checkout until it is started again (ADR-0055).`,
+    `check-db-port: compose would RECREATE ${container} to publish ${intended} — it stops at \`Created\` when something else holds ${intended}, and the ${label} stays down for every checkout until it is started again.`,
     `check-db-port: fix — \`docker ps --filter publish=${intended}\` shows what holds the port; free it, or set ${portVar}${also} to a free one.`,
     `check-db-port: then recreate the ${label} on purpose by prefixing the command with MW_SKIP_DB_PORT_CHECK=1 — this replaces the container every checkout shares.`,
   ].join("\n");

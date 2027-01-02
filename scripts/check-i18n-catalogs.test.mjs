@@ -768,7 +768,14 @@ test("rejects direct Intl calls and allows only the shared module and machine us
   assert.equal(hits.length, 7);
   assert.equal(hits.filter((hit) => hit.file.endsWith("routes/bad.tsx")).length, 6);
   assert.equal(hits.filter((hit) => hit.file.endsWith("lib/intl-format.ts")).length, 1);
-  assert.ok(hits.some((hit) => hit.message.includes("ADR-0152")));
+  const displayName = hits.find((hit) => hit.file.endsWith("lib/intl-format.ts"));
+  for (const remedy of [
+    "locations:countryName.<CC>",
+    "salary:currencyName.<CODE>",
+    "pnpm i18n:check",
+  ]) {
+    assert.ok(displayName.message.includes(remedy), displayName.message);
+  }
 });
 
 // --- English completeness has no baseline exception ------------------------

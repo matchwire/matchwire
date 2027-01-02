@@ -465,14 +465,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/production" --jq .object.sha)"; then
-            echo "::error::the production branch could not be read: production's schema stays where it is (ADR-0035)." >&2
+            echo "::error::the production branch could not be read: production's schema stays where it is." >&2
             exit 1
           fi
           relation="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${tip}...${GITHUB_SHA}" --jq .status)" || relation=unread
           case "$relation" in
             ahead | identical) echo "production can move from ${tip} to ${GITHUB_SHA}" ;;
             *)
-              echo "::error::${GITHUB_SHA} is no fast-forward of production at ${tip} (${relation}): production's schema stays where it is (ADR-0035)." >&2
+              echo "::error::${GITHUB_SHA} is no fast-forward of production at ${tip} (${relation}): production's schema stays where it is." >&2
               exit 1
               ;;
           esac
@@ -503,7 +503,7 @@ jobs:
               *) break ;;
             esac
           done
-          echo "::error::publish.yml is not green for ${GITHUB_REF_NAME} (${state}): production's schema stays where it is. Re-run this job once that run is green, or cut the next release (ADR-0035)." >&2
+          echo "::error::publish.yml is not green for ${GITHUB_REF_NAME} (${state}): production's schema stays where it is. Re-run this job once that run is green, or cut the next release." >&2
           exit 1
       - name: migrate
         # The root script's core arm prints production's bookkeeping state

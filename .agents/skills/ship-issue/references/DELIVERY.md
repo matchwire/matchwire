@@ -4,14 +4,13 @@ You are the driver. Take one issue through a draft, approval, implementation
 and merge. Then verify the result and record it. `unit` covers the work of
 each child agent and `ship-issue` the branch and the pull request (PR).
 
-Read ADR numbers here against the public matchwire ledger.
 Read `/name` as a skill invocation (`$name` in Codex). Use `agent-runtime`
 for delegation, waits and tracker writes.
 
 ## Issue intake
 
 Validate the invocation in the target checkout on entry, handoff,
-resume, scheduled starts and changes of target (ADR-0239).
+resume, scheduled starts and changes of target.
 
 `unit`, `spec` and `ship-issue` require one issue URL or number of this
 repository. `ship-issue` also accepts the exact name of a branch that a
@@ -41,8 +40,7 @@ attribute to that child. Never use `reset --hard`.
 
 Relay an issue filed during a child's work. If it covers what the child
 is about to write, the child exits with `verdict: DUPLICATE`. Add the other
-issue as a blocker, return this one to Todo and keep its claim record
-(ADR-0180).
+issue as a blocker, return this one to Todo and keep its claim record.
 
 ### Draft
 
@@ -61,7 +59,7 @@ policy for acceptance and opening the completion PR at Gate 2.
 Ask the maintainer to approve, change or hold the draft. Include the
 summary, decisions and committed path. Follow `agent-runtime` §Asking the
 maintainer and `/unit` step 5 for exclusions. Wait for approval before
-the build unless the run is unattended (ADR-0079).
+the build unless the run is unattended.
 
 A run is unattended only when the maintainer's own invocation or a scheduled
 task starts a skill that says so. Tell every child. The maintainer is then
@@ -81,7 +79,7 @@ Then act on the answer:
   Resolve wording consistency during implementation. A consistency check
   alone requires no approval.
 - **Hold.** Comment the reason and the decision that remains. Return the
-  issue to Todo. Keep the pushed draft and the claim record (ADR-0223).
+  issue to Todo. Keep the pushed draft and the claim record.
 
 Cover the full request. Do not declare requested work out of scope in a
 spec. Do it in the unit or file it.
@@ -92,7 +90,7 @@ Send `/unit <issue> build` with the approved spec.
 Give children only their procedure and the facts of the assignment:
 worktree, phase, labels and state for new issues, the exit line from
 `unit` step 9 and the branches of other active units in this run.
-Update the builders when that set changes (ADR-0184).
+Update the builders when that set changes.
 
 Collect the result, PRs, newly unblocked issues, learning and decisions
 posted to the issue. You watch CI after the builder opens the PR.
@@ -112,7 +110,7 @@ For stacks, use an ordinary watch on the lowest open layer you own.
 Start that representative first and use `--layer-only` for followers.
 Retain its identity. Before restarting or promoting a watch, reconcile
 membership and join the handles you own. Do not restart while any handle
-is unknown (ADR-0087).
+is unknown.
 
 Read the exit as described in §Liveness. Use `--ack-standing` only for
 standing events. Choose the action below from the watcher's report.
@@ -128,8 +126,7 @@ standing events. Choose the action below from the watcher's report.
   `gh run rerun`. If unnamed, use the workflow for that check. If no run
   exists on this head, close and reopen the PR once. Escalate if unresolved.
 - `review blocked` or `claude-approved is red`: the latest review of the
-  head has ended and does not approve it. Act on the reason in the line
-  (ADR-0087):
+  head has ended and does not approve it. Act on the reason it gives.
   - `no successful receipt`: the named review run left no verdict. If
     that run failed or was cancelled, follow "A review run without a
     verdict" below. The line then gives `gh run rerun <id> --failed`. If
@@ -138,7 +135,7 @@ standing events. Choose the action below from the watcher's report.
     `does not match current PR/base/diff`: no review judged this head on
     its current base. Start the `DCO` run of this head again once.
   - `review admitted`: the review passed and its status was not written.
-    Rerun the review run that the line names (ADR-0007).
+    Rerun the review run that the line names.
   - The same run and attempt as before, after you started a run again,
     whatever the reason: the line is the old review's, read before the
     new one started. Start the watch again and run nothing a second time.
@@ -163,8 +160,7 @@ annotation of the run that the line names:
 - No result or at most one turn in seconds: the model never started.
   Rerun after this infrastructure failure.
 - Investigate the diff only if the model ran and returned unusable
-  output. Split again into a stack only if review ran out of turns
-  (ADR-0004).
+  output. Split again into a stack only if review ran out of turns.
 
 ### Branches and stacks
 
@@ -174,10 +170,10 @@ annotation of the run that the line names:
   collides in this repository, choose the next free number and update
   its references in code, tests, spec and PR body. Follow `ship-issue`
   step 4 before the push. For a stack use
-  `ship-issue` step 7 in the unit worktree (ADR-0150).
+  `ship-issue` step 7 in the unit worktree.
 - When `main` advances, compare the PR and `origin/main` from their merge
   base. For shared files merge it and rerun their gates even if GitHub
-  reports `CLEAN` (ADR-0184).
+  reports `CLEAN`.
 - A stacked layer is still a draft: run `gh pr ready <n>`.
 - If `mergeStateStatus UNKNOWN` persists, follow `ship-issue` step 7.
 
@@ -192,9 +188,9 @@ annotation of the run that the line names:
   tree or `pnpm exec mw-automerge-stack <bottom>` with the installed package.
   Check merge authority for every layer first.
 - On any other event with approval, passing checks and `CLEAN`, restart
-  the watch and let automation merge (ADR-0007).
+  the watch and let automation merge.
 - Labelled `claude-approved`, required checks green, still `BLOCKED`: the
-  review App's approval is missing. Rerun the review run (ADR-0007).
+  review App's approval is missing. Rerun the review run.
 - `terminal merged`: verify and record completion as below. Investigate `closed-without-merge`
   or `error`.
 
@@ -206,27 +202,27 @@ steps before recording completion or cleaning up.
 1. Run `compound-learning` on the repair context from the builder's
    report, or on your own for a red that you repaired at Gate 2. On the
    second occurrence of a lesson, promote it to its permanent home.
-   Prefer an existing sentence (ADR-0264).
+   Prefer an existing sentence.
    Use the unit PR while open and record `learning promoted → <file>`.
    After merge, file an issue.
 2. Run `just progress-append done <key> <PR URL> '<summary>' --issue-url <issue URL> …`
-   with about 300 characters (ADR-0110). Then
+   with about 300 characters. Then
    [finish the unit](ISSUES.md#finish-a-unit) on GitHub. File any later
    check that the spec names (`/spec`).
 3. Only after merge and builder completion run
    `just worktree-clean <qualified-name> <qualified-branch>`. Report a
-   refusal and continue. Retry exit 3 later (ADR-0074).
+   refusal and continue. Retry exit 3 later.
 
 Report the PRs, filings and holds with reasons. For an unattended run
 include every decision posted on the issue. Give the question, options,
 choice and reason so the maintainer can reverse it. End by asking for held
-decisions in one message, unless the maintainer stopped the run (ADR-0079).
+decisions in one message, unless the maintainer stopped the run.
 
 ## Liveness
 
 Bind continuation and waits through `agent-runtime` before first dispatch.
 Keep a supported way to resume each unattended window. After interruption
-recover from external state (ADR-0087).
+recover from external state.
 
 ### Self-heal on every wake
 
@@ -263,10 +259,9 @@ each `pending` entry `resolved` first.
 - On stop, cancel this run's waits via `agent-runtime`. Start nothing
   again and ignore queued wakes until the maintainer personally confirms.
   A stop naming the current task ends the start of new units only. Keep each
-  active unit until its PR merges or closes (ADR-0058).
+  active unit until its PR merges or closes.
 - Declare every wait and what will end it. Start authorized continuation
-  before asking a human. Make the visible question the last action
-  (ADR-0079). For waits only you can end, use `--budget-minutes`,
+  before asking a human. Make the visible question the last action. For waits only you can end, use `--budget-minutes`,
   `--budget-polls` or a bounded settle poll. Recover lost handles on wake.
 - Keep the input on machine wakes. Use `agent-runtime` for timed waits.
 
@@ -280,13 +275,12 @@ each `pending` entry `resolved` first.
   If the recipe is stale, run `pnpm exec mw-sync-main-checkout` with the
   installed package or `node packages/harness/src/sync-main-checkout.mjs`
   in the source checkout. If that source is stale, run
-  `git fetch origin && git show origin/main:packages/harness/src/sync-main-checkout.mjs | node --input-type=module -`
-  (ADR-0179).
+  `git fetch origin && git show origin/main:packages/harness/src/sync-main-checkout.mjs | node --input-type=module -`.
 - Resolve conflicting results by comparing measured inputs. To check input
   membership, test membership directly instead of matching output text.
 - Keep waits responsive. No blocking sleep of 60 seconds or more.
 - Never delete or weaken tests to pass. Follow `/unit` step 7 for judging
-  and `/verify` (ADR-0057).
+  and `/verify`.
 - Only `just progress-append` writes results to `PROGRESS.md`. Use `done`,
   `pending` and `loop-end`. Keep waits and instructions out of the ledger.
-  `just progress-compact` keeps a rolling tail (ADR-0110).
+  `just progress-compact` keeps a rolling tail.

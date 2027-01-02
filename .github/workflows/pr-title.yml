@@ -117,5 +117,5 @@ jobs:
             echo "The title is a valid Conventional Commits header."
             exit 0
           fi
-          echo "::error::PR title is not a Conventional Commits header. Fix it with a title of this form: gh pr edit ${NUMBER} --title 'docs: explain contributor setup'. This check appends ' (#${NUMBER})' itself, and the link to the issue stays in the description. The edit re-runs this check on the same head (matchwire/matchwire docs/decisions/0005)."
+          echo "::error::PR title is not a Conventional Commits header. Fix it with a title of this form: gh pr edit ${NUMBER} --title 'docs: explain contributor setup'. This check appends ' (#${NUMBER})' itself, and the link to the issue stays in the description. The edit re-runs this check on the same head."
           exit 1

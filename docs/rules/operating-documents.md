@@ -7,7 +7,7 @@ Use this guide when you edit `AGENTS.md`, a skill under
 
 Start with [Document kinds](../README.md#document-kinds) for a new rule.
 For an existing instruction, change the file that owns the decision.
-Link to it from other documents so readers have one rule to follow (ADR-0212).
+Link to it from other documents so readers have one rule to follow.
 
 | What are you changing?                                                                                | Where to edit                                       |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -32,10 +32,11 @@ action. A short example can show which choice applies.
 
 - Make the rule usable on its own. Spell out any term that a reader would
   otherwise have to look up in an ADR.
-- End the rule with at most one reference to the ADR or issue that holds
-  its evidence. Write the action in full instead of telling readers to
-  follow an ADR. Omit the reference if the check already explains how to
-  fix the error.
+- Say who acts, when, what to do, how to verify success and how to recover
+  from failure. Keep the instructions here even if a decision record
+  explains the reasons. Omit references that only supply background.
+  Name a record when the reader needs it to perform the task, for example
+  to revise that decision.
 - Leave out reminders to double-check work the model already performs.
   They add cost without improving the result.
 - Reserve bold, capitals and phrases such as “never assume” for the words
@@ -50,11 +51,11 @@ the rule includes a number, record the measurements that justified it.
 
 Keep incident details such as dates, durations, counts, PR numbers and
 measured transcripts in the ADR or the issue. Leave the rest of the
-investigation in the spec and Git history (ADR-0212).
+investigation in the spec and Git history.
 
 ## Make room without losing meaning
 
-Keep each file below its limit. Never raise a limit (ADR-0212).
+Keep each file below its limit. Never raise a limit.
 
 | File                                                                                                         |  Limit in bytes | Check                                        |
 | ------------------------------------------------------------------------------------------------------------ | --------------: | -------------------------------------------- |
@@ -62,7 +63,7 @@ Keep each file below its limit. Never raise a limit (ADR-0212).
 | Source and installed `DELIVERY.md` and `ISSUES.md`, each `harness/.apm/skills/*/SKILL.md` and each rule file | 16,384 per file | `packages/harness/src/harness-pins.test.mjs` |
 
 If a clearer sentence needs more space, move evidence and history from
-that file into the ADR it cites. Keep the rule in a document that can
+that file into the corresponding ADR. Keep the rule in a document that can
 hold rules. At the limit, split a rule file by task or path. Retiring a
 rule is another option.
 

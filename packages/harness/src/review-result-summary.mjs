@@ -34,7 +34,7 @@ const DENIAL_SUMMARY_CAP = 320;
 /** The two statuses a rerun cannot repair; every other red keeps the step's own guidance. */
 const READINGS = {
   429: "session/rate limit; a rerun before the reset that the result text quotes fails the same way — wait, then 'gh run rerun --failed'",
-  401: "the token was rejected; reissue CLAUDE_CODE_OAUTH_TOKEN (ADR-0004), a rerun reads the same secret",
+  401: "the token was rejected; reissue CLAUDE_CODE_OAUTH_TOKEN, a rerun reads the same secret",
 };
 
 /** `-` for a missing field; strings lose control characters (U+0000–001F, U+007F) and, when capped, everything past `cap` code points. */

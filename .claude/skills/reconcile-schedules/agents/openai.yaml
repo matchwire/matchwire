@@ -1,4 +1,4 @@
 # Explicit only: Codex never invokes this skill on its own initiative, the
-# counterpart of disable-model-invocation: true in SKILL.md (ADR-0053).
+# counterpart of disable-model-invocation: true in SKILL.md.
 policy:
   allow_implicit_invocation: false

@@ -14,20 +14,19 @@ Keep private details out of all public reports below.
   that also runs `forbidden-words.test.ts`, run
   `pnpm --filter @matchwire/schema build` from that layer's checkout.
   A build left by a higher layer would put its types in the lower layer's snapshots.
-- Leave integration tests to CI's required `db-int` check (ADR-0056).
+- Leave integration tests to CI's required `db-int` check.
 - Open the PR of a UI change without the VRT baselines that it moves,
   because only CI draws them. A red `vrt` fails the required `check`, so
   the PR cannot merge without them. Harvest them as `apps/web-e2e/README.md`
   §Harvest VRT baselines from CI says and push them in that PR before you
-  report it as open, and again after a later push that moves a picture
-  (ADR-0097).
+  report it as open, and again after a later push that moves a picture.
 
 ## Record what a guard of a retired thing did (steps 4 and 6)
 
 A guard of a retired thing is a test or a check that fails when a name or a
 behaviour that a decision retired comes back. Write one line in the PR body
 when such a guard goes red on your change, at home or in CI, because the log of
-that red expires or was never kept (ADR-0264).
+that red expires or was never kept.
 
 - When the change brought the retired thing back, take it out and write the
   first line.
@@ -68,7 +67,7 @@ has used a line by then.
 
 When the PR changes a light VRT baseline of a desktop, mobile or tablet
 picture, post one pull request artifact named `screens` once the PR is open,
-and again after a push that changes a baseline (ADR-0275). Post nothing when no
+and again after a push that changes a baseline. Post nothing when no
 such baseline changed.
 
 - Run `pnpm vrt:pr-screens prepare`. In the `screens.md` it names, give each
@@ -102,7 +101,7 @@ The link is `<PR URL>/artifacts/<number in the answer>`.
 
 Use `just open-stack [--hold] <layer1> <layer2> …` bottom up, never
 `gh stack submit`. The helper opens drafts on the default branch so
-Railway can clone a complete preview for each layer (ADR-0150).
+Railway can clone a complete preview for each layer.
 
 Pass `--hold` when a hold applies. The helper labels a new bottom draft
 before it waits. For an existing bottom PR, apply any required hold

@@ -594,7 +594,7 @@ function targetLine(target, seat) {
   const spec = Object.hasOwn(SEATS, seat) ? SEATS[seat] : undefined;
   if (!spec) {
     throw inputError(
-      `unknown seat ${JSON.stringify(seat)} — use draft / filing (the filing seat targets the content about to be filed, docs/decisions/0180)`,
+      `unknown seat ${JSON.stringify(seat)} — use draft / filing (the filing seat targets the content about to be filed)`,
     );
   }
   const title = oneLine(target?.title ?? "");
@@ -771,7 +771,7 @@ function checkFiledLines(record, violations) {
   if (record.filed.length === 0 && record.filedUnavailable.length === 0) {
     violations.push({
       rule: "missing-filed",
-      message: `the record \`${record.raw}\` has no \`filed:\` line — read the issues created in the ${FILED_WINDOW_HOURS} hours before the seat with \`${FILED_COMMAND}\` and paste the output of \`pnpm exec mw-neighbor-scan\` as printed (separate lines that enter neither the pool nor the ranking, docs/decisions/0180). Use \`FILED-UNAVAILABLE: <reason>\` only when they cannot be read`,
+      message: `the record \`${record.raw}\` has no \`filed:\` line — read the issues created in the ${FILED_WINDOW_HOURS} hours before the seat with \`${FILED_COMMAND}\` and paste the output of \`pnpm exec mw-neighbor-scan\` as printed (separate lines that enter neither the pool nor the ranking). Use \`FILED-UNAVAILABLE: <reason>\` only when they cannot be read`,
     });
   }
 }
@@ -915,7 +915,7 @@ async function main() {
       `usage: pnpm exec mw-neighbor-scan < input.json
   {"repositories":["owner/repo"],"seat":"draft|filing","target":{"id","issueUrl","title","description?"},"pool":[{"id","issueUrl","title","startedAt"}],"probe":{"touching":["path"],"openPrs":<gh output>},"filed":{"issues":[{"id","issueUrl","title","createdAt"}],"excluding?":[id]},"notes?":{id:"judgement"},"verdict?":"CLEAR | OVERLAP <id> | DUPLICATE <id>"}
   in every row, ${ISSUE_KEY_HELP}; the filing seat's target has neither
-  pool = the open issues whose status is in the category started, such as In progress (ADR-0180)
+  pool = the open issues whose status is in the category started, such as In progress
   probe.openPrs = the output of \`${PROBE_COMMAND}\`, unchanged; with several repositories, concatenate their outputs
   filed.issues = the issues created in the ${FILED_WINDOW_HOURS} hours before the seat, from \`${FILED_COMMAND}\` (they enter neither the pool nor the ranking)
   this script measures the record time when it runs — the input cannot pass one
@@ -936,7 +936,7 @@ async function main() {
   // the value they passed is what got recorded.
   if (input.scannedAt !== undefined) {
     process.stderr.write(
-      "neighbor-scan: `scannedAt` is not accepted — this script measures the record time itself when it runs. Remove it from the input and run again (ADR-0180)\n",
+      "neighbor-scan: `scannedAt` is not accepted — this script measures the record time itself when it runs. Remove it from the input and run again\n",
     );
     process.exit(2);
   }
@@ -945,7 +945,7 @@ async function main() {
   // green section.
   if (input.probe == null) {
     process.stderr.write(
-      `neighbor-scan: \`probe\` is required — make one call to \`${PROBE_COMMAND}\`, pass its output as \`probe.openPrs\` and the paths you plan to touch as \`probe.touching\`. The score does not decide whether to probe (ADR-0180). Use \`"probe": {"unavailable": "<reason>"}\` only when \`gh\` cannot be used\n`,
+      `neighbor-scan: \`probe\` is required — make one call to \`${PROBE_COMMAND}\`, pass its output as \`probe.openPrs\` and the paths you plan to touch as \`probe.touching\`. The score does not decide whether to probe. Use \`"probe": {"unavailable": "<reason>"}\` only when \`gh\` cannot be used\n`,
     );
     process.exit(2);
   }
@@ -954,7 +954,7 @@ async function main() {
   // the draft run that did.
   if (input.seat === undefined || !Object.hasOwn(SEATS, input.seat)) {
     process.stderr.write(
-      'neighbor-scan: `seat` is required — pass `"seat":"draft"` or `"filing"`. `filing` is run directly before an issue is filed: its `target` is the content about to be filed (not this unit\'s own issue) and its `probe.touching` is the paths that content is based on (ADR-0180)\n',
+      'neighbor-scan: `seat` is required — pass `"seat":"draft"` or `"filing"`. `filing` is run directly before an issue is filed: its `target` is the content about to be filed (not this unit\'s own issue) and its `probe.touching` is the paths that content is based on\n',
     );
     process.exit(2);
   }
@@ -963,7 +963,7 @@ async function main() {
   // section, and the sweep is the whole of what this line adds.
   if (input.filed == null) {
     process.stderr.write(
-      `neighbor-scan: \`filed\` is required — read the issues created in the ${FILED_WINDOW_HOURS} hours before the seat time with \`${FILED_COMMAND}\` and pass them as \`"filed": {"issues": [{"id","issueUrl","title","createdAt"}], "excluding": ["an id that this session filed"]}\`; ${ISSUE_KEY_HELP}. This set enters neither the pool nor the ranking (ADR-0180). Use \`"filed": {"unavailable": "<reason>"}\` only when \`gh\` cannot be used\n`,
+      `neighbor-scan: \`filed\` is required — read the issues created in the ${FILED_WINDOW_HOURS} hours before the seat time with \`${FILED_COMMAND}\` and pass them as \`"filed": {"issues": [{"id","issueUrl","title","createdAt"}], "excluding": ["an id that this session filed"]}\`; ${ISSUE_KEY_HELP}. This set enters neither the pool nor the ranking. Use \`"filed": {"unavailable": "<reason>"}\` only when \`gh\` cannot be used\n`,
     );
     process.exit(2);
   }

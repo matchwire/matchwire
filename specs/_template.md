@@ -37,7 +37,7 @@ SYSTEM SHALL <behavior>".
 - [ ] Each criterion names what verifies it — a test, the typecheck, an existing
       check or `verify` — one verifier per behaviour (include edge and failure
       cases). For a behaviour the PR adds or changes, review breaks a named
-      existing check to see it go red (ADR-0264).
+      existing check to see it go red.
 
 ## Neighbour-unit scan
 
@@ -50,7 +50,7 @@ judgement per candidate (`notes`) and the `verdict` go in through its stdin
 ## Design compliance
 
 UI-touching work follows the design guideline `docs/design/README.md` — self-check
-against its §13 checklist (ADR-0097). If this spec touches no UI, state N/A
+against its §13 checklist. If this spec touches no UI, state N/A
 explicitly instead of deleting this section.
 
 ## Product canon compliance

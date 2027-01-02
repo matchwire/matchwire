@@ -35,6 +35,6 @@ exception. Name an owner for every open question.
   makes it wait for the first day to look (`agent-runtime`),
   whatever state the run files in, relates it to the unit and records the unit
   done. A later issue depends on the check issue only when it needs the
-  check's result (ADR-0239).
+  check's result.
 - For research only, map each issue criterion to the method and deliverable
   that answer it. Apply the template's research exceptions.

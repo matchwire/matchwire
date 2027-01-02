@@ -1128,7 +1128,7 @@ test("--push puts the patch the maintainer read on a new branch as one commit an
         "--title",
         "fix: resolve MATCHWIRE-WEB-1A2B",
         "--body",
-        "Fixes MATCHWIRE-WEB-1A2B\n\nAn isolated reader of production errors wrote this patch, and the maintainer published it (ADR-0209). The merge automation refuses this pull request: only the maintainer's own merge lands it.",
+        "Fixes MATCHWIRE-WEB-1A2B\n\nAn isolated reader of production errors wrote this patch, and the maintainer published it. The merge automation refuses this pull request: only the maintainer's own merge lands it.",
       ],
       ["issue", "comment", "7", "-R", QUEUE, "--body-file", "-"],
     ],

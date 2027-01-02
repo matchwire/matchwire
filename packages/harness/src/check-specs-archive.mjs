@@ -110,7 +110,7 @@ export function checkSpecsArchive(root) {
       violations.push({
         file,
         rule: "terminal-status",
-        message: `a spec with the terminal status \`${status}\` is still in the specs/ root — the PR that ships it moves it to specs/archive/ with \`git mv\` (matchwire/matchwire ADR-0112)`,
+        message: `a spec with the terminal status \`${status}\` is still in the specs/ root — the PR that ships it moves it to specs/archive/ with \`git mv\``,
       });
     } else if (!KNOWN_STATUSES.includes(status.toLowerCase())) {
       violations.push({

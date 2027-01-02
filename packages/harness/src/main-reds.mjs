@@ -116,7 +116,7 @@ export const PUSH_RED_CONCLUSIONS = ["failure", "timed_out", "startup_failure"];
 export const UNREAD_WORKFLOWS = new Map([
   [
     "claude-review.yml",
-    "its red run is a review that failed closed on one pull request, and that pull request's owner reads it (ADR-0004)",
+    "its red run is a review that failed closed on one pull request, and that pull request's owner reads it",
   ],
 ]);
 /** What a job name's tag is replaced by in the key of a run a tag started. */

@@ -200,7 +200,7 @@ export function judgeSyncChildCalls(calls, opaqueLedger) {
   for (const call of calls) {
     if (call.input && !call.timeout) {
       findings.push(
-        `${call.file}:${call.line}: ${call.name} hands the child stdin (\`input\`) without \`timeout\` in the same options object — write the timeout at the call (docs/decisions/0178)`,
+        `${call.file}:${call.line}: ${call.name} hands the child stdin (\`input\`) without \`timeout\` in the same options object — write the timeout at the call`,
       );
     }
   }

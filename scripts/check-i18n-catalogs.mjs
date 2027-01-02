@@ -304,7 +304,7 @@ function checkSweptNamespaceEntries(allowlist, violations) {
         file: "scripts/check-i18n-catalogs.mjs",
         line: 1,
         rule: "retired-scout-vocab",
-        message: `an allowlist entry points into a namespace that is swept whole: ${id} — interestRoom takes no exception (ADR-0172 §6-3)`,
+        message: `an allowlist entry points into a namespace that is swept whole: ${id} — interestRoom takes no exception`,
       });
     }
   }
@@ -361,7 +361,7 @@ export function checkRetiredScoutVocab(catalogs, allowlist = RETIRED_SCOUT_VOCAB
           file: `${LOCALES_DIR}/${locale}/${namespace}.json`,
           line: 1,
           rule: "retired-scout-vocab",
-          message: `retired word "${hit}" is still in ${namespace}:${key} — its successor is chat/チャット/聊天 (ADR-0172 §1)`,
+          message: `retired word "${hit}" is still in ${namespace}:${key} — its successor is chat/チャット/聊天`,
         });
       }
     }
@@ -1021,7 +1021,8 @@ export function checkIntlFormatting(root) {
     const patterns = [
       {
         pattern: displayNameConstruction,
-        message: "do not call Intl.DisplayNames directly — use the generated catalog from ADR-0152",
+        message:
+          "do not call Intl.DisplayNames directly — use locations:countryName.<CC> or salary:currencyName.<CODE>. Leave the generated catalogs unchanged and rerun pnpm i18n:check",
       },
     ];
     if (!isBoundaryModule) {

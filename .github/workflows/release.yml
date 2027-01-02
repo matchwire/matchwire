@@ -120,7 +120,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           fail() {
-            echo "::error::release: $1 No release was made (ADR-0041)."
+            echo "::error::release: $1 No release was made."
             exit 1
           }
           read_api() { GH_TOKEN="$READ_TOKEN" gh api "$@" 2> /dev/null; }
@@ -140,7 +140,7 @@ jobs:
           # gh's error names the rule or the permission that refused. An answer
           # that was lost on the way can hide a release that GitHub did make.
           if ! gh api --method POST "repos/${REPO}/releases" -f "tag_name=v${version}" -f "target_commitish=${GITHUB_SHA}" -f "name=v${version}" -f "body=${notes}" > /dev/null; then
-            echo "::error::release: GitHub did not confirm the release v${version}. Read the releases and the tags before another run (ADR-0041)."
+            echo "::error::release: GitHub did not confirm the release v${version}. Read the releases and the tags before another run."
             exit 1
           fi
           echo "release: v${version} is released on ${GITHUB_SHA}"
@@ -192,7 +192,7 @@ jobs:
           PENDING='.[] | select(.merged_at != null and .head.repo.full_name == .base.repo.full_name and any(.labels[]; .name == "autorelease: pending"))
             | [.number, .head.sha, .merge_commit_sha] | @tsv'
           fail() {
-            echo "::error::release: $1 No tag was made (ADR-0041)."
+            echo "::error::release: $1 No tag was made."
             exit 1
           }
           sha() { case "$1" in "" | *[!0-9a-f]*) return 1 ;; esac && [ "${#1}" -eq 40 ]; }
@@ -256,7 +256,7 @@ jobs:
               waited_for="${waited_for:+${waited_for} and }${name}"
               if [ "$reset" -gt "$wait_until" ]; then wait_until="$reset"; fi
             elif [ "$left" -eq 0 ]; then
-              echo "::error::release: the token's ${name} quota is used up and resets at $(iso "$reset"), $((away / 60)) minutes away, longer than the $((MAX_WAIT / 60)) minutes this job waits. release-please was not called; the next push to main picks up what this run would have done (ADR-0041)."
+              echo "::error::release: the token's ${name} quota is used up and resets at $(iso "$reset"), $((away / 60)) minutes away, longer than the $((MAX_WAIT / 60)) minutes this job waits. release-please was not called; the next push to main picks up what this run would have done."
               exit 1
             fi
           done
@@ -324,7 +324,7 @@ jobs:
             true) echo "current=true" >> "$GITHUB_OUTPUT" ;;
             false)
               echo "current=false" >> "$GITHUB_OUTPUT"
-              echo "::notice::v${version} has no tag yet: the next release PR waits for it (ADR-0041)"
+              echo "::notice::v${version} has no tag yet: the next release PR waits for it"
               ;;
             *)
               echo "::error::could not read whether v${version} has a tag"
@@ -377,7 +377,7 @@ jobs:
               waited_for="${waited_for:+${waited_for} and }${name}"
               if [ "$reset" -gt "$wait_until" ]; then wait_until="$reset"; fi
             elif [ "$left" -eq 0 ]; then
-              echo "::error::release: the token's ${name} quota is used up and resets at $(iso "$reset"), $((away / 60)) minutes away, longer than the $((MAX_WAIT / 60)) minutes this job waits. release-please was not called; the next push to main picks up what this run would have done (ADR-0041)."
+              echo "::error::release: the token's ${name} quota is used up and resets at $(iso "$reset"), $((away / 60)) minutes away, longer than the $((MAX_WAIT / 60)) minutes this job waits. release-please was not called; the next push to main picks up what this run would have done."
               exit 1
             fi
           done
@@ -420,7 +420,7 @@ jobs:
           # GitHub can quote a title or a branch, so only plain characters reach the log.
           plain() { tr -cd '[:alnum:] .,()_=-' | cut -c1-300; }
           fail() {
-            echo "::error::release: $1 Nothing was landed. Re-run this job, or wait for the next green CI run on main (ADR-0041)."
+            echo "::error::release: $1 Nothing was landed. Re-run this job, or wait for the next green CI run on main."
             exit 1
           }
           wait_for_newer() {

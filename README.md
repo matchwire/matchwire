@@ -206,7 +206,7 @@ than `evals`, together with `apps/web`, to the org-private GitHub Packages npm
 registry at the release's version. They are not on a public registry, so run
 Matchwire from source.
 The official market's images take the Enterprise Edition from that registry at build
-time, by exact version, as build arguments (`docs/decisions/0249`).
+time, by exact version, as build arguments.
 See [the package map](packages/README.md) for where to make a change, and
 [architecture decisions](docs/decisions/README.md) for the reasoning behind the
 boundaries. Deployment configuration for self-hosting lives in [docker/](docker/README.md);

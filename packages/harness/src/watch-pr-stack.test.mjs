@@ -77,7 +77,7 @@ test("a sibling layer holding an opt-out label suppresses the stall and names th
   assert.match(result.stdout, HOLD_LINE);
   assert.match(
     result.stdout,
-    /stack 7 held for 3 polls — #11 carries opt-out label "do-not-merge" \(holds it and every layer above\); a native stack merges whole \(ADR-0150\)/,
+    /stack 7 held for 3 polls — #11 carries opt-out label "do-not-merge" \(holds it and every layer above\); a native stack merges whole/,
   );
   assert.equal(holds(result.stdout).length, 1, result.stdout);
   assert.deepEqual(terminalLines(result.stdout), ["watch-pr: #12 terminal merged"]);
@@ -552,7 +552,7 @@ test("a sibling layer whose CI is still running suppresses the stall and names t
   assert.doesNotMatch(result.stdout, /mw-automerge-stack 12/);
   assert.match(
     result.stdout,
-    /stack 7 held for 3 polls — #11 has checks pending \[db-int\]; a native stack merges whole \(ADR-0150\)/,
+    /stack 7 held for 3 polls — #11 has checks pending \[db-int\]; a native stack merges whole/,
   );
   assert.equal(holds(result.stdout).length, 1, result.stdout);
   assert.deepEqual(terminalLines(result.stdout), ["watch-pr: #12 terminal merged"]);
@@ -610,7 +610,7 @@ test("a sibling's forgiven CANCELLED row under a REQUIRED name is a named hold, 
   assert.doesNotMatch(result.stdout, /automerge stalled/);
   assert.match(
     result.stdout,
-    /stack 7 held for 3 polls — #11 cancelled required row on #11: mutation; a native stack merges whole \(ADR-0150\)/,
+    /stack 7 held for 3 polls — #11 cancelled required row on #11: mutation; a native stack merges whole/,
   );
   assert.equal(holds(result.stdout).length, 1, result.stdout);
   assert.deepEqual(terminalLines(result.stdout), ["watch-pr: #12 terminal merged"]);

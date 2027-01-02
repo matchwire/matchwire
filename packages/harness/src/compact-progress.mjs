@@ -107,7 +107,7 @@ function plan(text) {
   if (archived.length === 0) return null;
 
   const stamp = new Date().toISOString().slice(0, 10);
-  const header = `${HEADER_PREFIX} rolling tail (ADR-0110) — full history: ${ARCHIVE_NAME} on this machine + merged PR bodies; last compacted ${stamp} (${archived.length} lines archived)`;
+  const header = `${HEADER_PREFIX} rolling tail — full history: ${ARCHIVE_NAME} on this machine + merged PR bodies; last compacted ${stamp} (${archived.length} lines archived)`;
   return {
     archived,
     liveText: `${[header, ...carried, ...entries.slice(cut)].join("\n")}\n`,

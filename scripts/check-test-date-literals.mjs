@@ -253,9 +253,9 @@ export function checkTestDateLiterals(root, { now = new Date() } = {}) {
 /** The one-line verdict for a violation, by kind (the file:line prefix is the caller's). */
 function describeViolation(v) {
   if (v.kind === "future") {
-    return `future date literal \`${v.literal}\` at run time (UTC) — a real-clock test must not carry a date that expires (ADR-0140)`;
+    return `future date literal \`${v.literal}\` at run time (UTC) — a real-clock test must not carry a date that expires`;
   }
-  return `past date literal \`${v.literal}\` within ${RECENT_PAST_WINDOW_DAYS} days before the run day (UTC) — a fixed "today" read through a floor of now − N days drops out N days later, and the whole lane fails (ADR-0140)`;
+  return `past date literal \`${v.literal}\` within ${RECENT_PAST_WINDOW_DAYS} days before the run day (UTC) — a fixed "today" read through a floor of now − N days drops out N days later, and the whole lane fails`;
 }
 
 const FIX_HINTS = [

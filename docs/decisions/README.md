@@ -29,11 +29,11 @@ These ADRs are the **durable, self-contained record of why each tool and
 framework was chosen** — they must make sense on their own, even after any
 external issue tracker is disconnected. When you make a non-trivial tooling or
 architecture decision, add an ADR here (with the alternative considered and the
-reason). An ADR holds no rule: the rule that a decision produces is written in
-a document that holds rules, which cites the ADR as its reason, and
-[`docs/README.md` §Document kinds](../README.md#document-kinds) says which
-documents those are and where a new rule goes. Agents follow the rule where it
-is written; whoever changes it, or wants to know why it stands, reads the ADR.
+reason). Write the resulting rule in the document that owns it, as
+[`docs/README.md` §Document kinds](../README.md#document-kinds) explains.
+Keep the rule out of the ADR. Readers should be able to follow the rule
+without consulting its history. Read the record to revise the decision
+or understand its rationale.
 
 The core was developed in a private repository until 0.1.0. A bare pull request
 or issue number, a commit, a workflow run or an earlier release version in an
