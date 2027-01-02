@@ -166,9 +166,9 @@ its quota until a card is answered or lapses. A person who turns to side work
 alone stays in matching and keeps the cards already drawn. An unanswered
 proposal stays with the person, also when the card that carried it is hidden,
 and a person who had already said interested stays with the company. The company
-is told no reason, because its surfaces never disclose the intentions. Closing
-the cards for good was rejected, because a switch made by mistake would destroy
-the person's matches.
+is told no reason, because the reason would disclose an intention that the
+person has not shown it. Closing the cards for good was rejected, because a
+switch made by mistake would destroy the person's matches.
 
 Without profile material or a work location the scan does not run, so there are
 no cards; the existing empty states for those two cases stay.
