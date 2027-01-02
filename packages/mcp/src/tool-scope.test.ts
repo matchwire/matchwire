@@ -695,7 +695,7 @@ describe("registry realm declarations", () => {
 });
 
 describe("registry binding declarations", () => {
-  it('binding: "required" is exactly the 66 person-subject tools', () => {
+  it('binding: "required" covers exactly the tools that require a bound person', () => {
     const required = productTools
       .filter((tool) => tool.subject.binding === "required")
       .map((tool) => tool.name)
