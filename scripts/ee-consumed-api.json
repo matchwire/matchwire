@@ -311,6 +311,7 @@
       "callerOrganization",
       "createMcpServer",
       "defineTool",
+      "discoveryExclusion",
       "editionTools",
       "employerViewer",
       "listCursorInput",

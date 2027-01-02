@@ -370,10 +370,10 @@ export const matchTool = defineTool({
   title: "Match candidates and jobs",
   description:
     "Match a person to jobs across the market or a company's job to candidates, ranked by " +
-    "content. A person supplies no id or their own personId and sees their full document. A " +
-    "company supplies only jobId. Its staff appear only if open to a move. Without a full " +
-    "disclosure grant the company sees an anonymous document without basics. Each result " +
-    "records an impression. " +
+    "content. A person supplies no id or their own personId and sees their full document but " +
+    "no paused jobs. A company supplies only jobId. Its staff appear only if open to a move. " +
+    "Without a full disclosure grant the company sees an anonymous document without basics. " +
+    "Each result records an impression. " +
     OCCUPATION_ID_SENTENCE,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
@@ -430,6 +430,7 @@ export const matchTool = defineTool({
           await matchJobsForPerson(ctx.db, null, {
             personId: input.personId,
             ...options,
+            isOrganizationExcluded: discoveryExclusion,
           })
         : await matchPersonsForJob(ctx.db, employerViewer(ctx.viewer), {
             jobId,
@@ -549,8 +550,8 @@ export const recommendJobsTool = defineTool({
     "ranked results with explanations and the person's full document. Preferences are not " +
     "filters. Use search_job_postings for filters or list_jobs_in_frame for saved " +
     "preferences. An indexed profile, work or education and a desired location are required " +
-    "for results. Refusals, private conditions, the current employer and running selections " +
-    "exclude jobs. Each result records an impression. " +
+    "for results. Refusals, private conditions, the current employer, running selections " +
+    "and company or job pauses exclude jobs. Each result records an impression. " +
     OCCUPATION_ID_SENTENCE,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
@@ -579,6 +580,7 @@ export const recommendJobsTool = defineTool({
         viewerToken: ctx.viewer.viewerToken,
         surface: "mcp:job-recommend",
         limit,
+        isOrganizationExcluded: discoveryExclusion,
       }),
     );
     if (proposals.length === 0) {

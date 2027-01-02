@@ -1,7 +1,7 @@
 {
   "name": "recommend_jobs",
   "title": "Recommend jobs for a person",
-  "description": "Find published jobs by similarity to the person's profile text. Start with this for ranked results with explanations and the person's full document. Preferences are not filters. Use search_job_postings for filters or list_jobs_in_frame for saved preferences. An indexed profile, work or education and a desired location are required for results. Refusals, private conditions, the current employer and running selections exclude jobs. Each result records an impression. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
+  "description": "Find published jobs by similarity to the person's profile text. Start with this for ranked results with explanations and the person's full document. Preferences are not filters. Use search_job_postings for filters or list_jobs_in_frame for saved preferences. An indexed profile, work or education and a desired location are required for results. Refusals, private conditions, the current employer, running selections and company or job pauses exclude jobs. Each result records an impression. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
   "inputSchema": {
     "type": "object",
     "properties": {

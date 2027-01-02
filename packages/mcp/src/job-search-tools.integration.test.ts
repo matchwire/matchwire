@@ -13,7 +13,13 @@ import {
   setJobAssigneeOnly,
   setPersonLocale,
 } from "@matchwire/db";
-import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
+import {
+  createTestDb,
+  first,
+  setRecruitmentForTest,
+  type TestDb,
+  truncateAll,
+} from "@matchwire/db/testing";
 import {
   CANDIDATE_PROFILE_VERSION,
   type CandidateProfile,
@@ -587,6 +593,51 @@ describe("recommend_jobs", () => {
     }
     expect(await storedImpressions()).toHaveLength(0);
   });
+});
+
+describe("recommend_jobs and match leave out the jobs that take no new interest", () => {
+  afterEach(async () => {
+    await restoreCommunityEdition();
+  });
+
+  it.each(["recommend_jobs", "match"])(
+    "%s as the person: a stopped company's job, a stopped job and a job on hold take no place from an open one at any limit, and none is logged",
+    async (tool) => {
+      const text = "Realtime ingestion pipelines in TypeScript.";
+      const person = await seedPerson(resume(text));
+      const stoppedOrg = first(
+        await t.db.insert(organizations).values({ name: "stopped organization" }).returning(),
+      ).id;
+      await seedJob(posting(text), { organization: stoppedOrg });
+      const stopped = await seedJob(posting(text));
+      const onHold = await seedJob(posting(text));
+      const open = await seedJob(posting("Keeps the ledger tidy."));
+      await warm();
+      await setRecruitmentForTest(t.db, { organizationId, jobId: onHold.id }, "on_hold");
+      const { asked } = await loadPausedOrganizations((id) => id === stoppedOrg, [stopped.id]);
+
+      const { client, close } = await connectedClient(asPerson(person.id));
+      try {
+        for (const limit of [10, 2, 1]) {
+          asked.length = 0;
+          const result = await call(client, tool, { personId: person.id, limit });
+          expect(result.isError).toBeFalsy();
+          expect(
+            proposalsOf(result).map((proposal) => proposal.itemRef),
+            `limit ${limit}`,
+          ).toEqual([open.id]);
+          expect(asked.sort()).toEqual([organizationId, stoppedOrg].sort());
+        }
+      } finally {
+        await close();
+      }
+      expect((await storedImpressions()).map((row) => row.itemRef)).toEqual([
+        open.id,
+        open.id,
+        open.id,
+      ]);
+    },
+  );
 });
 
 describe("recommend_jobs empty-result degradation", () => {

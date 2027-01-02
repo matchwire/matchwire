@@ -76,7 +76,11 @@ impressions write (ADR-0072).
   without a requisition is open (ADR-0089). `match` called for such a job by
   the company's own staff refuses with `not_accepting` instead of returning an
   empty list, which would read as "nobody fits". When the job reopens, the next
-  serve includes it again.
+  serve includes it again. For a candidate, the engine also drops a job that is
+  unpublished or not recruiting from the stored ranking before the limit
+  applies, because such a job would otherwise take a place from one the
+  candidate can answer. The seam still decides what is shown, because a job can
+  stop between the two reads.
 - **Future eligibility rules compose at the same seam.** The pass/decline
   gates (the adjudication's P1-1: candidate-side refusals and the three
   see-off reasons with their release conditions) extend `matchEligibilitySql`

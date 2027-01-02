@@ -8,7 +8,7 @@ export {
   toolCredentialOf,
 } from "./auth";
 export { callerOrganization, employerViewer } from "./employer-viewer";
-export { matchingPauseRefusal } from "./matching-pause";
+export { discoveryExclusion, matchingPauseRefusal } from "./matching-pause";
 export {
   type ArrayPage,
   DEFAULT_LIST_LIMIT,

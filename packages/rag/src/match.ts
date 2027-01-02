@@ -5,7 +5,9 @@ import {
   candidateProfileFilterConditions,
   chunks as chunksTable,
   type ImpressionInput,
+  type IsOrganizationExcluded,
   jobOrganizationCondition,
+  jobRecruitingSql,
   jobVersions,
   jobs,
   type MatchRankingRow,
@@ -60,7 +62,8 @@ import type { ChunkSource } from "./types";
  * Pipeline (each stage a separately exported / injectable step):
  *
  *   read (one transaction: the source document, the source's stored forward
- *     ranking — rank order, at most the precompute depth — and, in ONE `IN`
+ *     ranking — rank order, at most the precompute depth, and for a person
+ *     only the jobs that take new interest now — and, in ONE `IN`
  *     query, the source's standing in each of those counterparts' OWN stored
  *     rankings: the reverse evidence; plus the source's chunk text for the
  *     rerank seam's query — zero embedding calls)
@@ -156,6 +159,14 @@ interface MatchInputBase {
 
 export interface MatchJobsForPersonInput extends MatchInputBase {
   personId: string;
+  /**
+   * Whether a job's organization takes new relationships now, as the caller
+   * answers it (ADR-0133). Each owner in the stored ranking is asked once,
+   * inside the read's transaction. A set excludes only those jobs of that
+   * owner. The excluded jobs leave before `limit` applies, so they never take
+   * the place of a job that accepts interest. Absent = nothing is asked.
+   */
+  isOrganizationExcluded?: IsOrganizationExcluded;
 }
 
 export interface MatchPersonsForJobInput extends MatchInputBase {
@@ -721,11 +732,11 @@ export function bm25QueryFrom(text: string): string {
  * organization — the organization axis lives in the viewer seam's staff arm,
  * which this face does not have. A missing / erased person, or one whose
  * ranking is not computed yet (`matchDegradation` says which),
- * returns `[]` without throwing and logs nothing. Published postings only:
- * a job unpublished after indexing (chunks still present until reindex
- * converges) is dropped at load time before impressions, providing a belt
- * over the zero-chunks brace. The engine eligibility rule (ADR-0136) rides
- * the same load: while the person holds an ACTIVE candidacy with an
+ * returns `[]` without throwing and logs nothing. A job that is unpublished,
+ * not recruiting or excluded by `isOrganizationExcluded` leaves the stored
+ * ranking before `limit` applies. The counterpart load checks publication and
+ * recruitment again before impressions. The engine eligibility rule (ADR-0136)
+ * rides the same load: while the person holds an ACTIVE candidacy with an
  * organization, that organization's other jobs are never proposed.
  * Active learned / fairness stages break descending-score order (displayed scores stay combined).
  *
@@ -784,6 +795,26 @@ export async function matchJobsForPerson(
         if ((profile.desiredLocations?.length ?? 0) === 0) return undefined;
         return profile;
       },
+      admitCounterparts: async (tx, jobIds) => {
+        const rows = await tx
+          .select({ id: jobs.id, organizationId: jobs.organizationId })
+          .from(jobs)
+          .where(and(inArray(jobs.id, jobIds), isNotNull(jobs.publishedAt), jobRecruitingSql()));
+        const { isOrganizationExcluded } = input;
+        if (isOrganizationExcluded === undefined) return new Set(rows.map((row) => row.id));
+        const exclusions = new Map<string, boolean | ReadonlySet<string>>();
+        for (const organizationId of new Set(rows.map((row) => row.organizationId))) {
+          exclusions.set(organizationId, await isOrganizationExcluded(organizationId, tx));
+        }
+        return new Set(
+          rows
+            .filter(({ id, organizationId }) => {
+              const excluded = exclusions.get(organizationId);
+              return !excluded || (excluded !== true && !excluded.has(id));
+            })
+            .map((row) => row.id),
+        );
+      },
       loadCounterparts: async (tx, ownerIds) => {
         const rows = await tx
           .select({ id: jobs.id, posting: jobs.posting, organizationName: organizations.name })
@@ -799,11 +830,10 @@ export async function matchJobsForPerson(
               // viewer's discriminant — restoring a narrowing here means
               // claiming this serve is a staff face, which it is not.
               jobOrganizationCondition(CANDIDATE_OR_ENGINE_VIEWER, null),
-              // Published only: in the unpublish→reindex
-              // convergence window a retracted posting still has chunks, so
-              // retrieval can rank it — drop it here, before the returned set
-              // is logged (logged = shown). A dropped job is skipped like an
-              // erased counterpart, so the result may fall below `limit`.
+              // Published only, checked again: a job can be unpublished after
+              // `admitCounterparts` read it. Drop it here, before the returned
+              // set is logged (logged = shown). A dropped job is skipped like
+              // an erased counterpart, so the result may fall below `limit`.
               isNotNull(jobs.publishedAt),
               // Engine eligibility (ADR-0136/0137, default-on, no caller
               // opt-out): the active-candidacy and candidate-refusal gates
@@ -1005,6 +1035,12 @@ interface DirectionSpec<SDoc, CDoc> {
   exposureContext?: Record<string, unknown>;
   /** Load + parse the source owner's canonical document; `undefined` = invisible. */
   loadSourceDoc(tx: Transaction): Promise<SDoc | undefined>;
+  /**
+   * The stored counterparts that may take a place within `limit`. Absent = all
+   * of them. `loadCounterparts` still decides what is shown, because a
+   * counterpart can change after this read.
+   */
+  admitCounterparts?(tx: Transaction, ownerIds: string[]): Promise<ReadonlySet<string>>;
   /** Load + parse the counterpart rows for the final owner ids — the LIVE predicates ride here. */
   loadCounterparts(
     tx: Transaction,
@@ -1033,7 +1069,11 @@ async function matchCounterparts<SDoc, CDoc>(
   const plan = await withTransaction(db, async (tx) => {
     const sourceDoc = await spec.loadSourceDoc(tx);
     if (sourceDoc === undefined) return undefined;
-    const rows = await readForwardRankings(tx, spec.rankingSource);
+    const stored = await readForwardRankings(tx, spec.rankingSource);
+    if (stored.length === 0) return undefined;
+    const admitted = await spec.admitCounterparts?.(tx, stored.map(counterpartId));
+    const rows =
+      admitted === undefined ? stored : stored.filter((row) => admitted.has(counterpartId(row)));
     if (rows.length === 0) return undefined;
     const sourceChunks = await tx
       .select({ text: chunksTable.text })
@@ -1050,8 +1090,9 @@ async function matchCounterparts<SDoc, CDoc>(
     const reverse = new Map(standings.map((row) => [counterpartId(row), row.forwardScore]));
     return { sourceDoc, sourceChunks, rows, reverse };
   });
-  // A missing or erased owner — or one whose ranking is not computed yet —
-  // returns `[]` and logs nothing; an erased person must leave no new trace.
+  // A missing or erased owner, one whose ranking is not computed yet and one
+  // whose stored counterparts were all left out return `[]` and log nothing.
+  // An erased person must leave no new trace.
   if (plan === undefined) return [];
 
   const { rows } = plan;
@@ -1156,9 +1197,10 @@ async function matchCounterparts<SDoc, CDoc>(
   for (const owner of finalOwners) {
     const counterpart = counterparts.get(owner.id);
     const score = scoreByOwner.get(owner.id);
-    // Erased / unpublished / excluded between the stored ranking and now:
-    // dropped here, BEFORE the impressions write, so the result may
-    // under-fill `limit` (nothing is promoted to fill it).
+    // Erased, unpublished or no longer recruiting since the ranking was read,
+    // or excluded by a rule of the final load: dropped here, BEFORE the
+    // impressions write, so the result may under-fill `limit` (nothing is
+    // promoted to fill it).
     if (counterpart === undefined || score === undefined) continue;
     kept.push({
       ownerId: owner.id,
