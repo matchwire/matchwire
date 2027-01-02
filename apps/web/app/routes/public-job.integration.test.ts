@@ -1,4 +1,4 @@
-import { closeDb, organizations } from "@matchwire/db";
+import { closeDb, organizations, renameOrganization } from "@matchwire/db";
 import { createTestDb, first, type TestDb, truncateAll } from "@matchwire/db/testing";
 import { sql } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
@@ -83,6 +83,26 @@ async function load(jobId: string) {
   return result as { type?: string; data?: unknown; init?: ResponseInit };
 }
 
+it("updates the page, document title and structured data at the same URL after a rename", async () => {
+  const jobId = await seedJob("open");
+  const expected = (name: string) => ({
+    canonicalUrl: expect.stringContaining(`/public/jobs/${jobId}`),
+    model: {
+      jobId,
+      view: { hiringOrganization: { name, address: READY.hiringOrganization.address } },
+    },
+    head: {
+      title: `${READY.title} — ${name} — matchwire`,
+      jsonLd: { hiringOrganization: { name } },
+    },
+  });
+  const before = await load(jobId);
+  expect(before).toMatchObject(expected("owner"));
+  await renameOrganization(t.db, { organizationId: org }, { name: "River Works" });
+  const after = await load(jobId);
+  expect(after).toMatchObject(expected("River Works"));
+});
+
 describe("public-job loader — the stated arms (AC4, server half)", () => {
   it("a closed seat throws the 410 with the two names and the localized document title", async () => {
     const jobId = await seedJob("closed");
@@ -91,7 +111,7 @@ describe("public-job loader — the stated arms (AC4, server half)", () => {
       data: {
         face: "closed",
         title: READY.title,
-        organizationName: READY.hiringOrganization.name,
+        organizationName: "owner",
         documentTitle: "Recruitment for this job has ended | matchwire",
       },
     });
@@ -103,7 +123,7 @@ describe("public-job loader — the stated arms (AC4, server half)", () => {
     expect(result.data).toEqual({
       face: "paused",
       title: READY.title,
-      organizationName: READY.hiringOrganization.name,
+      organizationName: "owner",
       documentTitle: "This job is not recruiting right now | matchwire",
     });
     const loaderHeaders = new Headers(result.init?.headers);

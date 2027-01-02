@@ -42,8 +42,8 @@ const listedPosting = (title: string, orgName: string) =>
  * `count` listed jobs under the seeded organization, the way the shipped
  * system leaves a granted internet listing (the VRT seed's shape): the
  * published job, its one version, and the `indexable` permission with an
- * open-ended deadline. The company name on the cards is this walk's own (a
- * posting field, not an organizations row). Listing dates descend by index
+ * open-ended deadline. The posting stores a different name from the
+ * organization shown on the cards. Listing dates descend by index
  * so the index's order is fixed. The organization is the first one, the way
  * `personByEmail` resolves it — the setup seeds exactly one.
  */

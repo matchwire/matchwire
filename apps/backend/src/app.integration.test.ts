@@ -106,12 +106,12 @@ function resume(): CandidateProfile {
   });
 }
 
-function posting(): JobPosting {
+function posting(employerName = "matchwire"): JobPosting {
   return jobPostingSchema.parse({
     schemaVersion: JOB_POSTING_VERSION,
     title: "Frontend Craftsperson",
     description: SUMMARY,
-    hiringOrganization: { name: "matchwire" },
+    hiringOrganization: { name: employerName },
     skills: [SKILL],
   });
 }
@@ -212,6 +212,7 @@ afterAll(async () => {
 
 interface Organization {
   id: string;
+  name: string;
   personId: string;
   /** The person's opaque subject_token — the impressions itemRef (ADR-0064). */
   personToken: string;
@@ -254,6 +255,7 @@ async function seedOrg(name: string, subjectToken: string): Promise<Organization
   });
   return {
     id: organization,
+    name,
     personId: person.id,
     personToken: person.subjectToken,
     jobId: job.id,
@@ -385,9 +387,9 @@ async function mintStaffOAuthToken(
  * is the posting's owner even when the reader belongs elsewhere (or, for a
  * candidate, nowhere at all).
  */
-function jobOwnerOf(itemRef: string): string {
-  if (itemRef === orgA.jobId) return orgA.id;
-  if (itemRef === orgB.jobId) return orgB.id;
+function jobOwnerOf(itemRef: string | undefined): Organization {
+  if (itemRef === orgA.jobId) return orgA;
+  if (itemRef === orgB.jobId) return orgB;
   throw new Error(`not a seeded job ref: ${itemRef}`);
 }
 
@@ -455,7 +457,10 @@ describe("organization scoping end-to-end over /mcp", () => {
         .object({ proposals: z.array(matchProposalSchema) })
         .parse(result.structuredContent);
       expect(proposals).toHaveLength(2);
-      for (const proposal of proposals) expect(proposal.job).toEqual(posting());
+      // Both saved postings are identical. The employer name follows the job's owner.
+      for (const proposal of proposals) {
+        expect(proposal.job).toEqual(posting(jobOwnerOf(proposal.itemRef).name));
+      }
       expect(proposals.map((proposal) => proposal.itemRef).sort()).toEqual(
         [orgA.jobId, orgB.jobId].sort(),
       );
@@ -467,7 +472,7 @@ describe("organization scoping end-to-end over /mcp", () => {
     expect(logged).toHaveLength(2);
     for (const row of logged) {
       expect(row).toMatchObject({
-        organizationId: jobOwnerOf(row.itemRef),
+        organizationId: jobOwnerOf(row.itemRef).id,
         viewerToken: orgA.personToken,
         surface: "mcp:match",
       });
@@ -520,7 +525,7 @@ describe("organization scoping end-to-end over /mcp", () => {
       for (const row of logged) {
         expect(row).toMatchObject({ surface: "mcp:search", viewerToken: subject, itemKind: "job" });
         expect([orgA.jobId, orgB.jobId]).toContain(row.itemRef);
-        expect(row.organizationId).toBe(jobOwnerOf(row.itemRef));
+        expect(row.organizationId).toBe(jobOwnerOf(row.itemRef).id);
       }
       expect(logged.map((row) => row.itemRef).sort()).toEqual([orgA.jobId, orgB.jobId].sort());
       const personTokens = [orgA.personToken, orgB.personToken];

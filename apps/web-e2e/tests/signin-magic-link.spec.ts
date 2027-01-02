@@ -188,9 +188,9 @@ test("Reloading /welcome after first verification keeps returnTo through setup",
 /**
  * A public, externally listed job (the D-079 face) on this lane: externally
  * ready posting, one version row, an indexable permission in date, the
- * implicit open seat. Returns the job id the entrance's returnTo names.
+ * implicit open seat. Keep the saved name distinct from the owner's current name.
  */
-async function seedPublicJob(): Promise<string> {
+async function seedPublicJob(): Promise<{ jobId: string; organizationName: string }> {
   const posting = {
     schemaVersion: JOB_POSTING_VERSION,
     title: "Larch Software Engineer",
@@ -204,11 +204,13 @@ async function seedPublicJob(): Promise<string> {
     laborConditions: { placeOfWork: "1-1-1 Roppongi, Minato, Tokyo" },
   };
   return await withDbAt(E2E_ORG_SIGNUP_DATABASE_URL, async (client) => {
-    const org = await client.query<{ id: string }>(
-      `SELECT id FROM organizations ORDER BY created_at LIMIT 1`,
+    const org = await client.query<{ id: string; name: string }>(
+      `SELECT id, name FROM organizations ORDER BY created_at LIMIT 1`,
     );
-    const orgId = org.rows[0]?.id;
-    if (orgId === undefined) throw new Error("no organization seeded");
+    const owner = org.rows[0];
+    if (owner === undefined) throw new Error("no organization seeded");
+    expect(owner.name).not.toBe(posting.hiringOrganization.name);
+    const orgId = owner.id;
     const job = await client.query<{ id: string }>(
       `INSERT INTO jobs (organization_id, title, posting, published_at)
        VALUES ($1, $2, $3::jsonb, now() - interval '7 days') RETURNING id`,
@@ -226,7 +228,7 @@ async function seedPublicJob(): Promise<string> {
        VALUES ($1, $2, 'indexable', 1, 1, now() - interval '7 days', now() + interval '30 days')`,
       [jobId, orgId],
     );
-    return jobId;
+    return { jobId, organizationName: owner.name };
   });
 }
 
@@ -245,7 +247,7 @@ test("A public job stays visible through verification and /welcome and carries i
 }) => {
   test.setTimeout(120_000);
   await ensureOrganization();
-  const jobId = await seedPublicJob();
+  const { jobId, organizationName } = await seedPublicJob();
   const returnTo = `/search/${jobId}`;
   const interestsBefore = await interestCount(jobId);
 
@@ -256,8 +258,7 @@ test("A public job stays visible through verification and /welcome and carries i
   await expect(page.getByTestId("job-continuation-context")).toBeVisible();
   // copy-free: the title comes from the seeded job.
   await expect(page.getByTestId("job-continuation-title")).toHaveText("Larch Software Engineer");
-  // copy-free: the company name comes from the test fixture.
-  await expect(page.getByTestId("job-continuation-organization")).toHaveText("Larch Hiring Inc.");
+  await expect(page.getByTestId("job-continuation-organization")).toHaveText(organizationName);
   await expect(page.getByTestId("job-continuation-back")).toHaveAttribute(
     "href",
     `/public/jobs/${jobId}`,
@@ -274,6 +275,7 @@ test("A public job stays visible through verification and /welcome and carries i
   await expect(page.getByTestId("welcome-created")).toContainText(email);
   await expect(page.getByTestId("welcome-lead")).toHaveText("Pick up this job at your own pace.");
   await expect(page.getByTestId("job-continuation-context")).toBeVisible();
+  await expect(page.getByTestId("job-continuation-organization")).toHaveText(organizationName);
   await expect(page.getByTestId("job-continuation-back")).toHaveAttribute(
     "href",
     `/public/jobs/${jobId}`,

@@ -41,7 +41,10 @@ const POSTING = jobPostingSchema.parse({
 });
 
 function renderPreview(posting = POSTING): string {
-  const loaderData = { metaTitle: "Public page preview — matchwire", ...publicPreviewOf(posting) };
+  const loaderData = {
+    metaTitle: "Public page preview — matchwire",
+    ...publicPreviewOf(posting, "River Works"),
+  };
   const Stub = createRoutesStub([
     {
       path: "/jobs/:jobId/public-preview",
@@ -64,9 +67,12 @@ function renderPreview(posting = POSTING): string {
 }
 
 describe("publicPreviewOf — the loader's body", () => {
-  it("is exactly publicJobPostingView(posting) plus the readiness — identity pin, no widening", () => {
-    const body = publicPreviewOf(POSTING);
-    expect(body.view).toEqual(publicJobPostingView(POSTING));
+  it("shows only public fields and replaces only the employer name", () => {
+    const expected = publicJobPostingView(POSTING);
+    expected.hiringOrganization.name = "River Works";
+    const body = publicPreviewOf(POSTING, "River Works");
+    expect(body.view).toEqual(expected);
+    expect(POSTING.hiringOrganization.name).toBe("VRT Ltd.");
     expect(
       Object.keys(body.view).every((key) =>
         (PUBLIC_JOB_POSTING_FIELDS as readonly string[]).includes(key),
@@ -77,6 +83,16 @@ describe("publicPreviewOf — the loader's body", () => {
     expect(Object.hasOwn(body.view, "schemaVersion")).toBe(false);
     expect(body.readiness).toEqual(jobExternalPublicationReadiness(POSTING));
     expect(Object.keys(body).sort()).toEqual(["readiness", "view"]);
+  });
+
+  it("cannot use a display name to satisfy a missing employer name in the posting", () => {
+    const incomplete = {
+      ...POSTING,
+      hiringOrganization: { ...POSTING.hiringOrganization, name: "" },
+    };
+    const body = publicPreviewOf(incomplete, "River Works");
+    expect(body.readiness.ready).toBe(false);
+    expect(body.readiness.items).toContainEqual({ id: "employer_name", met: false });
   });
 });
 
@@ -90,7 +106,7 @@ describe("public preview page", () => {
     expect(markup).toContain(`href="/jobs/${JOB_ID}/brief"`);
     expect(markup).toContain("募集内容へ戻る");
     expect(markup).toContain('data-testid="public-job-title">Product Engineer</h1>');
-    expect(markup).toContain('data-testid="public-job-organization">VRT Ltd.</p>');
+    expect(markup).toContain('data-testid="public-job-organization">River Works</p>');
     expect(markup).toContain("Help grow an AI-native talent marketplace.");
     expect(markup).toContain(
       'data-testid="public-job-condition-employer_address">10F Marunouchi Building, 1-1-1 Marunouchi, Chiyoda, Tokyo</dd>',
