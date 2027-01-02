@@ -20,7 +20,7 @@ export const slotProposalBasisSchema = z
   .enum(["interviewer", "viewer"])
   .nullable()
   .describe(
-    "Uses all assigned interviewers, or the viewer if none are assigned. Null with no suggestions if a required staff member has no registered hours, no one can supply the company hours, or the company cannot propose.",
+    "Uses all assigned interviewers, or the viewer if none are assigned. With no one to check or missing hours for any required staff member, basis is null and both arrays are empty.",
   );
 export type SlotProposalBasis = z.infer<typeof slotProposalBasisSchema>;
 
@@ -43,7 +43,9 @@ export const slotProposalSchema = z
         `Future times the candidate and everyone in the basis have registered in common, excluding confirmed interviews of the candidate or attending staff. Earliest first over ${SLOT_PROPOSAL_WINDOW_DAYS} days from the candidate's lead-time boundary, at most ${SLOT_PROPOSAL_MAX}. Never the candidate's availability list itself.`,
       ),
   })
-  .describe("If the candidate has no registered hours, overlap is empty even when basis is set.");
+  .describe(
+    "When a company cannot propose, get_employer_thread omits slotProposal. For an ended selection or an unpublished job, get_pipeline_candidacy returns slotProposal with basis null and empty basisNames and overlap arrays. If only the candidate has no registered hours, basis stays set and overlap is empty.",
+  );
 export type SlotProposalOutput = z.infer<typeof slotProposalSchema>;
 
 /** Whether one proposed interval sits inside the candidate's registered availability, or nothing is registered. */

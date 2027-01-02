@@ -1192,7 +1192,7 @@ function InterviewSlotSection({
               outside={(slot) => t("slots.fitOutside", { slot })}
               unchecked={t("slots.fitUnchecked", {
                 defaultValue:
-                  "Could not check whether this time is outside the availability the candidate registered. You can still propose it.",
+                  "We could not check availability for this time. You can still propose it.",
               })}
               testId="thread-slot-fit-note"
             />

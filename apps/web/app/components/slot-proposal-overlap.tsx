@@ -165,7 +165,7 @@ function typedInterval(
  *   it, a failed one included: the last successful warning stays until a new answer arrives;
  * - the read failed and nothing ever arrived for this interval — `unchecked`;
  * - clearing the end drops the old note and checks the start on its own;
- * - another complete interval's answer is on its way — an `unchecked` face stays (the
+ * - another valid time's answer is on its way — an `unchecked` face stays (the
  *   sentence names no interval, so it is still true and is not said again),
  *   an "outside" face leaves with the interval it named.
  *
@@ -223,9 +223,12 @@ export function useSlotFitNote(input: {
         : kept.failure !== null
           ? "unchecked"
           : null;
-  const [uncheckedShown, setUncheckedShown] = useState(false);
-  const unchecked = settled === null ? end !== "" && uncheckedShown : settled === "unchecked";
-  if (unchecked !== uncheckedShown) setUncheckedShown(unchecked);
+  const [uncheckedFor, setUncheckedFor] = useState<"range" | "start" | null>(null);
+  const clearedEnd = uncheckedFor === "range" && end === "";
+  const unchecked =
+    settled === null ? uncheckedFor !== null && !clearedEnd : settled === "unchecked";
+  const next = unchecked ? (end === "" ? "start" : "range") : null;
+  if (next !== uncheckedFor) setUncheckedFor(next);
 
   if (typed !== null && arrived?.fit === "outside") {
     return {

@@ -1474,7 +1474,7 @@ export default function PipelineCandidacyPage({ loaderData, actionData }: Route.
                   outside={(slot) => t("candidacy.slotFitOutside", { slot })}
                   unchecked={t("candidacy.slotFitUnchecked", {
                     defaultValue:
-                      "Could not check whether this time is outside the availability the candidate registered. You can still propose it.",
+                      "We could not check availability for this time. You can still propose it.",
                   })}
                   testId="slot-fit-note"
                 />

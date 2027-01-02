@@ -3,12 +3,12 @@ import { act } from "react";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { useProposalFields, useSlotFitNote } from "./slot-proposal-overlap";
+import { SlotFitNote, useProposalFields, useSlotFitNote } from "./slot-proposal-overlap";
 import { Input } from "./ui/input";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const load = vi.fn();
-const replies = new Map<string, { fit: "outside" }>();
+const replies = new Map<string, { fit: "outside" } | { readFailed: true }>();
 vi.mock("react-router", async (original) => ({
   ...(await original<typeof import("react-router")>()),
   useFetcher: ({ key }: { key: string }) => ({ state: "idle", load, data: replies.get(key) }),
@@ -93,7 +93,9 @@ it("checks early times with and without an end without proposing either", () => 
   }
 });
 
-it("checks a start without an end, but not a missing start or date", () => {
+function checkEdits(
+  walk: (show: (date: string, start: string, end: string) => void, container: HTMLElement) => void,
+) {
   const container = document.createElement("div");
   const root = createRoot(container);
   function Proposal({ date, start, end }: { date: string; start: string; end: string }) {
@@ -104,7 +106,9 @@ it("checks a start without an end, but not a missing start or date", () => {
       locale: "en",
       separator: "-",
     });
-    return <output>{face?.kind}</output>;
+    return (
+      <SlotFitNote face={face} outside={() => "outside"} unchecked="unchecked" testId="note" />
+    );
   }
   const show = (date: string, start: string, end: string) => {
     act(() => root.render(<Proposal date={date} start={start} end={end} />));
@@ -115,12 +119,22 @@ it("checks a start without an end, but not a missing start or date", () => {
   load.mockClear();
   vi.useFakeTimers();
   try {
+    walk(show, container);
+  } finally {
+    replies.clear();
+    act(() => root.unmount());
+    vi.useRealTimers();
+  }
+}
+
+it("checks a start without an end, but not a missing start or date", () => {
+  checkEdits((show, container) => {
     show("2001-01-02", "09:00", "10:00");
     show("2001-01-02", "09:00", "");
     const startOnly = "/org/slot-fit?threadId=test&startsAt=2001-01-02T09%3A00%3A00.000Z";
     replies.set(startOnly, { fit: "outside" });
     show("2001-01-02", "09:00", "");
-    expect(container.textContent).toBe("outside");
+    expect(container.querySelector("p")?.textContent).toBe("outside");
     show("2001-01-02", "", "");
     expect(container.textContent).toBe("");
     show("", "09:00", "");
@@ -130,9 +144,35 @@ it("checks a start without an end, but not a missing start or date", () => {
       ],
       [startOnly],
     ]);
-  } finally {
-    replies.clear();
-    act(() => root.unmount());
-    vi.useRealTimers();
-  }
+  });
+});
+
+it("keeps a failed check visible without announcing it again between two starts with no end", () => {
+  checkEdits((show, container) => {
+    const start = (time: string) => show("2001-01-02", time, "");
+    start("09:00");
+    replies.set("/org/slot-fit?threadId=test&startsAt=2001-01-02T09%3A00%3A00.000Z", {
+      readFailed: true,
+    });
+    start("09:00");
+    const status = container.querySelector('[role="status"]');
+    expect(status?.textContent).toBe("unchecked");
+    const observer = new MutationObserver(() => {});
+    observer.observe(container, { childList: true, characterData: true, subtree: true });
+    try {
+      start("09:15");
+      expect(container.querySelector("p")?.textContent).toBe("unchecked");
+      const key = "/org/slot-fit?threadId=test&startsAt=2001-01-02T09%3A15%3A00.000Z";
+      expect(load).toHaveBeenLastCalledWith(key);
+      replies.set(key, { readFailed: true });
+      start("09:15");
+      expect(status?.textContent).toBe("unchecked");
+      expect(observer.takeRecords()).toEqual([]);
+      replies.set(key, { fit: "outside" });
+      start("09:15");
+      expect(status?.textContent).toBe("outside");
+    } finally {
+      observer.disconnect();
+    }
+  });
 });

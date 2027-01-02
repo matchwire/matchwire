@@ -720,7 +720,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Uses all assigned interviewers, or the viewer if none are assigned. Null with no suggestions if a required staff member has no registered hours, no one can supply the company hours, or the company cannot propose."
+                "description": "Uses all assigned interviewers, or the viewer if none are assigned. With no one to check or missing hours for any required staff member, basis is null and both arrays are empty."
               },
               "basisNames": {
                 "type": "array",
@@ -764,7 +764,7 @@
               "overlap"
             ],
             "additionalProperties": false,
-            "description": "If the candidate has no registered hours, overlap is empty even when basis is set."
+            "description": "When a company cannot propose, get_employer_thread omits slotProposal. For an ended selection or an unpublished job, get_pipeline_candidacy returns slotProposal with basis null and empty basisNames and overlap arrays. If only the candidate has no registered hours, basis stays set and overlap is empty."
           },
           "cancelledInterview": {
             "description": "Present while the selection continues, no slot is proposed or awaiting a verdict, and the last confirmed interview was cancelled — by either side: the next slots come from the company, so this is your turn to propose_interview_slot (slotProposal shows the overlap first) or transition_candidacy to declined. Absent otherwise.",
