@@ -59,11 +59,15 @@
     "playwright-core": "catalog:",
     "unpdf": "catalog:",
     "web-push": "catalog:",
+    "yauzl": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/nodemailer": "catalog:",
     "@types/web-push": "catalog:",
+    "@types/yauzl": "catalog:",
+    "@types/yazl": "catalog:",
+    "yazl": "catalog:",
     "fast-check": "catalog:",
     "tsup": "catalog:",
     "tsx": "catalog:",

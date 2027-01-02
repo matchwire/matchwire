@@ -54,9 +54,18 @@ assets, not extraction fuel:
    `storage:sweep_unnamed_files` (ADR-0092) deletes a file that still ends up
    on no row.
 
-Disclosure is unchanged in this phase: materials remain visible to their
-owner only. Per-material staged disclosure to companies is the additive
-per-claim-path layer ADR-0067 reserved, designed in the follow-up phase.
+4. **Keep a selected file private when registering it.** A candidate can
+   keep the original through a connected client. The client sends one file
+   using standard Base64. The server checks its format, assigns a fresh
+   storage key and keeps the supplied name only as a label. A URL or paste
+   cannot preserve the original. A signed upload link would grant access
+   outside the connection. Never put file bytes in a job or database row.
+   If a write fails before commit, delete the new object. A lost commit
+   response could mean the row exists, so leave cleanup to the sweep in
+   that case. Without storage, only JSON Resume can become a draft directly.
+
+Registration grants no access. Candidates control disclosure separately
+under ADR-0159.
 
 ## Consequences
 

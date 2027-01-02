@@ -124,6 +124,8 @@ catalog:
   # scripts, and a years-stable release line (archiver v8 was rejected: its
   # tar-stream→bare-* optional chain churns daily and trips the
   # minimum-release-age supply-chain policy on every lockfile rebuild).
+  yauzl: ^3.4.0
+  "@types/yauzl": ^3.4.0
   yazl: ^3.3.1
   "@types/yazl": ^3.3.1
   # Word (.docx) text extraction for the import tray — pure JS, no native

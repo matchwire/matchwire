@@ -40,3 +40,4 @@ export {
 } from "./runner-failures";
 export type { ExhaustedJobs } from "./exhausted-jobs";
 export { ensureWorkerSchema, releaseWorkerUtils } from "./worker-utils";
+export { registerMaterialFile } from "./register-material-file";
