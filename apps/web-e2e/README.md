@@ -838,19 +838,32 @@ Of the stacked panels only the calendar's is read here: the chat panel and the
 evaluation panel hand the same seat the same notice, which their component
 tests hold.
 
-`tests/axe/consent-scopes.axe.spec.ts` reads the consent screen with its
-permission list opened, on both realms — the stable walks read the two faces
-as they load, the list closed. It presses “See all permissions ({total})” and every group
-under it open and saves nothing. Only `desktop-light` runs it, in contexts it
-sizes itself. At the reflow lane's stops and 390 (320 / 390 / 640 / 768 /
-1440, ja and en, and again under the WCAG 1.4.12 text-spacing override) the
-lane's five readings are empty, judged with no stop table, and on every group row the
-name's drawn lines meet neither the tag nor the chevron. Without the
-override, from 640 up a row's tag sits on the name's row to its right, and at
-320 in English the notifications row's tag sits under its name. Under touch,
-at 320 and 390 in both locales, the census collector finds no target under
-44×44 and no crossing. The axe rule scan does not read the opened shape, and
-zh-Hans and zh-Hant are not read.
+`tests/axe/consent-scopes.axe.spec.ts` reads the consent card and the
+permission list that opens over it, on both realms and in the evaluator seat —
+the stable walks read the card as it loads, the list closed and the switch on.
+It saves nothing. Only `desktop-light` runs it, in contexts it sizes itself.
+
+- **The card fits the screen.** For the candidate and the hiring team, whose
+  request names every permission, the page has nothing to scroll to in ja and
+  en at 360×668, 375×667, 390×664 and 393×659 on a phone and at 1366×650. The
+  phone sizes need a phone's browser (`isMobile`): a context with touch alone
+  keeps the desktop's reserved scrollbar gutter, 15px that no phone takes from
+  the page, and the lines wrap sooner. The evaluator's card has one more
+  sentence and is not held to this.
+- **The switch decides the button and the list.** Off, the button says it
+  allows viewing only and the list has no acts. Closing the list returns the
+  focus to the link that opened it.
+- **The open list stays inside the screen.** At the reflow lane's stops and 390
+  (320 / 390 / 640 / 768 / 1440, ja and en, and again under the WCAG 1.4.12
+  text-spacing override) the lane's five readings are empty, judged with no
+  stop table. Without the override the two parts stand side by side from 640
+  up and one under the other below it.
+- **A finger reaches every target.** Under touch, at 320 and 390 in both
+  locales, the census collector finds no target under 44×44 and no crossing,
+  with the list closed and open.
+
+The axe rule scan does not read the opened list, and zh-Hans and zh-Hant are
+not read.
 
 `tests/axe/decision-calendar.axe.spec.ts` reads the decision calendar's
 panel, which no address opens: it opens the company's decisions through the

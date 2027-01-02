@@ -285,11 +285,12 @@ describe("the candidate authorization server with added scopes", () => {
 
     const ja = await consentPage(CANDIDATE, location, cookie, "ja");
     expect(ja.scopes).toContain("test_ee:read");
-    // The module's read is named after the core areas, by the module's own line.
-    expect(ja.summary.areas.at(-1)).toBe("test-ee scope, candidate (ja)");
+    // The module's read is named after the core areas, by the module's own
+    // line; an area's name starts with a capital where it stands alone.
+    expect(ja.summary.areas.at(-1)).toBe("Test-ee scope, candidate (ja)");
     expect(ja.summary.views).toContain("test-ee scope, candidate (ja)");
     const en = await consentPage(CANDIDATE, location, cookie, "en");
-    expect(en.summary.areas.at(-1)).toBe("test-ee scope, candidate (en)");
+    expect(en.summary.areas.at(-1)).toBe("Test-ee scope, candidate (en)");
     expect(en.summary.views).toContain("test-ee scope, candidate (en)");
   });
 
@@ -381,13 +382,13 @@ describe("the staff authorization server with added scopes", () => {
     const ja = await consentPage(STAFF, location, cookie, "ja");
     // The module's read stands after the core areas and its write after the
     // core acts, each by the module's own line.
-    expect(ja.summary.areas.at(-1)).toBe("test-ee scope, employer (ja)");
+    expect(ja.summary.areas.at(-1)).toBe("Test-ee scope, employer (ja)");
     expect(ja.summary.deeds.at(-1)).toEqual({
       id: "test_ee_staff_write",
       text: "test-ee staff scope, employer (ja)",
     });
     const zh = await consentPage(STAFF, location, cookie, "zh-Hant");
-    expect(zh.summary.areas.at(-1)).toBe("test-ee scope, employer (zh-Hant)");
+    expect(zh.summary.areas.at(-1)).toBe("Test-ee scope, employer (zh-Hant)");
     expect(zh.summary.deeds.at(-1)).toEqual({
       id: "test_ee_staff_write",
       text: "test-ee staff scope, employer (zh-Hant)",

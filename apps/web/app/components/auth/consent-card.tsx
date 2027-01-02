@@ -292,12 +292,13 @@ export function ConsentCard({
         </div>
         {approve === null || listed.length === 0 ? null : (
           <Dialog>
+            {/* Under a finger the link's target is 44 high; the margins give the height back, so nothing moves. */}
             <p className="mt-3 text-meta">
               <DialogTrigger asChild>
                 <button
                   type="button"
                   className={cn(
-                    "cursor-pointer border-0 bg-transparent p-0 text-fg-muted text-meta underline underline-offset-2",
+                    "coarse-hit-target cursor-pointer border-0 bg-transparent p-0 text-fg-muted text-meta underline underline-offset-2 pointer-coarse:-my-3",
                     FOCUS_RING,
                   )}
                   data-testid={`${testIdPrefix}-scopes-toggle`}

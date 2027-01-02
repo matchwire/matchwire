@@ -13,12 +13,12 @@ const APP_CSS = readFileSync(
   "utf8",
 );
 
-function render(wide: boolean): string {
+function render(): string {
   const Stub = createRoutesStub([
     {
       path: "/signin",
       Component: () => (
-        <EntranceFrame wide={wide}>
+        <EntranceFrame>
           <p data-testid="entrance-content">Body</p>
         </EntranceFrame>
       ),
@@ -40,11 +40,8 @@ function frame(markup: string): string {
   return markup.slice(start, end + "</main>".length);
 }
 
-describe.each([
-  ["default", false],
-  ["wide", true],
-] as const)("EntranceFrame (%s)", (_name, wide) => {
-  const markup = render(wide);
+describe("EntranceFrame", () => {
+  const markup = render();
   const main = frame(markup);
   const marker = `<div id="${ENTRANCE_END_ID}" hidden=""></div>`;
 
@@ -66,7 +63,7 @@ describe.each([
     expect(card).toBeGreaterThan(-1);
     expect(card).toBeLessThan(main.indexOf('data-testid="entrance-content"'));
     expect(main.indexOf('data-testid="entrance-content"')).toBeLessThan(main.indexOf(marker));
-    expect(main).toContain(wide ? "lg:max-w-4xl" : 'max-w-md flex-col items-center gap-5 py-8"');
+    expect(main).toContain('max-w-md flex-col items-center gap-5 py-8"');
   });
 });
 

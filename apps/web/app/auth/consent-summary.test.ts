@@ -63,6 +63,16 @@ describe("what the app views", () => {
     );
   });
 
+  it("starts the sentence, and each area where it stands alone in the list, with a capital", () => {
+    const { views, areas } = summary(
+      "candidate",
+      ["search:read", "profile:read", "test_ee:read"],
+      "en",
+    );
+    expect(views).toBe("Jobs, profile and conditions, and full line of test_ee:read");
+    expect(areas).toEqual(["Jobs", "Profile and conditions", "Full line of test_ee:read"]);
+  });
+
   it("names an area once, however many of its reads are requested", () => {
     expect(summary("candidate", ["profile:read", "intent:read"]).areas).toEqual([
       "プロフィールと条件",

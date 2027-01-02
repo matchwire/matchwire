@@ -237,12 +237,12 @@ for (const realm of Object.keys(VRT_STABLE_REALMS) as VrtStableRealm[]) {
 }
 
 /**
- * The consent face's two buttons share their row by `flex-1` (D-291): a row
- * that cannot hold both at their own content's width wraps, deny above
- * approve. Under a coarse pointer that holds only while the Button face has
- * no CSS width floor of its own (D-296). At 240 wide the row is 143 here and
- * the two buttons ask for 176 plus the gap between them — a margin wide enough
- * that the verdict does not ride on the font.
+ * The consent face's two buttons share their row, the approving one from a
+ * base of 160px (`basis-40`, D-494): a row that cannot hold both wraps, deny
+ * above approve. Under a coarse pointer a button keeps its label inside only
+ * while the Button face has no CSS width floor of its own (D-296). At 240 wide
+ * the row is 143 here, less than the approving button's base alone, so the
+ * verdict does not ride on the font.
  */
 const CONSENT_STACK_VIEWPORT = { width: 240, height: 800 } as const;
 const STACK_TOLERANCE_PX = 0.5;

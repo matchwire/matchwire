@@ -726,7 +726,8 @@ export const PLANTED_WORD_ROWS: readonly PlantedWordRow[] = [
   { face: "candidate-reports", testId: "reports-highlight-job" },
   { face: "search-conversation", testId: "conversation-topic" },
   { face: "search-conversation-agreement", testId: "conversation-earlier-topics" },
-  { face: "candidate-oauth-consent", testId: "oauth-consent-trust-provider-text", wide: true },
+  { face: "candidate-oauth-consent", testId: "oauth-consent-host", wide: true },
+  { face: "candidate-oauth-consent", testId: "oauth-consent-account-name", wide: true },
   // The company's side.
   { face: "staff-company", testId: "company-link-row" },
   { face: "staff-evaluate", testId: "request-job-", prefix: true },
@@ -771,7 +772,8 @@ export const PLANTED_WORD_ROWS: readonly PlantedWordRow[] = [
   { face: "staff-org-home", testId: "home-board-job-", prefix: true, wide: true },
   { face: "staff-org-home", testId: "decision-candidate-name" },
   { face: "staff-decisions-reply", testId: "decision-job-title" },
-  { face: "staff-org-oauth-consent", testId: "org-oauth-consent-trust-provider-text", wide: true },
+  { face: "staff-org-oauth-consent", testId: "org-oauth-consent-host", wide: true },
+  { face: "staff-org-oauth-consent", testId: "org-oauth-consent-account-name", wide: true },
   // A stored value nobody types on a screen: a passkey's name (D-313).
   { face: "equipped-settings-security", testId: "passkey-name-", prefix: true },
   // A button whose word carries a date and a time: it confirms a proposed interview slot.

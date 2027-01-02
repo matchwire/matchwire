@@ -1,8 +1,8 @@
 /**
- * The consent screens' trust frame derives its return-host line from the
+ * The consent screens derive the host beside their title from the
  * STORED grant's `redirectURI` and NOTHING else — never a query parameter.
  * Fail-closed: a missing value, an unparsable one, or any non-http(s) scheme
- * yields null and the line is omitted entirely. Only the hostname renders
+ * yields null and no host is drawn. Only the hostname renders
  * (never the full URL, never a link): the URI is attacker input — RFC 7591
  * registration is deliberately unauthenticated — and a crafted path/query has
  * no business borrowing the page's trust. Shared by both realms' routes

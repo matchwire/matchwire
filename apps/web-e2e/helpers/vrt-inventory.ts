@@ -324,7 +324,7 @@ export const VRT_STABLE_SCAN_TARGETS = [
   },
   {
     // The staff consent screen, permission list closed: the same card as the
-    // candidate's below, with the employer's own rows and copy.
+    // candidate's below, with the employer's own acts and copy.
     id: "staff-org-oauth-consent",
     realm: "staff",
     slug: "org-oauth-consent",
@@ -430,7 +430,7 @@ export const VRT_STABLE_SCAN_TARGETS = [
   {
     // The staff consent screen as a person in the evaluator seat reads it:
     // the same signed ask as `staff-org-oauth-consent`, drawn with that
-    // seat's own lines and the one group of its permissions.
+    // seat's own sentence, view and acts.
     id: "evaluator-org-oauth-consent",
     realm: "evaluator",
     slug: "org-oauth-consent-evaluator",

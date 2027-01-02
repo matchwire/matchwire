@@ -33,17 +33,9 @@ export const ENTRANCE_END_ID = "entrance-end";
  */
 export function EntranceFrame({
   children,
-  wide = false,
   policyLinks = true,
 }: {
   children: ReactNode;
-  /**
-   * Opt-in wide vessel: the consent screen's two-pane layout gets
-   * `max-w-4xl` from `lg` up while every other entrance surface keeps the
-   * canonical centered `max-w-md` column. Below `lg` the wide variant renders
-   * identically to the default.
-   */
-  wide?: boolean;
   /**
    * The operator's policies below the content. A page that needs a session
    * passes `false`: beside the consent page's own document rows, or on a page
@@ -69,10 +61,7 @@ export function EntranceFrame({
       </div>
       <div
         data-entrance-card=""
-        className={cn(
-          "mx-auto my-auto flex w-full max-w-md flex-col items-center gap-5 py-8",
-          wide && "lg:max-w-4xl",
-        )}
+        className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-5 py-8"
       >
         <span className="text-fg">
           <BrandLockup className="h-6" />

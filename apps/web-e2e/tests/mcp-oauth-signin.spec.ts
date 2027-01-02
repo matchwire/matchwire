@@ -151,7 +151,7 @@ test("a native consent post grants only the selected reads before scripts load",
         page.url(),
       ).href,
     );
-    await noScript.locator('input[value="read"]').check();
+    await noScript.getByTestId("oauth-consent-act").uncheck();
     // Forward the browser's native form once. Stop at the 302 so the browser
     // never follows a redirect to the off-origin fixture.
     let status = 0;
