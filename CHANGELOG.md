@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.14](https://github.com/matchwire/matchwire/compare/v0.14.13...v0.14.14) (2027-01-02)
+
+
+### Bug Fixes
+
+* **jobs:** show the current employer name after a rename ([#147](https://github.com/matchwire/matchwire/issues/147)) ([9d40fee](https://github.com/matchwire/matchwire/commit/9d40fee8839a2297dc55114191aa8040a15df889))
+
 ## [0.14.13](https://github.com/matchwire/matchwire/compare/v0.14.12...v0.14.13) (2027-01-02)
 
 
