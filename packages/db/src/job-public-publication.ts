@@ -10,7 +10,13 @@ import {
 } from "@matchwire/schema";
 import { and, desc, eq, gte, type SQL, sql } from "drizzle-orm";
 import { UUID_PATTERN } from "./ids";
-import { jobExternalPublications as permission, jobs, jobVersions, requisitions } from "./schema";
+import {
+  jobExternalPublications as permission,
+  jobs,
+  jobVersions,
+  organizations,
+  requisitions,
+} from "./schema";
 import type { AnyDb, Transaction } from "./transaction";
 
 /**
@@ -82,6 +88,7 @@ const expired = sql<boolean>`${permission.validThrough} <= statement_timestamp()
 const FACE_ROW = {
   jobId: jobs.id,
   posting: jobs.posting,
+  organizationName: organizations.name,
   published,
   permitted,
   expired,
@@ -102,6 +109,7 @@ const FACE_ROW = {
 interface PublicJobFaceRow {
   jobId: string;
   posting: unknown;
+  organizationName: string;
   published: boolean;
   permitted: boolean;
   expired: boolean;
@@ -111,11 +119,12 @@ interface PublicJobFaceRow {
   postingUpdatedAt: string | null;
 }
 
-/** `jobs ⨝ job_external_publications ⟕ requisitions`, the judgement's one join over {@link FACE_ROW}. */
+/** `jobs ⨝ organizations ⨝ job_external_publications ⟕ requisitions`, the judgement's one join over {@link FACE_ROW}. */
 function faceRows(db: AnyDb | Transaction) {
   return db
     .select(FACE_ROW)
     .from(jobs)
+    .innerJoin(organizations, eq(organizations.id, jobs.organizationId))
     .innerJoin(
       permission,
       and(eq(permission.jobId, jobs.id), eq(permission.organizationId, jobs.organizationId)),
@@ -149,6 +158,8 @@ function faceOfRow(row: PublicJobFaceRow | undefined): PublicJobFace {
   if (!parsed.success) return { kind: "absent" };
   const posting = parsed.data;
   if (!jobExternalPublicationReadiness(posting).ready) return { kind: "absent" };
+  // Only the display name follows a rename. Judge eligibility on the saved document.
+  posting.hiringOrganization.name = row.organizationName;
   const state: RequisitionState = row.requisitionState ?? "open";
   const hasRecruitmentEnded = state === "filled" || state === "closed" || row.expired;
   if (hasRecruitmentEnded) {

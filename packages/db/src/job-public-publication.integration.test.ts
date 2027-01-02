@@ -188,7 +188,10 @@ describe("getPublicJobPublication — the eligible model", () => {
       ),
     ).toBe(true);
     expect(publication.view.title).toBe(READY.title);
-    expect(publication.view.hiringOrganization).toEqual(READY.hiringOrganization);
+    expect(publication.view.hiringOrganization).toEqual({
+      ...READY.hiringOrganization,
+      name: "owner",
+    });
     expect(publication.view.contact).toEqual(READY.contact);
     // The record facts and the non-public keys are not there to find.
     const json = JSON.stringify(publication);
@@ -293,7 +296,7 @@ describe("getPublicJobFace — the state matrix (AC1)", () => {
         kind: "closed",
         jobId,
         title: READY.title,
-        organizationName: READY.hiringOrganization.name,
+        organizationName: "owner",
       });
       expect(Object.keys(result).sort()).toEqual([...PUBLIC_JOB_FACE_STATE_FIELDS].sort());
     }
@@ -306,7 +309,7 @@ describe("getPublicJobFace — the state matrix (AC1)", () => {
         kind: "paused",
         jobId,
         title: READY.title,
-        organizationName: READY.hiringOrganization.name,
+        organizationName: "owner",
       });
     }
   });

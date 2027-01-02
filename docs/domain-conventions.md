@@ -1216,6 +1216,12 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
 - Job postings: every posting read/write goes through the `@matchwire/db`
   choke points (`get/list/create/save/publish/unpublishJobPosting`) — never
   touch `jobs.posting`, `jobs.published_at`, or `job_versions` directly.
+  For public listings, the staff preview and jobs shown to candidates or
+  their AI, use the owning organization's current name as
+  `hiringOrganization.name` and keep the posting's address, website and
+  contact details. Use the saved posting for editing, version comparisons
+  and publication readiness (ADR-0216). A rename changes only the displayed
+  name and leaves the publication decision and event history intact.
   Only the trigger `jobs_first_publication` writes the first publication of a
   job and of an organization (`first_published_at`, `first_publication_at`,
   `first_publication_job_id`). Read a row whose `publication_history_known` is

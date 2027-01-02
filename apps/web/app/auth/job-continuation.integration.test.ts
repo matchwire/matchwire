@@ -109,7 +109,7 @@ describe("resolveJobContinuation uses the same four outcomes as anonymous job ac
       jobId,
       face: "public",
       title: READY.title,
-      organizationName: READY.hiringOrganization.name,
+      organizationName: "owner",
       publicHref: `/public/jobs/${jobId}`,
     });
     expect(await rowCounts()).toEqual(before);
@@ -122,7 +122,7 @@ describe("resolveJobContinuation uses the same four outcomes as anonymous job ac
       jobId: closed,
       face: "closed",
       title: READY.title,
-      organizationName: READY.hiringOrganization.name,
+      organizationName: "owner",
       publicHref: `/public/jobs/${closed}`,
     });
     expect(await rowCounts()).toEqual(before);

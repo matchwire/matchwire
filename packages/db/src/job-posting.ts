@@ -182,6 +182,19 @@ export async function jobPublishedInOrganization(
   return job !== undefined;
 }
 
+// Candidates and the engine share a visibility scope. Only display reads
+// follow a rename, so comparisons with the saved version remain stable.
+type EmployerName = "stored" | "current";
+
+function readPosting(
+  row: { posting: unknown; organizationName: string },
+  employerName: EmployerName,
+): JobPosting {
+  const posting = jobPostingSchema.parse(row.posting);
+  if (employerName === "current") posting.hiringOrganization.name = row.organizationName;
+  return posting;
+}
+
 /** What {@link getJobPosting} returns for an existing, visible job. */
 export interface JobPostingRecord {
   jobId: string;
@@ -258,12 +271,14 @@ export async function getJobPosting(
   context: DisclosureContext | null,
   viewer: JobPostingViewer,
   jobId: string,
+  employerName: EmployerName = "stored",
 ): Promise<JobPostingRecord | null> {
   return await withTransaction(db, async (tx) => {
     const [job] = await tx
       .select({
         id: jobs.id,
         organizationId: jobs.organizationId,
+        organizationName: organizations.name,
         posting: jobs.posting,
         publishedAt: jobs.publishedAt,
         assigneeOnly: jobs.assigneeOnly,
@@ -271,6 +286,7 @@ export async function getJobPosting(
         version: jobRowLatestVersion(),
       })
       .from(jobs)
+      .innerJoin(organizations, eq(organizations.id, jobs.organizationId))
       .where(
         and(
           eq(jobs.id, jobId),
@@ -283,7 +299,7 @@ export async function getJobPosting(
     return {
       jobId: job.id,
       organizationId: job.organizationId,
-      posting: jobPostingSchema.parse(job.posting),
+      posting: readPosting(job, employerName),
       version: job.version,
       publishedAt: job.publishedAt,
       assigneeOnly: job.assigneeOnly,
@@ -482,6 +498,7 @@ export async function getJobPostingsByIds(
   context: DisclosureContext | null,
   viewer: JobPostingViewer,
   jobIds: readonly string[],
+  employerName: EmployerName = "stored",
 ): Promise<JobPostingRecord[]> {
   if (jobIds.length > JOB_POSTING_KEYED_FETCH_MAX_IDS) {
     throw new RangeError(
@@ -494,6 +511,7 @@ export async function getJobPostingsByIds(
       .select({
         id: jobs.id,
         organizationId: jobs.organizationId,
+        organizationName: organizations.name,
         posting: jobs.posting,
         publishedAt: jobs.publishedAt,
         assigneeOnly: jobs.assigneeOnly,
@@ -501,6 +519,7 @@ export async function getJobPostingsByIds(
         version: max(jobVersions.version),
       })
       .from(jobs)
+      .innerJoin(organizations, eq(organizations.id, jobs.organizationId))
       .leftJoin(jobVersions, eq(jobVersions.jobId, jobs.id))
       .where(
         and(
@@ -509,12 +528,12 @@ export async function getJobPostingsByIds(
           jobVisibilityCondition(viewer),
         ),
       )
-      .groupBy(jobs.id)
+      .groupBy(jobs.id, organizations.name)
       .orderBy(desc(jobs.updatedAt), jobs.id);
     return rows.map((row) => ({
       jobId: row.id,
       organizationId: row.organizationId,
-      posting: jobPostingSchema.parse(row.posting),
+      posting: readPosting(row, employerName),
       version: row.version ?? 0,
       publishedAt: row.publishedAt,
       assigneeOnly: row.assigneeOnly,

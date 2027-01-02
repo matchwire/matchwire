@@ -526,7 +526,7 @@ async function readOutreachScene(
   const organizationId = await jobCounterpartOrganizationId(db, jobId);
   if (organizationId === null) return null;
   const context = { organizationId };
-  const record = await getJobPosting(db, context, CANDIDATE_OR_ENGINE_VIEWER, jobId);
+  const record = await getJobPosting(db, context, CANDIDATE_OR_ENGINE_VIEWER, jobId, "current");
   if (
     record === null ||
     record.publishedAt === null ||
