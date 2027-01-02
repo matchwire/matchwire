@@ -13,7 +13,7 @@
     "https://matchwire.dev/docs/data-protection": "b423b7cffd2fcf5faed84f9362cc9364d3621a1836c5f5f36dec8241cdbc9fb1",
     "https://matchwire.dev/docs/faq": "513ff95d92438bfa9d10ba04043810e1d527f1bb0ac46755de71eb3fd17f52de",
     "https://matchwire.dev/docs/getting-started": "78a7c0d2896e44a9ad926be156ba6c55de09925d37344d41bd580eed7d723da2",
-    "https://matchwire.dev/docs/matching": "01623989258df905b2f458a4d035cff94834413113ae1cd1de9d06184092f88b",
+    "https://matchwire.dev/docs/matching": "856ce31228f25e083a8dc67cb09a1360b3ad9abe75770ee236a2e3479f1d545a",
     "https://matchwire.dev/docs/mcp": "8e23a318b21c31685881eab000bacc9a584a4d4e4847ab794afcad87e6cf97ba",
     "https://matchwire.dev/docs/mcp-by-example": "6f7f3d99be64f34bd833bbf3d86502503d8c9b28caef6b661aaea6f49321c01d",
     "https://matchwire.dev/docs/mcp/add_job_conditions": "bfcebc73860c7f10abac206007885efbf2896f194cebcc615e5ea4c06e3bae5b",
@@ -173,7 +173,7 @@
     "https://matchwire.dev/ja/docs/data-protection": "7a8ee7189b5d231f7c45c16cbee1e9977951f739ad67411f196fbd845efafd61",
     "https://matchwire.dev/ja/docs/faq": "fe3c36c393fbf3f6fb1321bfbc3860556405ff365ad9929fc628810ac6b8e6fb",
     "https://matchwire.dev/ja/docs/getting-started": "47610cc64569e7fb4e6f004412673e77fff60f8f1ecd590adb17321559a47e5c",
-    "https://matchwire.dev/ja/docs/matching": "bb99588ac9fcfad08a0c779e2d6ba8c6c78b72757e6c65272d85473fbb70c22b",
+    "https://matchwire.dev/ja/docs/matching": "56f310995307e9e384df24e8cd252eb9ad4e7f7835789741f9b1c47786c99b2f",
     "https://matchwire.dev/ja/docs/mcp": "5e7f18b1cde8110e2627f05bf70a74d98ee81820e11f0a4fd17d2b5edc37d5a0",
     "https://matchwire.dev/ja/docs/mcp-by-example": "458f797702c5374ad21466854d5bfe26dbb3091b6d5071fa63d6a5c520a375cc",
     "https://matchwire.dev/ja/docs/mcp/add_job_conditions": "cc1fbb9ffde84afa8679534c7acf68ac2842e50bdb6a6a7be0ed5beab407da88",
@@ -333,7 +333,7 @@
     "https://matchwire.dev/zh-Hans/docs/data-protection": "a4bce77ab09d9f7c8ba62e17c9f8955d9c3f4631775356426514c82229aab157",
     "https://matchwire.dev/zh-Hans/docs/faq": "e521ea9342aaf8cc4efb63f55be7b4be40cea286cd39a0a9347725dbbd65e64a",
     "https://matchwire.dev/zh-Hans/docs/getting-started": "bcd585a0714c8f60887ccd442eeecdacd21d0b220b68edec013e8c28748ab7f9",
-    "https://matchwire.dev/zh-Hans/docs/matching": "e5680b10bf32eac3a292e14b9ede6e7b33c4736842b6fec1b07d1efea6f60698",
+    "https://matchwire.dev/zh-Hans/docs/matching": "16d2332a593730b267eee477432ba777e9bed43db05fa76f0402fe985a59666e",
     "https://matchwire.dev/zh-Hans/docs/mcp": "598a77257075289a0608c742afb336f15e82b637e3a52548d87abf886f2d3bc9",
     "https://matchwire.dev/zh-Hans/docs/mcp-by-example": "f7c8eed1d3fea1f5a073a12d5382995504ec6ab30a5ed8b27a1238cb36911496",
     "https://matchwire.dev/zh-Hans/docs/mcp/add_job_conditions": "63a0b8fcc9ec5039bc641ae6848425cce57181689b401115983fd4537a844243",
@@ -493,7 +493,7 @@
     "https://matchwire.dev/zh-Hant/docs/data-protection": "bb02004561531f628be4b246ec1b18b917ed93529e1f97c85b10b71387cee7e5",
     "https://matchwire.dev/zh-Hant/docs/faq": "767e3570d2c89ec29acb2f907f9a81b626c1589dcf020f5a5b07f3b8fc721c6f",
     "https://matchwire.dev/zh-Hant/docs/getting-started": "f0f973fc93abf4c3470aa99780b44a90b4c5bda366fdf0b79d7076f80d70653d",
-    "https://matchwire.dev/zh-Hant/docs/matching": "3d9dee92b5a2169ad44d02379c3433daccfe82d780c9a20e91c658602857470f",
+    "https://matchwire.dev/zh-Hant/docs/matching": "0428e2fddb5f2afa13c606fcb5d354a875c1ae5c54fe550bf4581498809e6030",
     "https://matchwire.dev/zh-Hant/docs/mcp": "d9dfa653f98628c1c56af2c4467ffc679fe154b0840f8361f886478a769e1b1e",
     "https://matchwire.dev/zh-Hant/docs/mcp-by-example": "c357d2cdc9a1c455b03cff92b4dbf7f5bf42bf27b7b120e04e6e4fad360a0dce",
     "https://matchwire.dev/zh-Hant/docs/mcp/add_job_conditions": "61e67a4b9fd329ae56b78b21521fbbc6bebf41fe5f984ffc39602483851e2de4",
@@ -660,11 +660,11 @@
     "commit": "82cec212850b9f11e4fd97a3909beaf72ed7eae4"
   },
   "receipt": {
-    "at": "2027-01-02T14:57:59.457Z",
-    "commit": "e63a3d0fad4815a7ba7a404af25cf7d88e60e3e9",
+    "at": "2027-01-02T15:35:10.836Z",
+    "commit": "56c8220674a3344b539181cf0da8dad8a80ae1ae",
     "httpStatus": 200,
     "answer": "accepted",
-    "updated": 20,
+    "updated": 4,
     "removed": 0
   }
 }
