@@ -15,8 +15,8 @@ Call `replayGitHubRepair` in
 `apps/backend/src/testing/quality-github-replay.ts`. Describe the repair in its
 first argument:
 
-- **`destination`.** The destination to which you limited the originals in
-  step 2.
+- **`destination`.** The repository, the release and the issue or label for
+  which you allowed the upload of the originals in step 2.
 - **`owner`.** The issue key.
 - **`merge`.** The merge that you confirmed in step 5.
 - **`originals`.** Every original, each with its `reference`, its `digest`, its
@@ -28,4 +28,5 @@ not that `artifactId`.
 
 Give the function the checkout, the database and the time limit in its second
 argument, as `checkout`, `databaseUrl` and `budgetMs`. The time limit is in
-milliseconds. That argument also takes `transport`.
+milliseconds. That argument also takes `transport`. The function does not pass
+it on to the process that runs the recorded actions.

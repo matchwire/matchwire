@@ -202,8 +202,8 @@ Do not take the issue in any of these cases:
 - It has the label `needs-human`. It waits for a person's decision.
 - It has a Start date. It waits for an event.
 - You have put it on hold in your own records.
-- Something changed while you read it, or you could not read all of it. You
-  cannot tell whether it is still free.
+- Something changed since you read the list, or you could not read all of it.
+  You cannot tell whether it is still free.
 
 #### Check that a new start is allowed
 
@@ -221,8 +221,8 @@ limit of two starts per local day. Give the function `transport` and:
 
 The function reads the unfinished work and the comments about starts from
 GitHub. It does not allow the start if work is unfinished, if the comments and
-your saved starts differ or if it cannot read them. Your own records alone
-could miss an earlier start. Save the result.
+your saved starts differ or if any of this is unreadable. Your own records
+alone could miss an earlier start. Save the result.
 
 ### 4. Reserve the issue and record the start
 
@@ -235,7 +235,7 @@ Progress. The functions for the reservation are in
    your only proof of ownership if the reply is lost.
 2. Call `publishGitHubReservation(attempt)`. Continue only if the result is
    `confirmed`. Any other result does not show that the issue is yours.
-3. To recover a reservation that you have published, for example after an
+3. To recover a reservation, for example after a lost reply or an
    interruption, call `resumeGitHubReservation(attempt)`.
 4. Never replace the latest commit on the branch if it is not yours. You would
    delete someone else's reservation or work.
