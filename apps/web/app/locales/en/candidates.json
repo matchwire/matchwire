@@ -56,7 +56,7 @@
   },
   "criteria": {
     "basis": "Basis: brief v{briefVersion}, profile {profileVersion}, {generatedAt}",
-    "noBrief": "There are no criteria, because the job brief has no meet/decline text yet.",
+    "noBrief": "This job has no criteria for meeting or declining candidates.",
     "noBriefDoor": "Write the brief",
     "pending": "The judgment is being prepared. It will appear after the next sweep.",
     "profileVersionN": "v{version}",
@@ -149,6 +149,10 @@
     "watchlistRow": "People on hand"
   },
   "room": {
+    "briefNotes": {
+      "heading": "Staff notes from the current brief v{version}",
+      "talking": "Discussion notes"
+    },
     "concurrentNote": "In an active selection for {title}",
     "conditionsHeading": "Registered conditions",
     "conditionState": {

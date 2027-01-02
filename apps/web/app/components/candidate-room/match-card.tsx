@@ -20,7 +20,13 @@ import { salaryRangeLabel } from "../salary-labels";
 import { cn } from "../ui/cn";
 import { officeFrequencyRangeLabel } from "../ui/office-frequency-range";
 import { Select } from "../ui/select";
-import { KICKER_CLASSES, NOTE_CLASSES, SECTION_CARD_CLASSES } from "./room-classes";
+import {
+  DT_CLASSES,
+  DD_CLASSES,
+  KICKER_CLASSES,
+  NOTE_CLASSES,
+  SECTION_CARD_CLASSES,
+} from "./room-classes";
 import type { CandidateOpenPreferences, RoomJobContext, RoomJobOption } from "./types";
 
 const VERDICT_TONE: Record<AssessmentVerdictKey, "within" | "outside" | "neutral"> = {
@@ -33,6 +39,64 @@ const VERDICT_TONE: Record<AssessmentVerdictKey, "within" | "outside" | "neutral
   noRowForCurrency: "neutral",
   notDeclared: "neutral",
 };
+
+function desiredSalary(t: TFunction, locale: string, preferences: CandidateOpenPreferences) {
+  return preferences.desiredSalaryRows
+    .map((entry: DesiredSalaryRow) => salaryRangeLabel(t, locale, entry))
+    .join(t("common:separator.list"));
+}
+
+function BriefNotes({
+  notes,
+  preferences,
+}: {
+  notes: NonNullable<RoomJobContext["briefNotes"]>;
+  preferences: CandidateOpenPreferences | undefined;
+}) {
+  const { t, i18n } = useTranslation("candidates");
+  const { version, salaryLatitude, talkingPoints } = notes;
+  // Keep the brief's order, with one heading per run of related notes.
+  const groups: typeof talkingPoints = [];
+  for (const point of talkingPoints) {
+    const last = groups.at(-1);
+    if (last?.kind === point.kind) last.text += `\n\n${point.text}`;
+    else groups.push({ ...point });
+  }
+  return (
+    <div className="min-w-0 wrap-anywhere" data-testid="brief-notes">
+      <p className={KICKER_CLASSES}>{t("room.briefNotes.heading", { version })}</p>
+      <dl className="m-0 flex flex-col gap-2">
+        {salaryLatitude !== null ? (
+          <>
+            {preferences !== undefined && preferences.desiredSalaryRows.length > 0 ? (
+              <div>
+                <dt className={DT_CLASSES}>{t("room.prefSalary")}</dt>
+                <dd className={DD_CLASSES}>{desiredSalary(t, i18n.language, preferences)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt className={DT_CLASSES}>{t("jobs:tell.field.salaryLatitude.label")}</dt>
+              <dd className={cn(DD_CLASSES, "whitespace-pre-wrap wrap-anywhere")}>
+                {salaryLatitude}
+              </dd>
+            </div>
+          </>
+        ) : null}
+        {groups.map(({ kind, text }, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: These read-only notes can repeat and have no public identifier.
+          <div key={index}>
+            <dt className={DT_CLASSES}>
+              {kind === "avoid"
+                ? t("company:companyTell.category.avoid")
+                : t("room.briefNotes.talking")}
+            </dt>
+            <dd className={cn(DD_CLASSES, "whitespace-pre-wrap wrap-anywhere")}>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 /**
  * Display rows only: the verdicts arrive from the loader (the
@@ -99,9 +163,7 @@ function buildRoomMatchRows(
   const salaryMine =
     preferences.desiredSalaryRows.length === 0
       ? t("candidates:room.noPreference")
-      : preferences.desiredSalaryRows
-          .map((entry: DesiredSalaryRow) => salaryRangeLabel(t, locale, entry))
-          .join(sep);
+      : desiredSalary(t, locale, preferences);
 
   const workstyleJob =
     conditions.officeFrequency !== undefined
@@ -261,6 +323,12 @@ export function RoomMatchCard({
               />
             ) : null}
             <CriteriaList state={job.fit} briefHref={`/jobs/${job.jobId}/tell`} />
+            {job.briefNotes !== undefined ? (
+              <BriefNotes
+                notes={job.briefNotes}
+                preferences={job.assessment === null ? undefined : preferences}
+              />
+            ) : null}
             {job.assessment !== null && job.reading !== null ? (
               <MatchBandConditions assessment={job.assessment} reading={job.reading} />
             ) : null}

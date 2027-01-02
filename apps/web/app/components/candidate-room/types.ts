@@ -92,6 +92,12 @@ export interface RoomJobContext {
    * lives in.
    */
   fit: JobFitViewState;
+  /** Staff notes from the current brief. The report may refer to an older version. */
+  briefNotes?: {
+    version: number;
+    salaryLatitude: string | null;
+    talkingPoints: { kind: "talking" | "avoid"; text: string }[];
+  };
   /**
    * Registered conditions: the job's registered-condition rows, each the
    * original text + one state word, computed server-side against the same
