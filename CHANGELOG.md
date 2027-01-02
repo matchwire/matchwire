@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.18](https://github.com/matchwire/matchwire/compare/v0.14.17...v0.14.18) (2027-01-02)
+
+
+### Performance Improvements
+
+* **backend:** compress successful MCP tool lists with gzip ([#163](https://github.com/matchwire/matchwire/issues/163)) ([25a25e3](https://github.com/matchwire/matchwire/commit/25a25e3f0ca1bbbac867315fededf2ef4c7f03be))
+
 ## [0.14.17](https://github.com/matchwire/matchwire/compare/v0.14.16...v0.14.17) (2027-01-02)
 
 
