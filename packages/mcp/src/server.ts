@@ -278,10 +278,11 @@ function tellConnections(
   };
   server.server.use("initialize", told);
   server.server.use("server/discover", told);
-  server.server.use("tools/list", async (request, ctx, next) => {
-    const result = await next(request, ctx);
-    if (ctx.mcpReq.envelope !== undefined) onConnected?.();
-    onToolsListed?.();
-    return result;
-  });
+  server.server.use("tools/list", (request, ctx, next) =>
+    next(request, ctx).then((result) => {
+      if (ctx.mcpReq.envelope !== undefined) onConnected?.();
+      onToolsListed?.();
+      return result;
+    }),
+  );
 }
