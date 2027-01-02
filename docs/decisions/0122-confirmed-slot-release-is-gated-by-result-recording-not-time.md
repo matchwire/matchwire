@@ -23,12 +23,14 @@ decision supply.
 
 ## Decision
 
+### A pending result in the same selection
+
 The unique invariant is "at most one **undecided** confirmed slot per
 candidacy": the partial unique's predicate is
 `status = 'confirmed' AND employer_verdict IS NULL`, and the confirm verb's
 in-transaction inventory check matches it. Recording the previous interview's
-employer verdict — or cancelling the slot — is what releases the next confirm;
-wall-clock time never does.
+employer verdict or cancelling the slot releases this constraint. Time passing
+alone never releases it.
 
 - A future confirmed slot is always undecided (the verdict verbs refuse before
   the interview happened), so the invariant implies "at most one future
@@ -41,8 +43,6 @@ wall-clock time never does.
 - The candidate's `candidate_verdict` is deliberately NOT part of the
   predicate: continue/withdraw is an intent signal, not a progression
   prerequisite, so an old slot's candidate verdict may stay NULL forever.
-- There is one interview lane — interviews arise from the chat after mutual
-  — so this is the only confirmed-slot predicate.
 
 This is a one-way door. The migration itself succeeds unconditionally — every
 row valid under the old invariant is valid under the new one — but once real
@@ -50,6 +50,27 @@ data carries several confirmed rows per candidacy, the old predicate's index
 can no longer be recreated without deleting or rewriting rows. The
 irreversibility surfaces only as data accumulates, which is why the decision is
 fixed here rather than left to a revertable migration.
+
+### Overlapping times across selections
+
+A separate check prevents a candidate or an attending staff member from
+confirming two interviews at the same time. The candidate's interviews
+count across companies. Staff interviews count within the company, even
+on jobs the scheduler cannot see. On agreed terms we use the interviewers
+and owners on the calendar (ADR-0229). A cancellation frees the time.
+Recording a result leaves the confirmed time on the calendar. An interview
+without an end occupies its start. Two interviews may meet at an endpoint.
+
+The unique index on the selection cannot stop two concurrent confirmations
+on different selections. After locking the proposal, the transaction takes
+advisory locks on the participant IDs in sorted order. It then reads the
+confirmed times in a new statement so it sees a concurrent confirmation
+that committed while it waited. All confirmation paths must take these
+locks. Suggestions and earlier answers cannot reserve a time.
+
+The scheduling query reads times only. The caller learns that the time
+cannot be confirmed. Only the existing check for an undecided interview
+in the same selection may identify that interview.
 
 ## Alternatives considered
 
@@ -79,5 +100,6 @@ fixed here rather than left to a revertable migration.
   undecided one (board notes, inventory checks) or the latest one (timeline
   stage, result-pair anchors). Singular-confirmed assumptions are latent
   fan-out bugs.
-- The confirm refusal's copy shifts from "cancel the confirmed slot" to
-  "record the result or cancel" — cancelling stops being the only way forward.
+- When a confirmation fails, the scheduler can try another time. For a pending
+  result in the same selection, the employer can cancel before the interview
+  starts or record its result after it ends.

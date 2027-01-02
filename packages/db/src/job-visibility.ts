@@ -528,7 +528,7 @@ export function agreementChatVisibleSql(
  * subquery, so `person` may be a column of the caller's row. Requires
  * `agreements` in scope.
  */
-function agreementSeatStaffSql(organizationId: string, person: SQL): SQL {
+export function agreementSeatStaffSql(organizationId: string, person: SQL): SQL {
   const assigned = (role: "owner" | "interviewer") => sql`EXISTS (
     SELECT 1 FROM ${jobStaffAssignments} AS seat_assignment
     WHERE seat_assignment.organization_id = ${organizationId}

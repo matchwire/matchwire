@@ -121,7 +121,7 @@
     "aspects_changed": "評估項目已在其他地方變更。請重新載入頁面後再試。",
     "candidacy_not_active": "無法為已結束的甄選提出時段。",
     "candidacy_not_found": "找不到此甄選流程。",
-    "confirmed_slot_conflict": "已確認的時段尚未記錄結果。請記錄結果或取消。",
+    "confirmed_slot_conflict": "請試試其他時間。如果這次甄選已有確認的面試，請在面試結束後記錄結果，或在開始前取消該面試。",
     "decline_reason_invalid": "婉拒理由內容無效。請檢查類型與必填項。",
     "employment_conflict": "此候選人已有有效的聘僱紀錄。",
     "fallback": "無法完成操作。原因：{reason}",

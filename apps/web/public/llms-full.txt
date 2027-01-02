@@ -1702,7 +1702,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/cancel_interview_slot
 
 Confirm an interview slot
 
-Confirm one proposed interview slot. If the candidate declined, propose another or wait for a changed answer. A previous confirmation without a verdict blocks another. Cancel before it starts or record a verdict after it ends. Supply the matching candidacyId or omit it to resolve by slot. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.
+Confirm a proposed slot. If declined, propose another or await a new reply. Candidates and staff cannot attend overlapping confirmed interviews. A pending verdict in this selection also blocks confirmation. Cancel before the start or record the verdict after the end. Omit candidacyId or match the slot. Passes while the job is published; an unpublished job refuses (job_not_published). A record on the agreed terms names no job and passes.
 
 Rendered entry: https://matchwire.dev/docs/mcp/confirm_interview_slot
 

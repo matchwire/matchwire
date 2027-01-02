@@ -1167,6 +1167,34 @@ function expectCancellationStamped(cancelledConfirmed: ToolCallResult) {
 }
 
 describe("interview-slot tools", () => {
+  it("refuses a busy time without identifying the other selection", async () => {
+    const foreign = await seedForeignPipeline();
+    const { candidacy } = await openCandidacyForTest(t.db, {
+      personId: candidateId,
+      jobId: foreign.jobId,
+    });
+    const other = { organizationId: candidacy.organizationId };
+    const booked = await proposeInterviewSlot(t.db, other, {
+      candidacyId: candidacy.id,
+      startsAt: slotDay1,
+    });
+    await confirmInterviewSlot(t.db, other, { slotId: booked.id });
+    const proposed = await proposeInterviewSlot(t.db, viewer, { candidacyId, startsAt: slotDay1 });
+    const { client, close } = await connectedClient();
+    try {
+      const refusal = await call(client, "confirm_interview_slot", { slotId: proposed.id });
+      expect(refusal.isError).toBe(true);
+      expect(toolErrorEnvelopeOf(refusal)).toEqual({
+        error: { code: "refused", reason: "confirmed_slot_conflict" },
+      });
+      expect(first(refusal.content).text).toBe(
+        "This interview time cannot be confirmed. Try another time.",
+      );
+    } finally {
+      await close();
+    }
+  });
+
   it("propose_interview_slot writes a proposed row for an active candidacy; a terminal candidacy refuses verbatim; an invisible candidacy refuses", async () => {
     const { client, close } = await connectedClient();
     try {

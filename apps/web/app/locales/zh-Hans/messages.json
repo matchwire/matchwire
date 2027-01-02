@@ -23,7 +23,7 @@
     "assignee_not_found": "在该组织中找不到你选择负责此聊天的成员。",
     "candidate_not_found": "候选人已注销，无法记录约定。",
     "candidate_withdrawn": "该候选人已退出此职位的选拔，待其再次表达兴趣后才能提出面试时段。",
-    "confirmed_slot_conflict": "已存在已确定的面试时段，请先取消。",
+    "confirmed_slot_conflict": "请尝试其他时间。如果本次选拔已有确认的面试，请在面试结束后记录结果，或在开始前取消该面试。",
     "conversation_engagement_not_found": "未找到与该候选人的聊天。",
     "fallback": "无法完成该操作。",
     "interview_started": "面试已经开始，无法更改或取消。",

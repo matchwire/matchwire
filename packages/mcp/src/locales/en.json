@@ -30,7 +30,7 @@
   "reason.candidate_withdrawn": "The candidate withdrew, so you cannot propose interview times for this selection.",
   "reason.cannot_propose": "Cannot propose.",
   "reason.classification_failed": "A condition could not be classified. Nothing was saved. Try again.",
-  "reason.confirmed_slot_conflict": "This selection has a confirmed slot{confirmedSlotId, select, none {} other { ({confirmedSlotId})}} with no interview result yet. Record the result or cancel the slot first.",
+  "reason.confirmed_slot_conflict": "{confirmedSlotId, select, none {This interview time cannot be confirmed. Try another time.} other {This selection has a confirmed slot ({confirmedSlotId}) with no interview result yet. Record the result or cancel the slot first.}}",
   "reason.connection_inactive": "This connection cannot register a webhook. Try reconnecting first.",
   "reason.contact_not_registered": "the request remains open because the person has yet to register this kind of contact channel",
   "reason.conversation_closed": "you can no longer share material with this company here because the chat is closed",

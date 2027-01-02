@@ -30,7 +30,7 @@
   "reason.candidate_withdrawn": "候选人已退出本次选拔，无法提议面试时间。",
   "reason.cannot_propose": "无法提案。",
   "reason.classification_failed": "有条件无法分类，未保存任何内容。请重试。",
-  "reason.confirmed_slot_conflict": "该选拔有尚未记录结果的已确认面试时间{confirmedSlotId, select, none {} other {（{confirmedSlotId}）}}。请先记录结果或取消。",
+  "reason.confirmed_slot_conflict": "{confirmedSlotId, select, none {无法确认这个面试时间。请尝试其他时间。} other {该选拔有尚未记录结果的已确认面试时间（{confirmedSlotId}）。请先记录结果或取消。}}",
   "reason.connection_inactive": "此连接无法注册Webhook。请尝试重新连接。",
   "reason.contact_not_registered": "尚未登记此类联系方式，无法共享。请求保持未回答。",
   "reason.conversation_closed": "此聊天已关闭，无法再从这里向该公司共享材料。",

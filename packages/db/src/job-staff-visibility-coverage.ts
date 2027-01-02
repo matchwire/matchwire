@@ -366,6 +366,11 @@ export const JOB_STAFF_VISIBILITY_COVERAGE: Record<string, JobStaffVisibilityEnt
     rationale:
       "Every company query for a job, including the band, MCP, board count and pass check, calls publishedJobInTx. It applies jobStaffVisibilitySql and treats a restricted job as missing for a non-assignee. The staff query repeats that check for each job the viewer owns.",
   },
+  "interview-busy-times.ts": {
+    posture: "engine_internal",
+    rationale:
+      "Scheduling checks a candidate and assigned staff behind an authorized selection or chat. A hidden job still occupies its interviewers. No job details leave the check.",
+  },
   "interview-slots.ts": {
     posture: "staff_gated",
     rationale:

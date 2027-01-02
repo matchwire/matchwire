@@ -328,6 +328,10 @@ export async function seedJobInSelection(input: {
   };
 }
 
+// The same staff member records terms across cases. Give each agreement its
+// own start so confirming one interview leaves every other case free.
+let nextAgreementMinute = 0;
+
 /**
  * A job with terms agreed in its chat (ADR-0229): the pair's chat opened on
  * the job, its topic is now the agreed terms, the candidate has written in
@@ -360,10 +364,12 @@ export async function seedAgreedTermsOnJob(input: { ownerPersonId: string }): Pr
     agreementId,
     answer: "proceed",
   });
+  const startsAt = futureSlotStart(21);
+  startsAt.setUTCMinutes(nextAgreementMinute++);
   const slot = await proposeConversationInterviewSlot(getDb(), context, {
     topic: { kind: "agreement", agreementId },
     personId: candidate.id,
-    startsAt: futureSlotStart(21),
+    startsAt,
   });
   await candidateSays(threadId, candidate.id);
   const pool = await saveTalentPool(

@@ -903,10 +903,10 @@ export const confirmInterviewSlotTool = defineTool({
   subject: NO_SUBJECT,
   title: "Confirm an interview slot",
   description:
-    "Confirm one proposed interview slot. If the candidate declined, propose another or wait " +
-    "for a changed answer. A previous confirmation without a verdict blocks another. Cancel " +
-    "before it starts or record a verdict after it ends. Supply the matching candidacyId or " +
-    "omit it to resolve by slot. " +
+    "Confirm a proposed slot. If declined, propose another or await a new reply. " +
+    "Candidates and staff cannot attend overlapping confirmed interviews. A pending " +
+    "verdict in this selection also blocks confirmation. Cancel before the start or " +
+    "record the verdict after the end. Omit candidacyId or match the slot. " +
     EMPLOYER_PUBLISHED_JOB_SENTENCE +
     " " +
     AGREED_TERMS_SEAT_CLAUSE,
