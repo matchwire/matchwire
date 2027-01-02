@@ -5,12 +5,22 @@
 // a pull request that is not Renovate's, start no container.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { KEY_VARIABLE, runUpdateReader } from "./update-reader.mjs";
+import { readUpdateVerdict } from "./update-verdict.mjs";
 
 let root;
 before(() => {
@@ -79,6 +89,61 @@ test("a model key and a Renovate pull request go on past the refusals", () => {
   // holds is that the refusals above are not refusing everything.
   assert.equal(calls.at(-1), "gh repo view --json nameWithOwner");
   assert.equal(status, 1);
+});
+
+/** Runs the stage to its end: every command succeeds, and `read` stands in for the agent's run. */
+function seal(out, measures) {
+  const lines = [];
+  const run = (command, commandArgs) => {
+    const line = [command, ...commandArgs].join(" ");
+    const answer = line.startsWith("gh pr view")
+      ? JSON.stringify(RENOVATE)
+      : line.startsWith("gh repo view")
+        ? JSON.stringify({ nameWithOwner: "an-owner/a-repository" })
+        : line.startsWith("gh pr checks")
+          ? "[]"
+          : "";
+    return { status: 0, stdout: Buffer.from(answer), stderr: Buffer.alloc(0) };
+  };
+  const read = () => ({
+    ok: true,
+    answer: { verdict: "do-not-merge", reason: "still-failing: pnpm lint ended 1." },
+    patch: Buffer.alloc(0),
+    records: "agent: ended 0\n",
+    measures,
+  });
+  const status = runUpdateReader(["7", out], {
+    key: "not-a-key",
+    run,
+    env: {},
+    log: (line) => lines.push(line),
+    read,
+  });
+  return { status, lines };
+}
+
+test("the pair carries the measures the isolated run took, in the form the applying step reads", () => {
+  const out = join(root, "out-sealed");
+  const measures = { agentSeconds: 612, modelRequests: 41, registryRequests: 0 };
+  const { status, lines } = seal(out, measures);
+  assert.deepEqual(lines, []);
+  assert.equal(status, 0);
+  const pair = readUpdateVerdict(join(out, `pr-7-${RENOVATE.headRefOid}`));
+  assert.equal(pair.ok, true, pair.reason);
+  assert.equal(pair.verdict.schema, "matchwire.update-verdict/2");
+  assert.deepEqual(pair.verdict.measures, measures);
+});
+
+test("a run whose measures could not be taken hands out no pair and ends 1", () => {
+  const out = join(root, "out-unmeasured");
+  const { status, lines } = seal(out, null);
+  assert.equal(status, 1);
+  assert.deepEqual(lines, [
+    "update-reader: no pair was handed out: the relays' records could not be read",
+  ]);
+  assert.ok(!existsSync(join(out, `pr-7-${RENOVATE.headRefOid}`)));
+  // The run's records are still kept beside where the pair would be.
+  assert.deepEqual(readdirSync(out), [`pr-7-${RENOVATE.headRefOid}.log`]);
 });
 
 test("the entry point takes the key out of the environment its children are started with", () => {
