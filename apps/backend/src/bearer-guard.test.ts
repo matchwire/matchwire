@@ -9,10 +9,9 @@ import { listenForTests } from "./testing/listen-for-tests";
 
 /**
  * The order the two MCP entrances take a request in, on the real app over a
- * real listener: the address's budget is read, the credential is resolved,
- * the request is counted, and only then is the body parsed. So a body sent
- * without a valid credential is never read — whatever its size or form, the
- * answer is the 401 — and a body the parser refuses was counted first.
+ * real listener: the guard reads both budgets, resolves the credential,
+ * then counts the request before the parser sees a body. Only an admitted
+ * request reaches the parser.
  *
  * Credential resolution is a fake at the `resolveViewerContext` seam; the
  * limiter is the real in-process one, wrapped so each read and each count is
@@ -118,14 +117,61 @@ describe.each(ENTRANCES)("the MCP entrance %s", (path) => {
         expect(res.headers.get("www-authenticate")).toBe("Bearer");
         expect(res.headers.get("ratelimit-limit")).toBe("1000");
         for (const name of RATE_LIMIT_HEADERS) expect(res.headers.get(name)).toMatch(/^\d+$/);
-        expect(asked).toEqual([`read ${ADDRESS}`, `count ${ADDRESS}`]);
+        expect(asked).toEqual([
+          `read ${ADDRESS}`,
+          ...(secret ? [`read ${credentialRateLimitKey(secret)}`] : []),
+          `count ${ADDRESS}`,
+        ]);
         expect(resolveViewerContext).toHaveBeenCalledTimes(lookups);
       },
     );
   });
 
+  it("judges the origin and preflight before reading a spent credential", async () => {
+    const origin = "https://client.example";
+    vi.stubEnv("MW_MCP_ALLOWED_ORIGINS", origin);
+    const key = credentialRateLimitKey(VALID_SECRET);
+    const remaining = vi.fn(async (id: string) => ({
+      limit: id === key ? 7 : 10,
+      remaining: id === key ? 0 : 2,
+      reset: Date.now() - 1,
+    }));
+    const limit = vi.fn(limiter.limit);
+    const own = await listenForTests(createApp({ rateLimiter: { remaining, limit } }));
+    const request = (from: string, method = "POST") =>
+      fetch(own.base + path, {
+        method,
+        headers: {
+          "x-forwarded-for": ADDRESS,
+          origin: from,
+          authorization: `Bearer ${VALID_SECRET}`,
+          "access-control-request-method": "POST",
+          "content-type": "application/json",
+        },
+        body: MALFORMED,
+      });
+    try {
+      expect((await request("null")).status).toBe(403);
+      expect((await request(origin, "OPTIONS")).status).toBe(204);
+      const refused = await request(origin);
+      expect(refused.status).toBe(429);
+      expect(refused.headers.get("access-control-allow-origin")).toBe(origin);
+      expect(refused.headers.get("ratelimit-limit")).toBe("7");
+      expect(refused.headers.get("ratelimit-reset")).toBe("0");
+      expect(refused.headers.get("retry-after")).toBe("1");
+      expect(await refused.json()).toMatchObject({ error: { details: { retryAfterSeconds: 1 } } });
+      expect(remaining.mock.calls).toEqual([[ADDRESS], [ADDRESS], [ADDRESS], [key]]);
+      expect(limit.mock.calls).toEqual([[ADDRESS], [ADDRESS]]);
+      expect(resolveViewerContext).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      await new Promise<void>((resolve) => own.server.close(() => resolve()));
+    }
+  });
+
   describe("with a valid credential", () => {
-    const counted = [`read ${ADDRESS}`, `count ${credentialRateLimitKey(VALID_SECRET)}`];
+    const key = credentialRateLimitKey(VALID_SECRET);
+    const counted = [`read ${ADDRESS}`, `read ${key}`, `count ${key}`];
 
     it.each([
       ["malformed JSON", MALFORMED, 400, "malformed_json"],
@@ -230,10 +276,17 @@ describe("the address a request is counted under", () => {
       for (const path of ENTRANCES) {
         const counted = { status: 401, asked: [`read ${key}`, `count ${key}`] };
         expect(await ask(path)).toEqual(counted);
-        expect(await ask(path, UNKNOWN_SECRET)).toEqual(counted);
+        expect(await ask(path, UNKNOWN_SECRET)).toEqual({
+          status: 401,
+          asked: [`read ${key}`, `read ${credentialRateLimitKey(UNKNOWN_SECRET)}`, `count ${key}`],
+        });
         expect(await ask(path, VALID_SECRET)).toEqual({
           status: 200,
-          asked: [`read ${key}`, `count ${credentialRateLimitKey(VALID_SECRET)}`],
+          asked: [
+            `read ${key}`,
+            `read ${credentialRateLimitKey(VALID_SECRET)}`,
+            `count ${credentialRateLimitKey(VALID_SECRET)}`,
+          ],
         });
       }
     } finally {

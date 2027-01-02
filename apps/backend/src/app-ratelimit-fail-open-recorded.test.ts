@@ -100,28 +100,19 @@ const gaveUp = (): RateLimitResponse => ({
 /** A fresh error per failure, as a store client throws: the SDK reports one error object once. */
 const storeDown = () => new Error("redis unreachable");
 
-/**
- * A limiter whose store is in one state per request: the next step, a response
- * or an error to throw. The guard reads the address's budget and then counts,
- * and both meet the store in that state, so a step is drawn at the read and
- * used again at the count.
- */
+/** The address read starts each request, even when the guard never counts. */
 function limiterOf(next: () => RateLimitResponse | Error): RateLimitGate {
-  let drawn: RateLimitResponse | Error | undefined;
-  const answer = (step: RateLimitResponse | Error): RateLimitResponse => {
+  let step: RateLimitResponse | Error;
+  const answer = async () => {
     if (step instanceof Error) throw step;
     return step;
   };
   return {
-    remaining: async () => {
-      drawn = next();
-      return answer(drawn);
+    remaining: (key) => {
+      if (key === CLIENT_IP) step = next();
+      return answer();
     },
-    limit: async () => {
-      const step = drawn ?? next();
-      drawn = undefined;
-      return answer(step);
-    },
+    limit: answer,
   };
 }
 
@@ -131,19 +122,23 @@ async function serve(limiter: RateLimitGate): Promise<string> {
   return listening.base;
 }
 
+function sendOne(base: string) {
+  return fetch(`${base}/mcp?probe=${MARK}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": CLIENT_IP,
+      authorization: `Bearer ${SECRET}`,
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { note: MARK } }),
+  });
+}
+
 /** Send `count` requests, one after another; each carries the marks. */
 async function send(base: string, count = 1): Promise<Response[]> {
   const responses: Response[] = [];
   for (let sent = 0; sent < count; sent++) {
-    const res = await fetch(`${base}/mcp?probe=${MARK}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-forwarded-for": CLIENT_IP,
-        authorization: `Bearer ${SECRET}`,
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { note: MARK } }),
-    });
+    const res = await sendOne(base);
     await res.arrayBuffer();
     responses.push(res);
   }
@@ -243,40 +238,75 @@ it("the limiter stopped waiting for its store: the request passes with no RateLi
   for (const mark of [MARK, CLIENT_IP, SECRET, base]) expect(everything).not.toContain(mark);
 });
 
-it("a store that fails while counting a credential: the record holds neither the secret nor the key it is counted under", async () => {
-  vi.mocked(resolveViewerContext).mockResolvedValueOnce({
-    viewer: {
-      organizationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-      viewerToken: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-    },
-    scopes: ["*"],
-    personId: null,
-    realm: "employer",
-  } as never);
-  const counted: string[] = [];
-  const base = await serve({
-    remaining: async () => ({ limit: 3, remaining: 3, reset: Date.now() + 60_000 }),
-    limit: async (key) => {
-      counted.push(key);
-      throw storeDown();
-    },
-  });
-
-  // The credential resolved, so the count that failed was the credential's:
-  // the request is let on, uncounted, as far as the MCP transport, whose own
-  // 406 answers a request that names no media type it serves.
-  const [res] = await send(base);
-  expect(res?.status).toBe(406);
-  expect(RATE_LIMIT_HEADERS.map((name) => res?.headers.get(name))).toEqual([null, null, null]);
+describe.each(["error", "timeout"])("a store %s", (cause) => {
   const key = credentialRateLimitKey(SECRET);
-  expect(counted).toEqual([key]);
+  const steps = [`read ${CLIENT_IP}`, `read ${key}`, `count ${key}`];
 
-  const { headlines, tags, everything } = await recorded();
-  expect(headlines).toEqual(["rate limit fail-open: error passed=1"]);
-  expect(tags).toEqual([{ rate_limit_fail_open: "error" }]);
-  for (const mark of [MARK, CLIENT_IP, SECRET, key, key.slice("cred:".length), base]) {
-    expect(everything).not.toContain(mark);
-  }
+  it.each([
+    ["address read", 1],
+    ["credential read", 2],
+    ["count", 3],
+  ] as const)(
+    "stops at the %s and records one outcome without identifying the request",
+    async (_label, failure) => {
+      const calls: string[] = [];
+      let recovering = false;
+      const answer = async (step: string) => {
+        calls.push(step);
+        if (recovering) return counted(step !== `read ${key}`);
+        if (calls.length !== failure) return counted(true);
+        if (cause === "timeout") return gaveUp();
+        throw storeDown();
+      };
+      const base = await serve({
+        remaining: (id) => answer(`read ${id}`),
+        limit: (id) => answer(`count ${id}`),
+      });
+
+      vi.mocked(resolveViewerContext)
+        .mockClear()
+        .mockResolvedValueOnce({
+          viewer: {
+            organizationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            viewerToken: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          },
+          scopes: ["*"],
+          personId: null,
+          realm: "employer",
+        } as never);
+      // A valid token reaches the transport. An unknown one still gets a challenge.
+      const first = await sendOne(base);
+      expect(first.status).toBe(406);
+      expect(calls).toEqual(steps.slice(0, failure));
+      calls.length = 0;
+      const invalid = await sendOne(base);
+      expect(invalid.status).toBe(401);
+      expect(invalid.headers.get("www-authenticate")).toBe("Bearer");
+      expect(calls).toEqual([...steps.slice(0, 2), `count ${CLIENT_IP}`].slice(0, failure));
+      const response =
+        JSON.stringify([...first.headers, ...invalid.headers]) +
+        (await first.text()) +
+        (await invalid.text());
+      for (const name of [...RATE_LIMIT_HEADERS, "retry-after"]) {
+        expect(first.headers.has(name)).toBe(false);
+        expect(invalid.headers.has(name)).toBe(false);
+      }
+
+      // Recovery can itself be an early refusal. Neither request is counted twice.
+      recovering = true;
+      expect((await send(base))[0]?.status).toBe(429);
+      expect(resolveViewerContext).toHaveBeenCalledTimes(2);
+      const { headlines, tags, everything } = await recorded();
+      expect(headlines).toEqual([
+        `rate limit fail-open: ${cause} passed=1`,
+        "rate limit fail-open ended passed=1",
+      ]);
+      expect(tags).toEqual([{ rate_limit_fail_open: cause }]);
+      for (const mark of [MARK, CLIENT_IP, SECRET, key, key.slice("cred:".length), base]) {
+        expect(everything + response).not.toContain(mark);
+      }
+    },
+  );
 });
 
 describe("the store answers again", () => {

@@ -70,7 +70,7 @@ tool by the registry and carried by the resolved credential.
   justified the function form was retired by ADR-0070.
   `resolveViewerContext` tries the Bearer key store first and falls through
   to the OAuth store on a miss — one Authorization header seam, one uniform
-  401 across both stores. Which store answered is not incidental: it is the
+  401 for authentication refusals across both stores. Which store answered is not incidental: it is the
   credential's REALM, recorded as a mandatory field on the resolved
   credential and never re-derived from the persona binding (ADR-0170).
 - **Every caller resolves to a per-caller `CallerContext`**
@@ -84,12 +84,12 @@ tool by the registry and carried by the resolved credential.
   is a type — independent of both the registration filter and the per-arm
   guard (ADR-0171), so it holds even for a tool whose realm declaration is
   wrong:
-  HTTP callers via `Authorization: Bearer` on `/mcp` AND, in the EE edition,
-  the REST mirrors (`/v1/search`, `/v1/matches` — routes of the EE module's
-  HTTP route bundle, guarded by the core the same way) —
-  missing/malformed/unknown/revoked are the
-  same `401` + `WWW-Authenticate: Bearer`, before any MCP server or
-  transport is constructed. The stdio server checks `MW_API_KEY` through
+  On both HTTP entrances and the REST mirrors, the guard can return
+  `429` before authentication or when counting the request (ADR-0277).
+  When authentication determines the response, a missing, malformed,
+  unknown, expired or revoked bearer credential gets the same `401` and
+  `WWW-Authenticate: Bearer` challenge before the host constructs a server
+  or transport. The stdio server checks `MW_API_KEY` through
   the same resolver at startup and before each request. It refuses to start
   without a live credential. The server binds its handlers to that caller
   and grant, so any change to the resolution requires a fresh connection.
@@ -98,8 +98,8 @@ tool by the registry and carried by the resolved credential.
   `/health` stays public, and so does the
   EE module's `/openapi.json`. The env placeholders are retired (a repo-sweep
   test keeps them out).
-- **First connection.** On `/mcp` and `/mcp/org`, a missing or invalid
-  credential gets one `401` Bearer challenge. It points to the entrance's
+- **First connection.** On `/mcp` and `/mcp/org`, an authentication
+  refusal sends one `401` Bearer challenge. It points to the entrance's
   resource metadata when discovery is configured. It names neither an error
   nor a scope. [MCP recommends a scope](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization),
   but no one tool describes what the candidate or staff member intends to
@@ -566,7 +566,7 @@ tool by the registry and carried by the resolved credential.
   authorize with OAuth 2.1 through their realm's authorization server, and
   lane-B callers — a company's own systems — keep Bearer keys (ADR-0175
   replaced the earlier interactive-equals-candidate mapping recorded here) —
-  two credential stores, one seam, one uniform 401.
+  two credential stores, one seam, one uniform authentication refusal.
 - UI and MCP have identical reach: whatever a person can do on the screen,
   their connected AI can do through a tool with the same meaning, the two
   screen-only acts excepted. One difference is a job that is not

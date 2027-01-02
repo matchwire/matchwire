@@ -214,7 +214,7 @@ export async function deleteTalentPool(
 export interface TalentPoolAggregates {
   /** Exact member count (the render cap never truncates counts). */
   members: number;
-  /** Members with NO job-subject thread participation in the organization (any job). */
+  /** Members without a chat the viewer can read about a job or agreed terms. */
   uncontacted: number;
   /** Members whose evaluation has a grade; a comment alone does not count as evaluated. */
   evaluated: number;
@@ -264,12 +264,8 @@ async function evaluatedCountsByPool(
 }
 
 /**
- * Members per pool that HAVE a job-subject thread participation in the organization —
- * a `candidate`-role row in a job-subject thread, any job THE VIEWER CAN SEE. One member
- * row per person by construction, and the participation fact is the work-state seam's
- * ONE shared predicate ({@link candidateThreadParticipationExists}) — the
- * `in_contact` derivation and this count can never disagree, and both ride the same
- * viewer axis (ADR-0149).
+ * Count a member once if the viewer can read any period of their chat about
+ * a job or agreed terms. An active candidacy alone counts only for `in_contact`.
  */
 async function contactedCountsByPool(
   tx: Transaction,
@@ -468,7 +464,7 @@ export interface TalentPoolMemberEntry {
   personToken: string;
   source: TalentPoolMemberSource;
   addedAt: Date;
-  /** True when the person has any job-subject thread participation in the organization. */
+  /** True if the viewer can read a chat with this candidate about a job or agreed terms. */
   contacted: boolean;
   /**
    * The consent fold's answer for the viewing organization (ADR-0200): at
