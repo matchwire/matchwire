@@ -325,7 +325,7 @@ are numbered apart: "rule 2" is a test rule, and the mechanism part is cited as
    pin, in one place.** Internal wording and order, a set a type or a registry
    already closes, and the text of a workflow, a configuration file, an
    operating or product document or a prompt are not pinned, beyond the rows
-   of ADR-0220's ledger — a negative pin on a property whose loss stays
+   of the [ledger of protected text pins](../development/protected-text-pins.md) — a negative pin on a property whose loss stays
    silently green, an anchor two parties share, and a pin a retirement found
    to be the only guard (ADR-0220 drew this line for the harness scripts; it
    holds repository-wide).
@@ -389,7 +389,7 @@ last clause names.
    value; a pin on workflow or document text.** Condition: the pin is not the
    only guard: the record names what else guards the wording. Never:
    contract vocabulary, a safety list, a table whose lost row silently narrows
-   a check, a row of ADR-0220's ledger.
+   a check, a row of the [ledger of protected text pins](../development/protected-text-pins.md).
 4. **The same break is already caught by another test at the same layer or a
    lower one.** Condition: the remaining test is read to assert the same
    claim; the one that goes is the higher-layer one. Never: a shared
