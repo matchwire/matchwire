@@ -137,7 +137,7 @@
     "https://matchwire.dev/docs/mcp/save_org_brief_defaults": "f6b7a7a99b9309c4fad00a000072f3aec7cd84c308a8168c7dafd2f0cfcad760",
     "https://matchwire.dev/docs/mcp/save_thread_workstate": "e09e4e284abffdf552b30588a90df02139521a7a180567e094565e9a87973dfa",
     "https://matchwire.dev/docs/mcp/search": "e02725cdfc00e252e1d5b480c1625421dea72530865185bbe7c70cb4d5c523f3",
-    "https://matchwire.dev/docs/mcp/search_job_postings": "60212b6d097045c0e401db377cb2fea7a18f97ee8ae8448140d123f3c6945b2c",
+    "https://matchwire.dev/docs/mcp/search_job_postings": "e98ec0b773e7b6a734ef1534cfb407a40b50c3fc8a948a34bf83ca42ab2c8d93",
     "https://matchwire.dev/docs/mcp/search_occupations": "f2deecf62e3f2287060ad9559731f68ad41c53e21200a57c171853d17ad4c06e",
     "https://matchwire.dev/docs/mcp/set_disclosure_policy": "50bff830540d6972cb9b9786103d0fd6cf5e802ef4a6438c2faaaf947aff068d",
     "https://matchwire.dev/docs/mcp/set_drafting_instruction": "604f763902c3db8cc268202bde776d37693269d4986249b287804e4ac2d2faf6",
@@ -297,7 +297,7 @@
     "https://matchwire.dev/ja/docs/mcp/save_org_brief_defaults": "fd1daf901fc0e52c56ab8078b049b4c94919a8d14b17f9a461977c983a0043f1",
     "https://matchwire.dev/ja/docs/mcp/save_thread_workstate": "424e09f02606223cc9bfaa15eea63124b8b29d87e783a7dffd7a682ec98b7987",
     "https://matchwire.dev/ja/docs/mcp/search": "e0743031f29d156ad9e4c5a3d03cbe3fa8176c0456da2b77ad7fa4342afe0efa",
-    "https://matchwire.dev/ja/docs/mcp/search_job_postings": "0e13086744e624771f1f0dd1fbbfa22c5152c32d4ba34ecd2df1bc87ec3984f5",
+    "https://matchwire.dev/ja/docs/mcp/search_job_postings": "c3f56385d4a8c86d8caa7e54d190a38f5e39d8e1a32ad8b8a68c068ec96bd814",
     "https://matchwire.dev/ja/docs/mcp/search_occupations": "cfdb9725d4433edab723a80b66d941a4d7e3edb34e81903ae8c9e37f1f6dcf53",
     "https://matchwire.dev/ja/docs/mcp/set_disclosure_policy": "b43eb37cfce2c42d538ebb2fd6bb07354fd9b98ec92aad98e1317263932e7d75",
     "https://matchwire.dev/ja/docs/mcp/set_drafting_instruction": "d422599e4ffc01b037b75878a5169cd89da8e8cecf4dd7dbfed2af0b8f13e46b",
@@ -457,7 +457,7 @@
     "https://matchwire.dev/zh-Hans/docs/mcp/save_org_brief_defaults": "b61af93c575065dcddeaf3b32272649cd7e13dc108d5108c4a399ad21ad5e10f",
     "https://matchwire.dev/zh-Hans/docs/mcp/save_thread_workstate": "905c563d1df3249ba98b707290c72523120e5fcf0733632c075cd5b78d229bb1",
     "https://matchwire.dev/zh-Hans/docs/mcp/search": "6725fc262ce7b0ca4b86af92e4541ba5e37ed0e73b82a29fc75daa59406f3a8b",
-    "https://matchwire.dev/zh-Hans/docs/mcp/search_job_postings": "33355e6cf392d831218e53014f7a026d47f725ad6feb4dbc2ab9925df87ceef9",
+    "https://matchwire.dev/zh-Hans/docs/mcp/search_job_postings": "10d31ee1109a914325063417910be5215d5c184976068af50f14d25785bda35f",
     "https://matchwire.dev/zh-Hans/docs/mcp/search_occupations": "c7323af0016bb486df6e22e49b93f201d82cfa0f8d2f8e5ea2b46466665eebcd",
     "https://matchwire.dev/zh-Hans/docs/mcp/set_disclosure_policy": "a171fd5356eb466446358fc637fc4028889c6b47ac9b7bf9f89fc08b0514750f",
     "https://matchwire.dev/zh-Hans/docs/mcp/set_drafting_instruction": "3ec298c6e4d19e65bd41154818370d068686f88e855a3d52ba2193b97afc688d",
@@ -617,7 +617,7 @@
     "https://matchwire.dev/zh-Hant/docs/mcp/save_org_brief_defaults": "c4e916437fc353806be7c616e461e016361d8d99f4305b1770676d6346654a62",
     "https://matchwire.dev/zh-Hant/docs/mcp/save_thread_workstate": "01a200259c7ad35c6793dca11306cacd3b064726608ee6781b311de003e3ed69",
     "https://matchwire.dev/zh-Hant/docs/mcp/search": "7f33d2726f3f85f59313c44558b5089288b8d79017e22bc670ac29d884832175",
-    "https://matchwire.dev/zh-Hant/docs/mcp/search_job_postings": "f8460e97c66c1c68b45b65dbddbbd2390ad8e42bed9eeedf7b858269869aeae9",
+    "https://matchwire.dev/zh-Hant/docs/mcp/search_job_postings": "2e28e9688737fe6e7bd3a53df0f88c201b306d511359c90ff45e6067039823fb",
     "https://matchwire.dev/zh-Hant/docs/mcp/search_occupations": "e75d2badedebaf91d151016d6cadb057a2162fa58fcbef752ad6aaa66d86d55f",
     "https://matchwire.dev/zh-Hant/docs/mcp/set_disclosure_policy": "a95844c965faa43e10b6de6779c7a2c58e6f2ac1a70b6904d033b7c3e08f053e",
     "https://matchwire.dev/zh-Hant/docs/mcp/set_drafting_instruction": "1bfb7c676ceabf2b2798e6e2c86d3c621578320766a987e9a46e4a373c6cd0c7",
@@ -656,11 +656,11 @@
     "commit": "82cec212850b9f11e4fd97a3909beaf72ed7eae4"
   },
   "receipt": {
-    "at": "2027-01-02T01:11:15.062Z",
-    "commit": "a36a99a692f73a56e3f8e5705a3b5517c2fd84a6",
+    "at": "2027-01-02T03:05:36.858Z",
+    "commit": "e42f97ec12553237f9cbb958ee09d7f7eee65501",
     "httpStatus": 200,
     "answer": "accepted",
-    "updated": 32,
+    "updated": 4,
     "removed": 0
   }
 }
