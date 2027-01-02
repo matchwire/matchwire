@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0](https://github.com/matchwire/matchwire/compare/v0.16.0...v0.17.0) (2027-01-02)
+
+
+### Features
+
+* **db:** let interest shown again after a withdrawal reach the company ([#183](https://github.com/matchwire/matchwire/issues/183)) ([dc183a2](https://github.com/matchwire/matchwire/commit/dc183a294b07caae771a6362e6cf972a5f1dd3dc))
+* **web:** let a person show interest again after withdrawing from a selection ([#184](https://github.com/matchwire/matchwire/issues/184)) ([b2133de](https://github.com/matchwire/matchwire/commit/b2133ded03930af5382c8e4b624b91980acef058))
+
 ## [0.16.0](https://github.com/matchwire/matchwire/compare/v0.15.0...v0.16.0) (2027-01-02)
 
 
