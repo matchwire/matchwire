@@ -1,315 +1,321 @@
 ---
 name: agent-runtime
-description: Bind continuation, child agents, connections, asks to the maintainer and tracker write recovery to the current runtime.
+description: How to work with child agents, wait, resume, check a connection, ask the maintainer and recover a write to GitHub Issues in Claude Code or Codex.
 disable-model-invocation: false
 ---
 
 # Keep a workflow running
 
-Use this guide when you delegate, wait, ask the maintainer or update a
-tracker. The top-level driver owns the run and watches its PRs. Children
-finish their assigned phase and hand the results back to the driver.
+Use this guide when you give work to a child agent, wait for something, ask
+the maintainer or change an issue. The skill that sent you here decides the
+scope, the approvals and when to stop. This guide does not change them. When
+it names no tool, choose one by its documented behaviour.
 
-Check the connections you need, keep enough information to resume and
-choose tools by their documented behavior. Preserve the workflow's scope,
-approval gates and stopping condition.
+Only the driver watches pull requests (PRs). A child agent finishes the work
+that it was given and returns the result to the driver.
+
+## Words used in this document
+
+- **Runtime.** The program that runs you: Claude Code or Codex.
+- **Driver.** The agent at the top level of a run. It takes an issue from
+  start to merge and gives the draft and the build to child agents.
+- **Hold.** To keep a draft from being built until the maintainer decides.
+- **Unattended run.** A run during which the maintainer is away.
+  `ship-issue/references/DELIVERY.md` §Gate 1 says which runs are unattended.
+- **Continuation context.** What your runtime carries from one turn of this
+  run to the next, even after it shortens the conversation.
+- **Watch.** A running process of the PR watcher that `DELIVERY.md` tells you
+  to start. It exits when a PR needs an action.
 
 ## Check a connection before using it
 
-Read from the service through its native tool. A configured MCP server
-can still lack a callable tool. If `gh` cannot read the issues, you cannot
-conclude that the backlog is empty.
+Before you rely on a service, read something from it with its own tool. A
+server can be configured and still give you no tool to call. Do not treat a
+failed read as an empty result. If `gh` cannot read the issues, there may
+still be issues to work on.
 
 If a tool is missing or the read fails:
 
-1. Use the runtime's documented discovery and diagnostics. Distinguish
-   missing tools from authentication, permission, network and service
-   failures. If the evidence is inconclusive, report the cause as unknown.
-2. Try supported recovery for the observed cause within your existing
-   authorization. Preserve consent and unrelated client state. Missing
-   tools alone do not justify switching to a browser.
-3. Discover tools again if necessary. Confirm a native read in this task
-   before resuming under §Tracker writes. A login or ready notice alone
-   cannot confirm recovery.
-4. If recovery fails, report the cause you observed, what you tried and
-   which action is pending. Continue only independent work.
+1. Find the cause with the discovery and diagnostics that the runtime
+   documents. The tool may not be loaded, or the cause may be the login, a
+   permission, the network or the service. If the evidence does not settle it,
+   report the cause as unknown.
+2. Try a repair that the runtime supports for that cause and that you are
+   already allowed to make. Do not bypass a request for consent or change
+   unrelated settings of the client. Both are for the user to decide. Do not
+   switch to a browser only because a tool is missing. The tool may only need
+   to be loaded.
+3. Look for the tool again if necessary. Before you resume the interrupted
+   work as §Tracker writes says, read from the service successfully in this
+   task. A message that the login succeeded does not prove that you can read.
+4. If the repair fails, report the cause, what you tried and which action is
+   still waiting. Continue only work that does not need the connection.
 
 ## Keep the state needed to resume
 
-Use the runtime's continuation context. Never put run instructions or
-ownership details in the result ledger.
+Keep these facts in the continuation context:
 
-- **Every run.** Keep the current invocation, explicit amendments, held
-  issues from Gate 1 and keys of the issues this run filed.
-- **Every unit you own.** Keep its key, stage, child handle, worktree,
-  branch and holds with reasons.
+- **For the run.** The current invocation, each change that the user made to
+  it, the issues that you hold and the issues that this run filed.
+- **For each issue that you carry.** The key that the claim printed, how far
+  the work is, the ID of the child agent, the worktree, the branch and each
+  hold with its reason.
 
-On resume, read external state again. Reconcile child handles before
-sending an assignment again. The issue's status alone cannot tell you
-whether a child started.
+Never store a secret there. The text is copied into later turns.
+
+Do not write instructions for the run or the owner of an issue in
+`PROGRESS.md`. That file holds results, and a note about unfinished work would
+still be there after the work has moved on.
+
+When you resume, read the issues, branches and PRs again. Check the status of
+each child agent before you send its assignment again. The status of the issue
+does not show whether a child agent started, and two of them would do the same
+work.
 
 ## Delegate and wait
 
-Give each builder its own worktree and each judge a fresh context. Send
-the procedure and the facts of this assignment. Let the child choose
-how to implement it.
+Give each child agent that builds its own worktree. Give each one that judges
+a fresh context. Send the name of the procedure and the facts of this
+assignment. Let the child agent choose how to implement it.
 
-Never use `git stash` in a worktree, because all worktrees of a repository
-share one stash list. To set an edit aside, first save it outside the
-worktree with `git diff --binary HEAD > <file>`, and copy any untracked
-file there too. `git apply <file>` at the root of the worktree brings the
-edit back. Say so in each assignment.
+Do not set an edit aside with `git stash` in a worktree. All worktrees of a
+repository share one list of stashes, so another agent can apply or delete
+your edit. Save the edit outside the worktree with
+`git diff --binary HEAD > <file>`, and copy any untracked file there too.
+`git apply <file>` at the root of the worktree brings the edit back. Say so in
+each assignment.
 
-- Children inherit the parent's model. Keep the maintainer's choice of
-  Astra or higher, or Opus or higher.
-- Independent children of one unit may run together. Own one unit at a
-  time unless the skill that the maintainer started allows more. Runs go
-  side by side only when the maintainer starts another.
-- State what you are waiting for and what resumes the work. Bound a wait
-  that only you can end within the wait itself. Never back it with a
-  periodic timer (`DELIVERY.md` §Liveness).
-- Respect pauses, stops and human gates. On stop, cancel this run's process
-  waits and never restart them.
-- Before declaring completion, account for every child and process.
-  Read a watch's exit to learn the outcome. If you lose a handle, use
-  the workflow's recovery procedure.
+- **Model.** A child agent inherits your model. Keep to the maintainer's
+  choice of Astra or higher, or Opus or higher.
+- **Number of issues.** Child agents that work on one issue may run together
+  if their work is independent. Carry one issue at a time unless the skill
+  that the maintainer started allows more. Only the maintainer starts another
+  run beside yours. The maintainer decides how much work runs at once.
+- **Waits.** Say what you are waiting for and what will resume the work. If
+  only you can end a wait, give the wait itself a limit, as `DELIVERY.md`
+  §Liveness says. Without a limit, nobody notices that it never ends.
+- **No periodic timer.** Do not wake yourself at intervals to check whether
+  something has changed. Each time you wake, the whole conversation is read
+  again, and most of the time nothing would be new. The only exception is an
+  interval that the invocation asks for.
+- **Stops.** Obey a pause or a stop, and wait where a person must approve. On
+  a stop, cancel the waits of this run and do not start them again. A wait
+  that is left over would resume work that the maintainer ended.
+- **Completion.** Before you report that the work is complete, account for
+  every child agent and process. The exit of a watch tells you its result. If
+  you lose track of one, follow the recovery steps of the skill that you are
+  running.
 
 ### When work depends on an outside event
 
-If neither you nor the maintainer can make progress until an event such
-as tomorrow's scheduled run, make the issue wait. Comment what to read
-and where, and set its Start date to the day to check. It is due on
-that day. If no day can be named, leave it In Progress and list it at close
-(`ship-issue/references/ISSUES.md` §Read and change the state).
-Keep the wait out of the ledger and the held set.
+If neither you nor the maintainer can make progress until an event happens,
+such as tomorrow's scheduled run, make the issue wait. Comment on the issue
+what to read and where, and set its Start date to the day on which to check.
+If you cannot name a day, leave the issue In Progress and list it when the run
+closes. `ship-issue/references/ISSUES.md` §Read and change the state has the
+commands.
+
+Do not write this wait in `PROGRESS.md` or add the issue to the ones that you
+hold. Later runs look for the wait on the issue, and a second record would
+soon disagree with it.
 
 ## Asking the maintainer
 
-Ask only for a decision that the maintainer alone can make. Decide the
-rest yourself and report your choice. That covers the means, order and
-timing of the work. It also covers anything you can find out by testing
-it yourself and anything the instruction or the repository's records
-already answer, even when it involves secrets or policy. Apply the same
-test to a child's question before forwarding it.
+Ask only for a decision that the maintainer alone can make. Decide the rest
+yourself and report your choice. You decide:
 
-You may incur a small, bounded cost to repair a broken experience. You
-may remove a feature nobody uses. Never remove as unused a value that a
-screen or a document promises and no code computes. The missing computation
-is a bug to repair.
+- the means, the order and the timing of the work
+- anything that you can find out by testing it
+- anything that the instruction or the repository's records already answer,
+  even when it involves secrets or policy
+- whether to spend a small, limited amount to repair a broken experience
+- whether to remove a feature that nobody uses
 
-In an unattended run (`ship-issue/references/DELIVERY.md` Gate 1), the
-maintainer is away until the run closes. Go on with other work and ask for
-what you hold at close.
+Do not remove a value as unused if a screen or a document promises it and no
+code computes it. The missing computation is a bug to repair.
+
+Apply the same test to a question from a child agent before you pass it on.
+
+In an unattended run, nobody can answer until the run closes. Go on with other
+work and ask at the close about what you hold.
 
 ### How do you ask?
 
-Rewrite a child's brief until someone who saw none of the work can
-understand it. Keep the evidence. Follow the guidance for prose in
-`AGENTS.md`. Explain the situation, the decision, your recommendation
-and what each answer would change. Explain each identifier.
+Write the question for a person who saw none of the work. The maintainer
+cannot see what a child agent reported to you. Explain the situation, the
+decision, your recommendation, what each answer would change and every
+identifier. Rewrite a question that a child agent wrote until it meets this
+standard, and keep its evidence. Follow the guidance for prose in `AGENTS.md`.
 
-- Send one decision per message. Wait for the answer before asking the
-  next. Ask separately about each decision in a draft that only the
-  maintainer can make. Then ask for approval of the draft as one decision.
-  At the close of an unattended run, ask for everything held in one
-  message instead.
+- Send one decision per message and wait for the answer before you ask the
+  next. With several decisions in one message, the maintainer cannot tell what
+  is being decided. If a draft contains decisions that only the maintainer can
+  make, ask about each one first. Then ask for approval of the draft as a
+  decision of its own.
+- At the close of an unattended run, ask for everything that you hold in one
+  message. Otherwise each answer leads only to the next question.
 - If you end with a one-line question, put the whole decision in that line.
-- When the maintainer must perform an action, name only the next step
-  and wait for a reply. In an unattended run, take the work up to that
-  step and report it at close.
+  The maintainer must be able to answer it without the text above it.
+- When the maintainer must perform an action, name only the next step and wait
+  for a reply. Several steps in one message are hard to follow. In an
+  unattended run, take the work up to that step and report the step at the
+  close.
 
 ### Who can clear `needs-human`?
 
-Only the session that received the maintainer's words may record the
-answer. A child must never do this. Accept the maintainer's own message
-in the session. When only holds remain, a request to continue approves each
-held draft's recommendation. A tracker comment alone proves nothing because runs write
-under the maintainer's account.
+The label `needs-human` marks an issue that needs a decision from the
+maintainer. Only the session that received the maintainer's own message may
+record the answer and remove the label. A child agent must never do this,
+because it hears about the answer only from the driver.
 
-Record the exact words, date and decision on every issue they settle.
-Then remove its `needs-human` label so a later unattended run can proceed. If any part remains open or uncertain, keep the label and
-ask about that part, quoting any record. If there is no written question,
-the open decision is draft approval.
+A comment on the issue does not prove that the maintainer answered, because
+runs write comments under the maintainer's account. When only held drafts
+remain, a request from the maintainer to continue approves the recommendation
+of each one.
 
-## GitHub quota recovery
+Record the exact words, the date and the decision on every issue that the
+answer settles. Then remove the label from those issues so that a later
+unattended run can proceed. If any part remains open or uncertain, keep the
+label, ask about that part and quote any answer that is already recorded. If
+the issue contains no question, the open decision is the approval of its
+draft.
 
-Treat `terminal error quota` (exit 4) as a suspended connection. Do not
-poll again.
+## When GitHub refuses more requests
 
-### Which watches must stop?
+When a watch prints `terminal error quota` and exits with code 4, stop reading
+GitHub through that connection. GitHub refuses further requests until its
+limit resets.
 
-Keep the known connection identity, owned PRs and handles, representative,
-observed timing and recovery generation in the existing continuation
-context. Never infer identity from credentials. Never store a secret.
+Stop every watch of yours that might share the limit. A different host or
+repository does not prove that two connections have separate limits. A watch
+may continue only if you know that its connection is independent. Do not use
+the credentials to work out which connections share a limit, because a secret
+must not enter the continuation context. Work that does not need the stopped
+connection may continue.
 
-A host or repository alone cannot prove two connections are isolated.
-If in doubt, suspend every watch you own that might share the quota.
-A connection you know is independent can continue.
+Before you read GitHub again or start a watch, follow [Recover from the GitHub
+limit](references/QUOTA.md). It says when to try again and in which order to
+restart.
 
-Stop and join affected handles before another read or restart. Calls in
-flight may finish. Reconcile lost or unknown handles first.
-
-### When can you try again?
-
-Use the runtime's authorized wait. Probe once through the representative
-at the reader's valid `retryAt`, the later of the applicable Retry-After
-and reset times. Never try early or read `/rate_limit` separately.
-
-- If timing is unknown, retain the condition for diagnosis or explicit
-  recovery.
-- Without wake support, keep recovery pending while someone attends it.
-  Never add a timer, scheduler or periodic probe.
-- Continue unrelated ready work. On stop, invalidate the generation and
-  reject leftover or stale wakes.
-
-### How do you restart?
-
-1. Reconcile owned handles and any lost representative without new GitHub
-   reads before probing.
-2. After the representative succeeds, read native membership and head/base
-   again. Validate ownership and generation again.
-3. Start the representative's watch before the followers. Never restart
-   while ownership is lost or a handle remains unknown.
-
-A quota response during the probe or reconciliation updates the condition.
-Join that handle and keep the other watches suspended. For any other failure,
-keep the suspension for diagnosis.
-
-Require fresh, independent admission before merge even after recovery or
-a prior PASS. A process fixture can prove only local ordering. Record
-whether the runtime stopped, joined and recovered separately from whether
-an unattended wake arrived.
+Before a merge, have the approval checked again on the current state of the
+PR, even if it passed before. The PR may have changed while nobody watched it.
 
 ## Tracker writes
 
-Keep the tracker as the authority for work. A body or comment can add
-relations, so use native tools to read back the result after the last
-write, including any report or repair.
+After your last write to an issue, read the result back with `gh`. The body of
+an issue or a comment can add a relation to every issue that it names, so a
+write can change more than its own text. Your report and a repair are writes
+too. The issue is the record of the work, and your own notes are not.
 
 ### Before you write
 
-Keep an identity for the operation in the continuation context. Record
-the target IDs and scope, observed state, assignee, parent and relations,
-limits of the read, intended patches and references for the report.
+Record the operation in the continuation context. If a reply is lost, this
+record is how you find out what happened. Write down:
 
-Apply only explicit patches, one at a time. Retain returned IDs and a
-marker you can find again for each creation or comment. Track which
-writes succeeded, which have an unknown result and which never ran.
+- a name for the operation, the IDs of the issues and the scope
+- the state, assignee, parent and relations that you read, and what the read
+  could not show
+- the changes that you intend to make and what the report must refer to
+
+Change only the fields that you intend to change, one write at a time. Keep
+every ID that comes back. Put a phrase that you can search for in each new
+issue or comment. Keep track of which writes succeeded, which have an unknown
+result and which never ran.
 
 ### If a reply goes missing
 
-For example, if a request to create an issue times out, search for the
-operation's marker before creating anything else for that request.
-Use the same approach for comments and inspect every available comment
-page. If you cannot resolve the outcome, never repeat the creation or
-claim it succeeded.
+Do not repeat a write while its result is unknown. The first attempt may have
+succeeded, and a second would create a duplicate. For example, if a request to
+create an issue times out, search for its phrase before you create anything
+else for that request. For a comment, read every available page of comments.
+If you still cannot tell, do not create it again and do not say that it
+succeeded.
 
-Read again on resume. Perform only remaining work that you have not
-confirmed. Never replay an acknowledged change.
+When you resume, read the issues again and perform only the writes that are
+not confirmed. Repeating a confirmed write could undo a later change by
+someone else.
 
 ### Check the result
 
-Read back changed fields and required relations between known endpoints.
-If one side lacks a relation, read the known opposite endpoint. A matching
-subset does not prove that you saw every edge. An unseen edge can still
-exist. Native reads can omit relations and provide neither provenance
-nor pagination. Reading `updatedAt` again cannot prevent concurrent writes.
-State these limits.
+Read back the fields that you changed and the relations that must exist. If
+one issue does not show a relation, read the issue at the other end. Say in
+your report what a read cannot show:
+
+- It can leave out relations without saying so, so there may be more than you
+  saw.
+- It does not say who added a relation or whether more pages exist.
+- Reading `updatedAt` again does not stop someone else from writing at the
+  same time.
 
 ### What can you repair?
 
-Read again before repairing. Change only individual effects you can
-prove belong to this operation. Preserve intended and unrelated changes.
-You may recover an isolated fixture or an operation you exclusively own
-without renewed approval.
+Read again before you repair anything. Change only an individual effect that
+you can prove came from this operation. Leave every other change as it is,
+because someone may have intended it. You need no new approval to repair a
+separate test issue or an operation that only you own.
 
-On a shared issue, a before/after difference, nearby timestamps or a build
-claim cannot prove who added a relation. Never restore an old snapshot or
-replace the entire set of relations.
+On a shared issue, a difference between two reads, timestamps that lie close
+together or a commit that claims the build do not prove who added a relation.
+Do not restore an old copy of the issue or replace its whole set of relations.
+That would delete other people's changes.
 
-Keep missing reads, unknown replies, disagreement between endpoints and
-unowned differences pending. Record the target, expected operation, IDs
-and replies, owner and next read or unexecuted step. Hold selection or
-completion only for affected issues. Continue independent work. Ask for
-a decision only if someone must decide which relationship was intended.
+Leave the matter open if a read is missing, a reply is unknown, the two ends
+disagree or a difference is not yours. Record the target, the expected
+operation, the IDs and replies, the owner and the next read or remaining step.
+Until this is settled, do not select the affected issues or call them
+complete. Continue independent work. Ask for a decision only if someone must
+say which relation was intended.
 
 ## In Claude Code
 
 ### Children
 
-Use the Agent tool for fresh children. The orchestrator dispatches in
-the background. Children set `run_in_background: false` for their own
-children where the Agent schema supports it. The desktop app omits this
-parameter and runs them in the foreground (`guard-agent-background`).
+Start child agents with the Agent tool. Only the driver starts them in the
+background. Only the driver is told when background work ends, so a child
+agent would wait forever. A child agent sets `run_in_background: false` for
+its own children. In the desktop app the tool has no such parameter and always
+runs them in the foreground. The hook `guard-agent-background` refuses other
+calls.
 
-Children run Bash commands in the foreground and wait for each result.
-A server that never ends is the one exception: detach it as `verify`
-step 1 shows. Never detach a check, a test or a build, because no notice
-of its end reaches a child. Send stalls to `main` with the issue, stage
-and need. The orchestrator relays new facts to the affected child and
-joins children before releasing their worktrees.
+For the same reason, a child agent runs Bash commands in the foreground and
+waits for each result. The one exception is a server that never ends. Detach
+it as `verify` step 1 shows. Never detach a check, a test or a build, because
+you would not learn that it ended.
+
+A child agent that cannot continue sends a message to `main`, which is the
+driver, with the issue, the stage and what it needs. The driver passes new
+facts to the child agent that they affect. It waits for the child agents to
+end before it releases their worktrees.
 
 ### Waits and lost watches
 
-At the top level use Monitor or background Bash for waits that wake the
-session. Run the workflow's PR watcher under the same monitor. Use child
-completions, watcher exits and background Bash completions as wake sources.
-Never set a periodic timer. Each wake costs a full context read.
+The driver waits with Monitor or a background Bash command, and runs the PR
+watcher the same way. The end of a child agent, a watch or a background
+command wakes the session.
 
-On resume, check that expected monitors exist. If one is lost, read
-external state again and restart the wait unless quota recovery applies.
-Resolve task-output symlinks before inspection.
+When you resume, check that every expected wait still exists. If one is lost,
+read the PR or other source again and start the wait again, unless §When
+GitHub refuses more requests applies. The output file of a task can be a
+symbolic link, so resolve it before you inspect it.
 
-Use ScheduleWakeup for pacing that the invocation asks for and a single
-observed quota recovery bound. Carry the invocation, the generation and the
-marker `[wakeup]`, which tells a machine wake from the maintainer.
-Send one push notification when waiting on a gate or outage and none
-after a stop.
+Use ScheduleWakeup only for an interval that the invocation asks for and for
+the one wait in §When GitHub refuses more requests. Include the invocation,
+the number of the recovery and the marker `[wakeup]`. The marker shows that
+the message did not come from the maintainer.
+
+Send one push notification when you start to wait for an approval or for the
+end of an outage. Send none after a stop.
 
 ## In Codex
 
-### Children
+Before you start a child agent, a goal or a wait in Codex, read [Work in
+Codex](references/CODEX.md).
 
-Delegate to native subagents. Never create separate user-owned tasks for
-them. Give children the real parent address. Use returned identifiers for
-messages, follow-ups and status. Join children and their descendants in
-the active turn. After interruption inspect status and resume the same
-child when possible. Silence alone cannot justify replacing a child.
+A run in Codex ends when your turn ends, unless a goal or a scheduled wake-up
+that the user authorized continues it. In an unattended run, keep the turn
+open until the run closes or the maintainer stops it.
 
-### Goals
-
-Use an existing matching goal across turns. Create one only on an explicit
-request such as `/goal <objective>`. Invoking a skill alone does not request
-a goal. Keep the requested scope and completion condition.
-
-Retain the current normalized invocation through compaction. Update it
-when the user amends the request. Stay within the
-original objective. If the amendment needs a different goal, explain
-the native controls first. Never pretend to edit an immutable objective.
-
-Keep the goal open while owned PRs or records remain unsettled. A human
-gate, unavailable dependency or exhausted budget cannot count as success.
-Follow the runtime's lifecycle for blocked or paused work.
-
-### Waits and lost watches
-
-Collect long commands through process handles and bounded waits. A shell
-exit cannot start another turn. A goal keeps work going across turns
-but does not deliver PR events. Collect watcher results while active.
-If a handle is lost, read the PR again and restart its watch unless
-quota recovery applies.
-
-Never add periodic checks or replace missing continuation with a detached
-`sleep`. Without a goal or authorized native wake, ending the turn ends
-the run.
-
-- In an unattended run, keep the turn open until it closes or the
-  maintainer stops it. Collect all waits here, including outage and quota retries.
-  Send progress and answers within the turn. Save questions for close,
-  even if you would otherwise end the turn with a question.
-- With neither a goal nor an unattended run, keep the run attended. Before ending
-  a wait, report this limit and explain `/goal` for unattended continuation.
-
-On stop, cancel owned watchers and automations. Ignore residual wakes.
-If you cannot pause or clear the goal, tell the user to use `/goal pause`
-or `/goal clear`. Never mark it complete or blocked to simulate a stop.
+Create a goal only when the user asks for it, for example with
+`/goal <objective>`. Starting a skill is not such a request, because it does
+not say that you may go on without the user. Do not mark a goal complete or
+blocked to stop it, because that would record a false result.
