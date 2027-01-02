@@ -37,6 +37,7 @@ const entry = () => ({
   state: "applied" as const,
   profileVersion: 3,
   appliedAt: ISO,
+  endedBeforeStart: false,
   stateChangedAt: ISO,
   confirmedSlotStartsAt: null,
 });
@@ -109,6 +110,25 @@ describe("jobPipelineSummarySchema", () => {
     };
     expect(jobPipelineSummarySchema.safeParse({ ...base, extra: 1 }).success).toBe(false);
   });
+});
+
+it("requires a boolean endedBeforeStart on both reads", () => {
+  const record = entry();
+  const full = {
+    ...detail(),
+    transitions: [{ from: "applied", to: "declined", occurredAt: ISO }],
+    slots: [],
+  };
+  for (const [schema, value] of [
+    [pipelineCandidacyEntrySchema, record],
+    [pipelineCandidacyDetailSchema, full],
+  ] as const) {
+    const { endedBeforeStart: _omitted, ...withoutFlag } = value;
+    expect(schema.safeParse(withoutFlag).success).toBe(false);
+    expect(schema.safeParse({ ...value, endedBeforeStart: "true" }).success).toBe(false);
+    const ended = { ...value, state: "declined", endedBeforeStart: true };
+    expect(schema.safeParse(ended).success).toBe(true);
+  }
 });
 
 describe("pipelineCandidacyEntrySchema", () => {

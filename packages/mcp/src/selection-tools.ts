@@ -78,6 +78,7 @@ function toCandidacyListEntry(entry: CandidacyListEntry): CandidacyListEntryOutp
     agreementId: entry.agreementId,
     state: entry.state,
     profileVersion: entry.profileVersion,
+    endedBeforeStart: entry.openedOnlyToBeEnded,
     appliedAt: entry.appliedAt.toISOString(),
     stateChangedAt: entry.stateChangedAt.toISOString(),
     jobTitle: entry.jobTitle,
@@ -267,8 +268,9 @@ export const listSelectionsTool = defineTool({
   subject: { field: "personId", binding: "required" },
   title: "List a person's selection records",
   description:
-    "List selections, newest change first. Start with this for state, pinned profile version and job publication. " +
-    "Agreed terms have agreementId, null jobTitle and jobPublished false. Unknown person yields none. " +
+    "List selections, latest change first. " +
+    "Start with this for state, pinned profile version and job publication. " +
+    "If endedBeforeStart, report only that it ended before a slot proposal. " +
     LAST_PAGE_SENTENCE +
     " " +
     OFFER_REPLY,
@@ -299,8 +301,11 @@ export const getSelectionTool = defineTool({
   subject: { field: "personId", binding: "required" },
   title: "Get one selection record with its timeline",
   description:
-    "Read selection history and slots. Start with list_selections. Read open chats with get_conversation. " +
-    "Check responses before respond_interview_slot. Missing and others' records fail alike. " +
+    "Read history and slots. " +
+    "Start with list_selections. " +
+    "Use get_conversation for open chats. " +
+    "Check replies before respond_interview_slot. " +
+    "If endedBeforeStart, report only that it ended before a slot proposal. " +
     OFFER_REPLY,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {

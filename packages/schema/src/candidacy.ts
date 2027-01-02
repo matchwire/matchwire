@@ -158,21 +158,26 @@ export const candidacySnapshotSchema = z
       .int()
       .min(1)
       .nullable()
-      .describe("Profile version when selection began, null if there was no version yet."),
+      .describe("Profile version when the record was created, null if none existed."),
     appliedAt: isoDatetimeSchema().describe(
-      "When the selection record opened (applied), ISO 8601 datetime (UTC).",
+      "When selection began (ISO 8601, UTC). If the record only logs an end, this is when interest became mutual or the candidate agreed to the terms.",
     ),
     stateChangedAt: isoDatetimeSchema().describe(
       "When the current state was entered, ISO 8601 datetime (UTC).",
     ),
   })
-  .describe("Selection after withdrawal, including the stage and the job or agreed terms.");
+  .describe("Selection record after the change, including the stage and the job or agreed terms.");
 export type CandidacySnapshotOutput = z.infer<typeof candidacySnapshotSchema>;
 
 /** One row in the person's own selection list (mirror of `@matchwire/db`'s `CandidacyListEntry`). */
 export const candidacyListEntrySchema = z
   .strictObject({
     ...candidacySnapshotSchema.shape,
+    endedBeforeStart: z
+      .boolean()
+      .describe(
+        "True when the record exists only to log an end before the company proposed an interview. Report only the end. Neither appliedAt nor the applied state means a new application or a selection start in this case.",
+      ),
     jobTitle: writtenBy("company", z.string())
       .nullable()
       .describe("Current job title, null for agreed terms without a posting."),
@@ -220,7 +225,7 @@ export const candidacyDetailSchema = z
     transitions: z
       .array(candidacyTransitionEventSchema)
       .describe(
-        "Changes in selection stage, oldest first. A new selection starts at applied with no changes.",
+        "Stage changes, oldest first. When endedBeforeStart is true, applied is only the source state of the recorded end.",
       ),
     slots: z
       .array(interviewSlotSnapshotSchema)

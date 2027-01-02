@@ -361,7 +361,11 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   candidacy's own `created_at` (`openedOnlyToBeEndedSql`, the one condition). No
   selection took place on it, so the person's decision log, both reports, the
   person's engagement page and the selection's own page show its end and no
-  start. Once the person is erased the rows no longer say it, and the
+  start. The candidate and employer MCP lists and details expose this same
+  condition as `endedBeforeStart`. When true, `appliedAt` dates mutual interest
+  in the job or the person's agreement to the terms. The transition from
+  `applied` records the end alone. It adds no application or selection start.
+  Once the person is erased the rows no longer say it, and the
   company's report shows a start for it. See docs/decisions/0067, 0159, 0200, 0214, 0229.
 - Import materials: a candidate's import sources (`profile_import_sources` —
   the original, its owner-only shelf thumbnail, and any extracted full text)

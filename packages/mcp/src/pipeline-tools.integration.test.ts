@@ -49,6 +49,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { proposeConversationInterviewSlotTool } from "./conversation-slot-tools";
+import { getSelectionTool, listSelectionsTool } from "./selection-tools";
 import { updateJobPostingTool } from "./job-posting-tools";
 import {
   cancelInterviewSlotTool,
@@ -340,6 +341,7 @@ describe("list_pipeline_candidacies", () => {
       ]);
       expect(output.candidacies[0]?.personName).toBe("Jiro Sato");
       expect(output.candidacies[1]?.personName).toBe("Hana Smith");
+      expect(output.candidacies[1]?.endedBeforeStart).toBe(false);
       // A proposed (unconfirmed) slot does not surface as confirmed.
       expect(output.candidacies[1]?.confirmedSlotStartsAt).toBeNull();
 
@@ -419,6 +421,7 @@ describe("get_pipeline_candidacy", () => {
       expect(output.candidacy.jobId).toBe(jobId);
       expect(output.candidacy.jobTitle).toBe("Founding Engineer");
       expect(output.candidacy.jobPublished).toBe(true);
+      expect(output.candidacy.endedBeforeStart).toBe(false);
       expect(output.candidacy.state).toBe("interviewing");
       expect(output.candidacy.transitions.map((event) => event.to)).toEqual([
         "screening_passed",
@@ -561,18 +564,27 @@ describe("get_pipeline_candidacy", () => {
 
 describe("transition_candidacy on a job before an interview was proposed", () => {
   /** A person with mutual interest in the shared job and no selection record. */
-  async function seedMutualPerson(): Promise<string> {
+  async function seedMutualPerson() {
     const { personId } = await createCandidateProfile(t.db, {
       resume: candidateResume("Mutual Only"),
     });
-    await reachMutualForTest(t.db, { personId, jobId });
-    return personId;
+    const { interest } = await reachMutualForTest(t.db, {
+      personId,
+      jobId,
+      occurredAt: new Date(Date.now() - 60_000),
+    });
+    return { personId, mutualAt: interest.occurredAt.toISOString() };
   }
   const recordsOf = async (personId: string) =>
     await t.db.select().from(candidacies).where(eq(candidacies.personId, personId));
 
   it("jobId with personId and to: declined ends it, records the credential as the actor, and a second call is refused", async () => {
-    const personId = await seedMutualPerson();
+    const { personId, mutualAt } = await seedMutualPerson();
+    const candidate = await connectTools([listSelectionsTool, getSelectionTool], {
+      db: t.db,
+      viewer,
+      credential: { scopes: ["*"], personId, realm: "candidate" },
+    });
     const { client, close } = await connectedClient();
     try {
       const args = { jobId, personId, to: "declined" };
@@ -587,6 +599,35 @@ describe("transition_candidacy on a job before an interview was proposed", () =>
       expect(await transitionRowsOf(output.candidacy.candidacyId)).toMatchObject([
         { toState: "declined", actorToken: viewer.viewerToken },
       ]);
+      const id = output.candidacy.candidacyId;
+      const stateChangedAt = output.transition.occurredAt;
+      expect(stateChangedAt).not.toBe(mutualAt);
+      const entry = {
+        candidacyId: id,
+        endedBeforeStart: true,
+        appliedAt: mutualAt,
+        stateChangedAt,
+        state: "declined",
+      };
+      const detail = {
+        ...entry,
+        transitions: [{ from: "applied", to: "declined", occurredAt: stateChangedAt }],
+        slots: [],
+      };
+      const pipeline = listCandidaciesOutput.parse(
+        (await call(client, "list_pipeline_candidacies", { jobId })).structuredContent,
+      );
+      expect(pipeline.candidacies.find((item) => item.candidacyId === id)).toMatchObject(entry);
+      expect(
+        (await call(client, "get_pipeline_candidacy", { candidacyId: id })).structuredContent,
+      ).toMatchObject({ candidacy: detail });
+      expect(
+        (await candidate.call("list_selections", { personId })).structuredContent,
+      ).toMatchObject({ selections: [entry] });
+      expect(
+        (await candidate.call("get_selection", { personId, candidacyId: id })).structuredContent,
+      ).toMatchObject({ selection: detail });
+
       const again = await call(client, "transition_candidacy", args);
       expect(again.isError).toBe(true);
       expect(toolErrorEnvelopeSchema.parse(toolErrorEnvelopeOf(again)).error).toMatchObject({
@@ -595,12 +636,13 @@ describe("transition_candidacy on a job before an interview was proposed", () =>
       });
       expect(await recordsOf(personId)).toHaveLength(1);
     } finally {
+      await candidate.close();
       await close();
     }
   });
 
   it("refuses jobId without personId, personId without jobId, jobId beside another target and any other state, and writes nothing", async () => {
-    const personId = await seedMutualPerson();
+    const { personId } = await seedMutualPerson();
     const { client, close } = await connectedClient();
     try {
       for (const args of [
@@ -624,7 +666,7 @@ describe("transition_candidacy on a job before an interview was proposed", () =>
     const { personId: oneSided } = await createCandidateProfile(t.db, {
       resume: candidateResume("One Sided"),
     });
-    const personId = await seedMutualPerson();
+    const { personId } = await seedMutualPerson();
     const foreign = await seedForeignPipeline();
     const { client, close } = await connectedClient();
     try {
