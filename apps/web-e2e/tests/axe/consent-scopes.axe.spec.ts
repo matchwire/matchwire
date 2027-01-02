@@ -46,6 +46,9 @@ import { vrtProjectUse } from "../../helpers/vrt-projects";
  *   and en, the page has nothing to scroll to and the link under the two
  *   buttons is in view. Both requests are for every permission, so this is
  *   the tallest card a person meets.
+ *   It is measured in Arial's widths, which are close to a phone's own Latin
+ *   letters. The CI runner's default, DejaVu Sans, is much wider and
+ *   wraps English lines that Arial's widths do not.
  * - The switch decides what the approving button says and what the list
  *   holds: on, the list has the views and the acts; off, the views alone.
  * - With the list open, at the reflow lane's own stops and the phone width
@@ -191,6 +194,36 @@ async function closeList(page: Page, testIdPrefix: string): Promise<void> {
   await expect(page.getByTestId(`${testIdPrefix}-scopes-toggle`)).toBeFocused();
 }
 
+/** Latin letters as wide as Arial's: Liberation Sans and Arimo share its metrics. */
+const PHONE_LATIN = 'Arial, "Liberation Sans", Arimo';
+const LATIN_SAMPLE = "Reply, schedule interviews and withdraw";
+/** The sample's width in Arial at 100px. */
+const LATIN_SAMPLE_WIDTH_PX = 1793;
+
+/** Draw Latin letters in Arial's widths and prove that the font was found. */
+async function drawPhoneLatin(page: Page): Promise<void> {
+  const width = await page.evaluate(
+    ([latin, sample]) => {
+      const root = document.documentElement;
+      const stack = getComputedStyle(root).getPropertyValue("--font-sans");
+      root.style.setProperty("--font-sans", `${latin}, ${stack}`);
+      const probe = document.createElement("span");
+      probe.style.cssText =
+        "position:absolute;white-space:nowrap;font-size:100px;font-weight:400;letter-spacing:0";
+      probe.textContent = sample;
+      document.body.append(probe);
+      const measured = probe.getBoundingClientRect().width;
+      probe.remove();
+      return measured;
+    },
+    [PHONE_LATIN, LATIN_SAMPLE] as const,
+  );
+  expect(
+    Math.abs(width - LATIN_SAMPLE_WIDTH_PX),
+    `no font with Arial's widths: the sample is ${width}px wide, not ${LATIN_SAMPLE_WIDTH_PX}px`,
+  ).toBeLessThanOrEqual(LATIN_SAMPLE_WIDTH_PX * 0.01);
+}
+
 async function readFit(browser: Browser, face: (typeof FACES)[number]): Promise<void> {
   for (const touch of [true, false]) {
     const context = await newFaceContext(browser, face.realm, touch ? "phone" : "desktop");
@@ -199,6 +232,7 @@ async function readFit(browser: Browser, face: (typeof FACES)[number]): Promise<
       for (const locale of LOCALES) {
         await openFace(page, face, locale);
         expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(touch);
+        await drawPhoneLatin(page);
         for (const size of FIT_VIEWPORTS.filter((entry) => entry.touch === touch)) {
           await page.setViewportSize({ width: size.width, height: size.height });
           await page.evaluate(() => document.fonts.ready.then(() => undefined));
