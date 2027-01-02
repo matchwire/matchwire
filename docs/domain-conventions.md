@@ -355,7 +355,12 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   the seat changes its key, and recording a hire locks the candidacy and takes
   no lock on the seat. A proposal
   that read no candidacy before the withdrawal committed reads again under
-  the seat lock and is refused. A candidacy that was opened only to be ended
+  the seat lock and is refused. When the person withdrew and then showed
+  interest in the job again, `listWithdrawnSelections` (`renewed-interest.ts`) says so from the
+  `mutual_interest` outcome later than the withdrawal. The clock then reads
+  the job as alive, both sides' lists read it as mutual interest without a
+  record, and `endSelection` opens the record it ends at the instant of that
+  renewed interest. A later record speaks for the job again. A candidacy that was opened only to be ended
   has no interview slot, and its step from `applied` to the end carries the
   candidacy's own `created_at` (`openedOnlyToBeEndedSql`, the one condition). No
   selection took place on it, so the person's decision log, both reports, the
@@ -1516,7 +1521,11 @@ content="noindex">` in the head), `public` (the eligible
   that is already the topic switches nothing); otherwise `openThreadCore`
   opens the pair's ONE chat, EMPTY, with the job as its first topic. A
   closed chat is no open chat, so a pair that becomes mutual again beside
-  one gets a fresh chat. A candidacy, in ANY state, decides nothing here:
+  one gets a fresh chat. The person's “Interested” after they withdrew from the
+  job's selection runs the same steps once per withdrawal, with a new
+  `mutual_interest` outcome, although the pair was mutual all along. It
+  notifies only the staff member who made the proposal, and neither the edition's stop on
+  new relationships nor its milestone hooks are asked. A candidacy, in ANY state, decides nothing here:
   the lookup reads chats only (ADR-0142: a candidacy claims no separate
   home). Where no open chat exists, the opening skips, and nothing is
   re-topiced, when the employer counterpart cannot resolve as a distinct

@@ -14,6 +14,7 @@ import { toInterestEvent } from "./interests";
 import { recordSharingEndMaterialClosures } from "./material-disclosure";
 import { closeThreadsForSharingEnd } from "./messaging";
 import { lockInterestPair } from "./pair-lock";
+import { listWithdrawnSelections } from "./renewed-interest";
 import {
   agreements,
   candidacies,
@@ -116,7 +117,8 @@ function dissolutionInstant(events: readonly InterestEvent[]): Date | null {
 /**
  * Read one pair's sharing clock: every engagement's ended/active reading and
  * the derived grace end. The classification mirrors `getEngagementTimeline`
- * job by job — a candidacy'd job is ended iff its states are all terminal; a
+ * job by job — a candidacy'd job is ended iff its states are all terminal and
+ * the person has not shown interest again since they withdrew; a
  * candidacy-less job is active while it folds mutual, ended when the mutual
  * dissolved (or a threaded scout the person acted on and left), and no
  * engagement at all otherwise. Agreed terms are read by their own seat: an
@@ -161,6 +163,14 @@ export async function resolvePairSharingClock(
   for (const row of candidacyRows) {
     if ((ACTIVE_CANDIDACY_STATES as readonly string[]).includes(row.state)) return none;
   }
+
+  // The person withdrew from one of the jobs and then showed interest in it
+  // again: nothing has ended on that job, so the pair has not ended either.
+  const withdrawn = await listWithdrawnSelections(tx, {
+    personIds: [input.personId],
+    jobIds: candidacyRows.flatMap((row) => row.jobId ?? []),
+  });
+  if (withdrawn.some((selection) => selection.renewedAt !== null)) return none;
 
   const interestRows = await tx
     .select({ interest: interests })

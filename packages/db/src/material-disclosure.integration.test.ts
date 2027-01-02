@@ -3,7 +3,7 @@ import type { CandidateProfile } from "@matchwire/schema";
 import { eq, sql } from "drizzle-orm";
 import { staffRecordViewer } from "./person-record-visibility";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { transitionCandidacy } from "./candidacies";
+import { endSelection, transitionCandidacy } from "./candidacies";
 import { grantConsent } from "./consent";
 import { setDisclosurePolicy } from "./disclosure-policy";
 import { recordInterest } from "./interests";
@@ -24,6 +24,7 @@ import {
   setMaterialDisclosurePolicy,
   withdrawMaterialShare,
 } from "./material-disclosure";
+import { sweepEndedSharing } from "./sharing-end";
 import {
   consentRecords,
   contactShareRecords,
@@ -923,6 +924,74 @@ describe("recordMaterialAutoOpens through the milestone writers (R4)", () => {
         (row) => row.kind === "company_granted",
       ),
     ).toHaveLength(0);
+  });
+});
+
+describe("materials when the person shows interest again after withdrawing", () => {
+  const MINUTE = 60_000;
+  const start = () => new Date(Date.now() - 40 * 24 * 60 * MINUTE);
+
+  async function withdrawFrom(since: Date) {
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: owner.id },
+      {
+        seat: { kind: "job", jobId, personId: owner.id },
+        occurredAt: new Date(since.getTime() + 10 * MINUTE),
+      },
+    );
+  }
+  const showInterest = () =>
+    recordInterest(t.db, context(), {
+      actorToken: owner.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: owner.subjectToken,
+      jobId,
+    });
+  const sharing = async () =>
+    (
+      await listDisclosedMaterialsForOrganization(t.db, context(), {
+        personId: owner.id,
+        level: "full",
+      })
+    ).map((material) => material.id);
+
+  beforeEach(async () => {
+    await grantFullVisibility(owner.id, organizationId);
+    await setMaterialDisclosurePolicy(t.db, {
+      personId: owner.id,
+      actorPersonId: owner.id,
+      materialId,
+      policy: "on_match",
+    });
+  });
+
+  it("opens what the 14 days had closed", async () => {
+    const since = start();
+    await reachMutualForTest(t.db, { personId: owner.id, jobId, occurredAt: since });
+    await withdrawFrom(since);
+    await sweepEndedSharing(t.db);
+    expect(await resolveMaterialMilestone(t.db, context(), owner.id)).toBe("none");
+    expect(await sharing()).toEqual([]);
+    expect((await showInterest()).renewed).toBe(true);
+    expect(await resolveMaterialMilestone(t.db, context(), owner.id)).toBe("match");
+    expect(await sharing()).toEqual([materialId]);
+  });
+
+  it("keeps a material that the person closed by hand closed", async () => {
+    const since = start();
+    await reachMutualForTest(t.db, { personId: owner.id, jobId, occurredAt: since });
+    await withdrawFrom(since);
+    await withdrawMaterialShare(t.db, {
+      personId: owner.id,
+      actorPersonId: owner.id,
+      materialId,
+      granteeOrganizationId: organizationId,
+    });
+    await sweepEndedSharing(t.db);
+    expect((await showInterest()).renewed).toBe(true);
+    expect(await sharing()).toEqual([]);
   });
 });
 

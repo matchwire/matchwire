@@ -32,6 +32,7 @@ import {
   jobStaffAssignments,
   jobs,
   matchDeclines,
+  matchOutcomes,
   organizations,
   orgMemberships,
   type Person,
@@ -1119,6 +1120,16 @@ describe("unanswered_fact (rule 2, one card per fact)", () => {
       stateChangedAt: daysAgo(2),
     });
     expect(await suggestions()).toEqual([]);
+    // The person's renewed interest brings the pair back.
+    await t.db.insert(matchOutcomes).values({
+      organizationId,
+      provenance: "provided",
+      occurredAt: daysAgo(1),
+      personToken: candidate.subjectToken,
+      jobId: jobA,
+      kind: "mutual_interest",
+    });
+    expect((await suggestions()).map((s) => s.ruleKey)).toEqual(["skill_proficiency_missing"]);
 
     // Unpublished job.
     await truncateSuggestionsScope();

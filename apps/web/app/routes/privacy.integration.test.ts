@@ -382,17 +382,28 @@ describe("privacy loader", () => {
       .returning();
 
     // Two engagements at ONE company. The mutual reach opens the full grant
-    // (the row), and both are then ended with pinned instants 9 and 2 days back.
+    // (the row), and both are then ended with pinned instants 9 and 2 days back. The
+    // interest became mutual before both, or it would be a new interest.
+    const day = 24 * 60 * 60 * 1000;
+    const mutualAt = new Date(Date.now() - 10 * day);
     const olderApplied = await openCandidacyForTest(getDb(), {
       personId,
       jobId: older?.id as string,
     });
-    await reachMutualForTest(getDb(), { personId, jobId: older?.id as string });
+    await reachMutualForTest(getDb(), {
+      personId,
+      jobId: older?.id as string,
+      occurredAt: mutualAt,
+    });
     const newerApplied = await openCandidacyForTest(getDb(), {
       personId,
       jobId: newer?.id as string,
     });
-    await reachMutualForTest(getDb(), { personId, jobId: newer?.id as string });
+    await reachMutualForTest(getDb(), {
+      personId,
+      jobId: newer?.id as string,
+      occurredAt: mutualAt,
+    });
 
     // While ANY engagement is active the row carries no grace wording.
     await transitionCandidacy(getDb(), staffRecordViewer({ organizationId }), {
@@ -408,7 +419,6 @@ describe("privacy loader", () => {
       candidacyId: newerApplied.candidacy.id,
       to: "withdrawn",
     });
-    const day = 24 * 60 * 60 * 1000;
     await t.db
       .update(candidacies)
       .set({ stateChangedAt: new Date(Date.now() - 9 * day) })

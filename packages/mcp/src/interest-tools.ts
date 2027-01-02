@@ -437,21 +437,22 @@ export const expressInterestTool = defineTool({
     "connection, first check get_disclosure_policies, get_disclosure_ledger and " +
     "list_material_disclosures. Explain what the company can read and that these checks omit " +
     "contacts it already has. Applying first reveals no new name, contacts or documents, but " +
-    "the company can read the optional note immediately. On a person's connection, use the " +
-    "person's words or a draft from get_patrol_digest or get_interest_note_draft. A proposal " +
-    "and application in either order make interest mutual immediately, notify both sides and " +
-    "open or retarget the chat. Name and full profile open by default. Settings may open " +
+    "the company can read the optional note immediately. For the note, use the person's " +
+    "words or a draft from get_patrol_digest or get_interest_note_draft. A proposal and " +
+    "application in either order make interest mutual, notify both sides and open or retarget " +
+    "the chat. Name and full profile open by default. Settings may open " +
     "contacts or documents, as may earlier document grants. Contact grants are final and " +
     "document copies cannot be recalled. Neither side can undo mutual interest. On a " +
     "company's connection, use transition_candidacy with jobId to pass then, or propose_jobs " +
     "to propose. " +
     EMPLOYER_ARM_PUBLISHED_JOB_CLAUSE +
-    " On a person's connection, interested requires open recruitment regardless of external " +
+    " After the person withdraws from selection, interested renews mutual interest once per " +
+    "withdrawal and notifies the company. On a person's connection, interested requires open recruitment regardless of external " +
     "listing dates or withdrawal. It settles a match card and withdrawn reopens it. On a " +
     "person's connection, use pass_match_card to pass and answer_proposal for terms " +
-    "independent of a posting. On a person's connection, to apply from a frame card, use " +
-    "person_to_job and interested with frameJobs[].jobId as jobId and ref as frameAxis. " +
-    "This also sets the card aside. Otherwise omit frameAxis.",
+    "independent of a posting. There, apply from a frame card with person_to_job, interested, " +
+    "frameJobs[].jobId as jobId and ref as frameAxis. This also sets the card aside. " +
+    "Otherwise omit frameAxis.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,
