@@ -10,7 +10,7 @@ import { declareExtensionSlot, type ExtensionSlot } from "./slot";
  *
  * Some of the core's choke points ask from inside a transaction they hold
  * open — the interest verb, the proposal, the match draw, the job frame's
- * reads.
+ * reads, a candidate's recommendations.
  * Those hand their transaction over on the question (`db`), and a module
  * that reads to answer reads through it: an answer fetched on another
  * connection would be a second connection taken while the first is held

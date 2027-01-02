@@ -52,6 +52,7 @@ import {
   ANONYMOUS_MATCH_RATIONALE,
   harmonicMean,
   MATCH_RANKER_VERSION,
+  type MatchJobsForPersonInput,
   matchJobsForPerson,
   matchPersonsForJob,
   normalizeMatchScore,
@@ -60,7 +61,7 @@ import {
 } from "./match";
 import { type MatchOwner, recomputeMatchesForOwner } from "./match-precompute";
 import { reindexJob, reindexPerson } from "./reindex";
-import type { Reranker } from "./rerank";
+import { identityReranker, type Reranker } from "./rerank";
 import { precomputeAllForTest } from "./testing/precompute-all";
 
 /**
@@ -1256,7 +1257,7 @@ describe("the market is the whole install — a person's forward serve spans eve
       await t.db.insert(organizations).values({ name: "other organization" }).returning(),
     ).id;
     // Indexed, then unpublished: chunks still present, so retrieval can rank
-    // it — the load-time publication filter is what keeps it invisible.
+    // it — the live publication filter is what keeps it invisible.
     const foreignDraft = await seedJob(siblingPosting("Foreign Draft"), otherOrg);
     await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, foreignDraft.id));
 
@@ -2064,24 +2065,41 @@ describe("no reciprocal window — every stored row is two-sided", () => {
     expect(margin).toBeGreaterThanOrEqual(0.05);
   });
 
-  it("a finalist vanished between phases under-fills the limit — survivors keep their order, nothing is promoted", async () => {
-    const { person, star, mutual } = await seedReciprocalCorpus();
-    await warm();
+  it.each([
+    {
+      change: "unpublished",
+      vanish: (jobId: string) =>
+        t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, jobId)),
+    },
+    {
+      change: "put on hold",
+      vanish: (jobId: string) => setRecruitmentForTest(t.db, { organizationId, jobId }, "on_hold"),
+    },
+  ])(
+    "a finalist $change between phases under-fills the limit — survivors keep their order, nothing is promoted",
+    async ({ vanish }) => {
+      const { person, star, mutual } = await seedReciprocalCorpus();
+      await warm();
 
-    // The mutual fit (combined top-1) is unpublished AFTER its row was stored:
-    // the stored ranking still ranks it, the live publication predicate drops
-    // it before the write.
-    await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, mutual.id));
+      // The mutual fit (combined top-1) changes after the early check read it.
+      // The final load checks again and drops it before the write.
+      const changeWhileRanking: Reranker = {
+        async rerank(query, candidates, topN) {
+          await vanish(mutual.id);
+          return await identityReranker.rerank(query, candidates, topN);
+        },
+      };
+      const proposals = await matchJobsForPerson(
+        t.db,
+        null,
+        { personId: person.id, viewerToken: VIEWER, limit: 2 },
+        { reranker: changeWhileRanking },
+      );
 
-    const proposals = await matchJobsForPerson(t.db, null, {
-      personId: person.id,
-      viewerToken: VIEWER,
-      limit: 2,
-    });
-
-    expect(proposals.map((proposal) => proposal.itemRef)).toEqual([star.id]);
-    expect((await storedImpressions()).map((row) => row.itemRef)).toEqual([star.id]);
-  });
+      expect(proposals.map((proposal) => proposal.itemRef)).toEqual([star.id]);
+      expect((await storedImpressions()).map((row) => row.itemRef)).toEqual([star.id]);
+    },
+  );
 });
 
 describe("serve reads stored rankings only (ADR-0072) — statement spy", () => {
@@ -2313,5 +2331,101 @@ describe("a job that stopped recruiting", () => {
     await setRecruitmentForTest(t.db, { organizationId, jobId: job.id }, "open");
     expect(await serve()).toEqual({ jobs: [job.id], persons: [person.subjectToken] });
     expect(await storedImpressions()).toHaveLength(2);
+  });
+});
+
+describe("a person's recommendations leave out the jobs that take no new interest (ADR-0133)", () => {
+  /**
+   * Four jobs that outrank two open ones: one of a stopped company, one that is
+   * stopped itself, one on hold and one unpublished. `standing` is the whole
+   * ranking as it was before any of them stopped.
+   */
+  async function seedStoppedJobsAboveOpenOnes() {
+    const person = await seedPerson(resume());
+    const stoppedCompany = first(
+      await t.db.insert(organizations).values({ name: "stopped company" }).returning(),
+    ).id;
+    const weaker = (description: string) =>
+      seedJob(jobPostingSchema.parse({ ...disjointPosting(), description }));
+    const ofStoppedCompany = await seedJob(matchedPosting(), stoppedCompany);
+    const stopped = await seedJob(matchedPosting());
+    const onHold = await seedJob(matchedPosting());
+    const unpublished = await seedJob(matchedPosting());
+    const open = [await weaker("Keeps the ledger tidy."), await weaker("Runs the night desk.")];
+    await warm();
+
+    const serve = async (
+      input: Pick<MatchJobsForPersonInput, "limit" | "isOrganizationExcluded">,
+    ) =>
+      (
+        await matchJobsForPerson(t.db, null, {
+          personId: person.id,
+          viewerToken: VIEWER,
+          ...input,
+        })
+      ).map(({ itemRef, score }) => ({ itemRef, score }));
+    const standing = await serve({ limit: 10 });
+    expect(
+      standing
+        .slice(4)
+        .map((row) => row.itemRef)
+        .sort(),
+    ).toEqual(open.map((job) => job.id).sort());
+    await setRecruitmentForTest(t.db, { organizationId, jobId: onHold.id }, "on_hold");
+    await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, unpublished.id));
+    await t.db.execute(sql`TRUNCATE impressions`);
+
+    /** The ranking before the stops, without the jobs named. */
+    const without = (...gone: { id: string }[]) =>
+      standing.filter((row) => gone.every((job) => job.id !== row.itemRef));
+    return { stoppedCompany, ofStoppedCompany, stopped, onHold, unpublished, serve, without };
+  }
+
+  it("fills every limit with jobs that accept interest, in their order and with their scores, logs only those and asks each company once inside the read", async () => {
+    const world = await seedStoppedJobsAboveOpenOnes();
+    const accepting = world.without(
+      world.ofStoppedCompany,
+      world.stopped,
+      world.onHold,
+      world.unpublished,
+    );
+    for (const limit of [10, 2, 1]) {
+      const asked: string[] = [];
+      const served = await world.serve({
+        limit,
+        isOrganizationExcluded: async (id, tx) => {
+          // Reads on the read's own transaction, as a gate does (ADR-0265).
+          // Another handle of this pool is refused here.
+          const rows = await tx.select().from(organizations).where(eq(organizations.id, id));
+          asked.push(...rows.map((row) => row.id));
+          return id === world.stoppedCompany || new Set([world.stopped.id]);
+        },
+      });
+      expect(served, `limit ${limit}`).toEqual(accepting.slice(0, limit));
+      expect(asked.sort()).toEqual([organizationId, world.stoppedCompany].sort());
+      expect((await storedImpressions()).map((row) => row.itemRef)).toEqual(
+        served.map((row) => row.itemRef),
+      );
+      await t.db.execute(sql`TRUNCATE impressions`);
+    }
+  });
+
+  it("returns and logs nothing while every company is stopped, and the stored ranking again once they accept", async () => {
+    const world = await seedStoppedJobsAboveOpenOnes();
+    expect(await world.serve({ isOrganizationExcluded: async () => true })).toEqual([]);
+    expect(await storedImpressions()).toEqual([]);
+
+    expect(await world.serve({ isOrganizationExcluded: async () => false })).toEqual(
+      world.without(world.onHold, world.unpublished),
+    );
+  });
+
+  it("with no answer handed in keeps a stopped company's jobs, and a job on hold or unpublished still takes no place", async () => {
+    const world = await seedStoppedJobsAboveOpenOnes();
+    const served = await world.serve({ limit: 3 });
+    expect(served).toEqual(world.without(world.onHold, world.unpublished).slice(0, 3));
+    expect(served.map((row) => row.itemRef)).toEqual(
+      expect.arrayContaining([world.ofStoppedCompany.id, world.stopped.id]),
+    );
   });
 });

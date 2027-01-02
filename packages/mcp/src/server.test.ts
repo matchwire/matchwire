@@ -29,6 +29,7 @@ import {
   EMPLOYER_INSTRUCTIONS,
   EVALUATOR_INSTRUCTIONS,
 } from "./instructions";
+import { discoveryExclusion } from "./matching-pause";
 import { OTHER_PARTY_TEXT_RULE } from "./other-party-text";
 import type { SeatSurface } from "./seat-surface";
 import { createMcpServer } from "./server";
@@ -655,6 +656,7 @@ describe("match tool", () => {
         viewerToken: VIEWER_TOKEN,
         surface: "mcp:match",
         limit: 3,
+        isOrganizationExcluded: discoveryExclusion,
       });
       const structured = z
         .object({ proposals: z.array(matchProposalSchema) })

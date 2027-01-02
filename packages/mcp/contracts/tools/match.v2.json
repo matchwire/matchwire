@@ -1,7 +1,7 @@
 {
   "name": "match",
   "title": "Match candidates and jobs",
-  "description": "Match a person to jobs across the market or a company's job to candidates, ranked by content. A person supplies no id or their own personId and sees their full document. A company supplies only jobId. Its staff appear only if open to a move. Without a full disclosure grant the company sees an anonymous document without basics. Each result records an impression. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
+  "description": "Match a person to jobs across the market or a company's job to candidates, ranked by content. A person supplies no id or their own personId and sees their full document but no paused jobs. A company supplies only jobId. Its staff appear only if open to a move. Without a full disclosure grant the company sees an anonymous document without basics. Each result records an impression. Identify occupations by id. The name uses the acting person's saved language or, without a person, the connection's language.",
   "inputSchema": {
     "type": "object",
     "properties": {

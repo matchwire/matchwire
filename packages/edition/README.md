@@ -590,8 +590,8 @@ organization would not is the loaded module's to know
   counts as used — absent means none.
   `db` is the transaction the core holds open while it asks, present when a
   writer or a read asks from inside one (the interest verb, the proposal, the
-  match draw, the job frame's count and page): a module that reads to answer
-  reads through it and takes no other connection
+  match draw, the job frame's count and page, a candidate's recommendations): a
+  module that reads to answer reads through it and takes no other connection
   ([ADR-0265](../../docs/decisions/0265-the-shared-database-pool-bounds-the-wait-for-a-connection-at-ten-seconds.md)).
   It is `@matchwire/db`'s transaction handle, typed `unknown` because this
   package cannot name it. Absent, the question was asked outside any

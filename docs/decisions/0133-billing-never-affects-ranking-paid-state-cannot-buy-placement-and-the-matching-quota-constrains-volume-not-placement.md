@@ -81,6 +81,12 @@ states in its public pricing that payment has no effect on ranking.
   mirror asks through the helper the MCP tool uses and, on a refusal, answers
   409 without running the match, carrying the core's `not_accepting` or the
   module's reason verbatim.
+- A candidate's discovery asks the same question of each organization: job
+  search, the jobs in their frame, and the recommendations of the MCP tools
+  `recommend_jobs` and `match`. A job that takes no new interest is left out
+  without a reason. In recommendations it leaves before the limit applies, so
+  it takes no place from a job that accepts interest. The order and the
+  scores of the remaining jobs do not change.
 - The AGPL core learns only whether an organization accepts new
   relationships, through the organization relationship gate slot, and never
   why.

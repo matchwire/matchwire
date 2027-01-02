@@ -967,7 +967,14 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   parameter, dropped BEFORE the impressions write (eligibility is not a
   ranking stage, and it never enters `CandidateProfileListFilter` — pool
   rules and fit counts must not inherit it). A new eligibility rule
-  composes into that same seam, never a second enforcement point. What the
+  composes into that same seam, never a second enforcement point.
+  A candidate's recommendations also leave out the jobs that take no new
+  interest (docs/decisions/0133). The caller passes `isOrganizationExcluded`
+  to `matchJobsForPerson`, which asks it once per owner in the stored ranking,
+  inside the read's transaction. These jobs, and jobs that are unpublished or
+  not recruiting, leave before `limit` applies, without changing the order or
+  scores of the rest. A caller that serves recommendations to a candidate must
+  pass it. What the
   comparison table and the exclusions READ is registered conditions only.
   Read TODAY on the CONDITION axis (the exclusions carry more rules than
   conditions — see the list that follows): the posting's structured fields
