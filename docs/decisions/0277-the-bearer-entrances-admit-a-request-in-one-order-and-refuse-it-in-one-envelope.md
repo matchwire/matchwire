@@ -79,6 +79,20 @@ The order on the two entrances:
    `400`, an oversize body `413`, an unsupported charset or encoding `415`.
 7. The scope check of a `tools/call`, and the MCP server.
 
+At step 6 the ordinary JSON limit is 384 KiB. Only a person-bound
+candidate with `material:write` at `/mcp` can send a larger body. It must
+be uncompressed JSON with a declared length. The host checks the declared
+and actual sizes against 13,981,016 bytes for a Base64 document plus
+16 KiB for everything else. The tool name is unknown before parsing.
+After parsing, the host refuses anything except one `register_material`
+file call with `413`, before the SDK sees it. Step 7 still applies.
+
+The encoded text and decoded document can coexist with copies in the SDK.
+Allow one large request per process through completion and answer another
+with `429` and `Retry-After` instead of queuing it. Close an unfinished
+upload after 30 seconds. Smaller calls and the staff entrance keep the
+ordinary parser.
+
 A bearer route of an EE module takes steps 1, 3 and 4 from the same guard,
 then its scope and seat checks. It judges no `Origin` and answers no
 preflight. Its body is read last, by a parser of the route's own: the raw

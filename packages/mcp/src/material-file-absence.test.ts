@@ -12,32 +12,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { registerMaterialTool } from "./material-shelf-tools";
 
-/**
- * File registration is human-UI-only; the URL and paste arms are not a
- * substitute for it. `binary-absence.test.ts` is the sibling that watches the
- * BYTES; this file watches the substitution.
- *
- * Anchored where an adversary cannot rename: kind literals are held by the
- * `profile_import_sources_kind_check` CHECK constraint (text + CHECK, not a PG
- * enum), so renaming one needs a migration; the erasure ledger's writer array
- * is already watched from the other side by the repo-scan gate in
- * `non-db-erasure-coverage.ts`, which fails an UNREGISTERED writer — this file
- * fails a REGISTERED one that sits under `packages/mcp/`. A guard keyed on a
- * body FIELD name would anchor on what the caller chooses instead.
- *
- * G1 samples an input CLASS, so on its own it says nothing about a smuggle
- * conditioned on an input it never draws (a `.pdf` suffix, one host). G4 is
- * what closes that, and it closes the hand-built literal with it: G3 fails
- * only a writer REGISTERED in the ledger, and a hand-built row writes no
- * object at all, so it would reach neither the ledger nor the repo scan.
- *
- * Declared reach — G4 matches SOURCE TEXT, so a stored-object ref assembled
- * from fragments (`"impo" + "rts/"`), read from a constant in another module,
- * or built from a variable escapes it. That residue is named, not closed. A
- * NEW material tool is out of reach here too and is caught by
- * `tool-scope.test.ts`'s scope census (verified: it fails on an added tool).
- */
-
+// URLs and pastes cannot masquerade as originals. Only the jobs package
+// stores selected files. G4 checks literal keys and kinds, not computed ones.
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 /** Public https hosts the SSRF guard accepts: RFC 2606 names are deliberately not private-use. */
@@ -64,11 +40,6 @@ const nonBlankPaste = fc
   )
   .map(([head, tail]) => `${head}${tail}`);
 
-/**
- * The two arms, tied to the tool's OWN declared inputs below rather than typed
- * out — a third arm added to the tool makes this probe set incomplete and the
- * binding assertion red, instead of silently going unprobed.
- */
 const ARM_PROBES = [
   { field: "url", arbitrary: publicHttpsUrl, build: (v: string) => ({ kind: "url", url: v }) },
   {
@@ -96,13 +67,17 @@ function expectSchemaKindConstraint() {
   ]);
 }
 
-describe("material file registration has no agent arm", () => {
-  it("G1: neither arm's generator can produce a stored original", () => {
+describe("only the file input can store an original", () => {
+  it("G1: neither link nor paste can produce a stored original", () => {
     const declaredArms = Object.keys(registerMaterialTool.inputSchema)
       .filter((key) => key !== "personId")
       .sort();
-    expect(declaredArms).toEqual(["pastedText", "url"]);
-    expect(ARM_PROBES.map((probe) => probe.field).sort()).toEqual(declaredArms);
+    expect(declaredArms).toEqual(["file", "pastedText", "url"]);
+    const file = registerMaterialTool.inputSchema.file.unwrap();
+    expect(Object.keys(file.shape).sort()).toEqual(["base64", "name"]);
+    expect(ARM_PROBES.map((probe) => probe.field).sort()).toEqual(
+      declaredArms.filter((key) => key !== "file"),
+    );
 
     const observedKinds = new Set<string>();
     const observedKeys = new Map<string, string>();
@@ -146,7 +121,7 @@ describe("material file registration has no agent arm", () => {
     ).toEqual({ ok: false, reason: "paste_too_long" });
   });
 
-  it("G2: the kinds an agent can reach and the kinds disclosure can open barely overlap", () => {
+  it("G2: the kinds URL and paste can reach and the kinds disclosure can open barely overlap", () => {
     const reachable = ARM_PROBES.map((probe) => {
       const built = linkOrTextMaterialSpec(
         probe.build(
@@ -176,7 +151,7 @@ describe("material file registration has no agent arm", () => {
     expectSchemaKindConstraint();
   });
 
-  it("G4: no module on the agent's registration path names a stored original", () => {
+  it("G4: no tool or link or paste generator names a stored original", () => {
     const mcpSrc = join(repoRoot, "packages/mcp/src");
     const generator = join(repoRoot, "packages/db/src/profile-import-sources.ts");
     const shelfTools = join(mcpSrc, "material-shelf-tools.ts");
@@ -220,7 +195,7 @@ describe("material file registration has no agent arm", () => {
     // Empty rather than optional-chained to nothing: a missing entry has to
     // fail the non-empty check below, not slip through as a satisfied filter.
     const writers = entry === undefined ? [] : [...entry.writers];
-    expect(writers.length).toBeGreaterThan(0);
+    expect(writers).toContain("packages/jobs/src/register-material-file.ts");
     expect(writers.filter((writer) => writer.startsWith("packages/mcp/"))).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import { createMemoryRateLimiter } from "@matchwire/cache";
 import type { AddressInfo } from "node:net";
 import {
   candidateAuthOauthAccessTokens,
+  profileImportSources,
   candidateAuthOauthClients,
   candidateAuthUsers,
   chunks,
@@ -681,6 +682,47 @@ describe("credential lifecycle over /mcp", () => {
 });
 
 describe("MCP OAuth access tokens on the same seam", () => {
+  it("checks the current grant and realm on each file call", async () => {
+    const file = {
+      name: "cv.json",
+      base64: Buffer.from('{"basics":{"name":"Draft"}}').toString("base64"),
+    };
+    const body = {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "register_material", arguments: { file } },
+    };
+    const read = await mintOAuthToken(orgA.personId, "material:read");
+    const write = await mintOAuthToken(orgB.personId, "material:write");
+    const staff = await mintStaffOAuthToken(orgA.id, "material:write", "member");
+    const { client, close } = await mcpClient(staff.token, "/mcp/org");
+    try {
+      expect((await client.listTools()).tools.map((t) => t.name)).not.toContain(
+        "register_material",
+      );
+      expect((await client.callTool(body.params)).isError).toBe(true);
+    } finally {
+      await close();
+    }
+    expect((await post("/mcp", body, read)).status).toBe(403);
+    const owner = await mcpClient(write);
+    try {
+      expect((await owner.client.callTool(body.params)).structuredContent).toMatchObject({
+        material: { hasStoredOriginal: false, status: "drafted" },
+      });
+    } finally {
+      await owner.close();
+    }
+    await t.db.update(candidateAuthOauthAccessTokens).set({ scopes: ["material:read"] });
+    expect((await post("/mcp", body, write)).status).toBe(403);
+    await revokeOAuthConnectionForPerson(t.db, orgB.personId, `client-${orgB.personId}`);
+    expect((await post("/mcp", body, write)).status).toBe(401);
+    expect(await t.db.select().from(profileImportSources)).toMatchObject([
+      { personId: orgB.personId, kind: "file_json_resume" },
+    ]);
+  });
+
   it("an OAuth token lists tools and calls in-scope tools; the bound persona reaches candidate-subject tools", async () => {
     const token = await mintOAuthToken(orgA.personId, "search:read intent:read openid");
     const { client, close } = await mcpClient(token);

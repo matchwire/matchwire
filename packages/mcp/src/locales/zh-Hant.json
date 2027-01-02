@@ -140,6 +140,8 @@
   "display.end_employment_needs_person": "結束任職紀錄需要綁定到個人的認證資訊。",
   "display.material_already_open": "同類資料請求已在等待候選人處理。",
   "display.material_already_resolved": "該資料請求已有回覆。",
+  "display.material_invalid_file": "請檢查檔名、格式、大小和Base64編碼。",
+  "display.material_storage_required": "此伺服器無法儲存文件。你可以匯入JSON Resume草稿，但不會保留原始檔。",
   "display.material_invalid_url": "該資料網址不允許使用。請提供公開的HTTPS網址（不支援http、不含憑證、不可為內網或迴環位址）。",
   "degradation.match_index_pending": "配對索引仍在準備中，配對功能暫時受限，請稍後重試。",
   "degradation.match_precompute_pending": "配對結果仍在計算中，配對功能暫時受限，請稍後重試。",

@@ -56,3 +56,8 @@ export const MCP_JSON_BODY_LIMIT_BYTES = 384 * 1024;
  * more than the core does; raising it is an edit here, in review.
  */
 export const EDITION_RAW_BODY_MAX_BYTES = 1024 * 1024;
+
+/** Allow one maximum-size document plus the JSON-RPC envelope and file name. */
+export const MATERIAL_ENVELOPE_BYTES = 16 * 1024;
+export const MATERIAL_REQUEST_BYTES =
+  4 * Math.ceil((10 * 1024 * 1024) / 3) + MATERIAL_ENVELOPE_BYTES;

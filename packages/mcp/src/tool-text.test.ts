@@ -136,6 +136,8 @@ describe("MCP human-facing ICU catalog", () => {
       end_employment_needs_person: { key: "end_employment_needs_person" },
       material_already_open: { key: "material_already_open" },
       material_already_resolved: { key: "material_already_resolved" },
+      material_storage_required: { key: "material_storage_required" },
+      material_invalid_file: { key: "material_invalid_file" },
       material_invalid_url: { key: "material_invalid_url" },
     };
     for (const locale of SUPPORTED_LOCALES) {

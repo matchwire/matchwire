@@ -140,6 +140,8 @@
   "display.end_employment_needs_person": "在籍を終了するには、個人に紐づく認証情報が必要です。",
   "display.material_already_open": "同じ種類の資料の依頼がすでに候補者の対応待ちです。",
   "display.material_already_resolved": "この資料の依頼はすでに回答済みです。",
+  "display.material_invalid_file": "ファイル名、形式、サイズ、Base64の符号化を確認してください。",
+  "display.material_storage_required": "このサーバーでは文書を保存できません。JSON Resumeなら原本を保存せずに下書きを取り込めます。",
   "display.material_invalid_url": "この資料のURLは利用できません。公開HTTPS URL（http不可・認証情報なし・プライベート/ループバック不可）を指定してください。",
   "degradation.match_index_pending": "マッチング用インデックスを準備中のため、一時的にマッチングできません。後で再試行してください。",
   "degradation.match_precompute_pending": "マッチを計算中のため、一時的にマッチングできません。後で再試行してください。",

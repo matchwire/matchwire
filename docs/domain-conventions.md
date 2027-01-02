@@ -405,14 +405,14 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   failures as retryable errors; `erasePerson`'s edge collects `thumbnail_ref`
   beside `ref`. See docs/decisions/0154.
 - Material shelf MCP surface: the candidate face carries a shelf read plus
-  the two byteless private writes (`list_materials`, `register_material`,
+  two private writes (`list_materials`, `register_material`,
   `retry_material_import`), the per-material policy write
   (`set_material_disclosure_policy`), and the two per-company verbs
   (`grant_material_share`, `withdraw_material_share` — the room's
   "share now" and the shelf's "stop sharing" on the same chokes, the grantee
   resolved from the person's own conversation and never taken as input), and
   what is missing is decided, not pending.
-  **The original bytes and any presigned URL have NO tool name**, and absence
+  **No tool returns original bytes or a presigned URL**, and absence
   is the refusal: ADR-0171's registration skip makes an unregistered name
   byte-indistinguishable from one that never existed, whereas ANY shipped tool
   would have to distinguish "your material, forbidden" from "not your
@@ -431,52 +431,14 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   `@matchwire/storage`; see §Erasure) — the self-export itself has MCP
   parity (ADR-0092), and what the OUT direction of the bytes rule below
   withholds is the zip's bytes, not the export.
-  **Registering BINARY material has no tool name either**: the general
-  "No MCP tool takes bytes" rule below applies here unchanged — URL
-  and paste carry no bytes, so they need none of it. **File registration
-  therefore lives only in the person's own UI (a bytes limitation, not an
-  authority line), and the URL and paste arms are NOT a substitute for it**.
-  Both arms keep shipping and stay right for their own job —
-  either one still reaches the same drafts through the worker's extraction
-  lane — so what they cannot stand in for is narrow and OUTWARD: an original
-  the employer opens at a milestone. Measured, not asserted.
-  `linkOrTextMaterialSpec` is the single generator both arms pass through, and
-  it returns the URL itself as the `ref` on one arm and `""` on the other, so
-  `hasStoredImportOriginal`'s `imports/` prefix test is permanently false for
-  both — an agent-registered material can never HAVE a stored original. Of the
-  two arms only `pasted_text` is even in the `MATERIAL_DISCLOSURE_SOURCE_KINDS`
-  vocabulary above (a `url` one is refused `material_not_found`), and that sole
-  intersection IS served: `materialDeliveryRoute` — the one judgement both the
-  chat's materials card and the open route ask — sends a paste to its body inline from
-  Postgres, so it needs no object store, and the route appends the
-  `viewed`/`downloaded` row BEFORE the body leaves, exactly as the presigned
-  arm does. A stored original was never the only deliverable thing; it was only
-  the only IMPLEMENTED one. The vocabulary and the delivery path are one set in
-  both directions, and `packages/db/src/material-delivery-parity.test.ts` runs
-  that judgement over a representative row of every kind rather than trusting
-  the upstream `inArray` to keep the two aligned.
-  A scanned PDF has no way in at all: there is no OCR here, so an image-only
-  document fails permanently with `no_extractable_content`, and a local file
-  satisfies no public https URL. The paste arm IS as large as it claims, but
-  only since the MCP routes got their own parser. The paste limit counts
-  CHARACTERS while the transport counts
-  BYTES, and under the 102,400-byte default of the parser that then read
-  every route's body a CJK
-  paste was refused by the TRANSPORT at 34,078 characters — 56.8% of the
-  nominal ceiling — as a `text/html` 413 arriving in front of the named
-  `paste_too_long`. `/mcp` and `/mcp/org` now carry their own parser
-  (`MCP_JSON_BODY_LIMIT_BYTES`,
-  `apps/backend/src/body-limits.ts`), sized on the worst a JSON string can
-  cost — 6 bytes per UTF-16 code unit, not the 3 a CJK reading reaches for — so
-  a paste at the ceiling arrives whatever the script and the refusal comes back
-  BY NAME. **The remaining gap is named, not closed**: nothing here adds a
-  file arm, the one-touch upload stays in the person's own UI with the agent
-  doing the rest, and closing THAT later means revisiting the division of
-  labour itself — not decided here. The avatar's
-  proxy-attribute ground does not travel here either, so nothing in that rule
-  speaks to a byteless shelf arm. The zip export is not subordinate to
-  either: those adjudicate getting bytes IN, and the no-tool-name rule above
-  closes the OUT direction whichever way they land.
+  **A candidate's client can register one selected original.** Supply
+  exactly one file, public HTTPS URL or paste. Only the file input can
+  create a stored original. The jobs package validates the file, uploads
+  it under a new key, and calls `createImportSources`. A URL stays outside
+  the disclosure vocabulary. A paste can be shared without storage through
+  `materialDeliveryRoute`. That route records access before returning
+  content. A PDF that produces no text still belongs to the person.
+  See ADR-0154 for cleanup and ADR-0277 for HTTP limits.
   Registering a material or retrying its import requires `material:write`.
   A new material follows the
   private policy default, writes no consent event, and notifies nobody.
@@ -2221,39 +2183,14 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   organization the first arm was written to keep out (as measured on
   a since-retired `get_candidate_profile` ride-along field; the rule outlives
   the example).
-  **No MCP tool takes bytes** — neither direction, either realm. The IN
-  direction bars binary inputs. The OUT direction mirrors that rule
-  — it withholds bytes, not the structured self-export, which has MCP
-  parity (§Erasure, ADR-0092). So no tool INPUT carries a file body in any encoding (base64, data
-  URI, raw buffer), and no tool OUTPUT hands back bytes or an upload capability
-  (a presigned PUT/POST). Three measured
-  grounds, each sufficient alone: (1) **the transport was never built to that
-  size** — `/mcp` and `/mcp/org` carry a deliberate 393,216-byte seat
-  (`MCP_JSON_BODY_LIMIT_BYTES`, `apps/backend/src/body-limits.ts`), while a
-  5 MiB avatar base64s to ≈6.99 MB, some 18× over. Read that ground at its
-  CURRENT strength. Giving the MCP routes their own parser both shrank the multiple (it was
-  68× against the 102,400-byte default the routes used to inherit) and removed
-  the sharper half of the argument, since a base64 arm would now raise the MCP
-  seat alone rather than a ceiling every route shares. It is recorded as it
-  stands rather than restated at its old force — the ruling does not turn on
-  it, the three grounds being each sufficient alone; (2) **the capability does not
-  exist** — `packages/mcp` does not depend on `@matchwire/storage` and
-  presigning is GET-only, so an upload arm is a NEW capability plus a new
-  writer in `NON_DB_PII_STORE_CLASSIFICATION`, and a presigned URL is an
-  unauthenticated bearer capability no disclosure or recording gate reaches
-  once it sits in an agent transcript; (3) **the neighbouring norm is settled**
-  — the source materials spec rejected bytes in rows. The material shelf spec
-  called both forms one-way doors and deferred them to this rule.
-  The measured precedent for bytes over MCP is zero in,
-  zero out. The candidate avatar has no byteless arm either, on a SEPARATE
-  standing ruling rather than as a consequence of this one: `basics.image` is
-  deliberately unmodeled because a face-photo URL proxies protected attributes,
-  and ADR-0157 records modelling it as a rejected alternative. That ground is
-  avatar-specific and does not travel — grounds (1) and (2) bite on BYTES only,
-  so this rule decides nothing about whether a URL or paste arm suffices where
-  one already ships. The guard is the registry sweep
-  `packages/mcp/src/binary-absence.test.ts`, deliberately not a pin on this
-  paragraph: a pattern built from a rule's own words matches its negation too.
+  **Only `register_material` accepts file bytes**, as standard Base64 in
+  `file.base64` on the candidate face. The client encodes the selected
+  file outside the model. No tool provides file bytes, an upload link
+  or a presigned download URL. A bearer link could escape the disclosure
+  and access checks. Structured self-export remains available (§Erasure,
+  ADR-0092). The avatar restriction remains separate. A face-photo URL
+  can proxy protected attributes (ADR-0157). The registry sweep in
+  `packages/mcp/src/binary-absence.test.ts` checks both directions.
   A tool whose face comes from an INPUT field instead
   (`express_interest` / `annotate_interest` by `direction`, `match` by
   `personId`/`jobId`) declares `"both"`, and each ARM serves its own realm

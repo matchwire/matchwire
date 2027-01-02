@@ -1,4 +1,4 @@
-import type { Server } from "node:http";
+import { type Server, type IncomingMessage, request } from "node:http";
 import { gzipSync } from "node:zlib";
 import {
   editionMetadataSlot,
@@ -20,7 +20,7 @@ import {
   toolErrorEnvelopeSchema,
   toolErrorEnvelopeOf,
 } from "@matchwire/mcp";
-import { IMPORT_PASTE_MAX_CHARS } from "@matchwire/schema";
+import { IMPORT_DOCUMENT_MAX_BYTES, IMPORT_PASTE_MAX_CHARS } from "@matchwire/schema";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import {
   CLIENT_CAPABILITIES_META_KEY,
@@ -29,7 +29,11 @@ import {
 } from "@modelcontextprotocol/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bodyParserErrorHandler, createApp } from "./app";
-import { MCP_JSON_BODY_LIMIT_BYTES, REST_JSON_BODY_LIMIT_BYTES } from "./body-limits";
+import {
+  MATERIAL_REQUEST_BYTES,
+  MCP_JSON_BODY_LIMIT_BYTES,
+  REST_JSON_BODY_LIMIT_BYTES,
+} from "./body-limits";
 import { listenForTests } from "./testing/listen-for-tests";
 
 /** What an entrance writes for a refusal: the envelope, and its sentence in English. */
@@ -915,5 +919,82 @@ describe("the terminal body-parser error envelope", () => {
     expect(next).toHaveBeenCalledExactlyOnceWith(err);
     expect(record.status).toBeUndefined();
     expect(record.body).toBeUndefined();
+  });
+});
+
+describe("larger candidate file calls", () => {
+  const headers = {
+    "content-type": "application/json",
+    authorization: `Bearer ${OAUTH_SECRET}`,
+    accept: "application/json, text/event-stream",
+  };
+  const call = (base64: string) => ({
+    jsonrpc: "2.0",
+    method: "tools/call",
+    id: 1,
+    params: { name: "register_material", arguments: { file: { name: "cv.pdf", base64 } } },
+  });
+  const postFile = (body: NonNullable<RequestInit["body"]>, path = "/mcp", extra = {}) =>
+    fetch(base + path, { method: "POST", headers: { ...headers, ...extra }, body });
+  const full = JSON.stringify(call("A".repeat(MCP_JSON_BODY_LIMIT_BYTES)));
+  it("admits one full PDF up to the exact request limit and reports memory use", async () => {
+    const pdf = Buffer.alloc(IMPORT_DOCUMENT_MAX_BYTES, 32);
+    pdf.write("%PDF-1.4\n");
+    pdf.write("%%EOF", pdf.length - 5);
+    const body = JSON.stringify(call(pdf.toString("base64"))).padEnd(MATERIAL_REQUEST_BYTES);
+    const before = process.memoryUsage.rss();
+    const response = await postFile(body);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("cannot store documents");
+    console.log("Maximum PDF request RSS delta (bytes)", process.memoryUsage.rss() - before);
+    expect((await postFile(`${body} `)).status).toBe(413);
+  });
+  it("keeps other requests at the ordinary limit", async () => {
+    const other = full.replace("register_material", "list_materials");
+    for (const body of [
+      other,
+      `[${full}]`,
+      full.replace('"file":', '"url":"https://example.org","file":'),
+      full.padEnd(full.length + 16384),
+    ])
+      expect((await postFile(body)).status).toBe(413);
+    expect((await postFile(full, "/mcp/org")).status).toBe(413);
+    for (const secret of [CANDIDATE_SECRET, LIMITED_SECRET])
+      expect((await postFile(full, "/mcp", { authorization: `Bearer ${secret}` })).status).toBe(
+        413,
+      );
+    expect((await postFile(gzipSync(full), "/mcp", { "content-encoding": "gzip" })).status).toBe(
+      413,
+    );
+    const status = await new Promise<number | undefined>((resolve, reject) => {
+      const req = request(`${base}/mcp`, { method: "POST", headers }, (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      }).on("error", reject);
+      req.write(full);
+      req.end();
+    });
+    expect(status).toBe(413);
+  });
+  it("refuses a concurrent upload and returns the slot on disconnect", async () => {
+    const started = new Promise<IncomingMessage>((resolve) =>
+      server.once("request", (req) => req.once("resume", () => resolve(req))),
+    );
+    const first = request(`${base}/mcp`, {
+      method: "POST",
+      headers: { ...headers, "content-length": String(full.length) },
+    }).on("error", () => {});
+    first.write("{");
+    const incoming = await started;
+    try {
+      const busy = await postFile(full);
+      expect(busy.status).toBe(429);
+      expect(busy.headers.get("retry-after")).toBe("1");
+    } finally {
+      const closed = new Promise<void>((resolve) => incoming.once("close", resolve));
+      first.destroy();
+      await closed;
+    }
+    expect((await postFile(full)).status).toBe(200);
   });
 });

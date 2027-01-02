@@ -8,6 +8,8 @@ import {
 } from "@matchwire/db";
 import {
   hasStoredImportOriginal,
+  IMPORT_FILE_BASE64_MAX_LENGTH,
+  IMPORT_FILE_NAME_MAX_BYTES,
   IMPORT_PASTE_MAX_CHARS,
   importFragmentEntryCount,
   isMaterialDisclosureSourceKind,
@@ -28,11 +30,7 @@ import {
 import { CONNECTED_PERSON_ID, defineTool, ToolRefusedError } from "./tool";
 
 /**
- * The candidate's own material-shelf MCP surface: ONE read plus the
- * two private writes that carry no bytes. It closes a real inconsistency —
- * `share_material` names a `materialId` that is a `profile_import_sources.id`,
- * and until now nothing on the candidate face could discover one.
- *
+ * A client can send a selected original. A tool never returns its bytes.
  * Every tool rides an EXISTING seam in `profile-import-sources.ts` (the ONE
  * writer of the table, ADR-0101): `listImportSources` for the read,
  * `createImportSources` for registration, `retryImportSource` for the re-run.
@@ -162,8 +160,8 @@ export const listMaterialsTool = defineTool({
     FIRST_MOVE_ANCHOR +
     " this before answering a sharing request. Use materialId for share_material. " +
     "shareableKind indicates a kind, never permission. URLs, older materials without a shareable format, uploads without " +
-    "hasStoredOriginal and rejected pastes cannot be shared, even after another import. Only " +
-    "the person's browser provides files or download links. For permissions see " +
+    "hasStoredOriginal and rejected pastes cannot be shared, even after another import. Open " +
+    "originals in the browser. For permissions see " +
     "list_material_disclosures. " +
     LAST_PAGE_SENTENCE +
     " " +
@@ -200,11 +198,7 @@ const urlInput = z
   .min(1)
   .max(URL_MAX_LENGTH)
   .optional()
-  .describe(
-    "A public https URL to import (a portfolio, a profile page). Refused unless it is a " +
-      "well-formed public https address: no http, no credentials, no private or loopback " +
-      "hosts. Pass exactly one of url or pastedText.",
-  );
+  .describe("Public HTTPS URL. No credentials, private addresses or loopback hosts.");
 
 // The paste arm's input. The ceiling is IMPORT_PASTE_MAX_CHARS measured AFTER
 // CRLF-normalization and trimming, which only the shared validator can do — it
@@ -215,18 +209,35 @@ const urlInput = z
 const pastedTextInput = z
   .string()
   .optional()
-  .describe(
-    `Material text to import, 1..${IMPORT_PASTE_MAX_CHARS} characters after trimming; ` +
-      "blank-only text is refused rather than silently dropped. Pass exactly one of url or " +
-      "pastedText.",
-  );
+  .describe(`Nonblank text, up to ${IMPORT_PASTE_MAX_CHARS} characters after trimming.`);
 
-/** Exactly one of `url` / `pastedText` — both or neither is a caller bug, refused before the handler. */
+const fileInput = z
+  .strictObject(
+    {
+      name: z
+        .string()
+        .min(1)
+        .max(IMPORT_FILE_NAME_MAX_BYTES)
+        .describe("File name only, up to 1024 UTF-8 bytes."),
+      base64: z
+        .string()
+        .min(1)
+        .max(IMPORT_FILE_BASE64_MAX_LENGTH)
+        .describe(
+          "Standard Base64, no line breaks. The client encodes the selected file outside the model.",
+        ),
+    },
+    { error: "Invalid file fields" },
+  )
+  .optional();
+
 const registerMaterialRule = z
-  .strictObject({ personId: z.uuid(), url: urlInput, pastedText: pastedTextInput })
-  .refine((input) => (input.url === undefined) !== (input.pastedText === undefined), {
-    message: "exactly one of url or pastedText is required",
-  });
+  .strictObject({ personId: z.uuid(), url: urlInput, pastedText: pastedTextInput, file: fileInput })
+  .refine(
+    ({ url, pastedText, file }) =>
+      [url, pastedText, file].filter((value) => value !== undefined).length === 1,
+    { message: "exactly one of url, pastedText or file is required" },
+  );
 
 export const registerMaterialTool = defineTool({
   kind: "write",
@@ -234,14 +245,11 @@ export const registerMaterialTool = defineTool({
   scope: "material",
   realm: "candidate",
   subject: { field: "personId", binding: "required" },
-  title: "Add a link or pasted text to the person's own materials",
+  title: "Add a private material",
   description:
-    "Add a public HTTPS URL or pastedText privately and queue a profile import. Pass exactly " +
-    "one. Repeating a URL adds another item. Files require the person's own screen. They " +
-    "review drafts there and list_materials shows counts. Registration sends nothing and " +
-    "grants no access. Only future events use set_material_disclosure_policy. To share " +
-    "explicitly use share_material for a request or grant_material_share for a chat. Neither " +
-    "accepts URLs. " +
+    "Add exactly one URL, pastedText or file. Use PDF, DOCX, TXT or MD up to 10 MiB, or JSON Resume up to 1 MiB. " +
+    "Repeating adds a copy. Review drafts and open originals in the browser. Registration sends nothing and grants no access. " +
+    "To share use share_material for a request or grant_material_share for a chat. Neither accepts URLs. " +
     SHELF_LABEL_HYGIENE,
   annotations: {
     readOnlyHint: false,
@@ -256,14 +264,28 @@ export const registerMaterialTool = defineTool({
     personId: z.uuid().describe(CONNECTED_PERSON_ID),
     url: urlInput,
     pastedText: pastedTextInput,
+    file: fileInput,
   },
   outputSchema: {
     material: materialShelfRowSchema.describe(
-      "The registered material in its freshly queued shape — its id is share_material's materialId.",
+      "The registered material. Use its id as materialId for share_material.",
     ),
   },
   refineInput: (input) => registerMaterialRule.parse(input),
   async handler(input, ctx) {
+    if (input.file !== undefined) {
+      const { registerMaterialFile } = await import("@matchwire/jobs");
+      const result = await registerMaterialFile(ctx.db, input.personId, input.file);
+      if ("row" in result) return { material: toMaterialShelfRow(result.row) };
+      if (result.reason === "failed") throw new Error("material registration failed");
+      throw new ToolRefusedError(
+        "file not accepted",
+        { code: "refused" },
+        {
+          key: result.reason === "storage" ? "material_storage_required" : "material_invalid_file",
+        },
+      );
+    }
     const built =
       input.url === undefined
         ? // `refineInput` proved exactly one arm is present, so the paste body

@@ -157,6 +157,53 @@ privacy signal to the shared writers. Only a request without `Sec-GPC` can
 trigger `selectionAfterCommitSlot`. The slot stays silent on stdio and on
 any transport that lacks this information.
 
+### Add a file to a candidate's materials
+
+Use a candidate connection with `material:write`. Send exactly one of
+`file`, `url` or `pastedText`. Only a file can preserve an original.
+The client reads the file the person selected. Keep the bytes outside
+the model and the transcript. Never ask the model to generate Base64
+or ask the person for a local path or a public link.
+
+With a connected TypeScript SDK client and a selected browser `File`,
+encode the bytes in client code. This example uses a Node client that
+accepts a Web File.
+
+```ts
+import { Buffer } from "node:buffer";
+import type { Client } from "@modelcontextprotocol/client";
+
+async function addMaterial(client: Client, selected: File) {
+  const max = /\.json$/i.test(selected.name) ? 1024 * 1024 : 10 * 1024 * 1024;
+  if (!selected.size || selected.size > max)
+    throw new RangeError("Check file size");
+  const base64 = Buffer.from(await selected.arrayBuffer()).toString("base64");
+  return client.callTool({
+    name: "register_material",
+    arguments: { file: { name: selected.name, base64 } },
+  });
+}
+```
+
+- Use a file name of 1 to 1024 UTF-8 bytes without path separators or
+  control characters. Send standard Base64 with padding and no line breaks.
+- PDF, DOCX, UTF-8 TXT and Markdown (`.md`) take up to 10 MiB and need
+  object storage. JSON Resume (`.json`) takes up to 1 MiB. Without storage,
+  it creates a draft with `hasStoredOriginal: false`. Format checks do not
+  guarantee extraction. A scanned PDF can have no readable text.
+- Check the client's tool argument limit and any proxy's request limit
+  before sending. Compare each with the UTF-8 size of the serialized call,
+  including four Base64 characters per three bytes, rounded up to a full
+  group. A maximum PDF needs about 13.3 MiB plus the envelope. Above 384 KiB,
+  send one uncompressed JSON request with a known length to `/mcp`. Allow
+  at most 16 KiB for everything outside the Base64. If the client cannot
+  send the file, use the Materials screen.
+
+Registration adds a private item. Review drafts, open originals or delete
+items in the browser. Use `list_materials` to check progress, including
+after a lost response. Repeating a call adds another item. Sharing requires
+a separate action. No tool returns the file or a download link.
+
 ### Tools an EE module adds
 
 `createMcpServer` registers the core registry first and then the tools a loaded
@@ -331,12 +378,12 @@ promise: never branch on it.
 | -------------------------------------------------------------------------- | ------ | ------------- | ------------------------ | ------------------- |
 | No credential, or one that does not resolve                                | 401    | `forbidden`   | `unauthenticated`        | none                |
 | The credential could not be checked                                        | 503    | `unavailable` | `auth_unavailable`       | none                |
-| A request budget is used up                                                | 429    | `unavailable` | `rate_limited`           | `retryAfterSeconds` |
+| A budget is used up or a large upload is in progress                       | 429    | `unavailable` | `rate_limited`           | `retryAfterSeconds` |
 | A browser page of an origin that is not allowed                            | 403    | `forbidden`   | `origin_not_allowed`     | none                |
 | A method other than `POST`                                                 | 405    | `refused`     | `method_not_allowed`     | `allow`             |
 | The credential lacks the scope for a tool or an event method               | 403    | `forbidden`   | `insufficient_scope`     | `requiredScope`     |
 | The body is not valid JSON                                                 | 400    | `refused`     | `malformed_json`         | none                |
-| The body is over 384 KiB                                                   | 413    | `refused`     | `payload_too_large`      | none                |
+| The body exceeds 384 KiB or the applicable file limit                      | 413    | `refused`     | `payload_too_large`      | none                |
 | A character set or content encoding it cannot read                         | 415    | `refused`     | `unsupported_media_type` | none                |
 | A compressed body that does not decompress                                 | 400    | `refused`     | `malformed_body`         | none                |
 | The server could not be built for the request, or the SDK's handler failed | 500    | `internal`    | none                     | none                |
