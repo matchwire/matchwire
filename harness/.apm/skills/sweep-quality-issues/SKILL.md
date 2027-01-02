@@ -5,48 +5,26 @@ argument-hint: <bug issue or label URL> [--harness-scope <issue or label URL>] [
 disable-model-invocation: false
 ---
 
-# Repair the bugs that AI trials find
+# Repair the bugs that AI agents find while they use the product
 
 Use this skill to check the evidence of a failure, file every confirmed bug as
-an issue and repair it. The maintainer starts it by hand. Two other jobs file
-issues every day without it. The `Quality writer` job of `harness-tests.yml`
-files what the daily run diagnosed. A CI job files the failed jobs of `main`
-under the label `main-red`. This skill diagnoses a record on your machine or
-what those jobs left unfinished.
+an issue and repair it. The maintainer starts it by hand. Other jobs file issues
+every day without it. The `Quality writer` job of `harness-tests.yml` files what
+the daily run diagnosed. A CI job files the failed jobs of `main` under the
+label `main-red`. This skill diagnoses a record on your machine that shows what
+an AI agent did, or what those jobs left unfinished.
 
 The commands, and what the functions below take and return, are described in
 `packages/evals/README.md`, `apps/backend/src/testing/README.md` and
 `apps/web-e2e/README.md`.
 
-## Words used in this document
+## Rules for the whole run
 
-- **Sweep.** One run of this skill.
-- **Harness.** The instructions, scripts and checks that agents work with in
-  this repository. They are not part of the product.
-- **Scope.** The issues that a sweep may work on, named by the URL of one
-  issue or of one label.
-- **Issue key.** The identifier `github:<repositoryId>:<issueId>:<number>`.
-- **AI trial.** A recorded run in which an AI agent uses the product.
-- **Synthetic data.** Data that was made up for a trial or a test.
-- **Original.** The unchanged file that recorded an AI trial in which a
-  failure appeared.
-- **Replay.** Running the recorded actions of an original again on the code
-  that contains the repair.
-- **Reservation.** The commit on the branch of an issue that shows who owns
-  the work on that issue.
-- **Owned work.** Issues that this sweep or an earlier one reserved and has not
-  finished.
-- **Start.** The beginning of the work on one new issue. Every start is
-  recorded, because only a few are allowed each day.
-- **Hold.** To leave an issue or a scope as it is and do no work on it until
-  the reason for the hold is gone.
+### Take new work only from the URLs in the command
 
-## Rules for the whole sweep
-
-### Stay inside the scopes in the command
-
-Find the issues of each scope in the command separately, and never add others
-to a scope. The maintainer decided with these URLs what the sweep may change.
+Each URL in the command names a scope, which is either one issue or all issues
+with one label. Find the issues of each scope separately, and never add others
+to a scope. The maintainer decided with these URLs what you may begin.
 Without `--harness-scope`, file only bugs. A repair of the harness needs a
 scope of its own, so that it stays apart from the repairs of the product.
 
@@ -58,8 +36,9 @@ limits how many new issues you begin to repair. The defaults are 3 and 1.
 
 - File every confirmed bug even after a limit is reached, including one that
   you find during a repair. Otherwise it could stay unknown.
-- Never drop owned work because of a limit. While it is unfinished, no new
-  repair can start.
+- Never drop an issue because of a limit once this run or an earlier one has
+  reserved it. A commit on the branch of a reserved issue shows who owns the
+  work. While that issue is unfinished, no new repair can start.
 
 ### Judge only evidence that you have read
 
@@ -78,10 +57,11 @@ that it could fetch them.
 ## Repair on GitHub
 
 Read `agent-runtime` first. It says how to continue after an interruption and
-how to write to an issue. These rules apply to all six steps:
+how to write to an issue. These rules apply to every step:
 
-- Run one sweep at a time. Two sweeps cannot see each other's starts in time
-  and could go over the daily limit.
+- Carry out one run of this skill at a time. Two runs cannot see in time which
+  issues the other one has started. Together they could start more issues than a
+  day allows.
 - Let only this skill work on the issues labelled `quality-bug` or
   `quality-harness`. It chooses its own issues, so another skill could take
   the same one.
@@ -89,14 +69,15 @@ how to write to an issue. These rules apply to all six steps:
   `connectGitHub` returns. The section “GitHub quality writer binding” of the
   evals README describes it.
 - Keep the files for recovery and the saved plans of writes private and
-  outside Git. The branch of an issue is public. Publishing the reservation
-  already shows everyone its commit, with the issue key and a random ID of the
-  owner.
+  outside Git. The branch of an issue is public. The commit that reserves the
+  issue already shows everyone a random ID of the owner and the issue key, which
+  has the form `github:<repositoryId>:<issueId>:<number>`.
 
-### 1. Find the scopes and the work that you already own
+### 1. Find the issues in scope and the unfinished work
 
-Find out which issues each URL in the command covers, and continue the owned
-work first.
+Find out which issues each URL in the command covers. Before any new issue,
+continue the issues that this run or an earlier one reserved and has not
+finished.
 
 - Pass the exact URL of the issue or label to `scopeFromUrl` from
   `@matchwire/evals/quality-github-scope`. Check that the repository ID in the
@@ -104,12 +85,12 @@ work first.
   code that you repair would come from different repositories.
 - For bugs, require the label `quality-bug`. For the optional harness scope,
   require the separate label `quality-harness` in the same repository.
-- Hold the work if you cannot confirm the repository, the label or the issue
-  that it belongs to, if a read is incomplete or if the owner is unknown. You
-  could otherwise take someone else's work.
-- Resume owned work, open pull requests (PRs) and pending checks, including
-  those from earlier scopes. Do this even when no new start is allowed, because
-  resuming does not use one.
+- Leave the work alone until you can confirm the repository, the label and the
+  issue that it belongs to, have read everything and know who owns it. You could
+  otherwise take someone else's work.
+- Resume the unfinished issues, open pull requests (PRs) and pending checks,
+  including those from earlier scopes. Do this even when you may not start a
+  new issue, because resuming one does not count as a start.
 - If an issue was moved or closed, compare it with your saved record and
   settle the difference before you act on it. Your record may be out of date.
 
@@ -145,28 +126,33 @@ reproduced.
   failure. If one does, keep using it. A second issue would split the history
   of the repair.
 
-#### Keep the originals for the replay
+#### Keep the original records for step 6
 
-- Keep your own trusted list of all originals, and do not rely on the text of
-  an issue for it. That text can change, and step 6 needs every original.
-- Do not use a public report alone as the source for a replay. It does not
-  contain the exact bytes of the original.
-- Use only synthetic originals that were approved and are stored in the
+An original record is the unchanged file that recorded what an AI agent did
+when a failure appeared. Step 6 runs the recorded actions again.
+
+- Keep your own trusted list of all original records, and do not rely on the
+  text of an issue for it. That text can change, and step 6 needs every
+  original record.
+- Do not run the actions again from a public report alone. It does not contain
+  the exact bytes of the original record.
+- Use only synthetic original records that were approved and are stored in the
   configured GitHub release. Everyone can download the files of a release.
-- Allow the code that uploads originals to write only for the confirmed issue
-  or the label `quality-bug`, never for the label `quality-harness`. For a
+- Allow the code that uploads original records to write only for the confirmed
+  issue or the label `quality-bug`, never for the label `quality-harness`. For a
   repair of the harness, allow only the one exact issue. The harness label
-  alone does not show to which issue an original belongs.
+  alone does not show to which issue an original record belongs.
 
 ### 3. Choose the next issue and check that you may start it
 
-Choose an issue that is ready and that nobody has begun, and check that a new
-start is allowed today.
+Choose an issue that is ready and that nobody has started, and check that you
+may start a new one today.
 
 #### Read the candidates
 
 1. Call `readScopeCandidates(transport, url, activity, held)` for each scope.
-   `held` is a `Set` of the keys of the issues on hold.
+   `held` is a `Set` of the keys of the issues that you are leaving alone until
+   the reason is gone.
 2. In the `activity` callback, run
    `node packages/harness/src/unit-activity.mjs <key> --issue-url <url>`. It
    looks for work on the issue. Save its final verdict under the issue key
@@ -201,32 +187,33 @@ Do not take the issue in any of these cases:
   check is left.
 - It has the label `needs-human`. It waits for a person's decision.
 - It has a Start date. It waits for an event.
-- You have put it on hold in your own records.
+- Your own records say to leave it alone for now.
 - Something changed since you read the list, or you could not read all of it.
   You cannot tell whether it is still free.
 
-#### Check that a new start is allowed
+#### Check that you may start a new issue
 
-Before each new start, call `readQualitySweepAllowance` from
-`@matchwire/evals/quality-sweep-admission`. Start only if it returns `ready`
-and `remaining` is greater than zero. Bugs and repairs of the harness share a
-limit of two starts per local day. Give the function `transport` and:
+Before you start each new issue, call `readQualitySweepAllowance` from
+`@matchwire/evals/quality-sweep-admission`. A sweep in these names is a run of
+this skill. Start the issue only if the function returns `ready` and
+`remaining` is greater than zero. You may start at most two issues per local
+day, counting bugs and repairs of the harness together.
 
-- the issue key
-- the URL of every scope
-- every start that you have saved
-- the ID of the account that writes the comments about starts
-- the current time and the time zone from `--timezone`
-- the number of starts that this sweep may still make
+The section “Nightly quality intake” of the evals README says what to give to
+the function after `transport`. Give it the URL of every scope and the record of
+every start that this run or an earlier one saved, because it looks for
+unfinished work in them. Use the time zone from `--timezone`. The remaining
+invocation limit is the number of issues that `--max-units` still lets this run
+start.
 
-The function reads the unfinished work and the comments about starts from
-GitHub. It does not allow the start if work is unfinished, if the comments and
-your saved starts differ or if any of this is unreadable. Your own records
-alone could miss an earlier start. Save the result.
+The function reads the unfinished work and the comments that record the starts
+from GitHub. It does not allow a new issue if work is unfinished, if the
+comments and your saved records differ or if any of this is unreadable. Your
+own records alone could miss an earlier start. Save the result.
 
 ### 4. Reserve the issue and record the start
 
-Reserve the issue on GitHub, record the start and then move the issue to In
+Reserve the issue on GitHub, record that you started it and then move it to In
 Progress. The functions for the reservation are in
 `packages/harness/src/github-unit.ts`.
 
@@ -240,10 +227,11 @@ Progress. The functions for the reservation are in
 4. Never replace the latest commit on the branch if it is not yours. You would
    delete someone else's reservation or work.
 5. Save one record of the start on your machine, and only then post it on the
-   issue. Include an ID that stays the same on every retry, the issue key, the
-   kind of repair, the public scopes, the time, the local date and the time
-   zone. Post exactly the text that `qualitySweepStartComment` returns for the
-   record, because step 3 compares the comment with the record.
+   issue. Every start is recorded, because only a few are allowed each day. The
+   section “Nightly quality intake” of the evals README lists the fields. Use an
+   ID that stays the same on every retry, and name only public scopes. Post
+   exactly the text that `qualitySweepStartComment` returns for the record,
+   because step 3 compares the comment with the record.
 6. If you have to try again, find out what became of this same start and keep
    using it. A second record would count as a second start.
 7. Check again that the issue is ready and that you own it. Then move it to In
@@ -278,11 +266,11 @@ commit. It would also accept a commit that removes published work, so only add
 commits. After the push, confirm the latest commit of the branch before you
 continue.
 
-### 6. Check the repair with every original
+### 6. Check the repair with every original record
 
-Replay every original on the merged code, and close the issue only if all of
-them pass. [Run the replay](references/REPLAY.md) says what to prepare, which
-function to call and what to give to it.
+Run the actions of every original record again on the merged code, and close the
+issue only if all of them pass. The code calls this a replay.
+[Run the replay](references/REPLAY.md) says how.
 
 Give the process that runs the recorded actions no credentials for the issues,
 because its code must not be able to change them.
@@ -292,13 +280,13 @@ set of synthetic MCP records in version 2 of the format. A part of the set does
 not show that the whole repair works. Then:
 
 1. Record a summary without private data on the issue.
-2. Check again that you own the issue, that it has no hold, that its
-   dependencies are complete and that the set of evidence has not changed.
+2. Check again that you own the issue, that nothing says to leave it alone, that
+   its dependencies are complete and that the set of evidence has not changed.
 3. Close the issue as completed.
 4. Remove `verification-pending` last. If you are interrupted before that, the
    label shows that a step is left.
 
-If an original is missing or not supported, or if the replay fails or is
+If an original record is missing or not supported, or if the replay fails or is
 interrupted, keep `verification-pending` and record the reason. The repair has
 not been shown to work.
 
@@ -321,8 +309,8 @@ If a reply is lost, find out what became of that same operation before you try
 again. This also applies to closing an issue and to removing a label after the
 verification. A repeated write could undo someone else's later change.
 
-Never undo a hold, because its reason may still apply. Never repeat a completed
-repair, because its change is already on `main`.
+Never reverse a decision to leave an issue alone, because its reason may still
+apply. Never repeat a completed repair, because its change is already on `main`.
 
 ### When a usage limit is reached
 
@@ -331,5 +319,5 @@ to an API that costs money. The maintainer has not agreed to that cost.
 
 ### Report the result
 
-Report the issues, the PRs, the pending checks, the holds and the number of
-issues that are still waiting for a repair.
+Report the issues, the PRs, the pending checks, the issues and scopes that you
+left alone and the number of issues that are still waiting for a repair.

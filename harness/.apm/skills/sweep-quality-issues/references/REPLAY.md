@@ -1,8 +1,10 @@
 # Run the replay
 
-Use this file in step 6 of `sweep-quality-issues`. It says what to prepare
-before a replay and what to give to the function that runs it. Step 6 says what
-to do with the result.
+Use this file in step 6 of `sweep-quality-issues`. An original record is the
+unchanged file that recorded what an AI agent did when a failure appeared. A
+replay runs the recorded actions again on the merged code. This file says what
+to prepare before a replay and what to give to the function that runs it. Step 6
+says what to do with the result.
 
 ## Prepare the replay
 
@@ -16,17 +18,17 @@ Call `replayGitHubRepair` in
 first argument:
 
 - **`destination`.** The repository, the release and the issue or label for
-  which you allowed the upload of the originals in step 2.
-- **`owner`.** The issue key.
+  which you allowed the upload of the original records in step 2.
+- **`owner`.** The issue key, `github:<repositoryId>:<issueId>:<number>`.
 - **`merge`.** The merge that you confirmed in step 5.
-- **`originals`.** Every original, each with its `reference`, its `digest`, its
-  size in `bytes` and its `occurrence`.
+- **`originals`.** Every original record. `repairSchema` in the same file names
+  the fields of each.
 
-The `occurrence` of an original is the `artifactId` in its record. Do not use
-the `trialId` instead. The function refuses an original whose `occurrence` is
-not that `artifactId`.
+The `occurrence` of an original record is the `artifactId` in that record. Do
+not use the `trialId` from the reports of the daily run instead. The function
+refuses a record whose `occurrence` is not that `artifactId`.
 
-Give the function the checkout, the database and the time limit in its second
-argument, as `checkout`, `databaseUrl` and `budgetMs`. The time limit is in
-milliseconds. That argument also takes `transport`. The function does not pass
-it on to the process that runs the recorded actions.
+In its second argument, give the function the checkout, the database, the time
+limit in milliseconds and `transport`, the object that `connectGitHub` returns.
+The type of that argument in the same file names its fields. The function does
+not pass `transport` on to the process that runs the recorded actions.
