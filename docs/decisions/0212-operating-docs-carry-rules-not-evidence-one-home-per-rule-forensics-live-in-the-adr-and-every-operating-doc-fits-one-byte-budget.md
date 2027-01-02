@@ -108,7 +108,7 @@ legitimate rewording and catches no drift a reviewer would miss. What remains
 machine-enforced is the byte budget below.
 
 **Every operating doc fits one byte budget.** `AGENTS.md` keeps its existing
-gate and premise (ADR-0003). `DELIVERY.md` and `ISSUES.md` of `ship-issue`, `QUOTA.md` and `CODEX.md` of `agent-runtime`, every `harness/.apm/skills/*/SKILL.md`
+gate and premise (ADR-0003). `DELIVERY.md` and `ISSUES.md` of `ship-issue`, `QUOTA.md` and `CODEX.md` of `agent-runtime`, `REPLAY.md` of `sweep-quality-issues`, every `harness/.apm/skills/*/SKILL.md`
 and every surface rule file under `docs/rules/`
 share one red line, enforced in `packages/harness/src/harness-pins.test.mjs`, set at two thirds of
 `AGENTS.md`'s. Each file is measured alone. The rule files are under the line

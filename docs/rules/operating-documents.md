@@ -157,10 +157,10 @@ investigation in the spec and Git history.
 
 Keep each file below its limit. Never raise a limit.
 
-| File                                                                                                                                 |  Limit in bytes | Check                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------ | --------------: | -------------------------------------------- |
-| `AGENTS.md`                                                                                                                          |          24,576 | `pnpm agents:check`                          |
-| Source and installed `DELIVERY.md`, `ISSUES.md`, `QUOTA.md` and `CODEX.md`, each `harness/.apm/skills/*/SKILL.md` and each rule file | 16,384 per file | `packages/harness/src/harness-pins.test.mjs` |
+| File                                                                                                                                              |  Limit in bytes | Check                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------: | -------------------------------------------- |
+| `AGENTS.md`                                                                                                                                       |          24,576 | `pnpm agents:check`                          |
+| Source and installed `DELIVERY.md`, `ISSUES.md`, `QUOTA.md`, `CODEX.md` and `REPLAY.md`, each `harness/.apm/skills/*/SKILL.md` and each rule file | 16,384 per file | `packages/harness/src/harness-pins.test.mjs` |
 
 If a clearer sentence needs more space, move evidence and history from
 that file into the corresponding ADR. Keep the rule in a document that can

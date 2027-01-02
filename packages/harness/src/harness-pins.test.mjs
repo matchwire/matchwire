@@ -1,7 +1,7 @@
 // Byte budgets: every operating doc stays under one red line (ADR-0212).
 // AGENTS.md keeps its own gate (checkInstructionBudget, ADR-0003); this file
-// holds DELIVERY.md, ISSUES.md, QUOTA.md, CODEX.md, the skills and the surface rule files to
-// two thirds of that number — the line the second compression left them under, never to be
+// holds DELIVERY.md, ISSUES.md, QUOTA.md, CODEX.md, REPLAY.md, the skills and the surface rule
+// files to two thirds of that number — the line the second compression left them under, never to be
 // raised. The rule files are under it because a budget on some documents moves
 // their growth into the documents that have none. Each file is measured alone;
 // nothing sums files. And the two modules
@@ -35,6 +35,9 @@ const OPERATING_DOCS = [
   ".agents/skills/agent-runtime/references/CODEX.md",
   ".claude/skills/agent-runtime/references/CODEX.md",
   `${SKILLS}/agent-runtime/references/CODEX.md`,
+  ".agents/skills/sweep-quality-issues/references/REPLAY.md",
+  ".claude/skills/sweep-quality-issues/references/REPLAY.md",
+  `${SKILLS}/sweep-quality-issues/references/REPLAY.md`,
   ...readdirSync(join(ROOT, SKILLS))
     .sort()
     .map((dir) => `${SKILLS}/${dir}/SKILL.md`)

@@ -34,6 +34,7 @@ dependencies:
   - .agents/skills/spec/SKILL.md
   - .agents/skills/sweep-quality-issues
   - .agents/skills/sweep-quality-issues/SKILL.md
+  - .agents/skills/sweep-quality-issues/references/REPLAY.md
   - .agents/skills/unit
   - .agents/skills/unit/SKILL.md
   - .agents/skills/verify
@@ -75,6 +76,7 @@ dependencies:
   - .claude/skills/spec/SKILL.md
   - .claude/skills/sweep-quality-issues
   - .claude/skills/sweep-quality-issues/SKILL.md
+  - .claude/skills/sweep-quality-issues/references/REPLAY.md
   - .claude/skills/unit
   - .claude/skills/unit/SKILL.md
   - .claude/skills/verify
@@ -106,7 +108,8 @@ dependencies:
     .agents/skills/ship-issue/references/DELIVERY.md: sha256:cf374274e5b4cf45be5132139c984340810aee0f65a6a247cd32f2f347bbfad9
     .agents/skills/ship-issue/references/ISSUES.md: sha256:2c101a55a42c044a818a93a7579838b4a0306e6dd4feee0d5207b131a78989ad
     .agents/skills/spec/SKILL.md: sha256:49740ba52eb21822cdc2543a96dde75788b7a09bc57c1ce9378b2121e0d1bbe9
-    .agents/skills/sweep-quality-issues/SKILL.md: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
+    .agents/skills/sweep-quality-issues/SKILL.md: sha256:29a2195b94e5d5abffad8b8703a225ea6cdea5cb5c5ec4a4a18e14fbea459593
+    .agents/skills/sweep-quality-issues/references/REPLAY.md: sha256:2372106dff508801cf94d9049bed3fb17540ff9f6ad673cf5914f931a12169ac
     .agents/skills/unit/SKILL.md: sha256:f1fc0af073eeae61f4d145b8202a07f7fce8a407ca55c44677f0d48f5a5a0910
     .agents/skills/verify/SKILL.md: sha256:e4cac467f3513df46089747a70604b288e248cd767cc9655e5fa82f159656417
     .claude/hooks/harness/package.json: sha256:8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
@@ -135,7 +138,8 @@ dependencies:
     .claude/skills/ship-issue/references/DELIVERY.md: sha256:cf374274e5b4cf45be5132139c984340810aee0f65a6a247cd32f2f347bbfad9
     .claude/skills/ship-issue/references/ISSUES.md: sha256:2c101a55a42c044a818a93a7579838b4a0306e6dd4feee0d5207b131a78989ad
     .claude/skills/spec/SKILL.md: sha256:49740ba52eb21822cdc2543a96dde75788b7a09bc57c1ce9378b2121e0d1bbe9
-    .claude/skills/sweep-quality-issues/SKILL.md: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
+    .claude/skills/sweep-quality-issues/SKILL.md: sha256:29a2195b94e5d5abffad8b8703a225ea6cdea5cb5c5ec4a4a18e14fbea459593
+    .claude/skills/sweep-quality-issues/references/REPLAY.md: sha256:2372106dff508801cf94d9049bed3fb17540ff9f6ad673cf5914f931a12169ac
     .claude/skills/unit/SKILL.md: sha256:f1fc0af073eeae61f4d145b8202a07f7fce8a407ca55c44677f0d48f5a5a0910
     .claude/skills/verify/SKILL.md: sha256:e4cac467f3513df46089747a70604b288e248cd767cc9655e5fa82f159656417
     .codex/hooks/harness/package.json: sha256:8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
@@ -152,7 +156,7 @@ dependencies:
     .codex/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
   source: local
   local_path: ./harness
-  content_hash: sha256:be56a4052de15aea56a52a38fb1dc456c48a2d874821aa391eb91cbd980005d2
+  content_hash: sha256:6bc2006b0503a5f60573088f8701a2cdf6d64d0228f1f3057fe28c3c99461144
 deployments:
 - kind: project-relative
   target: claude
@@ -486,7 +490,16 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
+  content_hash: sha256:29a2195b94e5d5abffad8b8703a225ea6cdea5cb5c5ec4a4a18e14fbea459593
+- kind: project-relative
+  target: claude
+  value: .claude/skills/sweep-quality-issues/references/REPLAY.md
+  runtime: null
+  scope: project
+  owners:
+  - ./harness
+  active_owner: ./harness
+  content_hash: sha256:2372106dff508801cf94d9049bed3fb17540ff9f6ad673cf5914f931a12169ac
 - kind: project-relative
   target: claude
   value: .claude/skills/unit
@@ -747,7 +760,16 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
+  content_hash: sha256:29a2195b94e5d5abffad8b8703a225ea6cdea5cb5c5ec4a4a18e14fbea459593
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sweep-quality-issues/references/REPLAY.md
+  runtime: null
+  scope: project
+  owners:
+  - ./harness
+  active_owner: ./harness
+  content_hash: sha256:2372106dff508801cf94d9049bed3fb17540ff9f6ad673cf5914f931a12169ac
 - kind: project-relative
   target: codex
   value: .agents/skills/unit
