@@ -161,8 +161,8 @@ company's quota, because the preferences page tells the person that nothing is
 shared with companies. Nothing is written, as with a job that stops recruiting.
 If the person comes back to either intention within seven days of the draw, the
 same card stands again in its place, and the days run on while it is hidden. If
-another person took the place in the meantime, the job can stand one card over
-its quota until a card is answered or lapses. A person who turns to side work
+other people took the places in the meantime, the job can stand over its quota
+by the number of cards that return, until cards are answered or lapse. A person who turns to side work
 alone stays in matching and keeps the cards already drawn. An unanswered
 proposal stays with the person, also when the card that carried it is hidden,
 and a person who had already said interested stays with the company. The company
