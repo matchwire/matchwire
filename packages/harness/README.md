@@ -2,25 +2,23 @@
 
 [Packages](../README.md) · [Development](../../docs/development/README.md)
 
-Use this package to run the scripts that support the issue loop, hooks
-and CI. Other repositories install a release instead of copying scripts.
+Use these tools when maintaining agent workflows, hooks and CI.
+To submit a change from a fork, follow [Contributing](../../.github/CONTRIBUTING.md).
 
 ## Choose your checkout
 
-Run commands from the repository root. To check activity on a GitHub issue,
-set `ISSUE_URL` to its URL and `ISSUE_KEY` to the key that
-`mw-unit-claim "$ISSUE_URL"` prints. Choose the command for your checkout.
+Run commands from the repository root. To inspect an issue, set
+`ISSUE_URL` to its GitHub URL, run the first command and copy the key on
+the `unit` line into `ISSUE_KEY`. Neither command reserves a branch or updates the issue.
+The activity check fetches `origin`.
 
-| Where are you working?                           | Command                                                                             |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| This repository, which contains the source       | `node packages/harness/src/unit-activity.mjs "$ISSUE_KEY" --issue-url "$ISSUE_URL"` |
-| A repository that installed `@matchwire/harness` | `pnpm exec mw-unit-activity "$ISSUE_KEY" --issue-url "$ISSUE_URL"`                  |
+| Checkout          | Read the key                                            | Inspect the branch and pull requests                                                |
+| ----------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Harness source    | `node packages/harness/src/unit-claim.mjs "$ISSUE_URL"` | `node packages/harness/src/unit-activity.mjs "$ISSUE_KEY" --issue-url "$ISSUE_URL"` |
+| Installed package | `pnpm exec mw-unit-claim "$ISSUE_URL"`                  | `pnpm exec mw-unit-activity "$ISSUE_KEY" --issue-url "$ISSUE_URL"`                  |
 
-If the shell says `Command not found`, check the root and the package
-manifest first. In this repository, use the source path. In another
-repository, check that it declares and has installed the package, then
-look up the executable in the installed package's `bin` map.
-[Call forms](#call-forms) explains how to read a usage message.
+If a command is missing, check the working directory and the installed
+package's `bin` map. See [Call forms](#call-forms) for help with arguments.
 
 ### What ships?
 

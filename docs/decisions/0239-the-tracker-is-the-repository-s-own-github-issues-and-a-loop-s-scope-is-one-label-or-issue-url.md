@@ -12,10 +12,9 @@ scope, which says which of that work one run may take.
 decision kept the issues in Linear. A reader of this repository saw a pull
 request but not the issue, the blockers or the decisions behind it.
 
-**A public tracker accepts text from anyone.** Anyone can open an issue and
-edit their own issue later. An agent of the loop holds the maintainer's
-credentials, so a stranger's text must not direct its work (ADR-0209,
-ADR-0040).
+**Issue text can change after triage.** Giving a report a label does
+not establish who wrote its current contents. A privileged agent must
+verify the author and the source of each decision before acting.
 
 **One issue could not ride the loop.** The loop adds three things to a bare
 `unit` run. It takes decisions in the maintainer's place and lists them at the
@@ -42,29 +41,15 @@ that orders their findings, is neither.
 
 ### The tracker and the scope
 
-**Each repository tracks its work in its own GitHub Issues.** The tracker is
-the repository that the checkout's `origin` names. An outside reader can then
-follow the whole path from the issue to the merge in one place. The procedure
-is in
-[GitHub Issues as the tracker](../../harness/.apm/skills/ship-issue/references/ISSUES.md).
+The checkout's `origin` identifies the tracker. For a public change that
+starts here, a reader can follow the discussion through to the PR. If an
+assignment starts elsewhere, its original issue stays there. A public PR
+must explain the change without exposing the other repository's records.
 
-**An issue is written in the repository where the procedure runs.** That is the
-only routing rule. The nature of the issue, the repository of the code and the
-person who decided it play no part. Earlier rules asked for all three, and two
-of them could point to different places. An issue whose change belongs to
-another repository stays where it is, and the pull request there refers to it
-only as far as that repository's audience allows. So no issue needs a field
-that names a repository.
-
-**The planning loop runs in one repository.** The maintainers plan privately,
-so `loop-issues`, `next`, `seed-issue`, `seed-project`, `group-issues` and
-`prd` are kept in their private repository. This repository and the shared
-package hold what delivers one issue, from the claim to the record of the
-result. The sections below on scopes, selection and a run's filings describe
-that loop. They stay here because `mw-issue-scope` and the states that it reads
-are part of the package. One skill here takes more than one issue:
-`repair-main-reds` carries the failures of this repository's own `main`
-(ADR-0262).
+The shared harness can process one issue independently. Consumers that
+run a planning loop use the same issue statuses and `mw-issue-scope`
+to choose work. See [the maintainer procedure](../../harness/.apm/skills/ship-issue/references/ISSUES.md)
+for how to verify the author, claim the issue and record the result.
 
 **A scope is the URL of any page that stands for a set of issues.** That is an
 issue, a label, a milestone, a Project or one of its views, an issue search, or

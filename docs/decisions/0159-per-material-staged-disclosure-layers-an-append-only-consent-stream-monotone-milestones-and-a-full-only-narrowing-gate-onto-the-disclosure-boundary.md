@@ -13,7 +13,7 @@ whole-profile vocabulary (`none < anonymous < full`, append-only
 `consent_records`, deny-by-default) and explicitly reserved per-claim-path
 disclosure as a future **additive layer**. Letting companies see material
 originals therefore needs its own consent axis — per material, per company,
-with the coordinator's milestone-driven automatic opening — without
+with the AI coordinator's milestone-driven automatic opening — without
 touching the reserved vocabulary, and with every access accountable from the
 candidate's own pages.
 
@@ -58,7 +58,7 @@ built from four locked parts:
    refusal before any DB access. All three verbs are the person's acts —
    setting a policy, granting a company, and withdrawing — and the person's
    own MCP-connected AI needs `material:write` to perform any of them.
-   Each action means the same as on the privacy page. The coordinator's
+   Each action means the same as on the privacy page. The AI coordinator's
    automatic sharing at a milestone does not limit what the candidate
    can explicitly share. With the same scope, `share_material` (ADR-0163)
    can grant an eligible request. The candidate's own disclosure-state

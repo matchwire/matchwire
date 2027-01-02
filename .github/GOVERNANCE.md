@@ -1,26 +1,19 @@
 # Governance
 
-matchwire is open source (AGPL-3.0-or-later) and currently maintainer-led. This
-document is deliberately lightweight while the project is young; it will
-formalize (e.g. a steering group) if and when the contributor base grows.
-
-## Roles
-
-- **Maintainer (BDFL)**: [@yujiosaka](https://github.com/yujiosaka) has final say
-  on technical direction, releases, and what merges.
-- **Contributors**: anyone who opens an issue or pull request. See
-  [CONTRIBUTING.md](./CONTRIBUTING.md).
+[@yujiosaka](https://github.com/yujiosaka) maintains matchwire and makes
+the final decisions on scope, technical direction, releases and merges.
 
 ## How decisions are made
 
-- **Code & day-to-day**: pull requests are reviewed and merged per
-  [CONTRIBUTING.md](./CONTRIBUTING.md) (CI green + review approval).
-- **Architecture & tooling**: durable decisions are recorded as ADRs in
-  [`docs/decisions/`](../docs/decisions). Propose one in a PR; discussion happens
-  on that PR. These ADRs are the canonical "why" for the project.
-- **Scope & roadmap**: the maintainer reviews public suggestions and [plans the roadmap privately](./CONTRIBUTING.md#roadmap).
+- [Open an issue](https://github.com/matchwire/matchwire/issues/new/choose)
+  to discuss a proposed change. A feature request starts a discussion
+  without committing the project to a release date.
+- Use a [pull request](CONTRIBUTING.md#pull-requests) to propose a specific
+  change. Merges require review and passing checks.
+- Record the reasons for architecture and tooling decisions in
+  [the decision records](../docs/decisions/README.md). Discuss alternatives
+  on the pull request.
 
 ## Changing this document
 
-Open a pull request. Governance changes are at the maintainer's discretion until
-a broader group is established.
+Propose a change by pull request. The maintainer decides whether to adopt it.

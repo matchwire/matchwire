@@ -5,7 +5,7 @@ Status: Accepted (2026-06-23)
 ## Context
 
 The product needs latency, token/cost, and quality visibility for the
-coordinator's language-model calls across the summary/draft features, RAG,
+AI coordinator's language-model calls across the summary/draft features, RAG,
 prompts, and evals.
 Instrumentation must be self-hostable, TypeScript-first, backend-swappable, and
 safe for candidate PII.

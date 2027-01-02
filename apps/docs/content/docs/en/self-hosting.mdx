@@ -7,7 +7,7 @@ Choose [a local trial](#try-locally) or [a new market](#open-a-market). Both nee
 
 Already running a market? Start with [Upgrades](#upgrades) before running any commands.
 
-**Before inviting employees or members**, decide who may reach the web app and backend. For a restricted market, enforce that boundary at both services and test access from outside it. Check candidate registration at `/signin` and anonymous job pages at `/public/jobs`. Staff SSO and invitations govern staff access only. Keep internet listing off for internal openings. Publishing a job to the market is enough for candidates to find it.
+**Running a private job board?** Staff invitations and staff SSO do not restrict candidate registration. Limit access to both the web app and the backend to your intended group, for example through your company network. From outside that network, verify that visitors cannot register at `/signin`, view jobs at `/public/jobs` or bypass the restriction by connecting directly to either service. Leave public listing disabled for internal jobs.
 
 ## Quickstart
 
@@ -24,11 +24,7 @@ echo "$release_tag"
 
 The last line prints the tag. If it prints an empty line, Git read no release tag. If Git reports an error or prints no tag, stop here and check the releases page of `matchwire/matchwire` on GitHub. To see the product before you install it, [follow a fictional application](/docs/why-matchwire). If your operator names another release, set `release_tag` to its tag and follow the guide of that release, which is in its source under `apps/docs/content/docs/`.
 
-**App images.** Matchwire publishes no container images. You build web and backend from the checkout, so check [what the build needs](#open-a-market) first. The trial needs neither image.
-
-**Libraries.** Community builds use the packages in the workspace. The project’s npm packages are in a private registry, so run matchwire from source.
-
-For authorization errors check package read access. Installing a library cannot start a market.
+For the local trial, run the apps from source. For a deployment, [build the web and backend images](#open-a-market) from the same checkout. Both use the libraries in the workspace.
 
 ### Try locally
 
@@ -107,14 +103,7 @@ Build both images from this checkout. Backend, worker and migrate share one. Rep
 docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org
 ```
 
-On 25 December 2026, building both without a cache on an Apple silicon Mac (Docker Desktop, linux/arm64, 10 CPUs, busy with other work) took 17 minutes and used up to 4.7 GB of memory at once. The two images took 5.6 GB of disk and the build cache 12.6 GB. Your figures depend on the machine, the network and the release.
-
-Exit code 137 usually means that the build ran out of memory. Give Docker more memory or build one image at a time. Web alone used up to 3.7 GB and backend alone 4.2 GB.
-
-```bash
-docker compose build migrate
-docker compose build --build-arg BETTER_AUTH_URL=https://jobs.example.org web
-```
+If a build exits with code 137, check whether Docker ran out of memory. Increase its memory limit or build the images one at a time.
 
 If the machine is still too small, build from the same checkout on a larger one with the same processor architecture. Copy the two app images named by `docker compose config --images` with `docker save` and `docker load`.
 
@@ -185,36 +174,15 @@ docker compose exec backend pnpm --filter @matchwire/jobs queue-status
 
 [Rehearse a restore](#upgrades) before inviting people. Give participants the [role guide for their release](/docs/getting-started).
 
-One optional follow-up:
+**Connect an AI**
 
-The community edition issues no **API key**. An AI agent connects
-to MCP over the OAuth flow ([connection manual](/docs/connect)). When a
-Bearer key is needed, load the EE module as described under "Edition" in
-`.env.example` (`MW_EE_MODULE`). Staff settings then let you issue a key.
-You see it once. Only its SHA-256 hash is stored.
+Use [OAuth to connect an AI](/docs/connect). Copy the connection URL for the account you are using. The candidate endpoint ends in `/mcp` and the [staff endpoint](/docs/connect/org) in `/mcp/org`.
 
-Send such a key as `Authorization: Bearer <secret>` against
-`http://localhost:8080/mcp` (MCP), or export it as `MW_API_KEY` for the stdio
-MCP entrypoint.
-
-`MW_API_KEY` also takes an OAuth access token, of a candidate account or of a
-staff account. No screen and no command of matchwire shows an OAuth access
-token. Only an OAuth client receives one, at the end of the OAuth
-authorization code flow. It lasts 3,600 seconds unless
-`MW_MCP_OAUTH_ACCESS_TOKEN_TTL_S` sets another lifetime. The stdio server
-checks the key or token at startup and before each request. It does not
-renew tokens. If the credential expires or someone revokes it, the server
-refuses the next request and closes the connection. It also closes the
-connection if the check fails or the caller or permissions change.
-Restart the server with a valid credential in `MW_API_KEY`. An expired or
-revoked credential prevents startup. The section "Edition-issued keys and
-stdio" of `packages/mcp/README.md` in the repository names the two addresses
-where the authorization servers publish their endpoints, and the message of a
-failed start.
+Community does not issue API keys. If you run the stdio adapter, an OAuth client can supply an access token in `MW_API_KEY`. The adapter cannot refresh it. If the token expires or access changes, obtain a valid token and restart the adapter. For details, see “Edition-issued keys and stdio” in `packages/mcp/README.md`.
 
 ## Authentication
 
-Two separate better-auth realms handle sign-in (ADR-0098). Candidates
+Candidate and staff accounts have separate sign-in pages. Candidates
 can sign up at `/signin`. By default, staff join an existing company by
 invitation. They sign in at `/org/signin`. Staff sessions last at most
 12 hours. Employer pages require a staff session. A signed-in candidate hitting `/candidates` is redirected to
@@ -364,9 +332,7 @@ Subscribing is always an explicit per-browser action on the settings panel
 subscriptions (push service answers 410/404) are disabled automatically and
 recover when the person re-subscribes from that browser.
 
-**iOS honesty note**: Web Push on iOS requires iOS 16.4+ AND the app
-installed to the home screen (a standalone PWA). Safari tabs do not
-receive pushes. The settings panel says so; there is no workaround.
+**On iOS**, install the app on the home screen and open it there to enable Web Push. This requires iOS 16.4 or later. Safari tabs cannot receive push notifications.
 
 ## Background worker
 
@@ -447,62 +413,42 @@ Set `DATABASE_URL` in `.env` to point every service (including `migrate`) at
 your own database. One caveat: plain Postgres + pgvector works; only the
 opt-in BM25 arm of hybrid search needs ParadeDB's `pg_search`.
 
-## Limitations (honest edition)
+## Deployment requirements and optional services
 
-- The stack terminates **plain HTTP**. Put a TLS reverse proxy in
+- The services listen over **HTTP**. Put a TLS reverse proxy in
   front for anything non-local and set `BETTER_AUTH_URL` to the public
-  origin. Application auth itself is real (two-realm better-auth, ADR-0098),
-  including organization-IdP SSO login over OIDC and SAML.
-- **Community edition**: billing, SSO enforcement, SCIM provisioning,
-  market data, the issuing of API keys and personal tokens (Bearer keys),
-  the REST API with its OpenAPI document (`/v1/search`, `/v1/matches`,
-  `/openapi.json`), and a job's outbound webhooks (the ATS integration)
-  are Enterprise Edition features and are not part of the community
-  edition; there is no SaaS control plane.
-- **Bring your own model keys**: matching/search embeddings need
+  origin. For staff sign-in with OIDC or SAML, see [single sign-on](/docs/sso).
+- **Community features.** Community supports staff SSO and OAuth access to MCP. The Enterprise extensions used on [matchwire.ai](https://matchwire.ai/) add mandatory staff SSO, SCIM provisioning, billing, market data, API keys, personal tokens, REST endpoints and job webhooks. Installing Community does not enable them.
+- **Model providers.** Matching and search embeddings need
   `OPENAI_API_KEY`; the Claude-backed features (import structuring, text
   rewriting, job-brief assistance, natural-language search interpretation,
   private-condition classification, and private summaries
   and drafts) need `ANTHROPIC_API_KEY`. Without them the
   stack runs, but those features stay dormant.
 - Observability (Langfuse), object storage (S3) and Upstash Redis are
-  env-pointed opt-ins, not bundled services. Without Redis, the limits on the
-  API, on sign-in and on organization signup still count, in the memory of
-  each process, and the web app's limits on its own features (imports, text
-  rewriting and the like) count nothing. Redis shares the counts across
-  processes and turns those feature limits on. Without
-  object storage the stack runs and imports from a URL, pasted text or a JSON
-  Resume file still work, but document files (PDF / Word / text) on the import
-  fields, profile photos and answering a sharing request with a file stay
-  dormant.
-- Import source connectors (Google Drive / Notion) are an env-pointed opt-in
-  too: register your own OAuth clients and set the `MW_CONNECTOR_*` pairs
-  (redirect URI `https://<host>/org/connections/<provider>/callback`); unset
-  means the picker lane stays hidden. A connection is organization-wide.
+  optional external services. Without Redis, each process enforces its own
+  limits on API requests, sign-in and organization signup. Configure Redis to
+  share those counts across processes and enforce limits on imports and text
+  rewriting.
+- Configure object storage for profile photos, document uploads and file
+  sharing. Without it, candidates can still import from a URL, pasted text
+  or a JSON Resume file.
+- To import from Google Drive or Notion, register your own OAuth clients and set the `MW_CONNECTOR_*` pairs
+  (redirect URI `https://<host>/org/connections/<provider>/callback`). Without these credentials, the picker stays hidden. A connection covers the whole organization.
   Every member holding the org's job-editing permission can search whatever
   the connected account can read, so connect a recruiting-dedicated account
   or shared drive rather than a personal one.
-- The calendar overlay (Google Calendar, free/busy only) is its own opt-in:
-  register a separate OAuth client requesting only the `calendar.freebusy`
+- To show free and busy times from Google Calendar, register a separate OAuth client requesting only the `calendar.freebusy`
   scope and set
   `MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_ID`/`MW_CONNECTOR_GOOGLE_CALENDAR_CLIENT_SECRET`.
-  Connections are person-scoped and both sides use the one client. Register
-  BOTH redirect URIs on it:
+  Each person connects a calendar separately. Candidates and staff use the
+  same client, so register both redirect URIs on it.
   `https://<host>/settings/connections/google-calendar/callback` (candidates)
   and `https://<host>/org/settings/connections/google-calendar/callback`
-  (company staff); unset keeps the calendar lane hidden on both sides. Under
+  (company staff). Without credentials, neither side sees the calendar option. Under
   a managed Google Workspace that restricts third-party apps, your IT admin
   must allow this deployment's client before members can connect.
 
 ## Local development
 
-Contributors run the app natively for hot module replacement (HMR) as described in ADR-0055.
-
-```bash
-just install # deps + .env seeded from .env.example (dev servers auto-load it)
-just up      # long-lived infra: ParadeDB Postgres + Langfuse (+ClickHouse) + Redis (Valkey) + object storage
-just dev     # DB migrations auto-applied, then app natively with HMR (or: pnpm dev)
-```
-
-See the repository `README` and the Architecture Decision Records under
-`docs/decisions/` for the full picture.
+To change the code, follow the [development guide](https://github.com/matchwire/matchwire/blob/main/docs/development/README.md). The development setup runs the apps on your machine with hot reloading. Keep its data separate from your live installation.

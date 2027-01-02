@@ -29,7 +29,7 @@ engine outright, which this revision records.
   employer-side candidate search leg has since been retired, ADR-0134) →
   mutual (the candidate's Express interest and the employer's proposal carry this
   leg; the employer scout send has since been retired, ADR-0135) →
-  coordinator-run interview coordination → interview confirmation (never
+  AI coordinator-run interview coordination → interview confirmation (never
   billed — the credit went at mutual) → interview evaluation and Continue/withdrawal — is the product's
   intended scope, not a staging area for a negotiation engine. Billing
   (ADR-0133) charges at mutual interest and never depended on

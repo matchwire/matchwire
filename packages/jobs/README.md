@@ -63,9 +63,9 @@ about these tasks' completion.
 
 Classify new recurring work using the freshness classes in
 [domain conventions](../../docs/domain-conventions.md), and derive its schedule
-from that class. The [canon](../../docs/product-canon.md) binds the
-coordinator—its mechanical processing and its LLM features alike—to the
-subject rule and excludes judgments affecting another party.
+from that class. Apply the [subject rule](../../docs/product-canon.md#7-vocabulary)
+to all AI coordinator tasks. Neither a rule nor a language model may
+make a decision for a person about another party.
 
 ## Tasks an EE module adds
 

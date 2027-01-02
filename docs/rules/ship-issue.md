@@ -1,8 +1,8 @@
 # Local rules for `ship-issue`
 
-Follow the [external plan policy](../spec-driven-development.md)
-for private evidence, review of the published body and completion.
-Keep private details out of all public reports below.
+Follow the [external plan policy](../spec-driven-development.md#where-does-the-plan-live).
+Check the published PR against the final diff after each edit. Keep any
+private evidence with the assignment.
 
 ## Prepare each push (step 4)
 

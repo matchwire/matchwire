@@ -286,7 +286,7 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   (`recordIdentityAutoOpen` in `consent.ts`) fires only while the pair's
   consent stream is ARMED — empty, or its latest event a clock-written
   withdrawal (`end_trigger` set; a post-grace reunion is a new epoch)
-  — which keeps idempotence and the rule that the coordinator's
+  — which keeps idempotence and the rule that the AI coordinator's
   automatic opening never overrides the person's explicit act (ADR-0163)
   in one condition, and stamps
   `consent_records.grant_trigger` so the rail can name the reason; its
@@ -322,7 +322,7 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   awaiting its answer (`lapsed`, the agreement seam's
   `lapseAgreementsOfClosedChats`, ADR-0229), under the pair's conversation
   lock taken before the consent lock. The composing module writes no table
-  itself; each leg is the owning seam's tx-taking coordinator arm.
+  itself; each leg is the owning module's transaction handler.
   `contact_share_records` is exempt (grant-only, ADR-0214). A closed chat
   refuses `postMessage` on both realms (`thread_closed`), and
   reach/epoch derivations window to history after the pair's last closure
@@ -535,7 +535,7 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   Automatic grants are written only by the ONE milestone auto-open seam's material arm
   (`recordAutoOpensCore` in `material-disclosure.ts`) — firing only while
   the material×organization share axis is EMPTY (idempotence and the rule
-  that the coordinator's automatic opening never overrides the person's
+  that the AI coordinator's automatic opening never overrides the person's
   explicit act, ADR-0163, in one condition) and stamping
   `material_consent_records.grant_trigger` with the reach — and by the
   person's own explicit grant. The same wiring as the identity and contact
@@ -546,13 +546,13 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   `material_requests` is written ONLY through the `material-requests.ts`
   choke in `@matchwire/db` (five origins: `declaration`, `adhoc` — filed
   by a staff member or their own AI from the candidate detail page or the
-  chat — `offer` — a code name kept for the row: the coordinator's own
+  chat — `offer` — a code name kept for the row: the AI coordinator's own
   identity ask when a candidacy reaches `offered` while the name is still
-  closed — `interview` — the coordinator's contact asks, filed by
+  closed — `interview` — the AI coordinator's contact asks, filed by
   `fileInterviewContactRequests` inside the slot choke's confirm
   transaction, one contact ask per channel the ledger does
   not hold, once per pair × job × channel — and `company_stage` — the
-  coordinator's asks for the name and for each contact channel at the stage
+  AI coordinator's asks for the name and for each contact channel at the stage
   the organization set, filed by `fileCompanyStageRequests` as the last arm
   of `recordMaterialAutoOpens`; one
   `open → fulfilled | declined` machine). The organization's two stages are
@@ -598,7 +598,7 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   The candidate's AI can use `share_material` to grant access or
   `decline_material_request` to decline. The staff member's AI also
   needs that scope within its role to call `request_material`. It can
-  request only kinds of materials. The coordinator asks for a name or
+  request only kinds of materials. The AI coordinator asks for a name or
   contact details at the configured stage. See docs/decisions/0163.
 - Notifications: every notification flows through the ONE choke point
   `publishNotification` in `@matchwire/db` — never write `notification_deliveries`
@@ -1139,7 +1139,10 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   return `refused_organization` without writing anything. Tell only the
   candidate how to remove the exclusion. They can still save, pass or
   withdraw. Neither an unbound name nor the automatic exclusion of a
-  current employer blocks interest.
+  current employer blocks interest. A job proposal still goes through
+  `matchEligibilitySql` after an application. That check excludes a
+  recognized current employer, so the application cannot lead to mutual
+  interest on that job.
   For proposed terms, check whether the company has paused new relationships
   before checking the exclusion. Check both before looking up the agreement.
   Leave the proposal open if either check blocks interest. A pass skips both checks.
@@ -1784,7 +1787,7 @@ content="noindex">` in the head), `public` (the eligible
   queue's post-interview advance leg) supplies the queue card's N/M with
   the FILED request count as the denominator (the only figure later
   assignment changes cannot falsify). Org-internal, never candidate-visible.
-  COLLECTION is the coordinator's job: no human nudge button exists on
+  matchwire collects these automatically. There is no manual reminder button on
   any surface — `remindOpenEvaluationRequests` (in the owner module, because
   the stamp writes `evaluation_requests`) is the 15-minute
   `notifications:evaluation_reminder` scan that re-pins the evaluator of a
@@ -1864,7 +1867,7 @@ content="noindex">` in the head), `public` (the eligible
   The same write path enforces identity before acceptance (revised ADR-0200).
   After the milestone step, `fileOfferIdentityRequest` runs when a candidacy
   reaches `offered`. It skips a candidate whose name is already disclosed.
-  Otherwise it attempts to insert the coordinator's identity share request
+  Otherwise it attempts to insert the AI coordinator's identity share request
   with `origin='offer'`. The function may attempt the insert repeatedly. The
   database stores at most one offer request per candidate-company pair per
   seat. `material_requests_offer_unique` enforces this for a job, and
@@ -2298,7 +2301,7 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   person to authorize it again. Neither a refusal nor a challenge
   grants additional access (ADR-0073). PATROLLING is the agent's read-side
   entrance (`get_patrol_digest`, docs/decisions/0204): one call
-  returns the since-cursor record of what the coordinator did for the
+  returns the since-cursor record of what the AI coordinator did for the
   person (the interview-slot auto-answers inside the registered
   availability) plus open decisions in `needs_person`, up to each kind's
   limit. The person can answer a frame card on the page or through an AI
@@ -2389,17 +2392,17 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   visibility contract (a `saved` mark reaches nobody; an application reaches
   the employer), not an authority line. Judgment-bearing moves — “Interested”,
   the proposal, the answer to a proposal, Continue after an interview —
-  belong to the person or their own AI and never to the coordinator; the
-  ONE Delegation setting on the preferences page is the coordinator's
-  interview-slot auto-answer within the registered availability (mechanical,
-  works with no AI connected, and a slot outside the availability is left
-  to the person or their AI — ADR-0109). The decision seat (Decisions,
+  belong to the person or their own AI and never to the AI coordinator; the
+  candidate can enable automatic interview replies under Settings → AI
+  coordinator. matchwire answers only within the candidate's registered
+  availability, even if they have no connected AI. The candidate or their
+  own AI answers the rest. The decision seat (Decisions,
   the candidate home's `/decisions`) holds only what is addressed to the
   person — matched and proposed jobs (one card per job, answered “Interested”
   through `express_interest` or “Pass” through `pass_match_card`), proposals
   of terms independent of any posting (one item per company), interview slots
   (`respond_interview_slot`), the agreement answer, the confirmations
-  the person chose, and the two consultations the coordinator's rule-based
+  the person chose, and the two consultations the AI coordinator's rule-based
   processing addresses to the person about their own side — a search
   condition hiding nearby jobs (`frame`) and a profile fact a posting asked
   for (`fact`, answered by writing it, or “No” / “Later”; every answer
@@ -2485,7 +2488,7 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   (`docs/product-canon.md` §7), held by `pnpm subject-rule:check`, whose test
   runs it over the real tree in `pnpm test` and in CI. A claim about terms is
   judged by its subject — a person or a representative AI passes, matchwire or
-  the coordinator fails — across every catalog namespace in all four locales,
+  the AI coordinator fails — across every catalog namespace in all four locales,
   the front-door code carriers, the MCP
   server instructions, the committed tool contracts, this document and its
   sibling product documents, and every docs page; a sentence the machine
@@ -2547,7 +2550,7 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   copy, without the matrix condition. See docs/decisions/0210.
 - Background scheduling: every recurring or event-driven worker task is
   classified into ADR-0198's four freshness classes — reaction (event-driven
-  enqueue, per-subject job key; the coordinator's owner-keyed match
+  enqueue, per-subject job key; the AI coordinator's owner-keyed match
   recompute `match:recompute_owner`, enqueued on the writes that change
   what matches, and the notification delivery for an event a person is
   waiting on are the instances, and the daily catch-all walks are its
