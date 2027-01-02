@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.1](https://github.com/matchwire/matchwire/compare/v0.18.0...v0.18.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **db:** hide unanswered matches while a candidate is outside matching ([#174](https://github.com/matchwire/matchwire/issues/174)) ([cad0244](https://github.com/matchwire/matchwire/commit/cad02446bf19b9b25f9ab4e4209fffac05046378))
+* **harness:** show the reviewer what a pull request is for ([#191](https://github.com/matchwire/matchwire/issues/191)) ([f48a39d](https://github.com/matchwire/matchwire/commit/f48a39d0b9f8995473ddf5028f3a29401795a227))
+
 ## [0.18.0](https://github.com/matchwire/matchwire/compare/v0.17.0...v0.18.0) (2027-01-02)
 
 
