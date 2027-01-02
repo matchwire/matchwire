@@ -97,7 +97,7 @@ dependencies:
     .agents/skills/agent-runtime/references/CODEX.md: sha256:73b08327a34971d2645724036da2a3effa4715385f011247ee0e9559051f99e5
     .agents/skills/agent-runtime/references/QUOTA.md: sha256:3de733ecc9348c09e733781c527f929e0a0cae21586e7015ca275facffa214ca
     .agents/skills/apply-update-verdicts/SKILL.md: sha256:6394ea4e6552604292b520fa5393d042a064e46fb11742b3acffee075274bfe2
-    .agents/skills/compound-learning/SKILL.md: sha256:6cf294f2a3a2ad2d5c224f32a7da2d59343834235fc6b47c05c85f7a0fd45e46
+    .agents/skills/compound-learning/SKILL.md: sha256:52a244bd0c7f1b5fde77a69e23aaf1760eeacc46cc3e0b9d4df0af5ecf1f3a31
     .agents/skills/reconcile-schedules/SKILL.md: sha256:4afc85af74ca6abaf4e78d9b7dd6d44f7ef8a08b8c46f7736410f760f11a8a8d
     .agents/skills/reconcile-schedules/agents/openai.yaml: sha256:e7421309c5823573af26207f81b5ba38f54039589b263eed589e61430b1bfc96
     .agents/skills/repair-main-reds/SKILL.md: sha256:17c4b90d8ee3a64103f0fcda0968906e7891ef1f0ea6b360cc7b69d06254ce17
@@ -126,7 +126,7 @@ dependencies:
     .claude/skills/agent-runtime/references/CODEX.md: sha256:73b08327a34971d2645724036da2a3effa4715385f011247ee0e9559051f99e5
     .claude/skills/agent-runtime/references/QUOTA.md: sha256:3de733ecc9348c09e733781c527f929e0a0cae21586e7015ca275facffa214ca
     .claude/skills/apply-update-verdicts/SKILL.md: sha256:6394ea4e6552604292b520fa5393d042a064e46fb11742b3acffee075274bfe2
-    .claude/skills/compound-learning/SKILL.md: sha256:6cf294f2a3a2ad2d5c224f32a7da2d59343834235fc6b47c05c85f7a0fd45e46
+    .claude/skills/compound-learning/SKILL.md: sha256:52a244bd0c7f1b5fde77a69e23aaf1760eeacc46cc3e0b9d4df0af5ecf1f3a31
     .claude/skills/reconcile-schedules/SKILL.md: sha256:4afc85af74ca6abaf4e78d9b7dd6d44f7ef8a08b8c46f7736410f760f11a8a8d
     .claude/skills/reconcile-schedules/agents/openai.yaml: sha256:e7421309c5823573af26207f81b5ba38f54039589b263eed589e61430b1bfc96
     .claude/skills/repair-main-reds/SKILL.md: sha256:17c4b90d8ee3a64103f0fcda0968906e7891ef1f0ea6b360cc7b69d06254ce17
@@ -152,7 +152,7 @@ dependencies:
     .codex/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
   source: local
   local_path: ./harness
-  content_hash: sha256:08b20b8d7fd4174e8f5a1da419ac8d4460862cbfece752525dbecdef53c98562
+  content_hash: sha256:3f74d62d6fb39b09723ada3f405864af1f01c6c06b847ec4afb06a78fdadd53c
 deployments:
 - kind: project-relative
   target: claude
@@ -351,7 +351,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:6cf294f2a3a2ad2d5c224f32a7da2d59343834235fc6b47c05c85f7a0fd45e46
+  content_hash: sha256:52a244bd0c7f1b5fde77a69e23aaf1760eeacc46cc3e0b9d4df0af5ecf1f3a31
 - kind: project-relative
   target: claude
   value: .claude/skills/reconcile-schedules
@@ -612,7 +612,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:6cf294f2a3a2ad2d5c224f32a7da2d59343834235fc6b47c05c85f7a0fd45e46
+  content_hash: sha256:52a244bd0c7f1b5fde77a69e23aaf1760eeacc46cc3e0b9d4df0af5ecf1f3a31
 - kind: project-relative
   target: codex
   value: .agents/skills/reconcile-schedules
