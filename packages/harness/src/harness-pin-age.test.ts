@@ -82,11 +82,21 @@ test("6.9 days is green, 7.1 days is red, and the limit itself is green", () => 
     "7.1 days ago",
     "past the 7-day limit",
     "The newest release is 30.219.1",
-    // The three places a bump moves.
-    "the development dependency",
-    "the `ref:` lines of apm.yml",
+    "update PR",
+    "review its diff",
+    "Renovate configuration",
+    "same release",
+    "package.json",
+    "package manager's lockfile",
+    `${PACKAGE} development dependency`,
+    "`ref:`",
+    "apm.yml",
     "`apm install`",
-    "the `uses:` pins",
+    "apm.lock.yaml",
+    "skills and hooks",
+    "`uses:`",
+    "commit SHA",
+    "release tag",
   ]) {
     assert.ok(red.report.includes(part), `red does not name ${part}: ${red.report}`);
   }

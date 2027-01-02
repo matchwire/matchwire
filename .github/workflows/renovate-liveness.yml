@@ -67,13 +67,10 @@ name: Renovate liveness
 # grants at least `contents: read` and `issues: read`: a called workflow's
 # permissions cannot exceed the caller's.
 #
-# A called run then judges one more thing, in a step of its own (ADR-0250):
-# how long a release newer than the caller's harness pin has existed. A
-# consumer pins one release in three places and Renovate moves two of them, so
-# a bump waits for a hand, and a hand that has not come reddens nothing else
-# a person or a loop reads. `harness-pin-age.ts` reads the pin from the
-# caller's package.json and asks the registry for the publish instants through
-# the caller's pnpm. That step is the one step that is handed the optional
+# On a called run, `harness-pin-age.ts` measures how long a newer harness
+# release has been available (ADR-0250). It reads the pin from the caller's
+# package.json and asks the registry for publish times through the caller's
+# pnpm. Only this step receives the optional
 # `registry-token` secret: it writes the variable's NAME into the user-level
 # .npmrc and holds the value as NODE_AUTH_TOKEN. The step is red once the
 # first release after the pin is more than seven days old, and it refuses
