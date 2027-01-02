@@ -178,7 +178,7 @@ export async function loader({ request, params, context: routerContext }: Route.
   const threadId = timeline?.threadId ?? null;
   const { interestPreviews } = await loadInterestPreviews(
     session.personId,
-    view.mine.strong === "interested" ? [] : [counterpartOrganizationId],
+    view.mine.strong === "interested" && !view.canRenew ? [] : [counterpartOrganizationId],
   );
   return {
     metaTitle: t("search:job.metaTitle", { title: view.posting.title }),
@@ -320,7 +320,10 @@ export async function action({ request, params, context: routerContext }: Route.
   return {
     ok: true as const,
     verb: kind as (typeof INTEREST_KINDS)[number],
-    ...(kind === "interested" && { mutual: result.mutual }),
+    ...(kind === "interested" && {
+      mutual: result.mutual,
+      ...(result.renewed && { renewed: true }),
+    }),
   };
 }
 
@@ -607,6 +610,7 @@ function SearchJobPostingPage({
     posting,
     mine,
     mutual,
+    canRenew,
     note,
     standing,
     outreachDraft,
@@ -690,6 +694,9 @@ function SearchJobPostingPage({
   const leadBlock = candidacy?.active === true || threadId !== null;
 
   const isMatch = standing !== null;
+  // The interest stands and nothing is left to say (D-106), except after a
+  // withdrawal: the person can then show interest once more.
+  const interestStands = mine.strong === "interested" && !canRenew;
   const summaryId = "posting-application";
   return (
     <main className="mx-auto w-full max-w-shell p-6">
@@ -740,11 +747,12 @@ function SearchJobPostingPage({
           <SendFailedBanner retry={sendFailed === "own" ? { send: retry, busy } : undefined} />
         ) : null}
 
-        {mine.strong !== "interested" ? (
+        {!interestStands ? (
           <InterestSummary
             id={summaryId}
             company={posting.hiringOrganization.name}
             proposal={isMatch && standing.proposalOfferedAt !== null}
+            renewal={canRenew}
             preview={interestPreview}
           />
         ) : null}
@@ -830,6 +838,9 @@ function SearchJobPostingPage({
                         {t("job.mutual")}
                       </Chip>
                     ) : null}
+                    {canRenew ? (
+                      <StateChip state="withdrawn" data-testid="my-withdrawn-selection" />
+                    ) : null}
                   </p>
                 ) : null}
                 {mine.strong === "interested" && note !== null ? (
@@ -843,7 +854,7 @@ function SearchJobPostingPage({
                     <span className="whitespace-pre-wrap">{note}</span>
                   </blockquote>
                 ) : null}
-                {mine.strong === "interested" ? (
+                {interestStands ? (
                   // The interest stands (D-106): the box and the
                   // primary action step back — a second expression of interest
                   // would only stack another row — and, until the pair is
@@ -869,7 +880,11 @@ function SearchJobPostingPage({
                   )
                 ) : (
                   <>
-                    <InterestDetails preview={interestPreview} summaryId={summaryId} />
+                    <InterestDetails
+                      renewal={canRenew}
+                      preview={interestPreview}
+                      summaryId={summaryId}
+                    />
                     <MatchNoteBox
                       jobId={jobId}
                       companyName={posting.hiringOrganization.name}
@@ -901,7 +916,7 @@ function SearchJobPostingPage({
                         aria-describedby={summaryId}
                         data-testid="verb-interested"
                       >
-                        {t("job.tellInterested")}
+                        {t(canRenew ? "job.tellInterestedAgain" : "job.tellInterested")}
                       </Button>
                       <p className={NOTE_CLASSES}>
                         {/* Decision 1: every road to a mutual keeps the
@@ -911,9 +926,11 @@ function SearchJobPostingPage({
                             (D-040): not one already open, not one the person
                             closed by hand. The rule's one home is
                             `mutualOpensName`; the match card reads the same. */}
-                        {interestPreview?.name === "opens"
-                          ? t("job.interestedConsequenceMutualOpens")
-                          : t("job.interestedConsequence")}
+                        {interestPreview?.name !== "opens"
+                          ? t("job.interestedConsequence")
+                          : canRenew
+                            ? t("job.interestedAgainConsequenceOpens")
+                            : t("job.interestedConsequenceMutualOpens")}
                       </p>
                     </Form>
                   </>

@@ -69,7 +69,7 @@ export async function saveIntentForPerson(input: {
 }
 
 export type ExpressInterestResult =
-  | { ok: true; mutual: boolean }
+  | { ok: true; mutual: boolean; renewed: boolean }
   | { refused: InterestRefusalReason };
 
 /**
@@ -149,7 +149,7 @@ export async function expressInterest(input: {
         }),
       },
     );
-    return { ok: true, mutual: result.state.mutual };
+    return { ok: true, mutual: result.state.mutual, renewed: result.renewed };
   } catch (error) {
     if (error instanceof InterestRefusedError) {
       return { refused: ownInterestReason(error) };

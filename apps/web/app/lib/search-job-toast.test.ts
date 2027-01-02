@@ -21,6 +21,12 @@ describe("searchJobToast", () => {
     });
   });
 
+  it("interest shown again after a withdrawal has its own notice and no undo", () => {
+    expect(
+      searchJobToast({ ok: true, verb: "interested", mutual: true, renewed: true }, options),
+    ).toEqual({ title: "search:job.renewedInterestToast", dedupeKey: "search-job-saved" });
+  });
+
   it("errors, the note's draft and the star's own verbs are not this rail's toast", () => {
     expect(searchJobToast({ error: "x" }, options)).toBeNull();
     expect(searchJobToast({ ok: true, draft: "Draft" }, options)).toBeNull();
