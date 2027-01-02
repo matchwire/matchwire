@@ -127,10 +127,7 @@ standing events. Choose the action below from the watcher's report.
   exists on this head, close and reopen the PR once. Escalate if unresolved.
 - `review blocked` or `claude-approved is red`: the latest review of the
   head has ended and does not approve it. Act on the reason it gives.
-  - `no successful receipt`: the named review run left no verdict. If
-    that run failed or was cancelled, follow "A review run without a
-    verdict" below. The line then gives `gh run rerun <id> --failed`. If
-    it succeeded, start the `DCO` run of this head again once.
+  - For `no successful receipt`, follow [A review run without a verdict](#a-review-run-without-a-verdict).
   - `native review run missing`, `belongs to another head` or
     `does not match current PR/base/diff`: no review judged this head on
     its current base. Start the `DCO` run of this head again once.
@@ -152,15 +149,20 @@ the failing step nor what it calls, rerun the failed jobs yourself with
 the runtime and continue other work. At close, report unresolved run IDs,
 service errors and attempt times.
 
-For a review run without a verdict, read the last SDK result in the
-annotation of the run that the line names:
+### A review run without a verdict
 
-- 429: wait for the stated reset, then run `gh run rerun <id> --failed`.
-- 401: reissue `CLAUDE_CODE_OAUTH_TOKEN`.
-- No result or at most one turn in seconds: the model never started.
-  Rerun after this infrastructure failure.
-- Investigate the diff only if the model ran and returned unusable
-  output. Split again into a stack only if review ran out of turns.
+Check the review run named in the `no successful receipt` line.
+
+- If the run succeeded, restart the `DCO` run for this head once.
+- If it failed or was cancelled, the line gives `gh run rerun <id> --failed`.
+  Before retrying, read the last SDK result in the run annotation.
+
+  - For 429, wait for the stated reset, then run `gh run rerun <id> --failed`.
+  - For 401, reissue `CLAUDE_CODE_OAUTH_TOKEN`.
+  - If there is no result or at most one turn in seconds, the model
+    never started. Rerun after this infrastructure failure.
+  - Investigate the diff only if the model ran and returned unusable
+    output. Split again into a stack only if review ran out of turns.
 
 ### Branches and stacks
 

@@ -27,6 +27,7 @@ needs EE even if no criterion says so.
 ### Where do you start the app?
 
 Run the commands below from the root of this issue's worktree.
+Reuse a server only in this checkout.
 
 - **Community.** The app runs in this worktree.
 - **EE.** Stay at the root of the private worktree. Use `just core-checkout`
@@ -58,18 +59,25 @@ Use `just urls` to find the web and backend URLs. For MCP, append
 staff. Both linked worktrees and `core-checkout/` get ports based on
 their paths.
 
-Reuse or stop a server **only in this checkout**. Stop the server that
-you started once the verdict is in, with
-`kill "$(cat artifacts/verify/<number>/dev.pid)"`. Nobody else stops it: it
-keeps its ports and its memory after the worktree is removed. Then
-`lsof -nP -iTCP:<port> -sTCP:LISTEN` must find no listener on the web,
-backend and docs ports. A listener that is left belongs to a `just dev`
-that the signal did not reach, as when an EE worktree starts it through a
-script. Follow the listener's parents with
-`ps -o pid=,ppid=,command= -p <PID>` up to the first `just dev`. Stop it by its
-PID and nothing above it. Stop a server that you did not start the same
-way. Never use `pkill`, `killall` or the PID of a connected client. Name
-in your report each port that you could not free.
+### How do you stop the server?
+
+Stop a server **only in this checkout**. Stop the server you started
+once you have the verdict. Removing the worktree leaves the server
+running and its ports in use.
+
+If you started the server, run `kill "$(cat artifacts/verify/<number>/dev.pid)"`.
+If you need to stop a server someone else started, begin with the port check.
+
+Check the web, backend and docs ports with
+`lsof -nP -iTCP:<port> -sTCP:LISTEN`. Expect no listener on any of them.
+A script in an EE worktree can leave a server running after the first signal.
+
+For each remaining listener, follow its parents with
+`ps -o pid=,ppid=,command= -p <PID>` up to the first `just dev`.
+Stop that PID and nothing above it.
+
+Never use `pkill`, `killall` or the PID of a connected client. Report
+each port that you could not free.
 
 ### Is that the edition you expected?
 
@@ -116,17 +124,17 @@ For UI changes, have the judge also score each item below as pass, fail
 or n-a. These are the items visible in screenshots from
 `docs/design/README.md` §13.
 
-1. Amber appears only in the two contexts that §9 permits, with text
-   beside it. No count, navigation badge, hover or selected state uses amber.
-2. The page sits inside the app shell and follows `PageHeader` conventions.
-   Look for breadcrumbs from depth 2 and one primary action at the right
-   edge (§2).
-3. Text and spacing show no clear departure from the §10 scale or 4px grid.
-4. A view with zero items or nothing set up shows an `EmptyState`.
-   A blank view or bare text fails.
-5. Error and success colours appear only where permitted, alongside
-   text and a shape (§4, §5).
-6. If the images show dark mode, check that both themes work.
+- Amber appears only in the two contexts that §9 permits, with text
+  beside it. No count, navigation badge, hover or selected state uses amber.
+- The page sits inside the app shell and follows `PageHeader` conventions.
+  Look for breadcrumbs from depth 2 and one primary action at the right
+  edge (§2).
+- Text and spacing show no clear departure from the §10 scale or 4px grid.
+- A view with zero items or nothing set up shows an `EmptyState`.
+  A blank view or bare text fails.
+- Error and success colours appear only where permitted, alongside
+  text and a shape (§4, §5).
+- If the images show dark mode, check that both themes work.
 
 Report what you observed with the evidence. If any criterion fails,
 stop and say which one failed.
