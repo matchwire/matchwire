@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.12](https://github.com/matchwire/matchwire/compare/v0.14.11...v0.14.12) (2027-01-02)
+
+
+### Bug Fixes
+
+* **mcp:** distinguish selections that ended before they began ([#143](https://github.com/matchwire/matchwire/issues/143)) ([d06988e](https://github.com/matchwire/matchwire/commit/d06988e22337dd675236261840ed3a57cfc3477c))
+
 ## [0.14.11](https://github.com/matchwire/matchwire/compare/v0.14.10...v0.14.11) (2027-01-02)
 
 
