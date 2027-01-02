@@ -55,7 +55,11 @@ import {
   CANDIDATE_PROFILE_VERSION,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import {
+  Client,
+  ProtocolErrorCode,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { listenForTests } from "./testing/listen-for-tests";
@@ -724,7 +728,11 @@ describe("MCP OAuth access tokens on the same seam", () => {
       expect((await client.listTools()).tools.map((t) => t.name)).not.toContain(
         "register_material",
       );
-      expect((await client.callTool(body.params)).isError).toBe(true);
+      // The employer entrance never registers this tool, so the SDK
+      // rejects the JSON-RPC request before a tool can return a result.
+      await expect(client.callTool(body.params)).rejects.toMatchObject({
+        code: ProtocolErrorCode.InvalidParams,
+      });
     } finally {
       await close();
     }
