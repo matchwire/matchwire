@@ -1074,7 +1074,7 @@
             "snippet": {
               "type": "string",
               "minLength": 1,
-              "description": "Deterministic retrieval evidence: the strongest-matching chunk's text for a dense hit, the company name that matched for a company-name hit."
+              "description": "The company name that matched, or the best matching passage for a dense hit. A generated title shows the current employer name."
             },
             "matchedName": {
               "description": "Present only when the hit was reached through the company's DECLARED known name (never its official name): that name, for a quiet attribution beside the official name, which stays primary.",

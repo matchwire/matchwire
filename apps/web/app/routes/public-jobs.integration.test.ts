@@ -107,7 +107,7 @@ async function load(search = ""): Promise<PublicJobsIndexBody> {
 
 function expectNothingElseOfPosting(page3: PublicJobsIndexBody) {
   const json = JSON.stringify(page3.items[0]);
-  expect(page3.items[0]?.organizationName).toBe(READY.hiringOrganization.name);
+  expect(page3.items[0]?.organizationName).toBe("owner");
   for (const absent of [READY.contact.email, READY.hiringOrganization.address, "validThrough"]) {
     expect(json, absent).not.toContain(absent);
   }

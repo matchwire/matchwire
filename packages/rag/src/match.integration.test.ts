@@ -17,6 +17,7 @@ import {
   readReverseStandings,
   registerMatchDeclineCore,
   revokeCandidateRefusal,
+  renameOrganization,
   transitionCandidacy,
   withTransaction,
   recordInterest,
@@ -219,12 +220,13 @@ async function warmOnly(owners: readonly MatchOwner[]) {
 }
 
 describe("matchJobsForPerson (fresh match)", () => {
-  it("returns ≤ limit schema-valid proposals sorted desc by score, with the canonical documents", async () => {
+  it("returns ≤ limit schema-valid proposals sorted desc by score, with the current employer name", async () => {
     const person = await seedPerson(resume());
     const matched = await seedJob(matchedPosting());
     await seedJob(disjointPosting());
 
     await warm();
+    await renameOrganization(t.db, { organizationId }, { name: "River Works" });
     const proposals = await matchJobsForPerson(t.db, null, {
       personId: person.id,
       viewerToken: VIEWER,
@@ -253,7 +255,10 @@ describe("matchJobsForPerson (fresh match)", () => {
     }
     const scores = proposals.map((proposal) => proposal.score);
     expect([...scores].sort((a, b) => b - a)).toEqual(scores);
-    expect(proposals[0]?.job).toEqual(matchedPosting());
+    expect(proposals[0]?.job).toEqual({
+      ...matchedPosting(),
+      hiringOrganization: { name: "River Works" },
+    });
     // Each proposal names its counterpart: itemRef IS the logged item_ref (the job's id).
     expect(proposals[0]?.itemRef).toBe(matched.id);
     const rows = await storedImpressions();
@@ -1412,8 +1417,9 @@ describe("rerank seam", () => {
     );
 
     expect(proposals).toHaveLength(2);
-    expect(proposals[0]?.job).toEqual(disjointPosting()); // reversed: worst first
-    expect(proposals[1]?.job).toEqual(matchedPosting());
+    const hiringOrganization = { name: "organization" };
+    expect(proposals[0]?.job).toEqual({ ...disjointPosting(), hiringOrganization }); // reversed: worst first
+    expect(proposals[1]?.job).toEqual({ ...matchedPosting(), hiringOrganization });
     const rows = await storedImpressions();
     expect(rows.map((row) => [row.rank, row.itemRef])).toEqual([
       [0, disjoint.id],

@@ -93,7 +93,8 @@ export interface JobSearchDeps {
  * published posting ids newest first → dense chunk retrieval (`source: "job"`,
  * service-global, over-fetched to survive owner-dedupe and facet filtering)
  * aggregated to owner level (score = best chunk similarity, snippet = that
- * chunk's text) → load every candidate posting via the ADR-0082 choke point
+ * chunk's text with the current employer name for generated titles)
+ * → load every candidate posting via the ADR-0082 choke point
  * and drop any job whose `publishedAt` is null (belt to the zero-chunks
  * brace; the lane's read and the dense pool have already left out a job that
  * stopped recruiting, ADR-0234) → apply `facets` to BOTH partitions → lane partition (publication
@@ -185,6 +186,7 @@ export async function searchJobsForViewer(
         null,
         CANDIDATE_OR_ENGINE_VIEWER,
         candidateIds.slice(i, i + JOB_POSTING_KEYED_FETCH_MAX_IDS),
+        "current",
       )),
     );
   }
@@ -237,7 +239,11 @@ export async function searchJobsForViewer(
       if (laneJobIds.has(jobId)) return [];
       const job = admitted(jobId);
       if (job === undefined) return [];
-      return [{ jobId, job, score: best.score, snippet: best.snippet }];
+      // The title chunk includes the name at indexing time. Keep quotations
+      // from employer-written text intact, even if they mention an old name.
+      const snippet =
+        best.section === "title" ? `${job.title} @ ${job.hiringOrganization.name}` : best.snippet;
+      return [{ jobId, job, score: best.score, snippet }];
     })
     .sort((a, b) => b.score - a.score || a.jobId.localeCompare(b.jobId));
   const hits = [...laneHits, ...denseHits].slice(0, limit);

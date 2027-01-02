@@ -629,6 +629,7 @@ describe("loadCandidatePostingView companyIntro", () => {
       locale: "ja",
     });
     expect(view).not.toBeNull();
+    expect(view?.posting.hiringOrganization.name).toBe("Beta Ltd.");
     expect(view?.companyIntro).toBe("Posting company profile");
     expect(view?.otherJobs.map((row) => row.jobId)).toEqual([theirOther.id]);
   });
