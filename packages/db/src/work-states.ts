@@ -5,23 +5,22 @@ import {
   STRONG_INTEREST_KINDS,
 } from "@matchwire/schema";
 import { type SQL, sql } from "drizzle-orm";
+import { openProposalTermsSql } from "./agreements";
 import { textArray } from "./candidate-decisions";
 import { openDecisionExistsForPerson } from "./decision-queue";
 import { UUID_PATTERN } from "./ids";
-import { threadReadableSql } from "./job-visibility";
-import { candidacies, interests, persons, threadParticipants, threads } from "./schema";
+import { agreementRowSeatVisibleSql, threadReadableSql } from "./job-visibility";
+import { agreements, candidacies, interests, persons, threadParticipants, threads } from "./schema";
 import { type AnyDb, withTransaction } from "./transaction";
 
 /**
  * Talent pools derive these flags across the organization at read time.
  * Row chips and counts share the same predicates.
  *
- * - `in_contact` — an ACTIVE candidacy, or a candidate-role participation in a job-subject
- *   thread ({@link candidateThreadParticipationExists} — the ONE thread-participation
- *   predicate, shared with `talent-pools.ts`' contacted counts).
- * - `considering` — the employer side's folded interest is `offered` (the proposal) and the
- *   candidate side is not strongly negative ({@link employerInterestPairExists} — the
- *   `resolveInterestState` fold's SQL mirror), and NOT `in_contact`.
+ * - `in_contact` — an active candidacy or a chat about a job or agreed terms that
+ *   the viewer can read. Pool contact counts use only the chat predicate.
+ * - `considering` — a job proposal that qualifies under {@link employerInterestPairExists}
+ *   or a visible, unanswered proposal of terms. Contact takes precedence over both.
  * - `decision_pending` — the person has an open person-scoped decision item
  *   (`decision-queue.ts`'s {@link openDecisionExistsForPerson} — the queue arms' own open
  *   predicates).
@@ -41,7 +40,7 @@ export function candidateThreadParticipationExists(
     JOIN ${threads}
       ON ${threads.id} = ${threadParticipants.threadId}
       AND ${threads.organizationId} = ${organizationId}
-      AND ${threads.subjectKind} = 'job'
+      AND ${threads.subjectKind} IN ('job', 'agreement')
     WHERE ${threadParticipants.organizationId} = ${organizationId}
       AND ${threadParticipants.role} = 'candidate'
       AND ${threadParticipants.personId} = ${personIdExpr}
@@ -58,7 +57,6 @@ function activeCandidacyExists(organizationId: string, personIdExpr: SQL): SQL {
   )`;
 }
 
-/** The `in_contact` predicate: an active candidacy OR a viewer-visible job-thread participation. */
 export function inContactExists(
   organizationId: string,
   viewer: { personId: string | null },
@@ -111,7 +109,14 @@ export function consideringExists(
   personIdExpr: SQL,
   personTokenExpr: SQL,
 ): SQL {
-  return sql`(${employerInterestPairExists(organizationId, personTokenExpr)}
+  const openTerms = sql`EXISTS (
+    SELECT 1 FROM ${agreements}
+    WHERE ${agreements.organizationId} = ${organizationId}
+      AND ${agreements.personId} = ${personIdExpr}
+      AND ${openProposalTermsSql()}
+      AND ${agreementRowSeatVisibleSql(viewer, organizationId)}
+  )`;
+  return sql`((${employerInterestPairExists(organizationId, personTokenExpr)} OR ${openTerms})
     AND NOT ${inContactExists(organizationId, viewer, personIdExpr)})`;
 }
 

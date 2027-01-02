@@ -68,7 +68,7 @@ export const talentPoolEntrySchema = z
         uncontacted: z
           .int()
           .min(0)
-          .describe("Members who have not taken part in a chat about a job."),
+          .describe("Members with no chat about a job or agreed terms that the viewer can read."),
         evaluated: z.int().min(0).describe("Members whose evaluation has a grade."),
         unevaluated: z.int().min(0).describe("members - evaluated."),
       })
@@ -96,7 +96,9 @@ export const talentPoolMemberEntrySchema = z
     addedAt: isoDatetimeSchema().describe("When the membership was created (ISO 8601, UTC)."),
     contacted: z
       .boolean()
-      .describe("True if this person has taken part in a chat about a job with this company."),
+      .describe(
+        "True if the viewer can read any part of this candidate's chat with the company about a job or agreed terms.",
+      ),
     card: z
       .strictObject({
         name: writtenBy("candidate", z.string()).describe(

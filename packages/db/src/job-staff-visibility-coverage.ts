@@ -203,7 +203,7 @@ export const JOB_STAFF_VISIBILITY_COVERAGE: Record<string, JobStaffVisibilityEnt
   "talent-pools.ts": {
     posture: "staff_gated",
     rationale:
-      "Job-anchored pool rows surface the anchor's title on staff lists; the anchor's existence check on save composes too. The two candidateThreadParticipationExists compositions that feed the staff COUNT and each row's contacted flag pass the required viewer into the predicate, which carries threadJobVisibleSql inside its EXISTS — the count and the row flag cannot leave the viewer's visible thread set.",
+      "Job-anchored pool rows surface the anchor's title on staff lists; the anchor's existence check on save composes too. Both the count and each member’s contacted flag use candidateThreadParticipationExists, which checks threadReadableSql for the viewer.",
   },
   "engagements.ts": {
     posture: "candidate_side",
@@ -499,7 +499,7 @@ export const JOB_STAFF_VISIBILITY_COVERAGE: Record<string, JobStaffVisibilityEnt
   "work-states.ts": {
     posture: "staff_gated",
     rationale:
-      "Progress chips, filters, pool counts and contacted flags all use candidateThreadParticipationExists. It checks threadReadableSql for the viewer. Contact counts if the viewer can read any period of the chat, even when the current topic is a job they cannot see.",
+      "Progress chips, filters and counts use agreementRowSeatVisibleSql for open proposals of terms. For chats about jobs or agreed terms, candidateThreadParticipationExists checks threadReadableSql. Any period the viewer can read counts as contact, even after a change of topic.",
   },
 };
 
