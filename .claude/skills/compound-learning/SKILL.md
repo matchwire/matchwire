@@ -63,17 +63,20 @@ material.
     `Repair context:`. The paragraph says what failed, how the child agent
     corrected the failure and how it verified the correction. If there was no
     such repair, the report contains the words `no verified repair` instead.
-  - That paragraph is the driver's material. If the report says
-    `no verified repair`, there is nothing to judge. If the report has neither
-    the paragraph nor these words, the driver asks the child agent for the
-    paragraph and judges nothing without it.
+  - That paragraph is the driver's material. If the report has neither the
+    paragraph nor the words `no verified repair`, the driver asks the child
+    agent for the paragraph and judges nothing without it.
+  - If the report says `no verified repair`, the work of the child agent gives
+    the driver nothing to judge. A repair that the driver made itself after
+    that report is separate material, and the driver still judges it.
 - **No new material.** Skip the judgment. It would use time and could not find
   anything new.
 - **The same material again.** When you resume, you may find that you have
   already judged the material with this digest. Do not judge it again and do
   not file a second issue for it, because the work would be done twice. If a
   write is still pending, such as creating the issue, complete it as part of
-  the operation that you recorded for it.
+  the operation that you recorded for it. `agent-runtime` §Tracker writes says
+  how to record one.
 
 ## 2. Do you know how much time the lane has used?
 
@@ -87,8 +90,8 @@ has already used today. Each lane has 900,000 ms per local day.
 
 Use only a number that this run has counted itself since the local day began.
 If the run was already going when the day began, the lane has used 0 until the
-run's first judgment. After that, use the `laneMs` in the helper's last
-answer. No file gives you this number, not even `PROGRESS.md`, which records
+run's first judgment of that day. After that, use the `laneMs` in the helper's
+last answer. No file gives you this number, not even `PROGRESS.md`, which records
 the result of each unit. No other checkout gives it either. The time that
 another run uses beside this one is not counted.
 
@@ -232,16 +235,17 @@ without saying so, because they may be someone's work.
   the configuration file that this run created, and only if that file is
   unchanged.
 
-Record the elapsed time for every outcome, because the lane has used it. If
-the cleanup was interrupted, treat it as work that is still pending.
+Record the elapsed time in the continuation context for every outcome, because
+the lane has used it. If the cleanup was interrupted, treat it as work that is
+still pending.
 
 ## 6. Does the accepted candidate need an issue?
 
 Pass a candidate on only if it was accepted and names a concrete gap that is
 still present in a procedure. Otherwise the issue would give nobody anything
-to change. Give the candidate to `sweep-quality-issues`. If that skill is not
-installed, file the issue yourself as the local rules and
-`ship-issue/references/ISSUES.md` §File an issue say.
+to change. Give the candidate to `sweep-quality-issues`, the skill that files
+and repairs such gaps. If that skill is not installed, file the issue yourself
+as the local rules and `ship-issue/references/ISSUES.md` §File an issue say.
 
 In both cases, take the harness scope and the name of the operation from the
 invocation that the caller gave you. Never take them from the document. Its
@@ -274,9 +278,11 @@ Whoever carries the issue changes the procedure. They also have someone
 independent review the candidate's two examples, the one that fails and the
 one that passes.
 
-When a lesson occurs a second time, only the driver writes it into the document
-that will hold it permanently, and only when the driver records completion.
-Otherwise two agents could make the same change. `DELIVERY.md` has that step.
+When a lesson occurs a second time, only the driver has it added to the
+document that will hold it permanently, and only when the driver records
+completion. Otherwise two agents could make the same change. `DELIVERY.md`
+§Verify and record completion says when to use the unit's PR and when to file
+an issue instead.
 
 ## Report what happened
 
