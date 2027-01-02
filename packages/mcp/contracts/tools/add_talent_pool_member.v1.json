@@ -1,25 +1,30 @@
 {
   "name": "add_talent_pool_member",
   "title": "Add a talent-pool member",
-  "description": "Add one candidate to a pool (including the interest watchlist) with source `manual`: a tool call is the operator's manual act. IDEMPOTENT: an existing membership is returned unchanged (the first add's source is preserved). Only a candidate the organization already met (matched to one of its jobs, or who sent it an interest) can be added; any other `personId` is refused with `person_not_found`, the same as an id that names no one. No notification, interest, or candidate-visible effect can result.",
+  "description": "Add one candidate. Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. Specify poolId or use watchlist: true for People on hand (kind=watchlist). With watchlist: true, the first add creates the list. Only candidates matched to a company job or interested in one qualify. A token or watchlist: true also requires a candidate visible to you through a job. Otherwise you get person_not_found. Repeat adds keep the original source and time. No interest or notification.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "poolId": {
+        "description": "Pool ID from list_talent_pools pools[].id.",
         "type": "string",
-        "format": "uuid",
-        "description": "Pool ID from list_talent_pools pools[].id."
+        "format": "uuid"
+      },
+      "watchlist": {
+        "type": "boolean",
+        "const": true
       },
       "personId": {
+        "description": "ID from list_talent_pool_members or list_pipeline_candidacies.",
         "type": "string",
-        "format": "uuid",
-        "description": "Candidate ID from list_pipeline_candidacies candidacies[].personId."
+        "format": "uuid"
+      },
+      "personToken": {
+        "description": "Candidate token, distinct from a person ID.",
+        "type": "string",
+        "format": "uuid"
       }
     },
-    "required": [
-      "poolId",
-      "personId"
-    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "outputSchema": {

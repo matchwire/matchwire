@@ -20,7 +20,7 @@
     },
     "name": {
       "type": "string",
-      "description": "The pool's display name (unique per organization)."
+      "description": "The pool's stored name, unique within the organization."
     },
     "jobId": {
       "anyOf": [

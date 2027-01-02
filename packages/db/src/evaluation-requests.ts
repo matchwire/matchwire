@@ -36,7 +36,7 @@ import {
   publishNotificationsBestEffort,
 } from "./notifications";
 import { getOrgMembership } from "./org";
-import { findPerson } from "./person-lookup";
+import { findPerson, personIdsForTokens } from "./person-lookup";
 import { surfacedPersonIdsToStaff } from "./surfaced-person";
 import { type RequisitionSeat, seatColumns, seatNotificationSubject, seatOf } from "./seat";
 import {
@@ -237,7 +237,30 @@ export async function requestEvaluation(
   input: RequestEvaluationInput,
   channels: readonly NotificationChannel[] = defaultChannels(),
 ): Promise<RequestEvaluationResult> {
-  const parsed = requestEvaluationInputSchema.parse(input);
+  return fileRequest(db, context, viewer, requestEvaluationInputSchema.parse(input), channels);
+}
+
+const tokenRequestSchema = requestEvaluationInputSchema
+  .omit({ personIds: true })
+  .extend({ personTokens: requestEvaluationInputSchema.shape.personIds });
+
+export async function requestEvaluationByToken(
+  db: AnyDb,
+  context: DisclosureContext,
+  viewer: { personId: string | null },
+  input: z.input<typeof tokenRequestSchema>,
+  channels: readonly NotificationChannel[] = defaultChannels(),
+): Promise<RequestEvaluationResult> {
+  return fileRequest(db, context, viewer, tokenRequestSchema.parse(input), channels);
+}
+
+async function fileRequest(
+  db: AnyDb,
+  context: DisclosureContext,
+  viewer: { personId: string | null },
+  parsed: RequestEvaluationInput | z.output<typeof tokenRequestSchema>,
+  channels: readonly NotificationChannel[],
+): Promise<RequestEvaluationResult> {
   const requestId = await withTransaction(db, async (tx) => {
     // The requester must be a member of this organization, judged before
     // the job is read: a person who is none learns nothing of a job here. One
@@ -272,7 +295,10 @@ export async function requestEvaluation(
     // the caller can see (ADR-0067 rule 3, ADR-0149): one who never did — or
     // was met only on an assignee-only job the caller cannot see — refuses
     // the whole request exactly as an id that names no one does.
-    const personIds = [...new Set(parsed.personIds.map((id) => id.toLowerCase()))];
+    const personIds =
+      "personTokens" in parsed
+        ? ((await personIdsForTokens(tx, parsed.personTokens)) ?? refuse("person_not_found"))
+        : [...new Set(parsed.personIds.map((id) => id.toLowerCase()))];
     const surfaced = await surfacedPersonIdsToStaff(tx, context, viewer, personIds);
     if (surfaced.size !== personIds.length) refuse("person_not_found");
     const [request] = await tx

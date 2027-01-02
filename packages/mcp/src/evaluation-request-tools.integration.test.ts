@@ -2,6 +2,7 @@ import { evaluatorLabels } from "./screen-labels";
 import { randomUUID } from "node:crypto";
 import {
   candidateEvaluations,
+  matchCards,
   evaluationRequestItems,
   evaluationRequests,
   impressions,
@@ -19,6 +20,7 @@ import {
 } from "@matchwire/db";
 import {
   createTestDb,
+  seedJob as seedTestJob,
   first,
   surfaceForTest,
   type TestDb,
@@ -33,7 +35,7 @@ import {
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import type { Client } from "@modelcontextprotocol/client";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -43,6 +45,7 @@ import {
   requestEvaluationTool,
   saveEvaluationRequestItemTool,
 } from "./evaluation-request-tools";
+import { listMatchedCandidatesTool } from "./matched-candidate-tools";
 import { connectTools, type ToolCallResult } from "./testing/confidential-job-world";
 import type { ToolContext } from "./tool";
 import { toolErrorEnvelopeOf } from "./tool-error";
@@ -280,6 +283,102 @@ describe("request_evaluation writes at once and notifies after persistence", () 
     }
   });
 
+  it("requests a review for a whole list of tokens and retains it if notification fails", async () => {
+    const { requester, evaluator, candidateA, candidateB, job } = await seedFixture();
+    const jobId = await seedTestJob(t.db, organizationId, { publishedAt: new Date() });
+    const assign = (owner: string) =>
+      saveJobPeople(t.db, viewer, {
+        jobId,
+        actorPersonId: requester.id,
+        people: { owners: [owner], interviewers: [] },
+      });
+    await assign(requester.id);
+    await setJobAssigneeOnly(t.db, viewer, {
+      jobId,
+      actorPersonId: requester.id,
+      assigneeOnly: true,
+    });
+    const person = await seedStranger("New match");
+    await t.db
+      .insert(matchCards)
+      .values({ organizationId, jobId, personId: person.id, round: 1, position: 0 });
+    const { call, close } = await connectTools(
+      [...EVALUATION_REQUEST_TOOLS, listMatchedCandidatesTool],
+      context({ credential: { realm: "employer", personId: requester.id, scopes: ["*"] } }),
+    );
+    try {
+      const page = z
+        .object(listMatchedCandidatesTool.outputSchema)
+        .parse((await call("list_matched_candidates", { jobId })).structuredContent);
+      const token = first(page.candidates).personToken;
+      const file = (personTokens: string[], overrides: Record<string, unknown> = {}) =>
+        call("request_evaluation", {
+          jobId: job.id,
+          evaluatorPersonId: evaluator.id,
+          personTokens,
+          ...overrides,
+        });
+      const hundred = [
+        token,
+        token.toUpperCase(),
+        ...Array<string>(98).fill(candidateA.subjectToken),
+      ];
+      const created = await file(hundred);
+      expect(created.isError, created.content[0]?.text).toBeFalsy();
+      const result = filedOf(created);
+      expect(result.notificationsPublished).toBe(true);
+      expect(result.request.items.map((i) => i.personId).sort()).toEqual(
+        [person.id, candidateA.id].sort(),
+      );
+      expect(await t.db.select().from(notificationDeliveries)).toMatchObject([
+        { kind: "evaluation_requested", recipientToken: evaluator.subjectToken },
+      ]);
+      const unknown = randomUUID();
+      for (const [overrides, reason] of [
+        [{ jobId: unknown }, "job_not_found"],
+        [{ evaluatorPersonId: candidateB.id }, "evaluator_not_member"],
+        [{ requesterPersonId: evaluator.id }, "persona_mismatch"],
+      ] as const) {
+        expect(toolErrorEnvelopeOf(await file([unknown], overrides))?.error).toMatchObject({
+          reason,
+        });
+      }
+      await assign(evaluator.id);
+      const missing = await file([candidateA.subjectToken, unknown]);
+      expect(toolErrorEnvelopeOf(missing)?.error).toMatchObject({ reason: "person_not_found" });
+      const deleted = await seedStranger("Deleted");
+      await t.db.delete(persons).where(eq(persons.id, deleted.id));
+      for (const invalid of [
+        token,
+        deleted.subjectToken,
+        (await seedStranger("Not met")).subjectToken,
+        candidateA.id,
+      ]) {
+        const denied = await file([candidateA.subjectToken, invalid]);
+        expect(denied.content).toEqual(missing.content);
+        expect(denied.structuredContent).toEqual(missing.structuredContent);
+      }
+      expect(await itemRows()).toHaveLength(2);
+      expect(await requestRows()).toHaveLength(1);
+      expect(await t.db.select().from(notificationDeliveries)).toHaveLength(1);
+      await t.db.execute(
+        sql`ALTER TABLE notification_deliveries ADD CONSTRAINT reject_notification CHECK (false) NOT VALID`,
+      );
+      try {
+        const filed = filedOf(await file([candidateB.subjectToken]));
+        expect(filed.notificationsPublished).toBe(false);
+        expect(await requestRows()).toHaveLength(2);
+        expect(await itemRows()).toHaveLength(3);
+        expect(await t.db.select().from(notificationDeliveries)).toHaveLength(1);
+      } finally {
+        await t.db.execute(
+          sql`ALTER TABLE notification_deliveries DROP CONSTRAINT reject_notification`,
+        );
+      }
+    } finally {
+      await close();
+    }
+  });
   it("unknown job refuses with the typed envelope and zero writes", async () => {
     const { requester, evaluator, candidateA } = await seedFixture();
     const { client, close } = await connectedClient();
@@ -346,6 +445,17 @@ describe("request_evaluation writes at once and notifies after persistence", () 
           expect(toolErrorEnvelopeOf(refused)).toEqual(toolErrorEnvelopeOf(missing));
           expect(refused.content).toEqual(missing.content);
         }
+
+        for (const token of [metElsewhere.subjectToken, metOnHiddenJob.subjectToken]) {
+          const refused = await call(client, "request_evaluation", {
+            jobId: job.id,
+            requesterPersonId: personId ?? assignee.id,
+            evaluatorPersonId: evaluator.id,
+            personTokens: [candidateA.subjectToken, token],
+          });
+          expect(refused.structuredContent).toEqual(missing.structuredContent);
+          expect(refused.content).toEqual(missing.content);
+        }
         if (personId === null) {
           // Filing in the job's assignee's name does not lend the key their sight.
           const named = await call(client, "request_evaluation", {
@@ -399,6 +509,18 @@ describe("request_evaluation writes at once and notifies after persistence", () 
       expect(tooMany.isError).toBe(true);
       expect(tooMany.content[0]?.text).not.toBe("request_evaluation failed");
 
+      const token = randomUUID();
+      for (const invalid of [
+        {},
+        { personIds: [token], personTokens: [token] },
+        { personTokens: [] },
+        { personTokens: ["bad"] },
+        { personTokens: Array<string>(101).fill(token) },
+      ]) {
+        const result = await call(client, "request_evaluation", { ...base, ...invalid });
+        expect(result.isError).toBe(true);
+        expect(toolErrorEnvelopeOf(result)).toBeUndefined();
+      }
       // The retired message field is gone from the wire contract: the tool
       // declares no such input, so an agent reading tools/list cannot send it.
       const listed = (await client.listTools()).tools.find(
@@ -408,6 +530,7 @@ describe("request_evaluation writes at once and notifies after persistence", () 
         "evaluatorPersonId",
         "jobId",
         "personIds",
+        "personTokens",
         "requesterPersonId",
       ]);
 

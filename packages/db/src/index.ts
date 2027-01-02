@@ -286,6 +286,7 @@ export {
 } from "./thread-workstates";
 export {
   addTalentPoolMember,
+  addVisibleCandidateToPool,
   addToWatchlist,
   deleteTalentPool,
   listPoolMembersForViewer,
@@ -335,6 +336,7 @@ export {
   openEvaluationRequestsFor,
   type RequestEvaluationResult,
   requestEvaluation,
+  requestEvaluationByToken,
   evaluationStageForOrigin,
   type PersonItemEvaluation,
   saveEvaluationRequestItem,

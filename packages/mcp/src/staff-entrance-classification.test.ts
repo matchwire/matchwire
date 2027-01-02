@@ -155,7 +155,7 @@ describe("the population and its classification", () => {
     const known: readonly string[] = [...JOB_REFERENCE_KEYS, ...PERSON_KEYS, ...AXIS_FREE_ID_KEYS];
     const unknown = population.flatMap((tool) =>
       Object.keys(tool.inputSchema)
-        .filter((key) => /(Id|Ids|Token)$/.test(key) && !known.includes(key))
+        .filter((key) => /(Ids?|Tokens?)$/.test(key) && !known.includes(key))
         .map((key) => `${tool.name}.${key}`),
     );
     expect(unknown).toEqual([]);
