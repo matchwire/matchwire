@@ -1,4 +1,4 @@
-# 0108 — The decision seat is the person's: proposals, slots, agreement answers and self-chosen confirmations, and the person's own AI may answer them all over MCP
+# 0108 — People can authorize their AI to answer decisions within the permissions they grant
 
 Status: Accepted (2026-07-13, revised 2026-07-20, 2026-12-28)
 
@@ -40,7 +40,7 @@ answer everything in it.**
    member: the interview confirmation and the interview evaluation
    (Pass/Fail) after it.
 2. **The seat is reachable over MCP with identical meaning.** Each answer
-   has a tool the person's own AI calls under the act-as-the-person tier
+   has a tool the person's own AI can call with the required scope
    (ADR-0073): the answer on a job through `express_interest` or
    `pass_match_card` (ADR-0085), the answer on terms independent of a job
    through `answer_proposal` (ADR-0229),
@@ -51,15 +51,17 @@ answer everything in it.**
    and the profile fact through the tools that already own it — read with
    `list_candidate_suggestions`, written with `update_candidate_profile`,
    turned down with `dismiss_suggestion` (none / later). `get_patrol_digest`
-   lists every kind under `needs_person` with its seat URL. The agent may
-   answer all of them; the
-   two screen-only acts (terms of service, account deletion) are not seat
-   items.
-3. **Personhood is the grant.** On the screen, authorization is the
+   lists every kind under `needs_person` with its seat URL. Listing an item
+   gives no permission to answer it. The person
+   accepts the terms of service and deletes the account in the web app.
+   Neither action appears here.
+3. **The answer must belong to the person.** On the screen, authorization is the
    candidate realm's web session (ADR-0098): the action resolves the session
    person's own `subject_token` server-side and the item must be addressed
-   to that token. Over MCP the grant is the credential's act tier plus its
-   person binding — the token is the person's, so the same equality holds.
+   to that token. Over MCP the token identifies the person, and the registry
+   also checks the tool's scope. For example, answering a job proposal
+   needs `intent:write` and answering an interview invitation needs
+   `application:write`.
 4. **The person answers without giving a reason.** Writers check that
    the item belongs to the caller. A refusal writes nothing and does
    not reveal another person's items. For example, `pass_match_card`
@@ -98,8 +100,8 @@ answer everything in it.**
 
 ## Consequences
 
-- The same rules govern the person and their AI. They can answer a
-  proposed job, take a slot, accept an agreement or clear a confirmation.
+- Within its grant, an AI follows the same rules as the person to answer
+  a proposal, take a slot, accept an agreement or clear a confirmation.
 - Each table has one writer under `CHOKE_WRITE_PROTECTION` (ADR-0101).
   The audit stream identifies the client by origin and credential
   (ADR-0080). A pass without a proposal records only the answer and its

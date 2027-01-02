@@ -52,18 +52,15 @@ Claude, that a candidate or company staff member connects through MCP.
 
 ### The person's representative AI (their own MCP-connected AI)
 
-- **Does:** Performs everything the person can do through the UI with the same
-  meaning through MCP (full parity), including saving jobs, answering proposals,
-  granting disclosure consent, and revoking it for documents (§6). Asking “What
-  can you do?” completes
-  the necessary setup and leaves the connection ready to handle the full scope.
+- **Does:** Within the permissions the person grants (§5), saves jobs,
+  answers proposals, grants disclosure consent and withdraws it for
+  documents (§6). Asking “What can you do?” helps the person finish
+  setup. Saving changes requires permission to make them.
   Talks with company staff or their representative AI for any number of turns
   without the person being present, including discussion of terms. Has a way to
   respond automatically to events such as new jobs, proposals, mutual interest,
   and interview slots.
-- **Does not:** Operate outside authorization. Authorization is determined only
-  by the OAuth consent screen shown with login on the first connection and by
-  connection settings; no additional confirmation or permission gate is added.
+- **Does not:** Gain permission to act just because the client connects.
   Accept terms of service or delete the account: those are personal UI actions.
 - **Must not:** Act beyond the scope authorized by the person.
 
@@ -92,9 +89,9 @@ Claude, that a candidate or company staff member connects through MCP.
 
 ### The company's representative AI (the staff member's MCP-connected AI)
 
-- **Does:** Inherits exactly the connected staff member's authority and can do
-  everything that staff member can do through the UI, including publishing jobs
-  and proposing them. Talks with the candidate's representative AI for any
+- **Does:** Acts within both the staff member's role and the permissions
+  they grant (§5). With the appropriate permissions, publishes jobs,
+  proposes them and talks with the candidate's representative AI for any
   number of turns without the people being present. Responds automatically to
   events.
 - **Does not:** Do anything the staff member cannot do. There is no separate
@@ -251,8 +248,9 @@ AI discuss differences. History records facts only.
    company records pass or fail as its interview evaluation. The candidate tells
    the company whether to continue or withdraw. The journey ends here.
 
-At every stage, representative AI can do what the person can do with the same
-meaning (§5). Disclosure follows the person's settings at each stage (§6).
+At every stage, an authorized action has the same meaning whether the
+person or their representative AI performs it (§5). Disclosure follows
+the person's settings at each stage (§6).
 
 ## 4. Legal boundary
 
@@ -290,24 +288,40 @@ own AI remain within the notified recruitment-information service. Therefore:
 
 ## 5. Authority
 
-- **UI and MCP have the same scope.** Representative AI can perform every UI
-  operation through MCP, on both sides, including granting disclosure consent,
-  revoking it for documents (§6), publishing jobs, and proposing them.
-- **Exactly two actions are reserved to the person in the UI:** accepting the
-  terms of service and deleting the account. Account deletion is unavailable
-  through MCP.
-- **Authority is determined in two places:** OAuth authorization (the consent
-  screen shown with login when first connecting through MCP) and connection
-  settings. Authorization has three tiers: read; act as the person; revoke or
-  delete. There are no additional per-verb “ask every time” settings or
-  per-action or per-counterparty permission gates.
-- **Company representative AI inherits exactly the connected staff member's
-  authority.** An administrator has no separate role in granting its scope.
+- **Aim for parity between the web app and MCP.** Candidates and company
+  staff should be able to ask their representative AI to perform the same
+  actions with the same meaning. Two actions always belong to the person
+  in the web app. Only they can accept the terms of service or delete
+  their account.
+- **Check what the AI requests.** Candidates and staff decide what to
+  allow when they connect. The request can cover only part of what the
+  person can do. A staff member's role also limits what they can grant.
+  Administrators set staff roles but assign no separate role to an AI.
+- **Choose whether to allow changes.** When the request includes both
+  viewing and acting within the person's authority, **View and act**
+  starts selected. Approving it lets the AI view and act as requested
+  within those limits. **View only** keeps the requested views and
+  removes all actions.
+  Other requests offer no switch. The person can always decline. Declining
+  grants no new access.
+- **Check which actions belong together.** A candidate who lets an AI
+  answer interview invitations also lets it cancel confirmed interviews
+  before they start and withdraw from selection. This permission alone
+  does not allow document sharing. Permission to share documents
+  also lets the AI withdraw a share (§6). A staff member who lets
+  an AI edit jobs also lets it delete a job condition. The usual rules
+  for each action still apply. matchwire does not ask again for each
+  action, person or company.
+- **End access in Settings → AI agents.** Withdrawing a document share
+  leaves the AI connected. If a client lacks permission, it can ask the
+  person to authorize it again. Approving less access leaves earlier
+  permissions in effect for existing connections. To end that access,
+  revoke the connection before reconnecting.
 - **Decisions contains only** matters requiring an answer (matches delivered
   to the person; company proposals, one per job on the match card or one per
   company for terms independent of a posting; interview slots; agreements) and
   confirmations the person chose themselves.
-  Their representative AI may answer all of them on their behalf.
+  Their representative AI may answer each one it has permission to handle.
 - **There is one entrusted behavior:** automatically answering interview slots
   within registered availability. Expressing interest, answering proposals,
   cancelling a confirmed interview, and deciding to continue after an interview
@@ -336,8 +350,8 @@ own AI remain within the notified recruitment-information service. Therefore:
   interest as the candidate's own declarations.
 - Name, contact details, and documents are disclosed in stages according to
   the person's settings. Those settings also determine responses to company
-  sharing requests. Both the person and their representative AI can grant
-  consent, and both can revoke it for a document at any time.
+  sharing requests. The person or their representative AI with permission to share
+  can grant consent and can withdraw it for a document at any time.
 - Neither can withdraw the name from a company. The name closes by itself 14
   days after the person's last selection with that company has ended; a new
   selection within those days keeps it open. Contact details, once shared,
@@ -387,7 +401,7 @@ rename translation keys or rewrite existing translations by itself.
 | Continue / withdraw              | The candidate's post-interview decision communicated to the company.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Decisions                        | Matters requiring an answer (matches; proposals — one per job on the match card, one per company for terms independent of a posting; slots; agreements) and confirmations chosen by the person.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Representative AI                | Only the person's own MCP-connected AI. Never a matchwire feature.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Connection / OAuth authorization | Connecting one's AI through MCP, with three authorization tiers chosen alongside first login: read; act as the person; revoke or delete.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Connection / OAuth authorization | The permissions a person gives their AI when connecting through MCP. When both viewing and acting are available in the request, the person can choose **View and act** or **View only** (§5).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Coordinator                      | matchwire's internal automation as a whole: the mechanical processing (notifications, comparison displays, automatic scheduling responses, rule-based processing) and the features in which matchwire calls an LLM (import structuring, summaries, drafts, save-time condition conversion, search-query interpretation). Named the AI coordinator in product copy and never an agent; the “AI” in the name does not make it a subject that judges for the person (§2). The subject rule binds all of it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 **Subject rule:** Use “negotiate” or “align terms” only when the subject is a

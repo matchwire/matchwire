@@ -27,7 +27,7 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   protected-attribute/proxy facets, candidates are never charged, Stage1 is
   single-country, consent grant and withdrawal are the person's acts —
   performed by the person on the screen or by the person's own
-  MCP-connected AI under the OAuth tier the person authorized, with the same
+  MCP-connected AI with the required scope. Both paths have the same
   meaning — and the only human-UI-only acts are accepting the terms of
   service and account deletion; matchwire's LLM issues no
   counterpart-effective judgment (assumption 8). Downstream specs inherit
@@ -249,8 +249,8 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   redundancy) require actor = subject (`actorPersonId === personId`, typed
   `not_self` refusal before any DB access). `grantConsent` runs when an
   organization's request for the person's name is granted: by the person on
-  the web, or by the person's own MCP-connected AI under the act tier of its
-  OAuth authorization, with the same meaning (ADR-0093: the AI is
+  the web, or by the person's own MCP-connected AI with `material:write`.
+  The two paths have the same meaning (ADR-0093: the AI is
   the person's means, so consent given through it is the person's consent).
   The actor check binds both to the subject. Today no page and no tool
   calls `grantConsent` without such a request, and none calls `withdrawConsent`:
@@ -306,10 +306,9 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   number reads as nothing — writes no record, and ignores the clock. The
   policy setter and the person's answer to a share request are the
   person's own acts, and the person's own MCP-connected AI performs them
-  under the act tier with the same meaning as the /privacy pages (parity,
-  ADR-0093 assumption 6); the person's chosen stage never reaches an
-  employer register — employer copy says only that disclosure follows the
-  person's setting.
+  with `disclosure:write` for the policy and `material:write` for the
+  answer (ADR-0093 assumption 6). The employer sees only that
+  disclosure follows the person's setting. The chosen stage stays private.
 - Sharing-end clock: when EVERY engagement of a (person, org)
   pair has ended — the engagement ledger's own reading, dissolved
   candidacy-less mutuals included, and a selection on agreed terms
@@ -473,19 +472,16 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   speaks to a byteless shelf arm. The zip export is not subordinate to
   either: those adjudicate getting bytes IN, and the no-tool-name rule above
   closes the OUT direction whichever way they land.
-  Both writes pass under the act tier like every other candidate write
-  (there is no exceptions ledger — ADR-0083): a new material folds to the
+  Registering a material or retrying its import requires `material:write`.
+  A new material follows the
   private policy default, writes no consent event, and notifies nobody.
   Disclosing it afterwards is the person's own act with MCP parity: the
   per-material policy, the grant, and the withdrawal are ADR-0159's three
-  consent verbs, and the person's own AI performs them under the act tier
-  — `set_material_disclosure_policy`, `grant_material_share` and
-  `withdraw_material_share` are those three verbs by name, and
-  `share_material` answers a request with the ordinary `company_granted`
-  grant whenever the credential's tier allows the act, and refuses only a
-  credential outside that tier or a `url` material (`material_not_found`,
-  whose kind the disclosure filter drops first). Both refusal paths carry
-  regression tests.
+  consent verbs. The person's own AI needs `material:write` for
+  `set_material_disclosure_policy`, `grant_material_share` and
+  `withdraw_material_share`. The same scope allows `share_material`
+  to answer a request with an ordinary `company_granted` grant.
+  The disclosure filter still excludes `url` materials (`material_not_found`).
   **The import-review lane has no tool name either**. The person's
   import tray is six `_action` intents — `apply-import-entries`,
   `apply-import-summary`, `apply-import-label`, `apply-import-name`,
@@ -502,8 +498,8 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   an entry the agent cannot read, and making it readable revises
   ADR-0154's trust boundary first; (2) **a tool face adds no capability** —
   the applying verbs run through `saveCandidateProfileSections`, the very
-  seam `update_candidate_profile` already writes those sections through as
-  an ordinary act-tier profile write (ADR-0081), leaving the face a weak
+  seam `update_candidate_profile` already writes those sections through with
+  `profile:write` (ADR-0081), leaving the face a weak
   alias; (3) **they are not private bookkeeping** — against ADR-0085's
   weak/strong visibility split the five applying verbs pass one of three
   privacy conditions: they write `persons.resume` and `profile_versions`
@@ -598,14 +594,12 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   policy × reach synthesis, and never for a reason the ask can
   see; declaration
   evaluation rides the ONE `recordMaterialAutoOpens` seam — never a second
-  enforcement point. Over MCP the person's own AI answers every ask with
-  the same verbs under the act tier — `share_material` lands the material
-  grant for a material ask and the subject's own grant for a subject ask,
-  `decline_material_request` declines any — and the only refusal is a
-  credential outside that tier; `request_material` (the employer ask, under
-  the connected staff member's own permissions) takes material kinds only,
-  because a name or a channel is asked by the coordinator at the configured
-  stage, never per ask. See docs/decisions/0163.
+  enforcement point. Over MCP, answering a request needs `material:write`.
+  The candidate's AI can use `share_material` to grant access or
+  `decline_material_request` to decline. The staff member's AI also
+  needs that scope within its role to call `request_material`. It can
+  request only kinds of materials. The coordinator asks for a name or
+  contact details at the configured stage. See docs/decisions/0163.
 - Notifications: every notification flows through the ONE choke point
   `publishNotification` in `@matchwire/db` — never write `notification_deliveries`
   (or its `notification_dedupe` lock ledger) directly.
@@ -761,8 +755,8 @@ BEFORE touching product/domain code; the pointer bullet in `AGENTS.md`
   The agent
   management face is the six candidate-realm MCP tools
   (`packages/mcp/src/person-webhook-tools.ts`): endpoint CRUD +
-  rotate over the same choke points — every write an ordinary act-tier
-  write pinned to the caller's own person (`subject: required`, ADR-0081),
+  rotate over the same choke points — each write requires `notification:write`
+  and is bound to the caller (`subject: required`, ADR-0081),
   its containment structural rather than ceremonial (the SSRF guard on
   every URL write, the breaker, rotation, the list of delivery endpoints
   on the person's own Settings › AI agents, where the person deletes an
@@ -1643,7 +1637,7 @@ content="noindex">` in the head), `public` (the eligible
   The write regime
   is asymmetric — the agent adds, only the person removes (ADR-0205):
   adding a designation is the person's own act, and the person's own AI
-  performs it through the same choke under the act tier (the
+  performs it through the same choke (the
   candidate-realm, subject-bound `add_refusal`, scope `disclosure:write`);
   removing one is the person's own screen move only — the privacy page's
   two-step confirmation into `revokeCandidateRefusal` — with no MCP tool
@@ -2127,13 +2121,12 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   — closed additive-only vocabulary, `toolErrorEnvelopeSchema`;
   the text is never the contract, and db typed errors map through the ONE
   shared `toolErrorPayloadFromDbError`), and a `kind: "write"`
-  tool runs only under a credential whose grant reaches the
-  act-as-the-person tier or higher — on the OAuth path the tier the person
-  chose on the authorization screen (read / act as the person /
-  revoke-delete), on the lane-B key path the write scope the organization
-  minted the key with. The registry derives the required scope from
-  the tool's category and verb. It returns `forbidden` for a credential
-  that lacks the scope (ADR-0073, ADR-0080). Every tool
+  tool requires write access in its category. The registry checks
+  the credential for the scope derived from that category and verb,
+  whether the person approved an OAuth grant or the organization
+  issued a lane-B key. A missing scope returns `forbidden` with
+  `insufficient_scope`. For a known tool the HTTP host can return
+  the corresponding `403` challenge first (ADR-0073, ADR-0080). Every tool
   also declares its `scope` category (compile-forced; required scope =
   `<scope>:<kind>` over the scope vocabulary — the closed core list
   `CORE_API_SCOPES` and, in a process that loaded an EE module, the scopes
@@ -2301,9 +2294,9 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   which takes the version of the notice that `get_reply_draft_setting`
   returned (ADR-0281). The message seam, the preparation job and the reply
   box's draft request each ask `reply-assist-consent.ts` before a message
-  leaves, and each fails closed. No ask verb exists: an agent that wants
-  a wider mandate is re-authorized by the person on a fresh authorization
-  screen at another tier (ADR-0109). PATROLLING is the agent's read-side
+  leaves, and each fails closed. A client that lacks a scope can ask the
+  person to authorize it again. Neither a refusal nor a challenge
+  grants additional access (ADR-0073). PATROLLING is the agent's read-side
   entrance (`get_patrol_digest`, docs/decisions/0204): one call
   returns the since-cursor record of what the coordinator did for the
   person (the interview-slot auto-answers inside the registered
@@ -2324,11 +2317,10 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   deliberately not a prose pin on this paragraph (a pattern built from a
   rule's own words matches its negation too). See docs/decisions/0073,
   0083, 0105, 0162, 0170 and 0171.
-- Authority: UI and MCP have identical reach — whatever a person can do on
-  the screen, their own MCP-connected AI can do through a tool with the
-  same meaning, and a capability that ships a screen without a tool (or a
-  tool without a screen) is incomplete, not gated. Reading follows the same
-  rule: what an API read or a webhook hands a person or the tool they
+- Authority: Aim for parity between the UI and MCP. Give the same operation
+  the same meaning on both surfaces. A missing tool or screen is a gap in
+  coverage. A person chooses which permissions to grant each connection.
+  Reading follows the same rule: what an API read or a webhook hands a person or the tool they
   connected is what the same person reads on the screen, and no more. A
   machine face that hands more than the screen is a bug to fix, never a
   second scope to keep; a job's endpoint, which every reader of the job
@@ -2340,15 +2332,28 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   machine face: `CANON_PERSON_ONLY_ACTS` in
   `packages/mcp/src/governance-wall.test.ts` names them over the import
   wall, and `ERASURE_DOOR_CALLERS` (`packages/db/src/erasure-door-callers.ts`)
-  fixes the deletion doors' callers across apps and packages. Authority is
-  decided by exactly two things — the credential's OAuth tier (read / act
-  as the person / revoke-delete, chosen on the authorization screen shown
-  with login the first time a client connects) and the connection settings.
-  The registry checks a write against those permissions and returns a
-  typed refusal if the check fails (ADR-0073, ADR-0080).
-  The employer's connected AI inherits the
-  staff member's own permissions (employer OAuth tokens are person-bound,
-  ADR-0175 R4; no administrator-configured agent scope), so the posting
+  fixes the deletion doors' callers across apps and packages.
+
+  On both OAuth entrances the signed request limits what the person can
+  grant. For staff, apply the role shown on the form and check the current
+  role again on submission. Neither a promotion nor a demotion can add
+  permissions to the choice. A request with both eligible reads and writes
+  starts with **View and act** selected. **View only** removes every
+  write, retaining eligible reads and any eligible identity and renewal
+  scopes requested. Neither identity nor renewal permits a tool call.
+  Other requests offer no switch. An evaluator with no usable tool scope
+  can only decline (ADR-0175). Refusal grants nothing new.
+
+  A cancellation, withdrawal or deletion requires the write scope for
+  its category. For example, `application:write` lets a candidate's AI
+  answer an invitation, cancel a confirmed interview before it starts
+  or withdraw from selection. It gives no permission to withdraw a
+  document share (`material:write`). The usual access and timing rules
+  apply without another confirmation per action or counterparty.
+
+  The staff member's role and the scopes granted to the connection both
+  limit the employer's AI. Administrators set no separate permissions for
+  it (ADR-0175 R4). Posting
   writes (`create/update/publish/unpublish_job_posting` — publishing is
   reachable over MCP with the same meaning as the publish button, the
   statutory gate being a property of the posting, not of the caller), the
@@ -2364,10 +2369,11 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   condition rows (`add_job_conditions` / `delete_job_condition` /
   `set_job_condition_enabled`), the company
   profile (`save_company_profile`), and thread triage
-  (`save_thread_workstate`) are one class under that inheritance; each
+  (`save_thread_workstate`) all require the scope for their category. Each
   resolves its posting/candidacy/slot organization-scoped BEFORE writing,
-  and a miss is the read path's refusal (ADR-0083). What differs between
-  employer writes is counterpart visibility, never authority. On the
+  and a miss is the read path's refusal (ADR-0083). For example, deleting a
+  condition needs `posting:write` and cancelling an interview needs
+  `pipeline:write`. Visibility to the other party can also differ. On the
   candidate side `express_interest` / `annotate_interest`,
   `withdraw_from_selection`, `reply_to_conversation`,
   `respond_interview_slot`, `record_interview_intent`, the profile tools
@@ -2376,8 +2382,8 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   `set_person_interview_lead_time`, ADR-0081), the
   person-webhook endpoint writes, the consent verbs (§Disclosure,
   §Per-material disclosure, §Share requests) and the refusal verbs
-  (§Intent/interest) are all act-tier writes pinned to the caller's own
-  person by `subject: required` — the two interest writes, which serve both
+  (§Intent/interest) each require their category’s write scope and are
+  bound to the caller by `subject: required` — the two interest writes, which serve both
   faces, by `ifBound` and the arm guard (`person_to_job` is the candidate
   credential's alone) — the weak/strong split of ADR-0085 is a
   visibility contract (a `saved` mark reaches nobody; an application reaches
@@ -2398,11 +2404,11 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   condition hiding nearby jobs (`frame`) and a profile fact a posting asked
   for (`fact`, answered by writing it, or “No” / “Later”; every answer
   stays in the person's decision history) — and the person's own AI may
-  answer all of them under the act tier (ADR-0108). Company staff use
+  answer each with the appropriate scope (ADR-0108). Company staff use
   the decision queue
   (`/org/decisions` — the five `EMPLOYER_DECISION_KINDS`
   schedule/reply/advance/evaluate/matched, deciding through the EXISTING
-  verbs), reachable by the staff member's AI alike. Staff decide when
+  verbs), available to the staff member's AI within its grant. Staff decide when
   to publish. The MCP tools `transition_candidacy` and `convert_candidacy`
   pass the viewer's token as `actorToken` when they move a candidacy to
   `accepted` and `converted`, respectively. The employer records
@@ -2410,11 +2416,13 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   candidate separately chooses Continue or Withdraw. Acceptance and
   conversion require no prior record of a pass (ADR-0116). The chat reply
   (`reply_to_conversation` / `reply_to_candidate`) is either party's:
-  after mutual either AI may speak first, for any number of turns, terms
-  included, with no content gate — matchwire reads nothing, judges nothing,
+  after mutual interest either AI with permission to reply may speak first.
+  They may discuss terms for any number of turns, with no content gate — matchwire reads nothing, judges nothing,
   inserts nothing, and nothing in the product sends a message on its own
-  (ADR-0085, ADR-0142). A connection's death is its authority's death:
-  `revokeOAuthConnectionForPerson` kills the client's tokens in the same
+  (ADR-0085, ADR-0142). Approving fewer scopes leaves earlier tokens valid.
+  To end earlier access, revoke the connection in **Settings → AI agents**
+  before reconnecting. For a candidate, `revokeOAuthConnectionForPerson`
+  invalidates the client's tokens in the same
   transaction and deletes the delivery endpoints that the client registered
   for the person (ADR-0106), client-registration deletion CASCADEs the
   tokens, and a reconnection starts on a fresh authorization screen. Every MCP write is
@@ -2423,6 +2431,7 @@ removeOrgMember`, `getOrgMembership`) — never touch `org_memberships` rows
   “whose authority allowed this action” is readable without a separate ledger
   (ADR-0080). See docs/decisions/0073, 0080, 0081,
   0083, 0085, 0108, 0109 and 0116.
+
 - Web tier: React Router loaders/actions are a trusted server tier and call
   the `@matchwire/db` choke points directly (the web app is a DB client, like
   `apps/backend`) — never re-implement domain writes with raw table access,
