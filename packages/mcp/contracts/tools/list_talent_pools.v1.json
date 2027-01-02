@@ -1,7 +1,7 @@
 {
   "name": "list_talent_pools",
   "title": "List talent pools",
-  "description": "List company talent pools by name, including any interest watchlist, with member, contact and evaluation counts. No personal details or impressions. A null nextCursor marks the last page.",
+  "description": "List company talent pools by name with member, contact and evaluation counts. Find the list shown as People on hand by kind=watchlist, since its stored name differs. No personal details or impressions. A null nextCursor marks the last page.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -43,7 +43,7 @@
             },
             "name": {
               "type": "string",
-              "description": "The pool's display name (unique per organization)."
+              "description": "The pool's stored name, unique within the organization."
             },
             "jobId": {
               "anyOf": [

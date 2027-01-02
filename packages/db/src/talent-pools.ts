@@ -1,7 +1,8 @@
 import { candidateDisplayName, resolveCandidateIdentities } from "./candidate-visibility";
 import { UUID_PATTERN } from "./ids";
 import { isUniqueViolation } from "./pg-errors";
-import { isPersonSurfacedToOrganization } from "./surfaced-person";
+import { personIdsForTokens } from "./person-lookup";
+import { isPersonSurfacedToOrganization, isPersonSurfacedToStaff } from "./surfaced-person";
 import {
   type CandidateEvaluation,
   type CandidateProfile,
@@ -746,6 +747,29 @@ export async function addTalentPoolMember(
     const pool = await poolInOrg(tx, context, input.poolId);
     const person = await requireSurfacedPerson(tx, context, input.personId);
     return await addMemberInTx(tx, context, pool.id, person.id, input.source);
+  });
+}
+
+/** A candidate from a staff listing must still be visible when the caller adds them. */
+export async function addVisibleCandidateToPool(
+  db: AnyDb,
+  context: DisclosureContext,
+  viewer: { personId: string | null },
+  input: ({ personToken: string } | { personId: string }) &
+    ({ poolId: string } | { watchlist: true }),
+): Promise<TalentPoolMember> {
+  return withTransaction(db, async (tx) => {
+    const pool = "poolId" in input ? await poolInOrg(tx, context, input.poolId) : undefined;
+    const id =
+      "personId" in input
+        ? input.personId
+        : (await personIdsForTokens(tx, [input.personToken]))?.[0];
+    if (id === undefined || !(await isPersonSurfacedToStaff(tx, context, viewer, id))) {
+      refuse("person_not_found");
+    }
+    await requireSurfacedPerson(tx, context, id);
+    const destination = pool ?? (await ensureWatchlist(tx, context));
+    return addMemberInTx(tx, context, destination.id, id, "manual");
   });
 }
 

@@ -29,6 +29,7 @@ export const PERSON_KEYS = [
   "personId",
   "personIds",
   "personToken",
+  "personTokens",
   "actorPersonId",
   "viewerPersonId",
   "requesterPersonId",

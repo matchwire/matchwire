@@ -1,14 +1,19 @@
 {
   "name": "save_candidate_evaluation",
   "title": "Save a candidate evaluation",
-  "description": "Save the company's private quick grade and note for a candidate matched to or interested in a visible job. Use save_evaluation_request_item for a request instead. Omitted fields stay unchanged. Null clears the grade. A changed note allows 300 characters. No edit history is kept. A first save counts even with empty fields. Identical saves change nothing. Other candidates look missing. No interest, candidate-visible change or notification results.",
+  "description": "Save a private grade and note. Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. Candidates you cannot see through a job look missing. Omitted fields stay unchanged. Null clears the grade. Changed notes allow 300 characters. Even an empty first save counts. No edit history, interest or notification. Answer requests with save_evaluation_request_item.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "personId": {
+        "description": "ID from list_talent_pool_members or list_pipeline_candidacies.",
         "type": "string",
-        "format": "uuid",
-        "description": "Candidate ID from list_pipeline_candidacies candidacies[].personId or list_talent_pool_members members[].personId."
+        "format": "uuid"
+      },
+      "personToken": {
+        "description": "Candidate token, distinct from a person ID.",
+        "type": "string",
+        "format": "uuid"
       },
       "grade": {
         "description": "S | A | B, null clears the grade; omitted = unchanged.",
@@ -33,9 +38,6 @@
         "maxLength": 2000
       }
     },
-    "required": [
-      "personId"
-    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "outputSchema": {

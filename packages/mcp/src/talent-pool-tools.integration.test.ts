@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
   addToWatchlist,
+  recordInterest,
+  talentPools,
+  matchCards,
   candidateEvaluations,
   evaluationRequestItems,
   evaluationRequests,
@@ -21,6 +24,7 @@ import {
 } from "@matchwire/db";
 import {
   createTestDb,
+  seedJob as seedTestJob,
   first,
   surfaceForTest,
   type TestDb,
@@ -51,6 +55,8 @@ import {
   removeTalentPoolMemberTool,
   saveCandidateEvaluationTool,
 } from "./talent-pool-tools";
+import { listMatchedCandidatesTool } from "./matched-candidate-tools";
+import { listJobInterestsTool } from "./interest-tools";
 import { connectTools, type ToolCallResult } from "./testing/confidential-job-world";
 import { expectInvalidCursorRefusal, expectPagedWalk } from "./testing/page-walk";
 import type { ToolContext } from "./tool";
@@ -151,6 +157,157 @@ async function sideSignals() {
   };
 }
 
+const candidateOperations = [
+  "get_candidate_evaluation",
+  "save_candidate_evaluation",
+  "add_talent_pool_member",
+];
+it("uses anonymous matches and applications before any pool exists and rechecks access after reassignment", async () => {
+  const member = await seedStranger("Reader");
+  const other = await seedStranger("Owner");
+  const matched = await seedStranger("Match");
+  const applicant = await seedStranger("Applicant");
+  await t.db
+    .insert(orgMemberships)
+    .values(
+      [member, other].map((p) => ({ organizationId, personId: p.id, role: "member" as const })),
+    );
+  const jobId = await seedTestJob(t.db, organizationId, { publishedAt: new Date() });
+  const assign = (owner: string) =>
+    saveJobPeople(t.db, viewer, {
+      jobId,
+      actorPersonId: member.id,
+      people: { owners: [owner], interviewers: [] },
+    });
+  await assign(member.id);
+  await setJobAssigneeOnly(t.db, viewer, { jobId, actorPersonId: member.id, assigneeOnly: true });
+  await t.db
+    .insert(matchCards)
+    .values({ organizationId, jobId, personId: matched.id, round: 1, position: 0 });
+  await recordInterest(t.db, viewer, {
+    actorToken: applicant.subjectToken,
+    direction: "person_to_job",
+    kind: "interested",
+    personToken: applicant.subjectToken,
+    jobId,
+  });
+  const { call, close } = await connectTools(
+    [...POOL_TOOLS, listMatchedCandidatesTool, listJobInterestsTool],
+    context({ credential: { realm: "employer", personId: member.id, scopes: ["*"] } }),
+  );
+  try {
+    const matches = z
+      .object(listMatchedCandidatesTool.outputSchema)
+      .parse((await call("list_matched_candidates", { jobId })).structuredContent);
+    const panel = z
+      .object(listJobInterestsTool.outputSchema)
+      .parse((await call("list_job_interests", { jobId })).structuredContent);
+    const rows = [first(matches.candidates), first(panel.interests)];
+    expect(rows.map((row) => row.personToken)).toEqual([
+      matched.subjectToken,
+      applicant.subjectToken,
+    ]);
+    const before = await sideSignals();
+    const shown = await t.db.select().from(impressions);
+    for (const [i, row] of rows.entries()) {
+      expect(row.person).toMatchObject({ kind: "anonymous" });
+      expect(row.person).not.toHaveProperty("personId");
+      expect(row).not.toHaveProperty("personId");
+      const target = { personToken: row.personToken };
+      const read = () => call("get_candidate_evaluation", target);
+      const initial = await read();
+      expect(initial.isError, initial.content[0]?.text).toBeFalsy();
+      expect(initial.structuredContent).toEqual({
+        evaluated: false,
+        evaluation: null,
+        requestEvaluations: [],
+      });
+      await call("save_candidate_evaluation", { ...target, grade: "A" });
+      const saved = await call("save_candidate_evaluation", { ...target, note: "Interview" });
+      expect(saved.structuredContent).toMatchObject({ grade: "A", note: "Interview" });
+      const byToken = (await read()).structuredContent;
+      expect(byToken).toMatchObject({ evaluated: true, evaluation: saved.structuredContent });
+      expect(
+        (await call("get_candidate_evaluation", { personId: i === 0 ? matched.id : applicant.id }))
+          .structuredContent,
+      ).toEqual(byToken);
+    }
+    expect(poolsOf(await call("list_talent_pools", {}))).toEqual([]);
+    const add = (args: Record<string, unknown>) => call("add_talent_pool_member", args);
+    const watch = { personToken: first(rows).personToken, watchlist: true };
+    const memberRow = (await add(watch)).structuredContent;
+    expect(memberRow).toMatchObject({ personId: matched.id, source: "manual" });
+    expect((await add(watch)).structuredContent).toEqual(memberRow);
+    expect((await add({ watchlist: true, personId: matched.id })).structuredContent).toEqual(
+      memberRow,
+    );
+    expect(poolsOf(await call("list_talent_pools", {}))).toMatchObject([
+      { kind: "watchlist", aggregates: { members: 1 } },
+    ]);
+    const pool = await saveTalentPool(t.db, viewer, { personId: member.id }, { name: "Team" });
+    expect(
+      (await add({ poolId: pool.id, personToken: applicant.subjectToken })).structuredContent,
+    ).toMatchObject({ poolId: pool.id, personId: applicant.id });
+    expect(await sideSignals()).toEqual(before);
+    expect(await t.db.select().from(impressions)).toEqual(shown);
+    await assign(other.id);
+    for (const name of candidateOperations) {
+      const denied = await call(
+        name,
+        name === "add_talent_pool_member" ? watch : { personToken: watch.personToken },
+      );
+      expect(toolErrorEnvelopeOf(denied)?.error.reason).toBe("person_not_found");
+    }
+  } finally {
+    await close();
+  }
+});
+
+it("rejects ambiguous targets, invalid destinations and writes through a read-only key", async () => {
+  const { id: personId, subjectToken: personToken } = await seedPerson("Candidate");
+  const { call, close } = await connectedClient();
+  try {
+    for (const name of candidateOperations) {
+      for (const invalid of [{}, { personToken: "bad" }, { personId, personToken }]) {
+        const result = await call(
+          name,
+          name === "add_talent_pool_member" ? { ...invalid, watchlist: true } : invalid,
+        );
+        expect(result.isError).toBe(true);
+        expect(toolErrorEnvelopeOf(result)).toBeUndefined();
+      }
+    }
+    for (const destination of [
+      {},
+      { watchlist: false },
+      { watchlist: true, poolId: randomUUID() },
+    ]) {
+      const result = await call("add_talent_pool_member", { personToken, ...destination });
+      expect(result.isError).toBe(true);
+      expect(toolErrorEnvelopeOf(result)).toBeUndefined();
+    }
+  } finally {
+    await close();
+  }
+  const reader = await connectedClient(
+    context({
+      credential: { realm: "employer", personId: null, scopes: ["evaluation:read", "pool:read"] },
+    }),
+  );
+  try {
+    for (const name of ["save_candidate_evaluation", "add_talent_pool_member"]) {
+      const denied = await reader.call(
+        name,
+        name === "add_talent_pool_member" ? { personToken, watchlist: true } : { personToken },
+      );
+      expect(toolErrorEnvelopeOf(denied)?.error.reason).toBe("insufficient_scope");
+    }
+  } finally {
+    await reader.close();
+  }
+  expect(await t.db.select().from(talentPools)).toHaveLength(0);
+  expect(await t.db.select().from(candidateEvaluations)).toHaveLength(0);
+});
 describe("list_talent_pools", () => {
   it("returns the organization's pools with aggregates; watchlist included; empty organization → []; no impressions", async () => {
     const { client, close } = await connectedClient();
@@ -503,6 +660,9 @@ describe("only a candidate who surfaced to the caller through a job it can see i
       grade: "A",
       note: "Directly inserted row",
     });
+    const deleted = await seedStranger("Deleted");
+    await t.db.delete(persons).where(eq(persons.id, deleted.id));
+    const stranger = await seedStranger("Not met");
     const rowsBefore = await t.db.select().from(candidateEvaluations);
     for (const personId of [member.id, null]) {
       const { client, close } = await connectedClient(
@@ -533,6 +693,39 @@ describe("only a candidate who surfaced to the caller through a job it can see i
           expect(toolErrorEnvelopeOf(got)).toEqual(toolErrorEnvelopeOf(missingGet));
           expect(got.content).toEqual(missingGet.content);
         }
+
+        const watch = { watchlist: true };
+        const missingAdd = await call(client, "add_talent_pool_member", {
+          ...watch,
+          personToken: absent,
+        });
+        expect(toolErrorEnvelopeOf(missingAdd)?.error).toMatchObject({
+          reason: "person_not_found",
+        });
+        for (const [name, args, missing] of [
+          ["get_candidate_evaluation", {}, missingGet],
+          ["save_candidate_evaluation", { grade: "S" }, missingSave],
+          ["add_talent_pool_member", watch, missingAdd],
+        ] as const) {
+          for (const personToken of [
+            absent,
+            deleted.subjectToken,
+            stranger.subjectToken,
+            metElsewhere.subjectToken,
+            metOnHiddenJob.subjectToken,
+            member.id,
+          ]) {
+            const denied = await call(client, name, { ...args, personToken });
+            expect(denied.structuredContent).toEqual(missing.structuredContent);
+            expect(denied.content).toEqual(missing.content);
+          }
+        }
+        const noPool = await call(client, "add_talent_pool_member", {
+          poolId: randomUUID(),
+          personToken: absent,
+        });
+        expect(toolErrorEnvelopeOf(noPool)?.error.reason).toBe("pool_not_found");
+        expect(await t.db.select().from(talentPools)).toHaveLength(0);
         if (personId === null) {
           // Naming the job's assignee as the viewer does not lend the key their sight.
           const named = await call(client, "get_candidate_evaluation", {
@@ -1167,6 +1360,13 @@ describe("get_candidate_evaluation's requestEvaluations rollup reads with the vi
           await call(client, "get_candidate_evaluation", { personId: rollupFixture.candidate.id }),
         );
         expect(got.requestEvaluations.map((row) => row.requestId)).toEqual(expected);
+        expect(
+          rollupOf(
+            await call(client, "get_candidate_evaluation", {
+              personToken: rollupFixture.candidate.subjectToken,
+            }),
+          ),
+        ).toEqual(got);
       } finally {
         await close();
       }

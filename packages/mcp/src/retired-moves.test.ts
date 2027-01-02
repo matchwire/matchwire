@@ -85,6 +85,26 @@ function breaking(population: readonly Move[], breaks: (move: Move) => boolean):
     .sort();
 }
 
+/** Optional fields may form one required choice. Exercise the tool's real validation. */
+function requiresOneCandidate({ tool, inputKeys }: Move): boolean {
+  const names = inputKeys
+    .filter((key) => PERSON_KEY.test(key) && !ACTING_PERSON.includes(key))
+    .sort();
+  if (names.join(",") !== "personId,personToken") return false;
+  const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const parse = (target: Record<string, unknown>) => {
+    const input = z
+      .object(tool.inputSchema)
+      .parse({ ...("poolId" in tool.inputSchema ? { poolId: id } : {}), ...target });
+    return tool.refineInput?.(input) ?? input;
+  };
+  expect(parse({ personId: id })).toMatchObject({ personId: id });
+  expect(parse({ personToken: id })).toMatchObject({ personToken: id });
+  expect(() => parse({})).toThrow(z.ZodError);
+  expect(() => parse({ personId: id, personToken: id })).toThrow(z.ZodError);
+  return true;
+}
+
 describe("moves that the tool registry must not offer", () => {
   const peopleReads = employer("read").filter((move) =>
     move.outputKeys.some((key) => PERSON_KEY.test(key)),
@@ -92,7 +112,10 @@ describe("moves that the tool registry must not offer", () => {
 
   it("a company reads people only from something it already holds, never from the market (ADR-0134, ADR-0139)", () => {
     expect(
-      breaking(peopleReads, (move) => !move.required.some((key) => REFERENCE.test(key))),
+      breaking(
+        peopleReads,
+        (move) => !move.required.some((key) => REFERENCE.test(key)) && !requiresOneCandidate(move),
+      ),
       "employer-side people search (ADR-0134) and the platform-wide candidate lists (ADR-0139) are retired: " +
         "a read that returns people requires a job, pool, thread, candidacy, evaluation request or person",
     ).toEqual([
@@ -115,7 +138,9 @@ describe("moves that the tool registry must not offer", () => {
     expect(
       breaking(
         employer("write", "pool"),
-        (move) => !move.required.some((key) => key === "personId" || key === "personToken"),
+        (move) =>
+          !move.required.some((key) => key === "personId" || key === "personToken") &&
+          !requiresOneCandidate(move),
       ),
       "talent-pool auto rules are retired (ADR-0141): a pool write requires the one person that it moves",
     ).toEqual([]);

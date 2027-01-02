@@ -1,24 +1,26 @@
 {
   "name": "get_candidate_evaluation",
   "title": "Get candidate evaluation",
-  "description": "Read the company's quick grade and note separately from up to 50 visible request evaluations, newest first. Only full staff members can read candidates matched to or interested in a visible job. Assignee restrictions apply and agreed terms follow role access. Other candidates look missing. A first save sets evaluated true even without grade or note. Reading records no impression.",
+  "description": "Read the company grade and note separately from up to 50 visible request evaluations, newest first. Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. Candidates you cannot see through a job look missing. Even an empty save counts. No impression is logged.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "personId": {
+        "description": "ID from list_talent_pool_members or list_pipeline_candidacies.",
         "type": "string",
-        "format": "uuid",
-        "description": "Candidate ID from list_talent_pool_members members[].personId or list_pipeline_candidacies candidacies[].personId."
+        "format": "uuid"
+      },
+      "personToken": {
+        "description": "Candidate token, distinct from a person ID.",
+        "type": "string",
+        "format": "uuid"
       },
       "viewerPersonId": {
-        "description": "Viewer ID. Omit on a personal connection. For a company key, ask the company for the staff ID. No tool lists all members. Omitting it on a company key or naming an evaluator returns no request evaluations.",
+        "description": "Omit on personal connections. Company keys need a staff ID from the company to see request evaluations. Evaluators see none.",
         "type": "string",
         "format": "uuid"
       }
     },
-    "required": [
-      "personId"
-    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "outputSchema": {
