@@ -1,4 +1,4 @@
-# Grype suppression ledger (ADR-0040).
+# Grype suppression ledger.
 #
 # The supply-chain workflow fails on High+ findings that have a published fix
 # (fail-build: true, only-fixed: true, severity-cutoff: high). An entry here is

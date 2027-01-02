@@ -141,7 +141,7 @@ export function parseTimes(raw: string): Times {
 }
 
 const PLACES =
-  "  A bump moves three places to one release: the development dependency (package.json and the lockfile); the `ref:` lines of apm.yml, with what `apm install` then writes (apm.lock.yaml and the placed skills and hooks); and the `uses:` pins of the workflows that call the public repository's. Renovate moves the first and the third and does not read the second (ADR-0250).";
+  "  A bump moves three places to one release: the development dependency (package.json and the lockfile); the `ref:` lines of apm.yml, with what `apm install` then writes (apm.lock.yaml and the placed skills and hooks); and the `uses:` pins of the workflows that call the public repository's. Renovate moves the first and the third and does not read the second.";
 
 /**
  * The verdict. Pure: `now` is injected so both sides of the limit are

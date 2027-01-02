@@ -102,7 +102,7 @@ dev:
 # the EE reads, and writes MW_EE_MODULE / MW_EE_WEB_MODULE as a marked block in
 # the existing .env (never creates one, ADR-0125). `just dev` then boots EE and
 # /api/health answers edition "ee". The pinned lines never commit — lefthook's
-# ee-pin and `pnpm ee-pin:check` refuse them (ADR-0248). Body: scripts/ee-dev.mjs.
+# ee-pin and `pnpm ee-pin:check` refuse them. Body: scripts/ee-dev.mjs.
 ee-dev path:
     node scripts/ee-dev.mjs on {{quote(path)}}
 
@@ -184,7 +184,7 @@ test-e2e:
 test-vrt:
     WEB_E2E_PORT={{web_port}} pnpm --filter @matchwire/web-e2e test:vrt
 
-# Deploy the skills and hooks of the harness/ apm package with `apm install` (ADR-0053)
+# Deploy the skills and hooks of the harness/ apm package with `apm install`
 sync:
     pnpm agents:sync
 
@@ -241,7 +241,7 @@ worktree name branch="":
 # already current, so run it unconditionally.
 #
 # A checkout too old to hold the script holds no such recipe either; the entry
-# that repairs it runs the script straight from origin/main (ADR-0179).
+# that repairs it runs the script straight from origin/main.
 main-sync:
     @node packages/harness/src/sync-main-checkout.mjs
 
@@ -275,7 +275,7 @@ progress-compact:
 # of `gh stack submit`: Railway clones a PR environment whole only for a PR
 # opened on the default branch, so every layer opens there as a draft, upper
 # layers are retargeted onto their parents once Railway has cloned them, and
-# `gh stack link --open` forms the stack last (ADR-0150).
+# `gh stack link --open` forms the stack last.
 open-stack *args:
     node packages/harness/src/open-stack.mjs {{args}}
 

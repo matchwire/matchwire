@@ -57,7 +57,7 @@ through. Reading the guard alone cannot show what it misses.
 
 Try at least these cases:
 
-- Use the spelling in the code, even if the ADR spells it differently.
+- Use the spelling in the code.
 - Rename a field that the caller can rename.
 - Widen a container one level below the assertion.
 - Try each case the guard says another check covers.
@@ -65,7 +65,7 @@ Try at least these cases:
 ### The author added or changed a test
 
 Break the behaviour each test claims to protect. Ask two questions
-about that same fault (ADR-0264).
+about that same fault.
 
 1. **Did the test miss it?** Report a test that still passes.
 2. **Does an existing check already catch it?** Report duplicate coverage.
@@ -84,7 +84,7 @@ confirm it fails.
 
 Read the row for each test in the PR body. Compare it with the retirement
 rules that `AGENTS.md` names. Include any tests the author combined or
-moved to a lower layer. Use the PR's CI run to settle the rest (ADR-0264).
+moved to a lower layer. Use the PR's CI run to settle the rest.
 
 ## Report the findings
 

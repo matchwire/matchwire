@@ -72,7 +72,7 @@ try {
 const { prefix, carryOver } = config.worktree;
 if (carryOver.includes(LEDGER_NAME)) {
   console.error(
-    `worktree-create: ${HARNESS_CONFIG_FILE}: worktree.carryOver must not list ${LEDGER_NAME} — the main worktree's ledger is carried by rule (docs/decisions/0110)`,
+    `worktree-create: ${HARNESS_CONFIG_FILE}: worktree.carryOver must not list ${LEDGER_NAME} — new worktrees automatically copy it from the main worktree if it exists`,
   );
   process.exit(1);
 }
@@ -163,7 +163,7 @@ if (owned?.reused) {
       }
     } else if (item === ".env") {
       console.error(
-        `worktree-create: no .env in ${process.cwd()} — nothing to carry over, so ${worktreePath} gets none either. Automation never creates one (docs/decisions/0125); run \`just install\` in the main checkout if you want it. Continuing.`,
+        `worktree-create: no .env in ${process.cwd()} — nothing to carry over, so ${worktreePath} gets none either. Automation never creates one; run \`just install\` in the main checkout if you want it. Continuing.`,
       );
     } else {
       console.error(

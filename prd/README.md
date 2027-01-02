@@ -7,7 +7,7 @@ changes. Each spec describes how to implement and verify one change.
 
 This directory holds no PRD. Maintainers keep them in a separate
 repository, as [spec-driven development](../docs/spec-driven-development.md#product-prds-initiative-level)
-describes (ADR-0051). Contributors describe the behavior and show
+describes. Contributors describe the behavior and show
 their results in the [PR template](../.github/PULL_REQUEST_TEMPLATE.md).
 `pnpm specs:check` refuses every file here except this README and
 `_template.md`.

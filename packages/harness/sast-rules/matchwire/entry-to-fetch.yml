@@ -15,7 +15,7 @@ rules:
     message: >-
       A React Router loader or action, or an MCP tool handler, passes its input to fetch() in
       the same function. Fetch through guardedFetch from @matchwire/vc or build the URL from a
-      constant (ADR-0039).
+      constant.
     pattern-sources:
       - patterns:
           - pattern-either:

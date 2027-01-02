@@ -158,7 +158,7 @@ export const patchComment = ({ repo, number, head, commit, run }) =>
     `The update reader's patch is on this branch as commit ${commit}.`,
     "",
     `- The reader's run: https://github.com/${repo}/actions/runs/${run}`,
-    "- From here on this pull request merges only when the maintainer merges it in person: the automatic merge refuses a pull request that carries this commit (ADR-0209).",
+    "- From here on this pull request merges only when the maintainer merges it in person: the automatic merge refuses a pull request that carries this commit.",
     `- The reader's reason is in that run's artifact \`${pairArtifactName(number, head)}\`.`,
   ].join("\n");
 

@@ -81,7 +81,7 @@ test("rotates oldest lines into the archive and keeps a headed tail", () => {
 
   const live = ledger(dir);
   const liveLines = live.trimEnd().split("\n");
-  assert.match(liveLines[0], /^\[ledger\] rolling tail \(ADR-0110\)/);
+  assert.match(liveLines[0], /^\[ledger\] rolling tail — full history: PROGRESS-archive\.md/);
   const archive = readFileSync(join(dir, "PROGRESS-archive.md"), "utf8");
   // Archive + live tail reconstruct the original, in order, nothing lost.
   assert.equal(`${archive}${liveLines.slice(1).join("\n")}\n`, `${lines.join("\n")}\n`);

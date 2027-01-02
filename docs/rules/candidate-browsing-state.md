@@ -1,7 +1,7 @@
 # Candidate browsing-state defaults
 
 On the candidate's conditions page, use only choices the candidate saved.
-Keep selection separate from how you display the options (ADR-0232).
+Keep selection separate from how you display the options.
 
 ## What should the page show when it opens?
 

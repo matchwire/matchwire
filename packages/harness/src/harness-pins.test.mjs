@@ -44,12 +44,12 @@ const RULE_FILES = existsSync(join(ROOT, RULES))
   : [];
 
 const REMEDY =
-  "Move evidence and history into the ADR that the rule cites, or retire a rule. " +
+  "Move evidence and history into the corresponding ADR, or retire a rule. " +
   "Never move the rule itself into an ADR: an ADR is not a place to move a rule to. " +
   "A rule that leaves goes by the order in docs/README.md §Document kinds: a check whose " +
   "error message names the fix, else the rule file of the one surface it binds, and " +
   "AGENTS.md only when it binds every unit. Split a rule file at the budget by surface. " +
-  "Never raise the budget (ADR-0212).";
+  "Never raise the budget.";
 
 const assertFits = (doc) => {
   const bytes = Buffer.byteLength(read(doc), "utf8");

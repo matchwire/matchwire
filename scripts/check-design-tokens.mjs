@@ -898,7 +898,7 @@ function checkThemeColorsInCanon(theme, canon, fail) {
     if (!canon.has(name)) {
       fail(
         CANON_DOC,
-        `--color-${name} in @theme is not in the §3 table — revise the canon first by adding a row to §3 (ADR-0097)`,
+        `--color-${name} in @theme is not in the §3 table — revise the canon first by adding a row to §3`,
       );
     }
   }
@@ -987,7 +987,7 @@ export function checkLedgerNumbering(ledgerText) {
         file: DESIGN_LEDGER,
         line: at[i],
         rule: "ledger-duplicate-number",
-        message: `D-${label} is numbered twice, on line ${at[0]} and line ${at[i]} — every D number in the ledger is unique (ADR-0215, design:check rule 11). Give the later entry the next free number and update the code that cites it`,
+        message: `D-${label} is numbered twice, on line ${at[0]} and line ${at[i]} — every D number in the ledger is unique (design:check rule 11). Give the later entry the next free number and update the code that cites it`,
       });
     }
   }

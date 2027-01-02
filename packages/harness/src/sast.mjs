@@ -253,7 +253,7 @@ export async function ensureBinary({
     const actual = await sha256Of(partial);
     if (actual !== sha256) {
       throw new SastError(
-        `${url} has SHA-256 ${actual}, not the pinned ${sha256} (a moved VERSION needs the release's four digests too, ADR-0039)`,
+        `${url} has SHA-256 ${actual}, not the pinned ${sha256} (a moved VERSION needs the release's four digests too)`,
       );
     }
     chmodSync(partial, 0o755);

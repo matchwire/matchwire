@@ -5,7 +5,7 @@ argument-hint: <bug issue or label URL> [--harness-scope <issue or label URL>] [
 disable-model-invocation: false
 ---
 
-The maintainer starts this sweep by hand (ADR-0223). The daily `Quality writer`
+The maintainer starts this sweep by hand. The daily `Quality writer`
 job of `harness-tests.yml` files what the daily run diagnoses, and a CI job
 files the red jobs of `main` under the label `main-red`. This sweep diagnoses a local
 record or what those jobs left pending. The commands and contracts are in

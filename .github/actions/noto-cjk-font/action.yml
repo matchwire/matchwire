@@ -4,7 +4,7 @@ description: >-
   the CJK font Chromium falls back to inside monospace text and, outside the VRT
   fontconfig, in the sans-serif stack. Each comes from the cache, or from the
   Ubuntu pool when the cached file does not match the checksum below, and both
-  are installed only once they match (ADR-0040).
+  are installed only once they match.
 runs:
   using: composite
   steps:

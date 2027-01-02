@@ -19,16 +19,16 @@ added, or the existing check that already fails on it, keeps it out.
 
 - Replay synthetic logical traces through the isolated real MCP world, and
   keep credentials and raw responses out of every artifact: no raw
-  observation, provider output, header or storage state persists (ADR-0224).
+  observation, provider output, header or storage state persists.
 - Let the daily `Quality writer` job of `harness-tests.yml` file what the
   daily quality run diagnoses, and let `main-reds.yml` file the red jobs of
-  `main` once a day (ADR-0262).
+  `main` once a day.
 - Start `sweep-quality-issues` by hand for a local record or a pending
   finding. Give the exact `quality-bug` label URL or the URL of an issue
   with that label. The sweep does its own selection, repair and replay.
-  No other skill carries these issues (ADR-0223).
+  No other skill carries these issues.
 - Count new bug and harness repairs together. Resume owned work first.
   After merge, keep the issue pending until the sweep verifies the fix
-  against every original record on the merged revision (ADR-0223).
+  against every original record on the merged revision.
 - Never read a daily count of zero findings as "no defect": the count cannot
-  tell a product with no defects from a search that cannot see them (ADR-0224).
+  tell a product with no defects from a search that cannot see them.

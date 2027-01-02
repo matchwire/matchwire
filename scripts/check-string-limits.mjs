@@ -212,7 +212,7 @@ function recordOverBudgetViolations(perFile, baseline, violations) {
         message:
           `${findings.length} unbounded boundary z.string()/z.email()/z.url() call(s), over the baseline ` +
           `of ${budget} — chain .max(<constant>) or write ` +
-          "`// unbounded-string: <reason>` (ADR-0153)",
+          "`// unbounded-string: <reason>`",
       });
     }
   }

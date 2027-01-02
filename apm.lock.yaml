@@ -88,21 +88,21 @@ dependencies:
   - .codex/hooks/harness/scripts/post-write.mjs
   - .codex/hooks/harness/scripts/stop-gate.mjs
   deployed_file_hashes:
-    .agents/skills/add-adr/SKILL.md: sha256:ad77d5c351402f062e0bfce95a56ba705aa2ccb9164ba0962bc853ab3abdb4ec
-    .agents/skills/agent-runtime/SKILL.md: sha256:87d51a25379b9298066253feef4f489cbd55506127a23fd33118ea2bfe43a800
-    .agents/skills/apply-update-verdicts/SKILL.md: sha256:96d0183c3bfb0248d305208889989486067872722e0208da6aa3b1ac0dd7f48b
+    .agents/skills/add-adr/SKILL.md: sha256:051bb177f13e0b67a54ff4b3d7d56f63c1ad691971af11d8ecc272e46e63f304
+    .agents/skills/agent-runtime/SKILL.md: sha256:bc40df8ac76aa4bd86871c429ff2d13689c4963719de6da2d5a72c45cd7c2e5b
+    .agents/skills/apply-update-verdicts/SKILL.md: sha256:6394ea4e6552604292b520fa5393d042a064e46fb11742b3acffee075274bfe2
     .agents/skills/compound-learning/SKILL.md: sha256:55fd3a7aceb3e0a3042b86d76b3b86bbfcee659569bdd5512f580f55172ebc8d
-    .agents/skills/reconcile-schedules/SKILL.md: sha256:06a9d4bc9b295fc7c9067bb4549cbb65ee0407d8fac81cd30a04e3bafd5a7fe3
-    .agents/skills/reconcile-schedules/agents/openai.yaml: sha256:a4cc7ae4672210a58c24478ec85bbc5278b6dc94127ad90eb4289c91401a6f28
-    .agents/skills/repair-main-reds/SKILL.md: sha256:e7c8a30b94b41249d800fcbd82f4f42b0ef5d55cce937bd261e3f87a8cbc008f
-    .agents/skills/review/SKILL.md: sha256:ad492765a60df4770e3cea6ff3fafaec61e2aa5fd709c3a9dd4268f531a79f84
-    .agents/skills/ship-issue/SKILL.md: sha256:7e0eb44ced589bd52f7de2e720eccc276b7d7951831856e7fef0b1e415e83e3f
-    .agents/skills/ship-issue/references/DELIVERY.md: sha256:aee23d92f223fc312bd4dfcbeea8327a5a7c0ea9f8c42ed5e28e2ea8b563972b
-    .agents/skills/ship-issue/references/ISSUES.md: sha256:d68cdcc04229879c8004d31d4575bfc8698a1b00e677775a119beba1c706908c
-    .agents/skills/spec/SKILL.md: sha256:37201423b942bfd6bebe4d2e6aaa955bb8adb4491da33577b830549b5e690d53
-    .agents/skills/sweep-quality-issues/SKILL.md: sha256:3eaed7ead567de32ca4b45714f5e36f76d3c787078026ce66cff790cc8dd8da1
-    .agents/skills/unit/SKILL.md: sha256:033bc0ac727c2e4274a69aa09dbda4a1747dcbbf8ca6b37a70dd8b8bdca20745
-    .agents/skills/verify/SKILL.md: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
+    .agents/skills/reconcile-schedules/SKILL.md: sha256:3a4de6463e6aea766a0e96ea6db30c2149b07e5158b0a9d9b4fb33f7577958f9
+    .agents/skills/reconcile-schedules/agents/openai.yaml: sha256:e7421309c5823573af26207f81b5ba38f54039589b263eed589e61430b1bfc96
+    .agents/skills/repair-main-reds/SKILL.md: sha256:17c4b90d8ee3a64103f0fcda0968906e7891ef1f0ea6b360cc7b69d06254ce17
+    .agents/skills/review/SKILL.md: sha256:0d9e99391f9058d57f439676ab9ed904da510dc9d112d1993ec118508ce65b2a
+    .agents/skills/ship-issue/SKILL.md: sha256:10f0590ed719706890817eb43fffbae55d381dd576ef499d70761c8f8923fa93
+    .agents/skills/ship-issue/references/DELIVERY.md: sha256:a59f94d443d0da018b794ae34403d8512c6616f8857ba09668fb2f832615422a
+    .agents/skills/ship-issue/references/ISSUES.md: sha256:d444e2c343188f3bf11ad4f90d36b843260cccee270bd1dd2e3d38c430bd4f0f
+    .agents/skills/spec/SKILL.md: sha256:49740ba52eb21822cdc2543a96dde75788b7a09bc57c1ce9378b2121e0d1bbe9
+    .agents/skills/sweep-quality-issues/SKILL.md: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
+    .agents/skills/unit/SKILL.md: sha256:92d9d215242e12837f0ea91c52d84db64a71282d17e88ae0085f20e0287026c3
+    .agents/skills/verify/SKILL.md: sha256:970fa116702f51a9665ba3ce37ca0d4976f2626e612fbaf341beb11ae31033b1
     .claude/hooks/harness/package.json: sha256:8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
     .claude/hooks/harness/scripts/deps-marker.mjs: sha256:6820b22cd4e91a56851b933305be227ff8f6bad05061d5e7746df7ad4578209f
     .claude/hooks/harness/scripts/ensure-deps.mjs: sha256:28f5925ad0ef85bead18a958a2ff871ed76489a9a459505175a26493f0ff2918
@@ -115,21 +115,21 @@ dependencies:
     .claude/hooks/harness/scripts/hook-common.mjs: sha256:6c29634181833751e74654013c9b73653e98d198395cf20cc60bec107a2084c3
     .claude/hooks/harness/scripts/post-write.mjs: sha256:3225d6f2a6b11bde68f2c1d437058c41e7ce6231a4582072fd3fd5df8013655b
     .claude/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
-    .claude/skills/add-adr/SKILL.md: sha256:ad77d5c351402f062e0bfce95a56ba705aa2ccb9164ba0962bc853ab3abdb4ec
-    .claude/skills/agent-runtime/SKILL.md: sha256:87d51a25379b9298066253feef4f489cbd55506127a23fd33118ea2bfe43a800
-    .claude/skills/apply-update-verdicts/SKILL.md: sha256:96d0183c3bfb0248d305208889989486067872722e0208da6aa3b1ac0dd7f48b
+    .claude/skills/add-adr/SKILL.md: sha256:051bb177f13e0b67a54ff4b3d7d56f63c1ad691971af11d8ecc272e46e63f304
+    .claude/skills/agent-runtime/SKILL.md: sha256:bc40df8ac76aa4bd86871c429ff2d13689c4963719de6da2d5a72c45cd7c2e5b
+    .claude/skills/apply-update-verdicts/SKILL.md: sha256:6394ea4e6552604292b520fa5393d042a064e46fb11742b3acffee075274bfe2
     .claude/skills/compound-learning/SKILL.md: sha256:55fd3a7aceb3e0a3042b86d76b3b86bbfcee659569bdd5512f580f55172ebc8d
-    .claude/skills/reconcile-schedules/SKILL.md: sha256:06a9d4bc9b295fc7c9067bb4549cbb65ee0407d8fac81cd30a04e3bafd5a7fe3
-    .claude/skills/reconcile-schedules/agents/openai.yaml: sha256:a4cc7ae4672210a58c24478ec85bbc5278b6dc94127ad90eb4289c91401a6f28
-    .claude/skills/repair-main-reds/SKILL.md: sha256:e7c8a30b94b41249d800fcbd82f4f42b0ef5d55cce937bd261e3f87a8cbc008f
-    .claude/skills/review/SKILL.md: sha256:ad492765a60df4770e3cea6ff3fafaec61e2aa5fd709c3a9dd4268f531a79f84
-    .claude/skills/ship-issue/SKILL.md: sha256:7e0eb44ced589bd52f7de2e720eccc276b7d7951831856e7fef0b1e415e83e3f
-    .claude/skills/ship-issue/references/DELIVERY.md: sha256:aee23d92f223fc312bd4dfcbeea8327a5a7c0ea9f8c42ed5e28e2ea8b563972b
-    .claude/skills/ship-issue/references/ISSUES.md: sha256:d68cdcc04229879c8004d31d4575bfc8698a1b00e677775a119beba1c706908c
-    .claude/skills/spec/SKILL.md: sha256:37201423b942bfd6bebe4d2e6aaa955bb8adb4491da33577b830549b5e690d53
-    .claude/skills/sweep-quality-issues/SKILL.md: sha256:3eaed7ead567de32ca4b45714f5e36f76d3c787078026ce66cff790cc8dd8da1
-    .claude/skills/unit/SKILL.md: sha256:033bc0ac727c2e4274a69aa09dbda4a1747dcbbf8ca6b37a70dd8b8bdca20745
-    .claude/skills/verify/SKILL.md: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
+    .claude/skills/reconcile-schedules/SKILL.md: sha256:3a4de6463e6aea766a0e96ea6db30c2149b07e5158b0a9d9b4fb33f7577958f9
+    .claude/skills/reconcile-schedules/agents/openai.yaml: sha256:e7421309c5823573af26207f81b5ba38f54039589b263eed589e61430b1bfc96
+    .claude/skills/repair-main-reds/SKILL.md: sha256:17c4b90d8ee3a64103f0fcda0968906e7891ef1f0ea6b360cc7b69d06254ce17
+    .claude/skills/review/SKILL.md: sha256:0d9e99391f9058d57f439676ab9ed904da510dc9d112d1993ec118508ce65b2a
+    .claude/skills/ship-issue/SKILL.md: sha256:10f0590ed719706890817eb43fffbae55d381dd576ef499d70761c8f8923fa93
+    .claude/skills/ship-issue/references/DELIVERY.md: sha256:a59f94d443d0da018b794ae34403d8512c6616f8857ba09668fb2f832615422a
+    .claude/skills/ship-issue/references/ISSUES.md: sha256:d444e2c343188f3bf11ad4f90d36b843260cccee270bd1dd2e3d38c430bd4f0f
+    .claude/skills/spec/SKILL.md: sha256:49740ba52eb21822cdc2543a96dde75788b7a09bc57c1ce9378b2121e0d1bbe9
+    .claude/skills/sweep-quality-issues/SKILL.md: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
+    .claude/skills/unit/SKILL.md: sha256:92d9d215242e12837f0ea91c52d84db64a71282d17e88ae0085f20e0287026c3
+    .claude/skills/verify/SKILL.md: sha256:970fa116702f51a9665ba3ce37ca0d4976f2626e612fbaf341beb11ae31033b1
     .codex/hooks/harness/package.json: sha256:8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
     .codex/hooks/harness/scripts/deps-marker.mjs: sha256:6820b22cd4e91a56851b933305be227ff8f6bad05061d5e7746df7ad4578209f
     .codex/hooks/harness/scripts/ensure-deps.mjs: sha256:28f5925ad0ef85bead18a958a2ff871ed76489a9a459505175a26493f0ff2918
@@ -144,7 +144,7 @@ dependencies:
     .codex/hooks/harness/scripts/stop-gate.mjs: sha256:1e08743b6399a46d34d315019d4c1b8ecb2ea73fe540f43557da504723c0d091
   source: local
   local_path: ./harness
-  content_hash: sha256:e9656733078b87eebda559c55193a8d3cbb041f74b751c0e8741508c310f6a92
+  content_hash: sha256:f8109bfa530afad612177a2249a98ac537f2f6270d6f1668f08d43c1724857e2
 deployments:
 - kind: project-relative
   target: claude
@@ -271,7 +271,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:ad77d5c351402f062e0bfce95a56ba705aa2ccb9164ba0962bc853ab3abdb4ec
+  content_hash: sha256:051bb177f13e0b67a54ff4b3d7d56f63c1ad691971af11d8ecc272e46e63f304
 - kind: project-relative
   target: claude
   value: .claude/skills/agent-runtime
@@ -289,7 +289,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:87d51a25379b9298066253feef4f489cbd55506127a23fd33118ea2bfe43a800
+  content_hash: sha256:bc40df8ac76aa4bd86871c429ff2d13689c4963719de6da2d5a72c45cd7c2e5b
 - kind: project-relative
   target: claude
   value: .claude/skills/apply-update-verdicts
@@ -307,7 +307,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:96d0183c3bfb0248d305208889989486067872722e0208da6aa3b1ac0dd7f48b
+  content_hash: sha256:6394ea4e6552604292b520fa5393d042a064e46fb11742b3acffee075274bfe2
 - kind: project-relative
   target: claude
   value: .claude/skills/compound-learning
@@ -343,7 +343,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:06a9d4bc9b295fc7c9067bb4549cbb65ee0407d8fac81cd30a04e3bafd5a7fe3
+  content_hash: sha256:3a4de6463e6aea766a0e96ea6db30c2149b07e5158b0a9d9b4fb33f7577958f9
 - kind: project-relative
   target: claude
   value: .claude/skills/reconcile-schedules/agents/openai.yaml
@@ -352,7 +352,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:a4cc7ae4672210a58c24478ec85bbc5278b6dc94127ad90eb4289c91401a6f28
+  content_hash: sha256:e7421309c5823573af26207f81b5ba38f54039589b263eed589e61430b1bfc96
 - kind: project-relative
   target: claude
   value: .claude/skills/repair-main-reds
@@ -370,7 +370,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:e7c8a30b94b41249d800fcbd82f4f42b0ef5d55cce937bd261e3f87a8cbc008f
+  content_hash: sha256:17c4b90d8ee3a64103f0fcda0968906e7891ef1f0ea6b360cc7b69d06254ce17
 - kind: project-relative
   target: claude
   value: .claude/skills/review
@@ -388,7 +388,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:ad492765a60df4770e3cea6ff3fafaec61e2aa5fd709c3a9dd4268f531a79f84
+  content_hash: sha256:0d9e99391f9058d57f439676ab9ed904da510dc9d112d1993ec118508ce65b2a
 - kind: project-relative
   target: claude
   value: .claude/skills/ship-issue
@@ -406,7 +406,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:7e0eb44ced589bd52f7de2e720eccc276b7d7951831856e7fef0b1e415e83e3f
+  content_hash: sha256:10f0590ed719706890817eb43fffbae55d381dd576ef499d70761c8f8923fa93
 - kind: project-relative
   target: claude
   value: .claude/skills/ship-issue/references/DELIVERY.md
@@ -415,7 +415,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:aee23d92f223fc312bd4dfcbeea8327a5a7c0ea9f8c42ed5e28e2ea8b563972b
+  content_hash: sha256:a59f94d443d0da018b794ae34403d8512c6616f8857ba09668fb2f832615422a
 - kind: project-relative
   target: claude
   value: .claude/skills/ship-issue/references/ISSUES.md
@@ -424,7 +424,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:d68cdcc04229879c8004d31d4575bfc8698a1b00e677775a119beba1c706908c
+  content_hash: sha256:d444e2c343188f3bf11ad4f90d36b843260cccee270bd1dd2e3d38c430bd4f0f
 - kind: project-relative
   target: claude
   value: .claude/skills/spec
@@ -442,7 +442,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:37201423b942bfd6bebe4d2e6aaa955bb8adb4491da33577b830549b5e690d53
+  content_hash: sha256:49740ba52eb21822cdc2543a96dde75788b7a09bc57c1ce9378b2121e0d1bbe9
 - kind: project-relative
   target: claude
   value: .claude/skills/sweep-quality-issues
@@ -460,7 +460,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:3eaed7ead567de32ca4b45714f5e36f76d3c787078026ce66cff790cc8dd8da1
+  content_hash: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
 - kind: project-relative
   target: claude
   value: .claude/skills/unit
@@ -478,7 +478,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:033bc0ac727c2e4274a69aa09dbda4a1747dcbbf8ca6b37a70dd8b8bdca20745
+  content_hash: sha256:92d9d215242e12837f0ea91c52d84db64a71282d17e88ae0085f20e0287026c3
 - kind: project-relative
   target: claude
   value: .claude/skills/verify
@@ -496,7 +496,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
+  content_hash: sha256:970fa116702f51a9665ba3ce37ca0d4976f2626e612fbaf341beb11ae31033b1
 - kind: project-relative
   target: codex
   value: .agents/skills/add-adr
@@ -514,7 +514,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:ad77d5c351402f062e0bfce95a56ba705aa2ccb9164ba0962bc853ab3abdb4ec
+  content_hash: sha256:051bb177f13e0b67a54ff4b3d7d56f63c1ad691971af11d8ecc272e46e63f304
 - kind: project-relative
   target: codex
   value: .agents/skills/agent-runtime
@@ -532,7 +532,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:87d51a25379b9298066253feef4f489cbd55506127a23fd33118ea2bfe43a800
+  content_hash: sha256:bc40df8ac76aa4bd86871c429ff2d13689c4963719de6da2d5a72c45cd7c2e5b
 - kind: project-relative
   target: codex
   value: .agents/skills/apply-update-verdicts
@@ -550,7 +550,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:96d0183c3bfb0248d305208889989486067872722e0208da6aa3b1ac0dd7f48b
+  content_hash: sha256:6394ea4e6552604292b520fa5393d042a064e46fb11742b3acffee075274bfe2
 - kind: project-relative
   target: codex
   value: .agents/skills/compound-learning
@@ -586,7 +586,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:06a9d4bc9b295fc7c9067bb4549cbb65ee0407d8fac81cd30a04e3bafd5a7fe3
+  content_hash: sha256:3a4de6463e6aea766a0e96ea6db30c2149b07e5158b0a9d9b4fb33f7577958f9
 - kind: project-relative
   target: codex
   value: .agents/skills/reconcile-schedules/agents/openai.yaml
@@ -595,7 +595,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:a4cc7ae4672210a58c24478ec85bbc5278b6dc94127ad90eb4289c91401a6f28
+  content_hash: sha256:e7421309c5823573af26207f81b5ba38f54039589b263eed589e61430b1bfc96
 - kind: project-relative
   target: codex
   value: .agents/skills/repair-main-reds
@@ -613,7 +613,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:e7c8a30b94b41249d800fcbd82f4f42b0ef5d55cce937bd261e3f87a8cbc008f
+  content_hash: sha256:17c4b90d8ee3a64103f0fcda0968906e7891ef1f0ea6b360cc7b69d06254ce17
 - kind: project-relative
   target: codex
   value: .agents/skills/review
@@ -631,7 +631,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:ad492765a60df4770e3cea6ff3fafaec61e2aa5fd709c3a9dd4268f531a79f84
+  content_hash: sha256:0d9e99391f9058d57f439676ab9ed904da510dc9d112d1993ec118508ce65b2a
 - kind: project-relative
   target: codex
   value: .agents/skills/ship-issue
@@ -649,7 +649,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:7e0eb44ced589bd52f7de2e720eccc276b7d7951831856e7fef0b1e415e83e3f
+  content_hash: sha256:10f0590ed719706890817eb43fffbae55d381dd576ef499d70761c8f8923fa93
 - kind: project-relative
   target: codex
   value: .agents/skills/ship-issue/references/DELIVERY.md
@@ -658,7 +658,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:aee23d92f223fc312bd4dfcbeea8327a5a7c0ea9f8c42ed5e28e2ea8b563972b
+  content_hash: sha256:a59f94d443d0da018b794ae34403d8512c6616f8857ba09668fb2f832615422a
 - kind: project-relative
   target: codex
   value: .agents/skills/ship-issue/references/ISSUES.md
@@ -667,7 +667,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:d68cdcc04229879c8004d31d4575bfc8698a1b00e677775a119beba1c706908c
+  content_hash: sha256:d444e2c343188f3bf11ad4f90d36b843260cccee270bd1dd2e3d38c430bd4f0f
 - kind: project-relative
   target: codex
   value: .agents/skills/spec
@@ -685,7 +685,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:37201423b942bfd6bebe4d2e6aaa955bb8adb4491da33577b830549b5e690d53
+  content_hash: sha256:49740ba52eb21822cdc2543a96dde75788b7a09bc57c1ce9378b2121e0d1bbe9
 - kind: project-relative
   target: codex
   value: .agents/skills/sweep-quality-issues
@@ -703,7 +703,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:3eaed7ead567de32ca4b45714f5e36f76d3c787078026ce66cff790cc8dd8da1
+  content_hash: sha256:8816b49468d7e76a66a3e1c6cd29e40c858fd5e2dfe6c1f0cb3868389fceec19
 - kind: project-relative
   target: codex
   value: .agents/skills/unit
@@ -721,7 +721,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:033bc0ac727c2e4274a69aa09dbda4a1747dcbbf8ca6b37a70dd8b8bdca20745
+  content_hash: sha256:92d9d215242e12837f0ea91c52d84db64a71282d17e88ae0085f20e0287026c3
 - kind: project-relative
   target: codex
   value: .agents/skills/verify
@@ -739,7 +739,7 @@ deployments:
   owners:
   - ./harness
   active_owner: ./harness
-  content_hash: sha256:6bae15470bf3448149afb0bbcb9d3b873582f7d5747bdb5097f579eaf47ea086
+  content_hash: sha256:970fa116702f51a9665ba3ce37ca0d4976f2626e612fbaf341beb11ae31033b1
 - kind: project-relative
   target: codex
   value: .codex/hooks/harness/package.json

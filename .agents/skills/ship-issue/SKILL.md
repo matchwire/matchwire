@@ -28,7 +28,7 @@ required rule is missing, explain the gap and stop before acting.
 If `AGENTS.md` selects an external plan policy, use it for all plan
 operations and public evidence. Otherwise keep plans local.
 
-Start from one of these two inputs (ADR-0075):
+Start from one of these two inputs:
 
 - **An issue of this repository.** Its branch is
   `feature/gh-<repository id>-<number>`. The PR refers to the issue.
@@ -72,7 +72,7 @@ Run these checks before **every push** on **every layer**.
   that run of `pnpm check` to pass locally before opening the PR.
 - **Stack.** Run the full check once on the top layer. CI checks every
   layer. Only a stack can open before the full run passes. Keep it held
-  under step 6 while judgement finishes (ADR-0227).
+  under step 6 while judgement finishes.
 - **Update to an open PR.** After the checks for every push, leave the
   remaining checks to CI.
 
@@ -124,22 +124,21 @@ Immediately before creation, run `git fetch origin` and bring `main` in.
   carries rewritten commits. Run `git merge --signoff origin/main` and
   push as usual. After a conflict, finish with `git commit -s`, because
   the DCO check reads the merge commit too. The squash leaves no merge
-  commit on `main` (ADR-0060).
+  commit on `main`.
 
 For an issue, write `Refs #<number>` in the body. The merge owner closes
 the issue once its checks after the merge pass (`ISSUES.md` §Finish a unit).
 
 - **One PR.** Use `gh pr create`. If held, use
   `gh pr create --label do-not-merge` in one call. Automerge can beat a
-  later label (ADR-0007).
+  later label.
 - **Several layers.** Open a native GitHub stack. Follow the local rules
   for opening layers and waiting for previews. When held, label the bottom
   PR `do-not-merge` before it becomes ready.
 
 For each layer use the subject of its newest commit. Include
 `Stacked on #<base>` in each child's body. Check each title under step 5,
-then set it with `gh pr edit <n> --title '<title>'` to rerun `PR title`
-(ADR-0007).
+then set it with `gh pr edit <n> --title '<title>'` to rerun `PR title`.
 
 For external plans, recheck the published body under the target's
 rules after creation and edits.
@@ -153,11 +152,10 @@ the handoff. Leave step 7 to the merge owner.
 
 Squash a single PR. For a native stack, wait until every layer is approved
 and green. Merge the whole series asynchronously with
-`automerge-stack.mjs`. A stacked PR cannot merge through `gh pr merge`
-(ADR-0150).
+`automerge-stack.mjs`. A stacked PR cannot merge through `gh pr merge`.
 
 GitHub deletes the merged head branch on every merge path. Never pass
-`--delete-branch` or delete the branch through Git or the API (ADR-0076).
+`--delete-branch` or delete the branch through Git or the API.
 
 For external plans, follow the completion procedure that `AGENTS.md`
 names after confirming every layer merged. Retain the record on partial
@@ -171,14 +169,14 @@ or uncertain outcomes. Resume from it before reporting completion.
   `pnpm exec mw-verify-stack-sync`), even if the sync shows a check mark.
 - **Still `DIRTY` after a force-push, with a clean `git merge-tree`.**
   Clear GitHub's stale state with `gh stack unstack`. The base chain
-  survives (ADR-0150).
+  survives.
 - **`mergeStateStatus` stays `UNKNOWN`.** If checks show only CLA and
   three spaced reads stay unknown, inspect the frozen base with
   `git merge-tree --write-tree <frozen-base> <head>` and
   `git merge-base --is-ancestor <frozen-base> <new-base>`. For a confirmed
   fast-forward, run
   `git push --force-with-lease origin <new-base>:<frozen-base>`.
-  An empty commit cannot repair a frozen base (ADR-0150).
+  An empty commit cannot repair a frozen base.
 
 ## 8. Fix review findings across a stack
 

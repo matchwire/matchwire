@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify a change's behavior by driving a real browser against the running app (ADR-0057)
+description: Verify a change's behavior by driving a real browser against the running app
 argument-hint: <issue number>
 disable-model-invocation: false
 ---
@@ -10,7 +10,7 @@ disable-model-invocation: false
 Read `agent-runtime` and the acceptance criteria of the issue. Try each
 criterion in a real browser and give the evidence to an independent
 reviewer. This walkthrough complements the headless Playwright tests
-that CI requires (ADR-0057).
+that CI requires.
 
 ## 1. Check the edition before you open the browser
 
@@ -32,11 +32,10 @@ Run the commands below from the root of this issue's worktree.
 - **EE.** Stay at the root of the private worktree. Use `just core-checkout`
   to prepare `core-checkout/` inside it. This clones the public repository
   at the tag for the required core version, installs it and sets up its
-  `.env` with `just install` (ADR-0125). The app runs there. The private
+  `.env` with `just install`. The app runs there. The private
   worktree's `just up`, `just dev` and `just urls` target that checkout.
 
-Start only what you need. Run `just up` for data or search changes
-(ADR-0055). Then start `just dev`. It runs until someone stops it, so
+Start only what you need. Run `just up` for data or search changes. Then start `just dev`. It runs until someone stops it, so
 start it detached, with its output in a log and its PID in a file:
 
 ```sh
@@ -48,17 +47,16 @@ echo $! > artifacts/verify/<number>/dev.pid
 The call returns at once and needs no background option of the Bash
 tool, so a child agent uses the same form. The app answers only after
 its first build, which can take minutes. Until then, run the edition
-check below again, and read the log to tell a build from a failure
-(ADR-0211).
+check below again, and read the log to tell a build from a failure.
 
 Each commit in the EE worktree makes the connection to core stale. On a
 stale connection or a marker that names another checkout, `just dev` runs
-`just ee-dev <EE worktree>` again inside `core-checkout/` (ADR-0248).
+`just ee-dev <EE worktree>` again inside `core-checkout/`.
 
 Use `just urls` to find the web and backend URLs. For MCP, append
 `/mcp` to the backend origin for a candidate or `/mcp/org` for company
 staff. Both linked worktrees and `core-checkout/` get ports based on
-their paths (ADR-0071).
+their paths.
 
 Reuse or stop a server **only in this checkout**. Stop the server that
 you started once the verdict is in, with
@@ -112,11 +110,11 @@ Save a screenshot or GIF for each criterion under
 
 Give a fresh subagent the criteria, images and health JSON line from
 step 1. The builder cannot judge their own work. Have the judge report
-pass or fail for each criterion (ADR-0054).
+pass or fail for each criterion.
 
 For UI changes, have the judge also score each item below as pass, fail
 or n-a. These are the items visible in screenshots from
-`docs/design/README.md` §13 (ADR-0097).
+`docs/design/README.md` §13.
 
 1. Amber appears only in the two contexts that §9 permits, with text
    beside it. No count, navigation badge, hover or selected state uses amber.

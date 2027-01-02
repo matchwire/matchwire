@@ -542,7 +542,7 @@ function usage() {
     "usage: REPO=<owner>/<repo> pnpm exec mw-watch-pr <pr-number> " +
       "[--interval-seconds N] [--max-consecutive-errors K] " +
       "[--alive-every-polls M] [--budget-minutes B] [--budget-polls P] [--ack-standing] [--layer-only]\n" +
-      "  the quiet notice (docs/decisions/0087) is set in harness.config.mjs: watch.quietNotice",
+      "  the quiet notice is set in harness.config.mjs: watch.quietNotice",
   );
   process.exit(2);
 }
@@ -825,7 +825,7 @@ function warnLookupFailedOnce(sha) {
     lineageWarned = true;
     speak(
       `watch-pr: warn: workflow-run lookup failed for ${sha ?? "(no head SHA)"} — reading ` +
-        `fossil lineage off the rollup instead (ADR-0007's weaker key: workflow display ` +
+        `fossil lineage off the rollup instead (weaker key: workflow display ` +
         `name + the detailsUrl run id), which sees no run that left no rows`,
     );
   }
@@ -1011,7 +1011,7 @@ function snapshotOf(raw) {
       .map((row) => [
         `${row.name}${row.state}`,
         `excluded deploy-preview status: ${row.name} — state=${row.state} ` +
-          `(ephemeral environment, not a merge-decision input — ADR-0007)`,
+          `(ephemeral environment, not a merge-decision input)`,
       ]),
   );
   // Keyed by lineage, not name: two fossils sharing a check name but coming
@@ -2259,7 +2259,7 @@ for (;;) {
       // can only wait would be the busy loop --ack-standing exists to prevent.
       speak(
         `watch-pr: #${pr} no judged check-runs on this head for ${abstainStreak} polls — ` +
-          `the merge gate abstains here ("${NO_JUDGED_ROWS_REASON}", ADR-0007), so this is NOT ` +
+          `the merge gate abstains here ("${NO_JUDGED_ROWS_REASON}"), so this is NOT ` +
           `a stall and there is nothing to finish; waiting for checks to report`,
       );
     }
@@ -2297,7 +2297,7 @@ for (;;) {
       speak(
         `watch-pr: #${pr} stack ${stackInfo.number} held for ${stackHoldStreak} polls — ` +
           `${stackHold.pr === null ? "" : `#${stackHold.pr} `}${stackHold.reason}; ` +
-          `a native stack merges whole (ADR-0150), so this is NOT a stall and there is nothing ` +
+          `a native stack merges whole, so this is NOT a stall and there is nothing ` +
           `to finish until that layer clears`,
       );
     }
@@ -2340,9 +2340,9 @@ for (;;) {
       speak(
         `watch-pr: #${pr} automerge stalled — ${mergeability}+${APPROVED_LABEL}+all judged checks green but unmerged for ${stallStreak} polls; ` +
           (stackInfo
-            ? `stacked: merge via \`pnpm exec mw-automerge-stack ${pr}\` (ADR-0150)`
+            ? `stacked: merge via \`pnpm exec mw-automerge-stack ${pr}\``
             : snapshot.head
-              ? `merge with \`gh pr merge ${pr} --squash --match-head-commit ${snapshot.head}\` (GitHub deletes the head branch, ADR-0076)`
+              ? `merge with \`gh pr merge ${pr} --squash --match-head-commit ${snapshot.head}\` (GitHub deletes the head branch)`
               : "head unreadable; reread before merging"),
       );
       if (stallAckBudget > 0) {

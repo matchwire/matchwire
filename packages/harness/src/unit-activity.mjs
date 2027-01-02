@@ -689,7 +689,7 @@ export async function observeUnitActivity(argv, read = tryExec, pulls = githubPu
   if (judgement.verdict === "unclaimed") {
     lines.push(
       `UNCLAIMED: no \`chore: claim ${unitKey} build\` commit on any ${prefix}* branch — ` +
-        `work is here and the single-writer gate (docs/decisions/0075) never engaged, so this ` +
+        `work is here and the single-writer gate never engaged, so this ` +
         `unit is NOT free to take over, and no verdict of this command makes it so ` +
         `(carry a repeat into the next maintainer-visible ask, as with a repeating \`unknown\`)`,
       "",
