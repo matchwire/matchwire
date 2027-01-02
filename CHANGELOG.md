@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/matchwire/matchwire/compare/v0.15.0...v0.16.0) (2027-01-02)
+
+
+### Features
+
+* **web:** rebuild the AI connection consent screen ([#179](https://github.com/matchwire/matchwire/issues/179)) ([56b242b](https://github.com/matchwire/matchwire/commit/56b242b83c72c738b8941d0174b1f86d88a488e7))
+
 ## [0.15.0](https://github.com/matchwire/matchwire/compare/v0.14.19...v0.15.0) (2027-01-02)
 
 
