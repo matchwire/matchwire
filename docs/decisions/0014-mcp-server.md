@@ -5,8 +5,9 @@ Status: Accepted (2026-06-23, revised 2027-01-02)
 ## Context
 
 matchwire's thesis is an AI-native medium: the candidate's own AI client and
-the staff member's own AI client call product capabilities over MCP, with the
-same reach the person has in the UI. The protocol implementation must stay
+the staff member's own AI client call product capabilities over MCP, within the
+permissions each person grants. Each action should have the same meaning
+as in the UI. The protocol implementation must stay
 close to the MCP specification while sharing the same identity, authorization,
 tool contracts, and domain choke points across local and network transports.
 
@@ -57,11 +58,11 @@ client accepts.
 revision, or when that line gets an end date. Until one of the two happens the
 server stays on the revisions above.
 
-Tools wrap matchwire capabilities rather than implementing domain behavior. Their
-Zod input/output schemas and the authorization tier each tool requires (read /
-act as the person / revoke-delete) are registered only through the typed
-registry defined by ADR-0073, extending the schema pattern in ADR-0011. The
-OAuth grant and connection settings determine what a connected AI may do.
+Tools call the same domain operations as the web app. Register each tool's
+Zod input and output schemas, category and operation (read or write) in
+the typed registry (ADR-0011, ADR-0073). Both transports check the
+credential for the scope the tool requires. For example, withdrawing a
+document share needs the same write scope as granting it.
 The registry also checks publication. An employer's AI can run selections
 and act toward candidates on a job only while it is published (ADR-0083).
 
@@ -79,11 +80,11 @@ and act toward candidates on a job only while it is published (ADR-0083).
 
 - Product tools live in `packages/mcp`; the dev-support MCP servers in
   `.mcp.json` remain a separate contributor-tooling surface (ADR-0236).
-- Transport adapters do not bypass credential resolution, the authorization
-  tier and connection settings, organization context, disclosure checks, or the
+- Transport adapters do not bypass credential resolution, scope checks,
+  connection settings, organization context, disclosure checks, or the
   typed registry.
-- Streamable HTTP is stateless, so revocation and scope changes take effect on
-  the next request without server-side MCP session state. The entrances take
+- Streamable HTTP is stateless, so the next request sees a revocation.
+  A narrower OAuth approval leaves earlier tokens valid. The entrances take
   `POST` and answer every other method `405`: a server built for one request
   has nobody to send on the stream a `GET` would open, and no session that a
   `DELETE` would end.

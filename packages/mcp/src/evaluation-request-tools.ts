@@ -16,6 +16,7 @@ import {
   MaterialRequestRefusedError,
   readEvaluationRequestCandidate,
   requestEvaluation,
+  requestEvaluationByToken,
   saveEvaluationRequestItemAnswers,
 } from "@matchwire/db";
 import {
@@ -142,15 +143,13 @@ export const requestEvaluationTool = defineTool({
   subject: { field: "requesterPersonId", binding: "ifBoundElseMember" },
   title: "Request a candidate evaluation",
   description:
-    "File one evaluation request: ask a staff member (the evaluator, an org member of your " +
-    "organization) to evaluate 1..100 candidates against one job. One notification goes to the " +
-    "evaluator, in the app and by default by email and push; candidates never see the request. " +
-    "Every candidate starts unevaluated. The request owns its own evaluation, saved on the " +
-    "evaluation page by the evaluator. Only a candidate the organization already met on a " +
-    "job the caller can see (matched to it, or who sent it an interest) can be named. " +
-    "Unknown job, non-member evaluator, or any other candidate refuses the WHOLE request " +
-    "with zero writes; the candidate refuses with `person_not_found`, the same as an id " +
-    "that names no one, one met only on an assignee-only job the caller cannot see included.",
+    "Ask one teammate to evaluate candidates for a job. Pass personIds or personTokens, " +
+    "never both. Get each personToken from list_matched_candidates or list_job_interests. " +
+    "Send 1 to 100 entries including duplicates. Each candidate counts once. " +
+    "A missing or hidden job, a nonmember evaluator or any candidate you cannot see " +
+    "(person_not_found) blocks the whole request. " +
+    "All items start unevaluated. The evaluator gets one notification. " +
+    "Candidates never see the request. Notification failure leaves the request saved.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
@@ -169,9 +168,20 @@ export const requestEvaluationTool = defineTool({
       .array(z.uuid())
       .min(1)
       .max(EVALUATION_REQUEST_ITEMS_MAX)
-      .describe(
-        "Supply 1 to 100 candidate IDs from list_pipeline_candidacies candidacies[].personId for candidates the company has met. Repeated IDs count once.",
-      ),
+      .optional()
+      .describe("IDs from list_pipeline_candidacies or list_talent_pool_members."),
+    personTokens: z.array(z.uuid()).min(1).max(EVALUATION_REQUEST_ITEMS_MAX).optional(),
+  },
+  refineInput(input) {
+    if ((input.personIds === undefined) === (input.personTokens === undefined))
+      throw new z.ZodError([
+        {
+          code: "custom",
+          path: ["personTokens"],
+          message: "Pass either personIds or personTokens.",
+        },
+      ]);
+    return input;
   },
   outputSchema: {
     request: evaluationRequestSchema.describe(
@@ -181,19 +191,17 @@ export const requestEvaluationTool = defineTool({
       .boolean()
       .describe("False when notification failed. The request was saved."),
   },
-  async handler({ jobId, requesterPersonId, evaluatorPersonId, personIds }, ctx) {
+  async handler({ personIds, personTokens, ...input }, ctx) {
     try {
-      const result = await requestEvaluation(
-        ctx.db,
-        employerViewer(ctx.viewer),
-        { personId: ctx.credential.personId },
-        {
-          jobId,
-          requesterPersonId,
-          evaluatorPersonId,
-          personIds,
-        },
-      );
+      const context = employerViewer(ctx.viewer);
+      const viewer = { personId: ctx.credential.personId };
+      const result =
+        personTokens !== undefined
+          ? await requestEvaluationByToken(ctx.db, context, viewer, { ...input, personTokens })
+          : await requestEvaluation(ctx.db, context, viewer, {
+              ...input,
+              personIds: personIds as string[],
+            });
       return {
         request: result.request,
         notificationsPublished: result.notificationsPublished,

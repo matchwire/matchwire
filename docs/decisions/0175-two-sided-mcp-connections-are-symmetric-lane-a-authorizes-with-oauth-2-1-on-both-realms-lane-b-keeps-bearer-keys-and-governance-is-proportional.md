@@ -105,16 +105,21 @@ Five rulings, fixed here as the design premises of the implementing units.
   the evaluator seat can be granted is a second derived list,
   `CORE_EVALUATOR_SEAT_OAUTH_SCOPES`: the scopes of the tools that declare
   `evaluatorSeat` (ADR-0105), pinned by the same census test. The staff
-  consent screen shows such a person those scopes among what the client
-  asked for, and accepting grants exactly those — the authorization server's
-  consent endpoint takes the subset and mints the consent, the token and
-  every refreshed token with it. The seat is read when the screen is drawn
-  and again in front of the consent endpoint, on the page's own post and on
-  a decision posted to the endpoint directly, and the narrower answer
-  decides the grant. Only an admin or a member is read as a full seat.
-  A connection made in the evaluator seat therefore holds that seat's scopes
-  only: after a move to the member seat the hiring team's tools answer
-  `insufficient_scope`, the client asks again, and the full screen is drawn.
+  consent screen offers only the requested scopes available to that
+  person. An evaluator who receives a request for `evaluation:read`,
+  `evaluation:write`, `posting:write` and `offline_access` can approve
+  both evaluation scopes with renewal, or choose **View only** to keep
+  `evaluation:read` and renewal. Neither grants posting rights.
+  With no eligible tool scope, the evaluator can only decline. Renewal
+  alone is insufficient.
+
+  The form binds the choice to the signed request and displayed role.
+  The consent endpoint also checks the current role, including for direct
+  submissions. Only an admin or member has a full seat. A demotion can
+  narrow the grant. A promotion cannot expand the permissions shown on
+  the form or those on an existing token. A client that needs more access
+  can ask for authorization again (ADR-0073).
+
 - **R4 — Governance is proportional.** Governance is personal: issuance is
   the person's own consent; revocation is the person's own settings plus the
   offboarding cascade — employer OAuth tokens are person-bound
@@ -122,9 +127,9 @@ Five rulings, fixed here as the design premises of the implementing units.
   member removal, SCIM deprovisioning, and erasure kill them structurally.
   There is no organization-level governance of agent connections — no
   connection approval workflow, no client allowlist, no admin forced
-  revocation: a staff member's AI inherits exactly that staff member's
-  permissions, and the administrator has no seat between a person and their
-  own AI. Session-issuance controls (the 12h absolute staff session, SSO
+  revocation: the staff member chooses what to grant within their role.
+  The administrator sets the role. Session-issuance controls (the 12h
+  absolute staff session, SSO
   enforcement, TOTP enforcement — ADR-0098) apply to OAuth authorization
   without any additional code, because authorization rides a realm session.
 - **R5 — The consent screen names the realm.** The same email can hold
@@ -169,9 +174,8 @@ ADR-0171 chose when it rejected realm-in-vocabulary.
 - **Organization approval as an issuance gate** — imports a governance ritual
   into every staff member's first connection while the harm model's three
   controls are already satisfied by person-binding, scope ceilings, and the
-  cascade. Rejected: the staff member's AI carries the staff member's own
-  permissions, and no administrator setting is placed between a person and
-  their own AI.
+  cascade. Rejected: the staff member controls the connection within their
+  role. No administrator configures a separate grant.
 
 ## Consequences
 
@@ -190,9 +194,8 @@ ADR-0171 chose when it rejected realm-in-vocabulary.
   ADR-0073's "reuse it or earn its own ADR" clause with its realm decided as
   a literal (ADR-0170); no shared resolver grows realm inference.
 - Organization-level connection governance is a deliberate absence, not an
-  implicit one: a staff member's AI carries that person's permissions and
-  nothing an administrator configures separately, so a request for an
-  admin-scoped agent is a dispute with this ADR, not a missing feature.
+  implicit one: the person's role and the scopes they grant limit their
+  AI. Giving administrators separate control would change this decision.
 
 **Revised 2026-10-08 — lane B is the EE module's.** Lane A is
 unchanged. Lane B's Bearer keys moved to the EE package (`@matchwire/ee`):

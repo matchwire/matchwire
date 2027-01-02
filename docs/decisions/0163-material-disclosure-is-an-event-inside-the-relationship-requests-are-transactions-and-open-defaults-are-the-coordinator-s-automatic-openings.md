@@ -1,4 +1,4 @@
-# 0163 — Material disclosure is an event inside the relationship: requests are transactions, open defaults are the coordinator's automatic openings, and the share verb is bounded by the OAuth tier
+# 0163 — Sharing requests belong to the relationship. Sharing a document through MCP requires material write access
 
 Status: Accepted (2026-08-10). Revised twice on 2026-09-03 and once on 2026-12-28.
 
@@ -110,9 +110,8 @@ engines:
 4. **Explicit grants enter through context only.** The share verb fires from
    the surfaces where the relationship is visible — answering a request, or
    the chat's own materials panel — never from a context-free settings list.
-   The person's own AI enters through the same doors over MCP, under the act
-   tier of its OAuth authorization; there is no separate consent surface for
-   it and no narrower one.
+   The person's own AI uses the same operations over MCP with
+   `material:write`. There is no additional consent prompt.
 5. **A visible decline is the breakwater.** Requests carry origin, requester,
    and timestamps, and both faces read the pair's request history — declined
    included. Rate limiting stays a read-side future option over those same
@@ -309,17 +308,15 @@ coordinator's.
   with the material grant and a subject ask with the subject's own grant —
   the person's own AI grants exactly what the person can grant — and
   `decline_material_request` may decline any ask (a decline is not consent).
-  The candidate's AI needs the act tier to answer.
+  The candidate's AI needs `material:write` for either answer.
 - The MCP twin speaks this layer with four verbs:
-  `request_material` (the employer ask, under the connected staff member's
-  own permissions, like `reply_to_candidate`), `list_material_requests` (the
+  `request_material` (the employer's request, which needs `material:write`
+  within the staff member's role), `list_material_requests` (the
   person's own list), and the candidate answers `share_material` /
   `decline_material_request`. The share choke
   (`fulfillMaterialRequestByGrant`, the same writer the decisions page
   calls) lands the ordinary `company_granted` as the person's act whether or
   not the record already opens the material — "already answered" is read at
-  FILING (principle 2), never at the answer. What the AI may land is decided by
-  the OAuth tier alone: a read-tier credential is refused, an act-tier one
-  grants what the person could grant by hand. Title-wise this IS the
-  decision: open defaults are the coordinator's automatic openings, and the
-  share verb is bounded by the OAuth tier.
+  FILING (principle 2), never at the answer. A client with
+  `material:read` alone can list requests but cannot answer them. A write
+  grant for another category also leaves the client unable to answer.

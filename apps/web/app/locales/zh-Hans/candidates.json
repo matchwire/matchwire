@@ -56,7 +56,7 @@
   },
   "criteria": {
     "basis": "判定所用版本：简报v{briefVersion}・个人资料{profileVersion}・{generatedAt}",
-    "noBrief": "说明尚未填写，暂无判定基准。",
+    "noBrief": "此职位尚未设置见面标准或不再考虑的条件。",
     "noBriefDoor": "填写说明",
     "pending": "判定准备中，将在下次巡查后显示。",
     "profileVersionN": "v{version}",
@@ -149,6 +149,10 @@
     "watchlistRow": "放到手边的人"
   },
   "room": {
+    "briefNotes": {
+      "heading": "内部参考信息来自当前简报v{version}",
+      "talking": "沟通重点与注意事项"
+    },
     "concurrentNote": "{title}的选拔正在进行中",
     "conditionsHeading": "已登记的条件",
     "conditionState": {

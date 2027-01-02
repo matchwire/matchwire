@@ -15,7 +15,7 @@ import { desiredSalariesSchema } from "./salary-rows";
 
 /**
  * The pool faces. `target` = anchored to a job (`job_id` NOT NULL — the table CHECK makes the pairing total),
- * `pool` = long-lived named list, `watchlist` = THE per-organization system saved/interested list (at most one, immutable
+ * `pool` = long-lived named list, `watchlist` = THE per-organization list of saved candidates (at most one, immutable
  * name). Additive-only.
  */
 export const TALENT_POOL_KINDS = ["target", "pool", "watchlist"] as const;
@@ -26,18 +26,16 @@ export const talentPoolKindSchema = z
   .describe("Talent-pool face: target (job-anchored) | pool | watchlist.");
 
 /**
- * How a membership row came to exist: `manual` (a human — direct add or the
- * ★ watchlist toggle) is the whole vocabulary today. The seat stays a
- * vocabulary rather than a constant because ADR-0141's re-entry bar keeps a
- * place for automation that organizes people the organization already met.
- * Additive-only.
+ * A staff member or their AI explicitly adds a candidate to a pool or saves
+ * them to the watchlist. Both record `manual`. The vocabulary is additive
+ * in case automated rules return under ADR-0141.
  */
 export const TALENT_POOL_MEMBER_SOURCES = ["manual"] as const;
 export type TalentPoolMemberSource = (typeof TALENT_POOL_MEMBER_SOURCES)[number];
 /** Validates a membership source at the choke points — the only validator, no PG enum. */
 export const talentPoolMemberSourceSchema = z
   .enum(TALENT_POOL_MEMBER_SOURCES)
-  .describe("Membership provenance: manual (a human's own add).");
+  .describe("A manual addition means a staff member or their AI explicitly added this candidate.");
 
 /**
  * THE reserved watchlist name: `saveTalentPool` refuses it for non-watchlist
@@ -56,7 +54,7 @@ export const talentPoolEntrySchema = z
     id: z.uuid().describe("Pool ID for listing or changing membership."),
     kind: talentPoolKindSchema,
     name: writtenBy("company", z.string()).describe(
-      "The pool's display name (unique per organization).",
+      "The pool's stored name, unique within the organization.",
     ),
     jobId: z
       .uuid()

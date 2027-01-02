@@ -790,7 +790,7 @@ Suppose the stored order for Mina is Design first, Research second and Writing t
 
 Mina can express interest or pass. Each team can see her anonymous profile and compare her preferences with its job. It can propose a job or pass. [What companies can see](https://matchwire.dev/docs/data-protection) explains when more information becomes available.
 
-A round holds up to **20 matches** by default. Jobs without a stored rank follow the ranked ones, oldest recorded match first. If Mina is already in selection at Cedar, neither Cedar job enters a new round. Editing her preferences alone leaves delivered cards in place. Answering one card doesn't refill the round. A new round can start when no match cards remain.
+A round holds up to **20 matches** by default. Jobs without a stored rank follow the ranked ones, oldest recorded match first. If Mina is already in selection at Cedar, neither Cedar job enters a new round. Editing her preferences alone leaves delivered cards in place, unless she changes her intent to one that stops matching. Answering one card doesn't refill the round. A new round can start when no match cards remain.
 
 ## What can keep a job out?
 
@@ -1092,7 +1092,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/get_agreement
 
 Get candidate evaluation
 
-Read the company's quick grade and note separately from up to 50 visible request evaluations, newest first. Only full staff members can read candidates matched to or interested in a visible job. Assignee restrictions apply and agreed terms follow role access. Other candidates look missing. A first save sets evaluated true even without grade or note. Reading records no impression.
+Read the company grade and note separately from up to 50 visible request evaluations, newest first. Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. Candidates you cannot see through a job look missing. Even an empty save counts. No impression is logged.
 
 Rendered entry: https://matchwire.dev/docs/mcp/get_candidate_evaluation
 
@@ -1556,7 +1556,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/list_talent_pool_members
 
 List talent pools
 
-List company talent pools by name, including any interest watchlist, with member, contact and evaluation counts. No personal details or impressions. A null nextCursor marks the last page.
+List company talent pools by name with member, contact and evaluation counts. Find the list shown as People on hand by kind=watchlist, since its stored name differs. No personal details or impressions. A null nextCursor marks the last page.
 
 Rendered entry: https://matchwire.dev/docs/mcp/list_talent_pools
 
@@ -1630,7 +1630,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/add_refusal
 
 Add a talent-pool member
 
-Add one candidate to a pool (including the interest watchlist) with source `manual`: a tool call is the operator's manual act. IDEMPOTENT: an existing membership is returned unchanged (the first add's source is preserved). Only a candidate the organization already met (matched to one of its jobs, or who sent it an interest) can be added; any other `personId` is refused with `person_not_found`, the same as an id that names no one. No notification, interest, or candidate-visible effect can result.
+Add one candidate. Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. Specify poolId or use watchlist: true for People on hand (kind=watchlist). With watchlist: true, the first add creates the list. Only candidates matched to a company job or interested in one qualify. A token or watchlist: true also requires a candidate visible to you through a job. Otherwise you get person_not_found. Repeat adds keep the original source and time. No interest or notification.
 
 Rendered entry: https://matchwire.dev/docs/mcp/add_talent_pool_member
 
@@ -1934,7 +1934,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/reply_to_conversation
 
 Request a candidate evaluation
 
-File one evaluation request: ask a staff member (the evaluator, an org member of your organization) to evaluate 1..100 candidates against one job. One notification goes to the evaluator, in the app and by default by email and push; candidates never see the request. Every candidate starts unevaluated. The request owns its own evaluation, saved on the evaluation page by the evaluator. Only a candidate the organization already met on a job the caller can see (matched to it, or who sent it an interest) can be named. Unknown job, non-member evaluator, or any other candidate refuses the WHOLE request with zero writes; the candidate refuses with `person_not_found`, the same as an id that names no one, one met only on an assignee-only job the caller cannot see included.
+Ask one teammate to evaluate candidates for a job. Pass personIds or personTokens, never both. Get each personToken from list_matched_candidates or list_job_interests. Send 1 to 100 entries including duplicates. Each candidate counts once. A missing or hidden job, a nonmember evaluator or any candidate you cannot see (person_not_found) blocks the whole request. All items start unevaluated. The evaluator gets one notification. Candidates never see the request. Notification failure leaves the request saved.
 
 Rendered entry: https://matchwire.dev/docs/mcp/request_evaluation
 
@@ -1998,7 +1998,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/save_availability
 
 Save a candidate evaluation
 
-Save the company's private quick grade and note for a candidate matched to or interested in a visible job. Use save_evaluation_request_item for a request instead. Omitted fields stay unchanged. Null clears the grade. A changed note allows 300 characters. No edit history is kept. A first save counts even with empty fields. Identical saves change nothing. Other candidates look missing. No interest, candidate-visible change or notification results.
+Save a private grade and note. Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. Candidates you cannot see through a job look missing. Omitted fields stay unchanged. Null clears the grade. Changed notes allow 300 characters. Even an empty first save counts. No edit history, interest or notification. Answer requests with save_evaluation_request_item.
 
 Rendered entry: https://matchwire.dev/docs/mcp/save_candidate_evaluation
 

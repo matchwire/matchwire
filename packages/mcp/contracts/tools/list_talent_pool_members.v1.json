@@ -70,7 +70,7 @@
               "enum": [
                 "manual"
               ],
-              "description": "Membership provenance: manual (a human's own add)."
+              "description": "A manual addition means a staff member or their AI explicitly added this candidate."
             },
             "addedAt": {
               "type": "string",

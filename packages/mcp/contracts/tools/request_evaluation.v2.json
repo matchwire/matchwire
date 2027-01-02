@@ -1,7 +1,7 @@
 {
   "name": "request_evaluation",
   "title": "Request a candidate evaluation",
-  "description": "File one evaluation request: ask a staff member (the evaluator, an org member of your organization) to evaluate 1..100 candidates against one job. One notification goes to the evaluator, in the app and by default by email and push; candidates never see the request. Every candidate starts unevaluated. The request owns its own evaluation, saved on the evaluation page by the evaluator. Only a candidate the organization already met on a job the caller can see (matched to it, or who sent it an interest) can be named. Unknown job, non-member evaluator, or any other candidate refuses the WHOLE request with zero writes; the candidate refuses with `person_not_found`, the same as an id that names no one, one met only on an assignee-only job the caller cannot see included.",
+  "description": "Ask one teammate to evaluate candidates for a job. Pass personIds or personTokens, never both. Get each personToken from list_matched_candidates or list_job_interests. Send 1 to 100 entries including duplicates. Each candidate counts once. A missing or hidden job, a nonmember evaluator or any candidate you cannot see (person_not_found) blocks the whole request. All items start unevaluated. The evaluator gets one notification. Candidates never see the request. Notification failure leaves the request saved.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -21,20 +21,28 @@
         "description": "Evaluator ID supplied by your hiring team. No tool lists all members. For assigned staff see get_job_people people.interviewers[].personId or people.owners[].personId."
       },
       "personIds": {
+        "description": "IDs from list_pipeline_candidacies or list_talent_pool_members.",
         "minItems": 1,
         "maxItems": 100,
         "type": "array",
         "items": {
           "type": "string",
           "format": "uuid"
-        },
-        "description": "Supply 1 to 100 candidate IDs from list_pipeline_candidacies candidacies[].personId for candidates the company has met. Repeated IDs count once."
+        }
+      },
+      "personTokens": {
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        }
       }
     },
     "required": [
       "jobId",
-      "evaluatorPersonId",
-      "personIds"
+      "evaluatorPersonId"
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },

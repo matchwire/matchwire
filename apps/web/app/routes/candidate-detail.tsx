@@ -78,7 +78,7 @@ import {
   proposeJobsFromMatchedCandidate,
 } from "../intent.server";
 import { loadJobConditionRowViews } from "../job-conditions.server";
-import { loadJobFitViewState } from "../job-fit.server";
+import { loadCandidateReview } from "../job-fit.server";
 import { formatDate } from "../lib/intl-format";
 import {
   shouldRevalidateAfterWrite,
@@ -249,7 +249,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
         ? null
         : assessCandidateAgainstPosting(roomProfile, posting);
     const isClosedCandidate = assessment === null;
-    const [concurrent, fit, jobConditions] = await Promise.all([
+    const [concurrent, review, jobConditions] = await Promise.all([
       // The context line (ADR-0136): a bounded (organization × person) read;
       // non-null only while this job's candidacy AND another same-organization
       // candidacy are both ACTIVE.
@@ -260,7 +260,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
       }),
       // Fit summary and verdict table: the stored criteria-fit state for this pair —
       // read-only; generation happens in the nightly scan.
-      loadJobFitViewState(orgContext, {
+      loadCandidateReview(orgContext, {
         personId: params.personId,
         jobId: record.jobId,
       }),
@@ -275,7 +275,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
       jobId: record.jobId,
       title: posting.title,
       assessment,
-      fit,
+      ...review,
       ...(jobConditions !== null && { jobConditions }),
       // Return verdicts with the summary so every panel shows the same assessment.
       reading: isClosedCandidate ? null : assessmentReading(assessment),

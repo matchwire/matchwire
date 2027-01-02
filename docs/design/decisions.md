@@ -2185,3 +2185,15 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   restored on Back. Locking whole forms would also block typing in fields
   that already keep early edits. **Mock.** None. Use the existing disabled
   and read-only states.
+
+## Review a candidate with the current job brief
+
+- **D-493** 2027-01-02 (active). In candidate details and the shared panel,
+  show the current brief version and staff notes after the criteria and
+  before the comparison of registered conditions. Pair salary latitude
+  with the candidate's disclosed salary preferences. Keep the original
+  line breaks. Label phrases to avoid in the reader’s language so staff
+  can distinguish them from talking points. Wrap long lines within the column. **Rejected.** Giving these
+  notes verdicts would imply they affect the counts. Showing them under
+  the report's version could make current guidance look outdated.
+  **Mock.** None. Reuse the existing labels and values.

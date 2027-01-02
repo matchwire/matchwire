@@ -22,6 +22,7 @@ import {
   addCandidateRefusal,
   recordInterest,
   requisitions,
+  saveJobBrief,
 } from "@matchwire/db";
 import {
   createTestDb,
@@ -506,6 +507,8 @@ describe("match card panel reads via /search/:jobId?_panel=1", () => {
   it("returns 200 with only body data for candidates, posting deeply equal to the public projection and no raw posting keys, while normal reads retain the body", async () => {
     const owner = await signedInCandidate();
     const jobId = await seedPublishedJob("Panel job");
+    const marker = "Review the internal hiring budget";
+    await saveJobBrief(t.db, { organizationId }, { jobId, brief: { talkingPoints: marker } });
     const { status, data: panel } = await readPanel(owner.cookie, jobId);
     expect(status).toBe(200);
     const page = await readPosting(owner.cookie, jobId);
@@ -529,6 +532,7 @@ describe("match card panel reads via /search/:jobId?_panel=1", () => {
     expect(panel.view?.posting).not.toHaveProperty("schemaVersion");
     expect(panel.view?.posting).not.toHaveProperty("occupations");
     expect(page.posting.title).toBe("Panel job");
+    expect(JSON.stringify({ page, panel })).not.toContain(marker);
   });
 
   it("returns 200 with the D-084 inactive view, paused for on_hold and closed for filled/closed", async () => {

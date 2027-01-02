@@ -57,12 +57,11 @@ built from four locked parts:
    `@matchwire/db`, actor = subject enforced with a typed `not_self`
    refusal before any DB access. All three verbs are the person's acts —
    setting a policy, granting a company, and withdrawing — and the person's
-   own MCP-connected AI performs them under the act tier of its OAuth
-   authorization, with the same reach as the /privacy pages. The open
-   defaults are the coordinator's automatic openings at milestone reach,
-   not a ceiling on what the AI may grant: `share_material` (ADR-0163)
-   answers a material request with the ordinary grant whenever the
-   credential's tier allows the act. The candidate's own disclosure-state
+   own MCP-connected AI needs `material:write` to perform any of them.
+   Each action means the same as on the privacy page. The coordinator's
+   automatic sharing at a milestone does not limit what the candidate
+   can explicitly share. With the same scope, `share_material` (ADR-0163)
+   can grant an eligible request. The candidate's own disclosure-state
    reads `list_material_disclosures` / `list_material_disclosure_events`
    and the whole-profile ledger `get_disclosure_ledger` mirror
    the person's own /privacy reads, and the employer face reads

@@ -1,6 +1,9 @@
 import { isoDatetimeSchema } from "@matchwire/schema";
 import {
   addTalentPoolMember,
+  addVisibleCandidateToPool,
+  resolvePersonByToken,
+  withTransaction,
   type Database,
   EvaluationRefusedError,
   getCandidateEvaluation,
@@ -30,7 +33,7 @@ import {
   pageFromArray,
 } from "./pagination";
 import { employerViewer } from "./employer-viewer";
-import { defineTool, NO_SUBJECT, ToolRefusedError } from "./tool";
+import { type ToolContext, defineTool, NO_SUBJECT, ToolRefusedError } from "./tool";
 import { toolErrorPayloadFromDbError } from "./tool-error";
 
 /**
@@ -39,8 +42,7 @@ import { toolErrorPayloadFromDbError } from "./tool-error";
  * Tool-layer logic is zero: idempotency, organization isolation, merge semantics,
  * and refusals are seam-owned; seam refusals re-throw
  * verbatim as stable `ToolRefusedError`s (garbage / cross-organization / erased
- * stay ONE indistinguishable shape end to end). Pool lifecycle (create /
- * rename / delete) remains human-only through `/pools`.
+ * stay ONE indistinguishable shape end to end). Staff manage custom pools through `/pools`.
  */
 
 /**
@@ -92,8 +94,9 @@ export const listTalentPoolsTool = defineTool({
   subject: NO_SUBJECT,
   title: "List talent pools",
   description:
-    "List company talent pools by name, including any interest watchlist, with member, " +
-    "contact and evaluation counts. No personal details or impressions. " +
+    "List company talent pools by name with member, contact and evaluation counts. " +
+    "Find the list shown as People on hand by kind=watchlist, since its stored name differs. " +
+    "No personal details or impressions. " +
     LAST_PAGE_SENTENCE,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
@@ -171,6 +174,43 @@ export const listTalentPoolMembersTool = defineTool({
   },
 });
 
+const candidateFields = {
+  personId: z
+    .uuid()
+    .optional()
+    .describe("ID from list_talent_pool_members or list_pipeline_candidacies."),
+  personToken: z.uuid().optional().describe("Candidate token, distinct from a person ID."),
+};
+const candidateChoice =
+  "Pass personId or personToken, never both. Get the token from list_matched_candidates or list_job_interests. ";
+type CandidateFields = z.infer<z.ZodObject<typeof candidateFields>>;
+
+function oneCandidate<T extends CandidateFields>(input: T): T {
+  if ((input.personId === undefined) === (input.personToken === undefined)) {
+    throw new z.ZodError([
+      {
+        code: "custom",
+        path: ["personToken"],
+        message: "Pass exactly one of personId or personToken.",
+      },
+    ]);
+  }
+  return input;
+}
+
+/** Resolution alone grants no access. Both evaluation operations check staff visibility. */
+async function evaluationPersonId(ctx: ToolContext, input: CandidateFields) {
+  if (input.personId !== undefined) return input.personId;
+  const token = input.personToken;
+  if (token !== undefined) {
+    const person = await withTransaction(ctx.db, (tx) =>
+      resolvePersonByToken(tx, employerViewer(ctx.viewer).organizationId, token),
+    );
+    if (person) return person.personId;
+  }
+  throw new EvaluationRefusedError("person_not_found");
+}
+
 export const getCandidateEvaluationTool = defineTool({
   kind: "read",
   name: "get_candidate_evaluation",
@@ -181,25 +221,20 @@ export const getCandidateEvaluationTool = defineTool({
   subject: { field: "viewerPersonId", binding: "ifBoundElseMember" },
   title: "Get candidate evaluation",
   description:
-    "Read the company's quick grade and note separately from up to 50 visible request " +
-    "evaluations, newest first. Only full staff members can read candidates matched to or " +
-    "interested in a visible job. Assignee restrictions apply and agreed terms follow role " +
-    "access. Other candidates look missing. A first save sets evaluated true even without " +
-    "grade or note. Reading records no impression.",
+    "Read the company grade and note separately from up to 50 visible request evaluations, newest first. " +
+    candidateChoice +
+    "Candidates you cannot see through a job look missing. Even an empty save counts. No impression is logged.",
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
-    personId: z
-      .uuid()
-      .describe(
-        "Candidate ID from list_talent_pool_members members[].personId or list_pipeline_candidacies candidacies[].personId.",
-      ),
+    ...candidateFields,
     viewerPersonId: z
       .uuid()
       .optional()
       .describe(
-        "Viewer ID. Omit on a personal connection. For a company key, ask the company for the staff ID. No tool lists all members. Omitting it on a company key or naming an evaluator returns no request evaluations.",
+        "Omit on personal connections. Company keys need a staff ID from the company to see request evaluations. Evaluators see none.",
       ),
   },
+  refineInput: oneCandidate,
   outputSchema: {
     evaluated: z
       .boolean()
@@ -217,8 +252,9 @@ export const getCandidateEvaluationTool = defineTool({
         "Visible evaluations for this candidate from active requests, newest first. Empty if none are visible, the viewer is an evaluator or a company key omits the viewer.",
       ),
   },
-  async handler({ personId, viewerPersonId: namedViewer }, ctx) {
+  async handler(input, ctx) {
     try {
+      const personId = await evaluationPersonId(ctx, input);
       const evaluation = await getCandidateEvaluation(
         ctx.db,
         employerViewer(ctx.viewer),
@@ -227,7 +263,7 @@ export const getCandidateEvaluationTool = defineTool({
       );
       // The two reads are independent facts: the organization row never
       // gates the rollup and the rollup never completes the row.
-      const viewerPersonId = ctx.credential.personId ?? namedViewer ?? null;
+      const viewerPersonId = ctx.credential.personId ?? input.viewerPersonId ?? null;
       const requestEvaluations =
         viewerPersonId === null
           ? []
@@ -256,12 +292,14 @@ export const addTalentPoolMemberTool = defineTool({
   subject: NO_SUBJECT,
   title: "Add a talent-pool member",
   description:
-    "Add one candidate to a pool (including the interest watchlist) with source `manual`: " +
-    "a tool call is the operator's manual act. IDEMPOTENT: an existing membership is " +
-    "returned unchanged (the first add's source is preserved). Only a candidate the " +
-    "organization already met (matched to one of its jobs, or who sent it an interest) " +
-    "can be added; any other `personId` is refused with `person_not_found`, the same as an " +
-    "id that names no one. No notification, interest, or candidate-visible effect can result.",
+    "Add one candidate. " +
+    candidateChoice +
+    "Specify poolId or use watchlist: true for People on hand (kind=watchlist). " +
+    "With watchlist: true, the first add creates the list. Only candidates matched to a company job " +
+    "or interested in one qualify. " +
+    "A token or watchlist: true also requires a candidate visible to you through a job. " +
+    "Otherwise you get person_not_found. Repeat adds keep the original source and time. " +
+    "No interest or notification.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
@@ -269,10 +307,16 @@ export const addTalentPoolMemberTool = defineTool({
     openWorldHint: false,
   },
   inputSchema: {
-    poolId: z.uuid().describe("Pool ID from list_talent_pools pools[].id."),
-    personId: z
-      .uuid()
-      .describe("Candidate ID from list_pipeline_candidacies candidacies[].personId."),
+    poolId: z.uuid().optional().describe("Pool ID from list_talent_pools pools[].id."),
+    watchlist: z.literal(true).optional(),
+    ...candidateFields,
+  },
+  refineInput(input) {
+    if ((input.poolId === undefined) === (input.watchlist === undefined))
+      throw new z.ZodError([
+        { code: "custom", path: ["watchlist"], message: "Pass either poolId or watchlist: true." },
+      ]);
+    return oneCandidate(input);
   },
   outputSchema: {
     poolId: z.uuid().describe("ID of the pool the candidate joined."),
@@ -280,13 +324,22 @@ export const addTalentPoolMemberTool = defineTool({
     source: talentPoolMemberSourceSchema.describe("Provenance of the FIRST add (idempotency)."),
     addedAt: isoDatetimeSchema().describe("When the membership was first created (ISO 8601, UTC)."),
   },
-  async handler({ poolId, personId }, ctx) {
+  async handler({ poolId, personId, personToken }, ctx) {
     try {
-      const member = await addTalentPoolMember(ctx.db, employerViewer(ctx.viewer), {
-        poolId,
-        personId,
-        source: "manual",
-      });
+      const context = employerViewer(ctx.viewer);
+      // Keep the organization-wide check for callers that already have both IDs.
+      const member =
+        personId !== undefined && poolId !== undefined
+          ? await addTalentPoolMember(ctx.db, context, { personId, poolId, source: "manual" })
+          : await addVisibleCandidateToPool(
+              ctx.db,
+              context,
+              { personId: ctx.credential.personId },
+              {
+                ...(poolId === undefined ? { watchlist: true } : { poolId }),
+                ...(personId === undefined ? { personToken: personToken as string } : { personId }),
+              },
+            );
       return {
         poolId: member.poolId,
         personId: member.personId,
@@ -342,12 +395,10 @@ export const saveCandidateEvaluationTool = defineTool({
   subject: NO_SUBJECT,
   title: "Save a candidate evaluation",
   description:
-    "Save the company's private quick grade and note for a candidate matched to or " +
-    "interested in a visible job. Use save_evaluation_request_item for a request instead. " +
-    "Omitted fields stay unchanged. Null clears the grade. A changed note allows 300 " +
-    "characters. No edit history is kept. A first save counts even with empty fields. " +
-    "Identical saves change nothing. Other candidates look missing. No interest, " +
-    "candidate-visible change or notification results.",
+    "Save a private grade and note. " +
+    candidateChoice +
+    "Candidates you cannot see through a job look missing. Omitted fields stay unchanged. Null clears the grade. Changed notes allow 300 characters. Even an empty first save counts. " +
+    "No edit history, interest or notification. Answer requests with save_evaluation_request_item.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,
@@ -355,11 +406,7 @@ export const saveCandidateEvaluationTool = defineTool({
     openWorldHint: false,
   },
   inputSchema: {
-    personId: z
-      .uuid()
-      .describe(
-        "Candidate ID from list_pipeline_candidacies candidacies[].personId or list_talent_pool_members members[].personId.",
-      ),
+    ...candidateFields,
     // Use the same schema objects carried by the seam's contract:
     // imported, never mirrored, so tool-vs-seam drift is unrepresentable.
     grade: evaluationGradeSchema
@@ -373,16 +420,17 @@ export const saveCandidateEvaluationTool = defineTool({
           "New or changed notes over 300 characters give note_too_long.",
       ),
   },
+  refineInput: oneCandidate,
   outputSchema: candidateEvaluationSchema.shape,
   async handler(input, ctx) {
-    // Compile-pinned to the seam input; merge semantics and refusals are
-    // seam-owned.
-    const seamInput: SaveCandidateEvaluationInput = {
-      personId: input.personId,
-      ...(input.grade !== undefined && { grade: input.grade }),
-      ...(input.note !== undefined && { note: input.note }),
-    };
     try {
+      // Compile-pinned to the seam input; merge semantics and refusals are
+      // seam-owned.
+      const seamInput: SaveCandidateEvaluationInput = {
+        personId: await evaluationPersonId(ctx, input),
+        ...(input.grade !== undefined && { grade: input.grade }),
+        ...(input.note !== undefined && { note: input.note }),
+      };
       return await saveCandidateEvaluation(
         ctx.db,
         employerViewer(ctx.viewer),
