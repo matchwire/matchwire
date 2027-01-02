@@ -20,6 +20,12 @@ One notification-SMS delivery attempt log (ADR-0106 discipline, the `email_deliv
 | provider_error_code | integer |  | true |  |  | The provider's error code beside a `failed`/`undelivered` status (e.g. 30007); NULL otherwise. |
 | provider_status_at | timestamp with time zone |  | true |  |  | When the recorded `provider_status` was received. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -37,21 +43,15 @@ One notification-SMS delivery attempt log (ADR-0106 discipline, the `email_deliv
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.sms_deliveries" {
-  uuid id
-  uuid notification_delivery_id
-  integer attempts
-  text last_error
-  timestamp_with_time_zone delivered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text provider_message_id
-  text provider_status
-  integer provider_error_code
-  timestamp_with_time_zone provider_status_at
+  direction LR
+"sms_deliveries" {
+  notification_delivery_id notification_deliveries
 }
 ```
 

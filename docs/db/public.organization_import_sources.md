@@ -22,6 +22,12 @@ One registered source in the employer import tray: a URL or a PDF, growing a fac
 | content | text |  | true |  |  | Pasted text body (`pasted_text` rows only — no storage dependency); NULL on referenced kinds. |
 | stage | text |  | true |  |  | Worker stage while `processing` (`importSourceStageSchema`); NULL outside processing. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -44,49 +50,24 @@ One registered source in the employer import tray: a URL or a PDF, growing a fac
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.organization_import_sources" }o--|| "public.organizations" : ""
-"public.organization_import_sources" }o--o| "public.jobs" : ""
-
-"public.organization_import_sources" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text kind
-  text ref
-  text label
-  text status
-  text error
-  jsonb draft
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text content
-  text stage
+  direction LR
+"organizations" ||--o{ "organization_import_sources" : ""
+"jobs" |o--o{ "organization_import_sources" : ""
+"organization_import_sources" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

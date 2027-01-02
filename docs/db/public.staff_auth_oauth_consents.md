@@ -18,6 +18,12 @@ A staff member's standing consent to one client: the scopes granted on the conse
 | resources | text[] |  | true |  |  |  |
 | requested_user_info_claims | text[] |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Agent connections](viewpoint-agent-connections.md) | The OAuth clients, tokens and consents that connect a person's own AI over MCP, one set per realm.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -37,72 +43,25 @@ A staff member's standing consent to one client: the scopes granted on the conse
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_oauth_consents" }o--|| "public.staff_auth_oauth_clients" : ""
-"public.staff_auth_oauth_consents" }o--|| "public.staff_auth_users" : ""
-
-"public.staff_auth_oauth_consents" {
-  uuid id
-  text client_id FK
-  uuid user_id FK
-  text__ scopes
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text reference_id
-  text__ resources
-  text__ requested_user_info_claims
+  direction LR
+"staff_auth_oauth_consents" }o--|| "staff_auth_oauth_clients" : ""
+"staff_auth_oauth_consents" }o--|| "staff_auth_users" : ""
+"staff_auth_oauth_consents" {
+  client_id staff_auth_oauth_clients FK
+  user_id staff_auth_users FK
 }
-"public.staff_auth_oauth_clients" {
-  uuid id
-  text name
-  text icon
-  jsonb metadata
-  text client_id
-  text client_secret
-  boolean disabled
-  uuid user_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text client_discovery_id
-  boolean skip_consent
-  boolean enable_end_session
-  text subject_type
-  text__ scopes
-  text__ client_credentials_scopes
-  text uri
-  text__ contacts
-  text tos
-  text policy
-  text software_id
-  text software_version
-  text software_statement
-  text__ redirect_uris
-  text__ post_logout_redirect_uris
-  text backchannel_logout_uri
-  boolean backchannel_logout_session_required
-  text token_endpoint_auth_method
-  text application_type
-  text jwks
-  text jwks_uri
-  text__ grant_types
-  text__ response_types
-  boolean require_pkce
-  boolean dpop_bound_access_tokens
-  text reference_id
+"staff_auth_oauth_clients" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
 ```
 

@@ -29,7 +29,10 @@ A human. The single owner of PII (name/email/resume). `subjectToken` is the ONLY
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
 
 ## Constraints
 
@@ -64,585 +67,272 @@ A human. The single owner of PII (name/email/resume). `subjectToken` is the ONLY
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.profile_versions" }o--|| "public.persons" : ""
-"restricted.protected_attributes" }o--|| "public.persons" : ""
-"public.messages" }o--|| "public.persons" : ""
-"public.thread_participants" }o--|| "public.persons" : ""
-"public.candidacies" }o--|| "public.persons" : ""
-"public.interview_slots" }o--o| "public.persons" : ""
-"public.interview_slots" }o--o| "public.persons" : ""
-"public.thread_workstates" }o--o| "public.persons" : ""
-"public.org_memberships" }o--|| "public.persons" : ""
-"public.talent_pool_members" }o--|| "public.persons" : ""
-"public.candidate_evaluations" }o--|| "public.persons" : ""
-"public.employments" }o--|| "public.persons" : ""
-"public.candidate_auth_users" }o--|| "public.persons" : ""
-"public.org_staff_invitations" }o--|| "public.persons" : ""
-"public.staff_auth_users" }o--|| "public.persons" : ""
-"public.evaluation_request_items" }o--|| "public.persons" : ""
-"public.evaluation_requests" }o--|| "public.persons" : ""
-"public.evaluation_requests" }o--o| "public.persons" : ""
-"public.availability_slots" }o--|| "public.persons" : ""
-"public.candidate_standing_delegations" }o--|| "public.persons" : ""
-"public.profile_import_sources" }o--|| "public.persons" : ""
-"public.suggestion_dismissals" }o--|| "public.persons" : ""
-"public.job_staff_assignments" }o--|| "public.persons" : ""
-"public.notification_preferences" }o--|| "public.persons" : ""
-"public.push_subscriptions" }o--|| "public.persons" : ""
-"public.candidate_job_assessments" }o--|| "public.persons" : ""
-"public.job_fit_reports" }o--|| "public.persons" : ""
-"public.candidate_refusals" }o--|| "public.persons" : ""
-"public.match_declines" }o--o| "public.persons" : ""
-"public.match_declines" }o--|| "public.persons" : ""
-"public.match_declines" }o--o| "public.persons" : ""
-"public.material_requests" }o--|| "public.persons" : ""
-"public.material_requests" }o--o| "public.persons" : ""
-"public.candidate_private_conditions" }o--|| "public.persons" : ""
-"public.condition_compile_residues" }o--|| "public.persons" : ""
-"public.person_calendar_connections" }o--|| "public.persons" : ""
-"public.match_rankings" }o--|| "public.persons" : ""
-"public.person_webhook_endpoints" }o--|| "public.persons" : ""
-"public.candidacy_decision_records" }o--|| "public.persons" : ""
-"public.frame_consultation_dismissals" }o--|| "public.persons" : ""
-"public.sms_spend_ledger" }o--|| "public.persons" : ""
-"public.phone_verification_requests" }o--|| "public.persons" : ""
-"public.candidate_refusal_suggestion_dismissals" }o--|| "public.persons" : ""
-"public.agreements" }o--o| "public.persons" : ""
-"public.agreements" }o--o| "public.persons" : ""
-"public.proposal_requests" }o--|| "public.persons" : ""
-"public.match_cards" }o--|| "public.persons" : ""
-"public.sms_code_sends" }o--|| "public.persons" : ""
-"public.drafting_instructions" }o--|| "public.persons" : ""
-"public.conversation_reply_drafts" }o--|| "public.persons" : ""
-"public.conversation_asked_facts" }o--|| "public.persons" : ""
-"public.interest_note_drafts" }o--|| "public.persons" : ""
-"public.reply_assist_consents" }o--|| "public.persons" : ""
-
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+  direction LR
+"profile_versions" }o--|| "persons" : ""
+"restricted.protected_attributes" }o--|| "persons" : ""
+"messages" }o--|| "persons" : ""
+"thread_participants" }o--|| "persons" : ""
+"candidacies" }o--|| "persons" : ""
+"interview_slots" }o--o| "persons" : ""
+"interview_slots" }o--o| "persons" : ""
+"thread_workstates" }o--o| "persons" : ""
+"org_memberships" }o--|| "persons" : ""
+"talent_pool_members" }o--|| "persons" : ""
+"candidate_evaluations" }o--|| "persons" : ""
+"employments" }o--|| "persons" : ""
+"candidate_auth_users" }o--|| "persons" : ""
+"org_staff_invitations" }o--|| "persons" : ""
+"staff_auth_users" }o--|| "persons" : ""
+"evaluation_request_items" }o--|| "persons" : ""
+"evaluation_requests" }o--|| "persons" : ""
+"evaluation_requests" }o--o| "persons" : ""
+"availability_slots" }o--|| "persons" : ""
+"candidate_standing_delegations" }o--|| "persons" : ""
+"profile_import_sources" }o--|| "persons" : ""
+"suggestion_dismissals" }o--|| "persons" : ""
+"job_staff_assignments" }o--|| "persons" : ""
+"notification_preferences" }o--|| "persons" : ""
+"push_subscriptions" }o--|| "persons" : ""
+"candidate_job_assessments" }o--|| "persons" : ""
+"job_fit_reports" }o--|| "persons" : ""
+"candidate_refusals" }o--|| "persons" : ""
+"match_declines" }o--o| "persons" : ""
+"match_declines" }o--|| "persons" : ""
+"match_declines" }o--o| "persons" : ""
+"material_requests" }o--|| "persons" : ""
+"material_requests" }o--o| "persons" : ""
+"candidate_private_conditions" }o--|| "persons" : ""
+"condition_compile_residues" }o--|| "persons" : ""
+"person_calendar_connections" }o--|| "persons" : ""
+"match_rankings" }o--|| "persons" : ""
+"person_webhook_endpoints" }o--|| "persons" : ""
+"candidacy_decision_records" }o--|| "persons" : ""
+"frame_consultation_dismissals" }o--|| "persons" : ""
+"sms_spend_ledger" }o--|| "persons" : ""
+"phone_verification_requests" }o--|| "persons" : ""
+"candidate_refusal_suggestion_dismissals" }o--|| "persons" : ""
+"agreements" }o--o| "persons" : ""
+"agreements" }o--o| "persons" : ""
+"proposal_requests" }o--|| "persons" : ""
+"match_cards" }o--|| "persons" : ""
+"sms_code_sends" }o--|| "persons" : ""
+"drafting_instructions" }o--|| "persons" : ""
+"conversation_reply_drafts" }o--|| "persons" : ""
+"conversation_asked_facts" }o--|| "persons" : ""
+"interest_note_drafts" }o--|| "persons" : ""
+"reply_assist_consents" }o--|| "persons" : ""
+"persons" {
 }
-"public.profile_versions" {
-  uuid id
-  uuid person_id FK
-  integer version
-  jsonb resume
-  timestamp_with_time_zone created_at
+"profile_versions" {
+  person_id persons FK
 }
 "restricted.protected_attributes" {
-  uuid id
-  uuid person_id FK
-  text kind
-  jsonb value
-  text consent_ref
-  timestamp_with_time_zone collected_at
+  person_id persons FK
+  consent_ref consent_records
 }
-"public.messages" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid sender_person_id FK
-  text body
-  timestamp_with_time_zone created_at
-  text origin
+"messages" {
+  organization_id organizations FK
+  thread_id threads FK
+  sender_person_id persons FK
 }
-"public.thread_participants" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid person_id FK
-  text role
-  timestamp_with_time_zone created_at
+"thread_participants" {
+  organization_id organizations FK
+  thread_id threads FK
+  person_id persons FK
 }
-"public.candidacies" {
-  uuid id
-  uuid organization_id FK
-  uuid requisition_id FK
-  uuid person_id FK
-  text state
-  integer profile_version
-  timestamp_with_time_zone applied_at
-  timestamp_with_time_zone state_changed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidacies" {
+  organization_id organizations FK
+  requisition_id requisitions FK
+  person_id persons FK
 }
-"public.interview_slots" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  timestamp_with_time_zone starts_at
-  timestamp_with_time_zone ends_at
-  text status
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text candidate_response
-  timestamp_with_time_zone responded_at
-  uuid confirmed_by_person_id FK
-  timestamp_with_time_zone confirmed_at
-  uuid cancelled_by_person_id FK
-  timestamp_with_time_zone cancelled_at
-  text candidate_verdict
-  timestamp_with_time_zone candidate_verdict_at
-  text employer_verdict
-  timestamp_with_time_zone employer_verdict_at
-  integer debrief_reminder_count
-  timestamp_with_time_zone debrief_last_reminded_at
-  jsonb contact
-  text cancelled_by
-  text candidate_availability_note
-  timestamp_with_time_zone candidate_availability_registered_at
+"interview_slots" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  confirmed_by_person_id persons FK
+  cancelled_by_person_id persons FK
 }
-"public.thread_workstates" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  text status
-  uuid assignee_person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"thread_workstates" {
+  organization_id organizations FK
+  thread_id threads FK
+  assignee_person_id persons FK
 }
-"public.org_memberships" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  text role
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone onboarded_at
+"org_memberships" {
+  organization_id organizations FK
+  person_id persons FK
 }
-"public.talent_pool_members" {
-  uuid id
-  uuid organization_id FK
-  uuid pool_id FK
-  uuid person_id FK
-  text source
-  timestamp_with_time_zone created_at
+"talent_pool_members" {
+  organization_id organizations FK
+  pool_id talent_pools FK
+  person_id persons FK
 }
-"public.candidate_evaluations" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  text grade
-  text note
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidate_evaluations" {
+  organization_id organizations FK
+  person_id persons FK
 }
-"public.employments" {
-  uuid id
-  uuid person_id FK
-  uuid organization_id FK
-  uuid candidacy_id FK
-  text title
-  text employment_type
-  date start_date
-  date end_date
-  text state
-  text source
-  text end_reason
-  timestamp_with_time_zone created_at
+"employments" {
+  person_id persons FK
+  organization_id organizations FK
+  candidacy_id candidacies FK
 }
-"public.candidate_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean two_factor_enabled
+"candidate_auth_users" {
+  person_id persons FK
 }
-"public.org_staff_invitations" {
-  uuid id
-  uuid organization_id FK
-  text email
-  text role
-  text token_hash
-  uuid invited_by_person_id FK
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone accepted_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text token_sealed
+"org_staff_invitations" {
+  organization_id organizations FK
+  invited_by_person_id persons FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
-"public.evaluation_request_items" {
-  uuid id
-  uuid organization_id FK
-  uuid request_id FK
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  text grade
-  jsonb aspect_answers
-  text note
-  timestamp_with_time_zone evaluated_at
+"evaluation_request_items" {
+  organization_id organizations FK
+  request_id evaluation_requests FK
+  person_id persons FK
 }
-"public.evaluation_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid requester_person_id FK
-  uuid evaluator_person_id FK
-  timestamp_with_time_zone canceled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text origin
-  uuid interview_slot_id FK
-  timestamp_with_time_zone last_reminded_at
-  integer reminder_count
-  uuid agreement_id FK
+"evaluation_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  requester_person_id persons FK
+  evaluator_person_id persons FK
+  interview_slot_id interview_slots FK
+  agreement_id agreements FK
 }
-"public.availability_slots" {
-  uuid id
-  uuid person_id FK
-  timestamp_with_time_zone starts_at
-  timestamp_with_time_zone ends_at
-  text source
-  timestamp_with_time_zone created_at
+"availability_slots" {
+  person_id persons FK
 }
-"public.candidate_standing_delegations" {
-  uuid id
-  uuid person_id FK
-  text verb
-  timestamp_with_time_zone revoked_at
+"candidate_standing_delegations" {
+  person_id persons FK
 }
-"public.profile_import_sources" {
-  uuid id
-  uuid person_id FK
-  text kind
-  text ref
-  text label
-  text status
-  text error
-  jsonb draft
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text stage
-  text thumbnail_ref
-  text thumbnail_status
-  text content
+"profile_import_sources" {
+  person_id persons FK
 }
-"public.suggestion_dismissals" {
-  uuid id
-  uuid person_id FK
-  text rule_key
-  text source_ref
-  text kind
-  timestamp_with_time_zone dismissed_at
+"suggestion_dismissals" {
+  person_id persons FK
 }
-"public.job_staff_assignments" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text role
-  timestamp_with_time_zone created_at
+"job_staff_assignments" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.notification_preferences" {
-  uuid id
-  uuid person_id FK
-  text kind
-  text channel
-  boolean enabled
-  timestamp_with_time_zone created_at
+"notification_preferences" {
+  person_id persons FK
 }
-"public.push_subscriptions" {
-  uuid id
-  uuid person_id FK
-  text endpoint
-  text p256dh
-  text auth
-  text user_agent
-  timestamp_with_time_zone last_used_at
-  timestamp_with_time_zone disabled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"push_subscriptions" {
+  person_id persons FK
 }
-"public.candidate_job_assessments" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  jsonb payload
-  text input_digest
-  timestamp_with_time_zone generated_at
-  timestamp_with_time_zone created_at
+"candidate_job_assessments" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.job_fit_reports" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  jsonb payload
-  text input_digest
-  text model_id
-  timestamp_with_time_zone generated_at
-  timestamp_with_time_zone created_at
+"job_fit_reports" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.candidate_refusals" {
-  uuid id
-  uuid person_id FK
-  uuid refused_org_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone revoked_at
-  text company_name
+"candidate_refusals" {
+  person_id persons FK
+  refused_org_id organizations FK
 }
-"public.match_declines" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  text kind
-  text note
-  uuid decided_by FK
-  timestamp_with_time_zone resume_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone released_at
-  uuid released_by FK
-  timestamp_with_time_zone lapsed_at
-  text lapse_cause
-  uuid agreement_id FK
+"match_declines" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
+  decided_by persons FK
+  released_by persons FK
+  agreement_id agreements FK
 }
-"public.material_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text origin
-  text kind
-  text detail
-  text stage
-  text note
-  uuid requested_by_person_id FK
-  text status
-  text resolution
-  uuid resolved_material_id
-  timestamp_with_time_zone resolved_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text decline_note
-  uuid agreement_id FK
+"material_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
+  requested_by_person_id persons FK
+  resolved_material_id profile_import_sources
+  agreement_id agreements FK
 }
-"public.candidate_private_conditions" {
-  uuid id
-  uuid person_id FK
-  text text
-  integer position
-  text classification
-  boolean enabled
-  jsonb rule
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidate_private_conditions" {
+  person_id persons FK
 }
-"public.condition_compile_residues" {
-  uuid id
-  uuid person_id FK
-  text fragment
-  text kind
-  jsonb concept_tags
-  text digest
-  timestamp_with_time_zone created_at
+"condition_compile_residues" {
+  person_id persons FK
 }
-"public.person_calendar_connections" {
-  uuid id
-  uuid person_id FK
-  text provider
-  text external_account_id
-  text account_email
-  text access_token
-  text refresh_token
-  timestamp_with_time_zone access_token_expires_at
-  text scope
-  timestamp_with_time_zone invalid_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"person_calendar_connections" {
+  person_id persons FK
 }
-"public.match_rankings" {
-  uuid id
-  text direction
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  integer rank
-  real forward_score
-  real fused_score
-  integer ranking_count
-  jsonb retrievers
-  jsonb sections
-  integer profile_version
-  integer job_version
-  text ranker_version
-  timestamp_with_time_zone computed_at
-  timestamp_with_time_zone created_at
+"match_rankings" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
 }
-"public.person_webhook_endpoints" {
-  uuid id
-  uuid person_id FK
-  text url
-  text secret
-  text__ kinds
-  boolean active
-  timestamp_with_time_zone auto_disabled_at
-  integer consecutive_failures
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text registered_client_id
+"person_webhook_endpoints" {
+  person_id persons FK
+  registered_client_id candidate_auth_oauth_clients
 }
-"public.candidacy_decision_records" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text stage
-  jsonb aspect_answers
-  text deciding_note
-  text handoff_note
-  timestamp_with_time_zone created_at
-  uuid agreement_id FK
+"candidacy_decision_records" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  job_id jobs FK
+  person_id persons FK
+  agreement_id agreements FK
 }
-"public.frame_consultation_dismissals" {
-  uuid id
-  uuid person_id FK
-  text axis
-  timestamp_with_time_zone dismissed_at
+"frame_consultation_dismissals" {
+  person_id persons FK
 }
-"public.sms_spend_ledger" {
-  uuid id
-  date day
-  uuid person_id FK
-  integer count
-  timestamp_with_time_zone created_at
+"sms_spend_ledger" {
+  person_id persons FK
 }
-"public.phone_verification_requests" {
-  uuid id
-  uuid person_id FK
-  text phone
-  text code_hash
-  boolean contact_use
-  integer attempt_count
-  integer resend_count
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone consumed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"phone_verification_requests" {
+  person_id persons FK
 }
-"public.candidate_refusal_suggestion_dismissals" {
-  uuid id
-  uuid person_id FK
-  uuid dismissed_org_id FK
-  timestamp_with_time_zone dismissed_at
+"candidate_refusal_suggestion_dismissals" {
+  person_id persons FK
+  dismissed_org_id organizations FK
 }
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
-"public.proposal_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  timestamp_with_time_zone requested_at
-  timestamp_with_time_zone created_at
+"proposal_requests" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
 }
-"public.match_cards" {
-  uuid id
-  uuid person_id FK
-  uuid job_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone drawn_at
-  integer round
-  integer position
-  timestamp_with_time_zone answered_at
-  text answer
-  timestamp_with_time_zone released_at
-  text draft
-  timestamp_with_time_zone draft_generated_at
+"match_cards" {
+  person_id persons FK
+  job_id jobs FK
+  organization_id organizations FK
 }
-"public.sms_code_sends" {
-  uuid id
-  uuid person_id FK
-  text purpose
-  text provider_message_id
-  text provider_status
-  integer provider_error_code
-  timestamp_with_time_zone provider_status_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"sms_code_sends" {
+  person_id persons FK
 }
-"public.drafting_instructions" {
-  uuid id
-  uuid person_id FK
-  text moment
-  text instruction
-  timestamp_with_time_zone created_at
+"drafting_instructions" {
+  person_id persons FK
 }
-"public.conversation_reply_drafts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text body
-  timestamp_with_time_zone generated_at
+"conversation_reply_drafts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.conversation_asked_facts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text section_id
-  timestamp_with_time_zone recorded_at
+"conversation_asked_facts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.interest_note_drafts" {
-  uuid id
-  uuid person_id FK
-  uuid job_id FK
-  text body
-  timestamp_with_time_zone generated_at
+"interest_note_drafts" {
+  person_id persons FK
+  job_id jobs FK
 }
-"public.reply_assist_consents" {
-  uuid id
-  uuid person_id FK
-  text notice_version
-  timestamp_with_time_zone granted_at
-  timestamp_with_time_zone withdrawn_at
+"reply_assist_consents" {
+  person_id persons FK
 }
 ```
 

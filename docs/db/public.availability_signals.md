@@ -20,7 +20,7 @@ Availability is distinct from interest. `kind` e.g. actively_looking / open_to_m
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -43,17 +43,15 @@ Availability is distinct from interest. `kind` e.g. actively_looking / open_to_m
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.availability_signals" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  text kind
-  timestamp_with_time_zone effective_from
+  direction LR
+"availability_signals" {
+  person_token persons
 }
 ```
 

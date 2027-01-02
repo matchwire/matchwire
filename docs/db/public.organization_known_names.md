@@ -13,6 +13,12 @@ Only `org-known-names.ts` may change these names. Adding or removing a name must
 | name | text |  | false |  |  | The declared name, verbatim as the organization wrote it (trimmed at the boundary). |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -32,27 +38,19 @@ Only `org-known-names.ts` may change these names. Adding or removing a name must
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.organization_known_names" }o--|| "public.organizations" : ""
-
-"public.organization_known_names" {
-  uuid id
-  uuid organization_id FK
-  text name
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "organization_known_names" : ""
+"organization_known_names" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

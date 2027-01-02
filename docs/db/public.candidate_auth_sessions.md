@@ -18,6 +18,12 @@ Live candidate sign-in sessions — one row per issued session token.
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | last_verified_at | timestamp with time zone |  | true |  |  | When this session's person last proved who they are: a sign-in, or a password typed and accepted afterwards. Written by the application only; a session with no value was not verified recently. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -37,70 +43,32 @@ Live candidate sign-in sessions — one row per issued session token.
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidate_auth_oauth_access_tokens" }o--o| "public.candidate_auth_sessions" : ""
-"public.candidate_auth_oauth_refresh_tokens" }o--o| "public.candidate_auth_sessions" : ""
-"public.candidate_auth_sessions" }o--|| "public.candidate_auth_users" : ""
-
-"public.candidate_auth_sessions" {
-  uuid id
-  timestamp_with_time_zone expires_at
-  text token
-  text ip_address
-  text user_agent
-  uuid user_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone last_verified_at
+  direction LR
+"candidate_auth_oauth_access_tokens" }o--o| "candidate_auth_sessions" : ""
+"candidate_auth_oauth_refresh_tokens" }o--o| "candidate_auth_sessions" : ""
+"candidate_auth_sessions" }o--|| "candidate_auth_users" : ""
+"candidate_auth_sessions" {
+  user_id candidate_auth_users FK
 }
-"public.candidate_auth_oauth_access_tokens" {
-  uuid id
-  text client_id FK
-  uuid user_id FK
-  text__ scopes
-  timestamp_with_time_zone created_at
-  text token
-  uuid session_id FK
-  text reference_id
-  text authorization_code_id
-  text__ resources
-  text__ requested_user_info_claims
-  uuid refresh_id FK
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone revoked
-  jsonb confirmation
+"candidate_auth_oauth_access_tokens" {
+  client_id candidate_auth_oauth_clients FK
+  user_id candidate_auth_users FK
+  session_id candidate_auth_sessions FK
+  refresh_id candidate_auth_oauth_refresh_tokens FK
 }
-"public.candidate_auth_oauth_refresh_tokens" {
-  uuid id
-  text token
-  text client_id FK
-  uuid session_id FK
-  uuid user_id FK
-  text reference_id
-  text authorization_code_id
-  text__ resources
-  text__ requested_user_info_claims
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone revoked
-  timestamp_with_time_zone rotated_at
-  text rotation_replay_response
-  timestamp_with_time_zone rotation_replay_expires_at
-  timestamp_with_time_zone auth_time
-  jsonb confirmation
-  text__ scopes
+"candidate_auth_oauth_refresh_tokens" {
+  client_id candidate_auth_oauth_clients FK
+  session_id candidate_auth_sessions FK
+  user_id candidate_auth_users FK
 }
-"public.candidate_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean two_factor_enabled
+"candidate_auth_users" {
+  person_id persons FK
 }
 ```
 

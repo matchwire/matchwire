@@ -19,6 +19,13 @@ One person's pursuit of one seat (ADR-0066 candidacy contract) — MUTABLE curre
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -40,118 +47,51 @@ One person's pursuit of one seat (ADR-0066 candidacy contract) — MUTABLE curre
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.interview_slots" }o--|| "public.candidacies" : ""
-"public.employments" }o--o| "public.candidacies" : ""
-"public.candidacy_decision_records" }o--|| "public.candidacies" : ""
-"public.candidacies" }o--|| "public.organizations" : ""
-"public.candidacies" }o--|| "public.requisitions" : ""
-"public.candidacies" }o--|| "public.persons" : ""
-
-"public.candidacies" {
-  uuid id
-  uuid organization_id FK
-  uuid requisition_id FK
-  uuid person_id FK
-  text state
-  integer profile_version
-  timestamp_with_time_zone applied_at
-  timestamp_with_time_zone state_changed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"interview_slots" }o--|| "candidacies" : ""
+"employments" }o--o| "candidacies" : ""
+"candidacy_decision_records" }o--|| "candidacies" : ""
+"organizations" ||--o{ "candidacies" : ""
+"requisitions" ||--o{ "candidacies" : ""
+"candidacies" }o--|| "persons" : ""
+"candidacies" {
+  organization_id organizations FK
+  requisition_id requisitions FK
+  person_id persons FK
 }
-"public.interview_slots" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  timestamp_with_time_zone starts_at
-  timestamp_with_time_zone ends_at
-  text status
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text candidate_response
-  timestamp_with_time_zone responded_at
-  uuid confirmed_by_person_id FK
-  timestamp_with_time_zone confirmed_at
-  uuid cancelled_by_person_id FK
-  timestamp_with_time_zone cancelled_at
-  text candidate_verdict
-  timestamp_with_time_zone candidate_verdict_at
-  text employer_verdict
-  timestamp_with_time_zone employer_verdict_at
-  integer debrief_reminder_count
-  timestamp_with_time_zone debrief_last_reminded_at
-  jsonb contact
-  text cancelled_by
-  text candidate_availability_note
-  timestamp_with_time_zone candidate_availability_registered_at
+"interview_slots" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  confirmed_by_person_id persons FK
+  cancelled_by_person_id persons FK
 }
-"public.employments" {
-  uuid id
-  uuid person_id FK
-  uuid organization_id FK
-  uuid candidacy_id FK
-  text title
-  text employment_type
-  date start_date
-  date end_date
-  text state
-  text source
-  text end_reason
-  timestamp_with_time_zone created_at
+"employments" {
+  person_id persons FK
+  organization_id organizations FK
+  candidacy_id candidacies FK
 }
-"public.candidacy_decision_records" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text stage
-  jsonb aspect_answers
-  text deciding_note
-  text handoff_note
-  timestamp_with_time_zone created_at
-  uuid agreement_id FK
+"candidacy_decision_records" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  job_id jobs FK
+  person_id persons FK
+  agreement_id agreements FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.requisitions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text state
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid agreement_id FK
+"requisitions" {
+  organization_id organizations FK
+  job_id jobs FK
+  agreement_id agreements FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

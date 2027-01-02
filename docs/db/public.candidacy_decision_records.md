@@ -20,6 +20,12 @@ Candidacy decision records — the append-only ledger of what a staff decision R
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | agreement_id | uuid |  | true |  | [public.agreements](public.agreements.md) | The agreed terms the decision happened on — the record dies with them; null on a job seat. The handoff read is job-keyed, so these rows are read by candidacy. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -47,93 +53,43 @@ Candidacy decision records — the append-only ledger of what a staff decision R
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidacy_decision_records" }o--|| "public.organizations" : ""
-"public.candidacy_decision_records" }o--|| "public.candidacies" : ""
-"public.candidacy_decision_records" }o--o| "public.jobs" : ""
-"public.candidacy_decision_records" }o--|| "public.persons" : ""
-"public.candidacy_decision_records" }o--o| "public.agreements" : ""
-
-"public.candidacy_decision_records" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text stage
-  jsonb aspect_answers
-  text deciding_note
-  text handoff_note
-  timestamp_with_time_zone created_at
-  uuid agreement_id FK
+  direction LR
+"organizations" ||--o{ "candidacy_decision_records" : ""
+"candidacy_decision_records" }o--|| "candidacies" : ""
+"jobs" |o--o{ "candidacy_decision_records" : ""
+"candidacy_decision_records" }o--|| "persons" : ""
+"agreements" |o--o{ "candidacy_decision_records" : ""
+"candidacy_decision_records" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  job_id jobs FK
+  person_id persons FK
+  agreement_id agreements FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.candidacies" {
-  uuid id
-  uuid organization_id FK
-  uuid requisition_id FK
-  uuid person_id FK
-  text state
-  integer profile_version
-  timestamp_with_time_zone applied_at
-  timestamp_with_time_zone state_changed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidacies" {
+  organization_id organizations FK
+  requisition_id requisitions FK
+  person_id persons FK
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
 ```
 

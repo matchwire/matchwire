@@ -22,7 +22,7 @@ The near-duplicate merge's ledger (ADR-0237 Decision 5): one row per fold the ni
 
 | Name | Definition |
 | ---- | ---------- |
-| [Search index and vocabulary](viewpoint-search-and-vocabulary.md) | Retrieval-side state: per-section embeddings and the shared vocabularies that typeaheads and normalization read.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
 
 ## Constraints
 
@@ -39,19 +39,16 @@ The near-duplicate merge's ledger (ADR-0237 Decision 5): one row per fold the ni
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.occupation_merges" {
-  uuid id
-  uuid from_id
-  uuid into_id
-  double_precision similarity
-  text embedding_model
-  jsonb from_names
-  integer persons
-  integer jobs
-  timestamp_with_time_zone merged_at
+  direction LR
+"occupation_merges" {
+  from_id occupations
+  into_id occupations
 }
 ```
 

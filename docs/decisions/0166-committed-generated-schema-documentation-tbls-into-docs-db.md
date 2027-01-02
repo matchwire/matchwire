@@ -19,7 +19,7 @@ first.
 Render the schema into committed Markdown under `docs/db` with **tbls**, and gate
 it in CI.
 
-Four properties make this work:
+Six properties make this work:
 
 - **Rendered from the migration chain, not from a developer's database.**
   `just db-docs` replays the migration journal into a throwaway database
@@ -32,11 +32,22 @@ Four properties make this work:
   API, so the render reads those comments out of the source and
   applies them to the throwaway database as `COMMENT ON` before tbls reads the
   catalog. Both inputs are committed source, so the output stays reproducible.
-- **Read through viewpoints.** A whole-schema ER diagram of this many tables is
-  a picture nobody reads. `.tbls.yml` defines viewpoints by business concern,
-  each rendering its own diagram; the whole-schema diagram remains as the index.
-  The diagrams carry shape only — a paragraph per column in a mermaid label is
-  that same unreadable picture, and the text is already in the table's rows.
+- **Read through one overview and one diagram per subject.** GitHub scales a
+  diagram down to the width of the page, so a diagram of every table has text
+  too small to read. `.tbls.yml` seats each table in one subject. Only `jobs`
+  and `persons` repeat, where they join the other tables. The overview holds the
+  ten tables that carry a hire, and `docs/db/README.md` shows it above a list of
+  every table.
+- **A box names the tables that it points to.** The templates in
+  `packages/db/tbls` replace tbls's own. A box lists keys only, and each row
+  gives the column, the table it points to and the key. A primary key that
+  points to no table gives its type instead. The reader therefore
+  sees a foreign key to a table in another diagram, which a line could not show.
+  Lines are drawn inside one diagram only.
+- **A reference that the database does not enforce is shown as one.** Records
+  that outlive the row they name keep its id without a foreign key. The
+  templates find these columns by name and draw a dotted line. The overview
+  leaves the dotted lines out, because one of them makes it too wide to read.
 - **CI gates, CI does not commit.** A step of `ci.yml`'s `db-int` job
   re-renders and fails on drift, before that job's suites, exactly as the
   `llms:check` and `agents:check` steps of `check-rest` do for their
@@ -62,6 +73,20 @@ of every month.
 
 ## Alternatives considered
 
+The diagrams were compared at the width GitHub gives a page, 1012 pixels, and
+text below 12 pixels counted as unreadable. The subject diagrams have text of
+12.5 to 16 pixels and no line crosses another.
+
+- **The whole schema in one diagram.** Rejected: the text is at most about
+  3 pixels high in every layout that was tried.
+- **tbls's own diagrams with narrower viewpoints.** Rejected: eight of nine had
+  unreadable text, and a foreign key to a table in another viewpoint
+  disappeared from the diagram without a trace.
+- **`organizations`, `persons` and `jobs` in every diagram.** Rejected: most
+  foreign keys point at these three, so their lines cover the others. Four of
+  nine diagrams had unreadable text.
+- **A viewer or a generator of our own.** Rejected: GitHub already draws
+  Mermaid where the schema is reviewed, and tbls already takes templates.
 - **A generator over the Drizzle schema module** (`drizzle-dbml-generator`, or a
   hand-written renderer over the migration snapshots): no database needed, but
   it can only see what the module declares. Tables, constraints and indexes
@@ -107,5 +132,11 @@ of every month.
 - Tables created only by hand-written SQL, and better-auth's own tables, have
   no module prose and so no description. `COMMENT ON` in the migration that
   creates such a table would render the same way, if one is ever worth writing.
+- A new table needs a seat in one subject of `.tbls.yml`. A new UUID column that
+  refers to a table without a foreign key needs its name in both diagram
+  templates. Unit tests fail without them. They cannot tell whether a text
+  column holds a reference, so the author has to add that one unprompted.
+- The pages of `organizations` and `persons` draw every table that points at
+  them. Their text is readable, but each diagram is several screens long.
 - Local rendering needs Docker and the pinned tbls. The gate itself is CI's, so
   a contributor without either is only blocked when they change the schema.

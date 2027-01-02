@@ -15,6 +15,12 @@ A fact the company asked the person for in a chat — one row per (person, messa
 | section_id | text |  | false |  |  | The profile section holding the asked fact (`UNANSWERED_QUESTION_SECTION_IDS`). |
 | recorded_at | timestamp with time zone |  | false |  |  | When the ask was recorded (the writer's clock). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Chat](viewpoint-chat.md) | The one chat between a candidate and a company, its topics, and the drafts made for its reader.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -37,55 +43,31 @@ A fact the company asked the person for in a chat — one row per (person, messa
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.conversation_asked_facts" }o--|| "public.threads" : ""
-"public.conversation_asked_facts" }o--|| "public.persons" : ""
-"public.conversation_asked_facts" }o--|| "public.messages" : ""
-
-"public.conversation_asked_facts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text section_id
-  timestamp_with_time_zone recorded_at
+  direction LR
+"conversation_asked_facts" }o--|| "threads" : ""
+"conversation_asked_facts" }o--|| "persons" : ""
+"conversation_asked_facts" }o--|| "messages" : ""
+"conversation_asked_facts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.messages" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid sender_person_id FK
-  text body
-  timestamp_with_time_zone created_at
-  text origin
+"messages" {
+  organization_id organizations FK
+  thread_id threads FK
+  sender_person_id persons FK
 }
 ```
 

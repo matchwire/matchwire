@@ -17,6 +17,12 @@ Append-only contact-share ledger: one grant row per `(person_token, grantee_orga
 | subject | text |  | false |  |  |  |
 | grant_trigger | text |  | false |  |  | WHY the grant was written — the seam's reach vocabulary (`consent_records.grant_trigger`) plus `request`, the person's explicit answer to a per-item share request. NOT NULL: every row names its reason (no withdrawal verb exists, so no row is ever reason-less). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -43,31 +49,20 @@ Append-only contact-share ledger: one grant row per `(person_token, grantee_orga
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.contact_share_records" }o--|| "public.organizations" : ""
-
-"public.contact_share_records" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  uuid grantee_organization_id FK
-  text subject
-  text grant_trigger
+  direction LR
+"organizations" ||--o{ "contact_share_records" : ""
+"contact_share_records" {
+  person_token persons
+  grantee_organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

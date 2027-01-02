@@ -17,6 +17,12 @@ Agent activity event: the candidate-side job scan's pre-funnel activity — `con
 | kind | text |  | false |  |  | The closed activity kind (`agentActivityKindSchema`). |
 | job_id | uuid |  | false |  |  | The considered job — opaque, no FK (capture outlives the job). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -41,31 +47,21 @@ Agent activity event: the candidate-side job scan's pre-funnel activity — `con
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.agent_activity_events" }o--|| "public.organizations" : ""
-
-"public.agent_activity_events" {
-  uuid id
-  uuid organization_id FK
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  text kind
-  uuid job_id
+  direction LR
+"organizations" ||--o{ "agent_activity_events" : ""
+"agent_activity_events" {
+  organization_id organizations FK
+  person_token persons
+  job_id jobs
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -11,6 +11,12 @@ Single-use `private_key_jwt` client-assertion ids (better-auth 1.7 `oauthClientA
 | id | text |  | false |  |  |  |
 | expires_at | timestamp with time zone |  | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Agent connections](viewpoint-agent-connections.md) | The OAuth clients, tokens and consents that connect a person's own AI over MCP, one set per realm.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -26,12 +32,14 @@ Single-use `private_key_jwt` client-assertion ids (better-auth 1.7 `oauthClientA
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.candidate_auth_oauth_client_assertions" {
-  text id
-  timestamp_with_time_zone expires_at
+  direction LR
+"candidate_auth_oauth_client_assertions" {
 }
 ```
 

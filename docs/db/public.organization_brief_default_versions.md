@@ -14,6 +14,12 @@ Full org-defaults snapshots, one row per version, each with the whole org docume
 | doc | jsonb |  | false |  |  | The defaults document as saved at this version. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -32,28 +38,19 @@ Full org-defaults snapshots, one row per version, each with the whole org docume
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.organization_brief_default_versions" }o--|| "public.organizations" : ""
-
-"public.organization_brief_default_versions" {
-  uuid id
-  uuid organization_id FK
-  integer version
-  jsonb doc
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "organization_brief_default_versions" : ""
+"organization_brief_default_versions" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

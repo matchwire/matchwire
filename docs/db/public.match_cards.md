@@ -21,6 +21,13 @@ Both parties read the same drawn pair. Record the answer on that row so a decisi
 | draft | text |  | true |  |  | matchwire's draft of the person's note to the company (D-087): prepared when the card enters a round and replaced when the person asks for a new one — the input box's initial text, visible to its owner alone; NULL until prepared. Erasable working text, never capture (dies with the card). |
 | draft_generated_at | timestamp with time zone |  | true |  |  | When `draft` was last written; NULL while no draft exists. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -47,67 +54,28 @@ Both parties read the same drawn pair. Record the answer on that row so a decisi
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.match_cards" }o--|| "public.persons" : ""
-"public.match_cards" }o--|| "public.jobs" : ""
-"public.match_cards" }o--|| "public.organizations" : ""
-
-"public.match_cards" {
-  uuid id
-  uuid person_id FK
-  uuid job_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone drawn_at
-  integer round
-  integer position
-  timestamp_with_time_zone answered_at
-  text answer
-  timestamp_with_time_zone released_at
-  text draft
-  timestamp_with_time_zone draft_generated_at
+  direction LR
+"match_cards" }o--|| "persons" : ""
+"jobs" ||--o{ "match_cards" : ""
+"organizations" ||--o{ "match_cards" : ""
+"match_cards" {
+  person_id persons FK
+  job_id jobs FK
+  organization_id organizations FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

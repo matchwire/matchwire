@@ -16,6 +16,12 @@ The topics of a chat, in the order they were opened. A chat is one per candidate
 | opened_at | timestamp with time zone |  | false |  |  | The instant the chat turned to this topic — the mutual that opened it. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Chat](viewpoint-chat.md) | The one chat between a candidate and a company, its topics, and the drafts made for its reader.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -36,40 +42,26 @@ The topics of a chat, in the order they were opened. A chat is one per candidate
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.thread_topics" }o--|| "public.organizations" : ""
-"public.thread_topics" }o--|| "public.threads" : ""
-
-"public.thread_topics" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  text kind
-  uuid ref
-  timestamp_with_time_zone opened_at
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "thread_topics" : ""
+"thread_topics" }o--|| "threads" : ""
+"thread_topics" {
+  organization_id organizations FK
+  thread_id threads FK
+  ref jobs_or_agreements
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
 ```
 

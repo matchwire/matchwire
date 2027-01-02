@@ -21,6 +21,12 @@ Bidirectional intent, negatives first-class. `kind` values: interested / saved /
 | rationale | text |  | true |  |  | The one free text the counterpart NEVER reads (ADR-0064): a reason on the negative verbs `withdrawn` / `declined` only. |
 | note | text |  | true |  |  | The one free text the counterpart DOES read (product canon §6): the candidate's note to the company, allowed on `person_to_job` × `interested` only — read by the company before mutual interest and placed first in the chat when it opens. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -45,35 +51,22 @@ Bidirectional intent, negatives first-class. `kind` values: interested / saved /
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.interests" }o--|| "public.organizations" : ""
-
-"public.interests" {
-  uuid id
-  uuid organization_id FK
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid actor_token
-  text direction
-  uuid person_token
-  uuid job_id
-  text kind
-  text rationale
-  text note
+  direction LR
+"organizations" ||--o{ "interests" : ""
+"interests" {
+  organization_id organizations FK
+  actor_token persons
+  person_token persons
+  job_id jobs
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

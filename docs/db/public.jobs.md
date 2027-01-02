@@ -19,6 +19,14 @@ A company's job posting — the anchor the employer side hangs off: requisitions
 | first_published_at | timestamp with time zone |  | true |  |  | When the job first went on the market (ADR-0082). A trigger copies `published_at` here once, and editing, withdrawal and republication leave it alone. Null means never published, or unknown when `publication_history_known` is false. |
 | publication_history_known | boolean | true | false |  |  | True if the database has watched this job's publications since the row was inserted. False marks a row older than the record: its first publication stays unknown. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -48,327 +56,156 @@ A company's job posting — the anchor the employer side hangs off: requisitions
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_versions" }o--|| "public.jobs" : ""
-"public.requisitions" }o--o| "public.jobs" : ""
-"public.talent_pools" }o--o| "public.jobs" : ""
-"public.evaluation_requests" }o--o| "public.jobs" : ""
-"public.job_briefs" |o--|| "public.jobs" : ""
-"public.job_staff_assignments" }o--|| "public.jobs" : ""
-"public.organization_import_sources" }o--o| "public.jobs" : ""
-"public.employer_ask_responses" }o--|| "public.jobs" : ""
-"public.candidate_job_assessments" }o--|| "public.jobs" : ""
-"public.job_brief_criteria" }o--|| "public.jobs" : ""
-"public.job_brief_versions" }o--|| "public.jobs" : ""
-"public.job_fit_reports" }o--|| "public.jobs" : ""
-"public.match_declines" }o--o| "public.jobs" : ""
-"public.job_brief_revision_proposals" }o--|| "public.jobs" : ""
-"public.material_requests" }o--o| "public.jobs" : ""
-"public.job_evaluation_forms" |o--|| "public.jobs" : ""
-"public.match_rankings" }o--|| "public.jobs" : ""
-"public.candidacy_decision_records" }o--o| "public.jobs" : ""
-"public.job_external_publications" }o--|| "public.jobs" : ""
-"public.job_external_publication_changes" }o--|| "public.jobs" : ""
-"public.job_conditions" }o--|| "public.jobs" : ""
-"public.match_cards" }o--|| "public.jobs" : ""
-"public.interest_note_drafts" }o--|| "public.jobs" : ""
-"public.jobs" }o--|| "public.organizations" : ""
-
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+  direction LR
+"jobs" ||--o{ "job_versions" : ""
+"jobs" |o--o{ "requisitions" : ""
+"jobs" |o--o{ "talent_pools" : ""
+"jobs" |o--o{ "evaluation_requests" : ""
+"jobs" ||--o| "job_briefs" : ""
+"jobs" ||--o{ "job_staff_assignments" : ""
+"jobs" |o--o{ "organization_import_sources" : ""
+"jobs" ||--o{ "employer_ask_responses" : ""
+"jobs" ||--o{ "candidate_job_assessments" : ""
+"jobs" ||--o{ "job_brief_criteria" : ""
+"jobs" ||--o{ "job_brief_versions" : ""
+"jobs" ||--o{ "job_fit_reports" : ""
+"jobs" |o--o{ "match_declines" : ""
+"jobs" ||--o{ "job_brief_revision_proposals" : ""
+"jobs" |o--o{ "material_requests" : ""
+"jobs" ||--o| "job_evaluation_forms" : ""
+"jobs" ||--o{ "match_rankings" : ""
+"jobs" |o--o{ "candidacy_decision_records" : ""
+"jobs" ||--o{ "job_external_publications" : ""
+"jobs" ||--o{ "job_external_publication_changes" : ""
+"jobs" ||--o{ "job_conditions" : ""
+"jobs" ||--o{ "match_cards" : ""
+"jobs" ||--o{ "interest_note_drafts" : ""
+"organizations" ||--o{ "jobs" : ""
+"jobs" {
+  organization_id organizations FK
 }
-"public.job_versions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  integer version
-  jsonb posting
-  timestamp_with_time_zone created_at
+"job_versions" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.requisitions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text state
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid agreement_id FK
+"requisitions" {
+  organization_id organizations FK
+  job_id jobs FK
+  agreement_id agreements FK
 }
-"public.talent_pools" {
-  uuid id
-  uuid organization_id FK
-  text kind
-  text name
-  uuid job_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"talent_pools" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.evaluation_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid requester_person_id FK
-  uuid evaluator_person_id FK
-  timestamp_with_time_zone canceled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text origin
-  uuid interview_slot_id FK
-  timestamp_with_time_zone last_reminded_at
-  integer reminder_count
-  uuid agreement_id FK
+"evaluation_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  requester_person_id persons FK
+  evaluator_person_id persons FK
+  interview_slot_id interview_slots FK
+  agreement_id agreements FK
 }
-"public.job_briefs" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text meet_criteria
-  text decline_criteria
-  text salary_latitude
-  text talking_points
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  integer version
-  integer org_defaults_version
-  jsonb org_overrides
+"job_briefs" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.job_staff_assignments" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text role
-  timestamp_with_time_zone created_at
+"job_staff_assignments" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.organization_import_sources" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text kind
-  text ref
-  text label
-  text status
-  text error
-  jsonb draft
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text content
-  text stage
+"organization_import_sources" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.employer_ask_responses" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text rule
-  text ref_key
-  text response
-  timestamp_with_time_zone created_at
+"employer_ask_responses" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.candidate_job_assessments" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  jsonb payload
-  text input_digest
-  timestamp_with_time_zone generated_at
-  timestamp_with_time_zone created_at
+"candidate_job_assessments" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.job_brief_criteria" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  integer brief_version
-  jsonb payload
-  text input_digest
-  text model_id
-  timestamp_with_time_zone created_at
+"job_brief_criteria" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.job_brief_versions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  integer version
-  timestamp_with_time_zone created_at
+"job_brief_versions" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.job_fit_reports" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  jsonb payload
-  text input_digest
-  text model_id
-  timestamp_with_time_zone generated_at
-  timestamp_with_time_zone created_at
+"job_fit_reports" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.match_declines" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  text kind
-  text note
-  uuid decided_by FK
-  timestamp_with_time_zone resume_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone released_at
-  uuid released_by FK
-  timestamp_with_time_zone lapsed_at
-  text lapse_cause
-  uuid agreement_id FK
+"match_declines" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
+  decided_by persons FK
+  released_by persons FK
+  agreement_id agreements FK
 }
-"public.job_brief_revision_proposals" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  integer brief_version
-  jsonb payload
-  text input_digest
-  text model_id
-  timestamp_with_time_zone generated_at
-  text status
-  timestamp_with_time_zone decided_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"job_brief_revision_proposals" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.material_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text origin
-  text kind
-  text detail
-  text stage
-  text note
-  uuid requested_by_person_id FK
-  text status
-  text resolution
-  uuid resolved_material_id
-  timestamp_with_time_zone resolved_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text decline_note
-  uuid agreement_id FK
+"material_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
+  requested_by_person_id persons FK
+  resolved_material_id profile_import_sources
+  agreement_id agreements FK
 }
-"public.job_evaluation_forms" {
-  uuid job_id FK
-  uuid organization_id FK
-  jsonb aspects
-  timestamp_with_time_zone created_at
+"job_evaluation_forms" {
+  job_id jobs PK, FK
+  organization_id organizations FK
 }
-"public.match_rankings" {
-  uuid id
-  text direction
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  integer rank
-  real forward_score
-  real fused_score
-  integer ranking_count
-  jsonb retrievers
-  jsonb sections
-  integer profile_version
-  integer job_version
-  text ranker_version
-  timestamp_with_time_zone computed_at
-  timestamp_with_time_zone created_at
+"match_rankings" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
 }
-"public.candidacy_decision_records" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text stage
-  jsonb aspect_answers
-  text deciding_note
-  text handoff_note
-  timestamp_with_time_zone created_at
-  uuid agreement_id FK
+"candidacy_decision_records" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  job_id jobs FK
+  person_id persons FK
+  agreement_id agreements FK
 }
-"public.job_external_publications" {
-  uuid job_id FK
-  uuid organization_id FK
-  text mode
-  integer version
-  integer policy_version
-  timestamp_with_time_zone original_published_at
-  timestamp_with_time_zone first_published_at
-  timestamp_with_time_zone content_updated_at
-  timestamp_with_time_zone valid_through
-  text stop_reason
+"job_external_publications" {
+  job_id jobs PK, FK
+  organization_id organizations FK
 }
-"public.job_external_publication_changes" {
-  uuid id
-  uuid job_id FK
-  uuid organization_id FK
-  integer version
-  integer posting_version
-  integer policy_version
-  text operation
-  timestamp_with_time_zone changed_at
-  uuid subject_token
-  text actor_kind
-  uuid credential_id
-  text client_id
+"job_external_publication_changes" {
+  job_id jobs FK
+  organization_id organizations FK
+  subject_token persons
 }
-"public.job_conditions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text text
-  integer position
-  text classification
-  boolean enabled
-  jsonb rule
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"job_conditions" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.match_cards" {
-  uuid id
-  uuid person_id FK
-  uuid job_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone drawn_at
-  integer round
-  integer position
-  timestamp_with_time_zone answered_at
-  text answer
-  timestamp_with_time_zone released_at
-  text draft
-  timestamp_with_time_zone draft_generated_at
+"match_cards" {
+  person_id persons FK
+  job_id jobs FK
+  organization_id organizations FK
 }
-"public.interest_note_drafts" {
-  uuid id
-  uuid person_id FK
-  uuid job_id FK
-  text body
-  timestamp_with_time_zone generated_at
+"interest_note_drafts" {
+  person_id persons FK
+  job_id jobs FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -21,6 +21,12 @@ The delivery receipts — what one destination (Google's Indexing API, IndexNow)
 | created_at | timestamp with time zone | clock_timestamp() | false |  |  |  |
 | updated_at | timestamp with time zone | clock_timestamp() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -48,35 +54,22 @@ The delivery receipts — what one destination (Google's Indexing API, IndexNow)
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_publication_deliveries" }o--|| "public.organizations" : ""
-
-"public.job_publication_deliveries" {
-  text destination
-  uuid job_id
-  integer public_version
-  uuid organization_id FK
-  text notification
-  text status
-  text last_outcome
-  integer attempts
-  timestamp_with_time_zone next_attempt_at
-  timestamp_with_time_zone accepted_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"organizations" ||--o{ "job_publication_deliveries" : ""
+"job_publication_deliveries" {
+  destination text PK
+  job_id jobs PK
+  public_version integer PK
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

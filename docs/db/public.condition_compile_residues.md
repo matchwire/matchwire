@@ -20,7 +20,7 @@ Compile residues (ADR-0167): the fragments the save-time classifier could NOT fa
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -43,36 +43,18 @@ Compile residues (ADR-0167): the fragments the save-time classifier could NOT fa
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.condition_compile_residues" }o--|| "public.persons" : ""
-
-"public.condition_compile_residues" {
-  uuid id
-  uuid person_id FK
-  text fragment
-  text kind
-  jsonb concept_tags
-  text digest
-  timestamp_with_time_zone created_at
+  direction LR
+"condition_compile_residues" }o--|| "persons" : ""
+"condition_compile_residues" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -15,6 +15,12 @@ Openings lost from the activity and job counts on erasure (ADR-0092). The seat's
 | deadlines | timestamp with time zone[] |  | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -33,39 +39,26 @@ Openings lost from the activity and job counts on erasure (ADR-0092). The seat's
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.erased_selection_counts" }o--|| "public.organizations" : ""
-"public.erased_selection_counts" }o--|| "public.requisitions" : ""
-
-"public.erased_selection_counts" {
-  uuid organization_id FK
-  uuid requisition_id FK
-  integer activity_count
-  integer funnel_count
-  timestamp_with_time_zone__ deadlines
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "erased_selection_counts" : ""
+"requisitions" ||--o{ "erased_selection_counts" : ""
+"erased_selection_counts" {
+  organization_id organizations PK, FK
+  requisition_id requisitions PK, FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.requisitions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text state
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid agreement_id FK
+"requisitions" {
+  organization_id organizations FK
+  job_id jobs FK
+  agreement_id agreements FK
 }
 ```
 

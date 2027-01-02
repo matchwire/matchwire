@@ -17,7 +17,7 @@ Per-job evaluation form: the two-lane ASPECT document (`jobEvaluationFormSchema`
 
 | Name | Definition |
 | ---- | ---------- |
-| [Evaluation and interviews](viewpoint-evaluation-and-interviews.md) | Asking a colleague to evaluate a candidate — against the job's own evaluation form — and the scheduling seam that turns availability into a confirmed interview.<br /> |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
 
 ## Constraints
 
@@ -37,40 +37,24 @@ Per-job evaluation form: the two-lane ASPECT document (`jobEvaluationFormSchema`
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_evaluation_forms" |o--|| "public.jobs" : ""
-"public.job_evaluation_forms" }o--|| "public.organizations" : ""
-
-"public.job_evaluation_forms" {
-  uuid job_id FK
-  uuid organization_id FK
-  jsonb aspects
-  timestamp_with_time_zone created_at
+  direction LR
+"jobs" ||--o| "job_evaluation_forms" : ""
+"organizations" ||--o{ "job_evaluation_forms" : ""
+"job_evaluation_forms" {
+  job_id jobs PK, FK
+  organization_id organizations FK
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

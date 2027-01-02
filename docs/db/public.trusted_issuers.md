@@ -19,7 +19,7 @@ The organization-scoped issuer trust registry records which external VC issuers 
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
 
 ## Constraints
 
@@ -39,29 +39,19 @@ The organization-scoped issuer trust registry records which external VC issuers 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.trusted_issuers" }o--|| "public.organizations" : ""
-
-"public.trusted_issuers" {
-  uuid id
-  uuid organization_id FK
-  text issuer_ref
-  text display_name
-  text trust_level
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "trusted_issuers" : ""
+"trusted_issuers" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

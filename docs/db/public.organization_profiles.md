@@ -14,6 +14,12 @@ Canonical company profile storage — intro / facts / links, ONE row per organiz
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | version | integer | 1 | false |  |  | Optimistic-lock counter over the whole document: 1 on the first save, +1 on every later save. An editing surface passes the version it read as `expectedVersion` to `saveCompanyProfile`, and a different current version refuses `profile_moved` with zero writes — the `organization_brief_defaults.version` stance without the snapshot table (nothing pins to a company-profile version). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -32,28 +38,19 @@ Canonical company profile storage — intro / facts / links, ONE row per organiz
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.organization_profiles" |o--|| "public.organizations" : ""
-
-"public.organization_profiles" {
-  uuid id
-  uuid organization_id FK
-  jsonb profile
-  timestamp_with_time_zone created_at
-  integer version
+  direction LR
+"organizations" ||--o| "organization_profiles" : ""
+"organization_profiles" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

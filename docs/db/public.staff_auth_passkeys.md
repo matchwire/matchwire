@@ -20,6 +20,12 @@ passkey plugin table (WebAuthn credentials; property names are the plugin's).
 | created_at | timestamp with time zone |  | true |  |  |  |
 | aaguid | text |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -38,35 +44,20 @@ passkey plugin table (WebAuthn credentials; property names are the plugin's).
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_passkeys" }o--|| "public.staff_auth_users" : ""
-
-"public.staff_auth_passkeys" {
-  uuid id
-  text name
-  text public_key
-  uuid user_id FK
-  text credential_id
-  integer counter
-  text device_type
-  boolean backed_up
-  text transports
-  timestamp_with_time_zone created_at
-  text aaguid
+  direction LR
+"staff_auth_passkeys" }o--|| "staff_auth_users" : ""
+"staff_auth_passkeys" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
 ```
 
