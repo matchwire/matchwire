@@ -23,8 +23,8 @@ import { resetToolsListCache, type ToolsListSurface } from "./tools-list-memo";
  * 1,000 bytes, which is how each value below was set.
  */
 const CEILING_BYTES: Readonly<Record<ToolsListSurface, number>> = {
-  candidate: 116_000,
-  candidateUnbound: 132_000,
+  candidate: 117_000,
+  candidateUnbound: 133_000,
   employer: 134_000,
   employerUnbound: 139_000,
   employerEvaluator: 8_000,

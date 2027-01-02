@@ -82,9 +82,8 @@ export const CORE_API_SCOPE_CATEGORIES = [
   // Keep evaluation access separate from the talent pool. An evaluator's key must not
   // grant pool access.
   "evaluation",
-  // Agents may narrow matching by adding a refusal. Only the person can remove one
-  // because removal widens exposure. A separate scope keeps existing `profile:read`
-  // grants from gaining access to disclosure decisions (ADR-0137).
+  // Keep disclosure settings and matching exclusions separate from profile
+  // access. A candidate can authorize both adding and removing exclusions.
   "disclosure",
 ] as const;
 
@@ -214,14 +213,9 @@ export const CORE_CANDIDATE_OAUTH_SCOPES = [
   // and the registration gate reads (ADR-0171), never this list.
   "material:read",
   "material:write",
-  // The person's own self-disclosure state: the consent ledger,
-  // the companies the candidate excludes from matching, and the person-level disclosure
-  // setting. The write half opens the designation ADD (`add_refusal`) — a monotone narrowing
-  // of match exposure the person can undo on
-  // their own screen at any time — and the setting (`set_disclosure_policy`),
-  // which answers only requests and milestones that arrive after it: the
-  // grant never opens anything toward a pair that already passed the stage.
-  // REMOVING a designation stays the person's own screen move.
+  // Read the consent ledger, matching exclusions and disclosure settings.
+  // Write access lets the AI add or remove exclusions and change the
+  // disclosure stage for future events. Neither grants consent directly.
   "disclosure:read",
   "disclosure:write",
 ] as const satisfies readonly CoreApiScope[];

@@ -22,11 +22,8 @@ export const CANDIDATE_CONSENT_GROUPS = [
   { id: "messages", scopes: ["conversation:read", "conversation:write"] },
   { id: "materials", scopes: ["material:read", "material:write"] },
   { id: "notifications", scopes: ["notification:read", "notification:write"] },
-  // The person's self-disclosure state: the current visibility row,
-  // plus the two writes `disclosure:write` opens — adding a company exclusion
-  // designation and the person-level disclosure ladder,
-  // set_disclosure_policy. Removal has no scope string at all
-  // (human-UI-only), so the consent row's copy promises only the add.
+  // Write access covers disclosure stages and both adding and removing
+  // companies from the candidate's matching exclusions.
   { id: "privacy", scopes: ["disclosure:read", "disclosure:write"] },
 ] as const satisfies readonly CandidateConsentGroup[];
 

@@ -1637,19 +1637,15 @@ content="noindex">` in the head), `public` (the eligible
   row, revoked ones included, newest first, in `company_name`'s words: a
   designation is a fact that happened, a revocation adds no row (the ③ list
   tells the present), and a re-designation is a row of its own.
-  The write regime
-  is asymmetric — the agent adds, only the person removes (ADR-0205):
-  adding a designation is the person's own act, and the person's own AI
-  performs it through the same choke (the
-  candidate-realm, subject-bound `add_refusal`, scope `disclosure:write`);
-  removing one is the person's own screen move only — the privacy page's
-  two-step confirmation into `revokeCandidateRefusal` — with no MCP tool
-  and no scope string for it, because a removal widens match exposure.
-  The refusal tool surface is pinned by identity to
-  `add_refusal` and `list_refusals` (`governance-wall.test.ts`, which
-  also walls `revokeCandidateRefusal` as human-UI-only), and the scope
-  census pins `disclosure:write`'s candidate claimants to `add_refusal`
-  and `set_disclosure_policy` (`oauth-scope-census.test.ts`).
+  Candidates can add and remove entries on the privacy page or through
+  their own AI (ADR-0205). The web page asks for confirmation before
+  removal. The candidate's AI needs a connection bound to that person
+  with `disclosure:read` to call `list_refusals` and `disclosure:write` to
+  call `add_refusal`, `remove_refusal` or `set_disclosure_policy`. The AI
+  needs no further confirmation. The tool passes the selected row's ID
+  and the person's ID to `revokeCandidateRefusal`. It reports only
+  whether it removed an active entry. An unknown ID, another person's
+  entry and a repeated removal all return `{ removed: false }`.
   “allow disclosure but refuse matching” stays expressible because the designation
   and consent never conflate. A profile document served to any
   non-self viewer is stripped of the intent fields (`stripIntentFields` in

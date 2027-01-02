@@ -1,0 +1,44 @@
+{
+  "name": "remove_refusal",
+  "title": "Remove a company from the person's matching exclusions",
+  "description": "Remove one matching exclusion with disclosure:write. Get its id from list_refusals (disclosure:read). Usual matching rules apply again. A name alone blocked no matches. This sends no notice or application and leaves disclosure consent unchanged.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "personId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Your person ID comes from a personal connection. A lookup cannot replace it. Leave this out on a connection bound to a person: the server then uses that person."
+      },
+      "refusalId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Entry id from list_refusals."
+      }
+    },
+    "required": [
+      "refusalId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "removed": {
+        "type": "boolean",
+        "description": "True if this call removed an active entry for the connected person. False otherwise."
+      }
+    },
+    "required": [
+      "removed"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}
