@@ -22,7 +22,7 @@ The candidate's PRIVATE conditions, ONE ROW PER CONDITION (legal line: ADR-0093 
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -44,38 +44,18 @@ The candidate's PRIVATE conditions, ONE ROW PER CONDITION (legal line: ADR-0093 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidate_private_conditions" }o--|| "public.persons" : ""
-
-"public.candidate_private_conditions" {
-  uuid id
-  uuid person_id FK
-  text text
-  integer position
-  text classification
-  boolean enabled
-  jsonb rule
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"candidate_private_conditions" }o--|| "persons" : ""
+"candidate_private_conditions" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -27,6 +27,12 @@ A share request (ADR-0163) — one employer ask for one shareable on the (organi
 | decline_note | text |  | true |  |  | The candidate's optional word accompanying a decline; non-NULL only on declined rows. |
 | agreement_id | uuid |  | true |  | [public.agreements](public.agreements.md) | The seat's agreed terms — the ask dies with the record; null on a job seat. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -72,88 +78,39 @@ A share request (ADR-0163) — one employer ask for one shareable on the (organi
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.material_requests" }o--|| "public.organizations" : ""
-"public.material_requests" }o--o| "public.jobs" : ""
-"public.material_requests" }o--|| "public.persons" : ""
-"public.material_requests" }o--o| "public.persons" : ""
-"public.material_requests" }o--o| "public.agreements" : ""
-
-"public.material_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  text origin
-  text kind
-  text detail
-  text stage
-  text note
-  uuid requested_by_person_id FK
-  text status
-  text resolution
-  uuid resolved_material_id
-  timestamp_with_time_zone resolved_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text decline_note
-  uuid agreement_id FK
+  direction LR
+"organizations" ||--o{ "material_requests" : ""
+"jobs" |o--o{ "material_requests" : ""
+"material_requests" }o--|| "persons" : ""
+"material_requests" }o--o| "persons" : ""
+"agreements" |o--o{ "material_requests" : ""
+"material_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
+  requested_by_person_id persons FK
+  resolved_material_id profile_import_sources
+  agreement_id agreements FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
 ```
 

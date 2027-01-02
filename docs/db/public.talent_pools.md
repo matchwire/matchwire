@@ -20,7 +20,7 @@ A named, organization-scoped collection of the organization's candidates. `kind`
 
 | Name | Definition |
 | ---- | ---------- |
-| [Talent pools](viewpoint-conversation.md) | The pools an employer keeps. |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
 
 ## Constraints
 
@@ -43,52 +43,30 @@ A named, organization-scoped collection of the organization's candidates. `kind`
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.talent_pool_members" }o--|| "public.talent_pools" : ""
-"public.talent_pools" }o--|| "public.organizations" : ""
-"public.talent_pools" }o--o| "public.jobs" : ""
-
-"public.talent_pools" {
-  uuid id
-  uuid organization_id FK
-  text kind
-  text name
-  uuid job_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"talent_pool_members" }o--|| "talent_pools" : ""
+"organizations" ||--o{ "talent_pools" : ""
+"jobs" |o--o{ "talent_pools" : ""
+"talent_pools" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.talent_pool_members" {
-  uuid id
-  uuid organization_id FK
-  uuid pool_id FK
-  uuid person_id FK
-  text source
-  timestamp_with_time_zone created_at
+"talent_pool_members" {
+  organization_id organizations FK
+  pool_id talent_pools FK
+  person_id persons FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

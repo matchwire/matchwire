@@ -20,6 +20,12 @@ Append-only material consent event stream (ADR-0159) — the per-material counte
 | grant_trigger | text |  | true |  |  | WHY the milestone seam's material arm (or the request answer arm) wrote a `company_granted` row (MaterialGrantTrigger). NULL on the person's own shelf grants, withdrawals, policy sets, and continuity-migration rows; never an input to the fold — recorded so every automatic opening carries its reason for the consent-history reads. |
 | end_trigger | text |  | true |  |  | WHY a seam-written withdrawal fired (`sharingEndTriggerSchema`): the sharing-end clock closed the pair's material shares. NULL on the person's own explicit acts; never an input to the fold. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -49,34 +55,21 @@ Append-only material consent event stream (ADR-0159) — the per-material counte
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.material_consent_records" }o--o| "public.organizations" : ""
-
-"public.material_consent_records" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  uuid material_id
-  text kind
-  text policy
-  uuid grantee_organization_id FK
-  text grant_trigger
-  text end_trigger
+  direction LR
+"organizations" |o--o{ "material_consent_records" : ""
+"material_consent_records" {
+  person_token persons
+  material_id profile_import_sources
+  grantee_organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -25,7 +25,7 @@ One row per tenure with an organization (ADR-0066). When staff record a hire, `t
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
 
 ## Constraints
 
@@ -53,67 +53,30 @@ One row per tenure with an organization (ADR-0066). When staff record a hire, `t
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.employments" }o--|| "public.persons" : ""
-"public.employments" }o--|| "public.organizations" : ""
-"public.employments" }o--o| "public.candidacies" : ""
-
-"public.employments" {
-  uuid id
-  uuid person_id FK
-  uuid organization_id FK
-  uuid candidacy_id FK
-  text title
-  text employment_type
-  date start_date
-  date end_date
-  text state
-  text source
-  text end_reason
-  timestamp_with_time_zone created_at
+  direction LR
+"employments" }o--|| "persons" : ""
+"organizations" ||--o{ "employments" : ""
+"employments" }o--o| "candidacies" : ""
+"employments" {
+  person_id persons FK
+  organization_id organizations FK
+  candidacy_id candidacies FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.candidacies" {
-  uuid id
-  uuid organization_id FK
-  uuid requisition_id FK
-  uuid person_id FK
-  text state
-  integer profile_version
-  timestamp_with_time_zone applied_at
-  timestamp_with_time_zone state_changed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidacies" {
+  organization_id organizations FK
+  requisition_id requisitions FK
+  person_id persons FK
 }
 ```
 

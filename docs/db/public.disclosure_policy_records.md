@@ -16,6 +16,12 @@ Keep policy events separate from recorded openings. A change in policy governs l
 | subject | text |  | false |  |  |  |
 | policy | text |  | false |  |  | The set policy (`disclosurePolicySchema` — the material enum, shared verbatim). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -40,17 +46,15 @@ Keep policy events separate from recorded openings. A change in policy governs l
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.disclosure_policy_records" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  text subject
-  text policy
+  direction LR
+"disclosure_policy_records" {
+  person_token persons
 }
 ```
 

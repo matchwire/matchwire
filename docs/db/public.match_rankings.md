@@ -31,7 +31,7 @@ MUTABLE, ERASABLE work product — the `job_fit_reports` posture: every FK CASCA
 
 | Name | Definition |
 | ---- | ---------- |
-| [Search index and vocabulary](viewpoint-search-and-vocabulary.md) | Retrieval-side state: per-section embeddings and the shared vocabularies that typeaheads and normalization read.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
 
 ## Constraints
 
@@ -55,71 +55,28 @@ MUTABLE, ERASABLE work product — the `job_fit_reports` posture: every FK CASCA
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.match_rankings" }o--|| "public.organizations" : ""
-"public.match_rankings" }o--|| "public.persons" : ""
-"public.match_rankings" }o--|| "public.jobs" : ""
-
-"public.match_rankings" {
-  uuid id
-  text direction
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  integer rank
-  real forward_score
-  real fused_score
-  integer ranking_count
-  jsonb retrievers
-  jsonb sections
-  integer profile_version
-  integer job_version
-  text ranker_version
-  timestamp_with_time_zone computed_at
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "match_rankings" : ""
+"match_rankings" }o--|| "persons" : ""
+"jobs" ||--o{ "match_rankings" : ""
+"match_rankings" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

@@ -19,6 +19,12 @@ Append-only legal-acceptance stream: one row per document a person explicitly ac
 | document_url | text |  | false |  |  | The URL presented at acceptance time. |
 | entrance | text |  | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -44,20 +50,15 @@ Append-only legal-acceptance stream: one row per document a person explicitly ac
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.legal_acceptances" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  text realm
-  text document_kind
-  text document_version
-  text document_url
-  text entrance
+  direction LR
+"legal_acceptances" {
+  person_token persons
 }
 ```
 

@@ -21,6 +21,12 @@ The two utility columns were dropped together with the eval contract that named 
 | detail | jsonb |  | true |  |  |  |
 | agreement_id | uuid |  | true |  |  | The seat's agreed terms (opaque ref, the `interview_confirmations` posture); null on a job seat. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -45,33 +51,22 @@ The two utility columns were dropped together with the eval contract that named 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.match_outcomes" }o--|| "public.organizations" : ""
-
-"public.match_outcomes" {
-  uuid id
-  uuid organization_id FK
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  uuid job_id
-  text kind
-  jsonb detail
-  uuid agreement_id
+  direction LR
+"organizations" ||--o{ "match_outcomes" : ""
+"match_outcomes" {
+  organization_id organizations FK
+  person_token persons
+  job_id jobs
+  agreement_id agreements
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

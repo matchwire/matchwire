@@ -16,6 +16,13 @@ The ONE chat between a candidate and a company. A job is a topic inside it: ever
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | closed_at | timestamp with time zone |  | true |  |  | When the sharing-end clock closed this room: after closure the thread is a read-only record on both realms — `postMessage` refuses (`thread_closed`) and no reply can be posted on either side. NULL = the room is open. Written only by the messaging seam's close arm. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Chat](viewpoint-chat.md) | The one chat between a candidate and a company, its topics, and the drafts made for its reader.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -34,110 +41,69 @@ The ONE chat between a candidate and a company. A job is a topic inside it: ever
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.messages" }o--|| "public.threads" : ""
-"public.thread_participants" }o--|| "public.threads" : ""
-"public.thread_workstates" }o--|| "public.threads" : ""
-"public.thread_topics" }o--|| "public.threads" : ""
-"public.agreements" }o--o| "public.threads" : ""
-"public.proposal_requests" }o--|| "public.threads" : ""
-"public.conversation_reply_drafts" }o--|| "public.threads" : ""
-"public.conversation_asked_facts" }o--|| "public.threads" : ""
-"public.threads" }o--|| "public.organizations" : ""
-
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+  direction LR
+"messages" }o--|| "threads" : ""
+"thread_participants" }o--|| "threads" : ""
+"thread_workstates" }o--|| "threads" : ""
+"thread_topics" }o--|| "threads" : ""
+"agreements" }o--o| "threads" : ""
+"proposal_requests" }o--|| "threads" : ""
+"conversation_reply_drafts" }o--|| "threads" : ""
+"conversation_asked_facts" }o--|| "threads" : ""
+"organizations" ||--o{ "threads" : ""
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
-"public.messages" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid sender_person_id FK
-  text body
-  timestamp_with_time_zone created_at
-  text origin
+"messages" {
+  organization_id organizations FK
+  thread_id threads FK
+  sender_person_id persons FK
 }
-"public.thread_participants" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid person_id FK
-  text role
-  timestamp_with_time_zone created_at
+"thread_participants" {
+  organization_id organizations FK
+  thread_id threads FK
+  person_id persons FK
 }
-"public.thread_workstates" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  text status
-  uuid assignee_person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"thread_workstates" {
+  organization_id organizations FK
+  thread_id threads FK
+  assignee_person_id persons FK
 }
-"public.thread_topics" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  text kind
-  uuid ref
-  timestamp_with_time_zone opened_at
-  timestamp_with_time_zone created_at
+"thread_topics" {
+  organization_id organizations FK
+  thread_id threads FK
+  ref jobs_or_agreements
 }
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
-"public.proposal_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  timestamp_with_time_zone requested_at
-  timestamp_with_time_zone created_at
+"proposal_requests" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
 }
-"public.conversation_reply_drafts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text body
-  timestamp_with_time_zone generated_at
+"conversation_reply_drafts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.conversation_asked_facts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text section_id
-  timestamp_with_time_zone recorded_at
+"conversation_asked_facts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

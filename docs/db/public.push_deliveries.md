@@ -17,6 +17,12 @@ One Web Push delivery attempt log is mutable operational state, NOT capture (the
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -34,31 +40,20 @@ One Web Push delivery attempt log is mutable operational state, NOT capture (the
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.push_deliveries" }o--|| "public.push_subscriptions" : ""
-
-"public.push_deliveries" {
-  uuid id
-  uuid push_subscription_id FK
-  uuid notification_delivery_id
-  integer attempts
-  text last_error
-  timestamp_with_time_zone delivered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"push_deliveries" }o--|| "push_subscriptions" : ""
+"push_deliveries" {
+  push_subscription_id push_subscriptions FK
+  notification_delivery_id notification_deliveries
 }
-"public.push_subscriptions" {
-  uuid id
-  uuid person_id FK
-  text endpoint
-  text p256dh
-  text auth
-  text user_agent
-  timestamp_with_time_zone last_used_at
-  timestamp_with_time_zone disabled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"push_subscriptions" {
+  person_id persons FK
 }
 ```
 

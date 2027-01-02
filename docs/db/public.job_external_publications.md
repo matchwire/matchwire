@@ -19,6 +19,12 @@ Explicit external-publication permission, independent of market visibility. Abse
 | valid_through | timestamp with time zone |  | true |  |  |  |
 | stop_reason | text |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -42,46 +48,24 @@ Explicit external-publication permission, independent of market visibility. Abse
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_external_publications" }o--|| "public.jobs" : ""
-"public.job_external_publications" }o--|| "public.organizations" : ""
-
-"public.job_external_publications" {
-  uuid job_id FK
-  uuid organization_id FK
-  text mode
-  integer version
-  integer policy_version
-  timestamp_with_time_zone original_published_at
-  timestamp_with_time_zone first_published_at
-  timestamp_with_time_zone content_updated_at
-  timestamp_with_time_zone valid_through
-  text stop_reason
+  direction LR
+"jobs" ||--o{ "job_external_publications" : ""
+"organizations" ||--o{ "job_external_publications" : ""
+"job_external_publications" {
+  job_id jobs PK, FK
+  organization_id organizations FK
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -23,7 +23,7 @@ Per-section embeddings for retrieval. Polymorphic owner: `ownerId` points at a p
 
 | Name | Definition |
 | ---- | ---------- |
-| [Search index and vocabulary](viewpoint-search-and-vocabulary.md) | Retrieval-side state: per-section embeddings and the shared vocabularies that typeaheads and normalization read.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
 
 ## Constraints
 
@@ -43,20 +43,15 @@ Per-section embeddings for retrieval. Polymorphic owner: `ownerId` points at a p
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.chunks" {
-  uuid id
-  text owner_type
-  uuid owner_id
-  text source
-  text section
-  text text
-  vector_1536_ embedding
-  timestamp_with_time_zone created_at
-  text embedding_model
-  integer embedding_dims
+  direction LR
+"chunks" {
+  owner_id jobs_or_persons
 }
 ```
 

@@ -16,7 +16,7 @@ Harvested skill-term aggregate (ADR-0155): every distinct normalized skill name 
 
 | Name | Definition |
 | ---- | ---------- |
-| [Search index and vocabulary](viewpoint-search-and-vocabulary.md) | Retrieval-side state: per-section embeddings and the shared vocabularies that typeaheads and normalization read.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
 
 ## Constraints
 
@@ -34,13 +34,15 @@ Harvested skill-term aggregate (ADR-0155): every distinct normalized skill name 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.skill_terms" {
-  text normalized
-  text display
-  integer person_count
+  direction LR
+"skill_terms" {
+  normalized text PK
 }
 ```
 

@@ -23,6 +23,12 @@ Reasoned employer declines — the org-internal suppression records behind the t
 | lapse_cause | text |  | true |  |  | `MatchDeclineLapseCause` — which side's matching-relevant content changed. |
 | agreement_id | uuid |  | true |  | [public.agreements](public.agreements.md) | The agreed terms the decline happened on — a RECORD of the reasoned decline, which never suppresses a match: the eligibility readers key on jobs and never see it (ADR-0137). Dies with the record; null on a job seat. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -50,85 +56,40 @@ Reasoned employer declines — the org-internal suppression records behind the t
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.match_declines" }o--|| "public.organizations" : ""
-"public.match_declines" }o--|| "public.persons" : ""
-"public.match_declines" }o--o| "public.jobs" : ""
-"public.match_declines" }o--o| "public.persons" : ""
-"public.match_declines" }o--o| "public.persons" : ""
-"public.match_declines" }o--o| "public.agreements" : ""
-
-"public.match_declines" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid job_id FK
-  text kind
-  text note
-  uuid decided_by FK
-  timestamp_with_time_zone resume_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone released_at
-  uuid released_by FK
-  timestamp_with_time_zone lapsed_at
-  text lapse_cause
-  uuid agreement_id FK
+  direction LR
+"organizations" ||--o{ "match_declines" : ""
+"match_declines" }o--|| "persons" : ""
+"jobs" |o--o{ "match_declines" : ""
+"match_declines" }o--o| "persons" : ""
+"match_declines" }o--o| "persons" : ""
+"agreements" |o--o{ "match_declines" : ""
+"match_declines" {
+  organization_id organizations FK
+  person_id persons FK
+  job_id jobs FK
+  decided_by persons FK
+  released_by persons FK
+  agreement_id agreements FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
 ```
 

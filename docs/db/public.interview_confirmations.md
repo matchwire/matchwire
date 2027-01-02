@@ -21,7 +21,7 @@ Append-only capture of a candidacy's interview reaching `confirmed` for the firs
 
 | Name | Definition |
 | ---- | ---------- |
-| [Evaluation and interviews](viewpoint-evaluation-and-interviews.md) | Asking a colleague to evaluate a candidate — against the job's own evaluation form — and the scheduling seam that turns availability into a confirmed interview.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
 
 ## Constraints
 
@@ -48,31 +48,22 @@ Append-only capture of a candidacy's interview reaching `confirmed` for the firs
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.interview_confirmations" }o--|| "public.organizations" : ""
-
-"public.interview_confirmations" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid organization_id FK
-  uuid job_id
-  uuid candidacy_ref
-  uuid agreement_id
+  direction LR
+"organizations" ||--o{ "interview_confirmations" : ""
+"interview_confirmations" {
+  organization_id organizations FK
+  job_id jobs
+  candidacy_ref candidacies
+  agreement_id agreements
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

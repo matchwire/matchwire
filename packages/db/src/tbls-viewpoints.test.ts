@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { listSchemaTables } from "./schema-tables";
 import {
   findViewpointGaps,
-  listViewpointTables,
+  listViewpoints,
+  OVERVIEW,
   VIEWPOINT_EXEMPT,
   type ViewpointCoverageInput,
 } from "./tbls-viewpoints";
@@ -14,7 +15,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
 const tblsYaml = readFileSync(join(repoRoot, ".tbls.yml"), "utf8");
 
 const real = (): ViewpointCoverageInput => ({
-  viewpointTables: listViewpointTables(tblsYaml),
+  viewpoints: listViewpoints(tblsYaml),
   canon: listSchemaTables(),
   exempt: VIEWPOINT_EXEMPT,
 });
@@ -25,13 +26,14 @@ describe("viewpoint coverage over the real .tbls.yml (the PR gate)", () => {
   });
 
   it("reads the tool's public.-prefixed spelling into the registry key form", () => {
-    const seated = listViewpointTables(tblsYaml);
+    const seated = listViewpoints(tblsYaml).flatMap((viewpoint) => viewpoint.tables);
     expect(seated).toContain("organizations");
     expect(seated).toContain("restricted.protected_attributes");
     expect(seated.filter((table) => table.startsWith("public."))).toEqual([]);
-    // Sorted and deduplicated: a table seated in two viewpoints appears once.
-    expect(seated).toEqual([...new Set(seated)].sort());
-    expect(tblsYaml.match(/^\s+- public\.organizations$/gm)?.length).toBeGreaterThan(1);
+  });
+
+  it("puts the overview first, where the templates read it for docs/db/README.md", () => {
+    expect(listViewpoints(tblsYaml)[0]?.id).toBe(OVERVIEW);
   });
 
   it("the exemption ledger is empty (a new line is a reviewed act)", () => {
@@ -50,9 +52,30 @@ describe("findViewpointGaps (fixture-injected)", () => {
     ]);
   });
 
+  it("a seat in the overview alone does not count, because the overview is a selection", () => {
+    const input = real();
+    input.canon = [...input.canon, "synthetic_new_table"];
+    input.viewpoints = [...input.viewpoints, { id: OVERVIEW, tables: ["synthetic_new_table"] }];
+    expect(findViewpointGaps(input)).toEqual([
+      expect.objectContaining({ table: "synthetic_new_table", kind: "unseated" }),
+    ]);
+  });
+
+  it("a table in two diagrams fails by name, except the ones the README says repeat", () => {
+    const input = real();
+    input.viewpoints = [...input.viewpoints, { id: "extra", tables: ["jobs", "organizations"] }];
+    expect(findViewpointGaps(input)).toEqual([
+      {
+        table: "organizations",
+        kind: "repeated",
+        detail: "seated in organization, extra",
+      },
+    ]);
+  });
+
   it("a seat for a table the schema no longer has fails by name", () => {
     const input = real();
-    input.viewpointTables = [...input.viewpointTables, "dropped_table"];
+    input.viewpoints = [...input.viewpoints, { id: "extra", tables: ["dropped_table"] }];
     expect(findViewpointGaps(input)).toEqual([
       expect.objectContaining({ table: "dropped_table", kind: "stale" }),
     ]);
@@ -63,7 +86,7 @@ describe("findViewpointGaps (fixture-injected)", () => {
   it("an exempted table that is ALSO seated fails by name", () => {
     const input = real();
     input.canon = [...input.canon, "synthetic_exempt_table"];
-    input.viewpointTables = [...input.viewpointTables, "synthetic_exempt_table"];
+    input.viewpoints = [...input.viewpoints, { id: "extra", tables: ["synthetic_exempt_table"] }];
     input.exempt = { synthetic_exempt_table: "fixture" };
     expect(findViewpointGaps(input)).toEqual([
       expect.objectContaining({ table: "synthetic_exempt_table", kind: "exempt_seated" }),
@@ -79,7 +102,7 @@ describe("findViewpointGaps (fixture-injected)", () => {
   });
 });
 
-describe("listViewpointTables (the reader)", () => {
+describe("listViewpoints (the reader)", () => {
   it("collects top-level tables and grouped tables, normalising both", () => {
     const yaml = [
       "viewpoints:",
@@ -95,21 +118,22 @@ describe("listViewpointTables (the reader)", () => {
       "          - public.x",
       "",
     ].join("\n");
-    expect(listViewpointTables(yaml)).toEqual(["restricted.y", "x", "z"]);
+    expect(listViewpoints(yaml)).toEqual([
+      { id: "a", tables: ["restricted.y", "x"] },
+      { id: "b", tables: ["x", "z"] },
+    ]);
   });
 
   it("refuses a document whose shape it cannot map instead of reading part of it", () => {
-    expect(() => listViewpointTables("name: matchwire\n")).toThrow(TypeError);
-    expect(() => listViewpointTables("viewpoints:\n  - tables:\n      - public.x\n")).toThrow(
+    expect(() => listViewpoints("name: matchwire\n")).toThrow(TypeError);
+    expect(() => listViewpoints("viewpoints:\n  - tables:\n      - public.x\n")).toThrow(
       /string `id`/,
     );
-    expect(() => listViewpointTables("viewpoints:\n  - id: a\n    tables:\n      - 1\n")).toThrow(
+    expect(() => listViewpoints("viewpoints:\n  - id: a\n    tables:\n      - 1\n")).toThrow(
       /list of strings/,
     );
     expect(() =>
-      listViewpointTables(
-        "viewpoints:\n  - id: a\n    groups:\n      - name: g\n        tables: x\n",
-      ),
+      listViewpoints("viewpoints:\n  - id: a\n    groups:\n      - name: g\n        tables: x\n"),
     ).toThrow(/list of strings/);
   });
 
@@ -119,12 +143,12 @@ describe("listViewpointTables (the reader)", () => {
     // the rendering workflow.
     for (const bad of ["x", "public.", ".x", "public.x.y", "Public.X"]) {
       expect(
-        () => listViewpointTables(`viewpoints:\n  - id: a\n    tables:\n      - ${bad}\n`),
+        () => listViewpoints(`viewpoints:\n  - id: a\n    tables:\n      - ${bad}\n`),
         bad,
       ).toThrow(/schema\.table form/);
     }
-    expect(
-      listViewpointTables("viewpoints:\n  - id: a\n    tables:\n      - restricted.x\n"),
-    ).toEqual(["restricted.x"]);
+    expect(listViewpoints("viewpoints:\n  - id: a\n    tables:\n      - restricted.x\n")).toEqual([
+      { id: "a", tables: ["restricted.x"] },
+    ]);
   });
 });

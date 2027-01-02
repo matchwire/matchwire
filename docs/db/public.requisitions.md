@@ -16,6 +16,13 @@ A seat lifecycle per job OR per agreement (ADR-0066 requisition contract): one I
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | agreement_id | uuid |  | true |  | [public.agreements](public.agreements.md) | The agreed terms the seat is for (ADR-0229); NULL on a job seat. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -39,79 +46,43 @@ A seat lifecycle per job OR per agreement (ADR-0066 requisition contract): one I
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidacies" }o--|| "public.requisitions" : ""
-"public.erased_selection_counts" }o--|| "public.requisitions" : ""
-"public.requisitions" }o--|| "public.organizations" : ""
-"public.requisitions" }o--o| "public.jobs" : ""
-"public.requisitions" }o--o| "public.agreements" : ""
-
-"public.requisitions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  text state
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid agreement_id FK
+  direction LR
+"requisitions" ||--o{ "candidacies" : ""
+"requisitions" ||--o{ "erased_selection_counts" : ""
+"organizations" ||--o{ "requisitions" : ""
+"jobs" |o--o{ "requisitions" : ""
+"agreements" |o--o{ "requisitions" : ""
+"requisitions" {
+  organization_id organizations FK
+  job_id jobs FK
+  agreement_id agreements FK
 }
-"public.candidacies" {
-  uuid id
-  uuid organization_id FK
-  uuid requisition_id FK
-  uuid person_id FK
-  text state
-  integer profile_version
-  timestamp_with_time_zone applied_at
-  timestamp_with_time_zone state_changed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidacies" {
+  organization_id organizations FK
+  requisition_id requisitions FK
+  person_id persons FK
 }
-"public.erased_selection_counts" {
-  uuid organization_id FK
-  uuid requisition_id FK
-  integer activity_count
-  integer funnel_count
-  timestamp_with_time_zone__ deadlines
-  timestamp_with_time_zone created_at
+"erased_selection_counts" {
+  organization_id organizations PK, FK
+  requisition_id requisitions PK, FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.agreements" {
-  uuid id
-  uuid organization_id FK
-  uuid person_id FK
-  uuid thread_id FK
-  text origin
-  uuid recorded_by_person_id FK
-  timestamp_with_time_zone recorded_at
-  text answer
-  timestamp_with_time_zone answered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"agreements" {
+  organization_id organizations FK
+  person_id persons FK
+  thread_id threads FK
+  recorded_by_person_id persons FK
 }
 ```
 

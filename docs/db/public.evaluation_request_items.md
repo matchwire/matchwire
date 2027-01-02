@@ -22,7 +22,7 @@ One requested candidate of an `evaluation_requests` row — the (request, person
 
 | Name | Definition |
 | ---- | ---------- |
-| [Evaluation and interviews](viewpoint-evaluation-and-interviews.md) | Asking a colleague to evaluate a candidate — against the job's own evaluation form — and the scheduling seam that turns availability into a confirmed interview.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
 
 ## Constraints
 
@@ -47,67 +47,33 @@ One requested candidate of an `evaluation_requests` row — the (request, person
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.evaluation_request_items" }o--|| "public.organizations" : ""
-"public.evaluation_request_items" }o--|| "public.evaluation_requests" : ""
-"public.evaluation_request_items" }o--|| "public.persons" : ""
-
-"public.evaluation_request_items" {
-  uuid id
-  uuid organization_id FK
-  uuid request_id FK
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  text grade
-  jsonb aspect_answers
-  text note
-  timestamp_with_time_zone evaluated_at
+  direction LR
+"organizations" ||--o{ "evaluation_request_items" : ""
+"evaluation_request_items" }o--|| "evaluation_requests" : ""
+"evaluation_request_items" }o--|| "persons" : ""
+"evaluation_request_items" {
+  organization_id organizations FK
+  request_id evaluation_requests FK
+  person_id persons FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.evaluation_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid requester_person_id FK
-  uuid evaluator_person_id FK
-  timestamp_with_time_zone canceled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text origin
-  uuid interview_slot_id FK
-  timestamp_with_time_zone last_reminded_at
-  integer reminder_count
-  uuid agreement_id FK
+"evaluation_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  requester_person_id persons FK
+  evaluator_person_id persons FK
+  interview_slot_id interview_slots FK
+  agreement_id agreements FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

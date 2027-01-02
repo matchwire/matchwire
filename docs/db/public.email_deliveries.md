@@ -18,6 +18,12 @@ One notification-email delivery attempt log (ADR-0106 discipline): MUTABLE opera
 | message_id | text |  | true |  |  | The Message-ID header of the accepted mail — the sender's own id (a random part at the sender's domain, never the recipient), the key that names the same mail in the receiving server's log and in the received mail's headers. NULL until a send is accepted, and when the transport reported none. |
 | smtp_response | text |  | true |  |  | The last reply of the SMTP peer that accepted the mail, on one line and truncated, with every address shape masked — the provider's own receipt (its reference, when the reply carries one). NULL until a send is accepted, and when the transport reported none. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -34,19 +40,15 @@ One notification-email delivery attempt log (ADR-0106 discipline): MUTABLE opera
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.email_deliveries" {
-  uuid id
-  uuid notification_delivery_id
-  integer attempts
-  text last_error
-  timestamp_with_time_zone delivered_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text message_id
-  text smtp_response
+  direction LR
+"email_deliveries" {
+  notification_delivery_id notification_deliveries
 }
 ```
 

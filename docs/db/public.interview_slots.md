@@ -37,7 +37,8 @@ Interview scheduling state per candidacy — the ONE parent: the selection recor
 
 | Name | Definition |
 | ---- | ---------- |
-| [Evaluation and interviews](viewpoint-evaluation-and-interviews.md) | Asking a colleague to evaluate a candidate — against the job's own evaluation form — and the scheduling seam that turns availability into a confirmed interview.<br /> |
+| [Overview](viewpoint-overview.md) | The tables that carry a hire between a company and a person, from a job to an evaluated interview.<br /> |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
 
 ## Constraints
 
@@ -67,96 +68,41 @@ Interview scheduling state per candidacy — the ONE parent: the selection recor
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.evaluation_requests" }o--o| "public.interview_slots" : ""
-"public.interview_slots" }o--|| "public.organizations" : ""
-"public.interview_slots" }o--|| "public.candidacies" : ""
-"public.interview_slots" }o--o| "public.persons" : ""
-"public.interview_slots" }o--o| "public.persons" : ""
-
-"public.interview_slots" {
-  uuid id
-  uuid organization_id FK
-  uuid candidacy_id FK
-  timestamp_with_time_zone starts_at
-  timestamp_with_time_zone ends_at
-  text status
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text candidate_response
-  timestamp_with_time_zone responded_at
-  uuid confirmed_by_person_id FK
-  timestamp_with_time_zone confirmed_at
-  uuid cancelled_by_person_id FK
-  timestamp_with_time_zone cancelled_at
-  text candidate_verdict
-  timestamp_with_time_zone candidate_verdict_at
-  text employer_verdict
-  timestamp_with_time_zone employer_verdict_at
-  integer debrief_reminder_count
-  timestamp_with_time_zone debrief_last_reminded_at
-  jsonb contact
-  text cancelled_by
-  text candidate_availability_note
-  timestamp_with_time_zone candidate_availability_registered_at
+  direction LR
+"interview_slots" |o--o{ "evaluation_requests" : ""
+"organizations" ||--o{ "interview_slots" : ""
+"interview_slots" }o--|| "candidacies" : ""
+"interview_slots" }o--o| "persons" : ""
+"interview_slots" }o--o| "persons" : ""
+"interview_slots" {
+  organization_id organizations FK
+  candidacy_id candidacies FK
+  confirmed_by_person_id persons FK
+  cancelled_by_person_id persons FK
 }
-"public.evaluation_requests" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid requester_person_id FK
-  uuid evaluator_person_id FK
-  timestamp_with_time_zone canceled_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text origin
-  uuid interview_slot_id FK
-  timestamp_with_time_zone last_reminded_at
-  integer reminder_count
-  uuid agreement_id FK
+"evaluation_requests" {
+  organization_id organizations FK
+  job_id jobs FK
+  requester_person_id persons FK
+  evaluator_person_id persons FK
+  interview_slot_id interview_slots FK
+  agreement_id agreements FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.candidacies" {
-  uuid id
-  uuid organization_id FK
-  uuid requisition_id FK
-  uuid person_id FK
-  text state
-  integer profile_version
-  timestamp_with_time_zone applied_at
-  timestamp_with_time_zone state_changed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+"candidacies" {
+  organization_id organizations FK
+  requisition_id requisitions FK
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -19,6 +19,12 @@ One PERSON-axis webhook delivery attempt log (ADR-0106 discipline): the `webhook
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -37,34 +43,21 @@ One PERSON-axis webhook delivery attempt log (ADR-0106 discipline): the `webhook
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.person_webhook_deliveries" }o--|| "public.person_webhook_endpoints" : ""
-
-"public.person_webhook_deliveries" {
-  uuid id
-  uuid endpoint_id FK
-  uuid notification_delivery_id
-  text status
-  integer attempts
-  timestamp_with_time_zone last_attempt_at
-  integer last_status_code
-  text last_error
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"person_webhook_deliveries" }o--|| "person_webhook_endpoints" : ""
+"person_webhook_deliveries" {
+  endpoint_id person_webhook_endpoints FK
+  notification_delivery_id notification_deliveries
 }
-"public.person_webhook_endpoints" {
-  uuid id
-  uuid person_id FK
-  text url
-  text secret
-  text__ kinds
-  boolean active
-  timestamp_with_time_zone auto_disabled_at
-  integer consecutive_failures
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text registered_client_id
+"person_webhook_endpoints" {
+  person_id persons FK
+  registered_client_id candidate_auth_oauth_clients
 }
 ```
 

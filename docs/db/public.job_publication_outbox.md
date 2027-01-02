@@ -15,6 +15,12 @@ The versioned publication outbox — the job's public URL lifecycle as a per-job
 | kind | text |  | false |  |  |  |
 | occurred_at | timestamp with time zone | clock_timestamp() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -36,29 +42,20 @@ The versioned publication outbox — the job's public URL lifecycle as a per-job
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_publication_outbox" }o--|| "public.organizations" : ""
-
-"public.job_publication_outbox" {
-  bigint id
-  uuid job_id
-  uuid organization_id FK
-  integer public_version
-  text kind
-  timestamp_with_time_zone occurred_at
+  direction LR
+"organizations" ||--o{ "job_publication_outbox" : ""
+"job_publication_outbox" {
+  job_id jobs
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -18,6 +18,12 @@ Writes go ONLY through `packages/db/src/llm-spend-ledger.ts` (ADR-0101 registrat
 | count | integer | 0 | false |  |  | Measured LLM attempts recorded for this (day, lane) so far. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -34,15 +40,14 @@ Writes go ONLY through `packages/db/src/llm-spend-ledger.ts` (ADR-0101 registrat
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.llm_spend_ledger" {
-  uuid id
-  date day
-  text lane
-  integer count
-  timestamp_with_time_zone created_at
+  direction LR
+"llm_spend_ledger" {
 }
 ```
 

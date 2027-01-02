@@ -1,0 +1,82 @@
+{{- /* Draws the boxes and lines of a diagram. tbls cannot share a definition between two templates,
+so "name", "box" and the column rules are repeated in table.mermaid.tmpl. A test compares them.
+A column without a foreign key gets its target from its name. Add a name here when a new one appears. */ -}}
+{{- define "name" }}{{ if and (gt (len .) 7) (eq (printf "%.7s" .) "public.") }}{{ slice . 7 }}{{ else }}{{ . }}{{ end }}{{ end -}}
+{{- define "box" }}{{- $t := . }}
+"{{ template "name" $t.Name }}" {
+{{- range $c := $t.Columns }}
+{{- $fk := "" }}
+{{- range $k := $t.Constraints }}{{ if eq $k.Type "FOREIGN KEY" }}{{ range $k.Columns }}{{ if eq . $c.Name }}{{ if or (eq $fk "") (eq (len $k.Columns) 1) }}{{ $fk = urlquery $k.ReferencedTable }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- $to := "" }}
+{{- if $fk }}
+{{- else if eq $c.Name "person_token" "subject_token" "actor_token" "viewer_token" "recipient_token" "verified_by_token" }}{{ $to = "public.persons" }}
+{{- else if eq $c.Name "job_id" "seat_job_id" "first_publication_job_id" }}{{ $to = "public.jobs" }}
+{{- else if eq $c.Name "agreement_id" "seat_agreement_id" }}{{ $to = "public.agreements" }}
+{{- else if eq $c.Name "candidacy_id" "candidacy_ref" }}{{ $to = "public.candidacies" }}
+{{- else if eq $c.Name "notification_delivery_id" }}{{ $to = "public.notification_deliveries" }}
+{{- else if eq $c.Name "material_id" "resolved_material_id" }}{{ $to = "public.profile_import_sources" }}
+{{- else if eq $c.Name "delegation_id" }}{{ $to = "public.candidate_standing_delegations" }}
+{{- else if eq $c.Name "registered_client_id" }}{{ $to = "public.candidate_auth_oauth_clients" }}
+{{- else if eq $c.Name "sso_provider_id" }}{{ $to = "public.staff_auth_sso_providers" }}
+{{- else if and (eq $t.Name "public.occupation_merges") (eq $c.Name "from_id" "into_id") }}{{ $to = "public.occupations" }}
+{{- else if or (eq $c.Name "item_ref") (and (eq $t.Name "public.chunks") (eq $c.Name "owner_id")) }}{{ $to = "public.jobs_or_persons" }}
+{{- else if and (eq $t.Name "public.thread_topics") (eq $c.Name "ref") }}{{ $to = "public.jobs_or_agreements" }}
+{{- else if and (eq $t.Name "restricted.protected_attributes") (eq $c.Name "consent_ref") }}{{ $to = "public.consent_records" }}
+{{- else if eq $c.Name "subject_ref" }}{{ $to = "public.by_subject_kind" }}
+{{- end }}
+{{- if eq $to $t.Name }}{{ $to = "" }}{{ end }}
+{{- $pk := false }}
+{{- range $k := $t.Constraints }}{{ if eq $k.Type "PRIMARY KEY" }}{{ range $k.Columns }}{{ if and (eq . $c.Name) (ne . "id") }}{{ $pk = true }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- if or $pk $fk $to }}
+  {{ $c.Name }} {{ if $fk }}{{ if eq (printf "%.7s" $fk) "public." }}{{ slice $fk 7 }}{{ else }}{{ $fk | escape_mermaid }}{{ end }}{{ else if $to }}{{ slice $to 7 }}{{ else if eq $c.Type "timestamp with time zone" }}timestamptz{{ else }}{{ $c.Type | escape_mermaid }}{{ end }}{{ if $pk }} PK{{ end }}{{ if $fk }}{{ if $pk }},{{ end }} FK{{ end }}
+{{- end }}
+{{- end }}
+}{{ end -}}
+{{- /* The whole schema renders the first viewpoint, the overview; a diagram of every table exceeds what GitHub draws. */ -}}
+{{- $s := .Schema }}{{ $overview := eq (len .Schema.Viewpoints) 0 }}
+{{- range $i, $v := .Schema.Viewpoints }}{{ if and (eq $i 0) $v.Schema }}{{ $s = $v.Schema }}{{ $overview = true }}{{ end }}{{ end -}}
+---
+config:
+  er:
+    entityPadding: 8
+---
+erDiagram
+  direction {{ if $overview }}TB{{ else }}LR{{ end }}
+{{- range $r := $s.Relations }}
+{{- if or (eq $r.ParentTable.Name "public.organizations" "public.jobs" "public.agreements" "public.requisitions" "public.interview_slots") (and $overview (eq $r.ParentTable.Name "public.threads" "public.candidacies")) }}
+"{{ template "name" $r.ParentTable.Name }}" {{ $r.ParentCardinality | lcardi }}--{{ $r.Cardinality | rcardi }} "{{ template "name" $r.Table.Name }}" : ""
+{{- else }}
+"{{ template "name" $r.Table.Name }}" {{ $r.Cardinality | lcardi }}--{{ $r.ParentCardinality | rcardi }} "{{ template "name" $r.ParentTable.Name }}" : ""
+{{- end }}
+{{- end }}
+{{- range $t := $s.Tables }}
+{{- range $c := $t.Columns }}
+{{- $fk := "" }}
+{{- range $k := $t.Constraints }}{{ if eq $k.Type "FOREIGN KEY" }}{{ range $k.Columns }}{{ if eq . $c.Name }}{{ if or (eq $fk "") (eq (len $k.Columns) 1) }}{{ $fk = urlquery $k.ReferencedTable }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- $to := "" }}
+{{- if $fk }}
+{{- else if eq $c.Name "person_token" "subject_token" "actor_token" "viewer_token" "recipient_token" "verified_by_token" }}{{ $to = "public.persons" }}
+{{- else if eq $c.Name "job_id" "seat_job_id" "first_publication_job_id" }}{{ $to = "public.jobs" }}
+{{- else if eq $c.Name "agreement_id" "seat_agreement_id" }}{{ $to = "public.agreements" }}
+{{- else if eq $c.Name "candidacy_id" "candidacy_ref" }}{{ $to = "public.candidacies" }}
+{{- else if eq $c.Name "notification_delivery_id" }}{{ $to = "public.notification_deliveries" }}
+{{- else if eq $c.Name "material_id" "resolved_material_id" }}{{ $to = "public.profile_import_sources" }}
+{{- else if eq $c.Name "delegation_id" }}{{ $to = "public.candidate_standing_delegations" }}
+{{- else if eq $c.Name "registered_client_id" }}{{ $to = "public.candidate_auth_oauth_clients" }}
+{{- else if eq $c.Name "sso_provider_id" }}{{ $to = "public.staff_auth_sso_providers" }}
+{{- else if and (eq $t.Name "public.occupation_merges") (eq $c.Name "from_id" "into_id") }}{{ $to = "public.occupations" }}
+{{- else if or (eq $c.Name "item_ref") (and (eq $t.Name "public.chunks") (eq $c.Name "owner_id")) }}{{ $to = "public.jobs_or_persons" }}
+{{- else if and (eq $t.Name "public.thread_topics") (eq $c.Name "ref") }}{{ $to = "public.jobs_or_agreements" }}
+{{- else if and (eq $t.Name "restricted.protected_attributes") (eq $c.Name "consent_ref") }}{{ $to = "public.consent_records" }}
+{{- else if eq $c.Name "subject_ref" }}{{ $to = "public.by_subject_kind" }}
+{{- end }}
+{{- if eq $to $t.Name }}{{ $to = "" }}{{ end }}
+{{- if and $to (not $overview) }}{{ range $p := $s.Tables }}{{ if or (eq $p.Name $to) (and (eq $to "public.jobs_or_persons") (eq $p.Name "public.jobs" "public.persons")) }}
+{{- if and (eq $p.Name "public.organizations" "public.jobs" "public.agreements" "public.requisitions" "public.interview_slots") (ne $t.Name "public.organizations") }}
+"{{ template "name" $p.Name }}" |o..o{ "{{ template "name" $t.Name }}" : ""
+{{- else }}
+"{{ template "name" $t.Name }}" }o..o| "{{ template "name" $p.Name }}" : ""
+{{- end }}{{ end }}{{ end }}{{ end }}
+{{- end }}
+{{- end }}
+{{- range $t := $s.Tables }}{{ template "box" $t }}{{ end }}

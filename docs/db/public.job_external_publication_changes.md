@@ -21,6 +21,12 @@ Deletable history of external-permission changes, unique per job/version: the gr
 | credential_id | uuid |  | true |  |  |  |
 | client_id | text |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -47,48 +53,25 @@ Deletable history of external-permission changes, unique per job/version: the gr
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_external_publication_changes" }o--|| "public.jobs" : ""
-"public.job_external_publication_changes" }o--|| "public.organizations" : ""
-
-"public.job_external_publication_changes" {
-  uuid id
-  uuid job_id FK
-  uuid organization_id FK
-  integer version
-  integer posting_version
-  integer policy_version
-  text operation
-  timestamp_with_time_zone changed_at
-  uuid subject_token
-  text actor_kind
-  uuid credential_id
-  text client_id
+  direction LR
+"jobs" ||--o{ "job_external_publication_changes" : ""
+"organizations" ||--o{ "job_external_publication_changes" : ""
+"job_external_publication_changes" {
+  job_id jobs FK
+  organization_id organizations FK
+  subject_token persons
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

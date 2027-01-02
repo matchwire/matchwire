@@ -25,7 +25,7 @@ Verification is orthogonal to provenance: 0..n annotations per claim. State tran
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -48,22 +48,16 @@ Verification is orthogonal to provenance: 0..n annotations per claim. State tran
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.verification_annotations" {
-  uuid id
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid person_token
-  text claim_path
-  text state
-  text method
-  timestamp_with_time_zone verified_at
-  uuid verified_by_token
-  text issuer_trust_level
-  jsonb evidence_ref
+  direction LR
+"verification_annotations" {
+  person_token persons
+  verified_by_token persons
 }
 ```
 

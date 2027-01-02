@@ -24,6 +24,12 @@ Protected resources the staff member realm's authorization server issues tokens 
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Agent connections](viewpoint-agent-connections.md) | The OAuth clients, tokens and consents that connect a person's own AI over MCP, one set per realm.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -41,33 +47,19 @@ Protected resources the staff member realm's authorization server issues tokens 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_oauth_client_resources" }o--|| "public.staff_auth_oauth_resources" : ""
-
-"public.staff_auth_oauth_resources" {
-  uuid id
-  text identifier
-  text name
-  integer access_token_ttl
-  integer refresh_token_ttl
-  text signing_algorithm
-  text signing_key_id
-  text__ allowed_scopes
-  jsonb custom_claims
-  boolean dpop_bound_access_tokens_required
-  boolean disabled
-  integer policy_version
-  jsonb metadata
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"staff_auth_oauth_client_resources" }o--|| "staff_auth_oauth_resources" : ""
+"staff_auth_oauth_resources" {
 }
-"public.staff_auth_oauth_client_resources" {
-  uuid id
-  text client_id FK
-  text resource_id FK
-  jsonb metadata
-  timestamp_with_time_zone created_at
+"staff_auth_oauth_client_resources" {
+  client_id staff_auth_oauth_clients FK
+  resource_id staff_auth_oauth_resources FK
 }
 ```
 

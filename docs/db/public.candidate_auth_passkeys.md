@@ -20,6 +20,12 @@ passkey plugin table for the CANDIDATE realm (WebAuthn credentials).
 | created_at | timestamp with time zone |  | true |  |  |  |
 | aaguid | text |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -38,33 +44,19 @@ passkey plugin table for the CANDIDATE realm (WebAuthn credentials).
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidate_auth_passkeys" }o--|| "public.candidate_auth_users" : ""
-
-"public.candidate_auth_passkeys" {
-  uuid id
-  text name
-  text public_key
-  uuid user_id FK
-  text credential_id
-  integer counter
-  text device_type
-  boolean backed_up
-  text transports
-  timestamp_with_time_zone created_at
-  text aaguid
+  direction LR
+"candidate_auth_passkeys" }o--|| "candidate_auth_users" : ""
+"candidate_auth_passkeys" {
+  user_id candidate_auth_users FK
 }
-"public.candidate_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean two_factor_enabled
+"candidate_auth_users" {
+  person_id persons FK
 }
 ```
 
