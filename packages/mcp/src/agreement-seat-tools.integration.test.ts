@@ -1,4 +1,5 @@
 import {
+  agreements,
   answerAgreement,
   candidacies,
   candidacyTransitions,
@@ -60,6 +61,7 @@ import {
   confirmInterviewSlotTool,
   convertCandidacyTool,
   getPipelineCandidacyTool,
+  listPipelineCandidaciesTool,
   recordInterviewVerdictTool,
   transitionCandidacyTool,
 } from "./pipeline-tools";
@@ -89,6 +91,7 @@ const EMPLOYER_TOOLS = [
   convertCandidacyTool,
   recordInterviewVerdictTool,
   getPipelineCandidacyTool,
+  listPipelineCandidaciesTool,
   getEmployerThreadTool,
   requestMaterialTool,
   listEvaluationRequestsTool,
@@ -389,6 +392,7 @@ describe("the selection reads say the seat", () => {
       expect(selection).toMatchObject({
         candidacyId: slot.candidacyId,
         ...agreementSeat(),
+        endedBeforeStart: false,
         threadId,
         state: "applied",
         transitions: [],
@@ -400,7 +404,12 @@ describe("the selection reads say the seat", () => {
           .structuredContent,
       );
       expect(listed.selections).toMatchObject([
-        { candidacyId: slot.candidacyId, ...agreementSeat(), state: "applied" },
+        {
+          candidacyId: slot.candidacyId,
+          ...agreementSeat(),
+          state: "applied",
+          endedBeforeStart: false,
+        },
       ]);
       expect(listed.nextCursor).toBeNull();
 
@@ -412,6 +421,7 @@ describe("the selection reads say the seat", () => {
         candidacyId: slot.candidacyId,
         personId: candidateId,
         ...agreementSeat(),
+        endedBeforeStart: false,
         threadId,
         requisitionState: "open",
         transitions: [],
@@ -563,6 +573,51 @@ describe("ending agreed terms that have no selection record yet", () => {
     return { personId, agreementId: recorded.agreementId };
   }
 
+  async function expectEarlyEnd(
+    employer: Client,
+    candidate: Client,
+    candidacyId: string,
+    state: "withdrawn" | "declined",
+    stateChangedAt: string,
+  ) {
+    const { answeredAt } = first(
+      await t.db
+        .select({ answeredAt: agreements.answeredAt })
+        .from(agreements)
+        .where(eq(agreements.id, agreementId)),
+    );
+    const appliedAt = answeredAt?.toISOString();
+    expect(appliedAt).toBeDefined();
+    expect(appliedAt).not.toBe(stateChangedAt);
+    const entry = {
+      ...agreementSeat(),
+      candidacyId,
+      state,
+      stateChangedAt,
+      appliedAt,
+      endedBeforeStart: true,
+    };
+    const detail = {
+      ...entry,
+      slots: [],
+      transitions: [{ from: "applied", to: state, occurredAt: stateChangedAt }],
+    };
+    const own = { personId: candidateId };
+    const listed = selectionsOutput.parse(
+      (await call(candidate, "list_selections", own)).structuredContent,
+    );
+    expect(listed.selections).toMatchObject([entry]);
+    expect(
+      (await call(candidate, "get_selection", { ...own, candidacyId })).structuredContent,
+    ).toMatchObject({ selection: detail });
+    expect(
+      (await call(employer, "get_pipeline_candidacy", { candidacyId })).structuredContent,
+    ).toMatchObject({ candidacy: detail });
+    expect(
+      (await call(employer, "list_pipeline_candidacies", { jobId })).structuredContent,
+    ).toMatchObject({ candidacies: [] });
+  }
+
   it("withdraw_from_selection { agreementId } opens the record and withdraws it in one call; a repeat, another person's terms and both-or-neither ids refuse with nothing written; no interview can be proposed after", async () => {
     const neighbour = await seedNeighbourTerms();
     const employer = await connectedClient(employerContext());
@@ -616,12 +671,13 @@ describe("ending agreed terms that have no selection record yet", () => {
       });
       expect(proposal.isError).toBe(true);
       expect(await t.db.select().from(interviewSlots)).toHaveLength(0);
-      // The list the person reads says the same end.
-      const listed = selectionsOutput.parse(
-        (await call(candidate.client, "list_selections", { personId: candidateId }))
-          .structuredContent,
+      await expectEarlyEnd(
+        employer.client,
+        candidate.client,
+        output.selection.candidacyId,
+        "withdrawn",
+        output.transition.occurredAt,
       );
-      expect(listed.selections).toMatchObject([{ agreementId, state: "withdrawn" }]);
     } finally {
       await employer.close();
       await candidate.close();
@@ -690,6 +746,18 @@ describe("ending agreed terms that have no selection record yet", () => {
         actorToken: viewer.viewerToken,
       });
       expect(output.outcomeRecorded).toBe(true);
+      const candidate = await connectedClient(candidateContext());
+      try {
+        await expectEarlyEnd(
+          employer.client,
+          candidate.client,
+          output.candidacy.candidacyId,
+          "declined",
+          output.transition.occurredAt,
+        );
+      } finally {
+        await candidate.close();
+      }
       // As the tool says of every decline from here: no reason record.
       expect(await t.db.select().from(matchDeclines)).toHaveLength(0);
       expect(await t.db.select().from(candidacies)).toMatchObject([

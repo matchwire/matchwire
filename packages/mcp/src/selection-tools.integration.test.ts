@@ -462,6 +462,7 @@ describe("read tools (candidate-own read models, passed through)", () => {
       const output = listOutput.parse(listed.structuredContent);
       expect(output.selections).toHaveLength(2);
       expect(output.selections.map((entry) => entry.candidacyId)[0]).toBe(firstId);
+      expect(output.selections.map((entry) => entry.endedBeforeStart)).toEqual([false, false]);
       expect(output.selections[0]?.state).toBe("withdrawn");
       expect(output.selections[0]?.jobTitle).toBe("Founding Engineer");
       expect(output.selections[0]?.jobPublished).toBe(true);
@@ -535,6 +536,7 @@ describe("read tools (candidate-own read models, passed through)", () => {
       const output = getOutput.parse(detail.structuredContent);
       expect(output.selection.candidacyId).toBe(candidacyId);
       expect(output.selection.state).toBe("withdrawn");
+      expect(output.selection.endedBeforeStart).toBe(false);
       expect(output.selection.jobTitle).toBe("Founding Engineer");
       expect(output.selection.profileVersion).toBe(1);
       expect(output.selection.transitions.map((event) => [event.from, event.to])).toEqual([

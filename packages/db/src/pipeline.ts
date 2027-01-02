@@ -179,6 +179,8 @@ export interface EmployerCandidacyEntry {
   identityLevel: "full" | "anonymous";
   state: CandidacyState;
   profileVersion: number | null;
+  /** True when the record only logs an end before the company proposed an interview. */
+  openedOnlyToBeEnded: boolean;
   appliedAt: Date;
   stateChangedAt: Date;
   /** The UNDECIDED confirmed slot's start, when one exists (at most one per candidacy — decided past slots are the interviews' record, not this board note). */
@@ -203,6 +205,7 @@ export async function listCandidaciesForJob(
     const rows = await tx
       .select({
         candidacy: candidacies,
+        openedOnlyToBeEnded: openedOnlyToBeEndedSql(),
         personName: persons.name,
         confirmedSlotStartsAt: interviewSlots.startsAt,
       })
@@ -246,6 +249,7 @@ export async function listCandidaciesForJob(
         identityLevel: identity?.level ?? "anonymous",
         state: row.candidacy.state,
         profileVersion: row.candidacy.profileVersion,
+        openedOnlyToBeEnded: row.openedOnlyToBeEnded,
         appliedAt: row.candidacy.appliedAt,
         stateChangedAt: row.candidacy.stateChangedAt,
         confirmedSlotStartsAt: row.confirmedSlotStartsAt ?? null,
@@ -394,11 +398,6 @@ export interface EmployerCandidacyDetail extends EmployerCandidacyEntry {
    */
   threadId: string | null;
   requisitionState: RequisitionState;
-  /**
-   * The record was opened only to be ended, before any interview was proposed
-   * (`openedOnlyToBeEndedSql`): the page tells its end and no start.
-   */
-  openedOnlyToBeEnded: boolean;
   /** The candidacy's `candidacy_transitions`, oldest first. */
   transitions: EmployerCandidacyTransition[];
   /** The candidacy's slots, `(starts_at, id)` ascending. */

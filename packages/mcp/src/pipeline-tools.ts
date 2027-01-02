@@ -148,6 +148,7 @@ function toPipelineCandidacyEntry(entry: EmployerCandidacyEntry): PipelineCandid
     personName: entry.personName,
     state: entry.state,
     profileVersion: entry.profileVersion,
+    endedBeforeStart: entry.openedOnlyToBeEnded,
     appliedAt: entry.appliedAt.toISOString(),
     stateChangedAt: entry.stateChangedAt.toISOString(),
     confirmedSlotStartsAt: entry.confirmedSlotStartsAt?.toISOString() ?? null,
@@ -347,11 +348,11 @@ export const listPipelineCandidaciesTool = defineTool({
   scope: "pipeline",
   realm: "employer",
   subject: NO_SUBJECT,
-  title: "List candidates in selection for a job",
+  title: "List selection records for a job",
   description:
-    "List candidates in selection for one job by latest change, with name, state, profile version and any " +
-    "confirmed interview start. An invisible or missing job returns the same empty list as a " +
-    "job without candidates in selection. " +
+    "List candidates by latest change for a job, with name, state, profile version and confirmed interview time. " +
+    "Hidden or missing jobs return no entries. " +
+    "If endedBeforeStart, report only that it ended before a slot proposal. " +
     LAST_PAGE_SENTENCE,
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
@@ -362,7 +363,7 @@ export const listPipelineCandidaciesTool = defineTool({
   outputSchema: {
     candidacies: z
       .array(pipelineCandidacyEntrySchema)
-      .describe("Candidates in selection for this job, most recent stage change first."),
+      .describe("Selection records for this job, most recent stage change first."),
     nextCursor: nextCursorOutput,
   },
   async handler({ jobId, limit, cursor }, ctx) {
@@ -389,13 +390,17 @@ export const getPipelineCandidacyTool = defineTool({
   subject: NO_SUBJECT,
   title: "Read a candidate's selection details",
   description:
-    "Read a candidate's progress, interviews and current disclosures for a job or agreed " +
-    "terms. For an accepted selection, priorEmployment identifies an active employment from another selection you can read. Use threadId with get_employer_thread. Check materialRequests including declines " +
-    "before request_material on a job. disclosedMaterials and sharedContacts show open " +
-    "access. slotProposal prioritizes overlap without revealing candidate availability. Use " +
-    "propose_interview_slot for any future start and check its fit. When cancelledInterview " +
-    "appears no slot remains. Propose again or decline with transition_candidacy. Missing " +
-    "and other companies' ids refuse identically.",
+    "Read progress, interviews and disclosures for a job or agreed terms. " +
+    "For accepted selections, priorEmployment identifies active employment from another visible selection. " +
+    "Use threadId with get_employer_thread. " +
+    "Check materialRequests including declines before request_material on a job. " +
+    "disclosedMaterials and sharedContacts show access. " +
+    "slotProposal favors overlap and hides candidate availability. " +
+    "Use propose_interview_slot for future starts and check fit. " +
+    "cancelledInterview means no slot remains. " +
+    "Propose again or decline with transition_candidacy. " +
+    "Missing and other companies' IDs fail alike. " +
+    "If endedBeforeStart, report only that it ended before a slot proposal.",
   annotations: { readOnlyHint: true, openWorldHint: false },
   inputSchema: {
     candidacyId: z

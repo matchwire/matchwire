@@ -1316,7 +1316,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/get_person_time_zone
 
 Read a candidate's selection details
 
-Read a candidate's progress, interviews and current disclosures for a job or agreed terms. For an accepted selection, priorEmployment identifies an active employment from another selection you can read. Use threadId with get_employer_thread. Check materialRequests including declines before request_material on a job. disclosedMaterials and sharedContacts show open access. slotProposal prioritizes overlap without revealing candidate availability. Use propose_interview_slot for any future start and check its fit. When cancelledInterview appears no slot remains. Propose again or decline with transition_candidacy. Missing and other companies' ids refuse identically.
+Read progress, interviews and disclosures for a job or agreed terms. For accepted selections, priorEmployment identifies active employment from another visible selection. Use threadId with get_employer_thread. Check materialRequests including declines before request_material on a job. disclosedMaterials and sharedContacts show access. slotProposal favors overlap and hides candidate availability. Use propose_interview_slot for future starts and check fit. cancelledInterview means no slot remains. Propose again or decline with transition_candidacy. Missing and other companies' IDs fail alike. If endedBeforeStart, report only that it ended before a slot proposal.
 
 Rendered entry: https://matchwire.dev/docs/mcp/get_pipeline_candidacy
 
@@ -1356,7 +1356,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/get_reply_draft_setting
 
 Get one selection record with its timeline
 
-Read selection history and slots. Start with list_selections. Read open chats with get_conversation. Check responses before respond_interview_slot. Missing and others' records fail alike. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.
+Read history and slots. Start with list_selections. Use get_conversation for open chats. Check replies before respond_interview_slot. If endedBeforeStart, report only that it ended before a slot proposal. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.
 
 Rendered entry: https://matchwire.dev/docs/mcp/get_selection
 
@@ -1514,9 +1514,9 @@ Rendered entry: https://matchwire.dev/docs/mcp/list_person_webhook_endpoints
 
 ### list_pipeline_candidacies
 
-List candidates in selection for a job
+List selection records for a job
 
-List candidates in selection for one job by latest change, with name, state, profile version and any confirmed interview start. An invisible or missing job returns the same empty list as a job without candidates in selection. A null nextCursor marks the last page.
+List candidates by latest change for a job, with name, state, profile version and confirmed interview time. Hidden or missing jobs return no entries. If endedBeforeStart, report only that it ended before a slot proposal. A null nextCursor marks the last page.
 
 Rendered entry: https://matchwire.dev/docs/mcp/list_pipeline_candidacies
 
@@ -1540,7 +1540,7 @@ Rendered entry: https://matchwire.dev/docs/mcp/list_refusals
 
 List a person's selection records
 
-List selections, newest change first. Start with this for state, pinned profile version and job publication. Agreed terms have agreementId, null jobTitle and jobPublished false. Unknown person yields none. A null nextCursor marks the last page. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.
+List selections, latest change first. Start with this for state, pinned profile version and job publication. If endedBeforeStart, report only that it ended before a slot proposal. A null nextCursor marks the last page. For offer replies, follow company instructions or use reply_to_conversation in an open, authorized chat. Otherwise await contact. Only the company records acceptance. Neither chat nor record_interview_intent records it. Use withdraw_from_selection to end selection.
 
 Rendered entry: https://matchwire.dev/docs/mcp/list_selections
 
