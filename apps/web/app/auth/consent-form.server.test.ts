@@ -145,7 +145,8 @@ describe("what an approval grants", () => {
   });
 
   it("a refusal grants nothing, with the switch on or off", async () => {
-    for (const fields of [{}, { [CONSENT_ACT_FIELD]: "on" }]) {
+    const answers: Record<string, string>[] = [{}, { [CONSENT_ACT_FIELD]: "on" }];
+    for (const fields of answers) {
       const decision = await consentDecision(
         form(CANDIDATE, MIXED, { ...fields, _action: "deny" }),
         SECRET,
