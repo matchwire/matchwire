@@ -50,10 +50,13 @@ for each of these §13 violations.
   edits. Never require a local spec, a private source or an outsider's
   tracker key. A revert or a return to an earlier state is not a new
   decision: ask for no record or explanation in the tree. In CI,
-  `description` in `metadata.json` holds the title and body when the author
-  has write access. Use it to learn what the change is for, check its claims
-  against the diff and leave the review of the body itself to a reader with
-  the PR.
+  `conversation.md` holds the title, the body, the comments and the
+  reviewer's own earlier findings, without the text of anyone who lacks
+  write access. Use it to learn what the change is for and check its claims
+  against the diff. Drop an earlier finding that is fixed, wrong or answered,
+  unless the diff shows that the answer is wrong. Do not post one again that
+  still holds, but count it in the verdict.
+  Leave the review of the body itself to a reader with the PR.
 - **README drift** — a changed behavior, public interface, setup/configuration,
   or ownership boundary leaves a material claim or instruction wrong in its
   README. Read the diff against the READMEs that

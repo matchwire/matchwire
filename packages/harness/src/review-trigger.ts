@@ -154,21 +154,12 @@ export function superseded(api: Api, repository: { id: number; name: string }, r
   );
   return (latest.run_attempt as number) > ref.attempt;
 }
-const canWrite = (api: Api, repo: string, login: string) =>
+export const canWrite = (api: Api, repo: string, login: string) =>
   ["admin", "maintain", "write"].includes(
     stringValue(
       row(api(`repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`)).permission,
     ),
   );
-// The title and body that the reviewer may read. Anyone can open a pull request
-// between two branches of a public repository, so the author's own permission
-// decides, and an author without write access gives null.
-export function description(api: Api, repo: string, prNumber: number) {
-  const pr = row(api(`repos/${repo}/pulls/${prNumber}`));
-  const author = row(pr.user);
-  if (author.type !== "User" || !canWrite(api, repo, stringValue(author.login))) return null;
-  return { title: stringValue(pr.title), body: typeof pr.body === "string" ? pr.body : "" };
-}
 export function eligible(api: Api, repo: string, prNumber: number, head: string, actor: Row) {
   const pr = row(api(`repos/${repo}/pulls/${prNumber}`));
   assert(
