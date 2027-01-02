@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type CandidateProfile, CANDIDATE_PROFILE_VERSION } from "@matchwire/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   InterestRefusedError,
@@ -1021,4 +1021,92 @@ describe("a job that stopped recruiting", () => {
     );
     expect(past.company).toEqual([]);
   });
+});
+
+describe("a person outside matching", () => {
+  it.each([
+    [
+      "not looking and not open to side work",
+      { mobility: "not_looking", sideJobDesire: "not_open" },
+    ],
+    ["no intention chosen", {}],
+  ])(
+    "%s: the card leaves both sides, the proposals stay with the person, no row changes, and coming back inside the window restores both",
+    async (_state, outside) => {
+      const person = await seedPerson();
+      const card = await seedPair("Card Company");
+      const proposal = await seedPair("Proposal Company");
+      const both = await seedPair("Card and Proposal Company");
+      await seedCard(person.id, card, { position: 0 });
+      await seedCard(person.id, both, { position: 1 });
+      for (const pair of [proposal, both]) {
+        const context = { organizationId: pair.organizationId };
+        await seedEngineExposure(t.db, context, {
+          personToken: person.subjectToken,
+          jobId: pair.jobId,
+        });
+        await recordInterest(t.db, context, {
+          actorToken: randomUUID(),
+          direction: "job_to_person",
+          kind: "offered",
+          personToken: person.subjectToken,
+          jobId: pair.jobId,
+          occurredAt: NOW,
+        });
+      }
+      /** Replace both intentions, as a preferences save does; an absent key is an intention not chosen. */
+      const setIntentions = async (intentions: Record<string, string>) => {
+        await t.db
+          .update(persons)
+          .set({
+            resume: sql`(${persons.resume} - 'mobility' - 'sideJobDesire') || ${JSON.stringify(intentions)}::jsonb`,
+          })
+          .where(eq(persons.id, person.id));
+      };
+      const faces = async (now: Date) => ({
+        person: await listPersonMatchCards(t.db, { personId: person.id, now }),
+        round: await listStandingMatchCards(t.db, { personId: person.id, now }),
+        company: await listStandingMatchCardsForJob(t.db, { jobId: card.jobId, now }),
+      });
+      const rows = async () => [
+        await t.db.select().from(matchCards).orderBy(matchCards.position),
+        await t.db.select().from(interests).orderBy(interests.id),
+      ];
+      const origins = (cards: Awaited<ReturnType<typeof listPersonMatchCards>>) =>
+        cards.map((row) => [row.jobId, row.origin, row.proposalOfferedAt !== null]).sort();
+      const proposalsAlone = [
+        [proposal.jobId, "proposal", true],
+        [both.jobId, "proposal", true],
+      ].sort();
+      const before = await faces(NOW);
+      expect(origins(before.person)).toEqual(
+        [
+          [card.jobId, "round", false],
+          [proposal.jobId, "proposal", true],
+          [both.jobId, "round", true],
+        ].sort(),
+      );
+      expect(before.company).toHaveLength(1);
+      const kept = await rows();
+
+      await setIntentions(outside);
+
+      const hidden = await faces(NOW);
+      expect(hidden.round).toEqual([]);
+      expect(hidden.company).toEqual([]);
+      expect(origins(hidden.person)).toEqual(proposalsAlone);
+      expect(await rows()).toEqual(kept);
+
+      await setIntentions({ mobility: "actively_looking" });
+
+      const lastDay = new Date(NOW.getTime() + (MATCH_CARD_STANDING_DAYS - 1) * DAY_MS);
+      expect(await faces(lastDay)).toEqual(before);
+      // The seven days ran while the person was away: past them the proposals are all that returns.
+      const past = await faces(new Date(NOW.getTime() + (MATCH_CARD_STANDING_DAYS + 1) * DAY_MS));
+      expect(past.round).toEqual([]);
+      expect(past.company).toEqual([]);
+      expect(origins(past.person)).toEqual(proposalsAlone);
+      expect(await rows()).toEqual(kept);
+    },
+  );
 });

@@ -32,6 +32,7 @@ import {
   jobEvalAspectSchema,
   type ViewerContext,
   CANDIDATE_PROFILE_VERSION,
+  type CandidateProfile,
   JOB_POSTING_VERSION,
 } from "@matchwire/schema";
 import type { Client } from "@modelcontextprotocol/client";
@@ -103,14 +104,13 @@ async function seedPerson(name: string) {
 }
 
 /** A person with no record at the organization. */
-async function seedStranger(name: string) {
+async function seedStranger(name: string, overrides: Partial<CandidateProfile> = {}) {
   return first(
     await t.db
       .insert(persons)
       .values({
         name,
-        // biome-ignore lint/suspicious/noExplicitAny: test fixture resume.
-        resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name } } as any,
+        resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name }, ...overrides },
       })
       .returning(),
   );
@@ -298,7 +298,8 @@ describe("request_evaluation writes at once and notifies after persistence", () 
       actorPersonId: requester.id,
       assigneeOnly: true,
     });
-    const person = await seedStranger("New match");
+    // A match card stands only while the person's intentions keep them in matching.
+    const person = await seedStranger("New match", { mobility: "actively_looking" });
     await t.db
       .insert(matchCards)
       .values({ organizationId, jobId, personId: person.id, round: 1, position: 0 });

@@ -24,6 +24,8 @@ import { toolErrorEnvelopeSchema, toolErrorEnvelopeOf } from "./tool-error";
 const baseResume = (name: string): CandidateProfile => ({
   schemaVersion: CANDIDATE_PROFILE_VERSION,
   basics: { name },
+  // A match card stands only while the person's intentions keep them in matching.
+  mobility: "actively_looking",
 });
 
 let t: TestDb;

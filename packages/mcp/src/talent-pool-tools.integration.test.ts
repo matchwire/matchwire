@@ -165,7 +165,8 @@ const candidateOperations = [
 it("uses anonymous matches and applications before any pool exists and rechecks access after reassignment", async () => {
   const member = await seedStranger("Reader");
   const other = await seedStranger("Owner");
-  const matched = await seedStranger("Match");
+  // A match card stands only while the person's intentions keep them in matching.
+  const matched = await seedStranger("Match", { mobility: "actively_looking" });
   const applicant = await seedStranger("Applicant");
   await t.db
     .insert(orgMemberships)

@@ -214,6 +214,8 @@ describe("fit reports for pairs seen only through home or decisions", () => {
       work: [
         { name: "Former Employer Ltd.", position: "SRE", summary: "Led infrastructure design." },
       ],
+      // A match card stands only while the person's intentions keep them in matching.
+      mobility: "actively_looking",
     } as CandidateProfile;
     const candidate = first(
       await t.db.insert(persons).values({ name: "Hana Candidate", resume: profile }).returning(),

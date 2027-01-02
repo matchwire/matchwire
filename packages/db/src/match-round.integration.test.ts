@@ -718,7 +718,7 @@ describe("readOrDrawMatchRound — a person open to side work only", () => {
     expect(read.cards.map((card) => card.jobId)).toEqual([accepts]);
   });
 
-  it("keeps the cards drawn while the person was looking after the intentions change", async () => {
+  it("keeps the cards drawn while the person was looking when only side work stays open, hides them outside matching and returns them on coming back", async () => {
     const person = await seedPerson({ mobility: "actively_looking" });
     const jobIds = await seedMatchedJobsBySideWork(person.id, [undefined, false, true]);
     const before = await readOrDrawMatchRound(t.db, { personId: person.id, now: NOW });
@@ -728,15 +728,52 @@ describe("readOrDrawMatchRound — a person open to side work only", () => {
     const after = await readOrDrawMatchRound(t.db, { personId: person.id, now: NOW });
 
     expect(after).toEqual({ cards: before.cards, note: null });
-    // Leaving matching altogether hides no standing card either.
+    const written = async () => ({
+      cards: await t.db.select().from(matchCards).orderBy(matchCards.position),
+      impressions: await roundImpressions(),
+      drafts: await noteDraftJobs(person.id),
+    });
+    const kept = await written();
+    expect(kept.cards).toHaveLength(3);
+    expect(kept.drafts).toBe(1);
+
+    // Outside matching altogether no card stands, and the read draws, logs and prepares nothing.
     await setIntentions(person.id, { mobility: "not_looking", sideJobDesire: "not_open" });
+    expect(await readOrDrawMatchRound(t.db, { personId: person.id, now: NOW })).toEqual({
+      cards: [],
+      note: null,
+    });
+    expect(await written()).toEqual(kept);
+
+    await setIntentions(person.id, { mobility: "actively_looking", sideJobDesire: "not_open" });
     expect(await readOrDrawMatchRound(t.db, { personId: person.id, now: NOW })).toEqual({
       cards: before.cards,
       note: null,
     });
-    const rows = await t.db.select().from(matchCards);
-    expect(rows).toHaveLength(3);
-    expect(rows.every((row) => row.releasedAt === null && row.answeredAt === null)).toBe(true);
+    expect(await written()).toEqual(kept);
+  });
+
+  it("holds no place on the job for a card whose person is outside matching, and holds it again once they come back", async () => {
+    const away = await seedPerson({ name: "Away" });
+    const organizationId = await seedOrganization("Single Slot Company");
+    const jobId = await seedJob(organizationId);
+    await recordMatched(away.id, [{ organizationId, jobId }]);
+    await readOrDrawMatchRound(t.db, { personId: away.id, now: NOW });
+    /** The places that the draw reports to a fresh person who matches the job; refused, so nothing is drawn. */
+    const heldPlaces = async (name: string) => {
+      const other = await seedPerson({ name });
+      await recordMatched(other.id, [{ organizationId, jobId }]);
+      const { isJobExcluded, asked } = placesLeft({ [jobId]: 0 });
+      await readOrDrawMatchRound(t.db, { personId: other.id, now: NOW, isJobExcluded });
+      return asked.map((question) => question.heldPlaces);
+    };
+    expect(await heldPlaces("First")).toEqual([1]);
+
+    await setIntentions(away.id, { mobility: "not_looking", sideJobDesire: "not_open" });
+    expect(await heldPlaces("Second")).toEqual([0]);
+
+    await setIntentions(away.id, { mobility: "actively_looking", sideJobDesire: "not_open" });
+    expect(await heldPlaces("Third")).toEqual([1]);
   });
 
   it("draws for side work when no job-search intention is chosen and the person is open to side work", async () => {

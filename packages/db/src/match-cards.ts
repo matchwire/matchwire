@@ -3,6 +3,7 @@ import { and, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 import { UUID_PATTERN } from "./ids";
 import { keptNoteDraftsByJobInTx } from "./interest-note-drafts";
 import { jobRecruitingSql } from "./job-recruitment";
+import { candidateMatchingIntentSql } from "./match-eligibility";
 import { interests, jobs, matchCards, matchDeclines, organizations, persons } from "./schema";
 import { type AnyDb, type Transaction, withTransaction } from "./transaction";
 
@@ -14,9 +15,11 @@ import { type AnyDb, type Transaction, withTransaction } from "./transaction";
  *
  * - **Standing** ({@link listStandingMatchCards}, {@link listStandingMatchCardsForJob}):
  *   the cards that stand right now — open, drawn inside the standing window,
- *   on a published job that is recruiting, and settled by no counterpart
- *   record. A card on a stopped job only stops standing: its row stays, and it
- *   stands again when the job reopens inside the window. ONE predicate
+ *   on a published job that is recruiting, held by a person whose intentions
+ *   keep them in matching, and settled by no counterpart record. A card on a
+ *   stopped job, or of a person outside matching, only stops standing: its
+ *   row stays, and it stands again when the job reopens or the person comes
+ *   back inside the window. ONE predicate
  *   ({@link standingWhereSql}) answers both axes and the draw's own
  *   precondition and capacity count (`match-round.ts`), so the person's
  *   count and the place a card holds in the company's quota can never
@@ -97,7 +100,10 @@ export interface StandingMatchCardForJob {
 
 /**
  * The standing predicate over the aliases `mw_card` (a `match_cards` row) and
- * `mw_card_job` (its job): open, inside the window, published, and settled by
+ * `mw_card_job` (its job): open, inside the window, published, recruiting,
+ * held by a person whose intentions keep them in matching (the draw's own
+ * gate, {@link candidateMatchingIntentSql}: a person outside matching is
+ * shared with no company, so the card leaves both axes), and settled by
  * no counterpart record — the person's own LATEST strong verb on the job
  * (interest from the card, the job page or `express_interest`; a pass), or
  * the company's reasoned decline (ADR-0137's suppression, judged exactly as
@@ -116,6 +122,11 @@ function standingWhereSql(now: Date): SQL {
     AND mw_card.drawn_at > ${standingWindowFloor(now).toISOString()}::timestamptz
     AND mw_card_job.published_at IS NOT NULL
     AND ${jobRecruitingSql({ id: sql`mw_card_job.id`, organizationId: sql`mw_card_job.organization_id` })}
+    AND EXISTS (
+      SELECT 1 FROM ${persons} AS mw_card_holder
+      WHERE mw_card_holder.id = mw_card.person_id
+        AND ${candidateMatchingIntentSql(sql`mw_card_holder.resume`)}
+    )
     AND COALESCE((
       SELECT mw_card_interest.kind FROM ${interests} AS mw_card_interest
       WHERE mw_card_interest.job_id = mw_card.job_id
@@ -429,9 +440,11 @@ interface ProposalCardRow {
  * proposal first, ahead of the round. Such a card's identity is the open
  * `offered` row, its draft is the person's kept draft for the job
  * (`interest_note_drafts` — there is no card row to hold one), and nothing
- * is written: no `match_cards` row, no exposure. A round card that leaves
- * the standing window with its proposal still open stands on as a
- * proposal-origin card from the next read.
+ * is written: no `match_cards` row, no exposure. A round card that stops
+ * standing with its proposal still open, past the window or because the
+ * person left matching, stands on as a proposal-origin card from the next
+ * read: a proposal is the company's question to the person, and their
+ * intentions do not withdraw it.
  */
 export async function personMatchCardsInTx(
   tx: Transaction,

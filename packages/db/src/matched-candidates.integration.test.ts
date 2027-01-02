@@ -12,7 +12,7 @@ import {
   CANDIDATE_PROFILE_VERSION,
 } from "@matchwire/schema";
 import type { PairMilestone } from "@matchwire/edition";
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import {
   onTestFinished,
   afterAll,
@@ -1225,6 +1225,52 @@ describe("employers receive interest after the pair assessment is stored", () =>
       note: "Absolutely.",
     });
     expect(await staffCountAt(at(2_000))).toBe(2);
+  });
+
+  it("drops only the unanswered person from the company's list while they are outside matching, and refuses a pass on them", async () => {
+    const jobId = await seedJudgeableJob();
+    const unanswered = await seedPerson("Unanswered");
+    const delivered = await seedPerson("Delivered interest");
+    const pending = await seedPerson("Pending interest");
+    const people = [unanswered, delivered, pending];
+    for (const [position, person] of people.entries()) {
+      await seedCard(person.id, jobId, { position });
+    }
+    for (const person of [delivered, pending]) await expressInterest(person, jobId);
+    await writeReport(jobId, delivered.id);
+    const listed = async () =>
+      (await forJobAt(jobId, at(1_000))).map((entry) => entry.personId).sort();
+    const setIntentions = async (intentions: { mobility: string; sideJobDesire: string }) => {
+      await t.db
+        .update(persons)
+        .set({ resume: sql`${persons.resume} || ${JSON.stringify(intentions)}::jsonb` })
+        .where(
+          inArray(
+            persons.id,
+            people.map((person) => person.id),
+          ),
+        );
+    };
+    const everyone = people.map((person) => person.id).sort();
+    expect(await listed()).toEqual(everyone);
+
+    await setIntentions({ mobility: "not_looking", sideJobDesire: "not_open" });
+
+    expect(await listed()).toEqual([delivered.id, pending.id].sort());
+    expect(await staffCountAt(at(1_000))).toBe(2);
+    expect(await roomCountAt(jobId, at(1_000))).toBe(2);
+    expect(
+      await passMatchedCandidate(t.db, context(), {
+        jobId,
+        personId: unanswered.id,
+        decidedBy: hoshino.id,
+        now: at(1_000),
+      }),
+    ).toBeNull();
+    expect(await t.db.select().from(matchDeclines)).toEqual([]);
+
+    await setIntentions({ mobility: "actively_looking", sideJobDesire: "not_open" });
+    expect(await listed()).toEqual(everyone);
   });
 
   it("AC13 and AC16: delivers immediately without a staff brief or with an existing assessment", async () => {
