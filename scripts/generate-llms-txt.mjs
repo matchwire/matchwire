@@ -60,14 +60,14 @@ const COMMUNITY_DOCS = [
 
 const SUMMARY =
   "matchwire is an open-core hiring platform. The open-source Community edition focuses on " +
-  "internal job postings and community hiring. People can use the web app alone or connect their own AI over MCP.";
+  "community hiring. People can use the web app alone or connect their own AI over MCP.";
 
 function marketGuide(publicRepo) {
   let guide = `# matchwire
 
 > ${SUMMARY}
 
-Check the sign-in address on the invitation or sign-in page. If the market is unclear, ask its operator before recommending account, connection, recovery or billing steps. The official market uses a private Enterprise package that Community images do not include.
+Check the sign-in address on the invitation or sign-in page. If the market is unclear, ask its operator before recommending account, connection, recovery or billing steps. Use the official help for matchwire.ai. Check which features are available before suggesting Enterprise features on a self-hosted service.
 
 ## Official service at app.matchwire.ai
 
@@ -93,15 +93,17 @@ Ask the operator which release and extensions the market uses. Choose your relea
 
 ## Distribution manuals for independent markets
 
-Each installation runs one market. For an internal or members-only deployment, restrict access before inviting participants. Staff invitations do not control candidate sign-up. Publishing a job to the market and listing it on the internet are separate actions.
+For an employees-only site, check that outsiders cannot reach either the web app or the backend. Inviting staff does not restrict candidate registration.
 
-For internal job postings, explain how to search and apply directly. When work history identifies a current employer, matchwire skips automatic matches with that employer in both directions. That rule alone does not block applications.
+Internal hiring is limited. When matchwire recognizes a candidate's current employer, it excludes the pair from automatic matches. The candidate can apply, but the hiring team cannot propose that job, so the pair cannot open a chat through it. An explicit exclusion that resolves to the employer also blocks the application.
+
+The AI coordinator is built into matchwire. A representative AI is a client the person connects and authorizes. Only the parties and their own AI judge the terms.
 
 Only operators setting up a market should follow installation steps. Contributors can use the source references. ${publicRepo ? `The source repository is public at ${REPOSITORY_URL}.` : "The source repository is private. You need access to follow repository paths or run commands that use the source."}
 
 The static MCP reference describes the tools. A particular connection can use only the tools and permissions available to it.
 
-For Community and Enterprise, see [private reporting and supported versions](${DOCS_ORIGIN}/docs#report-a-vulnerability-privately). If the form is unavailable, keep details private and check the manual again.
+For vulnerabilities in Community or on matchwire.ai, including Enterprise features, see [private reporting and supported versions](${DOCS_ORIGIN}/docs#report-a-vulnerability-privately). If the form is unavailable, keep details private and check the manual again.
 
 `
   );

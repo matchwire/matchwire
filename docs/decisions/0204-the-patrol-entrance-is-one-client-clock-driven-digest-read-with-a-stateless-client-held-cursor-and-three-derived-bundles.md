@@ -56,7 +56,7 @@ reads with no resume point.
    A first call with no cursor is bounded by a single-origin default window
    constant rather than reading from the beginning of time.
 4. **Three bundles, derived — never stored.** The digest classifies into
-   (a) what the coordinator did automatically for the person (the
+   (a) what the AI coordinator did automatically for the person (the
    interview-slot auto-answers given inside the registered availability —
    the same scope the person's own record shows, acting subject named),
    (b) `within_your_permissions`, which stays empty because the connected
@@ -117,7 +117,7 @@ reads with no resume point.
 - A connected AI covers a daily patrol in one call plus its own scheduler;
   the differential cursor makes repeat visits cheap and duplicate-action
   safe (what was already done arrives labeled as done).
-- The coordinator's auto-answer record gains a person-axis read and index;
+- The AI coordinator's auto-answer record gains a person-axis read and index;
   what a person sees as done and what their agent sees as done stay the same
   scope by construction.
 - A new kind of decision needs an entry in `needs_person` that names

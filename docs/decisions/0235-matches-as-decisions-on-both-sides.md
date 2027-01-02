@@ -274,7 +274,7 @@ a match.
 ### 4. Two tones of draft, and instructions the person owns
 
 Drafts are prepared in two tones and the person edits the instructions that
-produce them, in Settings, on the “AI Coordinator” tab under the heading
+produce them, in Settings, on the “AI coordinator” tab under the heading
 “Drafting instructions”, with two fields: “When answering a match” and “When initiating contact”,
 each with matchwire's default text and a “Restore defaults” hand.
 

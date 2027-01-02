@@ -1,12 +1,27 @@
 # Maintaining the README family
 
-[Documentation](README.md) · [Contributing](../.github/CONTRIBUTING.md) · [Decision](decisions/0222-readme-maintenance-combines-change-impact-structural-checks-and-semantic-review.md)
+[Documentation](README.md) · [Contributing](../.github/CONTRIBUTING.md)
 
-README maintenance is part of the code change. The builder checks the promises
-and instructions affected by the diff; the reviewer reads the diff against the
-same READMEs.
-CI catches missing entrypoints and broken local targets. It cannot determine
-whether prose still describes the product correctly.
+## Write for the person using the guide
+
+Start with what the reader wants to do. Include a constraint where it
+changes a decision, and tell the reader how to check the result.
+
+- The project overview helps people decide whether to try matchwire.
+  Put setup details in the relevant setup guide.
+- A contributor should be able to follow the contribution guide from
+  a fork. Keep triage, automation and merge procedures with the maintainer
+  or agent that performs them. Keep instructions requiring private access
+  in the repository where they can be followed.
+- In a package reference, explain the contract callers depend on. Link
+  to a decision when the reader needs to evaluate it. Leave historical
+  citations and accounts of individual incidents out of task instructions.
+- When a limitation affects a use case, state the consequence. Avoid
+  presenting a workaround as a required step for every user.
+
+Check the entry point, templates, manuals and generated answers for the
+same claim. A working link alone cannot tell you whether the destination
+answers the reader's question.
 
 ## Before completing a change
 

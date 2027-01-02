@@ -7,7 +7,7 @@ assignees: ""
 ---
 
 Please [report security concerns privately](https://github.com/matchwire/matchwire/security/policy).
-Use a fictional example. Omit personal data, credentials and private URLs.
+Leave out personal data, credentials, private URLs and confidential information.
 
 ## What happened
 
@@ -24,5 +24,4 @@ Use a fictional example. Omit personal data, credentials and private URLs.
 
 ## Optional evidence
 
-If needed, include a short excerpt from a synthetic run. Remove cookies,
-headers, connection strings and any identifying details first.
+Share only the relevant lines. Remove cookies, tokens, connection strings and identifying details.

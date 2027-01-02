@@ -6,7 +6,7 @@ type: Feature
 assignees: ""
 ---
 
-Use a fictional example. Omit personal data, credentials and private URLs.
+Leave out personal data, credentials, private URLs and confidential information.
 
 ## Problem
 

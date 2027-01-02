@@ -7,7 +7,7 @@ Status: Accepted (2026-07-13, revised 2026-07-20, 2026-12-28)
 A candidate is addressed by things that need an answer: an employer's
 proposal of jobs or terms independent of a job, an interview slot, the
 employer's record of agreed terms in the chat, confirmations the person set up
-for themselves, and the consultations matchwire's own rule-based coordinator
+for themselves, and the consultations matchwire's own rule-based automation
 puts to the person about their own side — a search condition hiding nearby
 jobs, a profile fact a posting asked for. The candidate experience (the "your decisions" loop
 — decide instantly, undo by compensation) needs one seat where those sit,
@@ -28,7 +28,7 @@ answer everything in it.**
    (one per company), interview slots, the agreement answer
    (“Proceed with this agreement” on the employer's record of terms outside any job),
    the confirmations the person chose for themselves, and the two
-   consultations the coordinator's rule-based processing addresses to the
+   consultations the AI coordinator's rule-based processing addresses to the
    person about their own side — the search-frame consultation (`frame`: one
    condition is hiding nearby jobs; revisit it, lift one job, or set it
    aside) and the profile fact a posting asked for (`fact`: one fact the

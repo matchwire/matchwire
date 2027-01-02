@@ -116,7 +116,7 @@ ADR-0117-style machinery to prevent.
 - Language × level becomes a mechanical matching item on both sides once
   names are coded, and name spelling variance stops leaking into the
   comparison. With the level ladders aligned rung-for-rung, a floor
-  comparison is the coordinator's item comparison — an index comparison
+  comparison is the AI coordinator's item comparison — an index comparison
   over one shared ladder, with no judgment anywhere in it.
 - The common ladder grows the rungs the requirement side already has
   (basic-conversation and fluent); the framework values' projection onto it

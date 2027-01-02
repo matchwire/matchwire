@@ -7,7 +7,7 @@ Status: Accepted (2026-09-06, revised 2026-12-01 — two retired words read on t
 The product canon's subject rule (`docs/product-canon.md` §7) allows a claim
 that terms are negotiated or brought into line only when the subject of the
 claim is a person or a representative AI — never matchwire, never the
-coordinator. A representative AI negotiating with the other side's AI is the
+AI coordinator. A representative AI negotiating with the other side's AI is the
 product; a matchwire feature that "proceeds as far as aligning terms" is the
 founding pitch the canon retired. The canon's §8 table then rules that the
 product-entry copy guards must judge the subject rather than the presence of an
@@ -33,7 +33,7 @@ planting claims in both and watching all three stay green.
 **The guard reads a subject from marker tables, deterministically.** A sentence
 is a claim when it carries one of the spellings of the claim in any of the
 shipped languages; the guard then looks for a matchwire-side subject marker
-(matchwire, the coordinator, the platform, and the names of matchwire's own
+(matchwire, the AI coordinator, the platform, and the names of matchwire's own
 features) and, failing that, a party-side marker (the person, the company and
 its staff, either side's representative AI). A matchwire-side marker is red
 and nothing saves it; a party-side marker is green; a matchwire-side marker
@@ -115,7 +115,7 @@ not read and stay with review.
 ## Consequences
 
 - A sentence in which the person or their AI negotiates is green everywhere;
-  a sentence that names matchwire, its first-person voice, the coordinator or
+  a sentence that names matchwire, its first-person voice, the AI coordinator or
   one of its features as the one negotiating is red everywhere, and the same
   rule, normalisation and scan set apply to product copy, the MCP first voice,
   and the product documents. The reading is by marker presence, not by parse:

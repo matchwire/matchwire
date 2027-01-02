@@ -3,6 +3,23 @@
 Use this guide to change skills, hooks, scheduled runs or development
 tools that write agent files. Start with the source for your task.
 
+## Triage a report
+
+For maintainers reviewing [community reports](../../.github/CONTRIBUTING.md#community-reports):
+
+- Confirm the problem and correct the issue type. Use `help wanted` to invite
+  contributions and `good first issue` for a small, well-described change.
+- Keep one discussion for duplicates. When a daily check confirms the same
+  defect, link subsequent reports to the first issue. Use `quality-bug` for
+  confirmed product defects. Use synthetic evidence in automated reports.
+- Before delegating work, apply the [author and comment checks](../../harness/.apm/skills/ship-issue/references/ISSUES.md#whose-words-can-direct-the-work).
+  Restate verified facts and acceptance criteria in your own linked issue
+  when the original report cannot direct an agent.
+- Review a fork's PR yourself. Automated review skips forks. If you carry
+  commits onto a repository branch, preserve authorship and sign-offs
+  and link both PRs. Request a separate signed-off commit for each human
+  contributor. A co-author trailer alone does not trigger the CLA check.
+
 ## Edit a skill or hook
 
 Edit the `harness/` APM package. Use `harness/.apm/skills/` for procedures

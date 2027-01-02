@@ -117,7 +117,7 @@ change.
    only intended writer is the person's own consent-backed self-declaration
    through one choke function in `@matchwire/db` (UI and MCP with the same
    scope; the person's connected AI is the person's means), each row citing
-   the authorizing `consent_records.id` in `consent_ref`; the coordinator
+   the authorizing `consent_records.id` in `consent_ref`; the AI coordinator
    never infers or proxies a value. No row-level reader in `public` exists or
    ever will — protected attributes enter no matching, ordering, disclosure
    or summary. The only row readers are the person (view, correct, withdraw,

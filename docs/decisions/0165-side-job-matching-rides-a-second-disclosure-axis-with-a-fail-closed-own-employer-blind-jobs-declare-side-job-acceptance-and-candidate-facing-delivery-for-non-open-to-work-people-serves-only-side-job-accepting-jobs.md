@@ -108,7 +108,7 @@ OR-ed into the existing gate.
   of side-job-accepting jobs. Judgment-bearing moves —
   Express interest, the answer to a proposal, continuing after an interview — belong
   to the person or their own MCP-connected AI, which reads the same lensed
-  market over MCP; the coordinator makes none of them. Scheduling and
+  market over MCP; the AI coordinator makes none of them. Scheduling and
   continuing carry forward a pair the person themselves chose to pursue, so
   they are lens-free.
 

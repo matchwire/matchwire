@@ -1,146 +1,74 @@
 # Contributing to matchwire
 
+[Report a vulnerability privately](SECURITY.md). For other problems and
+ideas, start with an [issue](https://github.com/matchwire/matchwire/issues).
+Please follow our [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Community reports
 
-[Report a security issue privately](./SECURITY.md). For other problems,
-search [existing issues](https://github.com/matchwire/matchwire/issues)
-and add a synthetic example if you can reproduce one. Otherwise, use the
-bug report or feature request form. Contributors need only this repository.
-Please follow the [code of conduct](./CODE_OF_CONDUCT.md).
+Search for the problem first. If someone has reported it, add any steps
+or environment details that help reproduce it. Otherwise,
+[open an issue](https://github.com/matchwire/matchwire/issues/new/choose).
 
-Each form sets the issue type: `Bug`, `Feature` or `Task`. Maintainers
-correct it when they triage a report. They mark work open to contributors
-with `help wanted` and small, well-explained tasks with
-`good first issue`. A report alone starts no automated work, because an
-agent acts only on an issue that a maintainer wrote. A maintainer restates
-an accepted report in their own issue and links yours.
+- For a bug, include the version, what you did, what you expected and
+  what happened instead.
+- For a feature, describe what you are trying to do and where you get stuck.
+- For an agreed task, link to the discussion that describes it.
 
-When a maintainer confirms that a report and a daily check reproduce
-the same defect, they keep the first issue as the place to track the
-repair. They link later reports to it and share only synthetic evidence.
-The `quality-bug` label identifies confirmed product defects.
+Issues and pull requests are public. Remove personal information,
+credentials, private links and confidential material from examples, logs
+and screenshots. If the problem depends on someone's profile, replace
+their details with made-up values that still reproduce it.
 
-## From a report to a verified fix
+## Choose a change
 
-Everything below happens in this repository's issues and pull requests.
-Follow it by hand, or let an agent carry the maintainer's steps from the claim
-on with [`unit`](../harness/.apm/skills/unit/SKILL.md).
+Look for [help wanted](https://github.com/matchwire/matchwire/labels/help%20wanted)
+or [good first issue](https://github.com/matchwire/matchwire/labels/good%20first%20issue).
+Check for work in progress and leave a comment before you start.
+If you plan to change behavior, describe the outcome you have in mind
+so others can discuss it before you invest in a solution.
 
-| Step      | Contributor                                                                      | Maintainer                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. File   | Open an issue from a form.                                                       | Confirm it. Restate a stranger's report in your own issue, link the report and write acceptance criteria.                                   |
-| 2. Select | Look for `help wanted` or `good first issue`.                                    | Move work that is ready to Todo. Pick by priority once its blockers clear.                                                                  |
-| 3. Claim  | Comment on the issue that you are working on it.                                 | Reserve the branch and move the issue to In progress ([Claim a unit](../harness/.apm/skills/ship-issue/references/ISSUES.md#claim-a-unit)). |
-| 4. Fix    | Work on a branch of your fork.                                                   | Work in the claimed worktree.                                                                                                               |
-| 5. Open   | Open a pull request with `Refs #<number>` and evidence that a reader can repeat. | The same.                                                                                                                                   |
-| 6. Merge  | Answer the review.                                                               | Merge once the review and checks pass. Add `verification-pending`.                                                                          |
-| 7. Verify | Say if the problem remains.                                                      | Check the acceptance criteria on `main` and comment the result. Close the issue as completed and remove the label.                          |
+## Set up your fork
 
-The issue's status shows how far it is. `needs-human` marks a decision that
-only a maintainer can make. If a check fails after the merge, the issue stays
-open and the repair gets an issue of its own.
-
-## Roadmap
-
-Maintainers review public suggestions and plan the roadmap privately.
-A feature request opens discussion. Use the task form only for public
-work that a maintainer has agreed to take on.
-
-## Setup
-
-- Use the pinned Node and pnpm versions from [mise.toml](../mise.toml).
-- Follow [local development](../docs/development/README.md) for installation,
-  infrastructure, first-admin creation, and disposable sample accounts.
-- Common tasks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` (or the
-  `just` equivalents). See [AGENTS.md](../AGENTS.md).
+1. Fork the repository and create a branch from `main`.
+2. Follow the [development guide](../docs/development/README.md#start-from-a-fresh-checkout)
+   to install the pinned tools and start the services you need.
+3. Make the change. For a bug, use the [testing guide](../docs/development/testing.md)
+   to find a check that reproduces it and confirm the fix. Update any
+   instructions or examples that would lead a reader astray.
+4. [Run the local checks](../docs/development/README.md#check-a-change),
+   including `pnpm check`. Record anything you could not run.
 
 ## Commits
 
-- Follow [Conventional Commits](https://www.conventionalcommits.org/). Your
-  pull request's title becomes the commit subject on `main` (squash merge), and
-  CI checks it with commitlint.
-- Sign off every commit (DCO): `git commit -s`. Signing off certifies the
-  [Developer Certificate of Origin](https://developercertificate.org/).
-
-## Contributor License Agreement
-
-- Contributions require agreeing to the [CLA](../CLA.md) once. In short: you
-  keep your copyright, you grant the project a broad license (which is what
-  lets the AGPL core coexist with the commercial edition), and
-  your contribution always also stays available under the open-source license
-  it was submitted under. The full terms are in `CLA.md`.
-- The CLA workflow prompts on your first pull request; sign by posting the
-  exact comment it asks for
-  (`I have read the CLA Document and I hereby sign the CLA`).
-  Signatures are recorded on the `cla-signatures` branch.
-- Work that another person wrote arrives as that person's own commit, with
-  their name as the author and their own sign-off. The CLA check then asks
-  them to sign. If you wrote a change together, split it into a commit for
-  each person.
-- The CLA check does not read `Co-authored-by` lines. A line that names an AI
-  tool needs nothing. If a line names a person, the reviewer asks for that
-  person's part as a commit of their own.
-- Keep a pull request to 100 commits or fewer. The CLA check reads no more,
-  so it fails a longer one. Combine your own commits or split the pull request.
-- The CLA supplements the per-commit DCO sign-off above; both are required.
+Use [Conventional Commits](https://www.conventionalcommits.org/) for commit
+messages and the pull request title. Sign off each commit with `git commit -s`
+to certify the [Developer Certificate of Origin](https://developercertificate.org/).
+If you work together, each person should submit and sign off their own commits.
 
 ## Pull requests
 
-Use the [PR template](PULL_REQUEST_TEMPLATE.md). You can contribute
-with only the core checkout and GitHub. You need no plan or private
-access. Maintainers follow the same public review process.
+Open a pull request against `main` using the [template](PULL_REQUEST_TEMPLATE.md).
+Link a related issue with `Refs #123`. For a typo outside a locale catalog, a summary is enough.
+For a change in behavior, give reviewers enough information to try it themselves.
 
-For changes that meet the [spec threshold](../docs/spec-driven-development.md#when-to-write-a-spec-the-gate),
-describe the behavior and evidence in the PR. Give enough public inputs
-for another reader to repeat every check. Keep private plans, links,
-personal data and internal evidence out of the PR. If intent changes,
-update the description, tests and applicable public ADR in the same PR.
-A typo needs only a summary and any applicable translation review.
+- Describe who sees the change, what happens before and after, and any
+  exceptions. Explain why you chose this approach.
+- Identify the relevant [product rules](../docs/product-canon.md) and
+  [design rules](../docs/design/README.md), or explain why they do not apply.
+  Record a new or revised architecture or tooling decision in
+  [the decision records](../docs/decisions/README.md).
+- Give the steps or commands, inputs, expected and observed results, and
+  any gaps. Include a failure case when one matters. If you change the
+  behavior during review, update the description, tests and documentation.
 
-For example, suppose a command accepts only a single positive page size.
-A contributor wants to prevent accidental large exports. An operator
-running an export can still ask for 50 rows. The command used to accept
-51 too. It now rejects larger requests before writing a file. Rejecting
-them explicitly lets the operator correct the request. Zero remains
-invalid. Design and product canon do not apply to this example because
-it changes only an administrative command.
+You can submit your change using just this repository and GitHub.
+If a check on your fork is waiting for approval, you can leave the
+pull request open while you respond to review comments.
 
-Try this stand-in for the proposed command in an empty temporary
-directory. Use a fresh directory for each row. The sample has 51 lines.
+## Contributor License Agreement
 
-```sh
-export_pages() {
-  [ "$1" -ge 1 ] && [ "$1" -le 50 ] || return 1
-  head -n "$1" sample > result
-}
-awk 'BEGIN { for (i=1; i<=51; i++) print i }' > sample
-```
-
-| Condition    | Test or steps                             | Expected        | Observed        | Remaining gap |
-| ------------ | ----------------------------------------- | --------------- | --------------- | ------------- |
-| At the limit | `export_pages 50 && wc -l < result`       | 50 rows         | 50 rows         | None          |
-| Above it     | `export_pages 51` then `test ! -e result` | Exit 1, no file | Exit 1, no file | None          |
-| Zero         | `export_pages 0` then `test ! -e result`  | Exit 1, no file | Exit 1, no file | None          |
-
-This example is illustrative. Use actual commands, fixtures and results
-from your change. Reviewers repeat the checks and ask for corrections
-when results are missing or contradict the diff. Have a reviewer recheck
-the published description after edits. CI does not verify the PR body.
-
-Use [README maintenance](../docs/readme-maintenance.md) to identify affected
-guides and update them in the same PR. The structural gate runs in CI; the
-reviewer reads the diff against the READMEs that describe the changed behavior.
-
-- Fork the repository, branch from `main`, run `pnpm check` and open a
-  pull request against `main`. Link the public issue and describe how
-  you tested the change.
-- CI checks formatting, lint, types, the build and tests. A maintainer
-  may need to approve a fork's workflow run.
-- Claude review skips forks. After a human review, a maintainer can
-  carry the commits onto a branch in this repository, preserving
-  authorship and sign-offs, and link both pull requests.
-- An eligible branch can merge automatically after Claude approves its
-  current revision and required checks pass. Maintainers can add
-  `do-not-merge` when opening the pull request to hold it.
-- The rationale behind tooling and architecture choices lives in
-  `docs/decisions/`. Add an ADR when you make a non-trivial decision.
+On your first pull request, read the [Contributor License Agreement](../CLA.md)
+and follow the prompt to sign it in a comment. Each contributor signs once,
+in addition to signing off their commits. If your pull request exceeds
+100 commits, combine your own commits or split the change.

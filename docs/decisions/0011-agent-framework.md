@@ -4,7 +4,7 @@ Status: Accepted (2026-06-23)
 
 ## Context
 
-The coordinator's LLM features — the summaries and drafts a person reads
+The AI coordinator's LLM features — the summaries and drafts a person reads
 alone, import structuring, the once-at-save compilation of a free-text
 condition into a structured rule, and the summaries a worker walk writes for
 one reader (the staff's per-pair fit report and brief-revision proposal) — are

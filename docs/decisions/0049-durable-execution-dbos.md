@@ -4,7 +4,7 @@ Status: Accepted (2026-06-27)
 
 ## Context
 
-Long multi-step work — an import that spans minutes, a coordinator flow that
+Long multi-step work — an import that spans minutes, an AI coordinator flow that
 waits on a party's answer for days, should such work arrive (ADR-0080) — must
 survive deploys, restarts, and failures,
 resuming from the last completed step, not restarting from scratch. This must
