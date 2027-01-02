@@ -288,7 +288,7 @@ describe("organization default attribution", () => {
     const markup = renderTell({ orgRows: rows });
     // R11 semantics, once for the block, with the editor link.
     expect(markup).toContain(
-      "全社の既定から継承した行です。この求人だけ変えるには上書き、全社ごと変えるには会社の既定を編集します。",
+      "全社の既定から継承した行です。会社の既定を変更しても、求人の作業場で変更を反映するまでは、以前の版で候補者を評価します。この求人だけ内容を変えるには「上書き」を選んでください。",
     );
     expect(markup).toContain('href="/company/tell"');
     // Inherited: quiet text + provenance label, override/suppress hands.

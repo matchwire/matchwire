@@ -833,7 +833,7 @@
       "revert": "Back to inherited",
       "rowGone": "That row no longer exists. Reload the page.",
       "saveOverride": "Save the override",
-      "sectionNote": "These lines are inherited from the company defaults. Override to change them for this job only; edit the company defaults to change them everywhere.",
+      "sectionNote": "These lines come from the company defaults. Changes to the defaults don’t automatically affect candidate assessments. To use the new version, adopt it in the job’s workspace. To change a line for this job only, select Override.",
       "suppress": "Don't apply to this job",
       "suppressedNote": "Not applied to this job, but the company side keeps the line"
     },
