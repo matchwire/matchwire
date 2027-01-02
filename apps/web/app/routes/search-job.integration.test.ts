@@ -20,13 +20,17 @@ import {
   persons,
   upsertOccupationVocabulary,
   addCandidateRefusal,
+  candidacies,
+  endSelection,
   recordInterest,
+  setInterestNoteDraft,
   requisitions,
   saveJobBrief,
 } from "@matchwire/db";
 import {
   createTestDb,
   first,
+  openCandidacyForTest,
   seedEngineExposure,
   type TestDb,
   truncateAll,
@@ -576,6 +580,111 @@ describe("match card panel reads via /search/:jobId?_panel=1", () => {
   it("redirects with 302 before reading without a candidate session", async () => {
     const jobId = await seedPublishedJob();
     await expect(readPanel("", jobId)).rejects.toMatchObject({ status: 302 });
+  });
+});
+
+describe("interest shown again after the person withdrew from a selection", () => {
+  afterEach(async () => {
+    await restoreCommunityEdition();
+  });
+
+  async function seedMutual() {
+    const session = await signedInCandidate();
+    const staffMember = first(
+      await t.db
+        .insert(persons)
+        .values({
+          name: "Hana Recruiter",
+          resume: { schemaVersion: CANDIDATE_PROFILE_VERSION, basics: { name: "Hana Recruiter" } },
+        })
+        .returning(),
+    );
+    const jobId = await seedPublishedJob();
+    await postInterest(session.cookie, jobId, "interested");
+    await recordInterest(
+      t.db,
+      { organizationId },
+      {
+        actorToken: staffMember.subjectToken,
+        direction: "job_to_person",
+        kind: "offered",
+        personToken: session.subjectToken,
+        jobId,
+      },
+    );
+    return { ...session, jobId };
+  }
+  const end = (side: "candidate" | "staff", personId: string, jobId: string) =>
+    endSelection(t.db, side === "candidate" ? { side, personId } : { side, organizationId }, {
+      seat: { kind: "job", jobId, personId },
+    });
+
+  it("offers the act after the withdrawal alone, and the press closes it until the next one", async () => {
+    const { cookie, personId, jobId } = await seedMutual();
+    await setInterestNoteDraft(t.db, { personId, jobId, body: "The draft of the first interest" });
+    expect(await readPosting(cookie, jobId)).toMatchObject({ mutual: true, canRenew: false });
+
+    await end("candidate", personId, jobId);
+    const withdrawn = await readPosting(cookie, jobId);
+    expect(withdrawn).toMatchObject({
+      mine: { strong: "interested" },
+      mutual: true,
+      canRenew: true,
+      candidacy: { state: "withdrawn" },
+      outreachDraft: null,
+    });
+    expect(withdrawn.interestPreview).toBeDefined();
+    expect(withdrawn.threadId).not.toBeNull();
+
+    expect(payloadOf(await postInterest(cookie, jobId, "interested"))).toEqual({
+      ok: true,
+      verb: "interested",
+      mutual: true,
+      renewed: true,
+    });
+    expect(await readPosting(cookie, jobId)).toMatchObject({
+      mutual: true,
+      canRenew: false,
+      threadId: withdrawn.threadId,
+    });
+    expect(payloadOf(await postInterest(cookie, jobId, "interested"))).toEqual({
+      ok: true,
+      verb: "interested",
+      mutual: true,
+    });
+
+    await end("staff", personId, jobId);
+    expect(await readPosting(cookie, jobId)).toMatchObject({
+      canRenew: false,
+      candidacy: { state: "declined" },
+    });
+  });
+
+  it("keeps the posting open to that person while the edition stops new interest, and not to another", async () => {
+    const { cookie, personId, jobId } = await seedMutual();
+    const other = await signedInCandidate();
+    await loadPausedOrganizations((id) => id === organizationId);
+    expect(await readJob(cookie, jobId)).toMatchObject({ face: "paused" });
+    await end("candidate", personId, jobId);
+    expect((await readPosting(cookie, jobId)).canRenew).toBe(true);
+    expect(await readJob(other.cookie, jobId)).toMatchObject({ face: "paused" });
+    // A withdrawal from a job that never had mutual interest gives no exception.
+    const { candidacy } = await openCandidacyForTest(t.db, { personId: other.personId, jobId });
+    await t.db
+      .update(candidacies)
+      .set({ state: "withdrawn" })
+      .where(eq(candidacies.id, candidacy.id));
+    expect(await readJob(other.cookie, jobId)).toMatchObject({ face: "paused" });
+    expect(payloadOf(await postInterest(cookie, jobId, "interested"))).toMatchObject({
+      renewed: true,
+    });
+    // The confirmation and the chat link stay on the page that was pressed.
+    expect((await readPosting(cookie, jobId)).canRenew).toBe(false);
+
+    // The job's own stop comes first.
+    await end("candidate", personId, jobId);
+    await t.db.update(requisitions).set({ state: "on_hold" }).where(eq(requisitions.jobId, jobId));
+    expect(await readJob(cookie, jobId)).toMatchObject({ face: "paused" });
   });
 });
 

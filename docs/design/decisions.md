@@ -425,7 +425,7 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
 - **D-105** 2026-09-19 (active). For browse, keyword and saved job cards use `StarMark` at the title's right edge for “Save”. Share the star and text button (D-153), `/search/:jobId` action, 20-second undo and “Your own mark. The company never sees it” tooltip with job pages and match cards. Retire `job-save-toggle-*`, `RowInterestVerbs`, “Remove from saved” (`interest-remove-*`) and the `/search` `record-interest` action branch. Omit actions for ended listings (`interest-gone-*`) because writes always return `job_not_found`. Use yellow only for `--star`. Avoid a yellow background because it would add another shade of yellow. On all surfaces use 44×44 `.coarse-hit-target` for coarse pointers (D-064) and preserve fine pointer density. D-388 supersedes ignoring presses during writes (`aria-busy`). Toggle immediately even during writes and revalidation, then persist the final visible state when settled.
   Show publication date bottom right (`browse-published-*`), except on keyword rows. Replace absolute saved dates with “Saved {relative}” or “You told them you're interested {relative}”. `interestAgoLabel` shares `publishedAgoLabel` thresholds, with “Saved today” or “You told them you're interested today” for today. D-151 places these bottom right with publication dates. Timestamp `interested` at expression of interest. Later stars change neither time nor order (`listInterestLensForPerson`). Retire `interests.factSaved` and `factInterested`. Keep dates off job details (D-095). D-087 excludes only match marks from search rows.
 
-- **D-106** 2026-09-19 (active). When the candidate's latest strong action on `/search/:jobId` is `interested`, omit note input, primary “Tell them you're interested” and consequence text. Below “Interested” and quoted “Your note”, show outlined secondary “Withdraw your interest” without decision amber. Append `withdrawn` preserving history (ADR-0138 undo). Reopen any match closed by that interest in place, excluding passed cards. Share `withdrawInterest` with the 20-second “Undo” on “Shared your interest” and agent `express_interest(withdrawn)`. Omit withdrawal for final mutual interest (D-059, D-087). Send nothing to the other party (ADR-0084). Change a note only by withdrawing and resending. Omit UI for appending another `interested` to replace it.
+- **D-106** 2026-09-19 (active). When the candidate's latest strong action on `/search/:jobId` is `interested`, omit note input, primary “Tell them you're interested” and consequence text. Below “Interested” and quoted “Your note”, show outlined secondary “Withdraw your interest” without decision amber. Append `withdrawn` preserving history (ADR-0138 undo). Reopen any match closed by that interest in place, excluding passed cards. Share `withdrawInterest` with the 20-second “Undo” on “Shared your interest” and agent `express_interest(withdrawn)`. Omit withdrawal for final mutual interest (D-059, D-087). Send nothing to the other party (ADR-0084). Change a note only by withdrawing and resending. Omit UI for appending another `interested` to replace it. D-495 offers it once after a withdrawal from selection.
 
 ## Preference status in the `/conditions` rail
 
@@ -2271,3 +2271,22 @@ Coverage includes names, contact details, phone numbers and SMS (2026-08-30 to 2
   lengthen the card and change no decision. **Mock.** None. The card uses
   the existing `Card`, `Switch`, `Dialog`, `Chip` and `Button`. No new
   components, tokens or colors.
+
+## Show interest again after withdrawing from a selection
+
+- **D-495** 2027-01-02 (active). When a candidate withdrew from a job's
+  selection and the company has not passed since, `/search/:jobId` offers
+  interest once more. Keep “Interested” and “Mutual”, add the existing
+  “Withdrawn” chip, quote the earlier note and show the note box with an
+  outlined **Tell them you're interested again**. Above the rail, say first
+  that the candidate withdrew, what the company can do next and that the act
+  cannot be undone. Under the button, say that the name opens only when it
+  does. Word the contact and chat lines for this act, since the interest is
+  mutual already. After the act, remove the box, the button and “Withdrawn” and
+  leave the chat link. The toast has no undo. This narrows D-106, which
+  omits the box while interest stands. Mutual interest stays final (D-059).
+  A stop on new interest does not replace this page with the paused one.
+  **Rejected.** Offering the button for every mutual pair would repeat an
+  interest the company already has. Putting it only in the chat would leave
+  a candidate whose chat closed without a way back. **Mock.** None. Reuse
+  the parts of the rail before interest.
