@@ -1100,6 +1100,121 @@ describe("fit table and both banners in the first rail section", () => {
     },
   };
 
+  const notes = {
+    version: 4,
+    salaryLatitude: "適任なら950万円まで",
+    talkingPoints: [
+      { kind: "talking", text: "研修制度" },
+      { kind: "talking", text: "業務の裁量\n使わない表現: 記入例" },
+      { kind: "avoid", text: "<b>昇進確約</b>" },
+    ],
+  };
+
+  it("pairs the disclosed salary with current latitude without changing the report or public comparison", () => {
+    const job = {
+      ...jobContext,
+      fit: readyFit,
+      assessment: { ...jobContext.assessment, salary: "outside" },
+      reading: "even",
+      conditions: {
+        ...jobContext.conditions,
+        baseSalary: { currency: "JPY", unit: "YEAR", min: 6_000_000, max: 9_000_000 },
+      },
+    };
+    const data = {
+      ...baseLoaderData,
+      preferences: {
+        ...openPreferences,
+        desiredSalaryRows: [{ currency: "JPY", min: 9_500_000, unit: "YEAR" }],
+      },
+    };
+    const before = parseFragment(renderPage({ ...data, job }));
+    const markup = renderPage({ ...data, job: { ...job, briefNotes: notes } });
+    const after = parseFragment(markup);
+    expect(texts(byTestId(after, "brief-notes"))).toEqual([
+      "社内で確認すること・現在のブリーフv4",
+      "希望年収",
+      "950万円〜",
+      "年収の裁量",
+      notes.salaryLatitude,
+      "話す内容と注意点",
+      "研修制度\n\n業務の裁量\n使わない表現: 記入例",
+      "使わない表現",
+      "<b>昇進確約</b>",
+    ]);
+    expect(markup).not.toContain("<b>昇進確約</b>");
+    expectPinnedCriteriaBasis(markup);
+    expect(texts(byTestId(after, "match-verdict-salary"))).toContain("不一致");
+    for (const id of [
+      "match-band-fit",
+      "criteria-list",
+      "match-band-conditions",
+      "room-match-list",
+    ]) {
+      expect(texts(byTestId(after, id))).toEqual(texts(byTestId(before, id)));
+    }
+  });
+
+  it.each([
+    ["en", "Expressions we never use"],
+    ["zh-Hans", "不使用的表达"],
+    ["zh-Hant", "不使用的表達"],
+  ] as const)(
+    "labels only the company warning in %s and leaves handwritten text intact",
+    (locale, label) => {
+      const page = parseFragment(
+        renderPage(
+          { ...baseLoaderData, job: { ...jobContext, briefNotes: notes } },
+          localeTestInstance(locale),
+        ),
+      );
+      expect(texts(byTestId(page, "brief-notes")).slice(-3)).toEqual([
+        "研修制度\n\n業務の裁量\n使わない表現: 記入例",
+        label,
+        "<b>昇進確約</b>",
+      ]);
+    },
+  );
+
+  it("shows the available note while waiting or without criteria and never guesses a salary", () => {
+    for (const preferences of [undefined, { ...openPreferences, desiredSalaryRows: [] }]) {
+      const job = {
+        ...jobContext,
+        assessment: preferences ? jobContext.assessment : null,
+        briefNotes: { ...notes, talkingPoints: [] },
+      };
+      const page = parseFragment(renderPage({ ...baseLoaderData, preferences, job }));
+      expect(texts(byTestId(page, "brief-notes"))).toEqual([
+        "社内で確認すること・現在のブリーフv4",
+        "年収の裁量",
+        notes.salaryLatitude,
+      ]);
+    }
+    const page = parseFragment(
+      renderPage({
+        ...baseLoaderData,
+        job: {
+          ...jobContext,
+          fit: { kind: "no_brief" },
+          briefNotes: { ...notes, salaryLatitude: null },
+        },
+      }),
+    );
+    expect(texts(byTestId(page, "brief-notes"))).toEqual([
+      "社内で確認すること・現在のブリーフv4",
+      "話す内容と注意点",
+      "研修制度\n\n業務の裁量\n使わない表現: 記入例",
+      "使わない表現",
+      "<b>昇進確約</b>",
+    ]);
+    expect(texts(byTestId(page, "criteria-no-brief"))).toContain(
+      "会う基準も見送る条件も設定されていません。",
+    );
+    expect(renderPage({ ...baseLoaderData, job: jobContext })).not.toContain(
+      'data-testid="brief-notes"',
+    );
+  });
+
   it("renders banner A, matches before questions, base rows and banner B as distinct nodes when ready", () => {
     const markup = renderPage({
       ...baseLoaderData,

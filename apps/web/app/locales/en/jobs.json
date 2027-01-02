@@ -143,7 +143,7 @@
       "empty": "Still empty",
       "filled": "{n}/4 fields",
       "label": "Brief",
-      "note": "Meeting bar, decline criteria, salary latitude, talking points. These are never published, and screening, assessment and vetting get concrete in these words.",
+      "note": "The criteria for meeting or declining candidates form the basis of the assessment. Staff can review salary latitude and talking points alongside it. Candidates cannot see any of these fields.",
       "readEdit": "Read / edit",
       "write": "Tell"
     }
@@ -808,7 +808,7 @@
       "title": "Sufficiency guide",
       "unavailable": "The guide is unavailable. Reason: {reason}"
     },
-    "lead": "Never shown to candidates. The more you write, the more concrete the screening, assessment, and vetting become.",
+    "lead": "The criteria for meeting or declining candidates form the basis of the assessment. Staff can review salary latitude and talking points alongside it. Candidates cannot see any of these fields.",
     "lint": {
       "blocked": "This cannot be saved because it contains criteria that must not be used: {violations}. Rephrase in terms of the applicant's own aptitude, ability, experience, and working conditions.",
       "field": {

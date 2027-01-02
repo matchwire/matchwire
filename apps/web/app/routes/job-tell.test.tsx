@@ -94,9 +94,11 @@ describe("open job editor", () => {
     expect(markup).not.toContain("<select");
     expect(markup).not.toContain('type="radio"');
     expect(markup).not.toContain('type="checkbox"');
-    // The lead states privacy and the value of partial completion.
+    // The lead distinguishes criteria from staff notes and states who can see them.
     expect(markup).toContain("伝えること");
-    expect(markup).toContain("入力した内容は候補者の検討に使います。候補者には公開されません。");
+    expect(markup).toContain(
+      "会う基準と見送る条件は、候補者の評価に使います。年収の裁量と特に語ることは、担当者が評価画面で確認できます。どの欄も候補者には公開されません。",
+    );
     // The tab head is the map: h1 = job title, current location = agent instructions.
     expect(markup).toContain('data-testid="job-tabs-head"');
     expect(markup).toContain(`href="/jobs/${JOB_ID}"`);

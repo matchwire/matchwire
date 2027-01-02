@@ -56,7 +56,7 @@
   },
   "criteria": {
     "basis": "判断に使った版: ブリーフv{briefVersion}・プロフィール{profileVersion}・{generatedAt}",
-    "noBrief": "伝えることが未記入のため、判定の基準がありません。",
+    "noBrief": "会う基準も見送る条件も設定されていません。",
     "noBriefDoor": "伝えることを書く",
     "pending": "判定を準備しています。次の更新時に結果が表示されます。",
     "profileVersionN": "v{version}",
@@ -149,6 +149,10 @@
     "watchlistRow": "手元に置いた人"
   },
   "room": {
+    "briefNotes": {
+      "heading": "社内で確認すること・現在のブリーフv{version}",
+      "talking": "話す内容と注意点"
+    },
     "concurrentNote": "{title}で選考進行中",
     "conditionsHeading": "登録した条件",
     "conditionState": {

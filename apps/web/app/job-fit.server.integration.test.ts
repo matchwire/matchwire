@@ -13,6 +13,8 @@ import {
   recordInterest,
   saveJobBrief,
   saveJobPeople,
+  saveOrgBriefDefaults,
+  adoptOrgBriefDefaults,
   upsertJobBriefCriteria,
   upsertJobFitReport,
   withdrawConsent,
@@ -29,7 +31,7 @@ import {
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { listStaffMatchedDecisions } from "./employer-decisions.server";
-import { loadJobFitViewState } from "./job-fit.server";
+import { loadCandidateReview, loadJobFitViewState } from "./job-fit.server";
 import type { StaffSession } from "./staff-session.server";
 
 // A report based on full disclosure must show “Preparing” while access is anonymous.
@@ -56,7 +58,7 @@ beforeEach(async () => {
   ).id;
 });
 
-async function seedPair(disclosureLevel: JobFitDisclosureLevel) {
+async function seedPair(disclosureLevel: JobFitDisclosureLevel | null) {
   const job = first(
     await t.db
       .insert(jobs)
@@ -85,6 +87,7 @@ async function seedPair(disclosureLevel: JobFitDisclosureLevel) {
       })
       .returning(),
   );
+  if (disclosureLevel === null) return { jobId: job.id, personId: person.id };
   await upsertJobBriefCriteria(
     t.db,
     { organizationId },
@@ -133,6 +136,27 @@ const grant = (personId: string, level: "anonymous" | "full") =>
   });
 
 describe("loadJobFitViewState disclosure at judgment time", () => {
+  it("waits for a report only when the job has adopted criteria", async () => {
+    const context = { organizationId };
+    const pair = await seedPair(null);
+    const { jobId } = pair;
+    await saveJobBrief(t.db, context, {
+      jobId,
+      brief: { talkingPoints: "Explain the training budget" },
+    });
+    expect(await loadJobFitViewState(context, pair)).toEqual({ kind: "no_brief" });
+    await saveOrgBriefDefaults(t.db, context, {
+      doc: {
+        rows: [
+          { id: crypto.randomUUID(), category: "meet", text: "Experience with on-call rotations" },
+        ],
+      },
+    });
+    await adoptOrgBriefDefaults(t.db, context, { jobId, toVersion: 1 });
+    expect(await loadJobFitViewState(context, pair)).toEqual({ kind: "pending" });
+    expect(await loadCandidateReview(context, pair)).toMatchObject({ fit: { kind: "pending" } });
+  });
+
   it("keeps full-disclosure reports pending while anonymous, shows them when open and hides them again after withdrawal", async () => {
     const pair = await seedPair("full");
     const context = { organizationId };
@@ -157,6 +181,7 @@ describe("loadJobFitViewState disclosure at judgment time", () => {
       granteeOrganizationId: organizationId,
     });
     expect(await loadJobFitViewState(context, pair)).toEqual({ kind: "pending" });
+    expect(await loadCandidateReview(context, pair)).toEqual({ fit: { kind: "pending" } });
   });
 
   it("a report judged at anonymous renders at both stages — its materials are what any reader may see", async () => {
