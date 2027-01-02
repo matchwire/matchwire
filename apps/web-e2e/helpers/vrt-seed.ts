@@ -148,8 +148,8 @@ const VRT_DOC_DECIDED_CANDIDACY_ID = "00000000-0000-4000-8000-000000000106";
  * staff secret the way the authorize endpoint signs it), plus the
  * fixed client the grant names — the staff-realm twin of the candidate
  * chapter's VRT_CONSENT_QUERY. The name "Claude" matches the mock's
- * canonical client; the redirect URI is what the trust frame's return-host
- * line parses. The expiry derives from the run clock (ADR-0140) — the page
+ * canonical client; the redirect URI is what the host beside the title is
+ * read from. The expiry derives from the run clock (ADR-0140) — the page
  * needs only "in the future", and the surface never renders it.
  */
 const VRT_ORG_CONSENT_CLIENT_ID = "vrt-org-consent-client";
@@ -1158,8 +1158,8 @@ export const VRT_CAND_CANDIDACY_ID = "00000000-0000-4000-8000-000000000501";
  * `/oauth/consent` renders from (URL identity, signed under the lane's
  * candidate secret the way the authorize endpoint signs it), plus
  * the fixed client the grant names. The name "Claude" matches the mock's
- * canonical client; the redirect URI is what the trust frame's return-host
- * line parses. The expiry derives from the run clock (ADR-0140) — the page
+ * canonical client; the redirect URI is what the host beside the title is
+ * read from. The expiry derives from the run clock (ADR-0140) — the page
  * needs only "in the future", and the surface never renders it.
  */
 const VRT_CONSENT_CLIENT_ID = "vrt-consent-client";
@@ -1947,8 +1947,8 @@ export async function seedVrtCandidateWorld(): Promise<void> {
   // build draws none, so the world seeds no credential for Hana.
   // MCP consent screen: the fixed OAuth client the signed query
   // (VRT_CONSENT_QUERY) names, so `/oauth/consent` renders the full
-  // 17-string default grant deterministically (grouped disclosure, keepalive
-  // line, return host "claude.ai"). The loader reads the client row for its
+  // 17-string default grant deterministically (the views, the acts, and the
+  // return host "claude.ai" beside the title). The loader reads the client row for its
   // name and the grant from the signed URL, so every theme/viewport shot
   // shares one query.
   await withDb((client) =>

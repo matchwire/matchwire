@@ -28,29 +28,37 @@ import {
 import {
   stableScanTarget,
   themeForProject,
-  viewportForProject,
   VRT_STABLE_REALMS,
   type VrtStableRealm,
   type VrtStableScanTargetId,
+  viewportForProject,
 } from "../../helpers/vrt-inventory";
 import { vrtProjectUse } from "../../helpers/vrt-projects";
 
 /**
- * The consent screen with its permission list opened, on both realms. The
- * stable walks read the screen as it loads — the list closed — so the rows a
- * person opens before deciding are read here instead: “View all permissions” and
- * every group under it are pressed open, and nothing is saved.
+ * The consent card and the permission list that opens over it, on both
+ * realms and in the evaluator seat. The stable walks read the card as it
+ * loads, the list closed and the switch on; what a person can do to it
+ * before deciding is read here, and nothing is saved.
  *
- * At the reflow lane's own stops and the phone width between them (320 / 390 /
- * 640 / 768 / 1440, ja and en, and again under the WCAG 1.4.12 text-spacing
- * override) the lane's five readings are
- * empty, with no stop table to add a row to, and on every group row the
- * name's drawn lines meet neither the tag nor the chevron — reading 5 says
- * "wider than its box", never "under its neighbour". Without the override,
- * from 640 up, a row's tag sits on the name's row to its right; at 320 in
- * English the notifications row's tag sits under its name. Under touch, at
- * 320 and 390 in both locales, the census collector finds no target under
- * 44×44 and no crossing.
+ * - The card of the candidate and of the hiring team fits the screen: at
+ *   360×668, 375×667, 390×664 and 393×659 on a phone and at 1366×650, in ja
+ *   and en, the page has nothing to scroll to and the link under the two
+ *   buttons is in view. Both requests are for every permission, so this is
+ *   the tallest card a person meets.
+ *   It is measured in Arial's widths, which are close to a phone's own Latin
+ *   letters. The CI runner's default, DejaVu Sans, is much wider and
+ *   wraps English lines that Arial's widths do not.
+ * - The switch decides what the approving button says and what the list
+ *   holds: on, the list has the views and the acts; off, the views alone.
+ * - With the list open, at the reflow lane's own stops and the phone width
+ *   between them (320 / 390 / 640 / 768 / 1440, ja and en, and again under
+ *   the WCAG 1.4.12 text-spacing override) the lane's five readings are
+ *   empty, with no stop table to add a row to, and the list stays inside the
+ *   screen. Without the override the two parts stand side by side from 640
+ *   up and one under the other below it.
+ * - Under touch, at 320 and 390 in both locales, the census collector finds
+ *   no target under 44×44 and no crossing, with the list closed and open.
  *
  * Only `desktop-light` runs it — a box does not change with the theme, and
  * the widths are the spec's own.
@@ -59,27 +67,28 @@ const FACES: readonly {
   target: VrtStableScanTargetId;
   realm: VrtStableRealm;
   testIdPrefix: string;
-  /** A group of this face whose English tag does not fit beside its name at 320. */
-  narrowGroupId?: string;
+  /** The face whose card is held to the screen's height. */
+  fits: boolean;
 }[] = [
   {
     target: "candidate-oauth-consent",
     realm: "candidate",
     testIdPrefix: "oauth-consent",
-    narrowGroupId: "notifications",
+    fits: true,
   },
   {
     target: "staff-org-oauth-consent",
     realm: "staff",
     testIdPrefix: "org-oauth-consent",
-    narrowGroupId: "notifications",
+    fits: true,
   },
-  // The evaluator seat's form of the staff screen: one group, and no row
-  // this spec holds to the narrow shape by name.
+  // The evaluator seat's form of the staff screen: one more sentence, and
+  // the seat's own lines.
   {
     target: "evaluator-org-oauth-consent",
     realm: "evaluator",
     testIdPrefix: "org-oauth-consent",
+    fits: false,
   },
 ];
 
@@ -91,10 +100,22 @@ const STOPS = [
   { width: 390, height: 800 },
   ...REFLOW_VIEWPORTS.slice(1),
 ] as const;
-/** From here up the row keeps today's one-line shape in ja and en. */
-const WIDE_FROM_PX = 640;
+/** From here up the list's two parts stand side by side. */
+const TWO_COLUMNS_FROM_PX = 640;
 /** Sub-pixel slack for a box read against another box. */
 const EDGE_SLACK_PX = 0.5;
+
+/**
+ * The screens the card is held to without scrolling: four phones as a
+ * browser leaves them under its own bars, and a short laptop window.
+ */
+const FIT_VIEWPORTS = [
+  { width: 360, height: 668, touch: true },
+  { width: 375, height: 667, touch: true },
+  { width: 390, height: 664, touch: true },
+  { width: 393, height: 659, touch: true },
+  { width: 1366, height: 650, touch: false },
+] as const;
 
 interface Box {
   top: number;
@@ -103,93 +124,20 @@ interface Box {
   left: number;
 }
 
-interface GroupRow {
-  id: string;
-  expanded: boolean;
-  /** One box per drawn line of the name's text. */
-  nameLines: Box[];
-  tag: Box | null;
-  chevron: Box;
-}
-
-function readGroupRows(page: Page, testIdPrefix: string): Promise<GroupRow[]> {
-  return page.evaluate((prefix) => {
-    const box = (rect: DOMRect) => ({
-      top: rect.top,
-      right: rect.right,
-      bottom: rect.bottom,
-      left: rect.left,
-    });
-    const marker = `${prefix}-group-`;
-    const rows = [...document.querySelectorAll<HTMLElement>(`[data-testid^="${marker}"]`)].filter(
-      (row) => row.getClientRects().length > 0,
-    );
-    return rows.map((row) => {
-      const id = (row.dataset.testid ?? "").slice(marker.length);
-      // The row's words, in reading order: the name, then the tag when the
-      // group has one. The icon is decoration and the chevron is a picture.
-      const words = [...row.querySelectorAll<HTMLElement>("span")].filter(
-        (element) =>
-          element.closest('[aria-hidden="true"]') === null &&
-          [...element.childNodes].some(
-            (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
-          ),
-      );
-      const [name, tag, ...rest] = words;
-      const chevron = row.querySelector(":scope > svg");
-      if (name === undefined || rest.length > 0 || chevron === null) {
-        throw new Error(`group row ${id}: expected a name, at most one tag, and a chevron`);
-      }
-      const range = document.createRange();
-      range.selectNodeContents(name);
-      const nameLines = [...range.getClientRects()].filter((rect) => rect.width > 0).map(box);
-      if (nameLines.length === 0) throw new Error(`group row ${id}: the name is not drawn`);
-      return {
-        id,
-        expanded: row.getAttribute("aria-expanded") === "true",
-        nameLines,
-        tag: tag === undefined ? null : box(tag.getBoundingClientRect()),
-        chevron: box(chevron.getBoundingClientRect()),
-      };
-    });
-  }, testIdPrefix);
-}
-
-const meets = (a: Box, b: Box): boolean =>
-  a.left < b.right - EDGE_SLACK_PX &&
-  b.left < a.right - EDGE_SLACK_PX &&
-  a.top < b.bottom - EDGE_SLACK_PX &&
-  b.top < a.bottom - EDGE_SLACK_PX;
-
-const sharesRow = (a: Box, b: Box): boolean =>
-  a.top < b.bottom - EDGE_SLACK_PX && b.top < a.bottom - EDGE_SLACK_PX;
-
-function union(boxes: readonly Box[]): Box {
-  return {
-    top: Math.min(...boxes.map((entry) => entry.top)),
-    right: Math.max(...boxes.map((entry) => entry.right)),
-    bottom: Math.max(...boxes.map((entry) => entry.bottom)),
-    left: Math.min(...boxes.map((entry) => entry.left)),
-  };
-}
-
-/** Press the list and every group open, and hold that the opened shape is what stands. */
-async function openEveryGroup(page: Page, testIdPrefix: string, at: string): Promise<number> {
-  await page.getByTestId(`${testIdPrefix}-scopes-toggle`).click();
-  const groups = page.locator(`[data-testid^="${testIdPrefix}-group-"]`);
-  const drawn = await groups.count();
-  expect(drawn, `${at}: groups drawn`).toBeGreaterThan(0);
-  for (let index = 0; index < drawn; index += 1) await groups.nth(index).click();
-  const rows = await readGroupRows(page, testIdPrefix);
-  expect(rows.length, `${at}: group rows in view`).toBe(drawn);
-  expect(rows.filter((row) => row.expanded).length, `${at}: groups opened`).toBe(drawn);
-  return drawn;
-}
-
-async function newFaceContext(browser: Browser, realm: VrtStableRealm, touch: boolean) {
+/**
+ * `phone` is a phone's browser: touch, and a scroll bar that lies over the
+ * page. `touch` alone keeps the desktop's bar, whose reserved gutter
+ * (`scrollbar-gutter: stable` in `app.css`) takes its width from every line,
+ * so a screen's height is read on a phone and never there.
+ */
+async function newFaceContext(
+  browser: Browser,
+  realm: VrtStableRealm,
+  device: "desktop" | "touch" | "phone",
+) {
   return browser.newContext({
-    ...vrtProjectUse({ viewport: touch ? "mobile" : "desktop", theme: "light" }),
-    ...(touch ? { hasTouch: true } : {}),
+    ...vrtProjectUse({ viewport: device === "desktop" ? "desktop" : "mobile", theme: "light" }),
+    ...(device === "desktop" ? {} : { hasTouch: true, isMobile: device === "phone" }),
     storageState: VRT_STABLE_REALMS[realm].storageState,
     baseURL: `http://localhost:${E2E_PORT}`,
     locale: "ja-JP",
@@ -197,32 +145,151 @@ async function newFaceContext(browser: Browser, realm: VrtStableRealm, touch: bo
   });
 }
 
-async function readReflowStops(browser: Browser, face: (typeof FACES)[number]): Promise<void> {
-  const context = await newFaceContext(browser, face.realm, false);
+async function openFace(
+  page: Page,
+  face: (typeof FACES)[number],
+  locale: (typeof LOCALES)[number],
+): Promise<void> {
+  if (locale === "en") await pinLocale(page.context(), `http://localhost:${E2E_PORT}`, "en");
+  await openStableTarget(page, "light", stableScanTarget(face.target));
+  await expect(page.locator("html")).toHaveAttribute("lang", locale);
+}
+
+const boxOf = (page: Page, testId: string): Promise<Box> =>
+  page.getByTestId(testId).evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left };
+  });
+
+/** Which of the approving button's two labels is drawn: the one for the views and acts, or for the views alone. */
+async function approvingLabel(page: Page, testIdPrefix: string): Promise<"full" | "read"> {
+  const labels = page.getByTestId(`${testIdPrefix}-approve`).locator("span > span");
+  await expect(labels).toHaveCount(2);
+  const [full, read] = [await labels.nth(0).isVisible(), await labels.nth(1).isVisible()];
+  expect(full, "exactly one label is drawn").not.toBe(read);
+  return full ? "full" : "read";
+}
+
+/** Open the list over the card and hold which parts it has. */
+async function openList(
+  page: Page,
+  testIdPrefix: string,
+  parts: readonly ("views" | "acts")[],
+): Promise<void> {
+  await page.getByTestId(`${testIdPrefix}-scopes-toggle`).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const part of ["views", "acts"] as const) {
+    await expect(page.getByTestId(`${testIdPrefix}-scopes-${part}`)).toHaveCount(
+      parts.includes(part) ? 1 : 0,
+    );
+  }
+  // The card stays under the list: the decision is not replaced by it.
+  await expect(page.getByTestId(`${testIdPrefix}-approve`)).toBeAttached();
+}
+
+/** Close the list; the focus goes back to the link that opened it. */
+async function closeList(page: Page, testIdPrefix: string): Promise<void> {
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId(`${testIdPrefix}-scopes-toggle`)).toBeFocused();
+}
+
+/** Latin letters as wide as Arial's: Liberation Sans and Arimo share its metrics. */
+const PHONE_LATIN = 'Arial, "Liberation Sans", Arimo';
+const LATIN_SAMPLE = "Reply, schedule interviews and withdraw";
+/** The sample's width in Arial at 100px. */
+const LATIN_SAMPLE_WIDTH_PX = 1793;
+
+/** Draw Latin letters in Arial's widths and prove that the font was found. */
+async function drawPhoneLatin(page: Page): Promise<void> {
+  const width = await page.evaluate(
+    ([latin, sample]) => {
+      const root = document.documentElement;
+      const stack = getComputedStyle(root).getPropertyValue("--font-sans");
+      root.style.setProperty("--font-sans", `${latin}, ${stack}`);
+      const probe = document.createElement("span");
+      probe.style.cssText =
+        "position:absolute;white-space:nowrap;font-size:100px;font-weight:400;letter-spacing:0";
+      probe.textContent = sample;
+      document.body.append(probe);
+      const measured = probe.getBoundingClientRect().width;
+      probe.remove();
+      return measured;
+    },
+    [PHONE_LATIN, LATIN_SAMPLE] as const,
+  );
+  expect(
+    Math.abs(width - LATIN_SAMPLE_WIDTH_PX),
+    `no font with Arial's widths: the sample is ${width}px wide, not ${LATIN_SAMPLE_WIDTH_PX}px`,
+  ).toBeLessThanOrEqual(LATIN_SAMPLE_WIDTH_PX * 0.01);
+}
+
+async function readFit(browser: Browser, face: (typeof FACES)[number]): Promise<void> {
+  for (const touch of [true, false]) {
+    const context = await newFaceContext(browser, face.realm, touch ? "phone" : "desktop");
+    const page = await context.newPage();
+    try {
+      for (const locale of LOCALES) {
+        await openFace(page, face, locale);
+        expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(touch);
+        await drawPhoneLatin(page);
+        for (const size of FIT_VIEWPORTS.filter((entry) => entry.touch === touch)) {
+          await page.setViewportSize({ width: size.width, height: size.height });
+          await page.evaluate(() => document.fonts.ready.then(() => undefined));
+          const at = `${face.target} ${locale} ${size.width}×${size.height}`;
+          const read = await page.evaluate(() => ({
+            scrollHeight: (document.scrollingElement ?? document.documentElement).scrollHeight,
+            viewport: window.innerHeight,
+            width: document.body.getBoundingClientRect().width,
+          }));
+          // A phone gives the page its whole width; a reserved gutter would wrap lines no phone wraps.
+          if (touch) expect(read.width, `${at}: the page has the whole width`).toBe(size.width);
+          expect
+            .soft(read.scrollHeight, `${at}: the page is no taller than the screen`)
+            .toBeLessThanOrEqual(read.viewport + EDGE_SLACK_PX);
+          const link = await boxOf(page, `${face.testIdPrefix}-scopes-toggle`);
+          expect
+            .soft(link.bottom, `${at}: the link under the buttons is in view`)
+            .toBeLessThanOrEqual(read.viewport + EDGE_SLACK_PX);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
+async function readList(browser: Browser, face: (typeof FACES)[number]): Promise<void> {
+  const context = await newFaceContext(browser, face.realm, "desktop");
   const page = await context.newPage();
+  const prefix = face.testIdPrefix;
   try {
     for (const locale of LOCALES) {
-      if (locale === "en") {
-        await pinLocale(context, `http://localhost:${E2E_PORT}`, "en");
-      }
-      await openStableTarget(page, "light", stableScanTarget(face.target));
-      await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      const radios = page.getByRole("radio");
-      await expect(radios.first()).toBeChecked();
-      await radios.first().press("ArrowDown");
-      await expect(radios.last()).toBeChecked();
-      await expect(
-        page.locator('[data-testid*="oauth-scope-"][data-testid$="_write"]'),
-      ).toHaveCount(0);
-      await radios.last().press("ArrowUp");
-      await expect(radios.first()).toBeChecked();
-      const drawn = await openEveryGroup(page, face.testIdPrefix, `${face.target} ${locale}`);
+      await openFace(page, face, locale);
+      const actSwitch = page.getByTestId(`${prefix}-act`);
+
+      // The switch starts on; off, the button says so and the list loses the acts.
+      await expect(actSwitch).toBeChecked();
+      expect(await approvingLabel(page, prefix)).toBe("full");
+      await actSwitch.focus();
+      await page.keyboard.press("Space");
+      await expect(actSwitch).not.toBeChecked();
+      expect(await approvingLabel(page, prefix)).toBe("read");
+      await openList(page, prefix, ["views"]);
+      await closeList(page, prefix);
+      await actSwitch.focus();
+      await page.keyboard.press("Space");
+      await expect(actSwitch).toBeChecked();
+      expect(await approvingLabel(page, prefix)).toBe("full");
+
+      await openList(page, prefix, ["views", "acts"]);
       for (const spacing of ["plain", "wide"] as const) {
         if (spacing === "wide") await page.addStyleTag({ content: TEXT_SPACING_CSS });
         for (const size of STOPS) {
           await page.setViewportSize(size);
           await page.evaluate(() => document.fonts.ready.then(() => undefined));
           const at = `${face.target} ${locale} ${size.width}px${spacing === "wide" ? " +spacing" : ""}`;
+          await expect(page.getByRole("dialog"), `${at}: the list is still open`).toBeVisible();
 
           // The reflow lane's five readings, judged with no stop table.
           const geometry = await page.evaluate(collectReflowGeometry, {
@@ -257,49 +324,49 @@ async function readReflowStops(browser: Browser, face: (typeof FACES)[number]): 
             .soft(contentWiderThanBox(contents.wider), `${at}: content wider than its box`)
             .toEqual([]);
 
-          const rows = await readGroupRows(page, face.testIdPrefix);
-          expect(rows.filter((row) => row.expanded).length, `${at}: every group still open`).toBe(
-            drawn,
-          );
-          for (const row of rows) {
+          // The list stays inside the screen, and its own words inside it.
+          const list = await page.getByRole("dialog").evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              top: rect.top,
+              right: rect.right,
+              bottom: rect.bottom,
+              left: rect.left,
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+            };
+          });
+          expect
+            .soft(list.left, `${at}: the list starts inside the screen`)
+            .toBeGreaterThanOrEqual(0);
+          expect
+            .soft(list.right, `${at}: the list ends inside the screen`)
+            .toBeLessThanOrEqual(size.width + EDGE_SLACK_PX);
+          expect.soft(list.top, `${at}: the list's top is in view`).toBeGreaterThanOrEqual(0);
+          expect
+            .soft(list.bottom, `${at}: the list's bottom is in view`)
+            .toBeLessThanOrEqual(size.height + EDGE_SLACK_PX);
+          expect
+            .soft(list.scrollWidth, `${at}: the list scrolls no way sideways`)
+            .toBeLessThanOrEqual(list.clientWidth);
+
+          if (spacing === "wide") continue;
+          const views = await boxOf(page, `${prefix}-scopes-views`);
+          const acts = await boxOf(page, `${prefix}-scopes-acts`);
+          if (size.width >= TWO_COLUMNS_FROM_PX) {
             expect
-              .soft(
-                row.tag !== null && row.nameLines.some((line) => meets(line, row.tag as Box)),
-                `${at}: ${row.id}: the name meets its tag`,
-              )
-              .toBe(false);
+              .soft(Math.abs(views.top - acts.top), `${at}: the two parts start on one line`)
+              .toBeLessThanOrEqual(EDGE_SLACK_PX);
             expect
-              .soft(
-                row.nameLines.some((line) => meets(line, row.chevron)),
-                `${at}: ${row.id}: the name meets the chevron`,
-              )
-              .toBe(false);
-            if (row.tag === null || spacing === "wide") continue;
-            const name = union(row.nameLines);
-            if (size.width >= WIDE_FROM_PX) {
-              expect
-                .soft(sharesRow(name, row.tag), `${at}: ${row.id}: the tag shares the name's row`)
-                .toBe(true);
-              expect
-                .soft(row.tag.left, `${at}: ${row.id}: the tag is to the right of the name`)
-                .toBeGreaterThanOrEqual(name.right - EDGE_SLACK_PX);
-            }
-            if (size.width === 320 && locale === "en" && row.id === face.narrowGroupId) {
-              expect
-                .soft(row.tag.top, `${at}: ${row.id}: the tag sits under the name`)
-                .toBeGreaterThanOrEqual(name.bottom - EDGE_SLACK_PX);
-            }
-          }
-          if (
-            face.narrowGroupId !== undefined &&
-            size.width === 320 &&
-            locale === "en" &&
-            spacing === "plain"
-          ) {
-            expect(
-              rows.some((row) => row.id === face.narrowGroupId && row.tag !== null),
-              `${at}: the ${face.narrowGroupId} row with its tag is drawn`,
-            ).toBe(true);
+              .soft(acts.left, `${at}: the acts stand to the right of the views`)
+              .toBeGreaterThanOrEqual(views.right - EDGE_SLACK_PX);
+          } else {
+            expect
+              .soft(acts.top, `${at}: the acts stand under the views`)
+              .toBeGreaterThanOrEqual(views.bottom - EDGE_SLACK_PX);
+            expect
+              .soft(Math.abs(views.left - acts.left), `${at}: the two parts share their left edge`)
+              .toBeLessThanOrEqual(EDGE_SLACK_PX);
           }
         }
       }
@@ -310,63 +377,48 @@ async function readReflowStops(browser: Browser, face: (typeof FACES)[number]): 
 }
 
 async function readTouch(browser: Browser, face: (typeof FACES)[number]): Promise<void> {
-  const context = await newFaceContext(browser, face.realm, true);
+  const context = await newFaceContext(browser, face.realm, "touch");
   const page = await context.newPage();
   try {
     for (const locale of LOCALES) {
-      if (locale === "en") {
-        await pinLocale(context, `http://localhost:${E2E_PORT}`, "en");
-      }
-      await openStableTarget(page, "light", stableScanTarget(face.target));
-      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await openFace(page, face, locale);
       expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-      const drawn = await openEveryGroup(page, face.testIdPrefix, `${face.target} ${locale} touch`);
-      for (const width of TOUCH_WIDTHS) {
-        await page.setViewportSize({ width, height: 844 });
-        await page.evaluate(() => document.fonts.ready.then(() => undefined));
-        const at = `${face.target} ${locale} ${width}px touch`;
-        const targets = await page.evaluate(collectPressableTargets, {
-          pressable: PRESSABLE_TARGET_SELECTOR,
-          exemptions: COARSE_TARGET_EXEMPTIONS.map((row) => row.selector),
-          repaired: REPAIRED_TARGET_SELECTORS.join(", "),
-          crossingHolds: [],
-          bandTolerance: EDGE_BAND_TOLERANCE_PX,
-        });
-        const rows = await readGroupRows(page, face.testIdPrefix);
-        expect(rows.filter((row) => row.expanded).length, `${at}: every group still open`).toBe(
-          drawn,
-        );
-        for (const row of rows) {
+      for (const listed of [false, true]) {
+        if (listed) await openList(page, face.testIdPrefix, ["views", "acts"]);
+        for (const width of TOUCH_WIDTHS) {
+          await page.setViewportSize({ width, height: 844 });
+          await page.evaluate(() => document.fonts.ready.then(() => undefined));
+          const at = `${face.target} ${locale} ${width}px touch${listed ? ", list open" : ""}`;
+          const targets = await page.evaluate(collectPressableTargets, {
+            pressable: PRESSABLE_TARGET_SELECTOR,
+            exemptions: COARSE_TARGET_EXEMPTIONS.map((row) => row.selector),
+            repaired: REPAIRED_TARGET_SELECTORS.join(", "),
+            crossingHolds: [],
+            bandTolerance: EDGE_BAND_TOLERANCE_PX,
+          });
+          // What a finger presses on this face is among what the collector read.
+          for (const testId of listed
+            ? ["dialog-close"]
+            : [
+                `${face.testIdPrefix}-act`,
+                `${face.testIdPrefix}-deny`,
+                `${face.testIdPrefix}-approve`,
+                `${face.testIdPrefix}-scopes-toggle`,
+              ]) {
+            expect(
+              targets.some((target) => target.label.includes(testId)),
+              `${at}: the collector read ${testId}`,
+            ).toBe(true);
+          }
           expect
             .soft(
-              row.tag !== null && row.nameLines.some((line) => meets(line, row.tag as Box)),
-              `${at}: ${row.id}: the name meets its tag`,
+              undersizedTargets(targets, COARSE_TARGET_MIN_PX),
+              `${at}: hit boxes under ${COARSE_TARGET_MIN_PX}px`,
             )
-            .toBe(false);
-          expect
-            .soft(
-              row.nameLines.some((line) => meets(line, row.chevron)),
-              `${at}: ${row.id}: the name meets the chevron`,
-            )
-            .toBe(false);
+            .toEqual([]);
+          expect.soft(overlappingTargets(targets), `${at}: hit boxes that cross`).toEqual([]);
         }
-        // Every opened row is among what the collector read.
-        expect(
-          rows.filter(
-            (row) =>
-              !targets.some((target) =>
-                target.label.includes(`${face.testIdPrefix}-group-${row.id}`),
-              ),
-          ),
-          `${at}: group rows the collector did not read`,
-        ).toEqual([]);
-        expect
-          .soft(
-            undersizedTargets(targets, COARSE_TARGET_MIN_PX),
-            `${at}: hit boxes under ${COARSE_TARGET_MIN_PX}px`,
-          )
-          .toEqual([]);
-        expect.soft(overlappingTargets(targets), `${at}: hit boxes that cross`).toEqual([]);
+        if (listed) await closeList(page, face.testIdPrefix);
       }
     }
   } finally {
@@ -375,7 +427,7 @@ async function readTouch(browser: Browser, face: (typeof FACES)[number]): Promis
 }
 
 for (const face of FACES) {
-  test(`${face.target} keeps names and badges separate with permissions expanded and 44×44 touch targets at 320–1440 in ja/en with wider letter spacing`, async ({
+  test(`${face.target} fits the screen, follows its switch, and keeps its permission list inside 320–1440 in ja/en with 44×44 touch targets`, async ({
     browser,
   }, testInfo) => {
     test.skip(
@@ -383,8 +435,9 @@ for (const face of FACES) {
         viewportForProject(testInfo.project.name) !== "desktop",
       "Only desktop-light measures these theme-independent boxes because the context sets its own width",
     );
-    test.setTimeout(120_000);
-    await readReflowStops(browser, face);
+    test.setTimeout(180_000);
+    if (face.fits) await readFit(browser, face);
+    await readList(browser, face);
     await readTouch(browser, face);
   });
 }

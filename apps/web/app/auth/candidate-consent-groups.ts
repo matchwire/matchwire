@@ -1,16 +1,18 @@
 import type { CoreCandidateOAuthScope } from "@matchwire/schema";
 
 /**
- * The candidate consent screen's presentation grouping: the seven
- * purpose-level groups drawn over the 16 grantable scopes, including a separate privacy row. UX granularity, not a
- * vocabulary: the scope contract stays `CORE_CANDIDATE_OAUTH_SCOPES`
- * (`@matchwire/schema`), and this mapping only decides which disclosure row a
- * granted scope renders under. A census test pins the mapping's members plus
+ * The areas of a candidate's account, as a person is told of them: seven
+ * areas over the 16 grantable scopes, with the person's disclosure settings
+ * as an area of their own. A way to present, not a vocabulary: the scope
+ * contract stays `CORE_CANDIDATE_OAUTH_SCOPES` (`@matchwire/schema`). The
+ * consent screen names an area for each one a request reads
+ * (`consent-summary.ts`), and Settings › AI agents lists a grant's lines in
+ * this order (`oauth-permissions.ts`). A census test pins the members plus
  * the keepalive scope to `[...CORE_CANDIDATE_OAUTH_SCOPES, "offline_access"]`
- * exactly, so a vocabulary move cannot silently leave a scope unmapped.
+ * exactly, so a vocabulary move cannot silently leave a scope in no area.
  */
 export interface CandidateConsentGroup {
-  /** Stable id — also the i18n key segment (`oauthConsent.group.<id>.*`). */
+  /** Stable id — also the i18n key segment (`oauthConsent.view.<id>`). */
   id: string;
   scopes: readonly CoreCandidateOAuthScope[];
 }
@@ -28,15 +30,9 @@ export const CANDIDATE_CONSENT_GROUPS = [
 ] as const satisfies readonly CandidateConsentGroup[];
 
 /**
- * `offline_access` belongs to no group: the disclosure's keepalive line ("the
- * connection stays until revoked") is its rendering, keeping the 17-string
- * default grant (the plugin's `scopes` in candidate.server.ts) fully accounted for.
+ * `offline_access` belongs to no area: it renews the connection and opens no
+ * tool. Settings › AI agents lists it on a line of its own; the consent screen
+ * does not name it. With it the 17-string default grant (the plugin's `scopes`
+ * in candidate.server.ts) is fully accounted for.
  */
 export const CANDIDATE_CONSENT_KEEPALIVE_SCOPE = "offline_access";
-
-/**
- * The fallback bucket for scopes outside the mapping (`openid` today, any
- * future addition tomorrow): they render visibly there — nothing a grant
- * carries is ever silently hidden.
- */
-export const CANDIDATE_CONSENT_FALLBACK_GROUP_ID = "other";

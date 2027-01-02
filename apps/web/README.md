@@ -1012,14 +1012,17 @@ added, for that screen's side, in the request's language
 ([app/auth/added-scope-labels.server.ts](app/auth/added-scope-labels.server.ts)).
 A core scope's line is the catalog's `auth:oauthConsent.scope.*` or
 `auth:orgOauthConsent.scope.*`; a scope with neither shows as its own string.
-An added scope belongs to no purpose group, so it is drawn in the existing
-fallback group ("Other permissions") after the core groups. A person in the evaluator seat is the
+On the card an added read is named after the core areas and an added write after the
+core acts, each by its full line, and so it is under "All permissions"
+([app/auth/consent-summary.ts](app/auth/consent-summary.ts)). A person in the evaluator seat is the
 exception on the staff screen: that seat is shown, and granted, only the scopes
 its own tools bill and the keepalive ([app/auth/staff-consent-seat.server.ts](app/auth/staff-consent-seat.server.ts)),
 so an added scope is neither drawn nor granted there.
 
-When the eligible request includes both reads and writes, the person can
-choose **View only** instead of **View and act**. The server checks the
+When the eligible request includes both reads and writes, one switch adds
+the acts. It starts on, and the approving button reads **Allow view and act**
+or, with the switch off, **Allow view only**. An approval that arrives
+without the switch's field grants the views alone. The server checks the
 signed request, account and displayed role again. It keeps requested read
 scopes, including module reads, and eligible identity and renewal scopes.
 The current staff role can narrow the grant further. A new approval
@@ -1121,9 +1124,9 @@ account row is inserted.
 
 ## MCP code exchange
 
-Consent summarizes the requested operations after role filtering. Settings
-use the same descriptions for the union of each client's live access and
-refresh grants. The loader returns translated descriptions and distinguishes
+Consent names the areas an app views and the acts it takes, after role
+filtering. Settings list the full line of each permission for the union of
+each client's live access and refresh grants. The loader returns translated descriptions and distinguishes
 the permissions still usable in the current role. Disconnecting the client
 revokes the entire connection for this account, including all its sessions.
 

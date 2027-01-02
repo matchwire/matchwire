@@ -3,13 +3,13 @@ import { eq } from "drizzle-orm";
 import { useTranslation } from "react-i18next";
 import { data, redirect, useNavigation } from "react-router";
 import { grantedAddedScopeLabels } from "../auth/added-scope-labels.server";
-import { consentDecision, retryRead, signConsentScreen } from "../auth/consent-form.server";
+import { consentDecision, declinedActs, signConsentScreen } from "../auth/consent-form.server";
 import { consentReturnHost } from "../auth/consent-return-host";
-import { describeGrant } from "../auth/oauth-permissions";
+import { consentScopeLabel } from "../auth/consent-scope-label";
+import { summarizeGrant } from "../auth/consent-summary";
+import { consentOptions } from "../auth/consent-tier";
 import {
-  EVALUATOR_CONSENT_GROUP,
   evaluatorConsentScopes,
-  STAFF_CONSENT_FALLBACK_GROUP_ID,
   STAFF_CONSENT_KEEPALIVE_SCOPE,
 } from "../auth/staff-consent-groups";
 import {
@@ -19,26 +19,7 @@ import {
 } from "../auth/staff-consent-seat.server";
 import { MCP_OAUTH_CONSENT_ENDPOINT, verifyConsentQuery } from "../auth/mcp-oauth.server";
 import { getStaffAuth, handleStaffAuthRequest, STAFF_AUTH_BASE_PATH } from "../auth/staff.server";
-import {
-  ConsentCard,
-  useConsentChoice,
-  type ConsentGroupData,
-  type ConsentTrustRowData,
-} from "../components/auth/consent-card";
-import {
-  ConsentAnalyticsGlyph,
-  ConsentBellGlyph,
-  ConsentChatGlyph,
-  ConsentDocGlyph,
-  ConsentInfoGlyph,
-  ConsentKeyGlyph,
-  ConsentPeopleGlyph,
-  ConsentPersonGlyph,
-  ConsentPipelineGlyph,
-  ConsentReturnGlyph,
-  ConsentRevokeGlyph,
-  ConsentShieldGlyph,
-} from "../components/auth/consent-icons";
+import { ConsentCard } from "../components/auth/consent-card";
 import { EntranceFrame } from "../components/auth/entrance";
 import { getInstance, getLocale } from "../i18n/i18next.server";
 import { requireStaffSession } from "../staff-session.server";
@@ -114,6 +95,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // What accepting would grant THIS person: an evaluator's screen never
   // draws a scope the decision would not grant.
   const scopes = seat === "evaluator" ? evaluatorConsentScopes(grant.scopes) : grant.scopes;
+  // A loaded EE module's scopes are named by their lines in the request's
+  // language: the core vocabulary has no words for them.
+  const addedScopeLabels = grantedAddedScopeLabels("employer", getLocale(context), scopes);
   return {
     metaTitle: t("auth:orgOauthConsent.metaTitle"),
     seat,
@@ -122,9 +106,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     staffName: staffUser?.name ?? "",
     staffEmail: staffUser?.email ?? "",
     scopes,
-    // A loaded EE module's scopes arrive with their lines in the request's
-    // language: the browser's copy of the vocabulary has the core scopes only.
-    addedScopeLabels: grantedAddedScopeLabels("employer", getLocale(context), scopes),
+    // Composed where the request's language is known: the two lists are
+    // joined by that language's own rules, once, on the server.
+    summary: summarizeGrant(
+      seat,
+      scopes,
+      getLocale(context),
+      (key) => t(`auth:${key}`),
+      (scope) => consentScopeLabel(scope, addedScopeLabels, (key) => key),
+    ),
     grant: grant.oauthQuery,
     screen: signConsentScreen(secret, session, grant.oauthQuery, seat),
     returnHost: consentReturnHost(grant.redirectURI),
@@ -149,7 +139,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const { t } = getInstance(context);
   const failure = () =>
-    data({ error: t("auth:orgOauthConsent.failed"), retryRead: retryRead(form) }, { status: 400 });
+    data(
+      { error: t("auth:orgOauthConsent.failed"), declined: declinedActs(form) },
+      { status: 400 },
+    );
   const checked = await consentDecision(form, (await getStaffAuth().$context).secret, session);
   if (!checked) return failure();
   // Only a staff approval can need the evaluator cap. Keep the seat on the
@@ -187,26 +180,6 @@ export async function action({ request, context }: Route.ActionArgs) {
   return redirect(url);
 }
 
-/** First user-perceived character (code point, not UTF-16 unit), or null. */
-function firstGlyph(value: string | null): string | null {
-  if (value === null) return null;
-  const [first] = value;
-  return first ?? null;
-}
-
-/** Purpose-summary glyphs by group-mapping id (org realm data). */
-const GROUP_GLYPHS: Record<string, ConsentGroupData["icon"]> = {
-  postings: <ConsentDocGlyph />,
-  matches: <ConsentPersonGlyph />,
-  messages: <ConsentChatGlyph />,
-  pipeline: <ConsentPipelineGlyph />,
-  insights: <ConsentAnalyticsGlyph />,
-  people: <ConsentPeopleGlyph />,
-  notifications: <ConsentBellGlyph />,
-  [STAFF_CONSENT_FALLBACK_GROUP_ID]: <ConsentKeyGlyph />,
-  [EVALUATOR_CONSENT_GROUP.id]: <ConsentPipelineGlyph />,
-};
-
 export default function OrgOAuthConsent(props: Route.ComponentProps) {
   return <Decision key={props.loaderData.screen} {...props} />;
 }
@@ -224,141 +197,81 @@ function Decision({ loaderData, actionData }: Route.ComponentProps) {
       : null;
   const clientName = loaderData.clientName;
 
-  // Grant-driven rendering: only granted scopes draw, memberless groups stay
-  // out, and anything outside the mapping lands visibly in the fallback
-  // group — nothing a grant carries is silently hidden.
-  const eligible =
-    loaderData.seat === "evaluator" &&
-    !loaderData.scopes.some((scope) => scope !== STAFF_CONSENT_KEEPALIVE_SCOPE)
-      ? []
-      : loaderData.scopes;
-  const { granted, choice } = useConsentChoice(
-    eligible,
-    busy,
-    actionData != null && "retryRead" in actionData && actionData.retryRead === loaderData.screen,
-  );
-  const { groups, purposes } = describeGrant(
-    loaderData.seat,
-    granted,
-    loaderData.addedScopeLabels,
-    (key) => t(key),
-    GROUP_GLYPHS,
-  );
   const evaluator = loaderData.seat === "evaluator";
-  const refused = evaluator && !groups.length;
-  const trust: ConsentTrustRowData[] = [
-    // The consequence of allowing, said before the buttons: the grant is the
-    // only gate (canon §5), so the app uses it without a further question.
-    // A refused screen grants nothing, so it says nothing of the kind.
-    ...(refused
-      ? []
-      : [
-          {
-            id: "acts",
-            icon: <ConsentKeyGlyph />,
-            text: t(
-              granted.some((scope) => scope.endsWith(":write"))
-                ? "orgOauthConsent.trust.acts"
-                : "orgOauthConsent.trust.actsRead",
-            ),
-          },
-        ]),
-    {
-      id: "cannot",
-      icon: <ConsentShieldGlyph />,
-      text: evaluator
-        ? t("orgOauthConsent.evaluator.trust.cannot")
-        : t("orgOauthConsent.trust.cannot"),
-    },
-    {
-      id: "revoke",
-      icon: <ConsentRevokeGlyph />,
-      text: evaluator
-        ? t("orgOauthConsent.evaluator.trust.revoke")
-        : t("orgOauthConsent.trust.revoke"),
-    },
-    {
-      id: "provider",
-      icon: <ConsentInfoGlyph />,
-      text:
-        clientName === null
-          ? t("orgOauthConsent.trust.providerUnknown")
-          : t("orgOauthConsent.trust.provider", { client: clientName }),
-    },
-    // Fail-closed: no derivable http(s) host in the signed grant = no line.
-    ...(loaderData.returnHost === null
-      ? []
-      : [
-          {
-            id: "return",
-            icon: <ConsentReturnGlyph />,
-            text: t("orgOauthConsent.trust.return", { host: loaderData.returnHost }),
-          },
-        ]),
-  ];
+  // An evaluator whose seat can use none of the request is granted nothing:
+  // renewal alone opens no tool.
+  const refused =
+    evaluator && !loaderData.scopes.some((scope) => scope !== STAFF_CONSENT_KEEPALIVE_SCOPE);
+  // The card draws the request and nothing else: what the loader summarized
+  // from these scopes is what an approval grants.
+  const optional = consentOptions(refused ? [] : loaderData.scopes).read !== null;
+  const { views, acts, areas, deeds } = loaderData.summary;
+  const app = clientName ?? undefined;
 
   return (
-    <EntranceFrame wide policyLinks={false}>
+    <EntranceFrame policyLinks={false}>
       <ConsentCard
         testIdPrefix="org-oauth-consent"
-        scopeTestIdPrefix="org-oauth-scope"
-        clientInitial={firstGlyph(clientName)}
         title={
-          clientName === null
+          app === undefined
             ? t("orgOauthConsent.titleUnknown")
-            : t("orgOauthConsent.title", { client: clientName })
+            : t("orgOauthConsent.title", { client: app })
         }
         lead={
           refused
             ? t("orgOauthConsent.evaluator.refused")
-            : clientName === null
-              ? t(
-                  evaluator
-                    ? "orgOauthConsent.evaluator.leadUnknown"
-                    : "orgOauthConsent.leadUnknown",
-                  {
+            : !evaluator
+              ? undefined
+              : app === undefined
+                ? t("orgOauthConsent.evaluator.leadUnknown", {
                     orgName: loaderData.organizationName,
-                  },
-                )
-              : t(evaluator ? "orgOauthConsent.evaluator.lead" : "orgOauthConsent.lead", {
-                  client: clientName,
-                  orgName: loaderData.organizationName,
-                })
+                  })
+                : t("orgOauthConsent.evaluator.lead", {
+                    client: app,
+                    orgName: loaderData.organizationName,
+                  })
         }
+        // Fail-closed: no derivable http(s) host in the signed grant = no host.
+        host={loaderData.returnHost}
         account={{
-          initial: firstGlyph(loaderData.organizationName) ?? "?",
           name: loaderData.organizationName,
           realmChip: t("orgOauthConsent.realmBadge"),
-          // The acting staff member (ADR-0175 R5) under the organization line:
+          // The acting staff member (ADR-0175 R5) beside the organization:
           // approving binds the connection to this person's own tokens.
-          email: t("orgOauthConsent.accountStaff", {
-            staffName: loaderData.staffName,
-            email: loaderData.staffEmail,
-          }),
+          detail: [loaderData.staffName, loaderData.staffEmail],
         }}
-        purposes={purposes}
-        revealLabel={t("orgOauthConsent.revealLabel", { total: granted.length })}
-        groups={groups}
-        keepalive={
-          !refused && granted.includes(STAFF_CONSENT_KEEPALIVE_SCOPE)
-            ? {
-                scope: STAFF_CONSENT_KEEPALIVE_SCOPE,
-                // Audit attribution: staff tokens are person-bound
-                // (staff_auth_oauth_access_tokens), so the line states whose
-                // name the connection's actions are recorded under.
-                text: granted.some((scope) => scope.endsWith(":write"))
-                  ? t("orgOauthConsent.keepalive", { staffName: loaderData.staffName })
-                  : t("oauthConsent.keepalive"),
-              }
-            : null
+        views={
+          refused || views === null
+            ? null
+            : { heading: t("orgOauthConsent.verbs.read"), text: views }
         }
-        trust={trust}
+        acts={
+          refused || acts.length === 0
+            ? null
+            : {
+                heading: t("orgOauthConsent.act.fixed"),
+                rows: acts,
+              }
+        }
+        optional={optional}
+        declined={
+          actionData != null &&
+          "declined" in actionData &&
+          actionData.declined === loaderData.screen
+        }
+        reveal={t("orgOauthConsent.revealLabel")}
+        detail={{ views: areas, acts: deeds }}
         error={error}
         grant={loaderData.grant}
         screen={loaderData.screen}
-        choice={choice}
         decisionFields={evaluator ? { [CONSENT_SEAT_FIELD]: "evaluator" } : undefined}
-        approveLabel={refused ? null : t("orgOauthConsent.approve")}
+        approve={
+          refused
+            ? null
+            : optional
+              ? { full: t("orgOauthConsent.approveFull"), read: t("orgOauthConsent.approveRead") }
+              : { full: t("orgOauthConsent.approve"), read: t("orgOauthConsent.approve") }
+        }
         denyLabel={t(refused ? "orgOauthConsent.evaluator.close" : "orgOauthConsent.deny")}
         busy={busy}
       />

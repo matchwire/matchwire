@@ -151,7 +151,14 @@ test("a native consent post grants only the selected reads before scripts load",
         page.url(),
       ).href,
     );
-    await noScript.locator('input[value="read"]').check();
+    // CSS alone picks the button's label: view and act first, view only after.
+    const labels = noScript.getByTestId("oauth-consent-approve").locator("span > span");
+    await expect(labels).toHaveCount(2);
+    await expect(labels.nth(0)).toBeVisible();
+    await expect(labels.nth(1)).toBeHidden();
+    await noScript.getByTestId("oauth-consent-act").uncheck();
+    await expect(labels.nth(0)).toBeHidden();
+    await expect(labels.nth(1)).toBeVisible();
     // Forward the browser's native form once. Stop at the 302 so the browser
     // never follows a redirect to the off-origin fixture.
     let status = 0;

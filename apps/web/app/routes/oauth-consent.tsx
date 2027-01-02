@@ -2,36 +2,16 @@ import { candidateAuthOauthClients, getDb } from "@matchwire/db";
 import { eq } from "drizzle-orm";
 import { useTranslation } from "react-i18next";
 import { data, redirect, useNavigation } from "react-router";
-import {
-  CANDIDATE_CONSENT_FALLBACK_GROUP_ID,
-  CANDIDATE_CONSENT_KEEPALIVE_SCOPE,
-} from "../auth/candidate-consent-groups";
 import { grantedAddedScopeLabels } from "../auth/added-scope-labels.server";
-import { consentDecision, retryRead, signConsentScreen } from "../auth/consent-form.server";
+import { consentDecision, declinedActs, signConsentScreen } from "../auth/consent-form.server";
 import { consentReturnHost } from "../auth/consent-return-host";
-import { describeGrant } from "../auth/oauth-permissions";
+import { consentScopeLabel } from "../auth/consent-scope-label";
+import { summarizeGrant } from "../auth/consent-summary";
+import { consentOptions } from "../auth/consent-tier";
 import { logAuthServerFailure } from "../auth/auth-logger.server";
 import { CANDIDATE_AUTH_BASE_PATH, getCandidateAuth } from "../auth/candidate.server";
 import { MCP_OAUTH_CONSENT_ENDPOINT, verifyConsentQuery } from "../auth/mcp-oauth.server";
-import {
-  ConsentCard,
-  useConsentChoice,
-  type ConsentGroupData,
-  type ConsentTrustRowData,
-} from "../components/auth/consent-card";
-import {
-  ConsentBellGlyph,
-  ConsentChatGlyph,
-  ConsentDocGlyph,
-  ConsentInfoGlyph,
-  ConsentKeyGlyph,
-  ConsentPersonGlyph,
-  ConsentPipelineGlyph,
-  ConsentReturnGlyph,
-  ConsentRevokeGlyph,
-  ConsentSearchGlyph,
-  ConsentShieldGlyph,
-} from "../components/auth/consent-icons";
+import { ConsentCard } from "../components/auth/consent-card";
 import { EntranceFrame } from "../components/auth/entrance";
 import { getInstance, getLocale } from "../i18n/i18next.server";
 import { CANDIDATE_HOME_HREF } from "../lib/candidate-home";
@@ -50,6 +30,10 @@ export function meta({ loaderData }: Route.MetaArgs) {
  * redirect URL, then post the identical query with the candidate's session so approval
  * cannot grant anything different. The chosen scopes define the connected agent's
  * authority and grant no standing delegation.
+ *
+ * The screen asks one thing: what the person entrusts to the AI they are
+ * connecting. Viewing comes with the connection; acting in the person's place
+ * is theirs to add (canon §5).
  */
 
 /**
@@ -90,13 +74,22 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     loadProfile(session.personId),
   ]);
   const { t } = getInstance(context);
+  // A loaded EE module's scopes are named by their lines in the request's
+  // language: the core vocabulary has no words for them.
+  const addedScopeLabels = grantedAddedScopeLabels("candidate", getLocale(context), grant.scopes);
   return {
     metaTitle: t("auth:oauthConsent.metaTitle"),
     clientName: client?.name ?? null,
     scopes: grant.scopes,
-    // A loaded EE module's scopes arrive with their lines in the request's
-    // language: the browser's copy of the vocabulary has the core scopes only.
-    addedScopeLabels: grantedAddedScopeLabels("candidate", getLocale(context), grant.scopes),
+    // Composed where the request's language is known: the two lists are
+    // joined by that language's own rules, once, on the server.
+    summary: summarizeGrant(
+      "candidate",
+      grant.scopes,
+      getLocale(context),
+      (key) => t(`auth:${key}`),
+      (scope) => consentScopeLabel(scope, addedScopeLabels, (key) => key),
+    ),
     grant: grant.oauthQuery,
     screen: signConsentScreen(secret, session, grant.oauthQuery),
     returnHost: consentReturnHost(grant.redirectURI),
@@ -134,7 +127,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const { t } = getInstance(context);
   const failure = () =>
-    data({ error: t("auth:oauthConsent.failed"), retryRead: retryRead(form) }, { status: 400 });
+    data({ error: t("auth:oauthConsent.failed"), declined: declinedActs(form) }, { status: 400 });
   const decision = await consentDecision(form, (await getCandidateAuth().$context).secret, session);
   if (!decision) return failure();
   const consentRequest = new Request(
@@ -163,27 +156,6 @@ export async function action({ request, context }: Route.ActionArgs) {
   return redirect(url);
 }
 
-/** First user-perceived character (code point, not UTF-16 unit), or null. */
-function firstGlyph(value: string | null): string | null {
-  if (value === null) return null;
-  const [first] = value;
-  return first ?? null;
-}
-
-/** Purpose-summary glyphs by group-mapping id (candidate realm data). */
-const GROUP_GLYPHS: Record<string, ConsentGroupData["icon"]> = {
-  market: <ConsentSearchGlyph />,
-  profile: <ConsentPersonGlyph />,
-  selection: <ConsentPipelineGlyph />,
-  messages: <ConsentChatGlyph />,
-  materials: <ConsentDocGlyph />,
-  notifications: <ConsentBellGlyph />,
-  // The self-disclosure ledger row reuses the trust shield: the
-  // row is about who can see the person, the same visual axis.
-  privacy: <ConsentShieldGlyph />,
-  [CANDIDATE_CONSENT_FALLBACK_GROUP_ID]: <ConsentKeyGlyph />,
-};
-
 export default function OAuthConsent(props: Route.ComponentProps) {
   return <Decision key={props.loaderData.screen} {...props} />;
 }
@@ -201,94 +173,54 @@ function Decision({ loaderData, actionData }: Route.ComponentProps) {
       : null;
   const clientName = loaderData.clientName;
 
-  // Grant-driven rendering: only granted scopes draw, memberless groups stay
-  // out, and anything outside the mapping lands visibly in the fallback
-  // group — nothing a grant carries is silently hidden.
-  const eligible = loaderData.scopes;
-  const { granted, choice } = useConsentChoice(
-    eligible,
-    busy,
-    actionData != null && "retryRead" in actionData && actionData.retryRead === loaderData.screen,
-  );
-  const { groups, purposes } = describeGrant(
-    "candidate",
-    granted,
-    loaderData.addedScopeLabels,
-    (key) => t(key),
-    GROUP_GLYPHS,
-  );
-
-  const trust: ConsentTrustRowData[] = [
-    // The consequence of allowing, said before the buttons: the grant is the
-    // only gate (canon §5), so the app uses it without a further question.
-    {
-      id: "acts",
-      icon: <ConsentKeyGlyph />,
-      text: t(
-        granted.some((scope) => scope.endsWith(":write"))
-          ? "oauthConsent.trust.acts"
-          : "oauthConsent.trust.actsRead",
-      ),
-    },
-    { id: "cannot", icon: <ConsentShieldGlyph />, text: t("oauthConsent.trust.cannot") },
-    { id: "revoke", icon: <ConsentRevokeGlyph />, text: t("oauthConsent.trust.revoke") },
-    {
-      id: "provider",
-      icon: <ConsentInfoGlyph />,
-      text:
-        clientName === null
-          ? t("oauthConsent.trust.providerUnknown")
-          : t("oauthConsent.trust.provider", { client: clientName }),
-    },
-    // Fail-closed: no derivable http(s) host in the signed grant = no line.
-    ...(loaderData.returnHost === null
-      ? []
-      : [
-          {
-            id: "return",
-            icon: <ConsentReturnGlyph />,
-            text: t("oauthConsent.trust.return", { host: loaderData.returnHost }),
-          },
-        ]),
-  ];
+  // The card draws the request and nothing else: what the loader summarized
+  // from these scopes is what an approval grants.
+  const optional = consentOptions(loaderData.scopes).read !== null;
+  const { views, acts, areas, deeds } = loaderData.summary;
+  const app = clientName ?? undefined;
 
   const accountName = loaderData.account.name;
   return (
-    <EntranceFrame wide policyLinks={false}>
+    <EntranceFrame policyLinks={false}>
       <ConsentCard
         testIdPrefix="oauth-consent"
-        scopeTestIdPrefix="oauth-scope"
-        clientInitial={firstGlyph(clientName)}
         title={
-          clientName === null
+          app === undefined
             ? t("oauthConsent.titleUnknown")
-            : t("oauthConsent.title", { client: clientName })
+            : t("oauthConsent.title", { client: app })
         }
-        lead={
-          clientName === null
-            ? t("oauthConsent.leadUnknown")
-            : t("oauthConsent.lead", { client: clientName })
-        }
+        // Fail-closed: no derivable http(s) host in the signed grant = no host.
+        host={loaderData.returnHost}
         account={{
-          initial: firstGlyph(accountName ?? loaderData.account.email) ?? "?",
           name: accountName ?? loaderData.account.email,
           realmChip: t("oauthConsent.realmChip"),
-          email: accountName === null ? undefined : loaderData.account.email,
+          detail: accountName === null ? undefined : [loaderData.account.email],
         }}
-        purposes={purposes}
-        revealLabel={t("oauthConsent.revealLabel", { total: granted.length })}
-        groups={groups}
-        keepalive={
-          granted.includes(CANDIDATE_CONSENT_KEEPALIVE_SCOPE)
-            ? { scope: CANDIDATE_CONSENT_KEEPALIVE_SCOPE, text: t("oauthConsent.keepalive") }
-            : null
+        views={views === null ? null : { heading: t("oauthConsent.verbs.read"), text: views }}
+        acts={
+          acts.length === 0
+            ? null
+            : {
+                heading: t("oauthConsent.act.fixed"),
+                rows: acts,
+              }
         }
-        trust={trust}
+        optional={optional}
+        declined={
+          actionData != null &&
+          "declined" in actionData &&
+          actionData.declined === loaderData.screen
+        }
+        reveal={t("oauthConsent.revealLabel")}
+        detail={{ views: areas, acts: deeds }}
         error={error}
         grant={loaderData.grant}
         screen={loaderData.screen}
-        choice={choice}
-        approveLabel={t("oauthConsent.approve")}
+        approve={
+          optional
+            ? { full: t("oauthConsent.approveFull"), read: t("oauthConsent.approveRead") }
+            : { full: t("oauthConsent.approve"), read: t("oauthConsent.approve") }
+        }
         denyLabel={t("oauthConsent.deny")}
         busy={busy}
       />

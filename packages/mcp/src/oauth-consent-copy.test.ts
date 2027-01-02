@@ -9,21 +9,26 @@ type Locale = (typeof LOCALES)[number];
 type Words = Record<Locale, string>;
 
 /**
- * What the consent screen owes one write tool. The screen shows two lines per
- * write scope: the summary line, read before anything is opened, and the full
- * line, read after "See all permissions" and in Settings › AI agents.
+ * What the full line of a write scope owes one write tool. The full line is
+ * the one a person reads in Settings › AI agents, where every permission of a
+ * connection is listed. The consent screen does not show it: the card and its
+ * permission list say what the app does in a few lines of their own
+ * (`act.*`), which name kinds of act and are not held to this table.
  *
  * - `summary`: the act reaches another party. It sends the person's or the
  *   organization's information to a party or an address that did not receive
  *   it before, or changes what is sent automatically; it speaks or decides
  *   toward the other side; or it publishes, unpublishes, creates or deletes
  *   something the other side or the public can see, or deletes a record of the
- *   person's own. Its words stand in both lines.
+ *   person's own.
  * - `detail`: the act changes the person's or the organization's own records
- *   only. Its words stand in the full line.
+ *   only.
  * - `covered`: the act is a case of another tool's act under the same scope.
  * - `private`: the act writes a note or a switch no other party sees, and
  *   sends, answers and deletes nothing.
+ *
+ * The words of a `summary` row and of a `detail` row both stand in the full
+ * line.
  */
 type Row =
   | { class: "summary" | "detail"; words: Words }
@@ -318,8 +323,7 @@ const EMPLOYER: ScopeTable = {
 };
 
 /**
- * The evaluator seat reads its own three lines, and each is both the summary
- * and the full line. A person in this seat can still be the requester of an
+ * The evaluator seat reads its own three lines. A person in this seat can still be the requester of an
  * evaluation request filed before their role changed, and the ledger lets a
  * requester cancel, so the line names it.
  */
@@ -350,7 +354,7 @@ const EVALUATOR: ScopeTable = {
 
 type Catalog = { [key: string]: string | Catalog };
 
-function catalog(locale: Locale, name: "auth" | "connections"): Catalog {
+function catalog(locale: Locale, name: "auth"): Catalog {
   return JSON.parse(
     readFileSync(
       fileURLToPath(
@@ -393,14 +397,12 @@ const SIDES = [
     side: "candidate",
     table: CANDIDATE,
     registry: registered((tool) => toolServesRealm(tool, "candidate")),
-    summaryKey: (category: string) => `oauthConsent.purpose.${category}_write`,
     fullKey: (category: string) => `oauthConsent.scope.${category}_write`,
   },
   {
     side: "staff",
     table: EMPLOYER,
     registry: registered((tool) => toolServesRealm(tool, "employer")),
-    summaryKey: (category: string) => `orgOauthConsent.purpose.${category}_write`,
     fullKey: (category: string) => `orgOauthConsent.scope.${category}_write`,
   },
   {
@@ -409,7 +411,6 @@ const SIDES = [
     registry: registered(
       (tool) => toolServesRealm(tool, "employer") && tool.evaluatorSeat === true,
     ),
-    summaryKey: (category: string) => `orgOauthConsent.evaluator.scope.${category}_write`,
     fullKey: (category: string) => `orgOauthConsent.evaluator.scope.${category}_write`,
   },
 ] as const;
@@ -432,36 +433,30 @@ describe.each(SIDES)("consent copy for the write scopes, $side", (face) => {
     }
   });
 
-  it.each(LOCALES)("%s: each line carries the words its tools' classes require", (locale) => {
-    const auth = catalog(locale, "auth");
-    for (const [category, rows] of Object.entries(face.table)) {
-      const short = line(auth, face.summaryKey(category));
-      const full = line(auth, face.fullKey(category));
-      expect(short, `${locale} ${face.summaryKey(category)}`).not.toBe("");
-      expect(full, `${locale} ${face.fullKey(category)}`).not.toBe("");
-      for (const [tool, row] of Object.entries(rows)) {
-        if (row.class !== "summary" && row.class !== "detail") continue;
-        const word = row.words[locale].toLowerCase();
-        expect(full, `${locale} ${face.fullKey(category)} must name ${tool}`).toContain(word);
-        if (row.class === "summary") {
-          expect(short, `${locale} ${face.summaryKey(category)} must name ${tool}`).toContain(word);
+  it.each(LOCALES)(
+    "%s: the full line carries the words of each tool that speaks for itself",
+    (locale) => {
+      const auth = catalog(locale, "auth");
+      for (const [category, rows] of Object.entries(face.table)) {
+        const full = line(auth, face.fullKey(category));
+        expect(full, `${locale} ${face.fullKey(category)}`).not.toBe("");
+        for (const [tool, row] of Object.entries(rows)) {
+          if (row.class !== "summary" && row.class !== "detail") continue;
+          const word = row.words[locale].toLowerCase();
+          expect(full, `${locale} ${face.fullKey(category)} must name ${tool}`).toContain(word);
         }
       }
-    }
-  });
+    },
+  );
 });
 
 describe("candidate consent copy for disclosure:write", () => {
   const MATCH_AGAIN = words("match again", "再びマッチングの対象", "再次匹配", "再次配對");
 
-  it.each(LOCALES)("%s: both lines explain that a company can match again", (locale) => {
-    const auth = catalog(locale, "auth");
-    for (const key of [
-      "oauthConsent.purpose.disclosure_write",
-      "oauthConsent.scope.disclosure_write",
-    ]) {
-      expect(line(auth, key), `${locale} ${key}`).toContain(MATCH_AGAIN[locale]);
-    }
+  it.each(LOCALES)("%s: the full line explains that a company can match again", (locale) => {
+    expect(line(catalog(locale, "auth"), "oauthConsent.scope.disclosure_write")).toContain(
+      MATCH_AGAIN[locale],
+    );
   });
 });
 
@@ -471,28 +466,13 @@ describe("candidate consent copy for material:write", () => {
   const EVEN_IF_PRIVATE: Words = words(
     "even if private",
     "非公開でも",
-    "即使已设为私密",
-    "即使已設為私人",
+    "即使设为私密",
+    "即使設為私人",
   );
 
-  it.each(LOCALES)("%s: the short line says that private items are shared on request", (locale) => {
-    expect(line(catalog(locale, "auth"), "oauthConsent.purpose.material_write")).toContain(
+  it.each(LOCALES)("%s: the full line says that private items are shared on request", (locale) => {
+    expect(line(catalog(locale, "auth"), "oauthConsent.scope.material_write")).toContain(
       EVEN_IF_PRIVATE[locale],
     );
-  });
-});
-
-describe("the consent screen names the ending of a connection as Settings does", () => {
-  it.each(LOCALES)("%s: each sentence carries the word on the Settings button", (locale) => {
-    const auth = catalog(locale, "auth");
-    const button = line(catalog(locale, "connections"), "revoke");
-    expect(button, `${locale} connections.json revoke`).not.toBe("");
-    for (const key of [
-      "oauthConsent.trust.revoke",
-      "orgOauthConsent.trust.revoke",
-      "orgOauthConsent.evaluator.trust.revoke",
-    ]) {
-      expect(line(auth, key), `${locale} ${key}`).toContain(button);
-    }
   });
 });

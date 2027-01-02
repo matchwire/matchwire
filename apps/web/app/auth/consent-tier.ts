@@ -11,3 +11,9 @@ export function consentOptions(eligible: readonly string[]) {
       : null;
   return { full: eligible, read };
 }
+
+/**
+ * The checkbox that adds the acts to an approval. A cleared checkbox sends
+ * nothing, so an approval without this field grants the views alone.
+ */
+export const CONSENT_ACT_FIELD = "act";
