@@ -13,7 +13,7 @@ vi.mock("react-router", async (original) => ({
   useFetcher: () => ({ state: "idle", load }),
 }));
 
-it("reads an early interval once and keeps a partial one without proposing either", () => {
+it("checks early times with and without an end without proposing either", () => {
   const submit = vi.fn();
   function Proposal({ record }: { record: { threadId: string } | { candidacyId: string } }) {
     const { fields, dateRef, startRef, endRef, pickOverlap } = useProposalFields();
@@ -72,6 +72,7 @@ it("reads an early interval once and keeps a partial one without proposing eithe
       [
         "/org/slot-fit?threadId=a&startsAt=2001-01-02T09%3A00%3A00.000Z&endsAt=2001-01-02T10%3A00%3A00.000Z",
       ],
+      ["/org/slot-fit?candidacyId=b&startsAt=2001-01-03T09%3A00%3A00.000Z"],
     ]);
     act(() => forms[1]?.querySelector("button")?.click());
     checkFields();

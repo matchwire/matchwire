@@ -1,17 +1,23 @@
 import {
   candidateSlotFit,
+  canProposeFromThread,
   getCandidacyForEmployer,
   getDb,
   getEmployerThread,
   listSlotProposalOverlap,
   type RequisitionSeat,
+  seatOf,
   staffInboxViewer,
 } from "@matchwire/db";
 import type {
+  CandidacyState,
   CandidateAvailabilityFit,
   DisclosureContext,
   SlotProposalOutput,
 } from "@matchwire/schema";
+
+import type { InboxThreadDetail } from "./messages.server";
+import { isActiveCandidacyState } from "./components/candidacy-labels";
 
 /**
  * Server-side reads behind the company's two slot-proposal forms (D-139): the overlap of the
@@ -43,16 +49,18 @@ function toWire(overlap: Awaited<ReturnType<typeof listSlotProposalOverlap>>): S
   };
 }
 
-/** The overlap for a chat's propose form; null when the chat has no candidate or no topic. */
+/** The overlap for an open chat on a topic that can take a proposal. */
 export async function loadSlotProposalForThread(
   context: DisclosureContext,
   viewerPersonId: string,
-  thread: {
-    candidatePersonId: string | null;
-    topic: { kind: "job"; jobId: string } | { kind: "agreement"; agreementId: string } | null;
-  },
+  thread: InboxThreadDetail,
 ): Promise<SlotProposalOutput | null> {
-  if (thread.candidatePersonId === null || thread.topic === null) return null;
+  if (
+    thread.candidatePersonId === null ||
+    thread.topic === null ||
+    !(await canProposeFromThread(getDb(), context, thread))
+  )
+    return null;
   return toWire(
     await listSlotProposalOverlap(getDb(), context, {
       candidatePersonId: thread.candidatePersonId,
@@ -66,8 +74,9 @@ export async function loadSlotProposalForThread(
 export async function loadSlotProposalForCandidacy(
   context: DisclosureContext,
   viewerPersonId: string,
-  candidacy: { personId: string; jobId: string },
+  candidacy: { personId: string; jobId: string; state: CandidacyState },
 ): Promise<SlotProposalOutput> {
+  if (!isActiveCandidacyState(candidacy.state)) return { basis: null, basisNames: [], overlap: [] };
   return toWire(
     await listSlotProposalOverlap(getDb(), context, {
       candidatePersonId: candidacy.personId,
@@ -89,6 +98,7 @@ export async function loadSlotFit(
 ): Promise<CandidateAvailabilityFit | null> {
   const db = getDb();
   let candidatePersonId: string | null = null;
+  let seat: RequisitionSeat | null = null;
   if (input.candidacyId !== undefined) {
     const detail = await getCandidacyForEmployer(
       db,
@@ -96,7 +106,9 @@ export async function loadSlotFit(
       { side: "staff", personId: viewerPersonId },
       input.candidacyId,
     );
-    candidatePersonId = detail?.personId ?? null;
+    if (!detail || !isActiveCandidacyState(detail.state)) return null;
+    candidatePersonId = detail.personId;
+    seat = seatOf(detail);
   } else if (input.threadId !== undefined) {
     const detail = await getEmployerThread(
       db,
@@ -104,12 +116,18 @@ export async function loadSlotFit(
       staffInboxViewer(viewerPersonId),
       input.threadId,
     );
-    candidatePersonId = detail?.candidatePersonId ?? null;
+    if (!detail || !(await canProposeFromThread(db, context, detail))) return null;
+    candidatePersonId = detail.candidatePersonId;
+    if (detail.topic) seat = topicSeat(detail.topic);
   }
-  if (candidatePersonId === null) return null;
-  return await candidateSlotFit(db, {
-    candidatePersonId,
-    startsAt: input.startsAt,
-    endsAt: input.endsAt,
-  });
+  if (candidatePersonId === null || seat === null) return null;
+  return await candidateSlotFit(
+    db,
+    {
+      candidatePersonId,
+      startsAt: input.startsAt,
+      endsAt: input.endsAt,
+    },
+    { ...context, seat, viewerPersonId },
+  );
 }

@@ -23,7 +23,7 @@ looks like.
   slots, the coordinator answers within the availability the person
   registered — the registered free time filters the slots first, a
   fitting slot is answered, and the employer confirms. It is
-  mechanical, reads nothing but the person's own registered availability,
+  mechanical, excludes the person’s confirmed interviews across companies,
   and works with no AI connected at all. The setting is a mutable, erasable,
   person-owned preference (person FK CASCADE — the subscriptions posture),
   never capture. While the person's job search intent is Not looking now the person is
@@ -64,7 +64,9 @@ looks like.
   on the proposed interview's requisition (ADR-0229). A previous job in the
   chat would attribute the answer to the wrong selection. Across both kinds
   of proposal, the coordinator answers the earliest one that fits the
-  person's availability and lead time, at most once per pass.
+  person's availability and lead time, at most once per pass. After locking the proposal,
+  it locks the candidate’s schedule and checks again for a confirmed interview.
+  A conflict leaves the slot unanswered and the delegation unused.
   `interview_slots` carries no actor column, so the receipt is the only
   record of whether the person or matchwire answered. Their connected AI reads it
   through `get_patrol_digest`'s `on_your_behalf` so it reports the answer
@@ -86,8 +88,8 @@ looks like.
   candidate–company on mutual with no first message. The candidate's AI and
   the staff member's AI may each speak first and exchange any number of
   turns (ADR-0085); nothing in the product sends a message on its own.
-- **Discuss exceptions.** The coordinator's slot answer is exactly as wide as the
-  registered availability; a slot outside it is left for the person or
+- **Discuss exceptions.** A slot outside registered hours or in conflict with a confirmed
+  interview is left for the person or
   their AI. A connected AI, for its part, is as wide as its tier — which
   moves it makes within that tier is the person's instruction to their own
   client, not matchwire's to enforce.

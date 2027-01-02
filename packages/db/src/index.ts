@@ -786,6 +786,7 @@ export {
 } from "./interview-slots";
 export {
   candidateSlotFit,
+  canProposeFromThread,
   listSlotProposalOverlap,
   type SlotProposalOverlap,
 } from "./slot-proposal-overlap";

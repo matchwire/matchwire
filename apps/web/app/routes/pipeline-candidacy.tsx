@@ -112,6 +112,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     // never the candidate's list.
     loadSlotProposalForCandidacy({ organizationId: session.organizationId }, session.personId, {
       personId: view.detail.personId,
+      state: view.detail.state,
       jobId: view.detail.jobId,
     }),
   ]);

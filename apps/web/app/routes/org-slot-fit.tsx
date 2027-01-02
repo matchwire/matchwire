@@ -7,17 +7,9 @@ import type { Route } from "./+types/org-slot-fit";
 
 /**
  * `GET /org/slot-fit?candidacyId=|threadId=&startsAt=&endsAt=` — the per-slot
- * word beside the company's two propose forms (D-139): whether the
- * typed interval sits inside the candidate's registered availability,
- * `unknown` while nothing is registered. One word, nothing else: no row, no
- * interval, no list. The candidate is resolved from the record the form
- * belongs to (a candidacy or a chat the session staff member may read), so
- * the query names no person; a record the viewer cannot read, a malformed
- * instant or a reversed interval is the same `unknown` — the note simply
- * stays away, and the form still submits (the proposal is the company's).
- * Asked interval by interval this is an oracle over the candidate's list;
- * the db read's header records that residue. No default export: this is
- * wire, never a rendered page.
+ * word beside both forms (D-139). Check confirmed interviews only within
+ * shared hours on a record open to proposals. Keep manual entry available
+ * even when we cannot check a time.
  */
 
 interface FitAnswer {
@@ -43,6 +35,8 @@ export async function loader({ request, context }: Route.LoaderArgs): Promise<Fi
   if (
     (candidacyId === null) === (threadId === null) ||
     startsAt === null ||
+    startsAt.getTime() <= Date.now() ||
+    (url.searchParams.has("endsAt") && endsAt === null) ||
     (endsAt !== null && endsAt.getTime() <= startsAt.getTime())
   ) {
     return UNKNOWN;

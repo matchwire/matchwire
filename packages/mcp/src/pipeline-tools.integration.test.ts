@@ -1851,6 +1851,13 @@ describe("the slot-proposal overlap and the per-slot word", () => {
       endsAt: at(6),
       source: "manual",
     });
+    const other = await seedSecondCandidacy();
+    const booked = await proposeInterviewSlot(t.db, viewer, {
+      candidacyId: other.candidacyId,
+      startsAt: at(2),
+      endsAt: at(3),
+    });
+    await confirmInterviewSlot(t.db, viewer, { slotId: booked.id });
     const { client, close } = await connectedClient();
     try {
       const read = await call(client, "get_pipeline_candidacy", { candidacyId });
@@ -1864,7 +1871,7 @@ describe("the slot-proposal overlap and the per-slot word", () => {
       expect(output.candidacy.slotProposal).toEqual({
         basis: "interviewer",
         basisNames: ["Kotani"],
-        overlap: [{ startsAt: at(2).toISOString(), endsAt: at(4).toISOString() }],
+        overlap: [{ startsAt: at(3).toISOString(), endsAt: at(4).toISOString() }],
       });
       const wire = JSON.stringify(read.structuredContent);
       expect(wire).not.toContain(evening.startsAt.toISOString());
@@ -1884,6 +1891,24 @@ describe("the slot-proposal overlap and the per-slot word", () => {
       expect(proposeOutput.parse(outside.structuredContent).candidateAvailabilityFit).toBe(
         "outside",
       );
+      await t.db.update(jobs).set({ publishedAt: null }).where(eq(jobs.id, jobId));
+      const unpublished = await call(client, "get_pipeline_candidacy", { candidacyId });
+      expect(detailOutput.parse(unpublished.structuredContent).candidacy.slotProposal).toEqual({
+        basis: null,
+        basisNames: [],
+        overlap: [],
+      });
+      await t.db.update(jobs).set({ publishedAt: new Date() }).where(eq(jobs.id, jobId));
+      await t.db
+        .update(candidacies)
+        .set({ state: "declined" })
+        .where(eq(candidacies.id, candidacyId));
+      const ended = await call(client, "get_pipeline_candidacy", { candidacyId });
+      expect(detailOutput.parse(ended.structuredContent).candidacy.slotProposal).toEqual({
+        basis: null,
+        basisNames: [],
+        overlap: [],
+      });
     } finally {
       await close();
     }

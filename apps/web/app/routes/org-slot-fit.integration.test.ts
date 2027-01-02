@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
   addAvailabilitySlot,
+  candidacies,
   closeDb,
+  threads,
+  confirmInterviewSlot,
+  proposeInterviewSlot,
   createStaffInvitation,
   getDb,
   jobs,
@@ -13,6 +17,7 @@ import {
   createTestDb,
   first,
   openCandidacyForTest,
+  reachMutualForTest,
   type TestDb,
   truncateAll,
 } from "@matchwire/db/testing";
@@ -26,6 +31,7 @@ import { RouterContextProvider } from "react-router";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { acceptInvitation, signInStaff } from "../auth/staff-actions.server";
 import { i18nextMiddleware } from "../i18n/i18next.server";
+import { loadSlotProposalForCandidacy } from "../slot-proposal.server";
 import { loader } from "./org-slot-fit";
 
 let t: TestDb;
@@ -100,6 +106,7 @@ async function staffSession(): Promise<{ cookie: string; personId: string }> {
 async function seedCandidacyAndThread(employerPersonId: string): Promise<{
   candidacyId: string;
   threadId: string;
+  jobId: string;
   candidatePersonId: string;
 }> {
   const candidate = first(
@@ -137,7 +144,8 @@ async function seedCandidacyAndThread(employerPersonId: string): Promise<{
       { personId: employerPersonId, role: "employer" },
     ],
   });
-  return { candidacyId: candidacy.id, threadId: thread.id, candidatePersonId: candidate.id };
+  await reachMutualForTest(t.db, { personId: candidate.id, jobId });
+  return { candidacyId: candidacy.id, threadId: thread.id, candidatePersonId: candidate.id, jobId };
 }
 
 type Answer = Awaited<ReturnType<typeof loader>>;
@@ -183,6 +191,54 @@ describe("/org/slot-fit", () => {
     expect(await ask(staff.cookie, { threadId: seeded.threadId, startsAt: at(5) })).toEqual({
       fit: "outside",
     });
+  });
+
+  it("checks both forms for future times in a shared calendar on an open record", async () => {
+    const staff = await staffSession();
+    const { candidacyId, threadId, candidatePersonId, jobId } = await seedCandidacyAndThread(
+      staff.personId,
+    );
+    const startsAt = new Date(Math.ceil(Date.now() / HOUR) * HOUR + 48 * HOUR);
+    const endsAt = new Date(startsAt.getTime() + HOUR);
+    const time = { candidacyId, startsAt, endsAt };
+    const records: Record<string, string>[] = [{ candidacyId }, { threadId }];
+    const read = (start = startsAt, end?: string) =>
+      Promise.all(
+        records.map((record) =>
+          ask(staff.cookie, {
+            ...record,
+            startsAt: start.toISOString(),
+            ...(end && { endsAt: end }),
+          }),
+        ),
+      );
+    const unknown = [{ fit: "unknown" }, { fit: "unknown" }];
+    expect(await read()).toEqual(unknown);
+    const booked = await proposeInterviewSlot(t.db, { organizationId }, time);
+    await confirmInterviewSlot(t.db, { organizationId }, { slotId: booked.id });
+    expect(await read()).toEqual(unknown);
+    for (const personId of [candidatePersonId, staff.personId]) {
+      await addAvailabilitySlot(t.db, { personId, startsAt, endsAt, source: "manual" });
+    }
+    expect(await read()).toEqual([{ fit: "outside" }, { fit: "outside" }]);
+    expect(await read(startsAt, "invalid")).toEqual(unknown);
+    expect(await read(new Date(Date.now() - HOUR))).toEqual(unknown);
+    expect((await proposeInterviewSlot(t.db, { organizationId }, time)).status).toBe("proposed");
+
+    await t.db.update(threads).set({ closedAt: new Date() }).where(eq(threads.id, threadId));
+    await t.db
+      .update(candidacies)
+      .set({ state: "declined" })
+      .where(eq(candidacies.id, candidacyId));
+    expect(await read()).toEqual(unknown);
+    expect(await read(endsAt)).toEqual(unknown);
+    expect(
+      await loadSlotProposalForCandidacy({ organizationId }, staff.personId, {
+        jobId,
+        personId: candidatePersonId,
+        state: "declined",
+      }),
+    ).toEqual({ basis: null, basisNames: [], overlap: [] });
   });
 
   it("a record the viewer cannot read, a missing or reversed interval, or both records at once is the same unknown", async () => {

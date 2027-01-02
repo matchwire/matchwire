@@ -1,4 +1,5 @@
 import {
+  canProposeFromThread,
   countEmployerThreadsByStatus,
   type EmployerThreadDetail,
   type EmployerThreadEntry,
@@ -356,14 +357,13 @@ export const getEmployerThreadTool = defineTool({
             seat: topicSeat(detail.topic),
             personId: detail.candidatePersonId,
           });
-    // A closed room proposes nothing (the screen's propose arm is gone), so
-    // it reads no overlap either — UI and MCP keep the same range (§5). A
-    // chat read as a record takes no proposal from this reader either.
+    // Match the current topic’s proposal rules, including publication for a job (ADR-0083).
     const slotProposal =
       detail.candidatePersonId === null ||
       detail.topic === null ||
-      detail.closedAt !== null ||
-      !record.readsCurrentTopic
+      !record.readsCurrentTopic ||
+      (detail.topic.kind === "job" && !detail.topic.jobPublished) ||
+      !(await canProposeFromThread(ctx.db, employerViewer(ctx.viewer), detail))
         ? undefined
         : toSlotProposal(
             await listSlotProposalOverlap(ctx.db, employerViewer(ctx.viewer), {
