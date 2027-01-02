@@ -4,11 +4,11 @@ Use this guide together with `agent-runtime` when you run in Codex.
 
 ## Children
 
-Use Codex's own subagents. Do not create separate tasks that belong to the
-user for them, because the user would have to manage those tasks. Give each
-child agent the real address of its parent. Use the returned IDs for messages,
-follow-ups and status. Wait in the active turn for the child agents and for
-the agents that they started.
+Use Codex's own subagents. Do not start a child agent as a separate task of the
+user, because the user would have to manage it. Give each child agent the real
+address of its parent. Use the returned IDs for messages, follow-ups and
+status. Wait in the active turn for the child agents and for the agents that
+they started.
 
 After an interruption, check the status and resume the same child agent if
 possible. Do not replace one only because it is silent. It may still be

@@ -25,10 +25,14 @@ Keep these facts in the continuation context:
 ## When can you try again?
 
 Read GitHub once, for the representative's PR, at the time that the watch
-printed as `retryAt`. That time is the later of the two times that GitHub can
-give, the end of the requested wait and the reset of the limit. GitHub would
-refuse an earlier read. Do not read `/rate_limit` separately. The watch has
-already printed the time, and that read would be one more request.
+printed as `retryAt`. The watch has already chosen that time from the wait that
+GitHub requested and, where it applies, the reset of the limit. If you stopped
+several representatives on one connection, choose one of them, because one read
+shows whether GitHub accepts requests again.
+
+Do not read earlier. GitHub would refuse, and it may block a client that keeps
+sending requests. Do not read `/rate_limit` separately. That would be one more
+request, and the watch has printed the time if GitHub gave one.
 
 Wait for that time with the means that your runtime allows, and put the number
 of the recovery in the message that will wake you.
@@ -50,9 +54,10 @@ of the recovery in the message that will wake you.
    base of each. Confirm that you still own them and that the number of the
    recovery is still the current one.
 4. Start the representative before the followers, because only the
-   representative can report on the whole stack. Do not start a watch if you
-   no longer own its PR or if an old watch may still be running. Two watches
-   would report the same PR.
+   representative can report on the whole stack. Do not start a watch on a PR
+   that you no longer own, because its new owner watches it. Do not start any
+   watch while an old one may still be running. The old watch would go on using
+   the limit, and two watches would report the same PR.
 
 If GitHub refuses a read in step 2 or 3 because of the limit, record the new
 times, wait until the process that made the read has exited and keep the other

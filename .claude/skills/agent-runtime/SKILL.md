@@ -8,24 +8,27 @@ disable-model-invocation: false
 
 Use this guide when you give work to a child agent, wait for something, ask
 the maintainer or change an issue. The skill that sent you here decides the
-scope, the approvals and when to stop. This guide does not change them. When
-it names no tool, choose one by its documented behaviour.
+scope, the approvals and when to stop. This guide does not change them. Choose
+tools by the behaviour that their documentation describes.
 
-Only the driver watches pull requests (PRs). A child agent finishes the work
-that it was given and returns the result to the driver.
+Only the driver watches pull requests (PRs), because only the driver stays
+until the merge. A child agent finishes the work that it was given and returns
+the result to the driver.
 
 ## Words used in this document
 
 - **Runtime.** The program that runs you: Claude Code or Codex.
 - **Driver.** The agent at the top level of a run. It takes an issue from
   start to merge and gives the draft and the build to child agents.
-- **Hold.** To keep a draft from being built until the maintainer decides.
+- **Hold.** To keep a draft, the written plan for an issue, from being built
+  until the maintainer decides.
 - **Unattended run.** A run during which the maintainer is away.
   `ship-issue/references/DELIVERY.md` §Gate 1 says which runs are unattended.
 - **Continuation context.** What your runtime carries from one turn of this
   run to the next, even after it shortens the conversation.
 - **Watch.** A running process of the PR watcher that `DELIVERY.md` tells you
-  to start. It exits when a PR needs an action.
+  to start. It exits when its PR needs an action, is merged or is closed, and
+  when the watch itself fails or reaches its time limit.
 
 ## Check a connection before using it
 
@@ -42,9 +45,9 @@ If a tool is missing or the read fails:
    report the cause as unknown.
 2. Try a repair that the runtime supports for that cause and that you are
    already allowed to make. Do not bypass a request for consent or change
-   unrelated settings of the client. Both are for the user to decide. Do not
-   switch to a browser only because a tool is missing. The tool may only need
-   to be loaded.
+   unrelated settings, logins or data of the client. Both are for the user to
+   decide. Do not switch to a browser only because a tool is missing. The tool
+   may only need to be loaded.
 3. Look for the tool again if necessary. Before you resume the interrupted
    work as §Tracker writes says, read from the service successfully in this
    task. A message that the login succeeded does not prove that you can read.
@@ -57,11 +60,12 @@ Keep these facts in the continuation context:
 
 - **For the run.** The current invocation, each change that the user made to
   it, the issues that you hold and the issues that this run filed.
-- **For each issue that you carry.** The key that the claim printed, how far
-  the work is, the ID of the child agent, the worktree, the branch and each
-  hold with its reason.
+- **For each issue that you carry.** The key that was printed when you reserved
+  the issue, how far the work is, the ID of the child agent, the worktree, the
+  branch and each hold with its reason.
 
-Never store a secret there. The text is copied into later turns.
+Never store a secret there or in any other note, because the text is copied
+and read again later.
 
 Do not write instructions for the run or the owner of an issue in
 `PROGRESS.md`. That file holds results, and a note about unfinished work would
@@ -78,12 +82,12 @@ Give each child agent that builds its own worktree. Give each one that judges
 a fresh context. Send the name of the procedure and the facts of this
 assignment. Let the child agent choose how to implement it.
 
-Do not set an edit aside with `git stash` in a worktree. All worktrees of a
-repository share one list of stashes, so another agent can apply or delete
-your edit. Save the edit outside the worktree with
-`git diff --binary HEAD > <file>`, and copy any untracked file there too.
-`git apply <file>` at the root of the worktree brings the edit back. Say so in
-each assignment.
+Do not save, apply or delete an edit with `git stash` in a worktree. All
+worktrees of a repository share one list of stashes, so you and another agent
+can apply or delete each other's edits. To set an edit aside, save it outside
+the worktree with `git diff --binary HEAD > <file>`, and copy any untracked
+file there too. `git apply <file>` at the root of the worktree brings the edit
+back. Say so in each assignment.
 
 - **Model.** A child agent inherits your model. Keep to the maintainer's
   choice of Astra or higher, or Opus or higher.
@@ -121,8 +125,9 @@ soon disagree with it.
 
 ## Asking the maintainer
 
-Ask only for a decision that the maintainer alone can make. Decide the rest
-yourself and report your choice. You decide:
+Ask only for a decision that the maintainer alone can make, because every
+question takes the maintainer's time. Decide the rest yourself and report your
+choice. You decide:
 
 - the means, the order and the timing of the work
 - anything that you can find out by testing it
@@ -189,16 +194,17 @@ limit resets.
 Stop every watch of yours that might share the limit. A different host or
 repository does not prove that two connections have separate limits. A watch
 may continue only if you know that its connection is independent. Do not use
-the credentials to work out which connections share a limit, because a secret
-must not enter the continuation context. Work that does not need the stopped
-connection may continue.
+the credentials to work out which connection is which or whether two share a
+limit, because a secret must not enter the continuation context. Continue the
+work that does not need the stopped connection.
 
 Before you read GitHub again or start a watch, follow [Recover from the GitHub
 limit](references/QUOTA.md). It says when to try again and in which order to
 restart.
 
-Before a merge, have the approval checked again on the current state of the
-PR, even if it passed before. The PR may have changed while nobody watched it.
+Before a merge, require a new, independent check of the approval on the current
+state of the PR, even if the recovery succeeded or the PR passed before. The PR
+may have changed while nobody watched it.
 
 ## Tracker writes
 
@@ -217,10 +223,10 @@ record is how you find out what happened. Write down:
   could not show
 - the changes that you intend to make and what the report must refer to
 
-Change only the fields that you intend to change, one write at a time. Keep
-every ID that comes back. Put a phrase that you can search for in each new
-issue or comment. Keep track of which writes succeeded, which have an unknown
-result and which never ran.
+Change only the fields that you intend to change, one write at a time, so that
+you can tell which write had which effect. Keep every ID that comes back. Put
+a phrase that you can search for in each new issue or comment. Keep track of
+which writes succeeded, which have an unknown result and which never ran.
 
 ### If a reply goes missing
 
@@ -231,9 +237,9 @@ else for that request. For a comment, read every available page of comments.
 If you still cannot tell, do not create it again and do not say that it
 succeeded.
 
-When you resume, read the issues again and perform only the writes that are
-not confirmed. Repeating a confirmed write could undo a later change by
-someone else.
+When you resume, read the issues again and perform only the writes that you now
+know did not take effect. Repeating a confirmed write could undo a later change
+by someone else.
 
 ### Check the result
 
@@ -270,12 +276,12 @@ say which relation was intended.
 
 ### Children
 
-Start child agents with the Agent tool. Only the driver starts them in the
-background. Only the driver is told when background work ends, so a child
-agent would wait forever. A child agent sets `run_in_background: false` for
-its own children. In the desktop app the tool has no such parameter and always
-runs them in the foreground. The hook `guard-agent-background` refuses other
-calls.
+Start child agents with the Agent tool. The driver starts them in the
+background. A child agent must not, because only the driver is told when
+background work ends and the child agent would wait forever. A child agent sets
+`run_in_background: false` for its own children. In the desktop app a child
+agent's tool has no such parameter and always runs them in the foreground. The
+hook `guard-agent-background` refuses other calls.
 
 For the same reason, a child agent runs Bash commands in the foreground and
 waits for each result. The one exception is a server that never ends. Detach
@@ -299,12 +305,13 @@ GitHub refuses more requests applies. The output file of a task can be a
 symbolic link, so resolve it before you inspect it.
 
 Use ScheduleWakeup only for an interval that the invocation asks for and for
-the one wait in §When GitHub refuses more requests. Include the invocation,
-the number of the recovery and the marker `[wakeup]`. The marker shows that
-the message did not come from the maintainer.
+the one wait in [Recover from the GitHub limit](references/QUOTA.md). Every
+other wait wakes the session when it ends. Include the invocation and the
+marker `[wakeup]`, which shows that the message did not come from the
+maintainer. For a recovery, also include its number.
 
 Send one push notification when you start to wait for an approval or for the
-end of an outage. Send none after a stop.
+end of an outage. Send none after a stop, because nobody needs to act.
 
 ## In Codex
 

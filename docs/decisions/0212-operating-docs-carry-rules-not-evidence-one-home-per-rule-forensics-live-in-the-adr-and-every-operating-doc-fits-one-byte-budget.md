@@ -12,7 +12,8 @@ left in the operating docs repaired, and five insider terms replaced in the
 operating docs, the tools and every ADR. The revision on 2026-12-13
 specifies which evidence the ADR retains when an operating doc shrinks.
 The revision on 2027-01-02 lets a rule carry as much reason as its reader
-needs and retires the pointer from a rule to its ADR.
+needs and retires the pointer from a rule to its ADR. A second
+revision on that day measures the files that a skill splits off.
 
 ## Context
 

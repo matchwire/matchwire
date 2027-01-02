@@ -164,8 +164,10 @@ Keep each file below its limit. Never raise a limit.
 
 If a clearer sentence needs more space, move evidence and history from
 that file into the corresponding ADR. Keep the rule in a document that can
-hold rules. At the limit, split a rule file by task or path. Retiring a
-rule is another option.
+hold rules. At the limit, split a rule file by task or path. Move the
+part of a skill that only one task or one runtime needs into a file under
+its `references/`, and add that file to the check. Retiring a rule is
+another option.
 
 Keep `that`, `which` and particles. Avoid chains of nouns and invented
 abbreviations. If the clearer wording still will not fit, report the
