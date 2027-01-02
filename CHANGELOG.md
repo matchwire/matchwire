@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/matchwire/matchwire/compare/v0.14.19...v0.15.0) (2027-01-02)
+
+
+### Features
+
+* **mcp:** let candidates remove matching exclusions through their AI ([#171](https://github.com/matchwire/matchwire/issues/171)) ([9669109](https://github.com/matchwire/matchwire/commit/966910993cd445b2d2b94f97d71c6552ed78e47f))
+
+
+### Bug Fixes
+
+* **harness:** distinguish conditional actions from ordered steps ([#173](https://github.com/matchwire/matchwire/issues/173)) ([a6fb4fd](https://github.com/matchwire/matchwire/commit/a6fb4fd6e8ef2ed0c32e56e3aba0b6692004e123))
+
 ## [0.14.19](https://github.com/matchwire/matchwire/compare/v0.14.18...v0.14.19) (2027-01-02)
 
 
