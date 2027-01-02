@@ -2,8 +2,8 @@
 
 [Project overview](../README.md)
 
-The [Community guide](../apps/docs/content/docs/en/index.mdx) introduces
-matchwire's open core for internal job postings and community hiring.
+The [Community guide](../apps/docs/content/docs/en/index.mdx) explains how
+candidates and hiring teams use matchwire and who can see each opening.
 Use the guides below to run, integrate or maintain it.
 
 ## Guides by task
@@ -17,7 +17,7 @@ Use the guides below to run, integrate or maintain it.
 
 ### Work on the code
 
-- [Follow a merged change and choose a skill for your AI](development/building-with-ai.md)
+- [Use AI to check a contribution or choose a maintainer skill](development/building-with-ai.md)
 - [Trace a candidate’s interest from the web app or MCP to a chat](development/codebase-journey.md)
 - [Choose a test for a reported failure](development/testing.md)
 - [Trace button colours and keyboard focus as a candidate replies](design/system.md)
@@ -43,11 +43,11 @@ Use the guides below to run, integrate or maintain it.
 | Question                                 | Source                                                                                     |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Which app or package should I change?    | [Apps](../apps/README.md), [packages](../packages/README.md)                               |
-| What are the contribution rules?         | [Contributing](../.github/CONTRIBUTING.md), [AGENTS.md](../AGENTS.md)                      |
+| What are the contribution rules?         | [Contributing](../.github/CONTRIBUTING.md)                                                 |
 | Which domain rules must remain true?     | [Domain conventions](domain-conventions.md)                                                |
 | Why was a technical choice made?         | [Architecture decision records](decisions/README.md)                                       |
 | Which document holds which rules?        | [Document kinds](#document-kinds), [surface rule files](rules/)                            |
-| How are non-trivial changes specified?   | [Spec-driven development](spec-driven-development.md)                                      |
+| How do maintainers plan a change?        | [Spec-driven development](spec-driven-development.md)                                      |
 | Where are the tables and relationships?  | [Generated database reference](db/README.md)                                               |
 | How do I translate UI copy?              | [i18n conventions](i18n.md), [glossary](i18n-glossary.md)                                  |
 | How do I investigate model failures?     | [LLM operations](llm-ops-runbook.md), [observability](../packages/observability/README.md) |

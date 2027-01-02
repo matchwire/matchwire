@@ -6,9 +6,9 @@ The first revision let a request row name either a subject or a material.
 Each subject has its own definition of "answered" and its own explicit grant.
 The second revision added contact channels as subjects. The contact-share
 ledger records the answer. A fourth origin, `interview`, records the
-coordinator's contact requests at interview confirmation.
+AI coordinator's contact requests at interview confirmation.
 The third revision added the setting that the product canon promises a
-company: an organization chooses the stage at which the coordinator asks a
+company: an organization chooses the stage at which the AI coordinator asks a
 candidate for the name and the stage at which it asks for contact details. A
 fifth origin, `company_stage`, records those requests.
 [The organization's stage](#the-organizations-stage-for-the-name-and-for-contact-details)
@@ -38,15 +38,15 @@ engines:
    `declaration` (generated from the posting's declared materials when the
    pair reaches the declared stage), `adhoc` (filed by a staff member, or
    their own MCP-connected AI, from the candidate detail page or the chat),
-   `offer` (a code name kept for the row: the coordinator's own identity
+   `offer` (a code name kept for the row: the AI coordinator's own identity
    ask, filed when the candidacy reaches `offered` while the name is still
    closed towards the organization — the floor under acceptance, ADR-0200),
    `interview`
-   (the coordinator's own contact requests at interview confirmation,
+   (the AI coordinator's own contact requests at interview confirmation,
    one per pair × job × channel, for every channel the ledger does not
    already hold; the confirmation itself is no milestone reach and opens
    nothing, so the ask is the person's explicit door), and `company_stage`
-   (the coordinator's requests for the name and for each contact channel
+   (the AI coordinator's requests for the name and for each contact channel
    when the pair reaches the stage that the organization set for that item
    while the item is still closed; see
    [The organization's stage](#the-organizations-stage-for-the-name-and-for-contact-details))
@@ -105,7 +105,7 @@ engines:
    IS that act, which the milestone seam's armed condition can never be).
    Declining writes NO consent event — it is the request row's state. A
    declined declaration never regenerates at later milestones (ADR-0109: the
-   coordinator never passes over a human rejection); re-asking is a new
+   AI coordinator never passes over a human rejection); re-asking is a new
    adhoc round by the staff member or their AI.
 4. **Explicit grants enter through context only.** The share verb fires from
    the surfaces where the relationship is visible — answering a request, or
@@ -198,7 +198,7 @@ any-status exclusion check (unchanged behavior, ADR-0109); and the ONE
 exception to "nothing stacks over a decline" is the candidate's own Express interest
 designation, which may insert a new born-fulfilled round — withdrawing a
 decline is the person's own act (theirs or their AI's), never the
-coordinator's.
+AI coordinator's.
 
 ## Alternatives considered
 
@@ -301,7 +301,7 @@ coordinator's.
   member it acts for says so.
 - The employer face's `request_material` asks exactly what a staff member
   can ask from the candidate detail page — the material kinds; a
-  name or a contact channel is asked by the coordinator — at the stage the
+  name or a contact channel is asked by the AI coordinator — at the stage the
   organization set, at the offer and at a confirmed interview — and opens
   only by the person's own setting or answer (ADR-0200, ADR-0214), never
   per ask by a staff member's AI. On the candidate face `share_material` answers a material ask

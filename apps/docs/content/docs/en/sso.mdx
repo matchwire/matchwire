@@ -9,7 +9,7 @@ metadata for any SAML 2.0 IdP. Staff whose verified work email is on
 the registered domain sign in with SSO. Their first sign-in provisions a
 **member**-role account automatically (JIT); admins are still appointed by
 invitation or an explicit role change. Personal social OAuth does not exist
-in the staff realm; SSO is a separate, tenant-controlled surface (ADR-0098).
+in the staff realm; SSO is a separate, tenant-controlled surface.
 
 Two properties to know before you start:
 
@@ -162,7 +162,7 @@ requires a fresh signed assertion.
 
 ## SSO enforcement — "IdP only" (Enterprise)
 
-With the Enterprise Edition module loaded, an organization admin can require
+On a service with Enterprise features, such as [matchwire.ai](https://matchwire.ai/), an organization admin can require
 staff to sign in **only** through the registered IdP: on the same
 **Organization settings → Authentication** page, turn on **Make single sign-on the only way staff sign in**.
 
@@ -186,13 +186,11 @@ What the policy does, precisely:
   reset stays available (it issues no session), so credentials recover
   normally if the policy is later turned off.
 
-Without the Enterprise module (the open-core build), this section does not
-appear and the policy has no effect; SAML sign-in itself is part of the
-open core.
+Community supports SAML sign-in. It does not offer the setting to make SSO mandatory.
 
 ## SCIM provisioning (Enterprise)
 
-With the Enterprise Edition module loaded, your IdP can manage staff
+If your service supports Enterprise provisioning, your IdP can manage staff
 membership directly over **SCIM 2.0**. Assignment in the IdP creates the
 member. Unassignment removes them and signs them out **immediately**
 (within the sync run, not the session's 12-hour horizon).

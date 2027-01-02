@@ -1,46 +1,32 @@
-# 0109 — The coordinator can answer interview invitations within availability. Connected AI acts within its own grant
+# 0109 — The AI coordinator can answer interview invitations within availability. Connected AI acts within its own grant
 
 Status: Accepted (2026-07-14)
 
 ## Context
 
-“Delegate” must not be a lie. The candidate experience design (the user journey, the
-Delegation module) asked what a candidate can hand over so that the handed-over
-thing actually happens without the person's tap on every occurrence — and
-to whom. Two hands exist. matchwire's own automation, the coordinator
-(Coordinator): notifications, the condition comparison display,
-rule-based processing, and the LLM features a person reads alone — no
-judgment. And the person's own MCP-connected AI: the only agent in the
-product, thinking for the person under the authorization the person gave it.
-matchwire hosts no agent of its own that decides for a person. The question
-was which moves each hand may carry, and what the person's control over each
-looks like.
+A candidate can ask matchwire to answer interview invitations, or connect
+their own AI to make decisions within the permissions they grant. The two
+controls need to tell the candidate what will happen without further input.
 
 ## Decision
 
-- **There is exactly one Delegation setting, and it is the coordinator's.** On
-  the Preferences page, “Delegate” means: when an employer proposes interview
-  slots, the coordinator answers within the availability the person
-  registered — the registered free time filters the slots first, a
-  fitting slot is answered, and the employer confirms. It is
-  mechanical, excludes the person’s confirmed interviews across companies,
-  and works with no AI connected at all. The setting is a mutable, erasable,
-  person-owned preference (person FK CASCADE — the subscriptions posture),
-  never capture. While the person's job search intent is Not looking now the person is
-  outside matching entirely, so no slot ever arrives for the setting to
-  answer.
-- **Judgment-bearing moves are never the coordinator's.** Express interest, the
-  answer to a proposal, the agreement answer, and Continue after an interview
-  all contain a judgment; they belong to the person or to the person's own
-  AI (ADR-0108), and no setting hands them to matchwire. Withdrawal — withdrawal
-  after an interview, declining a company — is the person's or their
-  agent's likewise, never the coordinator's.
+- **The AI coordinator can answer interview invitations automatically.**
+  A candidate can turn on automatic replies in Settings. matchwire can
+  then answer with a proposed time that fits the candidate's registered
+  availability and does not conflict with a confirmed interview at any
+  company. The employer still confirms the time. No connected client is
+  needed. The candidate can revoke this preference, and deleting their
+  account removes it.
+- **The person or their representative AI makes decisions.** Only they
+  may express interest, answer a proposal, respond to an agreement,
+  withdraw, decline a company or decide to continue after an interview.
+  The scheduling preference grants none of these permissions.
 - **The person chooses what to allow when connecting their AI.** When the
   client requests eligible reads and writes, **View and act** starts
   selected. **View only** excludes all writes. In either case the token
   carries only the scopes the person can and does approve (ADR-0073).
   With `application:write`, the candidate's own AI can answer invitations
-  and cancel interviews before they start. The coordinator never cancels.
+  and cancel interviews before they start. The AI coordinator never cancels.
   A missing permission can lead to another authorization request. There
   is no further confirmation per action or counterparty.
 - **To end access, revoke the connection in Settings → AI agents.**
@@ -52,14 +38,14 @@ looks like.
 - **Every MCP write is attributed to the client that made it** (ADR-0080):
   “whose authority allowed the action” is readable from the write's own capture row —
   the person as their token, the client as its registration — and needs no
-  ledger of its own. The coordinator's slot answer is the one move with no
+  ledger of its own. The AI coordinator's slot answer is the one move with no
   credential behind it, so it keeps its own attribution: one append-only
   `delegation_consumptions` row per answered slot, written in the same
   transaction as the answer and a precondition of it (no row, no answer),
   with humans as tokens only. Each row names either the job or the agreement
   on the proposed interview's requisition (ADR-0229). A previous job in the
   chat would attribute the answer to the wrong selection. Across both kinds
-  of proposal, the coordinator answers the earliest one that fits the
+  of proposal, the AI coordinator answers the earliest one that fits the
   person's availability and lead time, at most once per pass. After locking the proposal,
   it locks the candidate’s schedule and checks again for a confirmed interview.
   A conflict leaves the slot unanswered and the delegation unused.
@@ -70,7 +56,7 @@ looks like.
   tables.
 - **The record of an answer names the row of the setting that it was given under, and the two
   columns that say so stay.** `delegation_consumptions.delegation_id` holds the id of the
-  `candidate_standing_delegations` row that was active when the coordinator answered.
+  `candidate_standing_delegations` row that was active when the AI coordinator answered.
   `get_patrol_digest` follows the id to read `verb`, and nothing shows the id itself. An operator
   reads it in the database when a person says that matchwire answered while the setting was off.
   The times alone cannot settle that: the row does not say when the setting was turned on, and an
@@ -95,16 +81,16 @@ looks like.
   answer would no longer say which row of the setting allowed it, and only a backup could undo the
   drop. The rows of the retired values would first have to be deleted, or marked as turned off by a
   person who never did that.
-- **Handing Express interest or the proposal answer to the coordinator** — a
+- **Handing Express interest or the proposal answer to the AI coordinator** — a
   rule-based "apply to whatever matches" switch. Rejected: those moves
   contain a judgment, and a judgment made by matchwire is the line the
   legal posture draws (ADR-0093's subject-of-judgment rule); the person's
-  own AI may make them, the coordinator may not.
+  own AI may make them, the AI coordinator may not.
 - **Storing tool names instead of a single setting** — moot; there is one
   setting and it names no tool.
 - **Enforcing the job search intent interlock in the UI only** — moot for the slot
   answer: a resting candidate is outside matching at the source, so no slot
-  reaches the coordinator to answer.
+  reaches the AI coordinator to answer.
 
 ## Consequences
 
@@ -112,11 +98,11 @@ looks like.
   interview invitations but gives no permission to reply in chat or share
   documents. Each write remains
   attributable to that client.
-- A candidate who connects nothing still gets the one thing that needs no
-  judgment handled: interview slots answered within their availability.
-- The Preferences page renders one Delegate control and collapses it while the
-  job search intent is Not looking now — no dead controls to scold from. The connection
-  settings render each connected client and allow the person to revoke its access.
+- In Settings → AI coordinator, candidates can enable automatic replies to
+  interview invitations within their availability, even without connecting
+  their own AI. The switch stays visible when the search is inactive. A
+  note explains when automatic replies will resume.
+- Candidates can revoke each client's access in connection settings.
 - Bearer-key automation (lane B, ADR-0175) never acts as a person: the
   organization issues its keys independently of OAuth consent.
 - ADR-0073 defines the scope check, ADR-0080 the attribution, ADR-0108 the

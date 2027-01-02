@@ -1,13 +1,8 @@
-# prd/
+# Product requirements
 
-A product requirements document (PRD) explains who has a problem, why
-it matters and how to measure success. One initiative can span several
-changes. Each spec describes how to implement and verify one change.
-[Architecture decisions](../docs/decisions/) explain lasting choices.
+Use [this outline](_template.md) to explain the audience, problem and
+measure of success for a proposed initiative. Discuss it on the initiative's
+issue. Link each change that delivers part of the outcome as a sub-issue.
 
-This directory holds no PRD. Maintainers keep them in a separate
-repository, as [spec-driven development](../docs/spec-driven-development.md#product-prds-initiative-level)
-describes. Contributors describe the behavior and show
-their results in the [PR template](../.github/PULL_REQUEST_TEMPLATE.md).
-`pnpm specs:check` refuses every file here except this README and
-`_template.md`.
+See [when to write a product brief](../docs/spec-driven-development.md#product-prds-initiative-level).
+To suggest a feature, you can simply [describe the problem](../.github/CONTRIBUTING.md#community-reports).
