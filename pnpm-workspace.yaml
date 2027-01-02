@@ -134,7 +134,7 @@ catalog:
   next: 16.4.5
   # SMTP mail for auth and notifications — shared across
   # apps/web and packages/jobs, so the version lives here (ADR-0059).
-  nodemailer: ^10.0.0
+  nodemailer: ^10.6.11
   # Postgres driver — pg (+types) is shared by db and web-e2e.
   pg: ^8.23.1
   "@types/pg": ^8.23.1
