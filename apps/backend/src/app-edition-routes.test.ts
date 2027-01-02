@@ -19,7 +19,7 @@ import * as Sentry from "@sentry/node";
 import express, { type ErrorRequestHandler, type Request } from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
-import type { RateLimitGate } from "@matchwire/cache";
+import { createMemoryRateLimiter, type RateLimitGate } from "@matchwire/cache";
 import { bodyParserErrorHandler, CORE_ROUTE_PATHS, type CreateAppOptions, createApp } from "./app";
 import { EDITION_RAW_BODY_MAX_BYTES, REST_JSON_BODY_LIMIT_BYTES } from "./body-limits";
 import { EDITION_ROUTE_PATH_FORM } from "./edition-routes";
@@ -827,34 +827,21 @@ describe("a bearer route is guarded by the core before its handler runs", () => 
     });
   }
 
-  /**
-   * A limiter with one budget of `allowed` requests whatever the key, so a
-   * request counted on one bearer route is seen to use up the next one's. It
-   * keeps the key of every count (`asked`) and of every read (`read`).
-   */
+  /** Track each key independently across all routes of this app. */
   function countingLimiter(allowed: number): RateLimitGate & { asked: string[]; read: string[] } {
+    const inner = createMemoryRateLimiter({ requests: allowed, window: "60 s" });
     const asked: string[] = [];
     const read: string[] = [];
     return {
       asked,
       read,
-      limit: async (identifier) => {
+      limit: (identifier) => {
         asked.push(identifier);
-        return {
-          success: asked.length <= allowed,
-          limit: allowed,
-          remaining: Math.max(0, allowed - asked.length),
-          reset: Date.now() + 60_000,
-          pending: Promise.resolve(),
-        };
+        return inner.limit(identifier);
       },
-      remaining: async (identifier) => {
+      remaining: (identifier) => {
         read.push(identifier);
-        return {
-          limit: allowed,
-          remaining: Math.max(0, allowed - asked.length),
-          reset: Date.now() + 60_000,
-        };
+        return inner.remaining(identifier);
       },
     };
   }
@@ -998,7 +985,7 @@ describe("a bearer route is guarded by the core before its handler runs", () => 
     const fake = { ...oneHttpRoute(), access: BEARER };
     await bootWithRoutes([fake]);
     const reported = recordReported();
-    const base = await serve({ rateLimiter: countingLimiter(3) });
+    const base = await serve({ rateLimiter: countingLimiter(2) });
     expect((await ask(base)).status).toBe(401);
     expect((await ask(base, "unit-no-scope")).status).toBe(403);
     expect((await ask(base, "unit-unreachable")).status).toBe(503);
@@ -1091,7 +1078,7 @@ describe("a bearer route is guarded by the core before its handler runs", () => 
     expect(refused.status).toBe(415);
     expect(JSON.parse(refused.text)).toEqual(UNREAD_BODY);
     expect(refused.headers["ratelimit-limit"]).toBe("10");
-    expect(refused.headers["ratelimit-remaining"]).toBe("8");
+    expect(refused.headers["ratelimit-remaining"]).toBe("9");
     expect(refused.headers["ratelimit-reset"]).toMatch(/^\d+$/);
     // Asked once more, under the credential's key.
     expect(limiter.asked).toEqual(["127.0.0.1", credentialRateLimitKey("unit-scoped")]);
@@ -1273,11 +1260,26 @@ describe("a bearer route is guarded by the core before its handler runs", () => 
     expect((await ask(base, "unit-unknown")).status).toBe(401);
     expect((await ask(base)).status).toBe(401);
     expect((await ask(base, "unit-unreachable")).status).toBe(503);
-    // Every request read the address first, then was counted once.
-    expect(limiter.read).toEqual(Array(5).fill("127.0.0.1"));
+    const malformed = await ask(base, undefined, { headers: { authorization: "Bearer" } });
+    expect(malformed.status).toBe(401);
+    expect(resolveViewerContext).toHaveBeenCalledTimes(4);
+    const ip = "127.0.0.1";
+    expect(limiter.read).toEqual([
+      ip,
+      credentialRateLimitKey("unit-scoped"),
+      ip,
+      credentialRateLimitKey("unit-no-scope"),
+      ip,
+      credentialRateLimitKey("unit-unknown"),
+      ip,
+      ip,
+      credentialRateLimitKey("unit-unreachable"),
+      ip,
+    ]);
     expect(limiter.asked).toEqual([
       credentialRateLimitKey("unit-scoped"),
       credentialRateLimitKey("unit-no-scope"),
+      "127.0.0.1",
       "127.0.0.1",
       "127.0.0.1",
       "127.0.0.1",
@@ -1304,17 +1306,32 @@ describe("a bearer route is guarded by the core before its handler runs", () => 
     const firstBase = await serve({ rateLimiter: first });
     expect((await ask(firstBase, "unit-scoped")).status).toBe(200);
     expect(first.asked).toHaveLength(1);
-    expect((await fetch(`${firstBase}/mcp`, { method: "POST" })).status).toBe(429);
+    const init = { method: "PUT", headers: { authorization: "Bearer unit-scoped" } };
+    expect((await fetch(`${firstBase}/mcp`, init)).status).toBe(429);
+    const reads = ["127.0.0.1", credentialRateLimitKey("unit-scoped")];
+    expect(first.read).toEqual([...reads, ...reads]);
+    expect(first.asked).toEqual([reads[1]]);
+    expect(resolveViewerContext).toHaveBeenCalledOnce();
     // And the other way round.
     const second = countingLimiter(1);
     const secondBase = await serve({ rateLimiter: second });
+    expect((await fetch(`${secondBase}/mcp`, init)).status).toBe(405);
+    const refused = await ask(secondBase, "unit-scoped", { body: "{broken" });
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({
+      error: {
+        code: "unavailable",
+        reason: "rate_limited",
+        details: { retryAfterSeconds: Number(refused.headers.get("retry-after")) },
+      },
+    });
+    expect(second.read).toEqual([...reads, ...reads]);
+    expect(second.asked).toEqual([reads[1]]);
+    expect(resolveViewerContext).toHaveBeenCalledTimes(2);
+    // The address budget is also shared, independently of the credential.
     expect((await fetch(`${secondBase}/mcp`, { method: "POST" })).status).toBe(401);
-    expect((await ask(secondBase, "unit-scoped")).status).toBe(429);
-    // Each of the four requests read the limiter once; the two it let on were
-    // each counted once, and the two it stopped at the read were not.
-    expect(first.read).toHaveLength(2);
-    expect(second.read).toHaveLength(2);
-    expect(second.asked).toHaveLength(1);
+    expect((await ask(secondBase, "unit-wildcard")).status).toBe(429);
+    expect(second.asked).toEqual([reads[1], "127.0.0.1"]);
     expect(fake.calls).toHaveLength(1);
   });
 

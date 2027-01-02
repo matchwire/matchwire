@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { RateLimitGate } from "@matchwire/cache";
+import { createMemoryRateLimiter, type RateLimitGate } from "@matchwire/cache";
+import { getDb } from "@matchwire/db";
 import { type HostRefusal, renderHostRefusal, resolveViewerContext } from "@matchwire/mcp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
+import { listenForTests } from "./testing/listen-for-tests";
 import { createApiRateLimiter, credentialRateLimitKey } from "./ratelimit";
 
 /** What an entrance writes for a refusal: the envelope, and its sentence in English. */
@@ -171,22 +173,18 @@ describe("the credential budget on bearer routes", () => {
   ])(
     "%s: two credentials from one address have separate budgets, and neither spends the address's",
     async (path, ip) => {
-      // This file's two valid secrets are shared by every case, so the budget
-      // is per process run: a limiter of its own keeps the arithmetic local.
-      const { createMemoryRateLimiter } = await import("@matchwire/cache");
-      const app = createApp({
-        rateLimiter: createMemoryRateLimiter({ requests: 2, window: "60 s" }),
-      });
-      const own = app.listen(0, "127.0.0.1");
-      await new Promise<void>((resolve) => own.once("listening", resolve));
-      const ownBase = `http://127.0.0.1:${(own.address() as AddressInfo).port}`;
-      const ask = async (authorization?: string) => {
-        const res = await fetch(`${ownBase}${path}`, {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const gate = createMemoryRateLimiter({ requests: 2, window: "60 s" });
+      const count = vi.spyOn(gate, "limit");
+      const firstHost = await listenForTests(createApp({ rateLimiter: gate }));
+      const secondHost = await listenForTests(createApp({ rateLimiter: gate }));
+      const ask = async (authorization?: string, host = firstHost, address = ip) => {
+        const res = await fetch(`${host.base}${path}`, {
           method: "POST",
           headers: {
             "content-type": "application/json",
             accept: "application/json, text/event-stream",
-            "x-forwarded-for": ip,
+            "x-forwarded-for": address,
             ...(authorization === undefined ? {} : { authorization }),
           },
           body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
@@ -197,10 +195,23 @@ describe("the credential budget on bearer routes", () => {
         const first = await ask(`Bearer ${VALID_SECRET}`);
         expect(first.status).toBe(200);
         expect(first.headers.get("ratelimit-remaining")).toBe("1");
-        expect((await ask(`Bearer ${VALID_SECRET}`)).status).toBe(200);
-        const third = await ask(`Bearer ${VALID_SECRET}`);
+        const last = await ask(`Bearer ${VALID_SECRET}`);
+        expect(last.status).toBe(200);
+        expect(last.headers.get("ratelimit-remaining")).toBe("0");
+
+        // The second host sees the same exhausted budget even after an address change.
+        vi.mocked(getDb).mockClear();
+        vi.mocked(resolveViewerContext).mockClear();
+        count.mockClear();
+        vi.advanceTimersByTime(59_900);
+        const third = await ask(`Bearer ${VALID_SECRET}`, secondHost, "192.0.2.70");
         expect(third.status).toBe(429);
-        expect(third.headers.get("retry-after")).toMatch(/^\d+$/);
+        expect(resolveViewerContext).not.toHaveBeenCalled();
+        expect(getDb).not.toHaveBeenCalled();
+        expect(count).not.toHaveBeenCalled();
+        expect(third.headers.get("www-authenticate")).toBeNull();
+        expect(third.headers.get("ratelimit-reset")).toBe("1");
+        expect(third.headers.get("retry-after")).toBe("1");
         expect(third.headers.get("ratelimit-limit")).toBe("2");
         expect(third.headers.get("ratelimit-remaining")).toBe("0");
         expect(JSON.parse(third.text)).toEqual(rateLimited(third));
@@ -210,13 +221,28 @@ describe("the credential budget on bearer routes", () => {
         expect(other.status).toBe(200);
         expect(other.headers.get("ratelimit-remaining")).toBe("1");
 
-        // And the address's budget is untouched by all four: a request without
+        // The address still has its full budget. A request without
         // a credential is the first the address is counted for.
         const anonymous = await ask();
         expect(anonymous.status).toBe(401);
         expect(anonymous.headers.get("ratelimit-remaining")).toBe("1");
+
+        // A token revoked in the meantime is checked afresh when a slot opens.
+        vi.mocked(resolveViewerContext).mockResolvedValueOnce(null);
+        expect((await ask(`Bearer ${VALID_SECRET}`)).status).toBe(429);
+        vi.advanceTimersByTime(100);
+        const revoked = await ask(`Bearer ${VALID_SECRET}`);
+        expect(revoked.status).toBe(401);
+        expect(revoked.headers.get("www-authenticate")).toBe("Bearer");
+        expect(JSON.parse(revoked.text)).toEqual(UNAUTHENTICATED);
+        expect(count).toHaveBeenLastCalledWith(ip);
       } finally {
-        await new Promise<void>((resolve) => own.close(() => resolve()));
+        vi.useRealTimers();
+        await Promise.all(
+          [firstHost, secondHost].map(
+            ({ server }) => new Promise<void>((resolve) => server.close(() => resolve())),
+          ),
+        );
       }
     },
   );
@@ -302,22 +328,32 @@ describe("rate limiter injection seam and fail-open behavior", () => {
     expect(limit).not.toHaveBeenCalled();
   });
 
-  it("the injected limiter's count is enforced when the read still showed room", async () => {
-    // Requests that arrive together can all read the last slot as free; the
-    // count is what refuses the ones that lost.
-    await listen(
-      createApp({
-        rateLimiter: {
-          limit: async () => refusing(),
-          remaining: async () => ({ limit: 1, remaining: 1, reset: Date.now() + 60_000 }),
-        },
-      }),
-    );
-    const res = await fetch(`${seamBase}/mcp`, { method: "POST" });
-    expect(res.status).toBe(429);
-    expect(res.headers.get("www-authenticate")).toBeNull();
-    expect(await res.json()).toEqual(rateLimited(res));
-  });
+  it.each([undefined, VALID_SECRET])(
+    "the count decides a race for the last slot (secret %s)",
+    async (secret) => {
+      // Requests that arrive together can all read the last slot as free; the
+      // count is what refuses the ones that lost.
+      const limit = vi.fn(async () => refusing());
+      await listen(
+        createApp({
+          rateLimiter: {
+            limit,
+            remaining: async () => ({ limit: 1, remaining: 1, reset: Date.now() + 60_000 }),
+          },
+        }),
+      );
+      const res = await fetch(`${seamBase}/mcp`, {
+        method: "POST",
+        headers: secret ? { authorization: `Bearer ${secret}` } : {},
+      });
+      expect(limit).toHaveBeenCalledExactlyOnceWith(
+        secret ? credentialRateLimitKey(secret) : "127.0.0.1",
+      );
+      expect(res.status).toBe(429);
+      expect(res.headers.get("www-authenticate")).toBeNull();
+      expect(await res.json()).toEqual(rateLimited(res));
+    },
+  );
 });
 
 describe("createApiRateLimiter env parsing", () => {

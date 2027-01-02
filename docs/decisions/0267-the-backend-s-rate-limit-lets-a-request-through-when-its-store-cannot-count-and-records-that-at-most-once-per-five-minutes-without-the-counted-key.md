@@ -29,9 +29,8 @@ The same measurement showed three things a record has to deal with.
 - **The store client's error message quotes the counted key.** An error the
   store answers comes back as the answer followed by the command that was
   sent, and the command holds the key — the prefix, the identifier, the
-  window. The identifier the backend passes is the client IP. Written as it
-  is, the record would carry the IP of whichever request happened to write
-  it. The client has no switch for this, and the tracker's scrubber does not
+  window. The identifier can be a client IP or credential digest. Either
+  would identify a particular request source. The client has no switch for this, and the tracker's scrubber does not
   remove an IP.
 - **The limiter sits in front of authentication.** Anyone can send the
   requests that pass it. A record written per request could be multiplied
@@ -46,15 +45,15 @@ error says what kind of failure it was and never the counted key.**
 
 - **Letting the request through stays.** A store outage must not take the API
   down. This holds for both ways through: the limiter throwing, and the
-  limiter giving up on its store and answering "allowed". It holds for both
-  of the limiter's operations too: the read of an address's budget that comes
-  before the credential is resolved, and the count that comes after it
-  (ADR-0277). A request whose read or count failed is one request let
-  through, and adds one to the count below.
-- **A request let through uncounted carries no `RateLimit-*` header.** Nothing
-  was counted, so nothing is claimed. The limiter's answer says when it gave
-  up on its store, so the backend can tell that answer from a counted one;
-  the in-process limiter never gives up.
+  limiter giving up on its store. The guard reads the address budget and,
+  for a presented bearer secret, the credential budget before resolution.
+  It then attempts at most one count (ADR-0277). The first error or timeout
+  ends limiter calls for this request. Authentication and authorization
+  still apply. The guard records one outcome per request, including a
+  successful read that refuses a request before the count.
+- **A request that passes because the store failed carries no rate headers.**
+  The guard cannot confirm the budget. A timeout does not cancel a remote
+  count, so the guard never retries it. The in-process limiter never times out.
 - **The record of passing** is one stderr write and one capture. The headline
   is `rate limit fail-open: <cause> passed=<n>`. The cause is a closed
   vocabulary: `error` (the limiter threw) and `timeout` (the limiter gave up
@@ -80,8 +79,8 @@ error says what kind of failure it was and never the counted key.**
 - **What a record carries, and what it never does.** The cause, the count,
   the error. No URL, no route, no path value, no query, no client IP, no
   credential, and no counted key of either kind: the limiter counts a request
-  under its client IP or, once its credential has resolved, under a digest of
-  that credential (ADR-0277), and neither reaches a record. The route is left out on purpose: what failed is the store, not
+  under its client IP or a digest of the resolved credential. It also reads
+  the digest before resolution (ADR-0277). Neither key reaches a record. The route is left out on purpose: what failed is the store, not
   a route, and the one request that happened to write the record says nothing
   about the others.
 - **The limiter's error names the kind of failure.** The package that wraps
@@ -153,7 +152,7 @@ error says what kind of failure it was and never the counted key.**
 ## Consequences
 
 - An operator reading the deployment log can grep `rate limit fail-open` and
-  read when the brake went off, why, how many requests passed uncounted, and
+  read when the brake went off, why, how many requests passed without a confirmed count, and
   when the store answered again.
 - The counts are a floor. A failure that starts within five minutes of the
   last record and stops before the five minutes are up is not written until
@@ -166,8 +165,8 @@ error says what kind of failure it was and never the counted key.**
   minutes, so at most 288 tracker events a day per process. The tracker may
   fold identical consecutive events further; the stderr lines are where an
   outage's length is read.
-- How long a request waits before it is let through is ADR-0269's: at most
-  one second.
+- Each of the up to three serial limiter operations can wait up to one
+  second (ADR-0269).
 - The web app's limiters receive the same error from the shared limiter, and
   the recorder is shared with them; which of them let a request through, and
   what they record, is ADR-0268.
