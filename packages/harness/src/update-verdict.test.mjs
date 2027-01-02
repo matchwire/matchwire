@@ -242,7 +242,7 @@ test("each value has one form, and a value outside it is refused by its key's na
     repository: ["matchwire", "matchwire/matchwire/x", "-a/b", "a/..", "a/b c", 7],
     pullRequest: [0, -1, 1.5, "7096", 2 ** 53],
     branch: [
-      "feature/mw-1",
+      "feature/sample",
       "renovate",
       "renovate/",
       "renovate/../main",
