@@ -1,7 +1,7 @@
 [
   {
     "carrier": "docs/decisions/0084-interest-is-an-append-only-pair-fold-with-a-designed-pair-wise-reveal-and-no-counterpart-visible-negatives.md",
-    "key": "65",
+    "key": "66",
     "identifier": "open_to_info",
     "sha256": "d4d2064658e278b3a05b1a232553f091caf5d40cb746c9e23a00671ead613791",
     "part": "the vocabulary as a level of the candidate's intent (the enum option, its display, the contract value)",
@@ -9,7 +9,7 @@
   },
   {
     "carrier": "docs/decisions/0084-interest-is-an-append-only-pair-fold-with-a-designed-pair-wise-reveal-and-no-counterpart-visible-negatives.md",
-    "key": "69",
+    "key": "70",
     "identifier": "ready_to_move",
     "sha256": "57f9086abbb5770737b996edef47242d36885737e885db318422c652a6d1d420",
     "part": "the vocabulary as a level of the candidate's intent (the enum option, its display, the contract value)",

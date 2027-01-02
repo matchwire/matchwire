@@ -41,7 +41,11 @@ and humans would observe different truths.
   negatives dissolved a mutual pair, over MCP alone and without a reason; the rows they
   wrote stay, and every reader still folds them. A company that stops after mutual interest ends the
   selection on the job (`endSelection`, ADR-0089): the person is told, and
-  the interest rows keep the fact that both wanted to talk. Kind↔direction is ONE table of the
+  the interest rows keep the fact that both wanted to talk. A person who withdrew
+  from a selection on a job stays in that mutual pair, and their next `interested`
+  renews it: the fold does not move, and the writer adds a second
+  `mutual_interest` outcome for the pair, once per withdrawal (ADR-0142).
+  Kind↔direction is ONE table of the
   vocabulary itself (`INTEREST_KIND_DIRECTION`): `interested`, `passed` and
   `withdrawn` (the candidate's withdrawal) are candidate-initiated
   (`person_to_job` only), `offered` and `declined` (the employer's decline)

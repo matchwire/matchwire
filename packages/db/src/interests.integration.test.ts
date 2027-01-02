@@ -87,6 +87,8 @@ import {
   threadTopics,
 } from "./schema";
 import { lockInterestPair } from "./pair-lock";
+import { canRenewInterest, listWithdrawnSelections } from "./renewed-interest";
+import { sweepEndedSharing } from "./sharing-end";
 import {
   createTestDb,
   dissolveMutualForTest,
@@ -1732,6 +1734,303 @@ describe("mutual opens the conversation (ADR-0142)", () => {
     expect(selfCompleted.outcome?.kind).toBe("mutual_interest");
     expect(selfCompleted.openedThread).toBeUndefined();
     expect(await t.db.select().from(threads)).toHaveLength(0);
+  });
+});
+
+describe("interest shown again after the person withdrew from a selection (ADR-0142)", () => {
+  /** A mutual pair at minute 1, with its open chat, from which the person withdrew at minute 10. */
+  async function seedWithdrawn() {
+    const person = await seedPerson();
+    const employer = await seedPerson({ name: "Hana Recruiter" });
+    const job = await seedJob();
+    const mutual = await reachMutualForTest(t.db, {
+      personId: person.id,
+      jobId: job.id,
+      employerToken: employer.subjectToken,
+      occurredAt: at(0),
+    });
+    const threadId = mutual.openedThread?.id;
+    if (threadId === undefined) throw new Error("mutual did not open a chat");
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: person.id },
+      { seat: { kind: "job", jobId: job.id, personId: person.id }, occurredAt: at(10) },
+    );
+    return { person, employer, job, threadId };
+  }
+
+  const showInterest = (
+    person: { subjectToken: string },
+    jobId: string,
+    minutes: number,
+    more: {
+      note?: string;
+      organizationMatchingPaused?: (organizationId: string) => Promise<boolean>;
+    } = {},
+  ) =>
+    recordInterest(t.db, null, {
+      actorToken: person.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: person.subjectToken,
+      jobId,
+      occurredAt: at(minutes),
+      ...more,
+    });
+
+  const mutualNotices = async () =>
+    (await t.db.select().from(notificationDeliveries)).filter(
+      (row) => row.kind === "mutual_interest" && row.channel === "in_app",
+    );
+  const written = async () => ({
+    interests: (await t.db.select().from(interests)).length,
+    outcomes: (await t.db.select().from(matchOutcomes)).length,
+    threads: (await t.db.select().from(threads)).length,
+    messages: (await t.db.select().from(messages)).length,
+    notices: (await mutualNotices()).length,
+  });
+
+  it("adds one interest and one outcome, keeps the open chat, turns it to the job and posts the note", async () => {
+    const { person, employer, job, threadId } = await seedWithdrawn();
+    // Another job took the chat's topic in the meantime.
+    const otherJob = await seedJob();
+    await reachMutualForTest(t.db, {
+      personId: person.id,
+      jobId: otherJob.id,
+      employerToken: employer.subjectToken,
+      occurredAt: at(20),
+    });
+    const before = await written();
+
+    const renewal = await showInterest(person, job.id, 30, { note: "My plans changed." });
+
+    expect(renewal.renewed).toBe(true);
+    expect(renewal.openedThread).toBeUndefined();
+    expect(renewal.outcome).toMatchObject({
+      kind: "mutual_interest",
+      jobId: job.id,
+      occurredAt: at(30),
+      detail: { personToJobInterestId: renewal.interest.id },
+    });
+    expect(await written()).toEqual({
+      interests: before.interests + 1,
+      outcomes: before.outcomes + 1,
+      threads: 1,
+      messages: before.messages + 1,
+      notices: before.notices + 1,
+    });
+    const chat = first(await t.db.select().from(threads));
+    expect(chat).toMatchObject({ id: threadId, subjectRef: job.id, closedAt: null });
+    expect((await t.db.select().from(messages)).map((row) => row.body)).toContain(
+      "My plans changed.",
+    );
+  });
+
+  it("opens a new chat and the name after the old chat closed, and leaves the closed one closed", async () => {
+    const { person, job, threadId } = await seedWithdrawn();
+    const roomOf = async (id: string) =>
+      (await t.db.select().from(threads)).find((room) => room.id === id);
+    expect(await sweepEndedSharing(t.db)).toMatchObject({
+      withdrawnConsents: 1,
+      closedThreads: 1,
+    });
+    const viewerLevel = async () =>
+      (await resolveCandidateIdentities(t.db, context(), [person.subjectToken])).get(
+        person.subjectToken,
+      )?.level;
+    expect(await viewerLevel()).not.toBe("full");
+    const closedAt = (await roomOf(threadId))?.closedAt;
+    expect(closedAt).toBeInstanceOf(Date);
+
+    const renewal = await recordInterest(t.db, null, {
+      actorToken: person.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: person.subjectToken,
+      jobId: job.id,
+    });
+
+    expect(renewal.openedThread?.id).toBeDefined();
+    expect(renewal.openedThread?.id).not.toBe(threadId);
+    expect(await t.db.select().from(threads)).toHaveLength(2);
+    expect((await roomOf(threadId))?.closedAt).toEqual(closedAt);
+    expect(await viewerLevel()).toBe("full");
+  });
+
+  it("keeps a name that the person closed by hand closed", async () => {
+    const { person, job } = await seedWithdrawn();
+    await withdrawConsent(t.db, {
+      personId: person.id,
+      actorPersonId: person.id,
+      granteeOrganizationId: organizationId,
+    });
+    const before = (await t.db.select().from(consentRecords)).length;
+    expect((await showInterest(person, job.id, 30)).renewed).toBe(true);
+    expect(await t.db.select().from(consentRecords)).toHaveLength(before);
+  });
+
+  it("tells the staff member who proposed once, tells the person nothing, and announces no first opening", async () => {
+    const { person, employer, job } = await seedWithdrawn();
+    const before = new Set((await mutualNotices()).map((row) => row.id));
+    onTestFinished(restoreCommunityEdition);
+    const announced = await recordPairMilestones();
+
+    const renewal = await showInterest(person, job.id, 30);
+    const added = async () => (await mutualNotices()).filter((row) => !before.has(row.id));
+    expect(await added()).toMatchObject([
+      {
+        recipientToken: employer.subjectToken,
+        addressedTo: "staff",
+        dedupeKey: `mutual_interest:${renewal.outcome?.id}`,
+      },
+    ]);
+    await publishInterestNotifications(t.db, context(), renewal.interest.id);
+    expect(await added()).toHaveLength(1);
+    expect(announced.calls).toEqual([]);
+  });
+
+  it("renews once per withdrawal: a second press and an interest after the company's pass write only the interest", async () => {
+    const { person, job } = await seedWithdrawn();
+    await showInterest(person, job.id, 30);
+    const before = await written();
+    const again = await showInterest(person, job.id, 31);
+    expect(again).toMatchObject({ outcome: null, renewed: false, notificationsPublished: true });
+    expect(await written()).toEqual({ ...before, interests: before.interests + 1 });
+
+    await endSelection(
+      t.db,
+      { side: "staff", organizationId },
+      { seat: { kind: "job", jobId: job.id, personId: person.id }, occurredAt: at(40) },
+    );
+    const passed = await written();
+    const afterPass = await showInterest(person, job.id, 50);
+    expect(afterPass).toMatchObject({ outcome: null, renewed: false });
+    expect(await written()).toEqual({ ...passed, interests: passed.interests + 1 });
+  });
+
+  it("renews nothing for an interest dated before the withdrawal, a selection that runs, or a pair that is not mutual", async () => {
+    const { person, job } = await seedWithdrawn();
+    expect(await showInterest(person, job.id, 5)).toMatchObject({ outcome: null, renewed: false });
+    const record = first(await t.db.select().from(candidacies));
+    await t.db.insert(candidacies).values({
+      organizationId,
+      requisitionId: record.requisitionId,
+      personId: person.id,
+      state: "interviewing",
+      appliedAt: at(2),
+      stateChangedAt: at(3),
+    });
+    expect(await showInterest(person, job.id, 30)).toMatchObject({ outcome: null, renewed: false });
+
+    const other = await seedPerson({ name: "Applied Only" });
+    const { candidacy } = await openCandidacyForTest(t.db, {
+      personId: other.id,
+      jobId: job.id,
+      occurredAt: at(1),
+    });
+    await t.db
+      .update(candidacies)
+      .set({ state: "withdrawn", stateChangedAt: at(2) })
+      .where(eq(candidacies.id, candidacy.id));
+    expect(await showInterest(other, job.id, 30)).toMatchObject({ outcome: null, renewed: false });
+  });
+
+  it("serializes two presses at once into one renewal", async () => {
+    const { person, job } = await seedWithdrawn();
+    const before = await written();
+    const pressed = await Promise.all([
+      showInterest(person, job.id, 30),
+      showInterest(person, job.id, 30),
+    ]);
+    expect(pressed.map((result) => result.renewed).sort()).toEqual([false, true]);
+    expect((await written()).outcomes).toBe(before.outcomes + 1);
+  });
+
+  it("lets a renewal through while the edition stops new interest, and still refuses a first one", async () => {
+    const { person, job } = await seedWithdrawn();
+    const organizationMatchingPaused = async () => true;
+    const stranger = await seedPerson({ name: "New Person" });
+    await expectRefusal(
+      showInterest(stranger, job.id, 29, { organizationMatchingPaused }),
+      "job_not_accepting",
+    );
+    expect((await showInterest(person, job.id, 30, { organizationMatchingPaused })).renewed).toBe(
+      true,
+    );
+    // The renewal is spent, so the same act meets the stop again.
+    await expectRefusal(
+      showInterest(person, job.id, 31, { organizationMatchingPaused }),
+      "job_not_accepting",
+    );
+  });
+
+  it("refuses a renewal toward an excluded company and on a job on hold, and writes nothing", async () => {
+    const { person, job } = await seedWithdrawn();
+    const before = await written();
+    await t.db.update(requisitions).set({ state: "on_hold" }).where(eq(requisitions.jobId, job.id));
+    await expectRefusal(showInterest(person, job.id, 30), "job_not_accepting");
+    await t.db.update(requisitions).set({ state: "open" }).where(eq(requisitions.jobId, job.id));
+    await addCandidateRefusal(t.db, { personId: person.id, refusedOrgId: organizationId });
+    await expectRefusal(showInterest(person, job.id, 31), "refused_organization");
+    expect(await written()).toEqual(before);
+  });
+
+  it("leaves the act open when an interest row stands after the withdrawal without an outcome", async () => {
+    const { person, job } = await seedWithdrawn();
+    await t.db.insert(interests).values({
+      organizationId,
+      provenance: "provided",
+      occurredAt: at(20),
+      actorToken: person.subjectToken,
+      direction: "person_to_job",
+      personToken: person.subjectToken,
+      jobId: job.id,
+      kind: "interested",
+    });
+    const standing = { personIds: [person.id], jobIds: [job.id] };
+    const [selection] = await listWithdrawnSelections(t.db, standing);
+    expect(selection).toMatchObject({ withdrawnAt: at(10), renewedAt: null });
+    expect(canRenewInterest(selection, true)).toBe(true);
+    expect((await showInterest(person, job.id, 30)).renewed).toBe(true);
+    const [renewed] = await listWithdrawnSelections(t.db, standing);
+    expect(renewed?.renewedAt).toEqual(at(30));
+    expect(canRenewInterest(renewed, true)).toBe(false);
+  });
+
+  it("returns the pair to the job's new mutual interest until someone writes in the open chat", async () => {
+    const { person, job, threadId } = await seedWithdrawn();
+    const band = () =>
+      listJobInterests(t.db, context(), { side: "staff", personId: null }, job.id, {
+        mutualUnmetOnly: true,
+      });
+    const say = (id: string) =>
+      postMessage(
+        t.db,
+        {
+          schemaVersion: POST_MESSAGE_INPUT_VERSION,
+          threadId: id,
+          senderPersonId: person.id,
+          body: "Hello.",
+        },
+        "candidate",
+      );
+    await say(threadId);
+    expect(await band()).toEqual([]);
+    await t.db
+      .update(threads)
+      .set({ closedAt: at(20) })
+      .where(eq(threads.id, threadId));
+
+    const renewal = await showInterest(person, job.id, 30);
+    expect(await band()).toMatchObject([
+      {
+        personToken: person.subjectToken,
+        mutualAt: at(30),
+        threadId: renewal.openedThread?.id,
+      },
+    ]);
+    await say(renewal.openedThread?.id as string);
+    expect(await band()).toEqual([]);
   });
 });
 
@@ -5367,8 +5666,8 @@ describe("listJobInterests mutualUnmetOnly mutual matches", () => {
       requisitionId: requisition.id,
       personId: withdrawn.id,
       state: "withdrawn",
-      appliedAt: at(0),
-      stateChangedAt: at(5),
+      appliedAt: at(12),
+      stateChangedAt: at(15),
     });
 
     // One-sided pair: only the candidate says interested.

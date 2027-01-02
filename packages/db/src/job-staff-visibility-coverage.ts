@@ -205,6 +205,11 @@ export const JOB_STAFF_VISIBILITY_COVERAGE: Record<string, JobStaffVisibilityEnt
     rationale:
       "Job-anchored pool rows surface the anchor's title on staff lists; the anchor's existence check on save composes too. Both the count and each member’s contacted flag use candidateThreadParticipationExists, which checks threadReadableSql for the viewer.",
   },
+  "renewed-interest.ts": {
+    posture: "machine_thin",
+    rationale:
+      "The one reading of a withdrawal and the interest shown again after it. It returns ids and two instants for the persons and jobs its caller names, queries no job and returns no posting content. A staff caller names jobs it has already cut to the viewer's (interests.ts listJobInterests, candidacies.ts listMutualJobSelections), and the other callers read the person's own rows.",
+  },
   "engagements.ts": {
     posture: "candidate_side",
     rationale:

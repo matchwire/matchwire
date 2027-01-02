@@ -36,6 +36,7 @@ import {
   candidacies,
   consentRecords,
   contactShareRecords,
+  interests,
   jobs,
   materialConsentRecords,
   organizations,
@@ -124,7 +125,11 @@ async function seedJob(title = "Founding Engineer"): Promise<string> {
 /** The record + the mutual reach (the full-grant fire point), then withdraw, then backdate the end. */
 async function seedEndedCandidacy(jobId: string, endedAt: Date): Promise<string> {
   const applied = await openCandidacyForTest(t.db, { personId: candidate.id, jobId });
-  await reachMutualForTest(t.db, { personId: candidate.id, jobId });
+  await reachMutualForTest(t.db, {
+    personId: candidate.id,
+    jobId,
+    occurredAt: new Date(endedAt.getTime() - 5 * 60_000),
+  });
   await transitionCandidacy(t.db, staffRecordViewer(context()), {
     candidacyId: applied.candidacy.id,
     to: "withdrawn",
@@ -162,7 +167,11 @@ async function seedJobAt(orgId: string, title: string): Promise<string> {
 /** The record + mutual reach, then withdraw at a named organization, with the end instant pinned. */
 async function seedEndedCandidacyAt(orgId: string, jobId: string, endedAt: Date): Promise<void> {
   const applied = await openCandidacyForTest(t.db, { personId: candidate.id, jobId });
-  await reachMutualForTest(t.db, { personId: candidate.id, jobId });
+  await reachMutualForTest(t.db, {
+    personId: candidate.id,
+    jobId,
+    occurredAt: new Date(endedAt.getTime() - 5 * 60_000),
+  });
   await transitionCandidacy(t.db, staffRecordViewer({ organizationId: orgId }), {
     candidacyId: applied.candidacy.id,
     to: "withdrawn",
@@ -697,6 +706,88 @@ describe("a job whose selection ended before an interview was proposed", () => {
   });
 });
 
+describe("interest shown again after a withdrawal", () => {
+  const showInterest = (jobId: string, occurredAt: Date) =>
+    recordInterest(t.db, context(), {
+      actorToken: candidate.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: candidate.subjectToken,
+      jobId,
+      occurredAt,
+    });
+  const clock = () =>
+    withTransaction(t.db, (tx) =>
+      resolvePairSharingClock(tx, {
+        personId: candidate.id,
+        personToken: candidate.subjectToken,
+        organizationId,
+      }),
+    );
+  const closed = {
+    closedPairs: 0,
+    withdrawnConsents: 0,
+    closedMaterialShares: 0,
+    closedThreads: 0,
+  };
+
+  it("stops the 14 days that the withdrawal started, and the company's later pass starts them anew", async () => {
+    const jobId = await seedJob();
+    const withdrawnAt = daysAgo(60);
+    const dayAfter = (days: number) => new Date(withdrawnAt.getTime() + days * DAY);
+    await reachMutualForTest(t.db, {
+      personId: candidate.id,
+      jobId,
+      employerToken: employer.subjectToken,
+      occurredAt: daysAgo(70),
+    });
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: candidate.id },
+      { seat: { kind: "job", jobId, personId: candidate.id }, occurredAt: withdrawnAt },
+    );
+    expect((await clock()).shareEndsAt).toEqual(dayAfter(SHARING_END_GRACE_DAYS));
+
+    await showInterest(jobId, dayAfter(10));
+    expect(await clock()).toMatchObject({ allEnded: false, shareEndsAt: null });
+    expect(await sweepEndedSharing(t.db, { now: () => dayAfter(15) })).toMatchObject(closed);
+
+    await endSelection(
+      t.db,
+      { side: "staff", organizationId },
+      { seat: { kind: "job", jobId, personId: candidate.id }, occurredAt: dayAfter(20) },
+    );
+    const closesAt = dayAfter(20 + SHARING_END_GRACE_DAYS);
+    expect(
+      await sweepEndedSharing(t.db, { now: () => new Date(closesAt.getTime() - 1) }),
+    ).toMatchObject(closed);
+    expect(await sweepEndedSharing(t.db, { now: () => closesAt })).toMatchObject({
+      closedPairs: 1,
+      withdrawnConsents: 1,
+      closedThreads: 1,
+    });
+  });
+
+  it("does not stop the 14 days for an interest row that renewed nothing", async () => {
+    const jobId = await seedJob();
+    const endedAt = daysAgo(5);
+    await seedEndedCandidacy(jobId, endedAt);
+    await t.db.insert(interests).values({
+      organizationId,
+      provenance: "provided",
+      occurredAt: daysAgo(4),
+      actorToken: candidate.subjectToken,
+      direction: "person_to_job",
+      personToken: candidate.subjectToken,
+      jobId,
+      kind: "interested",
+    });
+    expect((await clock()).shareEndsAt).toEqual(
+      new Date(endedAt.getTime() + SHARING_END_GRACE_DAYS * DAY),
+    );
+  });
+});
+
 describe("a selection on agreed terms in the pair's clock", () => {
   const NOTHING_CLOSED = {
     closedPairs: 0,
@@ -739,6 +830,8 @@ describe("a selection on agreed terms in the pair's clock", () => {
       personId: candidate.id,
       jobId,
       employerToken: employer.subjectToken,
+      // Before every end a test here gives the selection.
+      occurredAt: daysAgo(70),
     });
     return applied.candidacy.id;
   }

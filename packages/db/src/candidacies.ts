@@ -5,6 +5,7 @@ import {
   jobVisibilityCondition,
   seatRecordVisibleSql,
 } from "./job-visibility";
+import { listWithdrawnSelections } from "./renewed-interest";
 import { openedOnlyToBeEndedSql } from "./opened-to-end";
 import { type PairWindow, pairWindowOrder } from "./pair-window";
 import { holdPersonRow } from "./person-anchor";
@@ -689,6 +690,18 @@ async function standingMutualInterest(
   };
 }
 
+/** When the person showed interest in the job again after withdrawing; null when no renewal stands. */
+async function renewedInterestAt(
+  db: AnyDb | Transaction,
+  input: { personId: string; jobId: string },
+): Promise<Date | null> {
+  const [selection] = await listWithdrawnSelections(db, {
+    personIds: [input.personId],
+    jobIds: [input.jobId],
+  });
+  return selection?.renewedAt ?? null;
+}
+
 /**
  * End one selection: the person withdraws (`withdrawn`), the company passes
  * (`declined`). The act stands from the selection's start on — mutual interest
@@ -711,7 +724,8 @@ async function standingMutualInterest(
  *    and reads the person's records on it. A running record is ended in place.
  *    A seat whose records have all ended refuses as a repeated end of a record
  *    does ({@link InvalidCandidacyTransitionError}) and writes nothing, so the
- *    instant the 14 days count from never moves. A seat with no record gets
+ *    instant the 14 days count from never moves. A seat with no record, or
+ *    one the person withdrew from and then showed interest in again, gets
  *    one through {@link ensureCandidacyCore}, opened at the selection's start
  *    and ended at once through the machine's one writer. Opening publishes
  *    nothing. Such a record ends also on a job that is on hold, filled or
@@ -785,14 +799,18 @@ export async function endSelection(
       candidacyId = running.id;
     } else {
       const [latest] = records;
-      if (latest !== undefined) {
+      const renewedAt =
+        latest === undefined || seat.kind !== "job"
+          ? null
+          : await renewedInterestAt(tx, { personId, jobId: seat.jobId });
+      if (latest !== undefined && renewedAt === null) {
         // Every record on the seat has ended: a repeated end, by either side.
         throw new InvalidCandidacyTransitionError(latest.state, to);
       }
       const ensured = await ensureCandidacyCore(tx, context, {
         personId,
         seat,
-        occurredAt: startedAt,
+        occurredAt: renewedAt ?? startedAt,
         onlyToBeEnded: true,
       });
       candidacyId = ensured.candidacy.id;
@@ -935,7 +953,7 @@ export async function listAgreedTermsSelections(
 export interface MutualJobSelection {
   jobId: string;
   jobTitle: string;
-  /** When the later of the two sides said yes (`mutualSince`). */
+  /** When the later of the two sides said yes (`mutualSince`), or when the person renewed their interest. */
   mutualSince: Date;
   /** How the selection ended before an interview was proposed; null while nobody ended it. */
   state: Extract<CandidacyState, "declined" | "withdrawn"> | null;
@@ -944,7 +962,8 @@ export interface MutualJobSelection {
 /**
  * The jobs among `jobIds` on which the pair is mutual and no selection has
  * run, in the order of `jobIds`: the newest record is absent, or was opened
- * only to be ended. A job with any other record is its record's to say. Only
+ * only to be ended, or the person withdrew from it and then showed interest
+ * again. A job with any other record is its record's to say. Only
  * the jobs that exist for the staff viewer (ADR-0149).
  */
 export async function listMutualJobSelections(
@@ -984,11 +1003,17 @@ export async function listMutualJobSelections(
       ),
     )
     .orderBy(desc(candidacies.stateChangedAt), desc(candidacies.id));
+  const withdrawn = await listWithdrawnSelections(db, {
+    personIds: [input.personId],
+    jobIds: input.jobIds,
+  });
   return input.jobIds.flatMap((jobId) => {
     const ofJob = rows.filter((row) => row.interest.jobId === jobId);
     const since = mutualSince(ofJob.map((row) => toInterestEvent(row.interest)));
     const jobTitle = ofJob[0]?.jobTitle;
     if (since === null || jobTitle === undefined) return [];
+    const renewedAt = withdrawn.find((selection) => selection.jobId === jobId)?.renewedAt ?? null;
+    if (renewedAt !== null) return [{ jobId, jobTitle, mutualSince: renewedAt, state: null }];
     const newest = records.find((record) => record.jobId === jobId);
     const state = newest?.state ?? null;
     if (newest?.openedOnlyToBeEnded === false) return [];

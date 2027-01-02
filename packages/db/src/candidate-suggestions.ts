@@ -35,6 +35,7 @@ import { listCandidateJobAssessmentsForPerson } from "./candidate-job-assessment
 import { listStandingConversationAskedFacts } from "./conversation-asked-facts";
 import { jobRecruitingSql } from "./job-recruitment";
 import { CANDIDATE_VIEWER } from "./person-record-visibility";
+import { listWithdrawnSelections } from "./renewed-interest";
 import {
   candidacies,
   candidateRefusals,
@@ -271,12 +272,20 @@ async function deriveStandingFacts(
       .from(candidacies)
       .innerJoin(requisitions, eq(requisitions.id, candidacies.requisitionId))
       .where(and(eq(candidacies.personId, personId), inArray(requisitions.jobId, sourceJobIds)));
+    const withdrawn = await listWithdrawnSelections(tx, {
+      personIds: [personId],
+      jobIds: sourceJobIds,
+    });
+    const renewedJobIds = new Set(
+      withdrawn.flatMap((selection) => (selection.renewedAt === null ? [] : [selection.jobId])),
+    );
     const inSelectionJobIds = new Set<string>();
     for (const { jobId, state } of candidacyRows) {
       if (jobId === null) continue;
-      // A terminal candidacy ends the pair (person-visible: their own application's end).
-      if (terminalStates.has(state)) lapsedJobIds.add(jobId);
-      else inSelectionJobIds.add(jobId);
+      // A terminal candidacy ends the pair (person-visible: their own application's end), unless the
+      // person showed interest again after withdrawing.
+      if (!terminalStates.has(state)) inSelectionJobIds.add(jobId);
+      else if (!renewedJobIds.has(jobId)) lapsedJobIds.add(jobId);
     }
     for (const row of publishedRows) {
       if (row.recruiting || inSelectionJobIds.has(row.id)) liveJobIds.add(row.id);

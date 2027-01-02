@@ -35,6 +35,7 @@ import {
 import { toInterestEvent } from "./interests";
 import { resolveInterviewDayOfContact } from "./interview-day-of-contact";
 import { openedOnlyToBeEndedSql } from "./opened-to-end";
+import { listWithdrawnSelections } from "./renewed-interest";
 import { resolvePairSharingClock } from "./sharing-end";
 import {
   agreements,
@@ -70,6 +71,29 @@ const TIMELINE_SNIPPET_MAX_LENGTH = 120;
 interface ArmContext {
   personId: string;
   personToken: string;
+  /** The jobs on which the person showed interest again after withdrawing: no ended record speaks for them. */
+  renewedJobIds: readonly string[];
+}
+
+/** The jobs on which a renewed interest stands for the person. */
+async function renewedJobIdsInTx(tx: Transaction, personId: string): Promise<string[]> {
+  const selections = await listWithdrawnSelections(tx, { personIds: [personId] });
+  return selections.flatMap((selection) => (selection.renewedAt === null ? [] : [selection.jobId]));
+}
+
+/** Whether a record speaks for the job: any candidacy of the person on it, unless the interest was renewed. */
+function recordSpeaksForJob(arm: ArmContext, jobIdExpr: SQL): SQL {
+  return sql`(
+    ${jobIdExpr}::text <> ALL(${textArray(arm.renewedJobIds)})
+    AND EXISTS (
+      SELECT 1 FROM ${candidacies}
+      JOIN ${requisitions}
+        ON ${requisitions.id} = ${candidacies.requisitionId}
+        AND ${requisitions.organizationId} = ${candidacies.organizationId}
+      WHERE ${candidacies.personId} = ${arm.personId}
+        AND ${requisitions.jobId} = ${jobIdExpr}
+    )
+  )`;
 }
 
 /** The unified row each arm SELECTs (snake_case in SQL, quoted camelCase out). */
@@ -226,7 +250,8 @@ function candidacyArmSelect(arm: ArmContext): SQL {
  * to it, so a chat that turned from job A to job B yields both engagements
  * on the same thread), deduplicated per job on the latest chat, excluding
  * any job that carries a candidacy for the person in ANY state (applied and
- * ended relations never re-surface here). The MUTUAL requirement is applied
+ * ended relations never re-surface here, unless the person showed interest
+ * again after withdrawing). The MUTUAL requirement is applied
  * by the caller through the canonical `resolveInterestState` fold — never in
  * SQL. The slot facts are constant `false`: no slot exists on a pair without
  * a candidacy — the room's first proposal opens the selection record, and the
@@ -267,14 +292,7 @@ function conversationArmSelect(arm: ArmContext): SQL {
       LIMIT 1
     ) AS latest ON true
     WHERE ${threadTopics.kind} = 'job'
-      AND NOT EXISTS (
-        SELECT 1 FROM ${candidacies}
-        JOIN ${requisitions}
-          ON ${requisitions.id} = ${candidacies.requisitionId}
-          AND ${requisitions.organizationId} = ${candidacies.organizationId}
-        WHERE ${candidacies.personId} = ${arm.personId}
-          AND ${requisitions.jobId} = ${threadTopics.ref}
-      )
+      AND NOT ${recordSpeaksForJob(arm, jobIdExpr)}
     ORDER BY ${threadTopics.ref}, ${threads.createdAt} DESC, ${threads.id} DESC, ${threadTopics.openedAt} DESC
   )`;
 }
@@ -322,14 +340,7 @@ function interestPairArmSelect(arm: ArmContext): SQL {
         WHERE ${threadTopics.kind} = 'job'
           AND ${threadTopics.ref} = pair.job_id
       )
-      AND NOT EXISTS (
-        SELECT 1 FROM ${candidacies}
-        JOIN ${requisitions}
-          ON ${requisitions.id} = ${candidacies.requisitionId}
-          AND ${requisitions.organizationId} = ${candidacies.organizationId}
-        WHERE ${candidacies.personId} = ${arm.personId}
-          AND ${requisitions.jobId} = pair.job_id
-      )
+      AND NOT ${recordSpeaksForJob(arm, sql`pair.job_id`)}
   )`;
 }
 
@@ -385,7 +396,11 @@ export async function listEngagements(
   return await withTransaction(db, async (tx) => {
     const personToken = await personTokenInTx(tx, input.personId);
     if (personToken === null) return [];
-    const arm: ArmContext = { personId: input.personId, personToken };
+    const arm: ArmContext = {
+      personId: input.personId,
+      personToken,
+      renewedJobIds: await renewedJobIdsInTx(tx, input.personId),
+    };
     const result = await tx.execute(sql`
       SELECT
         page.arm AS "arm",
@@ -457,10 +472,9 @@ export interface ListEndedEngagementsInput {
 /**
  * The ended lane contains the person's terminal candidacies (`TERMINAL_CANDIDACY_STATES`), newest ended
  * first (`state_changed_at` DESC — terminal states have no outgoing edges, so the last transition IS the end;
- * `job_id` ASC breaks ties). A SEPARATE read from {@link listEngagements} because its row shape differs, and
- * the 1-job=1-row invariant holds structurally: a TERMINAL candidacy excludes its job from all three active
- * arms (the candidacy arm filters ACTIVE states; the scout and interest arms `NOT EXISTS` candidacies in any
- * state). Mutual dissolutions without a candidacy are deliberately absent (v1 non-goal; the decided-records log
+ * `job_id` ASC breaks ties). A SEPARATE read from {@link listEngagements} because its row shape differs. A
+ * job whose interest the person renewed after withdrawing is absent here, because the active list holds it. A
+ * job can have more than one ended record, and each is its own row. Mutual dissolutions without a candidacy are deliberately absent (v1 non-goal; the decided-records log
  * is their receptacle).
  *
  * Person-scoped and unpaged (ADR-0100 posture): one's own terminal candidacies are bounded; only fetched rows
@@ -508,7 +522,9 @@ export async function listEndedEngagements(
         asc(requisitions.jobId),
         asc(requisitions.agreementId),
       );
-    return rows.map((row) =>
+    const renewed = new Set(await renewedJobIdsInTx(tx, input.personId));
+    const ended = rows.filter((row) => row.jobId === null || !renewed.has(row.jobId));
+    return ended.map((row) =>
       endedEngagementSchema.parse({
         jobId: row.jobId,
         agreementId: row.agreementId,
@@ -532,7 +548,8 @@ export interface GetEngagementTimelineInput {
 /**
  * The opened ledger page contains header facets and the event timeline in `(occurredAt ASC, id
  * ASC)`. Readable after the relationship ends — a terminal candidacy, or a scout pair whose mutual dissolved
- * (the person's verb moved off `interested`, or the company's off `offered`) — with `ended: true` and `stage`/`nextActor` null. A scout
+ * (the person's verb moved off `interested`, or the company's off `offered`) — with `ended: true` and `stage`/`nextActor` null.
+ * A job whose selection the person withdrew from and then showed interest in again has not ended and reads as a candidacy-less pair. A scout
  * pair that never ENGAGED (no person-side strong verb yet, i.e. an untriaged scout) is NOT an engagement: it
  * returns `null` and stays on the conversation rooms + the decision queue. A candidacy-less pair — threaded (the
  * mutual-opened conversation, ADR-0142) or threadless (pre-ADR-0142 history) — is an
@@ -569,7 +586,12 @@ export async function getEngagementTimeline(
       )
       .where(and(eq(candidacies.personId, input.personId), eq(requisitions.jobId, input.jobId)))
       .orderBy(desc(candidacies.appliedAt), desc(candidacies.createdAt));
-    const headerCandidacy = candidacyRows[0];
+    // After a renewed interest no record speaks for the job: the withdrawn one
+    // stays in the entries and the page reads as the mutual interest it is.
+    const renewed = (await renewedJobIdsInTx(tx, input.personId)).includes(
+      input.jobId.toLowerCase(),
+    );
+    const headerCandidacy = renewed ? undefined : candidacyRows[0];
     // The record a selection ran on. One opened only to be ended is no such record: the pair reads
     // as the mutual interest it was, with its end and without a start of selection.
     const ranCandidacy =

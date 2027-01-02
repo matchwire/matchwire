@@ -15,6 +15,7 @@ import {
   DeclineInputError,
   EmploymentConflictError,
   endSelection,
+  listMutualJobSelections,
   ensureCandidacyCore,
   EmploymentInputError,
   getCandidacyForPerson,
@@ -958,6 +959,46 @@ describe("ending a selection on a job before an interview", () => {
     await expectError(companyEnds(job.id, person.id), InvalidCandidacyTransitionError);
     await expectError(personEnds(job.id, person.id), InvalidCandidacyTransitionError);
     expect(await everyWrittenRow()).toEqual(before);
+  });
+
+  it("after the person withdrew and showed interest again the job has no selection state, and the company's pass opens a record from that instant", async () => {
+    const { person, job, mutualAt } = await seedMutual();
+    await endSelection(
+      t.db,
+      { side: "candidate", personId: person.id },
+      {
+        seat: { kind: "job", jobId: job.id, personId: person.id },
+        occurredAt: new Date(mutualAt.getTime() + 60 * MINUTE),
+      },
+    );
+    const [withdrawn] = await recordsOf(person.id);
+    const renewedAt = new Date(mutualAt.getTime() + 120 * MINUTE);
+    await recordInterest(t.db, context(), {
+      actorToken: person.subjectToken,
+      direction: "person_to_job",
+      kind: "interested",
+      personToken: person.subjectToken,
+      jobId: job.id,
+      occurredAt: renewedAt,
+    });
+    const listed = () =>
+      listMutualJobSelections(
+        t.db,
+        { personId: null },
+        { organizationId, personId: person.id, jobIds: [job.id] },
+      );
+    expect(await listed()).toMatchObject([{ jobId: job.id, mutualSince: renewedAt, state: null }]);
+
+    const passed = await companyEnds(job.id, person.id);
+    expect(passed.opened).toBe(true);
+    const records = await recordsOf(person.id);
+    expect(records).toHaveLength(2);
+    expect(records.find((row) => row.id === withdrawn?.id)).toEqual(withdrawn);
+    expect(records.find((row) => row.id !== withdrawn?.id)).toMatchObject({
+      state: "declined",
+      appliedAt: renewedAt,
+    });
+    await expectError(companyEnds(job.id, person.id), InvalidCandidacyTransitionError);
   });
 
   it("a pair that is not mutual, another company's job, another person's selection, an unknown job and garbage are one refusal with zero writes", async () => {
