@@ -22,6 +22,12 @@ The sign-in methods of a staff account: the password hash for the email/password
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -39,37 +45,20 @@ The sign-in methods of a staff account: the password hash for the email/password
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_accounts" }o--|| "public.staff_auth_users" : ""
-
-"public.staff_auth_accounts" {
-  uuid id
-  text account_id
-  text provider_id
-  uuid user_id FK
-  text access_token
-  text refresh_token
-  text id_token
-  timestamp_with_time_zone access_token_expires_at
-  timestamp_with_time_zone refresh_token_expires_at
-  text scope
-  text password
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"staff_auth_accounts" }o--|| "staff_auth_users" : ""
+"staff_auth_accounts" {
+  user_id staff_auth_users FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
 ```
 

@@ -16,6 +16,12 @@ twoFactor plugin table for the CANDIDATE realm (TOTP secret + encrypted backup c
 | failed_verification_count | integer | 0 | true |  |  |  |
 | locked_until | timestamp with time zone |  | true |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -33,29 +39,19 @@ twoFactor plugin table for the CANDIDATE realm (TOTP secret + encrypted backup c
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidate_auth_two_factors" }o--|| "public.candidate_auth_users" : ""
-
-"public.candidate_auth_two_factors" {
-  uuid id
-  text secret
-  text backup_codes
-  uuid user_id FK
-  boolean verified
-  integer failed_verification_count
-  timestamp_with_time_zone locked_until
+  direction LR
+"candidate_auth_two_factors" }o--|| "candidate_auth_users" : ""
+"candidate_auth_two_factors" {
+  user_id candidate_auth_users FK
 }
-"public.candidate_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean two_factor_enabled
+"candidate_auth_users" {
+  person_id persons FK
 }
 ```
 

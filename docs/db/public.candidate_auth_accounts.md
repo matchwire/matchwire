@@ -22,6 +22,12 @@ The sign-in methods of a candidate account: the password hash for the email/pass
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -39,35 +45,19 @@ The sign-in methods of a candidate account: the password hash for the email/pass
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidate_auth_accounts" }o--|| "public.candidate_auth_users" : ""
-
-"public.candidate_auth_accounts" {
-  uuid id
-  text account_id
-  text provider_id
-  uuid user_id FK
-  text access_token
-  text refresh_token
-  text id_token
-  timestamp_with_time_zone access_token_expires_at
-  timestamp_with_time_zone refresh_token_expires_at
-  text scope
-  text password
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"candidate_auth_accounts" }o--|| "candidate_auth_users" : ""
+"candidate_auth_accounts" {
+  user_id candidate_auth_users FK
 }
-"public.candidate_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  uuid person_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean two_factor_enabled
+"candidate_auth_users" {
+  person_id persons FK
 }
 ```
 

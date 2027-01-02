@@ -15,6 +15,12 @@ Provider-reported delivery suppression ledger (ADR-0124): one row per (address-h
 | last_event_at | timestamp with time zone |  | false |  |  | When the newest bounce/complaint event for this pair occurred. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -31,16 +37,14 @@ Provider-reported delivery suppression ledger (ADR-0124): one row per (address-h
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.email_suppressions" {
-  uuid id
-  text email_hash
-  text reason
-  text source
-  timestamp_with_time_zone last_event_at
-  timestamp_with_time_zone created_at
+  direction LR
+"email_suppressions" {
 }
 ```
 

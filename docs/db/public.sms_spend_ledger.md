@@ -18,6 +18,12 @@ Writes go ONLY through `packages/db/src/sms-spend-ledger.ts` (ADR-0101 registrat
 | count | integer | 0 | false |  |  | SMS send attempts recorded for this (day, person) so far. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -36,34 +42,18 @@ Writes go ONLY through `packages/db/src/sms-spend-ledger.ts` (ADR-0101 registrat
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.sms_spend_ledger" }o--|| "public.persons" : ""
-
-"public.sms_spend_ledger" {
-  uuid id
-  date day
-  uuid person_id FK
-  integer count
-  timestamp_with_time_zone created_at
+  direction LR
+"sms_spend_ledger" }o--|| "persons" : ""
+"sms_spend_ledger" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

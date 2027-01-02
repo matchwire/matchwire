@@ -23,6 +23,12 @@ Who was shown what, by which ranker. Exposure must be recorded when it happens b
 | score | real |  | true |  |  |  |
 | context | jsonb |  | true |  |  | Ranking context — PII-free by convention (Zod boundary + review), not by DB constraint. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -46,37 +52,22 @@ Who was shown what, by which ranker. Exposure must be recorded when it happens b
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.impressions" }o--|| "public.organizations" : ""
-
-"public.impressions" {
-  uuid id
-  uuid organization_id FK
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid viewer_token
-  text item_kind
-  uuid item_ref
-  text surface
-  integer rank
-  text set_hash
-  text ranker_version
-  real score
-  jsonb context
+  direction LR
+"organizations" ||--o{ "impressions" : ""
+"impressions" {
+  organization_id organizations FK
+  occurred_at timestamptz PK
+  viewer_token persons
+  item_ref jobs_or_persons
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

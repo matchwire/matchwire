@@ -16,6 +16,12 @@ A message. `body` is the author's own content — PII-bearing free text — so `
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | origin | text | 'human'::text | false |  |  | Which hand wrote the message: `human` / `agent`. No CHECK by design — the column locks, `messageOriginSchema` gates. Existing rows default to `human` for compatibility with messages created by human web forms. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Chat](viewpoint-chat.md) | The one chat between a candidate and a company, its topics, and the drafts made for its reader.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -36,77 +42,41 @@ A message. `body` is the author's own content — PII-bearing free text — so `
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.conversation_reply_drafts" }o--|| "public.messages" : ""
-"public.conversation_asked_facts" }o--|| "public.messages" : ""
-"public.messages" }o--|| "public.organizations" : ""
-"public.messages" }o--|| "public.threads" : ""
-"public.messages" }o--|| "public.persons" : ""
-
-"public.messages" {
-  uuid id
-  uuid organization_id FK
-  uuid thread_id FK
-  uuid sender_person_id FK
-  text body
-  timestamp_with_time_zone created_at
-  text origin
+  direction LR
+"conversation_reply_drafts" }o--|| "messages" : ""
+"conversation_asked_facts" }o--|| "messages" : ""
+"organizations" ||--o{ "messages" : ""
+"messages" }o--|| "threads" : ""
+"messages" }o--|| "persons" : ""
+"messages" {
+  organization_id organizations FK
+  thread_id threads FK
+  sender_person_id persons FK
 }
-"public.conversation_reply_drafts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text body
-  timestamp_with_time_zone generated_at
+"conversation_reply_drafts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.conversation_asked_facts" {
-  uuid id
-  uuid thread_id FK
-  uuid person_id FK
-  uuid message_id FK
-  text section_id
-  timestamp_with_time_zone recorded_at
+"conversation_asked_facts" {
+  thread_id threads FK
+  person_id persons FK
+  message_id messages FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.threads" {
-  uuid id
-  uuid organization_id FK
-  text subject_kind
-  uuid subject_ref
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  timestamp_with_time_zone closed_at
+"threads" {
+  organization_id organizations FK
+  subject_ref by_subject_kind
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

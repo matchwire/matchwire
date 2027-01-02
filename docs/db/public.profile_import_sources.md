@@ -27,7 +27,7 @@ One registered source in the candidate's import tray: a file or a URL, growing a
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -51,43 +51,18 @@ One registered source in the candidate's import tray: a file or a URL, growing a
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.profile_import_sources" }o--|| "public.persons" : ""
-
-"public.profile_import_sources" {
-  uuid id
-  uuid person_id FK
-  text kind
-  text ref
-  text label
-  text status
-  text error
-  jsonb draft
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text stage
-  text thumbnail_ref
-  text thumbnail_status
-  text content
+  direction LR
+"profile_import_sources" }o--|| "persons" : ""
+"profile_import_sources" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

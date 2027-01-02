@@ -20,6 +20,12 @@ MUTABLE, ERASABLE work product — never capture: the `candidate_job_assessments
 | generated_at | timestamp with time zone |  | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -42,64 +48,28 @@ MUTABLE, ERASABLE work product — never capture: the `candidate_job_assessments
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_fit_reports" }o--|| "public.organizations" : ""
-"public.job_fit_reports" }o--|| "public.jobs" : ""
-"public.job_fit_reports" }o--|| "public.persons" : ""
-
-"public.job_fit_reports" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  uuid person_id FK
-  jsonb payload
-  text input_digest
-  text model_id
-  timestamp_with_time_zone generated_at
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "job_fit_reports" : ""
+"jobs" ||--o{ "job_fit_reports" : ""
+"job_fit_reports" }o--|| "persons" : ""
+"job_fit_reports" {
+  organization_id organizations FK
+  job_id jobs FK
+  person_id persons FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

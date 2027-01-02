@@ -19,6 +19,12 @@ Live staff sign-in sessions — one row per issued session token. Sessions born 
 | sso_provider_id | text |  | true |  |  | Set only when the session was established by a tenant-IdP SSO callback; such sessions satisfy the organization two-factor gate (MFA delegated to the IdP). Plain text, no FK: a 12h-absolute session outlives provider edits. |
 | last_verified_at | timestamp with time zone |  | true |  |  | The candidate table's column of the same name, with the same meaning. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -38,73 +44,34 @@ Live staff sign-in sessions — one row per issued session token. Sessions born 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_oauth_access_tokens" }o--o| "public.staff_auth_sessions" : ""
-"public.staff_auth_oauth_refresh_tokens" }o--o| "public.staff_auth_sessions" : ""
-"public.staff_auth_sessions" }o--|| "public.staff_auth_users" : ""
-
-"public.staff_auth_sessions" {
-  uuid id
-  timestamp_with_time_zone expires_at
-  text token
-  text ip_address
-  text user_agent
-  uuid user_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text sso_provider_id
-  timestamp_with_time_zone last_verified_at
+  direction LR
+"staff_auth_oauth_access_tokens" }o--o| "staff_auth_sessions" : ""
+"staff_auth_oauth_refresh_tokens" }o--o| "staff_auth_sessions" : ""
+"staff_auth_sessions" }o--|| "staff_auth_users" : ""
+"staff_auth_sessions" {
+  user_id staff_auth_users FK
+  sso_provider_id staff_auth_sso_providers
 }
-"public.staff_auth_oauth_access_tokens" {
-  uuid id
-  text client_id FK
-  uuid user_id FK
-  text__ scopes
-  timestamp_with_time_zone created_at
-  text token
-  uuid session_id FK
-  text reference_id
-  text authorization_code_id
-  text__ resources
-  text__ requested_user_info_claims
-  uuid refresh_id FK
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone revoked
-  jsonb confirmation
+"staff_auth_oauth_access_tokens" {
+  client_id staff_auth_oauth_clients FK
+  user_id staff_auth_users FK
+  session_id staff_auth_sessions FK
+  refresh_id staff_auth_oauth_refresh_tokens FK
 }
-"public.staff_auth_oauth_refresh_tokens" {
-  uuid id
-  text token
-  text client_id FK
-  uuid session_id FK
-  uuid user_id FK
-  text reference_id
-  text authorization_code_id
-  text__ resources
-  text__ requested_user_info_claims
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone revoked
-  timestamp_with_time_zone rotated_at
-  text rotation_replay_response
-  timestamp_with_time_zone rotation_replay_expires_at
-  timestamp_with_time_zone auth_time
-  jsonb confirmation
-  text__ scopes
+"staff_auth_oauth_refresh_tokens" {
+  client_id staff_auth_oauth_clients FK
+  session_id staff_auth_sessions FK
+  user_id staff_auth_users FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
 ```
 

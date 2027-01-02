@@ -19,7 +19,7 @@ The candidate's available times use real date-time availability slots. Organizat
 
 | Name | Definition |
 | ---- | ---------- |
-| [Evaluation and interviews](viewpoint-evaluation-and-interviews.md) | Asking a colleague to evaluate a candidate — against the job's own evaluation form — and the scheduling seam that turns availability into a confirmed interview.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -40,35 +40,18 @@ The candidate's available times use real date-time availability slots. Organizat
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.availability_slots" }o--|| "public.persons" : ""
-
-"public.availability_slots" {
-  uuid id
-  uuid person_id FK
-  timestamp_with_time_zone starts_at
-  timestamp_with_time_zone ends_at
-  text source
-  timestamp_with_time_zone created_at
+  direction LR
+"availability_slots" }o--|| "persons" : ""
+"availability_slots" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -16,7 +16,7 @@ Public-job skill vocabulary (ADR-0242): every distinct normalized skill name tha
 
 | Name | Definition |
 | ---- | ---------- |
-| [Search index and vocabulary](viewpoint-search-and-vocabulary.md) | Retrieval-side state: per-section embeddings and the shared vocabularies that typeaheads and normalization read.<br /> |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
 
 ## Constraints
 
@@ -34,13 +34,15 @@ Public-job skill vocabulary (ADR-0242): every distinct normalized skill name tha
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.job_skill_terms" {
-  text normalized
-  text display
-  integer job_count
+  direction LR
+"job_skill_terms" {
+  normalized text PK
 }
 ```
 

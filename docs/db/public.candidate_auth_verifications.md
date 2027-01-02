@@ -15,6 +15,12 @@ Short-lived candidate verification tokens (email verification, password reset), 
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -31,16 +37,14 @@ Short-lived candidate verification tokens (email verification, password reset), 
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.candidate_auth_verifications" {
-  uuid id
-  text identifier
-  text value
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"candidate_auth_verifications" {
 }
 ```
 

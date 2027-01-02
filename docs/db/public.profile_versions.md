@@ -18,7 +18,7 @@ Full resume snapshots, one row per version. PII-bearing, so it lives under the p
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -38,34 +38,18 @@ Full resume snapshots, one row per version. PII-bearing, so it lives under the p
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.profile_versions" }o--|| "public.persons" : ""
-
-"public.profile_versions" {
-  uuid id
-  uuid person_id FK
-  integer version
-  jsonb resume
-  timestamp_with_time_zone created_at
+  direction LR
+"profile_versions" }o--|| "persons" : ""
+"profile_versions" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

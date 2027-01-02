@@ -15,6 +15,12 @@ Candidate suggestion responses: "No" and "Later" records stop the suggestion eng
 | kind | text |  | false |  |  | `"none"` = no (permanent for the fact) / `"later"` = later (snooze) — the person's two answers; `"written"` = the coordinator's record that the fact was written: appended by the profile save — the seat's inline line rides the same save — when a standing fact settles. `written` is TRANSPARENT to the read's latest-per-`source_ref` fold: it never suppresses the fact — the section's own emptiness decides — and never displaces the answer under it, so a `none` answer stays permanent even after the fact was written and the section blanked again. Every row is one line of the person's decision history (the `fact` arm of `listDecidedRecordsPage`). |
 | dismissed_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Matching and search](viewpoint-matching.md) | What was shown to whom and how each side answered, plus the embeddings and vocabularies that search reads.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -32,35 +38,18 @@ Candidate suggestion responses: "No" and "Later" records stop the suggestion eng
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.suggestion_dismissals" }o--|| "public.persons" : ""
-
-"public.suggestion_dismissals" {
-  uuid id
-  uuid person_id FK
-  text rule_key
-  text source_ref
-  text kind
-  timestamp_with_time_zone dismissed_at
+  direction LR
+"suggestion_dismissals" }o--|| "persons" : ""
+"suggestion_dismissals" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

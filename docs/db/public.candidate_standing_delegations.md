@@ -13,6 +13,12 @@ A candidate can delegate slot answers to the coordinator. Keep one setting per p
 | verb | text |  | false |  |  | The delegation verb (`delegationVerbSchema` at the choke point; text column, never a PG enum). `slots` is the one live value; the coordinator is the implied holder of every row. Rows of retired values can exist, so the column stays (ADR-0109). |
 | revoked_at | timestamp with time zone |  | true |  |  | Set once on revocation; an active delegation has NULL here. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -30,33 +36,18 @@ A candidate can delegate slot answers to the coordinator. Keep one setting per p
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidate_standing_delegations" }o--|| "public.persons" : ""
-
-"public.candidate_standing_delegations" {
-  uuid id
-  uuid person_id FK
-  text verb
-  timestamp_with_time_zone revoked_at
+  direction LR
+"candidate_standing_delegations" }o--|| "persons" : ""
+"candidate_standing_delegations" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

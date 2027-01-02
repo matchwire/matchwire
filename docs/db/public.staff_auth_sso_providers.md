@@ -18,6 +18,12 @@ sso plugin table (organization IdPs — OIDC or SAML, exactly one of `oidc_confi
 | organization_id | uuid |  | false |  | [public.organizations](public.organizations.md) |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Sign-in](viewpoint-sign-in.md) | How staff and candidates sign in. The two realms share no table.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -41,46 +47,25 @@ sso plugin table (organization IdPs — OIDC or SAML, exactly one of `oidc_confi
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.staff_auth_sso_providers" }o--o| "public.staff_auth_users" : ""
-"public.staff_auth_sso_providers" }o--|| "public.organizations" : ""
-
-"public.staff_auth_sso_providers" {
-  uuid id
-  text issuer
-  text domain
-  text oidc_config
-  text saml_config
-  uuid user_id FK
-  text provider_id
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
+  direction LR
+"staff_auth_sso_providers" }o--o| "staff_auth_users" : ""
+"organizations" ||--o{ "staff_auth_sso_providers" : ""
+"staff_auth_sso_providers" {
+  user_id staff_auth_users FK
+  organization_id organizations FK
 }
-"public.staff_auth_users" {
-  uuid id
-  text name
-  text email
-  boolean email_verified
-  text image
-  boolean two_factor_enabled
-  uuid person_id FK
-  uuid organization_id FK
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_password_change
+"staff_auth_users" {
+  person_id persons FK
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

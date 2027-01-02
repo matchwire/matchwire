@@ -20,6 +20,12 @@ In-flight phone verification — the ONE place an unverified number may exist (`
 | created_at | timestamp with time zone | now() | false |  |  |  |
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -39,40 +45,18 @@ In-flight phone verification — the ONE place an unverified number may exist (`
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.phone_verification_requests" }o--|| "public.persons" : ""
-
-"public.phone_verification_requests" {
-  uuid id
-  uuid person_id FK
-  text phone
-  text code_hash
-  boolean contact_use
-  integer attempt_count
-  integer resend_count
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone consumed_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"phone_verification_requests" }o--|| "persons" : ""
+"phone_verification_requests" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

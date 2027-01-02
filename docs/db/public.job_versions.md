@@ -15,6 +15,12 @@ Full posting snapshots, one row per version: the append-only history of ADVERTIS
 | posting | jsonb |  | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Jobs](viewpoint-jobs.md) | One posting, its private brief and its publication outside the market.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -35,42 +41,24 @@ Full posting snapshots, one row per version: the append-only history of ADVERTIS
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.job_versions" }o--|| "public.organizations" : ""
-"public.job_versions" }o--|| "public.jobs" : ""
-
-"public.job_versions" {
-  uuid id
-  uuid organization_id FK
-  uuid job_id FK
-  integer version
-  jsonb posting
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o{ "job_versions" : ""
+"jobs" ||--o{ "job_versions" : ""
+"job_versions" {
+  organization_id organizations FK
+  job_id jobs FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.jobs" {
-  uuid id
-  text title
-  jsonb posting
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  uuid organization_id FK
-  timestamp_with_time_zone published_at
-  boolean assignee_only
-  timestamp_with_time_zone first_published_at
-  boolean publication_history_known
+"jobs" {
+  organization_id organizations FK
 }
 ```
 

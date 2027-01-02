@@ -20,6 +20,12 @@ Staff-account invitations are one of the two account-issuance paths (plus `boots
 | updated_at | timestamp with time zone | now() | false |  |  |  |
 | token_sealed | text |  | true |  |  | The token sealed for the admin's "copy invitation URL" (ADR-0245): `v1.\<iv\>.\<ciphertext\>.\<tag\>`, base64url, AES-256-GCM under an HKDF-derived key the web tier hands the choke. NULL = not copyable (written without a sealer, or accepted). |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -42,53 +48,23 @@ Staff-account invitations are one of the two account-issuance paths (plus `boots
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.org_staff_invitations" }o--|| "public.organizations" : ""
-"public.org_staff_invitations" }o--|| "public.persons" : ""
-
-"public.org_staff_invitations" {
-  uuid id
-  uuid organization_id FK
-  text email
-  text role
-  text token_hash
-  uuid invited_by_person_id FK
-  timestamp_with_time_zone expires_at
-  timestamp_with_time_zone accepted_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text token_sealed
+  direction LR
+"organizations" ||--o{ "org_staff_invitations" : ""
+"org_staff_invitations" }o--|| "persons" : ""
+"org_staff_invitations" {
+  organization_id organizations FK
+  invited_by_person_id persons FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

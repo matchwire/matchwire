@@ -19,6 +19,12 @@ The coordinator can answer a slot without a tap from the candidate, so the answe
 | provenance | text |  | false |  |  | How the event entered the system (`observed` / `provided` / `inferred`). Typed with `@matchwire/schema`'s capture enum so the column and the Zod gate cannot drift. A contract column of the capture layer (ADR-0064): the record of origin is kept even where no reader exists today — it is never dropped as a zero-reader column. |
 | agreement_id | uuid |  | true |  |  | The agreement for this interview, or NULL for a job. Keep the reference after erasure. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -44,33 +50,23 @@ The coordinator can answer a slot without a tap from the candidate, so the answe
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.delegation_consumptions" }o--|| "public.organizations" : ""
-
-"public.delegation_consumptions" {
-  uuid id
-  uuid organization_id FK
-  uuid delegation_id
-  uuid person_token
-  uuid job_id
-  text tool_name
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  text provenance
-  uuid agreement_id
+  direction LR
+"organizations" ||--o{ "delegation_consumptions" : ""
+"delegation_consumptions" {
+  organization_id organizations FK
+  delegation_id candidate_standing_delegations
+  person_token persons
+  job_id jobs
+  agreement_id agreements
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

@@ -14,6 +14,12 @@ Organization-wide brief defaults: ONE versioned row document per organization â€
 | version | integer | 1 | false |  |  | The defaults version counter: bumped ONLY on a real document change, with an `organization_brief_default_versions` snapshot in the same transaction (the `job_briefs.version` regime). No row = version 0 = the empty document. |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Organization](viewpoint-organization.md) | An employer with its profile and people, and the settings and sources its jobs draw on.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -32,28 +38,19 @@ Organization-wide brief defaults: ONE versioned row document per organization â€
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.organization_brief_defaults" |o--|| "public.organizations" : ""
-
-"public.organization_brief_defaults" {
-  uuid id
-  uuid organization_id FK
-  jsonb doc
-  integer version
-  timestamp_with_time_zone created_at
+  direction LR
+"organizations" ||--o| "organization_brief_defaults" : ""
+"organization_brief_defaults" {
+  organization_id organizations FK
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

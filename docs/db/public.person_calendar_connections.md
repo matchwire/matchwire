@@ -25,7 +25,7 @@ The candidate's own calendar connections (ADR-0169) — a PERSON-scoped outbound
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -46,41 +46,18 @@ The candidate's own calendar connections (ADR-0169) — a PERSON-scoped outbound
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.person_calendar_connections" }o--|| "public.persons" : ""
-
-"public.person_calendar_connections" {
-  uuid id
-  uuid person_id FK
-  text provider
-  text external_account_id
-  text account_email
-  text access_token
-  text refresh_token
-  timestamp_with_time_zone access_token_expires_at
-  text scope
-  timestamp_with_time_zone invalid_at
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
+  direction LR
+"person_calendar_connections" }o--|| "persons" : ""
+"person_calendar_connections" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

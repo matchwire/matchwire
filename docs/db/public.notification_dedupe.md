@@ -14,6 +14,12 @@ The notification dedupe lock ledger has one narrow row per `(recipient, kind, ch
 | dedupe_key | text |  | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -35,15 +41,18 @@ The notification dedupe lock ledger has one narrow row per `(recipient, kind, ch
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-
-"public.notification_dedupe" {
-  uuid recipient_token
-  text kind
-  text channel
-  text dedupe_key
-  timestamp_with_time_zone created_at
+  direction LR
+"notification_dedupe" {
+  recipient_token persons PK
+  kind text PK
+  channel text PK
+  dedupe_key text PK
 }
 ```
 

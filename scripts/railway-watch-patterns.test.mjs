@@ -129,6 +129,7 @@ const UNREAD_EXTENSIONS = new Set([
   ".png",
   ".sql",
   ".svg",
+  ".tmpl",
   ".txt",
   ".webp",
   ".woff2",

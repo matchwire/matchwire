@@ -21,6 +21,12 @@ Append-only funnel history — one row per candidacy state transition. Funnel ev
 | actor_token | uuid |  | true |  |  | Opaque `subject_token` of the actor who drove the transition, if any. |
 | agreement_id | uuid |  | true |  |  | The seat's agreed terms (opaque ref, the `interview_confirmations` posture); null on a job seat. |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Selection](viewpoint-selection.md) | From agreed terms to a seat, a candidacy, interviews and their evaluation.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -47,35 +53,25 @@ Append-only funnel history — one row per candidacy state transition. Funnel ev
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.candidacy_transitions" }o--|| "public.organizations" : ""
-
-"public.candidacy_transitions" {
-  uuid id
-  uuid organization_id FK
-  text provenance
-  timestamp_with_time_zone occurred_at
-  timestamp_with_time_zone created_at
-  uuid candidacy_id
-  uuid subject_token
-  uuid job_id
-  text from_state
-  text to_state
-  uuid actor_token
-  uuid agreement_id
+  direction LR
+"organizations" ||--o{ "candidacy_transitions" : ""
+"candidacy_transitions" {
+  organization_id organizations FK
+  occurred_at timestamptz PK
+  candidacy_id candidacies
+  subject_token persons
+  job_id jobs
+  actor_token persons
+  agreement_id agreements
 }
-"public.organizations" {
-  uuid id
-  text name
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  boolean require_staff_two_factor
-  timestamp_with_time_zone first_publication_at
-  uuid first_publication_job_id
-  boolean publication_history_known
-  text name_request_stage
-  text contact_request_stage
+"organizations" {
+  first_publication_job_id jobs
 }
 ```
 

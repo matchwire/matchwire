@@ -19,7 +19,7 @@ The protected-attribute compartment (ADR-0064 boundary only): a dedicated Postgr
 
 | Name | Definition |
 | ---- | ---------- |
-| [Candidate profile](viewpoint-candidate-profile.md) | The person and everything they own about themselves — versioned profile, declared availability, calendar connections, verified claims, and the restricted-schema table that holds protected attributes.<br /> |
+| [Candidate](viewpoint-candidate.md) | What a person keeps about themselves, and what they consented to, disclosed and delegated.<br /> |
 
 ## Constraints
 
@@ -37,35 +37,19 @@ The protected-attribute compartment (ADR-0064 boundary only): a dedicated Postgr
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"restricted.protected_attributes" }o--|| "public.persons" : ""
-
+  direction LR
+"restricted.protected_attributes" }o--|| "persons" : ""
 "restricted.protected_attributes" {
-  uuid id
-  uuid person_id FK
-  text kind
-  jsonb value
-  text consent_ref
-  timestamp_with_time_zone collected_at
+  person_id persons FK
+  consent_ref consent_records
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 

@@ -15,6 +15,12 @@ A person's kind×channel notification preference override uses one row per expli
 | enabled | boolean |  | false |  |  |  |
 | created_at | timestamp with time zone | now() | false |  |  |  |
 
+## Viewpoints
+
+| Name | Definition |
+| ---- | ---------- |
+| [Notifications and usage](viewpoint-notifications.md) | What was sent to a person on each channel, and the daily counts of what sending and model calls cost.<br /> |
+
 ## Constraints
 
 | Name | Type | Definition |
@@ -32,35 +38,18 @@ A person's kind×channel notification preference override uses one row per expli
 ## Relations
 
 ```mermaid
+---
+config:
+  er:
+    entityPadding: 8
+---
 erDiagram
-
-"public.notification_preferences" }o--|| "public.persons" : ""
-
-"public.notification_preferences" {
-  uuid id
-  uuid person_id FK
-  text kind
-  text channel
-  boolean enabled
-  timestamp_with_time_zone created_at
+  direction LR
+"notification_preferences" }o--|| "persons" : ""
+"notification_preferences" {
+  person_id persons FK
 }
-"public.persons" {
-  uuid id
-  uuid subject_token
-  text name
-  text email
-  jsonb resume
-  timestamp_with_time_zone created_at
-  timestamp_with_time_zone updated_at
-  text time_zone
-  timestamp_with_time_zone onboarded_at
-  text locale
-  text avatar_ref
-  text avatar_display_ref
-  integer interview_lead_time_value
-  text interview_lead_time_unit
-  text phone
-  boolean phone_contact_use
+"persons" {
 }
 ```
 
